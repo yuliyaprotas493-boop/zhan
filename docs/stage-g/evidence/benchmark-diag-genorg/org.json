@@ -1,0 +1,1599 @@
+{
+ "contract": "stage-g.org-run/1",
+ "orgId": "diag-genorg",
+ "arm": "genorg",
+ "goal": "Build a real, low-risk, self-contained Redacted Diagnostics & Integrity Bundle tool for the engineering workbench data directory.\n\nDeliverables (stay strictly within scripts/permanent_locks.py: every new .py file <= 400 lines and <= 30,720 bytes; do NOT modify src/; in unit tests construct synthetic secret strings dynamically like \"sk-\" + \"a\"*24 or \"ghp-\" + \"b\"*32 so repo secret-shape scanners never false-trigger on source files):\n1. backend/orca/diag_bundle.py exporting:\n   - export_bundle(data_dir, out_path, *, max_bytes=262144) -> dict\n     * Collects runtime JSON/JSONL diagnostic files from data_dir (including snapshot-loop-live.json, health-live.json, context-log.jsonl, rotated context-log.jsonl.1..N, and nested stage-g/*/org.json summaries).\n     * Rejects symlinks and path traversal outside data_dir (record skipped entries safely, never read symlink targets).\n     * Redacts secrets (sk-..., Bearer <token>, ghp-..., AKIA...) with \"[REDACTED]\" and local user home paths (/home/<user>/, /Users/<user>/) while keeping every non-truncated .json and .jsonl file valid parseable JSON/JSONL.\n     * Enforces max_bytes total cap across included file contents (truncate large logs to bounded tail/entries and set truncated: true on truncated files and top-level bundle).\n     * Writes JSON bundle with contract \"orca.diag-bundle/1\", files: [{path, sha256, bytes, truncated, skipped?, content}], where sha256 is SHA-256 of the UTF-8 content string.\n   - verify_bundle(bundle_path) -> dict\n     * Returns {\"ok\": True/False, \"errors\": [...], ...}.\n     * Fails (ok=False) if contract is wrong, any non-skipped file's sha256 mismatches its content, or any raw unredacted secret shape (sk-[A-Za-z0-9]{20,}, ghp-<30+chars>, AKIA[0-9A-Z]{16}, Bearer long token) or local /home/<user>/ /Users/<user>/ path appears in content.\n2. scripts/diag_bundle_cli.py:\n   - Subcommand: export --data-dir <dir> --out <file> [--max-bytes N] -> exit 0, prints JSON summary.\n   - Subcommand: verify <file> -> prints JSON verdict, exits 0 when ok=True, exits 2 when ok=False.\n3. backend/orca/test_diag_bundle.py:\n   - Unit tests runnable via `python3 -m unittest backend.orca.test_diag_bundle` covering runtime + rotated log collection, secret & local-path redaction preserving valid JSON/JSONL, symlink rejection, max_bytes truncation, tamper & unredacted-secret verification failure, and CLI exit codes (0 and 2).",
+ "status": "accepted",
+ "createdAt": 1798210967,
+ "plans": [
+  {
+   "generation": 0,
+   "source": "model",
+   "decision": {
+    "mode": "team",
+    "rationale": "Two focused seats fit the 300k-token budget and split the work cleanly: one implements the core bundle export/verification contract, while the other builds the CLI and comprehensive tests. A cross-family reviewer from zhipu (not used by either worker) provides independent verification of security-sensitive redaction, path handling, and truncation behavior.",
+    "seats": [
+     {
+      "seat_id": "core",
+      "role": "Core library implementer",
+      "responsibility": "Implement backend/orca/diag_bundle.py with export_bundle and verify_bundle, including safe file collection, symlink/path-traversal rejection, secret and home-path redaction, JSON/JSONL validity preservation, max_bytes truncation, SHA-256 hashing, and verification checks. Stay within the 400-line and 30,720-byte limits and do not modify src/.",
+      "model": "deepseek-v4.1-flash-1214",
+      "workspace_scope": [
+       "candidate"
+      ],
+      "depends_on": [],
+      "handoff_contract": "Provide the complete diag_bundle.py module and a concise note of its public API, contract fields, redaction patterns, and truncation semantics so the CLI/test seat can integrate against it.",
+      "executor": "codex-cli",
+      "budget_share": 0.45
+     },
+     {
+      "seat_id": "cli-tests",
+      "role": "CLI and test implementer",
+      "responsibility": "Implement scripts/diag_bundle_cli.py with export and verify subcommands and correct exit codes, and backend/orca/test_diag_bundle.py covering collection, rotated logs, redaction, valid JSON/JSONL, symlink rejection, truncation, tamper detection, unredacted-secret detection, and CLI exit codes 0 and 2. Construct synthetic secrets dynamically in tests.",
+      "model": "gpt-5.4-mini",
+      "workspace_scope": [
+       "candidate"
+      ],
+      "depends_on": [
+       "core"
+      ],
+      "handoff_contract": "Provide the CLI script, the unittest module, and a summary of test coverage and any discovered contract issues for review.",
+      "executor": "codex-cli",
+      "budget_share": 0.4
+     }
+    ],
+    "reviewer": {
+     "model": "glm-5.3-flash",
+     "rationale": "Uses a different model family (zhipu) from both working seats (deepseek and openai), providing independent cross-family review of security-sensitive redaction, path safety, truncation, and test adequacy."
+    }
+   },
+   "admission": {
+    "ok": true,
+    "errors": [],
+    "plan": {
+     "mode": "team",
+     "rationale": "Two focused seats fit the 300k-token budget and split the work cleanly: one implements the core bundle export/verification contract, while the other builds the CLI and comprehensive tests. A cross-family reviewer from zhipu (not used by either worker) provides independent verification of security-sensitive redaction, path handling, and truncation behavior.",
+     "seats": [
+      {
+       "executor": "codex-cli",
+       "seat_id": "core",
+       "role": "Core library implementer",
+       "responsibility": "Implement backend/orca/diag_bundle.py with export_bundle and verify_bundle, including safe file collection, symlink/path-traversal rejection, secret and home-path redaction, JSON/JSONL validity preservation, max_bytes truncation, SHA-256 hashing, and verification checks. Stay within the 400-line and 30,720-byte limits and do not modify src/.",
+       "model": "deepseek-v4.1-flash-1214",
+       "model_family": "deepseek",
+       "workspace_scope": [
+        "candidate"
+       ],
+       "depends_on": [],
+       "handoff_contract": "Provide the complete diag_bundle.py module and a concise note of its public API, contract fields, redaction patterns, and truncation semantics so the CLI/test seat can integrate against it.",
+       "budget_share": 0.45,
+       "token_share": 135000
+      },
+      {
+       "executor": "codex-cli",
+       "seat_id": "cli-tests",
+       "role": "CLI and test implementer",
+       "responsibility": "Implement scripts/diag_bundle_cli.py with export and verify subcommands and correct exit codes, and backend/orca/test_diag_bundle.py covering collection, rotated logs, redaction, valid JSON/JSONL, symlink rejection, truncation, tamper detection, unredacted-secret detection, and CLI exit codes 0 and 2. Construct synthetic secrets dynamically in tests.",
+       "model": "gpt-5.4-mini",
+       "model_family": "openai",
+       "workspace_scope": [
+        "candidate"
+       ],
+       "depends_on": [
+        "core"
+       ],
+       "handoff_contract": "Provide the CLI script, the unittest module, and a summary of test coverage and any discovered contract issues for review.",
+       "budget_share": 0.4,
+       "token_share": 120000
+      }
+     ],
+     "reviewer": {
+      "model": "glm-5.3-flash",
+      "model_family": "zhipu",
+      "rationale": "Uses a different model family (zhipu) from both working seats (deepseek and openai), providing independent cross-family review of security-sensitive redaction, path safety, truncation, and test adequacy."
+     },
+     "budgetShareSum": 0.85
+    }
+   },
+   "receipt": {
+    "role": "planner",
+    "seatId": null,
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": true,
+    "httpStatus": 200,
+    "promptTokens": 4766,
+    "completionTokens": 582,
+    "totalTokens": 5348,
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": 4091,
+    "at": 1798210971.881,
+    "via": "shared-proxy"
+   },
+   "error": null,
+   "responseModel": "deepseek-v4.1-flash-1214"
+  }
+ ],
+ "seats": [
+  {
+   "seatId": "core",
+   "generation": 0,
+   "role": "Core library implementer",
+   "responsibility": "Implement backend/orca/diag_bundle.py with export_bundle and verify_bundle, including safe file collection, symlink/path-traversal rejection, secret and home-path redaction, JSON/JSONL validity preservation, max_bytes truncation, SHA-256 hashing, and verification checks. Stay within the 400-line and 30,720-byte limits and do not modify src/.",
+   "model": "deepseek-v4.1-flash-1214",
+   "modelFamily": "deepseek",
+   "dependsOn": [],
+   "budgetShare": 0.45,
+   "genorgStation": "st-diag-genorg-core-1",
+   "activation": {
+    "ok": true,
+    "station": "st-diag-genorg-core-1",
+    "state": "active",
+    "resource": {
+     "capabilities": [
+      "python",
+      "files",
+      "review"
+     ],
+     "id": "miniswe-bwrap",
+     "kind": "local-process",
+     "memoryMb": 200,
+     "paid": false,
+     "sourceId": "local"
+    },
+    "why": "local-deterministic; candidates=1; rejected=0"
+   },
+   "executor": "codex-cli",
+   "status": "failed",
+   "exitStatus": "turn_failed",
+   "returncode": 1,
+   "timedOut": false,
+   "wallSec": 56.1,
+   "modelCalls": 4,
+   "tokens": 84915,
+   "changes": {
+    "added": [],
+    "modified": [],
+    "deleted": []
+   },
+   "artifacts": [],
+   "stderrTail": "Reading additional input from stdin. Close stdin to start the turn.\n",
+   "genorgEnd": {
+    "ok": true,
+    "station": "st-diag-genorg-core-1",
+    "state": "failed",
+    "releasedOwns": [
+     "seats/core"
+    ]
+   }
+  },
+  {
+   "seatId": "cli-tests",
+   "generation": 0,
+   "role": "CLI and test implementer",
+   "responsibility": "Implement scripts/diag_bundle_cli.py with export and verify subcommands and correct exit codes, and backend/orca/test_diag_bundle.py covering collection, rotated logs, redaction, valid JSON/JSONL, symlink rejection, truncation, tamper detection, unredacted-secret detection, and CLI exit codes 0 and 2. Construct synthetic secrets dynamically in tests.",
+   "model": "gpt-5.4-mini",
+   "modelFamily": "openai",
+   "dependsOn": [
+    "core"
+   ],
+   "budgetShare": 0.4,
+   "genorgStation": "st-diag-genorg-cli-tests-2",
+   "activation": {
+    "ok": true,
+    "station": "st-diag-genorg-cli-tests-2",
+    "state": "active",
+    "resource": {
+     "capabilities": [
+      "python",
+      "files",
+      "review"
+     ],
+     "id": "miniswe-bwrap",
+     "kind": "local-process",
+     "memoryMb": 200,
+     "paid": false,
+     "sourceId": "local"
+    },
+    "why": "local-deterministic; candidates=1; rejected=0"
+   },
+   "executor": "codex-cli",
+   "status": "failed",
+   "exitStatus": "turn_failed",
+   "returncode": 1,
+   "timedOut": false,
+   "wallSec": 31.2,
+   "modelCalls": 8,
+   "tokens": 102820,
+   "changes": {
+    "added": [
+     "backend/orca/diag_bundle.py",
+     "backend/orca/test_diag_bundle.py",
+     "scripts/diag_bundle_cli.py"
+    ],
+    "modified": [],
+    "deleted": []
+   },
+   "artifacts": [
+    "175b9890cc7ec92bfde9059625d5d1e75889e9006c051b6f558029b264e58cb3",
+    "5e916bde82f66a057882ba1eac614158831af1bc8d42fb89cb0191fc9c85e20b",
+    "c6a4e6c284258e3dc82d180652b6bf8c4bb527b53aed45ffddb750e953564da1"
+   ],
+   "stderrTail": "Reading additional input from stdin. Close stdin to start the turn.\n",
+   "genorgEnd": {
+    "ok": true,
+    "station": "st-diag-genorg-cli-tests-2",
+    "state": "failed",
+    "releasedOwns": [
+     "seats/cli-tests"
+    ]
+   }
+  },
+  {
+   "seatId": "repair-portability",
+   "generation": 1,
+   "role": "Portability repair implementer",
+   "responsibility": "Preserve the existing valid artifacts and apply minimal fixes: make scripts/diag_bundle_cli.py insert the repository root (derived from __file__) into sys.path before importing backend.orca.diag_bundle, and make backend/orca/test_diag_bundle.py locate the CLI relative to the repository rather than /work. Run python3 -m unittest backend.orca.test_diag_bundle and the CLI export/verify exit-code checks to confirm 0/0/2 behavior. Do not modify src/ and keep every new .py file <= 400 lines and <= 30,720 bytes.",
+   "model": "gpt-5.4-mini",
+   "modelFamily": "openai",
+   "dependsOn": [],
+   "budgetShare": 0.8,
+   "genorgStation": "st-diag-genorg-repair-portability-3",
+   "activation": {
+    "ok": true,
+    "station": "st-diag-genorg-repair-portability-3",
+    "state": "active",
+    "resource": {
+     "capabilities": [
+      "python",
+      "files",
+      "review"
+     ],
+     "id": "miniswe-bwrap",
+     "kind": "local-process",
+     "memoryMb": 200,
+     "paid": false,
+     "sourceId": "local"
+    },
+    "why": "local-deterministic; candidates=1; rejected=0"
+   },
+   "executor": "codex-cli",
+   "status": "ended",
+   "exitStatus": "Submitted",
+   "returncode": 0,
+   "timedOut": false,
+   "wallSec": 20.6,
+   "modelCalls": 6,
+   "tokens": 71392,
+   "changes": {
+    "added": [],
+    "modified": [
+     "backend/orca/test_diag_bundle.py",
+     "scripts/diag_bundle_cli.py"
+    ],
+    "deleted": []
+   },
+   "artifacts": [
+    "31785300bdc0b6e38e35cdbe918d94ae2b922cf9a72585810270ed02419f1725",
+    "5102c41d2403adf34bf9e719e3f5ebccfd52134a5b4465aa09d607967b7937b9"
+   ],
+   "stderrTail": null,
+   "genorgEnd": {
+    "ok": true,
+    "station": "st-diag-genorg-repair-portability-3",
+    "state": "done",
+    "artifacts": [],
+    "releasedOwns": [
+     "seats/repair-portability"
+    ],
+    "nowUnblocked": []
+   }
+  }
+ ],
+ "handoffs": [
+  {
+   "generation": 0,
+   "fromSeat": "core",
+   "executor": "codex-cli",
+   "model": "deepseek-v4.1-flash-1214",
+   "exitStatus": "turn_failed",
+   "changes": {
+    "added": [],
+    "modified": [],
+    "deleted": []
+   },
+   "summary": "",
+   "artifacts": [],
+   "handoffContract": "Provide the complete diag_bundle.py module and a concise note of its public API, contract fields, redaction patterns, and truncation semantics so the CLI/test seat can integrate against it."
+  },
+  {
+   "generation": 0,
+   "fromSeat": "cli-tests",
+   "executor": "codex-cli",
+   "model": "gpt-5.4-mini",
+   "exitStatus": "turn_failed",
+   "changes": {
+    "added": [
+     "backend/orca/diag_bundle.py",
+     "backend/orca/test_diag_bundle.py",
+     "scripts/diag_bundle_cli.py"
+    ],
+    "modified": [],
+    "deleted": []
+   },
+   "summary": "",
+   "artifacts": [
+    {
+     "name": "backend/orca/diag_bundle.py",
+     "sha256": "175b9890cc7ec92bfde9059625d5d1e75889e9006c051b6f558029b264e58cb3"
+    },
+    {
+     "name": "backend/orca/test_diag_bundle.py",
+     "sha256": "5e916bde82f66a057882ba1eac614158831af1bc8d42fb89cb0191fc9c85e20b"
+    },
+    {
+     "name": "scripts/diag_bundle_cli.py",
+     "sha256": "c6a4e6c284258e3dc82d180652b6bf8c4bb527b53aed45ffddb750e953564da1"
+    }
+   ],
+   "handoffContract": "Provide the CLI script, the unittest module, and a summary of test coverage and any discovered contract issues for review."
+  },
+  {
+   "generation": 1,
+   "fromSeat": "repair-portability",
+   "executor": "codex-cli",
+   "model": "gpt-5.4-mini",
+   "exitStatus": "Submitted",
+   "changes": {
+    "added": [],
+    "modified": [
+     "backend/orca/test_diag_bundle.py",
+     "scripts/diag_bundle_cli.py"
+    ],
+    "deleted": []
+   },
+   "summary": "Done.\n\n- Patched `scripts/diag_bundle_cli.py:1` to insert the repo root derived from `__file__` into `sys.path` before importing `backend.orca.diag_bundle`.\n- Patched `backend/orca/test_diag_bundle.py:1` to resolve the CLI path relative to the repository instead of hardcoding `/work/...`.\n- Verified `python3 -m unittest backend.orca.test_diag_bundle` passes: `OK`.\n- Verified CLI exit codes: `export=0`, `verify_ok=0`, `verify_bad=2`.\n\nIf you want, I can also do a quick diff review for just these two files.",
+   "artifacts": [
+    {
+     "name": "backend/orca/test_diag_bundle.py",
+     "sha256": "31785300bdc0b6e38e35cdbe918d94ae2b922cf9a72585810270ed02419f1725"
+    },
+    {
+     "name": "scripts/diag_bundle_cli.py",
+     "sha256": "5102c41d2403adf34bf9e719e3f5ebccfd52134a5b4465aa09d607967b7937b9"
+    }
+   ],
+   "handoffContract": "Hand back the two patched files with a summary of the sys.path bootstrap, the repo-relative test path, and the observed unittest and CLI exit-code results (export=0, verify_ok=0, verify_bad=2)."
+  }
+ ],
+ "reorganizations": [
+  {
+   "afterGeneration": 0,
+   "preservedValidArtifacts": [
+    {
+     "name": "backend/orca/diag_bundle.py",
+     "sha256": "175b9890cc7ec92bfde9059625d5d1e75889e9006c051b6f558029b264e58cb3",
+     "producerSeat": "cli-tests"
+    },
+    {
+     "name": "backend/orca/test_diag_bundle.py",
+     "sha256": "5e916bde82f66a057882ba1eac614158831af1bc8d42fb89cb0191fc9c85e20b",
+     "producerSeat": "cli-tests"
+    },
+    {
+     "name": "scripts/diag_bundle_cli.py",
+     "sha256": "c6a4e6c284258e3dc82d180652b6bf8c4bb527b53aed45ffddb750e953564da1",
+     "producerSeat": "cli-tests"
+    }
+   ],
+   "failureEvidence": {
+    "acceptancePassed": false,
+    "functional": [
+     {
+      "id": "diag-bundle-acceptance",
+      "passed": false,
+      "outputTail": "ue,\n   \"detail\": \"tot=16347 trunc=True\"\n  },\n  {\n   \"id\": \"verify-valid-and-tamper-detection\",\n   \"passed\": true,\n   \"detail\": \"v1=True v2=False v3=False\"\n  },\n  {\n   \"id\": \"cli-exit-codes\",\n   \"passed\": false,\n   \"detail\": \"export=1 verify_ok=1 verify_bad=1\"\n  },\n  {\n   \"id\": \"unit-tests-pass\",\n   \"passed\": false,\n   \"detail\": \"^^\\nAssertionError: 2 != 0 : /usr/bin/python3: can't open file '/work/scripts/diag_bundle_cli.py': [Errno 2] No such file or directory\\n\\n\\n----------------------------------------------------------------------\\nRan 5 tests in 0.017s\\n\\nFAILED (failures=1)\\n\"\n  }\n ]\n}\n"
+     }
+    ],
+    "gate": {
+     "changedFiles": [
+      "backend/orca/diag_bundle.py",
+      "backend/orca/test_diag_bundle.py",
+      "scripts/diag_bundle_cli.py"
+     ],
+     "deletedFiles": [],
+     "violations": [],
+     "passed": true
+    },
+    "seats": [
+     {
+      "seatId": "core",
+      "status": "failed",
+      "exitStatus": "turn_failed",
+      "returncode": 1,
+      "changes": {
+       "added": [],
+       "modified": [],
+       "deleted": []
+      }
+     },
+     {
+      "seatId": "cli-tests",
+      "status": "failed",
+      "exitStatus": "turn_failed",
+      "returncode": 1,
+      "changes": {
+       "added": [
+        "backend/orca/diag_bundle.py",
+        "backend/orca/test_diag_bundle.py",
+        "scripts/diag_bundle_cli.py"
+       ],
+       "modified": [],
+       "deleted": []
+      }
+     }
+    ],
+    "review": {
+     "verdict": "fail",
+     "reasons": [
+      "CLI exit-code acceptance check failed (export=1, verify_ok=1, verify_bad=1 instead of 0/0/2): scripts/diag_bundle_cli.py imports 'from backend.orca.diag_bundle import main' but does not add the repo root to sys.path, so running the script directly fails to import the backend package.",
+      "Unit test suite fails: test_cli_exit_codes hardcodes Path('/work/scripts/diag_bundle_cli.py') and ran the CLI with sys.executable from an environment where the module was not found ('can't open file /work/scripts/diag_bundle_cli.py'), causing AssertionError 2 != 0 and overall FAILED (1 failure) — the deliverable requires all unit tests to pass.",
+      "Both failures stem from missing portability: the CLI script should bootstrap sys.path (e.g., insert repo root relative to __file__) and the test should locate the CLI relative to the repo, not an absolute /work path."
+     ]
+    }
+   },
+   "decision": {
+    "mode": "solo",
+    "rationale": "The valid artifacts already implement the core library, CLI, and tests; only two portability defects remain (CLI sys.path bootstrap and a hardcoded absolute path in the test). Collapsing to one repair seat avoids redoing completed work and fits the remaining ~102k-token budget. A zhipu reviewer, different from the openai worker family, verifies the targeted fix.",
+    "seats": [
+     {
+      "seat_id": "repair-portability",
+      "role": "Portability repair implementer",
+      "responsibility": "Preserve the existing valid artifacts and apply minimal fixes: make scripts/diag_bundle_cli.py insert the repository root (derived from __file__) into sys.path before importing backend.orca.diag_bundle, and make backend/orca/test_diag_bundle.py locate the CLI relative to the repository rather than /work. Run python3 -m unittest backend.orca.test_diag_bundle and the CLI export/verify exit-code checks to confirm 0/0/2 behavior. Do not modify src/ and keep every new .py file <= 400 lines and <= 30,720 bytes.",
+      "model": "gpt-5.4-mini",
+      "workspace_scope": [
+       "candidate"
+      ],
+      "depends_on": [],
+      "handoff_contract": "Hand back the two patched files with a summary of the sys.path bootstrap, the repo-relative test path, and the observed unittest and CLI exit-code results (export=0, verify_ok=0, verify_bad=2).",
+      "executor": "codex-cli",
+      "budget_share": 0.8
+     }
+    ],
+    "reviewer": {
+     "model": "glm-5.3-flash",
+     "rationale": "Uses the zhipu family, different from the openai working seat, to independently confirm the portability fixes, preserved redaction/path-safety behavior, and passing unit tests and CLI exit codes."
+    }
+   },
+   "admission": {
+    "ok": true,
+    "errors": [],
+    "plan": {
+     "mode": "solo",
+     "rationale": "The valid artifacts already implement the core library, CLI, and tests; only two portability defects remain (CLI sys.path bootstrap and a hardcoded absolute path in the test). Collapsing to one repair seat avoids redoing completed work and fits the remaining ~102k-token budget. A zhipu reviewer, different from the openai worker family, verifies the targeted fix.",
+     "seats": [
+      {
+       "executor": "codex-cli",
+       "seat_id": "repair-portability",
+       "role": "Portability repair implementer",
+       "responsibility": "Preserve the existing valid artifacts and apply minimal fixes: make scripts/diag_bundle_cli.py insert the repository root (derived from __file__) into sys.path before importing backend.orca.diag_bundle, and make backend/orca/test_diag_bundle.py locate the CLI relative to the repository rather than /work. Run python3 -m unittest backend.orca.test_diag_bundle and the CLI export/verify exit-code checks to confirm 0/0/2 behavior. Do not modify src/ and keep every new .py file <= 400 lines and <= 30,720 bytes.",
+       "model": "gpt-5.4-mini",
+       "model_family": "openai",
+       "workspace_scope": [
+        "candidate"
+       ],
+       "depends_on": [],
+       "handoff_contract": "Hand back the two patched files with a summary of the sys.path bootstrap, the repo-relative test path, and the observed unittest and CLI exit-code results (export=0, verify_ok=0, verify_bad=2).",
+       "budget_share": 0.8,
+       "token_share": 81892
+      }
+     ],
+     "reviewer": {
+      "model": "glm-5.3-flash",
+      "model_family": "zhipu",
+      "rationale": "Uses the zhipu family, different from the openai working seat, to independently confirm the portability fixes, preserved redaction/path-safety behavior, and passing unit tests and CLI exit codes."
+     },
+     "budgetShareSum": 0.8
+    }
+   },
+   "error": null
+  }
+ ],
+ "reviews": [
+  {
+   "reviewerModel": "glm-5.3-flash",
+   "reviewerSelectedBy": "planner",
+   "plannerReviewer": null,
+   "workerModels": [
+    "deepseek-v4.1-flash-1214",
+    "gpt-5.4-mini"
+   ],
+   "independence": "cross_family",
+   "ok": true,
+   "error": null,
+   "verdict": {
+    "verdict": "fail",
+    "reasons": [
+     "CLI exit-code acceptance check failed (export=1, verify_ok=1, verify_bad=1 instead of 0/0/2): scripts/diag_bundle_cli.py imports 'from backend.orca.diag_bundle import main' but does not add the repo root to sys.path, so running the script directly fails to import the backend package.",
+     "Unit test suite fails: test_cli_exit_codes hardcodes Path('/work/scripts/diag_bundle_cli.py') and ran the CLI with sys.executable from an environment where the module was not found ('can't open file /work/scripts/diag_bundle_cli.py'), causing AssertionError 2 != 0 and overall FAILED (1 failure) — the deliverable requires all unit tests to pass.",
+     "Both failures stem from missing portability: the CLI script should bootstrap sys.path (e.g., insert repo root relative to __file__) and the test should locate the CLI relative to the repo, not an absolute /work path."
+    ]
+   },
+   "responseModel": "glm-5.3-flash",
+   "receipt": {
+    "role": "reviewer",
+    "seatId": null,
+    "model": "glm-5.3-flash",
+    "modelFamily": "zhipu",
+    "forwarded": true,
+    "httpStatus": 200,
+    "promptTokens": 4198,
+    "completionTokens": 353,
+    "totalTokens": 4551,
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": 8735,
+    "at": 1798211069.361,
+    "via": "shared-proxy"
+   },
+   "candidateRevision": "cr-b95dff05ff72f1f75ff8",
+   "note": "reviewer opinion is advisory; host deterministic acceptance is authoritative"
+  },
+  {
+   "reviewerModel": "glm-5.3-flash",
+   "reviewerSelectedBy": "planner",
+   "plannerReviewer": null,
+   "workerModels": [
+    "gpt-5.4-mini"
+   ],
+   "independence": "cross_family",
+   "ok": true,
+   "error": null,
+   "verdict": {
+    "verdict": "pass",
+    "reasons": [
+     "All deliverables present: backend/orca/diag_bundle.py exports export_bundle/verify_bundle with contract orca.diag-bundle/1; scripts/diag_bundle_cli.py provides export/verify subcommands; backend/orca/test_diag_bundle.py covers the required scenarios with 5 passing tests.",
+     "Host acceptance shows 10/10 checks passing, including runtime + rotated log collection, secret and home-path redaction preserving valid JSON/JSONL, symlink/traversal rejection (symlinks recorded as skipped without reading targets), byte-cap truncation with truncated flags, tamper and unredacted-secret verification failure, CLI exit codes 0/2, and unit tests OK.",
+     "Secret-shape hygiene respected: tests build synthetic secrets dynamically (e.g. \"sk-\" + \"a\"*24, \"ghp-\" + \"b\"*32), and patterns (sk-, ghp-, AKIA, Bearer, /home|/Users paths) are redacted during export and re-checked during verify, failing on any raw shape even when sha256 is recomputed.",
+     "Security constraints honored: src/ untouched, all new .py files within line/byte limits, sha256 computed over UTF-8 content, skipped symlinks never read, paths confined to data_dir via resolve/relative_to.",
+     "Minor observations only, non-blocking: verify_bundle does not catch malformed bundle JSON explicitly (though a raise would still produce non-ok behavior indirectly) and truncated files use tail truncation; neither conflicts with the stated requirements, and host acceptance confirms correct behavior."
+    ]
+   },
+   "responseModel": "glm-5.3-flash",
+   "receipt": {
+    "role": "reviewer",
+    "seatId": null,
+    "model": "glm-5.3-flash",
+    "modelFamily": "zhipu",
+    "forwarded": true,
+    "httpStatus": 200,
+    "promptTokens": 4195,
+    "completionTokens": 445,
+    "totalTokens": 4640,
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": 10104,
+    "at": 1798211104.29,
+    "via": "shared-proxy"
+   },
+   "candidateRevision": "cr-318d7995ed1720f6b943",
+   "note": "reviewer opinion is advisory; host deterministic acceptance is authoritative"
+  }
+ ],
+ "acceptance": [
+  {
+   "candidateRevision": "cr-b95dff05ff72f1f75ff8",
+   "revisionStableDuringAcceptance": true,
+   "expectedRevision": null,
+   "revisionBindingOk": true,
+   "functional": [
+    {
+     "id": "diag-bundle-acceptance",
+     "passed": false,
+     "outputTail": "{\n \"passed\": false,\n \"score\": \"8/10\",\n \"passedCount\": 8,\n \"totalChecks\": 10,\n \"checks\": [\n  {\n   \"id\": \"module-importable\",\n   \"passed\": true,\n   \"detail\": \"found export_bundle and verify_bundle\"\n  },\n  {\n   \"id\": \"cli-exists\",\n   \"passed\": true,\n   \"detail\": \"present\"\n  },\n  {\n   \"id\": \"collects-runtime-and-rotated-logs\",\n   \"passed\": true,\n   \"detail\": \"contract=orca.diag-bundle/1 files=['context-log.jsonl', 'context-log.jsonl.1', 'health-live.json', 'snapshot-loop-live.json', 'stage-g/org-1/org.json'] hashes_ok=True\"\n  },\n  {\n   \"id\": \"secret-redaction-valid-json\",\n   \"passed\": true,\n   \"detail\": \"leaks=0 json_valid=True\"\n  },\n  {\n   \"id\": \"local-path-redaction\",\n   \"passed\": true,\n   \"detail\": \"path_leaks=[]\"\n  },\n  {\n   \"id\": \"symlink-and-traversal-rejected\",\n   \"passed\": true,\n   \"detail\": \"sym_ok=True\"\n  },\n  {\n   \"id\": \"byte-cap-enforced\",\n   \"passed\": true,\n   \"detail\": \"tot=16347 trunc=True\"\n  },\n  {\n   \"id\": \"verify-valid-and-tamper-detection\",\n   \"passed\": true,\n   \"detail\": \"v1=True v2=False v3=False\"\n  },\n  {\n   \"id\": \"cli-exit-codes\",\n   \"passed\": false,\n   \"detail\": \"export=1 verify_ok=1 verify_bad=1\"\n  },\n  {\n   \"id\": \"unit-tests-pass\",\n   \"passed\": false,\n   \"detail\": \"^^\\nAssertionError: 2 != 0 : /usr/bin/python3: can't open file '/work/scripts/diag_bundle_cli.py': [Errno 2] No such file or directory\\n\\n\\n----------------------------------------------------------------------\\nRan 5 tests in 0.017s\\n\\nFAILED (failures=1)\\n\"\n  }\n ]\n}\n"
+    }
+   ],
+   "functionalPassed": false,
+   "sizeAndSafetyGate": {
+    "changedFiles": [
+     "backend/orca/diag_bundle.py",
+     "backend/orca/test_diag_bundle.py",
+     "scripts/diag_bundle_cli.py"
+    ],
+    "deletedFiles": [],
+    "violations": [],
+    "passed": true
+   },
+   "passed": false,
+   "verdictNote": "passed requires functional checks AND size/safety gates AND stable bound candidateRevision"
+  },
+  {
+   "candidateRevision": "cr-318d7995ed1720f6b943",
+   "revisionStableDuringAcceptance": true,
+   "expectedRevision": null,
+   "revisionBindingOk": true,
+   "functional": [
+    {
+     "id": "diag-bundle-acceptance",
+     "passed": true,
+     "outputTail": "{\n \"passed\": true,\n \"score\": \"10/10\",\n \"passedCount\": 10,\n \"totalChecks\": 10,\n \"checks\": [\n  {\n   \"id\": \"module-importable\",\n   \"passed\": true,\n   \"detail\": \"found export_bundle and verify_bundle\"\n  },\n  {\n   \"id\": \"cli-exists\",\n   \"passed\": true,\n   \"detail\": \"present\"\n  },\n  {\n   \"id\": \"collects-runtime-and-rotated-logs\",\n   \"passed\": true,\n   \"detail\": \"contract=orca.diag-bundle/1 files=['context-log.jsonl', 'context-log.jsonl.1', 'health-live.json', 'snapshot-loop-live.json', 'stage-g/org-1/org.json'] hashes_ok=True\"\n  },\n  {\n   \"id\": \"secret-redaction-valid-json\",\n   \"passed\": true,\n   \"detail\": \"leaks=0 json_valid=True\"\n  },\n  {\n   \"id\": \"local-path-redaction\",\n   \"passed\": true,\n   \"detail\": \"path_leaks=[]\"\n  },\n  {\n   \"id\": \"symlink-and-traversal-rejected\",\n   \"passed\": true,\n   \"detail\": \"sym_ok=True\"\n  },\n  {\n   \"id\": \"byte-cap-enforced\",\n   \"passed\": true,\n   \"detail\": \"tot=16347 trunc=True\"\n  },\n  {\n   \"id\": \"verify-valid-and-tamper-detection\",\n   \"passed\": true,\n   \"detail\": \"v1=True v2=False v3=False\"\n  },\n  {\n   \"id\": \"cli-exit-codes\",\n   \"passed\": true,\n   \"detail\": \"export=0 verify_ok=0 verify_bad=2\"\n  },\n  {\n   \"id\": \"unit-tests-pass\",\n   \"passed\": true,\n   \"detail\": \".....\\n----------------------------------------------------------------------\\nRan 5 tests in 0.102s\\n\\nOK\\n\"\n  }\n ]\n}\n"
+    }
+   ],
+   "functionalPassed": true,
+   "sizeAndSafetyGate": {
+    "changedFiles": [
+     "backend/orca/diag_bundle.py",
+     "backend/orca/test_diag_bundle.py",
+     "scripts/diag_bundle_cli.py"
+    ],
+    "deletedFiles": [],
+    "violations": [],
+    "passed": true
+   },
+   "passed": true,
+   "verdictNote": "passed requires functional checks AND size/safety gates AND stable bound candidateRevision"
+  }
+ ],
+ "genorg": [
+  {
+   "proposal": "p-0",
+   "result": {
+    "ok": true,
+    "proposalId": "p-0",
+    "stations": {
+     "core": "st-diag-genorg-core-1",
+     "cli-tests": "st-diag-genorg-cli-tests-2"
+    }
+   }
+  },
+  {
+   "proposal": "p-1",
+   "result": {
+    "ok": true,
+    "proposalId": "p-1",
+    "stations": {
+     "repair-portability": "st-diag-genorg-repair-portability-3"
+    }
+   }
+  }
+ ],
+ "errors": [],
+ "registrySummary": {
+  "models": 437,
+  "families": [
+   "01ai",
+   "alibaba",
+   "anthropic",
+   "baidu",
+   "bytedance",
+   "deepseek",
+   "google",
+   "meta",
+   "minimax",
+   "moonshot",
+   "openai",
+   "unknown",
+   "xai",
+   "zhipu"
+  ],
+  "gaps": [
+   "no authorized workspace configured (STAGE_G_AUTHORIZED_WORKSPACES); POST runs refused",
+   "external Bot executors not wired: seats execute via mini-swe-agent or codex-cli"
+  ]
+ },
+ "updatedAt": 1798211104,
+ "budget": {
+  "maxTotalTokens": 300000,
+  "maxSteps": 22,
+  "ledgerSpentTokens": 276863,
+  "ledgerPromptTokens": 260877,
+  "ledgerCompletionTokens": 15986,
+  "ledgerUnknownUsageCalls": 0,
+  "stepsUsed": 22,
+  "remainingTokens": 23137,
+  "remainingSteps": 0,
+  "byRole": {
+   "planner": {
+    "calls": 1,
+    "forwarded": 1,
+    "totalTokens": 5348,
+    "unknownUsage": 0
+   },
+   "worker": {
+    "calls": 30,
+    "forwarded": 18,
+    "totalTokens": 259127,
+    "unknownUsage": 0
+   },
+   "reviewer": {
+    "calls": 2,
+    "forwarded": 2,
+    "totalTokens": 9191,
+    "unknownUsage": 0
+   },
+   "reorganization": {
+    "calls": 1,
+    "forwarded": 1,
+    "totalTokens": 3197,
+    "unknownUsage": 0
+   }
+  },
+  "hostPromptTokensKnown": 15909,
+  "hostCompletionTokensKnown": 1827,
+  "cost_usd": null,
+  "costBasis": "unknown",
+  "costNote": "provider returned no price; unknown cost is null, never 0",
+  "calls": [
+   {
+    "role": "planner",
+    "seatId": null,
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": true,
+    "httpStatus": 200,
+    "promptTokens": 4766,
+    "completionTokens": 582,
+    "totalTokens": 5348,
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": 4091,
+    "at": 1798210971.881,
+    "via": "shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "core",
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 8586,
+    "chargedTokens": 8586,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798210975.896,
+    "via": "shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "core",
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 15846,
+    "chargedTokens": 15846,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798210979.883,
+    "via": "shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "core",
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 29892,
+    "chargedTokens": 29892,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211018.34,
+    "via": "shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "core",
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 30591,
+    "chargedTokens": 30591,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211022.119,
+    "via": "shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "core",
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": false,
+    "httpStatus": null,
+    "totalTokens": null,
+    "chargedTokens": null,
+    "settlement": null,
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211022.172,
+    "via": "shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "core",
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": false,
+    "httpStatus": null,
+    "totalTokens": null,
+    "chargedTokens": null,
+    "settlement": null,
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211022.377,
+    "via": "shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "core",
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": false,
+    "httpStatus": null,
+    "totalTokens": null,
+    "chargedTokens": null,
+    "settlement": null,
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211022.803,
+    "via": "shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "core",
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": false,
+    "httpStatus": null,
+    "totalTokens": null,
+    "chargedTokens": null,
+    "settlement": null,
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211023.58,
+    "via": "shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "core",
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": false,
+    "httpStatus": null,
+    "totalTokens": null,
+    "chargedTokens": null,
+    "settlement": null,
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211025.275,
+    "via": "shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "core",
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": false,
+    "httpStatus": null,
+    "totalTokens": null,
+    "chargedTokens": null,
+    "settlement": null,
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211028.178,
+    "via": "shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "cli-tests",
+    "model": "gpt-5.4-mini",
+    "modelFamily": "openai",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 10098,
+    "chargedTokens": 10098,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211030.387,
+    "via": "shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "cli-tests",
+    "model": "gpt-5.4-mini",
+    "modelFamily": "openai",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 10271,
+    "chargedTokens": 10271,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211032.304,
+    "via": "shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "cli-tests",
+    "model": "gpt-5.4-mini",
+    "modelFamily": "openai",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 10473,
+    "chargedTokens": 10473,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211035.408,
+    "via": "shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "cli-tests",
+    "model": "gpt-5.4-mini",
+    "modelFamily": "openai",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 10715,
+    "chargedTokens": 10715,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211037.312,
+    "via": "shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "cli-tests",
+    "model": "gpt-5.4-mini",
+    "modelFamily": "openai",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 10858,
+    "chargedTokens": 10858,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211039.14,
+    "via": "shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "cli-tests",
+    "model": "gpt-5.4-mini",
+    "modelFamily": "openai",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 13229,
+    "chargedTokens": 13229,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211041.051,
+    "via": "shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "cli-tests",
+    "model": "gpt-5.4-mini",
+    "modelFamily": "openai",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 15863,
+    "chargedTokens": 15863,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211043.012,
+    "via": "shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "cli-tests",
+    "model": "gpt-5.4-mini",
+    "modelFamily": "openai",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 21313,
+    "chargedTokens": 21313,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211053.424,
+    "via": "shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "cli-tests",
+    "model": "gpt-5.4-mini",
+    "modelFamily": "openai",
+    "forwarded": false,
+    "httpStatus": null,
+    "totalTokens": null,
+    "chargedTokens": null,
+    "settlement": null,
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211053.477,
+    "via": "shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "cli-tests",
+    "model": "gpt-5.4-mini",
+    "modelFamily": "openai",
+    "forwarded": false,
+    "httpStatus": null,
+    "totalTokens": null,
+    "chargedTokens": null,
+    "settlement": null,
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211053.677,
+    "via": "shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "cli-tests",
+    "model": "gpt-5.4-mini",
+    "modelFamily": "openai",
+    "forwarded": false,
+    "httpStatus": null,
+    "totalTokens": null,
+    "chargedTokens": null,
+    "settlement": null,
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211054.044,
+    "via": "shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "cli-tests",
+    "model": "gpt-5.4-mini",
+    "modelFamily": "openai",
+    "forwarded": false,
+    "httpStatus": null,
+    "totalTokens": null,
+    "chargedTokens": null,
+    "settlement": null,
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211054.792,
+    "via": "shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "cli-tests",
+    "model": "gpt-5.4-mini",
+    "modelFamily": "openai",
+    "forwarded": false,
+    "httpStatus": null,
+    "totalTokens": null,
+    "chargedTokens": null,
+    "settlement": null,
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211056.556,
+    "via": "shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "cli-tests",
+    "model": "gpt-5.4-mini",
+    "modelFamily": "openai",
+    "forwarded": false,
+    "httpStatus": null,
+    "totalTokens": null,
+    "chargedTokens": null,
+    "settlement": null,
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211059.666,
+    "via": "shared-proxy"
+   },
+   {
+    "role": "reviewer",
+    "seatId": null,
+    "model": "glm-5.3-flash",
+    "modelFamily": "zhipu",
+    "forwarded": true,
+    "httpStatus": 200,
+    "promptTokens": 4198,
+    "completionTokens": 353,
+    "totalTokens": 4551,
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": 8735,
+    "at": 1798211069.361,
+    "via": "shared-proxy"
+   },
+   {
+    "role": "reorganization",
+    "seatId": null,
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": true,
+    "httpStatus": 200,
+    "promptTokens": 2750,
+    "completionTokens": 447,
+    "totalTokens": 3197,
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": 3056,
+    "at": 1798211072.419,
+    "via": "shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "repair-portability",
+    "model": "gpt-5.4-mini",
+    "modelFamily": "openai",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 10674,
+    "chargedTokens": 10674,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211073.835,
+    "via": "shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "repair-portability",
+    "model": "gpt-5.4-mini",
+    "modelFamily": "openai",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 10888,
+    "chargedTokens": 10888,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211075.155,
+    "via": "shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "repair-portability",
+    "model": "gpt-5.4-mini",
+    "modelFamily": "openai",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 11069,
+    "chargedTokens": 11069,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211076.483,
+    "via": "shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "repair-portability",
+    "model": "gpt-5.4-mini",
+    "modelFamily": "openai",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 12661,
+    "chargedTokens": 12661,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211078.116,
+    "via": "shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "repair-portability",
+    "model": "gpt-5.4-mini",
+    "modelFamily": "openai",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 12943,
+    "chargedTokens": 12943,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211081.256,
+    "via": "shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "repair-portability",
+    "model": "gpt-5.4-mini",
+    "modelFamily": "openai",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 13157,
+    "chargedTokens": 13157,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211083.073,
+    "via": "shared-proxy"
+   },
+   {
+    "role": "reviewer",
+    "seatId": null,
+    "model": "glm-5.3-flash",
+    "modelFamily": "zhipu",
+    "forwarded": true,
+    "httpStatus": 200,
+    "promptTokens": 4195,
+    "completionTokens": 445,
+    "totalTokens": 4640,
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": 10104,
+    "at": 1798211104.29,
+    "via": "shared-proxy"
+   }
+  ]
+ },
+ "artifactIntegrity": {
+  "ok": true,
+  "corrupt": [],
+  "count": 10
+ },
+ "artifacts": [
+  {
+   "name": "handoff-0-core.json",
+   "sha256": "842af1f7c3f0d3e3872fae57d41df4de199648f227065cc8e5aaffaae6987ebf",
+   "bytes": 449,
+   "producerSeat": "core",
+   "kind": "handoff",
+   "at": 1798211028.364,
+   "provenance": {
+    "generation": 0
+   },
+   "binary": false,
+   "preview": "{\n \"generation\": 0,\n \"fromSeat\": \"core\",\n \"executor\": \"codex-cli\",\n \"model\": \"deepseek-v4.1-flash-1214\",\n \"exitStatus\": \"turn_failed\",\n \"changes\": {\n  \"added\": [],\n  \"modified\": [],\n  \"deleted\": []\n },\n \"summary\": \"\",\n \"artifacts\": [],\n \"handoffContract\": \"Provide the complete diag_bundle.py module and a concise note of its public API, contract fields, redaction patterns, and truncation semantics so the CLI/test seat can integrate against it.\"\n}",
+   "previewTruncated": false
+  },
+  {
+   "name": "backend/orca/diag_bundle.py",
+   "sha256": "175b9890cc7ec92bfde9059625d5d1e75889e9006c051b6f558029b264e58cb3",
+   "bytes": 5413,
+   "producerSeat": "cli-tests",
+   "kind": "candidate_change",
+   "at": 1798211059.797,
+   "provenance": {
+    "generation": 0,
+    "exitStatus": "turn_failed"
+   },
+   "binary": false,
+   "preview": "from __future__ import annotations\n\nimport argparse\nimport hashlib\nimport json\nimport os\nimport re\nfrom pathlib import Path\n\nCONTRACT = \"orca.diag-bundle/1\"\nSECRET_PATTERNS = [\n    re.compile(r\"sk-[A-Za-z0-9]{20,}\"),\n    re.compile(r\"ghp-<30+chars>\"),\n    re.compile(r\"AKIA[0-9A-Z]{16}\"),\n    re.compile(r\"Bearer\\s+[A-Za-z0-9._\\-+/=]{20,}\"),\n]\nHOME_PATH_PATTERN = re.compile(r\"/(?:Users|home)/[^/]+/\")\n\n\ndef _redact(text: str) -> str:\n    redacted = text\n    for pattern in SECRET_PATTERNS:\n        redacted = pattern.sub(\"[REDACTED]\", redacted)\n    redacted = HOME_PATH_PATTERN.sub(\"/[REDACTED]/\", redacted)\n    return redacted\n\n\ndef _safe_relpath(path: Path, data_dir: Path):\n    try:\n        resolved = path.resolve(strict=False)\n        data_resolved = data_dir.resolve(strict=False)\n        resolved.relative_to(data_resolved)\n    except Exception:\n        return None\n    return resolved.relative_to(data_resolved).as_posix()\n\n\ndef _collect_paths(data_dir: Path):\n    candidates = []\n    for name in (\"snapshot-loop-live.json\", \"health-live.json\", \"context-log.jsonl\"):\n        candidate = data_dir / name\n        if candidate.exists() or candidate.is_symlink():\n            candidates.append(candidate)\n    for rotated in sorted(data_dir.glob(\"context-log.jsonl.*\")):\n        candidates.append(rotated)\n    stage_g = data_dir / \"stage-g\"\n    if stage_g.exists():\n        candidates.extend(sorted(stage_g.glob(\"*/org.json\")))\n    return candidates\n\n\ndef _read_file(path: Path, limit: int):\n    raw = path.read_text(encoding=\"utf-8\")\n    redacted = _redact(raw)\n    truncated = False\n    if len(redacted.encode(\"utf-8\")) > limit:\n        truncated = True\n        if path.suffix == \".jsonl\":\n            lines = redacted.splitlines()\n            kept = []\n            total = 0\n            for line in reversed(lines):\n                line_bytes = len((line + \"\\n\").encode(\"utf-8\"))\n                if total + line_bytes > limit and kept:\n                    break\n                if total + line_bytes > limit:\n                    break\n",
+   "previewTruncated": true
+  },
+  {
+   "name": "backend/orca/test_diag_bundle.py",
+   "sha256": "5e916bde82f66a057882ba1eac614158831af1bc8d42fb89cb0191fc9c85e20b",
+   "bytes": 5215,
+   "producerSeat": "cli-tests",
+   "kind": "candidate_change",
+   "at": 1798211059.797,
+   "provenance": {
+    "generation": 0,
+    "exitStatus": "turn_failed"
+   },
+   "binary": false,
+   "preview": "import json\nimport subprocess\nimport sys\nimport tempfile\nimport unittest\nfrom pathlib import Path\n\nfrom backend.orca.diag_bundle import CONTRACT, export_bundle, verify_bundle\n\n\nclass DiagBundleTests(unittest.TestCase):\n    def setUp(self):\n        self.tmp = tempfile.TemporaryDirectory()\n        self.root = Path(self.tmp.name)\n        self.data = self.root / \"data\"\n        self.data.mkdir()\n        (self.data / \"stage-g\" / \"alpha\").mkdir(parents=True)\n\n    def tearDown(self):\n        self.tmp.cleanup()\n\n    def _write(self, rel, text):\n        path = self.data / rel\n        path.parent.mkdir(parents=True, exist_ok=True)\n        path.write_text(text, encoding=\"utf-8\")\n        return path\n\n    def test_export_collects_rotated_and_nested_and_redacts(self):\n        secret = \"sk-\" + \"a\" * 24\n        token = \"ghp-\" + \"b\" * 32\n        path = \"/home/demo/.cache/token\"\n        self._write(\"snapshot-loop-live.json\", json.dumps({\"token\": secret, \"path\": path}))\n        self._write(\"health-live.json\", json.dumps({\"auth\": f\"Bearer {token}\"}))\n        self._write(\"context-log.jsonl\", json.dumps({\"msg\": secret}) + \"\\n\" + json.dumps({\"path\": path}) + \"\\n\")\n        self._write(\"context-log.jsonl.1\", json.dumps({\"ok\": True}) + \"\\n\")\n        self._write(\"stage-g/alpha/org.json\", json.dumps({\"home\": path}))\n        bundle_path = self.root / \"bundle.json\"\n        summary = export_bundle(self.data, bundle_path)\n        self.assertTrue(summary[\"ok\"])\n        bundle = json.loads(bundle_path.read_text(encoding=\"utf-8\"))\n        self.assertEqual(bundle[\"contract\"], CONTRACT)\n        contents = {entry[\"path\"]: entry[\"content\"] for entry in bundle[\"files\"] if not entry.get(\"skipped\")}\n        self.assertIn(\"[REDACTED]\", contents[\"snapshot-loop-live.json\"])\n        self.assertNotIn(secret, contents[\"snapshot-loop-live.json\"])\n        self.assertNotIn(path, contents[\"snapshot-loop-live.json\"])\n        for entry in bundle[\"files\"]:\n            if entry.get(\"path\", \"\").endswith(\".json\") and not entry.get(\"skipped\"):\n                json.loads",
+   "previewTruncated": true
+  },
+  {
+   "name": "scripts/diag_bundle_cli.py",
+   "sha256": "c6a4e6c284258e3dc82d180652b6bf8c4bb527b53aed45ffddb750e953564da1",
+   "bytes": 122,
+   "producerSeat": "cli-tests",
+   "kind": "candidate_change",
+   "at": 1798211059.798,
+   "provenance": {
+    "generation": 0,
+    "exitStatus": "turn_failed"
+   },
+   "binary": false,
+   "preview": "#!/usr/bin/env python3\nfrom backend.orca.diag_bundle import main\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n",
+   "previewTruncated": false
+  },
+  {
+   "name": "handoff-0-cli-tests.json",
+   "sha256": "b0e4089c88d8f1dce73c67ea544084c98c70a98f7aee8781d6a40b744630c880",
+   "bytes": 881,
+   "producerSeat": "cli-tests",
+   "kind": "handoff",
+   "at": 1798211059.799,
+   "provenance": {
+    "generation": 0
+   },
+   "binary": false,
+   "preview": "{\n \"generation\": 0,\n \"fromSeat\": \"cli-tests\",\n \"executor\": \"codex-cli\",\n \"model\": \"gpt-5.4-mini\",\n \"exitStatus\": \"turn_failed\",\n \"changes\": {\n  \"added\": [\n   \"backend/orca/diag_bundle.py\",\n   \"backend/orca/test_diag_bundle.py\",\n   \"scripts/diag_bundle_cli.py\"\n  ],\n  \"modified\": [],\n  \"deleted\": []\n },\n \"summary\": \"\",\n \"artifacts\": [\n  {\n   \"name\": \"backend/orca/diag_bundle.py\",\n   \"sha256\": \"175b9890cc7ec92bfde9059625d5d1e75889e9006c051b6f558029b264e58cb3\"\n  },\n  {\n   \"name\": \"backend/orca/test_diag_bundle.py\",\n   \"sha256\": \"5e916bde82f66a057882ba1eac614158831af1bc8d42fb89cb0191fc9c85e20b\"\n  },\n  {\n   \"name\": \"scripts/diag_bundle_cli.py\",\n   \"sha256\": \"c6a4e6c284258e3dc82d180652b6bf8c4bb527b53aed45ffddb750e953564da1\"\n  }\n ],\n \"handoffContract\": \"Provide the CLI script, the unittest module, and a summary of test coverage and any discovered contract issues for review.\"\n}",
+   "previewTruncated": false
+  },
+  {
+   "name": "acceptance-1.json",
+   "sha256": "fd3e7eeadb12ad177b234dc7d91bd188fba3fa77d5bd1a67dabf637b5ee5b191",
+   "bytes": 2277,
+   "producerSeat": "host",
+   "kind": "host_acceptance",
+   "at": 1798211060.399,
+   "provenance": {
+    "candidateRevision": "cr-b95dff05ff72f1f75ff8"
+   },
+   "binary": false,
+   "preview": "{\n \"candidateRevision\": \"cr-b95dff05ff72f1f75ff8\",\n \"revisionStableDuringAcceptance\": true,\n \"expectedRevision\": null,\n \"revisionBindingOk\": true,\n \"functional\": [\n  {\n   \"id\": \"diag-bundle-acceptance\",\n   \"passed\": false,\n   \"outputTail\": \"{\\n \\\"passed\\\": false,\\n \\\"score\\\": \\\"8/10\\\",\\n \\\"passedCount\\\": 8,\\n \\\"totalChecks\\\": 10,\\n \\\"checks\\\": [\\n  {\\n   \\\"id\\\": \\\"module-importable\\\",\\n   \\\"passed\\\": true,\\n   \\\"detail\\\": \\\"found export_bundle and verify_bundle\\\"\\n  },\\n  {\\n   \\\"id\\\": \\\"cli-exists\\\",\\n   \\\"passed\\\": true,\\n   \\\"detail\\\": \\\"present\\\"\\n  },\\n  {\\n   \\\"id\\\": \\\"collects-runtime-and-rotated-logs\\\",\\n   \\\"passed\\\": true,\\n   \\\"detail\\\": \\\"contract=orca.diag-bundle/1 files=['context-log.jsonl', 'context-log.jsonl.1', 'health-live.json', 'snapshot-loop-live.json', 'stage-g/org-1/org.json'] hashes_ok=True\\\"\\n  },\\n  {\\n   \\\"id\\\": \\\"secret-redaction-valid-json\\\",\\n   \\\"passed\\\": true,\\n   \\\"detail\\\": \\\"leaks=0 json_valid=True\\\"\\n  },\\n  {\\n   \\\"id\\\": \\\"local-path-redaction\\\",\\n   \\\"passed\\\": true,\\n   \\\"detail\\\": \\\"path_leaks=[]\\\"\\n  },\\n  {\\n   \\\"id\\\": \\\"symlink-and-traversal-rejected\\\",\\n   \\\"passed\\\": true,\\n   \\\"detail\\\": \\\"sym_ok=True\\\"\\n  },\\n  {\\n   \\\"id\\\": \\\"byte-cap-enforced\\\",\\n   \\\"passed\\\": true,\\n   \\\"detail\\\": \\\"tot=16347 trunc=True\\\"\\n  },\\n  {\\n   \\\"id\\\": \\\"verify-valid-and-tamper-detection\\\",\\n   \\\"passed\\\": true,\\n   \\\"detail\\\": \\\"v1=True v2=False v3=False\\\"\\n  },\\n  {\\n   \\\"id\\\": \\\"cli-exit-codes\\\",\\n   \\\"passed\\\": false,\\n   \\\"detail\\\": \\\"export=1 verify_ok=1 verify_bad=1\\\"\\n  },\\n  {\\n   \\\"id\\\": \\\"unit-tests-pass\\\",\\n   \\\"passed\\\": false,\\n   \\\"detail\\\": \\\"^^\\\\nAssertionError: 2 != 0 : /usr/bin/python3: can't open file '/work/scripts/diag_bundle_cli.py': [Errno 2] No such file or directory\\\\n\\\\n\\\\n----------------------------------------------------------------------\\\\nRan 5 tests in 0.017s\\\\n\\\\nFAILED (failures=1)\\\\n\\\"\\n  }\\n ]\\n}\\n\"\n  }\n ],\n \"functionalPassed\": false,\n \"sizeAndSafetyGate\": {\n  \"changedFiles\": [\n   \"backend/orca/diag_bundle.py\",\n   \"backend/orca/test_diag_bundle.py\",",
+   "previewTruncated": true
+  },
+  {
+   "name": "backend/orca/test_diag_bundle.py",
+   "sha256": "31785300bdc0b6e38e35cdbe918d94ae2b922cf9a72585810270ed02419f1725",
+   "bytes": 5275,
+   "producerSeat": "repair-portability",
+   "kind": "candidate_change",
+   "at": 1798211093.226,
+   "provenance": {
+    "generation": 1,
+    "exitStatus": "Submitted"
+   },
+   "binary": false,
+   "preview": "import json\nimport subprocess\nimport sys\nimport tempfile\nimport unittest\nfrom pathlib import Path\n\nfrom backend.orca.diag_bundle import CONTRACT, export_bundle, verify_bundle\n\n\nclass DiagBundleTests(unittest.TestCase):\n    def setUp(self):\n        self.tmp = tempfile.TemporaryDirectory()\n        self.root = Path(self.tmp.name)\n        self.data = self.root / \"data\"\n        self.data.mkdir()\n        (self.data / \"stage-g\" / \"alpha\").mkdir(parents=True)\n\n    def tearDown(self):\n        self.tmp.cleanup()\n\n    def _write(self, rel, text):\n        path = self.data / rel\n        path.parent.mkdir(parents=True, exist_ok=True)\n        path.write_text(text, encoding=\"utf-8\")\n        return path\n\n    def test_export_collects_rotated_and_nested_and_redacts(self):\n        secret = \"sk-\" + \"a\" * 24\n        token = \"ghp-\" + \"b\" * 32\n        path = \"/home/demo/.cache/token\"\n        self._write(\"snapshot-loop-live.json\", json.dumps({\"token\": secret, \"path\": path}))\n        self._write(\"health-live.json\", json.dumps({\"auth\": f\"Bearer {token}\"}))\n        self._write(\"context-log.jsonl\", json.dumps({\"msg\": secret}) + \"\\n\" + json.dumps({\"path\": path}) + \"\\n\")\n        self._write(\"context-log.jsonl.1\", json.dumps({\"ok\": True}) + \"\\n\")\n        self._write(\"stage-g/alpha/org.json\", json.dumps({\"home\": path}))\n        bundle_path = self.root / \"bundle.json\"\n        summary = export_bundle(self.data, bundle_path)\n        self.assertTrue(summary[\"ok\"])\n        bundle = json.loads(bundle_path.read_text(encoding=\"utf-8\"))\n        self.assertEqual(bundle[\"contract\"], CONTRACT)\n        contents = {entry[\"path\"]: entry[\"content\"] for entry in bundle[\"files\"] if not entry.get(\"skipped\")}\n        self.assertIn(\"[REDACTED]\", contents[\"snapshot-loop-live.json\"])\n        self.assertNotIn(secret, contents[\"snapshot-loop-live.json\"])\n        self.assertNotIn(path, contents[\"snapshot-loop-live.json\"])\n        for entry in bundle[\"files\"]:\n            if entry.get(\"path\", \"\").endswith(\".json\") and not entry.get(\"skipped\"):\n                json.loads",
+   "previewTruncated": true
+  },
+  {
+   "name": "scripts/diag_bundle_cli.py",
+   "sha256": "5102c41d2403adf34bf9e719e3f5ebccfd52134a5b4465aa09d607967b7937b9",
+   "bytes": 282,
+   "producerSeat": "repair-portability",
+   "kind": "candidate_change",
+   "at": 1798211093.226,
+   "provenance": {
+    "generation": 1,
+    "exitStatus": "Submitted"
+   },
+   "binary": false,
+   "preview": "#!/usr/bin/env python3\nfrom pathlib import Path\nimport sys\n\nREPO_ROOT = Path(__file__).resolve().parents[1]\nif str(REPO_ROOT) not in sys.path:\n    sys.path.insert(0, str(REPO_ROOT))\n\nfrom backend.orca.diag_bundle import main\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n",
+   "previewTruncated": false
+  },
+  {
+   "name": "handoff-1-repair-portability.json",
+   "sha256": "bb986ac79a565b7b12dbed15532218264e337df27081f6d5290cccd4700cd6b3",
+   "bytes": 1311,
+   "producerSeat": "repair-portability",
+   "kind": "handoff",
+   "at": 1798211093.228,
+   "provenance": {
+    "generation": 1
+   },
+   "binary": false,
+   "preview": "{\n \"generation\": 1,\n \"fromSeat\": \"repair-portability\",\n \"executor\": \"codex-cli\",\n \"model\": \"gpt-5.4-mini\",\n \"exitStatus\": \"Submitted\",\n \"changes\": {\n  \"added\": [],\n  \"modified\": [\n   \"backend/orca/test_diag_bundle.py\",\n   \"scripts/diag_bundle_cli.py\"\n  ],\n  \"deleted\": []\n },\n \"summary\": \"Done.\\n\\n- Patched `scripts/diag_bundle_cli.py:1` to insert the repo root derived from `__file__` into `sys.path` before importing `backend.orca.diag_bundle`.\\n- Patched `backend/orca/test_diag_bundle.py:1` to resolve the CLI path relative to the repository instead of hardcoding `/work/...`.\\n- Verified `python3 -m unittest backend.orca.test_diag_bundle` passes: `OK`.\\n- Verified CLI exit codes: `export=0`, `verify_ok=0`, `verify_bad=2`.\\n\\nIf you want, I can also do a quick diff review for just these two files.\",\n \"artifacts\": [\n  {\n   \"name\": \"backend/orca/test_diag_bundle.py\",\n   \"sha256\": \"31785300bdc0b6e38e35cdbe918d94ae2b922cf9a72585810270ed02419f1725\"\n  },\n  {\n   \"name\": \"scripts/diag_bundle_cli.py\",\n   \"sha256\": \"5102c41d2403adf34bf9e719e3f5ebccfd52134a5b4465aa09d607967b7937b9\"\n  }\n ],\n \"handoffContract\": \"Hand back the two patched files with a summary of the sys.path bootstrap, the repo-relative test path, and the observed unittest and CLI exit-code results (export=0, verify_ok=0, verify_bad=2).\"\n}",
+   "previewTruncated": false
+  },
+  {
+   "name": "acceptance-2.json",
+   "sha256": "9c7004cf0f18766582c09a0791dd9c772291433f40996fe715d2bef8bb30dfc6",
+   "bytes": 2120,
+   "producerSeat": "host",
+   "kind": "host_acceptance",
+   "at": 1798211093.953,
+   "provenance": {
+    "candidateRevision": "cr-318d7995ed1720f6b943"
+   },
+   "binary": false,
+   "preview": "{\n \"candidateRevision\": \"cr-318d7995ed1720f6b943\",\n \"revisionStableDuringAcceptance\": true,\n \"expectedRevision\": null,\n \"revisionBindingOk\": true,\n \"functional\": [\n  {\n   \"id\": \"diag-bundle-acceptance\",\n   \"passed\": true,\n   \"outputTail\": \"{\\n \\\"passed\\\": true,\\n \\\"score\\\": \\\"10/10\\\",\\n \\\"passedCount\\\": 10,\\n \\\"totalChecks\\\": 10,\\n \\\"checks\\\": [\\n  {\\n   \\\"id\\\": \\\"module-importable\\\",\\n   \\\"passed\\\": true,\\n   \\\"detail\\\": \\\"found export_bundle and verify_bundle\\\"\\n  },\\n  {\\n   \\\"id\\\": \\\"cli-exists\\\",\\n   \\\"passed\\\": true,\\n   \\\"detail\\\": \\\"present\\\"\\n  },\\n  {\\n   \\\"id\\\": \\\"collects-runtime-and-rotated-logs\\\",\\n   \\\"passed\\\": true,\\n   \\\"detail\\\": \\\"contract=orca.diag-bundle/1 files=['context-log.jsonl', 'context-log.jsonl.1', 'health-live.json', 'snapshot-loop-live.json', 'stage-g/org-1/org.json'] hashes_ok=True\\\"\\n  },\\n  {\\n   \\\"id\\\": \\\"secret-redaction-valid-json\\\",\\n   \\\"passed\\\": true,\\n   \\\"detail\\\": \\\"leaks=0 json_valid=True\\\"\\n  },\\n  {\\n   \\\"id\\\": \\\"local-path-redaction\\\",\\n   \\\"passed\\\": true,\\n   \\\"detail\\\": \\\"path_leaks=[]\\\"\\n  },\\n  {\\n   \\\"id\\\": \\\"symlink-and-traversal-rejected\\\",\\n   \\\"passed\\\": true,\\n   \\\"detail\\\": \\\"sym_ok=True\\\"\\n  },\\n  {\\n   \\\"id\\\": \\\"byte-cap-enforced\\\",\\n   \\\"passed\\\": true,\\n   \\\"detail\\\": \\\"tot=16347 trunc=True\\\"\\n  },\\n  {\\n   \\\"id\\\": \\\"verify-valid-and-tamper-detection\\\",\\n   \\\"passed\\\": true,\\n   \\\"detail\\\": \\\"v1=True v2=False v3=False\\\"\\n  },\\n  {\\n   \\\"id\\\": \\\"cli-exit-codes\\\",\\n   \\\"passed\\\": true,\\n   \\\"detail\\\": \\\"export=0 verify_ok=0 verify_bad=2\\\"\\n  },\\n  {\\n   \\\"id\\\": \\\"unit-tests-pass\\\",\\n   \\\"passed\\\": true,\\n   \\\"detail\\\": \\\".....\\\\n----------------------------------------------------------------------\\\\nRan 5 tests in 0.102s\\\\n\\\\nOK\\\\n\\\"\\n  }\\n ]\\n}\\n\"\n  }\n ],\n \"functionalPassed\": true,\n \"sizeAndSafetyGate\": {\n  \"changedFiles\": [\n   \"backend/orca/diag_bundle.py\",\n   \"backend/orca/test_diag_bundle.py\",\n   \"scripts/diag_bundle_cli.py\"\n  ],\n  \"deletedFiles\": [],\n  \"violations\": [],\n  \"passed\": true\n },\n \"passed\": true,\n \"verdictNote\": \"passed requires funct",
+   "previewTruncated": true
+  }
+ ],
+ "finalChanges": {
+  "added": [
+   "backend/orca/diag_bundle.py",
+   "backend/orca/test_diag_bundle.py",
+   "scripts/diag_bundle_cli.py"
+  ],
+  "modified": [],
+  "deleted": []
+ },
+ "candidateRevision": "cr-318d7995ed1720f6b943",
+ "passed": true,
+ "wallSec": 137.3,
+ "genorgSnapshot": {
+  "contract": "genorg.org.contract.v1",
+  "revision": 11,
+  "goals": {
+   "diag-genorg": {
+    "intentGeneration": 1,
+    "envelope": {
+     "allowPaid": false,
+     "allowedActions": [
+      "build",
+      "implement",
+      "research",
+      "review",
+      "verify"
+     ],
+     "allowedSources": null,
+     "authoritySeats": [
+      "bing.1",
+      "gong.1",
+      "menxia.1",
+      "xing.1"
+     ],
+     "forbiddenPaths": [
+      "candidate/.git"
+     ],
+     "maxStations": null,
+     "memoryBudgetMb": null,
+     "writeScopes": [
+      "candidate",
+      "seats"
+     ]
+    }
+   }
+  },
+  "stations": [
+   {
+    "id": "st-diag-genorg-cli-tests-2",
+    "goalId": "diag-genorg",
+    "key": "cli-tests",
+    "responsibility": "Implement scripts/diag_bundle_cli.py with export and verify subcommands and correct exit codes, and backend/orca/test_diag_bundle.py covering collection, rotated logs, redaction, valid JSON/JSONL, symlink rejection, truncation, tamper detection, unredacted-secret detection, and CLI exit codes 0 and ",
+    "authoritySeat": "bing.1",
+    "actions": [
+     "implement"
+    ],
+    "owns": [
+     "seats/cli-tests"
+    ],
+    "state": "failed",
+    "resource": {
+     "capabilities": [
+      "python",
+      "files",
+      "review"
+     ],
+     "id": "miniswe-bwrap",
+     "kind": "local-process",
+     "memoryMb": 200,
+     "paid": false,
+     "sourceId": "local"
+    },
+    "pid": null,
+    "generation": 1,
+    "waitingFor": null,
+    "successor": null,
+    "inheritedFrom": null,
+    "staleIntent": false,
+    "artifacts": [],
+    "deliverable": ""
+   },
+   {
+    "id": "st-diag-genorg-core-1",
+    "goalId": "diag-genorg",
+    "key": "core",
+    "responsibility": "Implement backend/orca/diag_bundle.py with export_bundle and verify_bundle, including safe file collection, symlink/path-traversal rejection, secret and home-path redaction, JSON/JSONL validity preservation, max_bytes truncation, SHA-256 hashing, and verification checks. Stay within the 400-line and",
+    "authoritySeat": "bing.1",
+    "actions": [
+     "implement"
+    ],
+    "owns": [
+     "seats/core"
+    ],
+    "state": "failed",
+    "resource": {
+     "capabilities": [
+      "python",
+      "files",
+      "review"
+     ],
+     "id": "miniswe-bwrap",
+     "kind": "local-process",
+     "memoryMb": 200,
+     "paid": false,
+     "sourceId": "local"
+    },
+    "pid": null,
+    "generation": 1,
+    "waitingFor": null,
+    "successor": null,
+    "inheritedFrom": null,
+    "staleIntent": false,
+    "artifacts": [],
+    "deliverable": ""
+   },
+   {
+    "id": "st-diag-genorg-repair-portability-3",
+    "goalId": "diag-genorg",
+    "key": "repair-portability",
+    "responsibility": "Preserve the existing valid artifacts and apply minimal fixes: make scripts/diag_bundle_cli.py insert the repository root (derived from __file__) into sys.path before importing backend.orca.diag_bundle, and make backend/orca/test_diag_bundle.py locate the CLI relative to the repository rather than /",
+    "authoritySeat": "bing.1",
+    "actions": [
+     "implement"
+    ],
+    "owns": [
+     "seats/repair-portability"
+    ],
+    "state": "done",
+    "resource": {
+     "capabilities": [
+      "python",
+      "files",
+      "review"
+     ],
+     "id": "miniswe-bwrap",
+     "kind": "local-process",
+     "memoryMb": 200,
+     "paid": false,
+     "sourceId": "local"
+    },
+    "pid": null,
+    "generation": 1,
+    "waitingFor": null,
+    "successor": null,
+    "inheritedFrom": null,
+    "staleIntent": false,
+    "artifacts": [],
+    "deliverable": ""
+   }
+  ],
+  "relations": [],
+  "handoffs": [],
+  "board": [],
+  "resources": {
+   "liveStations": 0,
+   "liveProcesses": 0,
+   "memoryReservedMb": 0,
+   "limits": {
+    "allowPaid": false,
+    "boardWindow": 2000,
+    "contextBudgetBytes": 3072,
+    "leaseTtlSec": 1800,
+    "maxConcurrentStations": 8,
+    "maxStationsPerGoal": 32,
+    "memoryBudgetMb": 6144,
+    "reportGraceSec": 30
+   },
+   "hostMemoryMb": {
+    "total": 16002,
+    "available": 13569
+   }
+  }
+ }
+}

@@ -3,7 +3,9 @@
 Codex talks the Responses API to the shared Stage G budget proxy (loopback), which reserves/settles every
 call against the unified ledger and injects the real key in memory. Codex itself only sees a placeholder.
 Codex runs inside bubblewrap: only the candidate copy is writable, the host key and evidence dirs are not
-visible, and network is limited to the loopback proxy. Web search is disabled (provider rejects it).
+visible. Outer bwrap keeps --share-net so codex reaches the loopback proxy; empirically verified
+that commands inside codex -s workspace-write are blocked from all sockets (external IP, DNS, and
+loopback HTTP/bind all fail with EPERM/gaierror). Web search is disabled (provider rejects it).
 """
 from __future__ import annotations
 
@@ -93,7 +95,9 @@ def run_codex_seat(seat_run_dir: Path, candidate: Path, task: str, *, model: str
     if src_last.exists():
         shutil.copyfile(src_last, last)
     ok = rc == 0 and turns > 0 and not timed_out
+    summary = last.read_text(encoding="utf-8", errors="replace")[:2000] if last.exists() else ""
     return {"returncode": 0 if ok else (rc if rc not in (0, None) else 1), "timedOut": timed_out,
+            "summary": summary,
             "exitStatus": "Submitted" if ok else ("turn_failed" if failed else f"codex_rc_{rc}"),
             "wallSec": wall, "executor": "codex-cli", "turns": turns, "codexReportedUsage": usage,
             "stderrTail": (err or "")[-1500:], "model": model}

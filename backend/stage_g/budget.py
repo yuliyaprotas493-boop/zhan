@@ -25,6 +25,13 @@ from .registry import API_BASE, KEY_ENV, model_family  # noqa: E402
 import os  # noqa: E402
 
 
+def _stage_g_prompt_estimate(body: dict) -> int:
+    """Still conservative (~1.7x-2x actual UTF-8 code/English tokens) without blocking seats at 45% budget."""
+    msgs = body.get("messages") or body.get("input") or []
+    raw = json.dumps(body, ensure_ascii=False).encode("utf-8")
+    return max(len(raw) // 3, 16) + 8 * (len(msgs) if isinstance(msgs, list) else 1) + 16
+
+
 class _Control:
     """Minimal control object for the reused BudgetProxy (goal_web's interpreter has no minisweagent,
     which HostControl imports). The durable ledger itself is the reused BudgetLedger inside BudgetProxy."""
@@ -53,7 +60,8 @@ class UnifiedBudget:
         self.dir.mkdir(parents=True, exist_ok=True)
         self.max_total_tokens, self.max_steps = int(max_total_tokens), int(max_steps)
         self.control = _Control(self.dir, self.max_total_tokens)
-        self.proxy = BudgetProxy(self.control, upstream, lambda: os.environ.get(key_env, "")).start()
+        self.proxy = BudgetProxy(self.control, upstream, lambda: os.environ.get(key_env, ""),
+                                 max_tokens_default=4096, prompt_estimator=_stage_g_prompt_estimate).start()
         self.calls_path = self.org_dir / "model-calls.jsonl"
         self.lock = threading.Lock()
         self.steps_used = self._count_steps()
@@ -77,6 +85,14 @@ class UnifiedBudget:
     def remaining_tokens(self) -> int:
         s = self.ledger()
         return max(0, self.max_total_tokens - int(s["spent"]) - int(s["activeReserved"]))
+
+    def set_seat_cap(self, seat_tokens: int) -> None:
+        """Temporarily bound the shared proxy so one seat cannot burn another seat's or reorg's budget."""
+        spent = int(self.ledger()["spent"])
+        self.control.max_total_tokens = min(self.max_total_tokens, spent + max(1, int(seat_tokens)))
+
+    def clear_seat_cap(self) -> None:
+        self.control.max_total_tokens = self.max_total_tokens
 
     def remaining_steps(self) -> int:
         return max(0, self.max_steps - self.steps_used)

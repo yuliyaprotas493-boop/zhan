@@ -99,6 +99,7 @@ class OrgRun:
         parts = [self.spec["goal"], "",
                  f"You are seat '{seat['seat_id']}' with role '{seat['role']}'.",
                  "Responsibility: " + seat["responsibility"],
+                 "Focus strictly on your assigned responsibility; leave other seat work to them.",
                  "Handoff contract: " + (seat.get("handoff_contract") or "(none stated)"),
                  "Organization mode chosen by the planner: " + str(plan.get("mode")),
                  "Work only inside the current directory (an isolated candidate copy). No network.",
@@ -120,7 +121,8 @@ class OrgRun:
         incoming: list[dict] = []
         results = []
         reserve = 1 if plan.get("reviewer") else 0
-        for seat in topo_order(plan["seats"]):
+        ordered = topo_order(plan["seats"])
+        for idx, seat in enumerate(ordered):
             sid = seat["seat_id"]
             self.used_ids.add(sid)
             rec = {"seatId": sid, "generation": gen, "role": seat["role"], "responsibility": seat["responsibility"],
@@ -134,17 +136,24 @@ class OrgRun:
             if ids.get(sid):
                 rec["activation"] = g.activate(ids[sid])
             before = tree_hashes(candidate)
-            steps = max(1, budget.remaining_steps() - reserve)
+            left_seats = len(ordered) - idx - 1
+            avail_steps = max(1, budget.remaining_steps() - reserve - left_seats)
+            steps = max(2, min(avail_steps, max(2, round(budget.max_steps * seat["budget_share"])))) if len(ordered) > 1 else avail_steps
             share = seat.get("token_share") or budget.max_total_tokens
             runner = self.seat_runner
             if runner is run_seat and seat.get("executor") == "codex-cli":
                 runner = run_codex_seat
             rec["executor"] = "codex-cli" if runner is run_codex_seat else (
                 "mini-swe-agent" if runner is run_seat else "test-double")
-            out = runner(self.dir / "seat-runs" / f"{gen}-{sid}", candidate,
-                                   self._seat_task(seat, plan, incoming), model=seat["model"],
-                                   shared_proxy_base=budget.base_url, max_steps=steps,
-                                   max_tokens=max(1, min(int(share), budget.max_total_tokens)))
+            seat_cap = max(1, min(int(share), budget.remaining_tokens())) if len(ordered) > 1 else budget.remaining_tokens()
+            budget.set_seat_cap(seat_cap)
+            try:
+                out = runner(self.dir / "seat-runs" / f"{gen}-{sid}", candidate,
+                             self._seat_task(seat, plan, incoming), model=seat["model"],
+                             shared_proxy_base=budget.base_url, max_steps=steps,
+                             max_tokens=seat_cap)
+            finally:
+                budget.clear_seat_cap()
             changes = diff_trees(before, tree_hashes(candidate))
             calls = budget.record_seat_calls(sid, "worker", self.dir / "seat-runs" / f"{gen}-{sid}", seat["model"])
             arts = self.store.capture_changes(candidate, changes, seat_id=sid,
@@ -159,9 +168,13 @@ class OrgRun:
             if ids.get(sid):
                 rec["genorgEnd"] = (g.fail(ids[sid], f"executor rc={out.get('returncode')}") if failed
                                     else g.complete(ids[sid], str(out.get("exitStatus"))))
-            handoff = {"generation": gen, "fromSeat": sid, "exitStatus": out.get("exitStatus"), "changes": changes,
+            handoff = {"generation": gen, "fromSeat": sid, "executor": rec["executor"], "model": seat["model"],
+                       "exitStatus": out.get("exitStatus"), "changes": changes,
+                       "summary": (out.get("summary") or "")[:1200],
                        "artifacts": [{"name": a["name"], "sha256": a["sha256"]} for a in arts],
                        "handoffContract": seat.get("handoff_contract")}
+            self.store.put_bytes(f"handoff-{gen}-{sid}.json", json.dumps(handoff, ensure_ascii=False, indent=1).encode(),
+                                 seat_id=sid, kind="handoff", provenance={"generation": gen})
             incoming.append(handoff)
             self.state["handoffs"].append(handoff)
             self.state["seats"].append(rec)
@@ -202,7 +215,7 @@ class OrgRun:
         diffs = []
         for rel in (changes["modified"] + changes["added"])[:8]:
             try:
-                diffs.append(f"--- {rel}\n" + (candidate / rel).read_text(encoding="utf-8", errors="replace")[:2500])
+                diffs.append(f"--- {rel}\n" + (candidate / rel).read_text(encoding="utf-8", errors="replace")[:5000])
             except OSError:
                 pass
         prompt = {"goal": self.spec["goal"], "changes": changes,

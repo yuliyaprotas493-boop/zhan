@@ -73,6 +73,22 @@
    "cost_usd": null,
    "error": null,
    "executor": "direct-host-probe"
+  },
+  {
+   "model": "deepseek-v4.1-flash-1214",
+   "ok": true,
+   "httpStatus": 200,
+   "endpoint": "POST /v1/responses (via shared budget proxy)",
+   "responseModel": "deepseek-v4.1-flash-1214",
+   "usage": {
+    "prompt_tokens": 10384,
+    "completion_tokens": 175,
+    "total_tokens": 10559
+   },
+   "wallMs": 13900,
+   "cost_usd": null,
+   "error": null,
+   "executor": "codex-cli"
   }
  ],
  "codexCli": {
@@ -102,5 +118,28 @@
   "entries": 438,
   "namedIds": 437,
   "note": "one listed entry has an empty id; deepseek-v4.1-flash-1214 is listed; listing does not prove callability"
+ },
+ "codexNetworkBoundary": {
+  "outerSandbox": "bwrap --unshare-all --share-net (required so codex reaches loopback budget proxy)",
+  "innerSandbox": "codex exec -s workspace-write",
+  "empiricalProbesFromModelCommand": {
+   "external_ip_1.1.1.1_80": {
+    "allowed": false,
+    "error": "PermissionError: [Errno 1] Operation not permitted"
+   },
+   "external_https_example": {
+    "allowed": false,
+    "error": "URLError: [Errno -3] Temporary failure in name resolution"
+   },
+   "loopback_bind_127": {
+    "allowed": false,
+    "error": "PermissionError: [Errno 1] Operation not permitted"
+   },
+   "loopback_http_127": {
+    "allowed": false,
+    "error": "URLError: [Errno 1] Operation not permitted"
+   }
+  },
+  "conclusion": "codex process reaches loopback budget proxy; model-generated shell commands inside workspace-write cannot open external or loopback sockets"
  }
 }

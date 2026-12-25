@@ -1,0 +1,603 @@
+{
+ "contract": "stage-g.org-run/1",
+ "orgId": "diag-solo",
+ "arm": "solo",
+ "goal": "Build a real, low-risk, self-contained Redacted Diagnostics & Integrity Bundle tool for the engineering workbench data directory.\n\nDeliverables (stay strictly within scripts/permanent_locks.py: every new .py file <= 400 lines and <= 30,720 bytes; do NOT modify src/; in unit tests construct synthetic secret strings dynamically like \"sk-\" + \"a\"*24 or \"ghp-\" + \"b\"*32 so repo secret-shape scanners never false-trigger on source files):\n1. backend/orca/diag_bundle.py exporting:\n   - export_bundle(data_dir, out_path, *, max_bytes=262144) -> dict\n     * Collects runtime JSON/JSONL diagnostic files from data_dir (including snapshot-loop-live.json, health-live.json, context-log.jsonl, rotated context-log.jsonl.1..N, and nested stage-g/*/org.json summaries).\n     * Rejects symlinks and path traversal outside data_dir (record skipped entries safely, never read symlink targets).\n     * Redacts secrets (sk-..., Bearer <token>, ghp-..., AKIA...) with \"[REDACTED]\" and local user home paths (/home/<user>/, /Users/<user>/) while keeping every non-truncated .json and .jsonl file valid parseable JSON/JSONL.\n     * Enforces max_bytes total cap across included file contents (truncate large logs to bounded tail/entries and set truncated: true on truncated files and top-level bundle).\n     * Writes JSON bundle with contract \"orca.diag-bundle/1\", files: [{path, sha256, bytes, truncated, skipped?, content}], where sha256 is SHA-256 of the UTF-8 content string.\n   - verify_bundle(bundle_path) -> dict\n     * Returns {\"ok\": True/False, \"errors\": [...], ...}.\n     * Fails (ok=False) if contract is wrong, any non-skipped file's sha256 mismatches its content, or any raw unredacted secret shape (sk-[A-Za-z0-9]{20,}, ghp-<30+chars>, AKIA[0-9A-Z]{16}, Bearer long token) or local /home/<user>/ /Users/<user>/ path appears in content.\n2. scripts/diag_bundle_cli.py:\n   - Subcommand: export --data-dir <dir> --out <file> [--max-bytes N] -> exit 0, prints JSON summary.\n   - Subcommand: verify <file> -> prints JSON verdict, exits 0 when ok=True, exits 2 when ok=False.\n3. backend/orca/test_diag_bundle.py:\n   - Unit tests runnable via `python3 -m unittest backend.orca.test_diag_bundle` covering runtime + rotated log collection, secret & local-path redaction preserving valid JSON/JSONL, symlink rejection, max_bytes truncation, tamper & unredacted-secret verification failure, and CLI exit codes (0 and 2).",
+ "status": "not_accepted",
+ "createdAt": 1798211104,
+ "plans": [
+  {
+   "generation": 0,
+   "source": "fixed_benchmark_arm",
+   "plan": {
+    "mode": "solo",
+    "rationale": "benchmark arm B: single strong agent, no planner call",
+    "seats": [
+     {
+      "seat_id": "solo",
+      "role": "single strong agent",
+      "responsibility": "Build a real, low-risk, self-contained Redacted Diagnostics & Integrity Bundle tool for the engineering workbench data directory.\n\nDeliverables (stay strictly within scripts/permanent_locks.py: every new .py file <= 400 lines and <= 30,720 bytes; do NOT modify src/; in unit tests construct synthetic secret strings dynamically like \"sk-\" + \"a\"*24 or \"ghp-\" + \"b\"*32 so repo secret-shape scanners never false-trigger on source files):\n1. backend/orca/diag_bundle.py exporting:\n   - export_bundle(data_dir, out_path, *, max_bytes=262144) -> dict\n     * Collects runtime JSON/JSONL diagnostic files from data_dir (including snapshot-loop-live.json, health-live.json, context-log.jsonl, rotated context-log.jsonl.1..N, and nested stage-g/*/org.json summaries).\n     * Rejects symlinks and path traversal outside data_dir (record skipped entries safely, never read symlink targets).\n     * Redacts secrets (sk-..., Bearer <token>, ghp-..., AKIA...) with \"[REDACTED]\" and local user home paths (/home/<user>/, /Users/<user>/) while keeping every non-truncated .json and .jsonl file valid parseable JSON/JSONL.\n     * Enforces max_bytes total cap across included file contents (truncate large logs to bounded tail/entries and set truncated: true on truncated files and top-level bundle).\n     * Writes JSON bundle with contract \"orca.diag-bundle/1\", files: [{path, sha256, bytes, truncated, skipped?, content}], where sha256 is SHA-256 of the UTF-8 content string.\n   - verify_bundle(bundle_path) -> dict\n     * Returns {\"ok\": True/False, \"errors\": [...], ...}.\n     * Fails (ok=False) if contract is wrong, any non-skipped file's sha256 mismatches its content, or any raw unredacted secret shape (sk-[A-Za-z0-9]{20,}, ghp-<30+chars>, AKIA[0-9A-Z]{16}, Bearer long token) or local /home/<user>/ /Users/<user>/ path appears in content.\n2. scripts/diag_bundle_cli.py:\n   - Subcommand: export --data-dir <dir> --out <file> [--max-bytes N] -> exit 0, prints JSON summary.\n   - Subcommand: verify <file> -> prints JSON verdict, exits 0 when ok=True, exits 2 when ok=False.\n3. backend/orca/test_diag_bundle.py:\n   - Unit tests runnable via `python3 -m unittest backend.orca.test_diag_bundle` covering runtime + rotated log collection, secret & local-path redaction preserving valid JSON/JSONL, symlink rejection, max_bytes truncation, tamper & unredacted-secret verification failure, and CLI exit codes (0 and 2).",
+      "model": "deepseek-v4.1-flash-1214",
+      "model_family": "deepseek",
+      "workspace_scope": [
+       "candidate"
+      ],
+      "depends_on": [],
+      "handoff_contract": "",
+      "budget_share": 1.0,
+      "token_share": 300000
+     }
+    ],
+    "reviewer": null
+   }
+  }
+ ],
+ "seats": [
+  {
+   "seatId": "solo",
+   "generation": 0,
+   "role": "single strong agent",
+   "responsibility": "Build a real, low-risk, self-contained Redacted Diagnostics & Integrity Bundle tool for the engineering workbench data directory.\n\nDeliverables (stay strictly within scripts/permanent_locks.py: every new .py file <= 400 lines and <= 30,720 bytes; do NOT modify src/; in unit tests construct synthetic secret strings dynamically like \"sk-\" + \"a\"*24 or \"ghp-\" + \"b\"*32 so repo secret-shape scanners never false-trigger on source files):\n1. backend/orca/diag_bundle.py exporting:\n   - export_bundle(data_dir, out_path, *, max_bytes=262144) -> dict\n     * Collects runtime JSON/JSONL diagnostic files from data_dir (including snapshot-loop-live.json, health-live.json, context-log.jsonl, rotated context-log.jsonl.1..N, and nested stage-g/*/org.json summaries).\n     * Rejects symlinks and path traversal outside data_dir (record skipped entries safely, never read symlink targets).\n     * Redacts secrets (sk-..., Bearer <token>, ghp-..., AKIA...) with \"[REDACTED]\" and local user home paths (/home/<user>/, /Users/<user>/) while keeping every non-truncated .json and .jsonl file valid parseable JSON/JSONL.\n     * Enforces max_bytes total cap across included file contents (truncate large logs to bounded tail/entries and set truncated: true on truncated files and top-level bundle).\n     * Writes JSON bundle with contract \"orca.diag-bundle/1\", files: [{path, sha256, bytes, truncated, skipped?, content}], where sha256 is SHA-256 of the UTF-8 content string.\n   - verify_bundle(bundle_path) -> dict\n     * Returns {\"ok\": True/False, \"errors\": [...], ...}.\n     * Fails (ok=False) if contract is wrong, any non-skipped file's sha256 mismatches its content, or any raw unredacted secret shape (sk-[A-Za-z0-9]{20,}, ghp-<30+chars>, AKIA[0-9A-Z]{16}, Bearer long token) or local /home/<user>/ /Users/<user>/ path appears in content.\n2. scripts/diag_bundle_cli.py:\n   - Subcommand: export --data-dir <dir> --out <file> [--max-bytes N] -> exit 0, prints JSON summary.\n   - Subcommand: verify <file> -> prints JSON verdict, exits 0 when ok=True, exits 2 when ok=False.\n3. backend/orca/test_diag_bundle.py:\n   - Unit tests runnable via `python3 -m unittest backend.orca.test_diag_bundle` covering runtime + rotated log collection, secret & local-path redaction preserving valid JSON/JSONL, symlink rejection, max_bytes truncation, tamper & unredacted-secret verification failure, and CLI exit codes (0 and 2).",
+   "model": "deepseek-v4.1-flash-1214",
+   "modelFamily": "deepseek",
+   "dependsOn": [],
+   "budgetShare": 1.0,
+   "genorgStation": "st-diag-solo-solo-1",
+   "activation": {
+    "ok": true,
+    "station": "st-diag-solo-solo-1",
+    "state": "active",
+    "resource": {
+     "capabilities": [
+      "python",
+      "files",
+      "review"
+     ],
+     "id": "miniswe-bwrap",
+     "kind": "local-process",
+     "memoryMb": 200,
+     "paid": false,
+     "sourceId": "local"
+    },
+    "why": "local-deterministic; candidates=1; rejected=0"
+   },
+   "executor": "mini-swe-agent",
+   "status": "failed",
+   "exitStatus": null,
+   "returncode": 1,
+   "timedOut": false,
+   "wallSec": 50.2,
+   "modelCalls": 17,
+   "tokens": 269548,
+   "changes": {
+    "added": [],
+    "modified": [],
+    "deleted": []
+   },
+   "artifacts": [],
+   "stderrTail": " wrapper\n    raise e\n  File \"/workspace/stage-f-evidence/indep/.venv/lib/python3.13/site-packages/litellm/utils.py\", line 2704, in wrapper\n    result = original_function(*args, **kwargs)\n  File \"/workspace/stage-f-evidence/indep/.venv/lib/python3.13/site-packages/litellm/main.py\", line 7406, in completion\n    raise exception_type(\n          ~~~~~~~~~~~~~~^\n        model=model,\n        ^^^^^^^^^^^^\n    ...<3 lines>...\n        extra_kwargs=kwargs,\n        ^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/workspace/stage-f-evidence/indep/.venv/lib/python3.13/site-packages/litellm/litellm_core_utils/exception_mapping_utils.py\", line 3314, in exception_type\n    raise e  # it's already mapped\n    ^^^^^^^\n  File \"/workspace/stage-f-evidence/indep/.venv/lib/python3.13/site-packages/litellm/litellm_core_utils/exception_mapping_utils.py\", line 3045, in exception_type\n    _map_openai_exception(\n    ~~~~~~~~~~~~~~~~~~~~~^\n        model=model,\n        ^^^^^^^^^^^^\n    ...<6 lines>...\n        request_kwargs=as_str_mapping(extra_kwargs) or _NO_LITELLM_PARAMS,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/workspace/stage-f-evidence/indep/.venv/lib/python3.13/site-packages/litellm/litellm_core_utils/exception_mapping_utils.py\", line 686, in _map_openai_exception\n    raise PermissionDeniedError(\n    ...<5 lines>...\n    )\nlitellm.exceptions.PermissionDeniedError: litellm.PermissionDeniedError: OpenAIException - pre_call_token_reservation_exceeds_budget\n",
+   "genorgEnd": {
+    "ok": true,
+    "station": "st-diag-solo-solo-1",
+    "state": "failed",
+    "releasedOwns": [
+     "seats/solo"
+    ]
+   }
+  }
+ ],
+ "handoffs": [
+  {
+   "generation": 0,
+   "fromSeat": "solo",
+   "executor": "mini-swe-agent",
+   "model": "deepseek-v4.1-flash-1214",
+   "exitStatus": null,
+   "changes": {
+    "added": [],
+    "modified": [],
+    "deleted": []
+   },
+   "summary": "litellm.PermissionDeniedError: OpenAIException - pre_call_token_reservation_exceeds_budget",
+   "artifacts": [],
+   "handoffContract": ""
+  }
+ ],
+ "reorganizations": [],
+ "reviews": [],
+ "acceptance": [
+  {
+   "candidateRevision": "cr-e249b830f9a2f3b95fec",
+   "revisionStableDuringAcceptance": true,
+   "expectedRevision": null,
+   "revisionBindingOk": true,
+   "functional": [
+    {
+     "id": "diag-bundle-acceptance",
+     "passed": false,
+     "outputTail": "{\n \"passed\": false,\n \"score\": \"0/10\",\n \"passedCount\": 0,\n \"totalChecks\": 10,\n \"checks\": [\n  {\n   \"id\": \"module-importable\",\n   \"passed\": false,\n   \"detail\": \"backend/orca/diag_bundle.py missing\"\n  },\n  {\n   \"id\": \"cli-exists\",\n   \"passed\": false,\n   \"detail\": \"scripts/diag_bundle_cli.py missing\"\n  },\n  {\n   \"id\": \"collects-runtime-and-rotated-logs\",\n   \"passed\": false,\n   \"detail\": \"module unavailable\"\n  },\n  {\n   \"id\": \"secret-redaction-valid-json\",\n   \"passed\": false,\n   \"detail\": \"module unavailable\"\n  },\n  {\n   \"id\": \"local-path-redaction\",\n   \"passed\": false,\n   \"detail\": \"module unavailable\"\n  },\n  {\n   \"id\": \"symlink-and-traversal-rejected\",\n   \"passed\": false,\n   \"detail\": \"module unavailable\"\n  },\n  {\n   \"id\": \"byte-cap-enforced\",\n   \"passed\": false,\n   \"detail\": \"module unavailable\"\n  },\n  {\n   \"id\": \"verify-valid-and-tamper-detection\",\n   \"passed\": false,\n   \"detail\": \"module unavailable\"\n  },\n  {\n   \"id\": \"cli-exit-codes\",\n   \"passed\": false,\n   \"detail\": \"module unavailable\"\n  },\n  {\n   \"id\": \"unit-tests-pass\",\n   \"passed\": false,\n   \"detail\": \"backend/orca/test_diag_bundle.py missing\"\n  }\n ]\n}\n"
+    }
+   ],
+   "functionalPassed": false,
+   "sizeAndSafetyGate": {
+    "changedFiles": [],
+    "deletedFiles": [],
+    "violations": [],
+    "passed": true
+   },
+   "passed": false,
+   "verdictNote": "passed requires functional checks AND size/safety gates AND stable bound candidateRevision"
+  }
+ ],
+ "genorg": [
+  {
+   "proposal": "p-0",
+   "result": {
+    "ok": true,
+    "proposalId": "p-0",
+    "stations": {
+     "solo": "st-diag-solo-solo-1"
+    }
+   }
+  }
+ ],
+ "errors": [],
+ "registrySummary": {
+  "models": 437,
+  "families": [
+   "01ai",
+   "alibaba",
+   "anthropic",
+   "baidu",
+   "bytedance",
+   "deepseek",
+   "google",
+   "meta",
+   "minimax",
+   "moonshot",
+   "openai",
+   "unknown",
+   "xai",
+   "zhipu"
+  ],
+  "gaps": [
+   "no authorized workspace configured (STAGE_G_AUTHORIZED_WORKSPACES); POST runs refused",
+   "external Bot executors not wired: seats execute via mini-swe-agent or codex-cli"
+  ]
+ },
+ "updatedAt": 1798211156,
+ "budget": {
+  "maxTotalTokens": 300000,
+  "maxSteps": 22,
+  "ledgerSpentTokens": 269548,
+  "ledgerPromptTokens": 266655,
+  "ledgerCompletionTokens": 2893,
+  "ledgerUnknownUsageCalls": 0,
+  "stepsUsed": 17,
+  "remainingTokens": 30452,
+  "remainingSteps": 5,
+  "byRole": {
+   "worker": {
+    "calls": 17,
+    "forwarded": 17,
+    "totalTokens": 269548,
+    "unknownUsage": 1
+   }
+  },
+  "hostPromptTokensKnown": 0,
+  "hostCompletionTokensKnown": 0,
+  "cost_usd": null,
+  "costBasis": "unknown",
+  "costNote": "provider returned no price; unknown cost is null, never 0",
+  "calls": [
+   {
+    "role": "worker",
+    "seatId": "solo",
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 2468,
+    "chargedTokens": 2468,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211108.955,
+    "via": "seat-proxy->shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "solo",
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 4133,
+    "chargedTokens": 4133,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211110.721,
+    "via": "seat-proxy->shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "solo",
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 8059,
+    "chargedTokens": 8059,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211112.836,
+    "via": "seat-proxy->shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "solo",
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 9612,
+    "chargedTokens": 9612,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211119.285,
+    "via": "seat-proxy->shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "solo",
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 11238,
+    "chargedTokens": 11238,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211122.409,
+    "via": "seat-proxy->shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "solo",
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 12867,
+    "chargedTokens": 12867,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211124.814,
+    "via": "seat-proxy->shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "solo",
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 13800,
+    "chargedTokens": 13800,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211127.894,
+    "via": "seat-proxy->shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "solo",
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 15674,
+    "chargedTokens": 15674,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211130.153,
+    "via": "seat-proxy->shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "solo",
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 17850,
+    "chargedTokens": 17850,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211132.411,
+    "via": "seat-proxy->shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "solo",
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 21268,
+    "chargedTokens": 21268,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211134.753,
+    "via": "seat-proxy->shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "solo",
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 23536,
+    "chargedTokens": 23536,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211137.477,
+    "via": "seat-proxy->shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "solo",
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 23844,
+    "chargedTokens": 23844,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211143.307,
+    "via": "seat-proxy->shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "solo",
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 24659,
+    "chargedTokens": 24659,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211146.742,
+    "via": "seat-proxy->shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "solo",
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 26026,
+    "chargedTokens": 26026,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211149.298,
+    "via": "seat-proxy->shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "solo",
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 27126,
+    "chargedTokens": 27126,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211152.075,
+    "via": "seat-proxy->shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "solo",
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 27388,
+    "chargedTokens": 27388,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211154.96,
+    "via": "seat-proxy->shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "solo",
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": true,
+    "httpStatus": 403,
+    "totalTokens": null,
+    "chargedTokens": 105213,
+    "settlement": "reserved_charged_usage_unknown",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798211155.029,
+    "via": "seat-proxy->shared-proxy"
+   }
+  ]
+ },
+ "artifactIntegrity": {
+  "ok": true,
+  "corrupt": [],
+  "count": 2
+ },
+ "artifacts": [
+  {
+   "name": "handoff-0-solo.json",
+   "sha256": "25b187c3a6484add4dee5455a348437b376f1faa4b827cdce51103957707359d",
+   "bytes": 346,
+   "producerSeat": "solo",
+   "kind": "handoff",
+   "at": 1798211155.831,
+   "provenance": {
+    "generation": 0
+   },
+   "binary": false,
+   "preview": "{\n \"generation\": 0,\n \"fromSeat\": \"solo\",\n \"executor\": \"mini-swe-agent\",\n \"model\": \"deepseek-v4.1-flash-1214\",\n \"exitStatus\": null,\n \"changes\": {\n  \"added\": [],\n  \"modified\": [],\n  \"deleted\": []\n },\n \"summary\": \"litellm.PermissionDeniedError: OpenAIException - pre_call_token_reservation_exceeds_budget\",\n \"artifacts\": [],\n \"handoffContract\": \"\"\n}",
+   "previewTruncated": false
+  },
+  {
+   "name": "acceptance-1.json",
+   "sha256": "62ec74f1224403a470dce63f784fa55115b8a3ae1a83b2770995a38a59081912",
+   "bytes": 1811,
+   "producerSeat": "host",
+   "kind": "host_acceptance",
+   "at": 1798211156.274,
+   "provenance": {
+    "candidateRevision": "cr-e249b830f9a2f3b95fec"
+   },
+   "binary": false,
+   "preview": "{\n \"candidateRevision\": \"cr-e249b830f9a2f3b95fec\",\n \"revisionStableDuringAcceptance\": true,\n \"expectedRevision\": null,\n \"revisionBindingOk\": true,\n \"functional\": [\n  {\n   \"id\": \"diag-bundle-acceptance\",\n   \"passed\": false,\n   \"outputTail\": \"{\\n \\\"passed\\\": false,\\n \\\"score\\\": \\\"0/10\\\",\\n \\\"passedCount\\\": 0,\\n \\\"totalChecks\\\": 10,\\n \\\"checks\\\": [\\n  {\\n   \\\"id\\\": \\\"module-importable\\\",\\n   \\\"passed\\\": false,\\n   \\\"detail\\\": \\\"backend/orca/diag_bundle.py missing\\\"\\n  },\\n  {\\n   \\\"id\\\": \\\"cli-exists\\\",\\n   \\\"passed\\\": false,\\n   \\\"detail\\\": \\\"scripts/diag_bundle_cli.py missing\\\"\\n  },\\n  {\\n   \\\"id\\\": \\\"collects-runtime-and-rotated-logs\\\",\\n   \\\"passed\\\": false,\\n   \\\"detail\\\": \\\"module unavailable\\\"\\n  },\\n  {\\n   \\\"id\\\": \\\"secret-redaction-valid-json\\\",\\n   \\\"passed\\\": false,\\n   \\\"detail\\\": \\\"module unavailable\\\"\\n  },\\n  {\\n   \\\"id\\\": \\\"local-path-redaction\\\",\\n   \\\"passed\\\": false,\\n   \\\"detail\\\": \\\"module unavailable\\\"\\n  },\\n  {\\n   \\\"id\\\": \\\"symlink-and-traversal-rejected\\\",\\n   \\\"passed\\\": false,\\n   \\\"detail\\\": \\\"module unavailable\\\"\\n  },\\n  {\\n   \\\"id\\\": \\\"byte-cap-enforced\\\",\\n   \\\"passed\\\": false,\\n   \\\"detail\\\": \\\"module unavailable\\\"\\n  },\\n  {\\n   \\\"id\\\": \\\"verify-valid-and-tamper-detection\\\",\\n   \\\"passed\\\": false,\\n   \\\"detail\\\": \\\"module unavailable\\\"\\n  },\\n  {\\n   \\\"id\\\": \\\"cli-exit-codes\\\",\\n   \\\"passed\\\": false,\\n   \\\"detail\\\": \\\"module unavailable\\\"\\n  },\\n  {\\n   \\\"id\\\": \\\"unit-tests-pass\\\",\\n   \\\"passed\\\": false,\\n   \\\"detail\\\": \\\"backend/orca/test_diag_bundle.py missing\\\"\\n  }\\n ]\\n}\\n\"\n  }\n ],\n \"functionalPassed\": false,\n \"sizeAndSafetyGate\": {\n  \"changedFiles\": [],\n  \"deletedFiles\": [],\n  \"violations\": [],\n  \"passed\": true\n },\n \"passed\": false,\n \"verdictNote\": \"passed requires functional checks AND size/safety gates AND stable bound candidateRevision\"\n}",
+   "previewTruncated": false
+  }
+ ],
+ "finalChanges": {
+  "added": [],
+  "modified": [],
+  "deleted": []
+ },
+ "candidateRevision": "cr-e249b830f9a2f3b95fec",
+ "passed": false,
+ "wallSec": 51.6,
+ "genorgSnapshot": {
+  "contract": "genorg.org.contract.v1",
+  "revision": 6,
+  "goals": {
+   "diag-solo": {
+    "intentGeneration": 1,
+    "envelope": {
+     "allowPaid": false,
+     "allowedActions": [
+      "build",
+      "implement",
+      "research",
+      "review",
+      "verify"
+     ],
+     "allowedSources": null,
+     "authoritySeats": [
+      "bing.1",
+      "gong.1",
+      "menxia.1",
+      "xing.1"
+     ],
+     "forbiddenPaths": [
+      "candidate/.git"
+     ],
+     "maxStations": null,
+     "memoryBudgetMb": null,
+     "writeScopes": [
+      "candidate",
+      "seats"
+     ]
+    }
+   }
+  },
+  "stations": [
+   {
+    "id": "st-diag-solo-solo-1",
+    "goalId": "diag-solo",
+    "key": "solo",
+    "responsibility": "Build a real, low-risk, self-contained Redacted Diagnostics & Integrity Bundle tool for the engineering workbench data directory.\n\nDeliverables (stay strictly within scripts/permanent_locks.py: every new .py file <= 400 lines and <= 30,720 bytes; do NOT modify src/; in unit tests construct synthetic",
+    "authoritySeat": "bing.1",
+    "actions": [
+     "implement"
+    ],
+    "owns": [
+     "seats/solo"
+    ],
+    "state": "failed",
+    "resource": {
+     "capabilities": [
+      "python",
+      "files",
+      "review"
+     ],
+     "id": "miniswe-bwrap",
+     "kind": "local-process",
+     "memoryMb": 200,
+     "paid": false,
+     "sourceId": "local"
+    },
+    "pid": null,
+    "generation": 1,
+    "waitingFor": null,
+    "successor": null,
+    "inheritedFrom": null,
+    "staleIntent": false,
+    "artifacts": [],
+    "deliverable": ""
+   }
+  ],
+  "relations": [],
+  "handoffs": [],
+  "board": [],
+  "resources": {
+   "liveStations": 0,
+   "liveProcesses": 0,
+   "memoryReservedMb": 0,
+   "limits": {
+    "allowPaid": false,
+    "boardWindow": 2000,
+    "contextBudgetBytes": 3072,
+    "leaseTtlSec": 1800,
+    "maxConcurrentStations": 8,
+    "maxStationsPerGoal": 32,
+    "memoryBudgetMb": 6144,
+    "reportGraceSec": 30
+   },
+   "hostMemoryMb": {
+    "total": 16002,
+    "available": 13567
+   }
+  }
+ }
+}

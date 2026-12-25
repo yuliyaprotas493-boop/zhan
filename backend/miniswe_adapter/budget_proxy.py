@@ -69,11 +69,12 @@ def sse_usage(raw: bytes):
 
 class BudgetProxy:
     def __init__(self, control, upstream_base: str, secret_getter, *, max_tokens_default: int = 8192,
-                 cost_cap_usd: float | None = None, require_known_cost: bool = False):
+                 cost_cap_usd: float | None = None, require_known_cost: bool = False, prompt_estimator=None):
         self.control = control
         self.upstream = upstream_base.rstrip("/")
         self._secret = secret_getter  # callable returning the real key; kept only in memory
         self.max_tokens_default = max_tokens_default
+        self._estimator = prompt_estimator or estimate_prompt_tokens
         self.cost_cap_usd = cost_cap_usd
         self.require_known_cost = require_known_cost or cost_cap_usd is not None
         self.upstream_timeout = float(os.environ.get("MINISWE_PROXY_TIMEOUT_SEC", "600") or 600)
@@ -110,7 +111,7 @@ class BudgetProxy:
         self.control.save_state()
 
     def reserve(self, body: dict) -> tuple[bool, dict]:
-        est = estimate_prompt_tokens(body)
+        est = self._estimator(body)
         mt = body.get("max_tokens") or body.get("max_completion_tokens") or self.max_tokens_default
         need = est + int(mt)
         with self.lock:

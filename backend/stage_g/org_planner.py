@@ -191,8 +191,12 @@ def topo_order(seats: list[dict]) -> list[dict]:
 
 
 def _registry_brief(registry: dict) -> list[dict]:
+    avail = [{"id": m["id"], "family": m["model_family"], "status": m["status"]}
+             for m in registry.get("models", []) if m.get("status") == "available"]
+    if avail:
+        return avail
     return [{"id": m["id"], "family": m["model_family"], "status": m["status"]}
-            for m in registry.get("models", []) if m.get("status") in ("available", "unverified")]
+            for m in registry.get("models", []) if m.get("status") == "unverified"][:20]
 
 
 class OrgPlanner:
@@ -212,9 +216,15 @@ class OrgPlanner:
                            "executors": [{"id": e.get("id"), "status": e.get("status")}
                                          for e in self.registry.get("executors", [])],
                            "unifiedBudget": budget_caps,
-                           "executionNotes": "Each seat is a real mini-swe-agent running shell commands in a "
-                                             "bwrap sandbox on an isolated candidate copy, no network. Planner, "
-                                             "reviewer and reorganization calls also consume the unified budget."},
+                           "executionNotes": "Each seat runs in an isolated sandbox on the shared candidate copy "
+                                             "with a fresh context window (avoiding long-history token bloat). "
+                                             "Available executors: codex-cli (native file/shell agent, ~16k prompt "
+                                             "tokens/turn overhead, works best with >=100k token share and gpt-5.4-mini "
+                                             "or deepseek-v4.1-flash-1214) and mini-swe-agent (lightweight bash loop "
+                                             "in bwrap, ~1.5k initial prompt). Use mode=team (2 seats is often optimal "
+                                             "within 300k tokens) when a task has distinct modules/contracts/tests; "
+                                             "reserve at least one verified model family EXCLUSIVELY for the reviewer "
+                                             "(not used by any worker seat) so independent review is cross_family."},
                           ensure_ascii=False)
         got = self._ask("planner", user)
         verdict = validate_plan(got["raw"], self.registry, budget_caps)

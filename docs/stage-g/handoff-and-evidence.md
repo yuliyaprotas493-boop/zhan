@@ -2,68 +2,60 @@
 
 分支 `stage-g/real-genorg`，底座 `e4143dd`（`stage-f/real-project`），依据产品总纲 v1.2（`6a0bf1f`）。`main`、`src/` 未改。
 
-## 1. 真实能力清单
-- `GET https://api.openai-next.com/v1/models`：HTTP 200，438 条，其中 437 个非空 id。列出 `deepseek-v4.1-flash-1214`。列出不等于可调用。
-- 最小真实调用（同一已授权密钥，chat/completions）：
-  - `deepseek-v4.1-flash-1214`（deepseek）：HTTP 200，返回 PONG，45 tokens。
-  - `gpt-5.4-mini`（openai）：HTTP 200，返回 PONG，16 tokens。
-  - `glm-5.3-flash`（zhipu）：HTTP 200，返回 PONG，21 tokens。
-  - `claude-haiku-4-5`：HTTP 503 `model_not_found`。
-  - `gemini-2.5-flash`：HTTP 503。
-  - 因此已验证可调用的家族有 3 个：deepseek、openai、zhipu。
+## 1. 真实能力清单与网络边界实测
+- `GET https://api.openai-next.com/v1/models`：HTTP 200，438 条（437 个非空 id）。列出不等于可调用。
+- 最小真实调用（同一已授权密钥 `$STAGE_E_TEST_API_KEY`）：
+  - `deepseek-v4.1-flash-1214`（deepseek）：HTTP 200，45 tokens，`available`。
+  - `gpt-5.4-mini`（openai）：HTTP 200，16 tokens，`available`。
+  - `glm-5.3-flash`（zhipu）：HTTP 200，21 tokens，`available`。
+  - `claude-haiku-4-5`：HTTP 503（`model_not_found`）；`gemini-2.5-flash`：HTTP 503。
 - 执行器：
-  - `mini-swe-agent` 3.1.0（`/workspace/stage-f-evidence/indep/.venv`），available。
-  - `codex-cli 0.180.0`（`@openai/codex`，安装在 `/workspace/stage-g-tools`），真实运行成功：直接冒烟返回 PONG；作为工位在 bwrap 内、经统一预算代理创建了目标文件，账本结算 10559 tokens，未知用量 0。
-  - Codex 注意：0.180.0 不再支持 `wire_api = "chat"`，必须用 responses；它默认带 web_search 工具，提供方对此返回 HTTP 400，需 `--web-search disabled`。
-- bubblewrap 0.12.0 可用。外部 Bot 没有接入。
+  - `mini-swe-agent` 3.1.0（`/workspace/stage-f-evidence/indep/.venv`），`available`。
+  - `codex-cli` 0.180.0（`@openai/codex`，本地安装在 `/workspace/stage-g-tools`），`available`（需 Responses API 且 `--web-search disabled`）。
+- Codex 沙箱网络边界实测（外层 `bwrap --unshare-all --share-net` + 内层 `codex exec -s workspace-write`）：
+  - codex 主进程可访问回环预算代理（`127.0.0.1:<port>`）；
+  - 模型在 `workspace-write` 内执行的命令实测全部被拦截：外网 IP `1.1.1.1:80`（`PermissionError: Operation not permitted`）、外网 HTTPS `example.com`（DNS 解析失败）、回环 `127.0.0.1` bind 与回环 HTTP（`Operation not permitted`）。
 - 证据：`docs/stage-g/evidence/capability-probes.json`。
 
-## 2. 架构
-- `backend/stage_g/registry.py`：能力清单，只根据环境变量、实时列表和真实调用记录给出状态。
-- `backend/stage_g/org_planner.py`：模型决定 solo/team、工位数、职责、模型、执行器、依赖、预算份额；宿主准入检查模型是否在清单内、路径范围、禁止联网、预算份额之和 ≤ 1、依赖无环。
-- `backend/stage_g/org_runner.py`：按依赖顺序执行真实工位，交接共享产物，宿主验收，独立复核，失败后重组（保留有效产物与失败证据）。复用 genorg 的提案准入与生命周期。
-- `backend/stage_g/budget.py`：一个共享 `BudgetProxy` + SQLite 账本。工位代理的上游指向共享代理，规划、工位、复核、重组的调用都记入同一上限。费用未知记 `null`。
-- `backend/stage_g/codex_exec.py`：Codex 工位，bwrap 内运行，只看到占位密钥。
-- `backend/stage_g/artifacts.py`：按 SHA-256 存储的共享产物与来源记录。
-- `backend/stage_g/api.py` + `stage_e_mount.py` 的最小分发。
-- `budget_proxy.py` 小改：流式 Responses 响应也能按实际用量结算（原逻辑会按预留量计）。miniswe_adapter 28/28 通过。
-- 复核独立性：规划器选的复核模型若与工位同家族，宿主改选一个已验证的其他家族模型，并记录 `reviewerSelectedBy`。标签始终按实际模型计算。
+## 2. 架构与关键加固
+- `backend/stage_g/registry.py`：能力清单，区分 `available`（有真实调用成功记录）/ `unverified` / `unavailable`；费用未知记 `null`。
+- `backend/stage_g/org_planner.py`：模型动态决定 `solo`/`team`、工位数、职责、模型家族、执行器、依赖与预算份额；宿主只做权威与安全准入校验。
+- `backend/stage_g/org_runner.py`：按依赖拓扑执行真实工位、按份额分配步数与单工位 token 上限、记录带 SHA-256 的交接包与共享产物、宿主外部验收、独立跨家族复核、失败后保留有效产物并动态重组修复。复用 `backend/genorg/` 生命周期与 `backend/miniswe_adapter/` 沙箱与验收。
+- `backend/stage_g/budget.py` + `backend/miniswe_adapter/budget_proxy.py`：单一共享 `BudgetProxy` + SQLite WAL 账本；支持流式 Responses 用量结算；支持单工位临时上限隔离（防止单个工位耗尽整队预算）；`cost_usd: null`。
+- `backend/stage_g/codex_exec.py` / `seat_exec.py` / `artifacts.py` / `api.py` + `backend/orca/stage_e_mount.py` 同源挂载（`goal_web.py` 未改）。
 
-## 3. 真实对照
-任务：只运行 `snapshot_loop.py` 时让 `context-log.jsonl` 有上限。每臂上限 16 步、200,000 tokens。
+## 3. 真实未解决多步骤任务对照（等预算：22 步 / 300,000 tokens）
+任务：在隔离仓库副本上从零实现「脱敏诊断包与防篡改校验工具」（`backend/orca/diag_bundle.py` + `scripts/diag_bundle_cli.py` + `backend/orca/test_diag_bundle.py`），含运行时与轮转日志收集、密钥与本机路径脱敏且保持 JSON/JSONL 合法、符号链接与路径逃逸拦截、总字节上限截断、篡改与未脱敏密钥校验、CLI 退出码（0/2）与单测。
 
-基线事实：`e4143dd` 已经满足该要求。预置 535,440 字节日志后运行 `--once`，日志轮转到 `.1`，当前文件 440 字节，连续多轮不变；热点测试 7/7 通过。
+外部宿主验收脚本 `/workspace/stage-g-tools/accept_diag_bundle.py`（位于候选区外，10 项确定性检查）+ 宿主 `size_and_safety_gate`。
 
-| 项目 | A 动态组织 | B 等预算单 Agent |
-|---|---|---|
-| 规划决定 | 模型选择 solo，1 个工位 `impl`，mini-swe-agent，deepseek | 固定单工位，mini-swe-agent，deepseek |
-| 宿主验收 | 通过 | 通过 |
-| 文件改动 | 无 | 无 |
-| candidateRevision | cr-e249b830f9a2f3b95fec | cr-e249b830f9a2f3b95fec |
-| 账本 tokens | 95,611（规划 16,194 + 工位 78,626 + 复核 791） | 123,383 |
-| 计入步数的调用 | 8 | 10 |
-| 墙钟 | 49.3 s | 48.0 s |
-| 工位进程 | 退出码 1：下一次调用被调用前 token 预留门拒绝 | 同左 |
-| 复核 | `glm-5.3-flash`，cross_family，判定 pass | 无复核工位 |
-| 费用 | null（unknown） | null（unknown） |
+| 对照臂 | 组织形态 / 模型与执行器 | 外部验收 | 安全/大小门 | 改动文件 | 账本 Tokens | 步数 | 墙钟 | 独立复核 | 费用 |
+|---|---|---|---|---|---|---|---|---|---|
+| 基线 `e4143dd` | 无 | **0/10 FAIL** | — | 0 | 0 | 0 | — | — | — |
+| **Arm A：动态多工位组织** | **team（3 家族）**：Gen0 `core`（deepseek+codex）+ `cli-tests`（gpt-5.4-mini+codex）→ 跨家族复核 `glm-5.3-flash`（zhipu）→ Gen1 重组 `repair-portability`（gpt-5.4-mini+codex） | **10/10 PASS**（`accepted`） | **PASS**（0 违规） | +3 | 276,863（0 未知） | 22 | 137.3 s | `cross_family`（Gen0 fail→定位缺陷；Gen1 pass） | `null` |
+| Arm B1：等预算单 Agent（Stage F 默认） | solo：`deepseek-v4.1-flash-1214` + `mini-swe-agent` | **0/10 FAIL** | PASS | 0 | 269,548 | 17 | 51.6 s | 无 | `null` |
+| Arm B2：等预算强单 Agent 对照 | solo：`gpt-5.4-mini` + `codex-cli`（无规划/复核/重组） | **9/10 FAIL**（`cli-exit-codes` 失败） | PASS | +3 | 258,770 | 15 | 54.7 s | 无 | `null` |
 
-结论：质量打平。两边都没有改文件，也都通过同一套外部验收，因为基线本身已满足任务。A 用的 tokens 更少，但 A 包含规划与复核开销后仍少于 B。这不是组织协作带来的收益证明：模型对本任务选择了 solo，真实运行没有出现多工位交接或重组。多工位交接与重组只在本地 mock 上游的测试中验证过。
+优势证据链（全部来自真实调用）：
+1. **单工位上限防雪崩**：Gen0 工位 `core`（deepseek）在 84,915 tokens 处触发单工位上限停滞，但未耗尽整队预算；工位 `cli-tests`（gpt-5.4-mini）以干净上下文接手，一次交付 3 个文件达到 8/10。
+2. **真跨家族独审发现真缺陷**：第三家族 `glm-5.3-flash`（zhipu）独立审查出 `scripts/diag_bundle_cli.py` 缺少 `sys.path` 引导与单测硬编码沙箱路径 `/work` 两处可移植性缺陷。
+3. **动态重组保留有效产物并定点修复**：重组保留已有 3 份产物，仅派生 `repair-portability` 修改 2 个文件并正常提交，最终 10/10 通过且独审 `pass`。同等预算下的两个单 Agent 对照（含同模型同执行器的 B2）均未能通过验收。
 
-证据：`docs/stage-g/evidence/benchmark-real-comparison.json`，原始记录在 `benchmark-arm-genorg/` 与 `benchmark-arm-solo/`。
+证据路径：`docs/stage-g/evidence/benchmark-real-comparison.json`，原始目录 `benchmark-diag-genorg/`、`benchmark-diag-solo-deepseek/`、`benchmark-diag-solo-codex-gpt/`。
 
-## 4. 验证命令
-```
-PYTHONPATH=backend python3 -m unittest stage_g.tests.test_stage_g -v
-PYTHONPATH=backend python3 -m unittest discover -s backend/stage_e -p 'test_*.py'
-python3 backend/orca/test_goal_web.py
-PYTHONPATH=backend /workspace/stage-f-evidence/indep/.venv/bin/python -m unittest discover -s backend/miniswe_adapter -p 'test_*.py'
-python3 scripts/permanent_locks.py fast --base-ref 7709819
-```
+## 4. 回归与门禁验证
+- `stage_e` 此前在隔离克隆失败的 4 项根因：`scripts/stage-e-validate-declaration.mjs` 依赖 gitignored 的 `node_modules`（`rolldown`）。在隔离目录执行 `npm ci` 后，`stage_e` **170/170** 通过。
+- 验证命令：
+  - `PYTHONPATH=backend python3 -m unittest stage_g.tests.test_stage_g -v`
+  - `PYTHONPATH=backend python3 -m unittest discover -s backend/stage_e -p 'test_*.py'`
+  - `python3 backend/orca/test_goal_web.py`
+  - `(cd backend/genorg && python3 -m unittest discover -s . -p 'test_*.py')`
+  - `PYTHONPATH=backend /workspace/stage-f-evidence/indep/.venv/bin/python -m unittest discover -s backend/miniswe_adapter -p 'test_*.py'`
+  - `python3 scripts/permanent_locks.py fast --base-ref 7709819`
+  - `python3 scripts/gate-push-scan.py .`
 
-## 5. 缺口
-- 真实对照任务在基线上已经完成，区分度低；需要一个基线尚未解决的低风险任务才能比较组织收益。
-- 真实运行中工位因预留门提前结束，没有正常提交。
-- Codex 工位需要宿主网络命名空间访问回环代理（`--share-net`），命令级网络隔离依赖 Codex 自身沙箱，未单独验证。
-- POST 启动需要配置 `STAGE_G_AUTHORIZED_WORKSPACES`。
-- 外部 Bot 未接入。
-- Claude 与 Gemini 在列表中，但本次真实调用失败。
+## 5. 剩余诚实边界
+- 费用未知仍记 `null`（提供方响应不含价格）。
+- Arm A 换取 10/10 通过的代价是更长墙钟（137.3s vs 54.7s）与略高 token 用量（276.9k vs 258.8k）。
+- 外部 Bot 执行器尚未接线；Claude 与 Gemini 在 `/v1/models` 列出但本次真实调用返回 503。
+- `POST /api/stage-g/orgs` 需显式配置 `STAGE_G_AUTHORIZED_WORKSPACES` 才会受理。

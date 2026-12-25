@@ -22,6 +22,9 @@ def _model(*a, **k):
     m = os.environ.get("MINISWE_MODEL")
     if m:
         k["model_name"] = "openai/" + m
+    mk = k.get("model_kwargs")
+    if isinstance(mk, dict):
+        mk["max_tokens"] = int(os.environ.get("STAGE_G_SEAT_MAX_OUT", "4096"))
     return _orig(*a, **k)
 r.LitellmModel = _model
 sys.argv = [sys.argv[1]] + sys.argv[2:]
@@ -44,7 +47,7 @@ def run_seat(seat_run_dir: Path, candidate: Path, task: str, *, model: str, shar
            "MINISWE_API_BASE": shared_proxy_base, "MINISWE_KEY_ENV": "STAGE_G_SEAT_PLACEHOLDER",
            "STAGE_G_SEAT_PLACEHOLDER": "proxy-managed-placeholder",
            "MINISWE_MODEL": model, "MINISWE_MAX_STEPS": str(max(1, int(max_steps))),
-           "MINISWE_MAX_TOKENS": str(max(1, int(max_tokens))),
+           "MINISWE_MAX_TOKENS": str(max(1, int(max_tokens) * 2)),
            "MINISWE_E_GOAL_ID": "stage-g-" + seat_run_dir.name}
     t0 = time.monotonic()
     try:
@@ -67,6 +70,18 @@ def run_seat(seat_run_dir: Path, candidate: Path, task: str, *, model: str, shar
     (seat_run_dir / "seat-stdout.txt").write_text(out or "", encoding="utf-8")
     (seat_run_dir / "seat-stderr.txt").write_text((err or "")[-20000:], encoding="utf-8")
     exit_status = (info or {}).get("exitStatus")
+    summary = ""
+    traj = seat_run_dir / "trajectory.json"
+    if traj.exists():
+        try:
+            msgs = json.loads(traj.read_text(encoding="utf-8")).get("messages") or []
+            for m in reversed(msgs):
+                if m.get("role") in ("exit", "assistant") and m.get("content"):
+                    summary = str(m.get("content"))[:2000]
+                    break
+        except (OSError, ValueError):
+            pass
     return {"returncode": rc, "timedOut": timed_out, "exitStatus": exit_status, "wallSec": wall,
+            "summary": summary,
             "usage": (info or {}).get("usage"), "stops": (info or {}).get("stops"),
             "stderrTail": (err or "")[-1500:], "model": model}
