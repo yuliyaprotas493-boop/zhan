@@ -155,3 +155,70 @@ class StageGApiStability(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StageGSessionCookiePath(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        root = Path(cls.tmp.name)
+        cls.data = root / "data"
+        cls.data.mkdir()
+        cls.config = root / "goals.json"
+        cls.config.write_text(json.dumps(dict(version=1, db=str(root / "db.sqlite"), dataDir=str(cls.data), goals=[])))
+        cls.port = free_port()
+        env = dict(os.environ)
+        env.pop("STAGE_G_AUTHORIZED_WORKSPACES", None)
+        env.pop("STAGE_E_TEST_API_KEY", None)
+        cls.proc = subprocess.Popen([sys.executable, str(REPO / "backend/orca/goal_web.py"), str(cls.config),
+                                     "--port", str(cls.port)], cwd=str(REPO), env=env,
+                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        cls.base = f"http://127.0.0.1:{cls.port}"
+        for _ in range(100):
+            try:
+                urllib.request.urlopen(cls.base + "/", timeout=1).read()
+                break
+            except Exception:
+                if cls.proc.poll() is not None:
+                    raise RuntimeError(cls.proc.stdout.read())
+                time.sleep(0.1)
+        cls.key = (cls.data / ".goal-web-key").read_text().strip()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.proc.terminate()
+        cls.proc.wait(timeout=10)
+        cls.tmp.cleanup()
+
+    def call(self, path, method="GET", headers=None, body=None):
+        data = None if body is None else json.dumps(body).encode()
+        req = urllib.request.Request(self.base + path, data=data, method=method, headers=headers or {})
+        try:
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                return resp.status, resp.headers, resp.read()
+        except urllib.error.HTTPError as e:
+            return e.code, e.headers, e.read()
+
+    def test_session_cookie_path_covers_stage_g_reads(self):
+        code, headers, _ = self.call("/api/stage-e/session", "POST", {
+            "Authorization": "Bearer " + self.key,
+            "Origin": self.base,
+            "Content-Type": "application/json",
+        }, {})
+        self.assertEqual(code, 200)
+        cookie = headers.get("Set-Cookie") or ""
+        self.assertIn("Path=/api", cookie)
+        self.assertNotIn("Path=/api/stage-e", cookie)
+        self.assertIn("HttpOnly", cookie)
+        self.assertIn("SameSite=Strict", cookie)
+        pair = cookie.split(";", 1)[0]
+        self.assertTrue(pair.startswith("stage_e_session="))
+        paths = ("/api/stage-g/capabilities?live=0", "/api/stage-g/orgs", "/api/stage-g/benchmarks")
+        for path in paths:
+            code, _, _ = self.call(path, headers={
+                "Cookie": pair,
+                "Sec-Fetch-Site": "same-origin",
+            })
+            self.assertEqual(code, 200, path)
+            code, _, _ = self.call(path)
+            self.assertEqual(code, 403, path)

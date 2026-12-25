@@ -68,8 +68,8 @@ def same_origin_context(headers, host: str, method: str) -> bool:
 
 
 def set_cookie_header(sid: str) -> str:
-    return f"{COOKIE}={sid}; Path=/api/stage-e; HttpOnly; SameSite=Strict; Max-Age={TTL_SEC}"
+    return f"{COOKIE}={sid}; Path=/api; HttpOnly; SameSite=Strict; Max-Age={TTL_SEC}"
 
 
 def clear_cookie_header() -> str:
-    return f"{COOKIE}=; Path=/api/stage-e; HttpOnly; SameSite=Strict; Max-Age=0"
+    return f"{COOKIE}=; Path=/api; HttpOnly; SameSite=Strict; Max-Age=0"

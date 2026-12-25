@@ -179,7 +179,7 @@ class SessionModule(unittest.TestCase):
         self.assertFalse(session_reuse.same_origin_context({"Sec-Fetch-Site": "cross-site"}, "127.0.0.1:1", "GET"))
         self.assertFalse(session_reuse.same_origin_context({"Origin": "http://evil.test"}, "127.0.0.1:1", "GET"))
         c = session_reuse.set_cookie_header(sid)
-        for flag in ("HttpOnly", "SameSite=Strict", "Path=/api/stage-e"):
+        for flag in ("HttpOnly", "SameSite=Strict", "Path=/api"):
             self.assertIn(flag, c)
         session_reuse.revoke(sid)
         self.assertFalse(session_reuse.session_valid(h))
