@@ -1,0 +1,106 @@
+{
+ "contract": "stage-g.capability-probes/1",
+ "note": "minimal live calls with the already-authorized STAGE_E_TEST_API_KEY; listed != callable",
+ "modelCalls": [
+  {
+   "model": "deepseek-v4.1-flash-1214",
+   "ok": true,
+   "httpStatus": 200,
+   "endpoint": "POST /v1/chat/completions",
+   "responseModel": "deepseek-v4.1-flash-1214",
+   "usage": {
+    "prompt_tokens": 35,
+    "completion_tokens": 10,
+    "total_tokens": 45
+   },
+   "wallMs": 1222,
+   "cost_usd": null,
+   "error": null,
+   "executor": "direct-host-probe"
+  },
+  {
+   "model": "gpt-5.4-mini",
+   "ok": true,
+   "httpStatus": 200,
+   "endpoint": "POST /v1/chat/completions",
+   "responseModel": "gpt-5.4-mini",
+   "usage": {
+    "prompt_tokens": 11,
+    "completion_tokens": 5,
+    "total_tokens": 16
+   },
+   "wallMs": 1150,
+   "cost_usd": null,
+   "error": null,
+   "executor": "direct-host-probe"
+  },
+  {
+   "model": "claude-haiku-4-5",
+   "ok": false,
+   "httpStatus": 503,
+   "endpoint": "POST /v1/chat/completions",
+   "responseModel": null,
+   "usage": null,
+   "wallMs": 148,
+   "cost_usd": null,
+   "error": "{\"error\":{\"message\":\"\",\"localized_message\":\"\",\"type\":\"shell_api_error\",\"param\":\"\",\"code\":\"model_not_found\"}}",
+   "executor": "direct-host-probe"
+  },
+  {
+   "model": "gemini-2.5-flash",
+   "ok": false,
+   "httpStatus": 503,
+   "endpoint": "POST /v1/chat/completions",
+   "responseModel": null,
+   "usage": null,
+   "wallMs": 121,
+   "cost_usd": null,
+   "error": "{\"error\":{\"message\":\"\",\"localized_message\":\"\",\"type\":\"shell_api_error\",\"param\":\"\",\"code\":null}}",
+   "executor": "direct-host-probe"
+  },
+  {
+   "model": "glm-5.3-flash",
+   "ok": true,
+   "httpStatus": 200,
+   "endpoint": "POST /v1/chat/completions",
+   "responseModel": "glm-5.3-flash",
+   "usage": {
+    "prompt_tokens": 17,
+    "completion_tokens": 4,
+    "total_tokens": 21
+   },
+   "wallMs": 6621,
+   "cost_usd": null,
+   "error": null,
+   "executor": "direct-host-probe"
+  }
+ ],
+ "codexCli": {
+  "executor": "codex-cli",
+  "version": "codex-cli 0.180.0",
+  "install": "npm install @openai/codex in /workspace/stage-g-tools (not global)",
+  "smoke1": {
+   "mode": "codex exec direct to provider via logging proxy",
+   "result": "PONG",
+   "ok": true,
+   "note": "initial attempts failed: wire_api chat unsupported by codex 0.180.0; responses request rejected HTTP 400 because Codex advertises a web_search tool the provider rejects; succeeded with --web-search disabled"
+  },
+  "smoke2": {
+   "mode": "stage_g.codex_exec seat inside bwrap, through shared unified budget proxy",
+   "ok": true,
+   "task": "create fixed.txt containing STAGE_G_CODEX_OK",
+   "fileCreated": true,
+   "ledgerSpentTokens": 10559,
+   "ledgerUnknownUsageCalls": 0,
+   "settlement": "actual_usage",
+   "cost_usd": null
+  }
+ },
+ "modelsListProbe": {
+  "endpoint": "GET /v1/models",
+  "httpStatus": 200,
+  "entries": 438,
+  "namedIds": 437,
+  "note": "one listed entry has an empty id; deepseek-v4.1-flash-1214 is listed; listing does not prove callability"
+ }
+}

@@ -42,6 +42,31 @@ def extract_cost(resp: dict):
     return None
 
 
+def sse_usage(raw: bytes):
+    """Usage from a streamed Responses API body (Codex CLI): last event carrying response.usage.
+    Returns a chat-style usage dict, or None when no usage event is present (caller then charges reservation)."""
+    found = None
+    for line in raw.decode("utf-8", "replace").splitlines():
+        if not line.startswith("data:"):
+            continue
+        try:
+            ev = json.loads(line[5:].strip())
+        except ValueError:
+            continue
+        u = (ev.get("response") or {}).get("usage") if isinstance(ev, dict) else None
+        if isinstance(u, dict):
+            found = u
+    if not found:
+        return None
+    inp, outp = found.get("input_tokens"), found.get("output_tokens")
+    total = found.get("total_tokens")
+    if not isinstance(total, int) and isinstance(inp, int) and isinstance(outp, int):
+        total = inp + outp
+    if not isinstance(total, int) or isinstance(total, bool):
+        return None
+    return {"prompt_tokens": inp, "completion_tokens": outp, "total_tokens": total}
+
+
 class BudgetProxy:
     def __init__(self, control, upstream_base: str, secret_getter, *, max_tokens_default: int = 8192,
                  cost_cap_usd: float | None = None, require_known_cost: bool = False):
@@ -175,7 +200,8 @@ class BudgetProxy:
                         usage = parsed.get("usage") if status == 200 else None
                         cost = extract_cost(parsed) if status == 200 else None
                 except ValueError:
-                    pass
+                    if status == 200 and resp.lstrip().startswith((b"event:", b"data:")):
+                        usage = sse_usage(resp)
                 proxy.release(need, usage if status == 200 else None, cost, lease_id,
                               forwarded_ok=(status == 200))
                 if status == 200 and usage is None:

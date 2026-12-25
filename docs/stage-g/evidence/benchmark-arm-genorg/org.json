@@ -1,0 +1,561 @@
+{
+ "contract": "stage-g.org-run/1",
+ "orgId": "bench-genorg",
+ "arm": "genorg",
+ "goal": "Real low-risk project task. When only backend/orca/snapshot_loop.py runs (for example repeated `python3 backend/orca/snapshot_loop.py --once` ticks), the file context-log.jsonl in the data directory must stay bounded: repeated snapshot ticks must not grow context-log.jsonl without limit, and a pre-existing oversized context-log.jsonl must be rotated/pruned. Inspect backend/orca/snapshot_loop.py and the related context log code (backend/orca/log_bound.py, backend/orca/context_guard.py). If the bound is missing, implement bounded rotation/pruning; if it already holds, verify it and do not make unnecessary changes. Make sure tests covering this behaviour exist and pass, and stay within the repository size gates (scripts/permanent_locks.py: new files <= 400 lines / 30720 bytes, legacy files within docs/size-ratchet.json). Do not modify src/.",
+ "status": "accepted",
+ "createdAt": 1798209743,
+ "plans": [
+  {
+   "generation": 0,
+   "source": "model",
+   "decision": {
+    "mode": "solo",
+    "rationale": "This is a narrow, low-risk change confined to snapshot_loop.py plus existing context-log helpers. A single seat can inspect the three files, determine whether bounding already exists, add minimal rotation/pruning only if missing, add or adjust focused tests, and verify size gates. Splitting this across seats would add handoff overhead and duplicate reads without reducing risk within the 200k-token/16-step budget.",
+    "seats": [
+     {
+      "seat_id": "impl",
+      "role": "Backend engineer",
+      "responsibility": "Inspect backend/orca/snapshot_loop.py, backend/orca/log_bound.py, and backend/orca/context_guard.py to determine whether context-log.jsonl is already bounded. If the bound is missing or ineffective, implement minimal bounded rotation/pruning that also handles a pre-existing oversized context-log.jsonl on repeated `--once` ticks. Add or update focused tests for repeated ticks and oversized pre-existing logs. Run the relevant tests and scripts/permanent_locks.py size checks, ensuring no src/ changes and staying within new-file and legacy size-ratchet limits.",
+      "model": "deepseek-v4.1-flash-1214",
+      "workspace_scope": [
+       "candidate"
+      ],
+      "depends_on": [],
+      "handoff_contract": "Report whether the bound already existed or was implemented, list changed files and rationale, summarize rotation/pruning behavior and thresholds, provide test commands and results, and confirm size-gate compliance and that src/ was untouched.",
+      "executor": "mini-swe-agent",
+      "budget_share": 0.8
+     }
+    ],
+    "reviewer": {
+     "model": "glm-5.3-flash",
+     "rationale": "Independent Zhipu-family reviewer to check that the bound is actually enforced under repeated ticks and oversized pre-existing logs, that tests are meaningful, and that size gates and the no-src/ constraint are respected."
+    }
+   },
+   "admission": {
+    "ok": true,
+    "errors": [],
+    "plan": {
+     "mode": "solo",
+     "rationale": "This is a narrow, low-risk change confined to snapshot_loop.py plus existing context-log helpers. A single seat can inspect the three files, determine whether bounding already exists, add minimal rotation/pruning only if missing, add or adjust focused tests, and verify size gates. Splitting this across seats would add handoff overhead and duplicate reads without reducing risk within the 200k-token/16-step budget.",
+     "seats": [
+      {
+       "executor": "mini-swe-agent",
+       "seat_id": "impl",
+       "role": "Backend engineer",
+       "responsibility": "Inspect backend/orca/snapshot_loop.py, backend/orca/log_bound.py, and backend/orca/context_guard.py to determine whether context-log.jsonl is already bounded. If the bound is missing or ineffective, implement minimal bounded rotation/pruning that also handles a pre-existing oversized context-log.jsonl on repeated `--once` ticks. Add or update focused tests for repeated ticks and oversized pre-existing logs. Run the relevant tests and scripts/permanent_locks.py size checks, ensuring no src/ changes and staying within new-file and legacy size-ratchet limits.",
+       "model": "deepseek-v4.1-flash-1214",
+       "model_family": "deepseek",
+       "workspace_scope": [
+        "candidate"
+       ],
+       "depends_on": [],
+       "handoff_contract": "Report whether the bound already existed or was implemented, list changed files and rationale, summarize rotation/pruning behavior and thresholds, provide test commands and results, and confirm size-gate compliance and that src/ was untouched.",
+       "budget_share": 0.8,
+       "token_share": 160000
+      }
+     ],
+     "reviewer": {
+      "model": "glm-5.3-flash",
+      "model_family": "zhipu",
+      "rationale": "Independent Zhipu-family reviewer to check that the bound is actually enforced under repeated ticks and oversized pre-existing logs, that tests are meaningful, and that size gates and the no-src/ constraint are respected."
+     },
+     "budgetShareSum": 0.8
+    }
+   },
+   "receipt": {
+    "role": "planner",
+    "seatId": null,
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": true,
+    "httpStatus": 200,
+    "promptTokens": 15807,
+    "completionTokens": 387,
+    "totalTokens": 16194,
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": 4205,
+    "at": 1798209748.416,
+    "via": "shared-proxy"
+   },
+   "error": null,
+   "responseModel": "deepseek-v4.1-flash-1214"
+  }
+ ],
+ "seats": [
+  {
+   "seatId": "impl",
+   "generation": 0,
+   "role": "Backend engineer",
+   "responsibility": "Inspect backend/orca/snapshot_loop.py, backend/orca/log_bound.py, and backend/orca/context_guard.py to determine whether context-log.jsonl is already bounded. If the bound is missing or ineffective, implement minimal bounded rotation/pruning that also handles a pre-existing oversized context-log.jsonl on repeated `--once` ticks. Add or update focused tests for repeated ticks and oversized pre-existing logs. Run the relevant tests and scripts/permanent_locks.py size checks, ensuring no src/ changes and staying within new-file and legacy size-ratchet limits.",
+   "model": "deepseek-v4.1-flash-1214",
+   "modelFamily": "deepseek",
+   "dependsOn": [],
+   "budgetShare": 0.8,
+   "genorgStation": "st-bench-genorg-impl-1",
+   "activation": {
+    "ok": true,
+    "station": "st-bench-genorg-impl-1",
+    "state": "active",
+    "resource": {
+     "capabilities": [
+      "python",
+      "files",
+      "review"
+     ],
+     "id": "miniswe-bwrap",
+     "kind": "local-process",
+     "memoryMb": 200,
+     "paid": false,
+     "sourceId": "local"
+    },
+    "why": "local-deterministic; candidates=1; rejected=0"
+   },
+   "executor": "mini-swe-agent",
+   "status": "failed",
+   "exitStatus": null,
+   "returncode": 1,
+   "timedOut": false,
+   "wallSec": 16.4,
+   "modelCalls": 6,
+   "tokens": 78626,
+   "changes": {
+    "added": [],
+    "modified": [],
+    "deleted": []
+   },
+   "artifacts": [],
+   "stderrTail": " wrapper\n    raise e\n  File \"/workspace/stage-f-evidence/indep/.venv/lib/python3.13/site-packages/litellm/utils.py\", line 2704, in wrapper\n    result = original_function(*args, **kwargs)\n  File \"/workspace/stage-f-evidence/indep/.venv/lib/python3.13/site-packages/litellm/main.py\", line 7406, in completion\n    raise exception_type(\n          ~~~~~~~~~~~~~~^\n        model=model,\n        ^^^^^^^^^^^^\n    ...<3 lines>...\n        extra_kwargs=kwargs,\n        ^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/workspace/stage-f-evidence/indep/.venv/lib/python3.13/site-packages/litellm/litellm_core_utils/exception_mapping_utils.py\", line 3314, in exception_type\n    raise e  # it's already mapped\n    ^^^^^^^\n  File \"/workspace/stage-f-evidence/indep/.venv/lib/python3.13/site-packages/litellm/litellm_core_utils/exception_mapping_utils.py\", line 3045, in exception_type\n    _map_openai_exception(\n    ~~~~~~~~~~~~~~~~~~~~~^\n        model=model,\n        ^^^^^^^^^^^^\n    ...<6 lines>...\n        request_kwargs=as_str_mapping(extra_kwargs) or _NO_LITELLM_PARAMS,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/workspace/stage-f-evidence/indep/.venv/lib/python3.13/site-packages/litellm/litellm_core_utils/exception_mapping_utils.py\", line 686, in _map_openai_exception\n    raise PermissionDeniedError(\n    ...<5 lines>...\n    )\nlitellm.exceptions.PermissionDeniedError: litellm.PermissionDeniedError: OpenAIException - pre_call_token_reservation_exceeds_budget\n",
+   "genorgEnd": {
+    "ok": true,
+    "station": "st-bench-genorg-impl-1",
+    "state": "failed",
+    "releasedOwns": [
+     "seats/impl"
+    ]
+   }
+  }
+ ],
+ "handoffs": [
+  {
+   "generation": 0,
+   "fromSeat": "impl",
+   "exitStatus": null,
+   "changes": {
+    "added": [],
+    "modified": [],
+    "deleted": []
+   },
+   "artifacts": [],
+   "handoffContract": "Report whether the bound already existed or was implemented, list changed files and rationale, summarize rotation/pruning behavior and thresholds, provide test commands and results, and confirm size-gate compliance and that src/ was untouched."
+  }
+ ],
+ "reorganizations": [],
+ "reviews": [
+  {
+   "reviewerModel": "glm-5.3-flash",
+   "reviewerSelectedBy": "planner",
+   "plannerReviewer": null,
+   "workerModels": [
+    "deepseek-v4.1-flash-1214"
+   ],
+   "independence": "cross_family",
+   "ok": true,
+   "error": null,
+   "verdict": {
+    "verdict": "pass",
+    "reasons": [
+     "Host acceptance check 'context-log-bounded' passed, showing an oversized seed log (535440 bytes) was rotated (context-log.jsonl.1 created) and live log stayed bounded at 440 bytes across repeated ticks with total bytes not growing (535880 constant).",
+     "All sub-checks passed: oversized-log-bounded, repeated-ticks-do-not-grow-live-log, retained-bytes-bounded, and hotspot-tests (7 tests OK).",
+     "Empty diff is consistent with the goal's conditional: the bound already holds, so verification without changes is appropriate; no unnecessary modifications, src/ untouched, and no size-gate risk from new/modified files."
+    ]
+   },
+   "responseModel": "glm-5.3-flash",
+   "receipt": {
+    "role": "reviewer",
+    "seatId": null,
+    "model": "glm-5.3-flash",
+    "modelFamily": "zhipu",
+    "forwarded": true,
+    "httpStatus": 200,
+    "promptTokens": 531,
+    "completionTokens": 260,
+    "totalTokens": 791,
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": 7446,
+    "at": 1798209792.72,
+    "via": "shared-proxy"
+   },
+   "candidateRevision": "cr-e249b830f9a2f3b95fec",
+   "note": "reviewer opinion is advisory; host deterministic acceptance is authoritative"
+  }
+ ],
+ "acceptance": [
+  {
+   "candidateRevision": "cr-e249b830f9a2f3b95fec",
+   "revisionStableDuringAcceptance": true,
+   "expectedRevision": null,
+   "revisionBindingOk": true,
+   "functional": [
+    {
+     "id": "context-log-bounded",
+     "passed": true,
+     "outputTail": "{\"checks\": [{\"id\": \"oversized-log-bounded\", \"passed\": true}, {\"id\": \"repeated-ticks-do-not-grow-live-log\", \"passed\": true}, {\"id\": \"retained-bytes-bounded\", \"passed\": true}, {\"id\": \"hotspot-tests\", \"passed\": true, \"tail\": \".......\\n----------------------------------------------------------------------\\nRan 7 tests in 1.000s\\n\\nOK\\n\"}], \"seedBytes\": 535440, \"afterTicks\": [{\"live\": 440, \"total\": 535880}, {\"live\": 440, \"total\": 535880}, {\"live\": 440, \"total\": 535880}, {\"live\": 440, \"total\": 535880}], \"rotatedFiles\": [\"context-log.jsonl.1\"], \"passed\": true}\n"
+    }
+   ],
+   "functionalPassed": true,
+   "sizeAndSafetyGate": {
+    "changedFiles": [],
+    "deletedFiles": [],
+    "violations": [],
+    "passed": true
+   },
+   "passed": true,
+   "verdictNote": "passed requires functional checks AND size/safety gates AND stable bound candidateRevision"
+  }
+ ],
+ "genorg": [
+  {
+   "proposal": "p-0",
+   "result": {
+    "ok": true,
+    "proposalId": "p-0",
+    "stations": {
+     "impl": "st-bench-genorg-impl-1"
+    }
+   }
+  }
+ ],
+ "errors": [],
+ "registrySummary": {
+  "models": 437,
+  "families": [
+   "01ai",
+   "alibaba",
+   "anthropic",
+   "baidu",
+   "bytedance",
+   "deepseek",
+   "google",
+   "meta",
+   "minimax",
+   "moonshot",
+   "openai",
+   "unknown",
+   "xai",
+   "zhipu"
+  ],
+  "gaps": [
+   "no authorized workspace configured (STAGE_G_AUTHORIZED_WORKSPACES); POST runs refused",
+   "external Bot executors not wired: seats execute via mini-swe-agent or codex-cli"
+  ]
+ },
+ "updatedAt": 1798209792,
+ "budget": {
+  "maxTotalTokens": 200000,
+  "maxSteps": 16,
+  "ledgerSpentTokens": 95611,
+  "ledgerPromptTokens": 93703,
+  "ledgerCompletionTokens": 1908,
+  "ledgerUnknownUsageCalls": 0,
+  "stepsUsed": 8,
+  "remainingTokens": 104389,
+  "remainingSteps": 8,
+  "byRole": {
+   "planner": {
+    "calls": 1,
+    "forwarded": 1,
+    "totalTokens": 16194,
+    "unknownUsage": 0
+   },
+   "worker": {
+    "calls": 7,
+    "forwarded": 6,
+    "totalTokens": 78626,
+    "unknownUsage": 0
+   },
+   "reviewer": {
+    "calls": 1,
+    "forwarded": 1,
+    "totalTokens": 791,
+    "unknownUsage": 0
+   }
+  },
+  "hostPromptTokensKnown": 16338,
+  "hostCompletionTokensKnown": 647,
+  "cost_usd": null,
+  "costBasis": "unknown",
+  "costNote": "provider returned no price; unknown cost is null, never 0",
+  "calls": [
+   {
+    "role": "planner",
+    "seatId": null,
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": true,
+    "httpStatus": 200,
+    "promptTokens": 15807,
+    "completionTokens": 387,
+    "totalTokens": 16194,
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": 4205,
+    "at": 1798209748.416,
+    "via": "shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "impl",
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 1623,
+    "chargedTokens": 1623,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798209752.324,
+    "via": "seat-proxy->shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "impl",
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 8416,
+    "chargedTokens": 8416,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798209754.479,
+    "via": "seat-proxy->shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "impl",
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 10735,
+    "chargedTokens": 10735,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798209756.731,
+    "via": "seat-proxy->shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "impl",
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 15624,
+    "chargedTokens": 15624,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798209759.131,
+    "via": "seat-proxy->shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "impl",
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 19082,
+    "chargedTokens": 19082,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798209761.702,
+    "via": "seat-proxy->shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "impl",
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": true,
+    "httpStatus": 200,
+    "totalTokens": 23146,
+    "chargedTokens": 23146,
+    "settlement": "actual_usage",
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798209764.34,
+    "via": "seat-proxy->shared-proxy"
+   },
+   {
+    "role": "worker",
+    "seatId": "impl",
+    "model": "deepseek-v4.1-flash-1214",
+    "modelFamily": "deepseek",
+    "forwarded": false,
+    "httpStatus": null,
+    "totalTokens": null,
+    "chargedTokens": null,
+    "settlement": null,
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": null,
+    "at": 1798209764.388,
+    "via": "seat-proxy->shared-proxy",
+    "blockedReason": "pre_call_token_reservation_exceeds_budget"
+   },
+   {
+    "role": "reviewer",
+    "seatId": null,
+    "model": "glm-5.3-flash",
+    "modelFamily": "zhipu",
+    "forwarded": true,
+    "httpStatus": 200,
+    "promptTokens": 531,
+    "completionTokens": 260,
+    "totalTokens": 791,
+    "cost_usd": null,
+    "costBasis": "unknown",
+    "wallMs": 7446,
+    "at": 1798209792.72,
+    "via": "shared-proxy"
+   }
+  ]
+ },
+ "artifactIntegrity": {
+  "ok": true,
+  "corrupt": [],
+  "count": 1
+ },
+ "artifacts": [
+  {
+   "name": "acceptance-1.json",
+   "sha256": "2e4a0034a1d960ccc5eb87ca3ee3ef6274d41ca7f2c4b6da05588a0d678852c0",
+   "bytes": 1132,
+   "producerSeat": "host",
+   "kind": "host_acceptance",
+   "at": 1798209785.035,
+   "provenance": {
+    "candidateRevision": "cr-e249b830f9a2f3b95fec"
+   },
+   "binary": false,
+   "preview": "{\n \"candidateRevision\": \"cr-e249b830f9a2f3b95fec\",\n \"revisionStableDuringAcceptance\": true,\n \"expectedRevision\": null,\n \"revisionBindingOk\": true,\n \"functional\": [\n  {\n   \"id\": \"context-log-bounded\",\n   \"passed\": true,\n   \"outputTail\": \"{\\\"checks\\\": [{\\\"id\\\": \\\"oversized-log-bounded\\\", \\\"passed\\\": true}, {\\\"id\\\": \\\"repeated-ticks-do-not-grow-live-log\\\", \\\"passed\\\": true}, {\\\"id\\\": \\\"retained-bytes-bounded\\\", \\\"passed\\\": true}, {\\\"id\\\": \\\"hotspot-tests\\\", \\\"passed\\\": true, \\\"tail\\\": \\\".......\\\\n----------------------------------------------------------------------\\\\nRan 7 tests in 1.000s\\\\n\\\\nOK\\\\n\\\"}], \\\"seedBytes\\\": 535440, \\\"afterTicks\\\": [{\\\"live\\\": 440, \\\"total\\\": 535880}, {\\\"live\\\": 440, \\\"total\\\": 535880}, {\\\"live\\\": 440, \\\"total\\\": 535880}, {\\\"live\\\": 440, \\\"total\\\": 535880}], \\\"rotatedFiles\\\": [\\\"context-log.jsonl.1\\\"], \\\"passed\\\": true}\\n\"\n  }\n ],\n \"functionalPassed\": true,\n \"sizeAndSafetyGate\": {\n  \"changedFiles\": [],\n  \"deletedFiles\": [],\n  \"violations\": [],\n  \"passed\": true\n },\n \"passed\": true,\n \"verdictNote\": \"passed requires functional checks AND size/safety gates AND stable bound candidateRevision\"\n}",
+   "previewTruncated": false
+  }
+ ],
+ "finalChanges": {
+  "added": [],
+  "modified": [],
+  "deleted": []
+ },
+ "candidateRevision": "cr-e249b830f9a2f3b95fec",
+ "passed": true,
+ "wallSec": 49.3,
+ "genorgSnapshot": {
+  "contract": "genorg.org.contract.v1",
+  "revision": 6,
+  "goals": {
+   "bench-genorg": {
+    "intentGeneration": 1,
+    "envelope": {
+     "allowPaid": false,
+     "allowedActions": [
+      "build",
+      "implement",
+      "research",
+      "review",
+      "verify"
+     ],
+     "allowedSources": null,
+     "authoritySeats": [
+      "bing.1",
+      "gong.1",
+      "menxia.1",
+      "xing.1"
+     ],
+     "forbiddenPaths": [
+      "candidate/.git"
+     ],
+     "maxStations": null,
+     "memoryBudgetMb": null,
+     "writeScopes": [
+      "candidate",
+      "seats"
+     ]
+    }
+   }
+  },
+  "stations": [
+   {
+    "id": "st-bench-genorg-impl-1",
+    "goalId": "bench-genorg",
+    "key": "impl",
+    "responsibility": "Inspect backend/orca/snapshot_loop.py, backend/orca/log_bound.py, and backend/orca/context_guard.py to determine whether context-log.jsonl is already bounded. If the bound is missing or ineffective, implement minimal bounded rotation/pruning that also handles a pre-existing oversized context-log.jso",
+    "authoritySeat": "bing.1",
+    "actions": [
+     "implement"
+    ],
+    "owns": [
+     "seats/impl"
+    ],
+    "state": "failed",
+    "resource": {
+     "capabilities": [
+      "python",
+      "files",
+      "review"
+     ],
+     "id": "miniswe-bwrap",
+     "kind": "local-process",
+     "memoryMb": 200,
+     "paid": false,
+     "sourceId": "local"
+    },
+    "pid": null,
+    "generation": 1,
+    "waitingFor": null,
+    "successor": null,
+    "inheritedFrom": null,
+    "staleIntent": false,
+    "artifacts": [],
+    "deliverable": ""
+   }
+  ],
+  "relations": [],
+  "handoffs": [],
+  "board": [],
+  "resources": {
+   "liveStations": 0,
+   "liveProcesses": 0,
+   "memoryReservedMb": 0,
+   "limits": {
+    "allowPaid": false,
+    "boardWindow": 2000,
+    "contextBudgetBytes": 3072,
+    "leaseTtlSec": 1800,
+    "maxConcurrentStations": 8,
+    "maxStationsPerGoal": 32,
+    "memoryBudgetMb": 6144,
+    "reportGraceSec": 30
+   },
+   "hostMemoryMb": {
+    "total": 16002,
+    "available": 13748
+   }
+  }
+ }
+}

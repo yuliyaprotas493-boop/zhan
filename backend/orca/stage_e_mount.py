@@ -118,6 +118,8 @@ def _reply(handler, code, payload, ctype="json", cookie=None):
 
 def handle_get(handler) -> bool:
     u = urlsplit(handler.path)
+    if _stage_g().is_stage_g(u.path):
+        return _stage_g_get(handler, u)
     if not routes.is_stage_e(u.path):
         return False
     q = parse_qs(u.query)
@@ -144,6 +146,8 @@ def handle_get(handler) -> bool:
 
 def handle_post(handler) -> bool:
     u = urlsplit(handler.path)
+    if _stage_g().is_stage_g(u.path):
+        return _stage_g_post(handler, u)
     if not routes.is_stage_e(u.path):
         return False
     host = handler.headers.get("Host", "")
@@ -232,3 +236,46 @@ def _session(handler) -> bool:
     _reply(handler, 200, {"session": "issued", "cookie": session_reuse.COOKIE},
            cookie=session_reuse.set_cookie_header(session_reuse.issue()))
     return True
+
+
+def _stage_g():
+    from stage_g import api
+    return api
+
+
+def _stage_g_get(handler, u) -> bool:
+    """GET /api/stage-g/*: same loopback + owner token/cookie rules as Stage E reads."""
+    q = parse_qs(u.query)
+    if not _loopback(handler) or not (_token_ok(handler, q, allow_query=False) or _cookie_ok(handler, False, "GET")):
+        _reply(handler, 403, {"error": "forbidden"})
+        return True
+    code, payload, ctype = _stage_g().get(data_root_g(handler.server), u.path, q)
+    _reply(handler, code, payload, ctype)
+    return True
+
+
+def _stage_g_post(handler, u) -> bool:
+    """POST /api/stage-g/*: owner token/cookie AND same-origin Origin AND JSON, as Stage E writes."""
+    host = handler.headers.get("Host", "")
+    if (not _loopback(handler) or handler.headers.get("Origin") != "http://" + host
+            or handler.headers.get_content_type() != "application/json"
+            or not (_token_ok(handler, {}, allow_query=False) or _cookie_ok(handler, False, "POST"))):
+        _reply(handler, 403, {"error": "forbidden"})
+        return True
+    try:
+        n = int(handler.headers.get("Content-Length") or 0)
+        if not 0 < n <= 1_000_000:
+            raise ValueError("bad content length")
+        body = json.loads(handler.rfile.read(n).decode("utf-8"))
+        if not isinstance(body, dict):
+            raise ValueError("body must be object")
+    except (ValueError, TypeError, OSError):
+        _reply(handler, 400, {"error": "invalid_request"})
+        return True
+    code, payload, ctype = _stage_g().post(data_root_g(handler.server), u.path, body)
+    _reply(handler, code, payload, ctype)
+    return True
+
+
+def data_root_g(server):
+    return _stage_g().data_root(server)

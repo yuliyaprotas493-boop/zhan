@@ -1,0 +1,529 @@
+{
+ "contract": "stage-g.benchmark/1",
+ "baseCommit": "e4143dd",
+ "productSpec": "6a0bf1f docs/生成式组织研发总纲.md v1.2",
+ "task": "Bound context-log.jsonl growth when only snapshot_loop.py runs",
+ "baselineObservation": "At e4143dd the bound already holds: a 535,440-byte pre-seeded context-log.jsonl is rotated to .1 and the live file stays 440 bytes across repeated --once ticks; hotspot tests 7/7 pass. So a correct outcome may be verification without code changes.",
+ "budgetPerArm": {
+  "maxSteps": 16,
+  "maxTotalTokens": 200000
+ },
+ "acceptance": "external script /workspace/stage-g-tools/accept_context_log.py outside candidate: oversized seed bounded, repeated ticks bounded, retained bytes bounded, hotspot tests pass; plus host size/safety gate bound to candidateRevision",
+ "arms": [
+  {
+   "arm": "A_dynamic_genorg",
+   "orgId": "bench-genorg",
+   "status": "accepted",
+   "hostAcceptancePassed": true,
+   "candidateRevision": "cr-e249b830f9a2f3b95fec",
+   "finalChanges": {
+    "added": [],
+    "modified": [],
+    "deleted": []
+   },
+   "changedAnyFile": false,
+   "plannerDecision": [
+    "solo"
+   ],
+   "plannerRationale": [
+    "This is a narrow, low-risk change confined to snapshot_loop.py plus existing context-log helpers. A single seat can inspect the three files, determine whether bounding already exists, add minimal rotation/pruning only if missing, add or adjust focused tests, and verify size gates. Splitting this across seats would add handoff overhead and duplicate reads without reducing risk within the 200k-token/16-step budget."
+   ],
+   "seats": [
+    {
+     "seatId": "impl",
+     "executor": "mini-swe-agent",
+     "model": "deepseek-v4.1-flash-1214",
+     "modelFamily": "deepseek",
+     "status": "failed",
+     "exitStatus": null,
+     "returncode": 1,
+     "modelCalls": 6,
+     "tokens": 78626,
+     "wallSec": 16.4
+    }
+   ],
+   "seatProcessNote": "seat process exit code 1 means the next model call was refused by the pre-call token reservation gate (pre_call_token_reservation_exceeds_budget); the seat did not submit normally",
+   "reviews": [
+    {
+     "reviewerModel": "glm-5.3-flash",
+     "reviewerSelectedBy": "planner",
+     "workerModels": [
+      "deepseek-v4.1-flash-1214"
+     ],
+     "independence": "cross_family",
+     "ok": true,
+     "verdict": {
+      "verdict": "pass",
+      "reasons": [
+       "Host acceptance check 'context-log-bounded' passed, showing an oversized seed log (535440 bytes) was rotated (context-log.jsonl.1 created) and live log stayed bounded at 440 bytes across repeated ticks with total bytes not growing (535880 constant).",
+       "All sub-checks passed: oversized-log-bounded, repeated-ticks-do-not-grow-live-log, retained-bytes-bounded, and hotspot-tests (7 tests OK).",
+       "Empty diff is consistent with the goal's conditional: the bound already holds, so verification without changes is appropriate; no unnecessary modifications, src/ untouched, and no size-gate risk from new/modified files."
+      ]
+     },
+     "responseModel": "glm-5.3-flash",
+     "candidateRevision": "cr-e249b830f9a2f3b95fec"
+    }
+   ],
+   "reorganizations": 0,
+   "budget": {
+    "maxTotalTokens": 200000,
+    "maxSteps": 16,
+    "ledgerSpentTokens": 95611,
+    "ledgerPromptTokens": 93703,
+    "ledgerCompletionTokens": 1908,
+    "ledgerUnknownUsageCalls": 0,
+    "stepsUsed": 8,
+    "byRole": {
+     "planner": {
+      "calls": 1,
+      "forwarded": 1,
+      "totalTokens": 16194,
+      "unknownUsage": 0
+     },
+     "worker": {
+      "calls": 7,
+      "forwarded": 6,
+      "totalTokens": 78626,
+      "unknownUsage": 0
+     },
+     "reviewer": {
+      "calls": 1,
+      "forwarded": 1,
+      "totalTokens": 791,
+      "unknownUsage": 0
+     }
+    },
+    "cost_usd": null,
+    "costBasis": "unknown"
+   },
+   "calls": [
+    {
+     "role": "planner",
+     "seatId": null,
+     "model": "deepseek-v4.1-flash-1214",
+     "modelFamily": "deepseek",
+     "forwarded": true,
+     "httpStatus": 200,
+     "promptTokens": 15807,
+     "completionTokens": 387,
+     "totalTokens": 16194,
+     "cost_usd": null,
+     "costBasis": "unknown",
+     "wallMs": 4205,
+     "at": 1798209748.416,
+     "via": "shared-proxy"
+    },
+    {
+     "role": "worker",
+     "seatId": "impl",
+     "model": "deepseek-v4.1-flash-1214",
+     "modelFamily": "deepseek",
+     "forwarded": true,
+     "httpStatus": 200,
+     "totalTokens": 1623,
+     "chargedTokens": 1623,
+     "settlement": "actual_usage",
+     "cost_usd": null,
+     "costBasis": "unknown",
+     "wallMs": null,
+     "at": 1798209752.324,
+     "via": "seat-proxy->shared-proxy"
+    },
+    {
+     "role": "worker",
+     "seatId": "impl",
+     "model": "deepseek-v4.1-flash-1214",
+     "modelFamily": "deepseek",
+     "forwarded": true,
+     "httpStatus": 200,
+     "totalTokens": 8416,
+     "chargedTokens": 8416,
+     "settlement": "actual_usage",
+     "cost_usd": null,
+     "costBasis": "unknown",
+     "wallMs": null,
+     "at": 1798209754.479,
+     "via": "seat-proxy->shared-proxy"
+    },
+    {
+     "role": "worker",
+     "seatId": "impl",
+     "model": "deepseek-v4.1-flash-1214",
+     "modelFamily": "deepseek",
+     "forwarded": true,
+     "httpStatus": 200,
+     "totalTokens": 10735,
+     "chargedTokens": 10735,
+     "settlement": "actual_usage",
+     "cost_usd": null,
+     "costBasis": "unknown",
+     "wallMs": null,
+     "at": 1798209756.731,
+     "via": "seat-proxy->shared-proxy"
+    },
+    {
+     "role": "worker",
+     "seatId": "impl",
+     "model": "deepseek-v4.1-flash-1214",
+     "modelFamily": "deepseek",
+     "forwarded": true,
+     "httpStatus": 200,
+     "totalTokens": 15624,
+     "chargedTokens": 15624,
+     "settlement": "actual_usage",
+     "cost_usd": null,
+     "costBasis": "unknown",
+     "wallMs": null,
+     "at": 1798209759.131,
+     "via": "seat-proxy->shared-proxy"
+    },
+    {
+     "role": "worker",
+     "seatId": "impl",
+     "model": "deepseek-v4.1-flash-1214",
+     "modelFamily": "deepseek",
+     "forwarded": true,
+     "httpStatus": 200,
+     "totalTokens": 19082,
+     "chargedTokens": 19082,
+     "settlement": "actual_usage",
+     "cost_usd": null,
+     "costBasis": "unknown",
+     "wallMs": null,
+     "at": 1798209761.702,
+     "via": "seat-proxy->shared-proxy"
+    },
+    {
+     "role": "worker",
+     "seatId": "impl",
+     "model": "deepseek-v4.1-flash-1214",
+     "modelFamily": "deepseek",
+     "forwarded": true,
+     "httpStatus": 200,
+     "totalTokens": 23146,
+     "chargedTokens": 23146,
+     "settlement": "actual_usage",
+     "cost_usd": null,
+     "costBasis": "unknown",
+     "wallMs": null,
+     "at": 1798209764.34,
+     "via": "seat-proxy->shared-proxy"
+    },
+    {
+     "role": "worker",
+     "seatId": "impl",
+     "model": "deepseek-v4.1-flash-1214",
+     "modelFamily": "deepseek",
+     "forwarded": false,
+     "httpStatus": null,
+     "totalTokens": null,
+     "chargedTokens": null,
+     "settlement": null,
+     "cost_usd": null,
+     "costBasis": "unknown",
+     "wallMs": null,
+     "at": 1798209764.388,
+     "via": "seat-proxy->shared-proxy",
+     "blockedReason": "pre_call_token_reservation_exceeds_budget"
+    },
+    {
+     "role": "reviewer",
+     "seatId": null,
+     "model": "glm-5.3-flash",
+     "modelFamily": "zhipu",
+     "forwarded": true,
+     "httpStatus": 200,
+     "promptTokens": 531,
+     "completionTokens": 260,
+     "totalTokens": 791,
+     "cost_usd": null,
+     "costBasis": "unknown",
+     "wallMs": 7446,
+     "at": 1798209792.72,
+     "via": "shared-proxy"
+    }
+   ],
+   "acceptanceFunctional": [
+    {
+     "id": "context-log-bounded",
+     "passed": true,
+     "outputTail": "{\"checks\": [{\"id\": \"oversized-log-bounded\", \"passed\": true}, {\"id\": \"repeated-ticks-do-not-grow-live-log\", \"passed\": true}, {\"id\": \"retained-bytes-bounded\", \"passed\": true}, {\"id\": \"hotspot-tests\", \"passed\": true, \"tail\": \".......\\n----------------------------------------------------------------------\\nRan 7 tests in 1.000s\\n\\nOK\\n\"}], \"seedBytes\": 535440, \"afterTicks\": [{\"live\": 440, \"total\": 535880}, {\"live\": 440, \"total\": 535880}, {\"live\": 440, \"total\": 535880}, {\"live\": 440, \"total\": 535880}], \"rotatedFiles\": [\"context-log.jsonl.1\"], \"passed\": true}\n"
+    }
+   ],
+   "sizeAndSafetyGatePassed": true,
+   "wallSec": 49.3,
+   "artifactIntegrity": {
+    "ok": true,
+    "corrupt": [],
+    "count": 1
+   }
+  },
+  {
+   "arm": "B_equal_budget_single_agent",
+   "orgId": "bench-solo",
+   "status": "accepted",
+   "hostAcceptancePassed": true,
+   "candidateRevision": "cr-e249b830f9a2f3b95fec",
+   "finalChanges": {
+    "added": [],
+    "modified": [],
+    "deleted": []
+   },
+   "changedAnyFile": false,
+   "plannerDecision": [
+    null
+   ],
+   "plannerRationale": [
+    null
+   ],
+   "seats": [
+    {
+     "seatId": "solo",
+     "executor": "mini-swe-agent",
+     "model": "deepseek-v4.1-flash-1214",
+     "modelFamily": "deepseek",
+     "status": "failed",
+     "exitStatus": null,
+     "returncode": 1,
+     "modelCalls": 10,
+     "tokens": 123383,
+     "wallSec": 27.3
+    }
+   ],
+   "seatProcessNote": "seat process exit code 1 means the next model call was refused by the pre-call token reservation gate (pre_call_token_reservation_exceeds_budget); the seat did not submit normally",
+   "reviews": [],
+   "reorganizations": 0,
+   "budget": {
+    "maxTotalTokens": 200000,
+    "maxSteps": 16,
+    "ledgerSpentTokens": 123383,
+    "ledgerPromptTokens": 121887,
+    "ledgerCompletionTokens": 1496,
+    "ledgerUnknownUsageCalls": 0,
+    "stepsUsed": 10,
+    "byRole": {
+     "worker": {
+      "calls": 11,
+      "forwarded": 10,
+      "totalTokens": 123383,
+      "unknownUsage": 0
+     }
+    },
+    "cost_usd": null,
+    "costBasis": "unknown"
+   },
+   "calls": [
+    {
+     "role": "worker",
+     "seatId": "solo",
+     "model": "deepseek-v4.1-flash-1214",
+     "modelFamily": "deepseek",
+     "forwarded": true,
+     "httpStatus": 200,
+     "totalTokens": 1574,
+     "chargedTokens": 1574,
+     "settlement": "actual_usage",
+     "cost_usd": null,
+     "costBasis": "unknown",
+     "wallMs": null,
+     "at": 1798209807.173,
+     "via": "seat-proxy->shared-proxy"
+    },
+    {
+     "role": "worker",
+     "seatId": "solo",
+     "model": "deepseek-v4.1-flash-1214",
+     "modelFamily": "deepseek",
+     "forwarded": true,
+     "httpStatus": 200,
+     "totalTokens": 6330,
+     "chargedTokens": 6330,
+     "settlement": "actual_usage",
+     "cost_usd": null,
+     "costBasis": "unknown",
+     "wallMs": null,
+     "at": 1798209809.26,
+     "via": "seat-proxy->shared-proxy"
+    },
+    {
+     "role": "worker",
+     "seatId": "solo",
+     "model": "deepseek-v4.1-flash-1214",
+     "modelFamily": "deepseek",
+     "forwarded": true,
+     "httpStatus": 200,
+     "totalTokens": 8066,
+     "chargedTokens": 8066,
+     "settlement": "actual_usage",
+     "cost_usd": null,
+     "costBasis": "unknown",
+     "wallMs": null,
+     "at": 1798209811.033,
+     "via": "seat-proxy->shared-proxy"
+    },
+    {
+     "role": "worker",
+     "seatId": "solo",
+     "model": "deepseek-v4.1-flash-1214",
+     "modelFamily": "deepseek",
+     "forwarded": true,
+     "httpStatus": 200,
+     "totalTokens": 9439,
+     "chargedTokens": 9439,
+     "settlement": "actual_usage",
+     "cost_usd": null,
+     "costBasis": "unknown",
+     "wallMs": null,
+     "at": 1798209813.124,
+     "via": "seat-proxy->shared-proxy"
+    },
+    {
+     "role": "worker",
+     "seatId": "solo",
+     "model": "deepseek-v4.1-flash-1214",
+     "modelFamily": "deepseek",
+     "forwarded": true,
+     "httpStatus": 200,
+     "totalTokens": 10644,
+     "chargedTokens": 10644,
+     "settlement": "actual_usage",
+     "cost_usd": null,
+     "costBasis": "unknown",
+     "wallMs": null,
+     "at": 1798209814.922,
+     "via": "seat-proxy->shared-proxy"
+    },
+    {
+     "role": "worker",
+     "seatId": "solo",
+     "model": "deepseek-v4.1-flash-1214",
+     "modelFamily": "deepseek",
+     "forwarded": true,
+     "httpStatus": 200,
+     "totalTokens": 13675,
+     "chargedTokens": 13675,
+     "settlement": "actual_usage",
+     "cost_usd": null,
+     "costBasis": "unknown",
+     "wallMs": null,
+     "at": 1798209817.197,
+     "via": "seat-proxy->shared-proxy"
+    },
+    {
+     "role": "worker",
+     "seatId": "solo",
+     "model": "deepseek-v4.1-flash-1214",
+     "modelFamily": "deepseek",
+     "forwarded": true,
+     "httpStatus": 200,
+     "totalTokens": 15339,
+     "chargedTokens": 15339,
+     "settlement": "actual_usage",
+     "cost_usd": null,
+     "costBasis": "unknown",
+     "wallMs": null,
+     "at": 1798209819.599,
+     "via": "seat-proxy->shared-proxy"
+    },
+    {
+     "role": "worker",
+     "seatId": "solo",
+     "model": "deepseek-v4.1-flash-1214",
+     "modelFamily": "deepseek",
+     "forwarded": true,
+     "httpStatus": 200,
+     "totalTokens": 16730,
+     "chargedTokens": 16730,
+     "settlement": "actual_usage",
+     "cost_usd": null,
+     "costBasis": "unknown",
+     "wallMs": null,
+     "at": 1798209821.69,
+     "via": "seat-proxy->shared-proxy"
+    },
+    {
+     "role": "worker",
+     "seatId": "solo",
+     "model": "deepseek-v4.1-flash-1214",
+     "modelFamily": "deepseek",
+     "forwarded": true,
+     "httpStatus": 200,
+     "totalTokens": 18920,
+     "chargedTokens": 18920,
+     "settlement": "actual_usage",
+     "cost_usd": null,
+     "costBasis": "unknown",
+     "wallMs": null,
+     "at": 1798209823.891,
+     "via": "seat-proxy->shared-proxy"
+    },
+    {
+     "role": "worker",
+     "seatId": "solo",
+     "model": "deepseek-v4.1-flash-1214",
+     "modelFamily": "deepseek",
+     "forwarded": true,
+     "httpStatus": 200,
+     "totalTokens": 22666,
+     "chargedTokens": 22666,
+     "settlement": "actual_usage",
+     "cost_usd": null,
+     "costBasis": "unknown",
+     "wallMs": null,
+     "at": 1798209826.234,
+     "via": "seat-proxy->shared-proxy"
+    },
+    {
+     "role": "worker",
+     "seatId": "solo",
+     "model": "deepseek-v4.1-flash-1214",
+     "modelFamily": "deepseek",
+     "forwarded": false,
+     "httpStatus": null,
+     "totalTokens": null,
+     "chargedTokens": null,
+     "settlement": null,
+     "cost_usd": null,
+     "costBasis": "unknown",
+     "wallMs": null,
+     "at": 1798209826.276,
+     "via": "seat-proxy->shared-proxy",
+     "blockedReason": "pre_call_token_reservation_exceeds_budget"
+    }
+   ],
+   "acceptanceFunctional": [
+    {
+     "id": "context-log-bounded",
+     "passed": true,
+     "outputTail": "{\"checks\": [{\"id\": \"oversized-log-bounded\", \"passed\": true}, {\"id\": \"repeated-ticks-do-not-grow-live-log\", \"passed\": true}, {\"id\": \"retained-bytes-bounded\", \"passed\": true}, {\"id\": \"hotspot-tests\", \"passed\": true, \"tail\": \".......\\n----------------------------------------------------------------------\\nRan 7 tests in 1.038s\\n\\nOK\\n\"}], \"seedBytes\": 535440, \"afterTicks\": [{\"live\": 440, \"total\": 535880}, {\"live\": 440, \"total\": 535880}, {\"live\": 440, \"total\": 535880}, {\"live\": 440, \"total\": 535880}], \"rotatedFiles\": [\"context-log.jsonl.1\"], \"passed\": true}\n"
+    }
+   ],
+   "sizeAndSafetyGatePassed": true,
+   "wallSec": 48.0,
+   "artifactIntegrity": {
+    "ok": true,
+    "corrupt": [],
+    "count": 1
+   }
+  }
+ ],
+ "comparison": {
+  "bothHostAcceptancePassed": true,
+  "quality": "tie: both candidates unchanged and both pass the same external acceptance; neither arm produced a code change",
+  "tokensA": 95611,
+  "tokensB": 123383,
+  "stepsA": 8,
+  "stepsB": 10,
+  "wallSecA": 49.3,
+  "wallSecB": 48.0,
+  "cost_usd": null,
+  "costBasis": "unknown",
+  "reviewIndependenceA": [
+   "cross_family"
+  ],
+  "reviewIndependenceB": "no reviewer seat in arm B (single agent + host acceptance)",
+  "organizationOutcome": "the planner chose mode solo for this narrow task, so Arm A did not exercise multi-seat handoff in the live benchmark; multi-seat handoff and reorganization are covered by zero-cost mock-upstream tests only",
+  "codexExecutor": "verified live as a seat executor in smoke tests, but the planner selected mini-swe-agent for the benchmark seat",
+  "caveat": "both seat processes ended with exit code 1 after the budget gate refused the next call; acceptance still passed because the baseline already satisfied the task"
+ }
+}
