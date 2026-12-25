@@ -1,0 +1,147 @@
+{
+  "contract": "stage-g.delivery-package-evidence/1",
+  "verifiedCommit": "109d91c6aff042cfee14556c512e9437095a9bb1",
+  "branch": "stage-g/real-genorg",
+  "remote": "https://github.com/yuliyaprotas493-boop/zhan.git",
+  "zeroLiveLlmCalls": true,
+  "extraSpendUsd": 0,
+  "boundary": {
+    "diffE4143ddToHeadTouchesSrc": false,
+    "srcFilesIn7709819ToE4143dd": 19,
+    "note": "src/ differences versus 7709819 are pre-existing Stage E history and are unchanged between e4143dd and 109d91c"
+  },
+  "gates": {
+    "permanentLocksFastBase7709819": {
+      "ok": true,
+      "violations": 0
+    },
+    "gatePushScan": {
+      "hits": 0,
+      "warnings": 135,
+      "note": "fresh clone needed the existing console-core binary; copied from the Stage G worktree build output, sources unchanged since e4143dd"
+    }
+  },
+  "tests": {
+    "stage_g": "13/13 OK",
+    "test_goal_web": "25/25 OK",
+    "genorg": "14/14 OK",
+    "miniswe_adapter": "28/28 OK",
+    "stage_e": "170/170 OK",
+    "stage_ePrerequisites": "npm ci, dist build, copied genkernel/gen-runtime build outputs, and fetched origin/task/d3-muse-validation=7709819 from the original repo because zhan does not publish that ref"
+  },
+  "benchmark": {
+    "budgetPerArm": {
+      "maxSteps": 22,
+      "maxTotalTokens": 300000
+    },
+    "baseline": "0/10",
+    "arms": [
+      {
+        "arm": "A_dynamic_multiseat_genorg",
+        "score": "10/10",
+        "status": "accepted",
+        "ledgerSpentTokens": 276863,
+        "stepsUsed": 22,
+        "wallSec": 137.3,
+        "cost_usd": null,
+        "reviews": [
+          "cross_family fail",
+          "cross_family pass"
+        ],
+        "reviewer": "glm-5.3-flash"
+      },
+      {
+        "arm": "B1_equal_budget_single_deepseek_miniswe",
+        "score": "0/10",
+        "status": "not_accepted",
+        "ledgerSpentTokens": 269548,
+        "stepsUsed": 17,
+        "wallSec": 51.6,
+        "cost_usd": null
+      },
+      {
+        "arm": "B2_equal_budget_single_gpt54mini_codex",
+        "score": "9/10",
+        "status": "not_accepted",
+        "failedCheck": "cli-exit-codes",
+        "ledgerSpentTokens": 258770,
+        "stepsUsed": 15,
+        "wallSec": 54.7,
+        "cost_usd": null
+      }
+    ],
+    "rawLogReconciliation": "Arm A known token sum 276863 across 22 forwarded HTTP 200 calls; 12 unforwarded worker attempts have no usage. Arm B2 sum 258770. Arm B1 sum of recorded totalTokens is 269548 and matches ledgerSpentTokens, but one forwarded HTTP 403 has settlement reserved_charged_usage_unknown and chargedTokens 105213 that is not included in ledgerSpentTokens; byRole.worker.unknownUsage=1 while ledgerUnknownUsageCalls=0.",
+    "acceptanceOutputsMatchReportedScores": true,
+    "artifactIndexMatchesOrgJson": true,
+    "duplicateArtifactNamesAreGenerationSnapshots": true
+  },
+  "capabilityProbes": {
+    "deepseek": {
+      "httpStatus": 200,
+      "total_tokens": 45
+    },
+    "gpt54mini": {
+      "httpStatus": 200,
+      "total_tokens": 16
+    },
+    "glm53flash": {
+      "httpStatus": 200,
+      "total_tokens": 21
+    },
+    "claudeHaiku": 503,
+    "gemini25flash": 503,
+    "cost_usd": null,
+    "codexNetworkBoundary": "model commands blocked for external IP, external HTTPS, loopback bind, and loopback HTTP"
+  },
+  "package": {
+    "path": "/workspace/stage-g-delivery/gong-cheng-kong-zhi-tai-stage-g-candidate.tar.gz",
+    "packagerUpdated": true,
+    "backendStageGAlreadyIncluded": true,
+    "docsStageGPreviouslyMissing": true,
+    "freshInstallPort": 18769,
+    "auth": {
+      "authenticatedGetCapabilitiesLive0": 200,
+      "authenticatedGetOrgs": 200,
+      "authenticatedGetBenchmarks": 200,
+      "unauthenticatedGet": 403,
+      "wrongBearerGet": 403,
+      "nonLoopbackHostGet": 403,
+      "postOrgsWithoutAuthorizedWorkspaces": 403,
+      "postOrgsUnauthenticated": 403,
+      "postOrgsCrossOrigin": 403
+    },
+    "backupRestore": {
+      "orgsHashBefore": "d4d6d580e0d06850",
+      "orgsHashAfter": "d4d6d580e0d06850",
+      "benchmarksHashBefore": "3b8cd0b80b0d5f2f",
+      "benchmarksHashAfter": "3b8cd0b80b0d5f2f",
+      "markerRestored": true,
+      "healthAfterRestore": 200
+    },
+    "soak": {
+      "elapsedSec": 90.05,
+      "requests": 964,
+      "http5xx": 0,
+      "non200": 0,
+      "maxLatencyMs": 148.51,
+      "p95LatencyMs": 120,
+      "rssMiBStart": 34.45,
+      "rssMiBEnd": 35.03,
+      "rssMiBMax": 35.03,
+      "childProcessMax": 0,
+      "dataDirBytesBefore": 120,
+      "dataDirBytesAfter": 120,
+      "dataFilesChanged": [],
+      "getReadOnly": true,
+      "capabilitiesBodyChangedOnlyByGeneratedAt": true
+    }
+  },
+  "caveats": [
+    "cost_usd remains null",
+    "Arm A wall time 137.3s is longer than solo arms",
+    "external Bot executor unavailable",
+    "Claude and Gemini probes returned HTTP 503",
+    "B1 unknown-usage reservation is not reflected in ledgerSpentTokens",
+    "this verification does not formally accept autonomous execution"
+  ]
+}

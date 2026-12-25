@@ -10,7 +10,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 OUT = Path(os.environ.get("STAGE_F_DELIVERY_DIR", "/workspace/stage-f-delivery"))
-NAME = "gong-cheng-kong-zhi-tai-backend-candidate"
+NAME = os.environ.get("STAGE_DELIVERY_NAME", "gong-cheng-kong-zhi-tai-backend-candidate")
 
 SCRIPTS = {
 "start.sh": r'''#!/bin/sh
@@ -128,6 +128,9 @@ def main() -> None:
             p = REPO / rel
             if p.is_file():
                 tar.add(p, arcname=NAME + "/" + rel)
+        stage_g_docs = REPO / "docs" / "stage-g"
+        if stage_g_docs.is_dir():
+            add_tree(tar, stage_g_docs, NAME + "/docs/stage-g")
         lock = REPO / "backend/miniswe_adapter/miniswe_requirements.lock"
         tar.add(lock, arcname=NAME + "/requirements.txt")
         for name, text in SCRIPTS.items():
