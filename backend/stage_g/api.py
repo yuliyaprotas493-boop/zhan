@@ -26,9 +26,8 @@ def is_stage_g(path: str) -> bool:
 def data_root(server) -> Path:
     import mobile_goal as mobile
     cfg = mobile.wake.read_config(server.config)
-    root = Path(cfg["dataDir"]) / "stage-g"
-    root.mkdir(parents=True, exist_ok=True)
-    return root
+    # Do not create the directory here: GET handlers must not write.
+    return Path(cfg["dataDir"]) / "stage-g"
 
 
 def _read(path: Path):
@@ -58,8 +57,8 @@ def list_orgs(root: Path) -> list[dict]:
 
 
 def org_detail(root: Path, org_id: str):
-    if not ID_RX.match(org_id or ""):
-        return 404, {"error": "organization not found"}
+    if not org_id or len(org_id) > 64 or ".." in org_id or "/" in org_id or "\\" in org_id or not ID_RX.match(org_id):
+        return 400, {"error": "invalid orgId"}
     doc = _read(Path(root) / org_id / "org.json")
     if not isinstance(doc, dict):
         if org_id in _RUNNING:
@@ -101,9 +100,10 @@ def start_org(root: Path, body: dict):
         return 400, {"error": "goal and existing sourceDir required"}
     if not _authorized(source):
         return 403, {"error": "sourceDir is not an authorized workspace"}
-    org_id = str(body.get("orgId") or "")
-    if org_id and not ID_RX.match(org_id):
+    org_id = body.get("orgId") or ""
+    if org_id and (not isinstance(org_id, str) or not ID_RX.match(org_id) or ".." in org_id):
         return 400, {"error": "invalid orgId"}
+    org_id = str(org_id)
     if org_id and (Path(root) / org_id).exists():
         return 409, {"error": "orgId already exists"}
     arm = body.get("arm", "genorg")
@@ -113,15 +113,22 @@ def start_org(root: Path, body: dict):
     if not isinstance(checks, list) or not all(isinstance(c, dict) and isinstance(c.get("command"), str)
                                                and isinstance(c.get("id"), str) for c in checks):
         return 400, {"error": "acceptanceChecks must be a list of {id, command}"}
+    try:
+        max_steps = int(body.get("maxSteps") or 16)
+        max_tokens = int(body.get("maxTotalTokens") or 250000)
+        max_reorg = int(body.get("maxReorganizations") if body.get("maxReorganizations") is not None else 1)
+    except (TypeError, ValueError):
+        return 400, {"error": "maxSteps, maxTotalTokens and maxReorganizations must be integers"}
     spec = {"goal": goal, "sourceDir": str(source.resolve()), "arm": arm, "acceptanceChecks": checks,
-            "maxSteps": max(1, min(int(body.get("maxSteps") or 16), 18)),
-            "maxTotalTokens": max(1000, min(int(body.get("maxTotalTokens") or 250000), 300000)),
-            "maxReorganizations": max(0, min(int(body.get("maxReorganizations") or 1), 2))}
+            "maxSteps": max(1, min(max_steps, 22)),
+            "maxTotalTokens": max(1000, min(max_tokens, 300000)),
+            "maxReorganizations": max(0, min(max_reorg, 2))}
     for k in ("plannerModel", "soloModel"):
         if isinstance(body.get(k), str):
             spec[k] = body[k]
     if org_id:
         spec["orgId"] = org_id
+    Path(root).mkdir(parents=True, exist_ok=True)
     from .org_runner import OrgRun
     run = OrgRun(Path(root), spec)
     run.state["status"] = "running"

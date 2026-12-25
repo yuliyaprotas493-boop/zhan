@@ -348,5 +348,31 @@ class SameOriginApi(unittest.TestCase):
         self.assertEqual(code, 403, out)
 
 
+    def test_unknown_usage_reservation_is_included_in_ledger_totals(self):
+        """A forwarded non-200 call with unknown usage must be counted in spent tokens and unknown calls."""
+        up = MockUpstream(lambda body, n: chat_reply('{"ok": true}', 50, 10))
+        with tempfile.TemporaryDirectory() as td:
+            b = UnifiedBudget(Path(td), max_total_tokens=10**6, max_steps=10, upstream=up.base)
+            try:
+                self.assertTrue(b.chat("planner", "deepseek-v4.1-flash-1214",
+                                       [{"role": "user", "content": "x"}], max_tokens=100)["ok"])
+                b._record({"role": "worker", "seatId": "solo", "model": "deepseek-v4.1-flash-1214",
+                           "forwarded": True, "httpStatus": 403, "totalTokens": None,
+                           "chargedTokens": 105213, "settlement": "reserved_charged_usage_unknown",
+                           "cost_usd": None})
+                s = b.summary()
+            finally:
+                b.close()
+                up.close()
+        known = sum(c["totalTokens"] for c in s["calls"]
+                    if c.get("forwarded") and isinstance(c.get("totalTokens"), int))
+        self.assertEqual(s["ledgerUnknownUsageCalls"], 1)
+        self.assertEqual(s["byRole"]["worker"]["unknownUsage"], 1)
+        self.assertEqual(s["ledgerSpentTokens"], known + 105213)
+        self.assertEqual(s["byRole"]["worker"]["totalTokens"], 105213)
+        self.assertEqual(s["byRole"]["planner"]["totalTokens"], known)
+
+
+
 if __name__ == "__main__":
     unittest.main()

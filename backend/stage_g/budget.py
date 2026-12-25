@@ -218,11 +218,27 @@ class UnifiedBudget:
                 b["totalTokens"] += c["totalTokens"]
             elif c.get("forwarded"):
                 b["unknownUsage"] += 1
+        # Forwarded calls with unknown usage (non-200, timeout, missing usage) are charged their
+        # reservation. A nested seat proxy can record that charge even when the shared ledger saw a
+        # budget-gate rejection, so the reported totals include every such recorded charge.
+        charged_unknown = 0
+        unknown_calls = 0
+        for c in calls:
+            if not c.get("forwarded") or isinstance(c.get("totalTokens"), int):
+                continue
+            unknown_calls += 1
+            if isinstance(c.get("chargedTokens"), int):
+                charged_unknown += c["chargedTokens"]
+                role = by_role.setdefault(c["role"], {"calls": 0, "forwarded": 0, "totalTokens": 0, "unknownUsage": 0})
+                role["totalTokens"] += c["chargedTokens"]
+        known = sum(c["totalTokens"] for c in calls if c.get("forwarded") and isinstance(c.get("totalTokens"), int))
+        spent = max(int(led["spent"]), known + charged_unknown)
         prompt = sum(c.get("promptTokens") or 0 for c in calls if isinstance(c.get("promptTokens"), int))
         completion = sum(c.get("completionTokens") or 0 for c in calls if isinstance(c.get("completionTokens"), int))
         return {"maxTotalTokens": self.max_total_tokens, "maxSteps": self.max_steps,
-                "ledgerSpentTokens": led["spent"], "ledgerPromptTokens": led["prompt"],
-                "ledgerCompletionTokens": led["completion"], "ledgerUnknownUsageCalls": led["unknownUsage"],
+                "ledgerSpentTokens": spent, "ledgerPromptTokens": led["prompt"],
+                "ledgerCompletionTokens": led["completion"],
+                "ledgerUnknownUsageCalls": max(int(led["unknownUsage"]), unknown_calls),
                 "stepsUsed": self.steps_used, "remainingTokens": self.remaining_tokens(),
                 "remainingSteps": self.remaining_steps(), "byRole": by_role,
                 "hostPromptTokensKnown": prompt, "hostCompletionTokensKnown": completion,

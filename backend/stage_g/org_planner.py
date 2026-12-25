@@ -213,6 +213,7 @@ class OrgPlanner:
     def plan(self, goal: str, project_context: str, budget_caps: dict) -> dict:
         user = json.dumps({"goal": goal, "projectContext": project_context[:12000],
                            "capabilityRegistry": _registry_brief(self.registry),
+                           "executorModelTelemetry": self.registry.get("executorModelTelemetry") or [],
                            "executors": [{"id": e.get("id"), "status": e.get("status")}
                                          for e in self.registry.get("executors", [])],
                            "unifiedBudget": budget_caps,
@@ -223,7 +224,7 @@ class OrgPlanner:
                                              "or deepseek-v4.1-flash-1214) and mini-swe-agent (lightweight bash loop "
                                              "in bwrap, ~1.5k initial prompt). Use mode=team (2 seats is often optimal "
                                              "within 300k tokens) when a task has distinct modules/contracts/tests; "
-                                             "reserve at least one verified model family EXCLUSIVELY for the reviewer "
+                                             "Use executorModelTelemetry: prefer (executor, model) pairs with progressRate near 1 and lower meanSeatWallSec for coding seats; do not assign a pair whose recorded seat runs never changed files when a better pair exists. reserve at least one verified model family EXCLUSIVELY for the reviewer "
                                              "(not used by any worker seat) so independent review is cross_family."},
                           ensure_ascii=False)
         got = self._ask("planner", user)

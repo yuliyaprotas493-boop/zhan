@@ -103,6 +103,8 @@ class OrgRun:
                  "Handoff contract: " + (seat.get("handoff_contract") or "(none stated)"),
                  "Organization mode chosen by the planner: " + str(plan.get("mode")),
                  "Work only inside the current directory (an isolated candidate copy). No network.",
+                 "This candidate copy has no .git directory. Do not run git commands.",
+                 "Implement your assigned responsibility promptly; do not spend the seat budget on broad exploration.",
                  "Keep changes minimal and respect repository size gates (new files <= 400 lines)."]
         if incoming:
             parts += ["", "Handoff from previous seats (shared artifacts with SHA-256):"]
@@ -158,8 +160,8 @@ class OrgRun:
             calls = budget.record_seat_calls(sid, "worker", self.dir / "seat-runs" / f"{gen}-{sid}", seat["model"])
             arts = self.store.capture_changes(candidate, changes, seat_id=sid,
                                               provenance={"generation": gen, "exitStatus": out.get("exitStatus")})
-            failed = out.get("returncode") not in (0,) or bool(out.get("timedOut"))
-            rec.update(status="failed" if failed else "ended", exitStatus=out.get("exitStatus"),
+            failed = out.get("returncode") not in (0,) or bool(out.get("timedOut")) or bool(out.get("stalled"))
+            rec.update(status="stalled" if out.get("stalled") else ("failed" if failed else "ended"), exitStatus=out.get("exitStatus"), stalled=bool(out.get("stalled")),
                        returncode=out.get("returncode"), timedOut=out.get("timedOut"), wallSec=out.get("wallSec"),
                        modelCalls=len([c for c in calls if c.get("forwarded")]),
                        tokens=sum(c["totalTokens"] for c in calls if isinstance(c.get("totalTokens"), int)),

@@ -8,6 +8,8 @@ import sys
 import time
 from pathlib import Path
 
+from .progress import run_watched
+
 BACKEND = Path(__file__).resolve().parents[1]
 RUNNER = BACKEND / "miniswe_adapter" / "runner.py"
 VENV_PY = Path("/workspace/stage-f-evidence/indep/.venv/bin/python")
@@ -50,16 +52,11 @@ def run_seat(seat_run_dir: Path, candidate: Path, task: str, *, model: str, shar
            "MINISWE_MAX_TOKENS": str(max(1, int(max_tokens) * 2)),
            "MINISWE_E_GOAL_ID": "stage-g-" + seat_run_dir.name}
     t0 = time.monotonic()
-    try:
-        p = subprocess.run([python(), "-c", LAUNCH, str(RUNNER), str(seat_run_dir), str(candidate), str(task_file)],
-                           capture_output=True, text=True, timeout=timeout_sec, env=env, cwd=str(BACKEND))
-        rc, out, err = p.returncode, p.stdout, p.stderr
-        timed_out = False
-    except subprocess.TimeoutExpired as e:
-        rc, timed_out = None, True
-        out = e.stdout.decode(errors="replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
-        err = e.stderr.decode(errors="replace") if isinstance(e.stderr, bytes) else (e.stderr or "")
-    wall = round(time.monotonic() - t0, 1)
+    watched = run_watched([python(), "-c", LAUNCH, str(RUNNER), str(seat_run_dir), str(candidate), str(task_file)],
+                          candidate=Path(candidate), timeout_sec=timeout_sec, env=env, cwd=str(BACKEND))
+    rc, out, err = watched["returncode"], watched["stdout"], watched["stderr"]
+    timed_out, stalled = watched["timedOut"], watched["stalled"]
+    wall = watched["wallSec"]
     info = None
     for line in reversed((out or "").splitlines()):
         try:
@@ -81,7 +78,7 @@ def run_seat(seat_run_dir: Path, candidate: Path, task: str, *, model: str, shar
                     break
         except (OSError, ValueError):
             pass
-    return {"returncode": rc, "timedOut": timed_out, "exitStatus": exit_status, "wallSec": wall,
+    return {"returncode": rc, "timedOut": timed_out, "stalled": stalled, "exitStatus": exit_status, "wallSec": wall,
             "summary": summary,
             "usage": (info or {}).get("usage"), "stops": (info or {}).get("stops"),
             "stderrTail": (err or "")[-1500:], "model": model}

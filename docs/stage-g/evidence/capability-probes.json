@@ -89,6 +89,102 @@
    "cost_usd": null,
    "error": null,
    "executor": "codex-cli"
+  },
+  {
+   "model": "claude-haiku-4-5-20251001",
+   "ok": true,
+   "httpStatus": 200,
+   "endpoint": "POST /v1/chat/completions",
+   "responseModel": "claude-haiku-4-5-20251001",
+   "content": "PONG",
+   "usage": {
+    "prompt_tokens": 30,
+    "completion_tokens": 1,
+    "total_tokens": 31
+   },
+   "wallMs": 1054,
+   "cost_usd": null,
+   "error": null,
+   "executor": "direct-host-probe",
+   "maxTokensRequested": 8
+  },
+  {
+   "model": "claude-sonnet-4-5-20250929",
+   "ok": false,
+   "httpStatus": 403,
+   "endpoint": "POST /v1/chat/completions",
+   "responseModel": null,
+   "content": "",
+   "usage": null,
+   "wallMs": 697,
+   "cost_usd": null,
+   "error": "{\"error\":{\"message\":\"\",\"localized_message\":\"\",\"type\":\"account_suspended\",\"param\":\"\",\"code\":\"account_suspended\"}}",
+   "executor": "direct-host-probe",
+   "maxTokensRequested": 8
+  },
+  {
+   "model": "gemini-3-flash-preview",
+   "ok": false,
+   "httpStatus": 503,
+   "endpoint": "POST /v1/chat/completions",
+   "responseModel": null,
+   "content": "",
+   "usage": null,
+   "wallMs": 176,
+   "cost_usd": null,
+   "error": "{\"error\":{\"message\":\"\",\"localized_message\":\"\",\"type\":\"shell_api_error\",\"param\":\"\",\"code\":null}}",
+   "executor": "direct-host-probe",
+   "maxTokensRequested": 8
+  },
+  {
+   "model": "qwen3.8-flash",
+   "ok": false,
+   "httpStatus": 200,
+   "endpoint": "POST /v1/chat/completions",
+   "responseModel": "qwen3.8-flash",
+   "content": "",
+   "usage": {
+    "prompt_tokens": 66,
+    "completion_tokens": 8,
+    "total_tokens": 74
+   },
+   "wallMs": 1765,
+   "cost_usd": null,
+   "error": null,
+   "executor": "direct-host-probe",
+   "maxTokensRequested": 8
+  },
+  {
+   "model": "grok-4.1",
+   "ok": false,
+   "httpStatus": 403,
+   "endpoint": "POST /v1/chat/completions",
+   "responseModel": null,
+   "content": "",
+   "usage": null,
+   "wallMs": 344,
+   "cost_usd": null,
+   "error": "{\"error\":{\"message\":\"\",\"localized_message\":\"\",\"type\":\"account_suspended\",\"param\":\"\",\"code\":\"account_suspended\"}}",
+   "executor": "direct-host-probe",
+   "maxTokensRequested": 8
+  },
+  {
+   "model": "kimi-k3.2-flash",
+   "ok": true,
+   "httpStatus": 200,
+   "endpoint": "POST /v1/chat/completions",
+   "responseModel": "kimi-k3.2-flash",
+   "content": "PONG",
+   "usage": {
+    "prompt_tokens": 112,
+    "completion_tokens": 44,
+    "total_tokens": 156
+   },
+   "wallMs": 3604,
+   "cost_usd": null,
+   "error": null,
+   "executor": "direct-host-probe",
+   "maxTokensRequested": 8
   }
  ],
  "codexCli": {
@@ -141,5 +237,6 @@
    }
   },
   "conclusion": "codex process reaches loopback budget proxy; model-generated shell commands inside workspace-write cannot open external or loopback sockets"
- }
+ },
+ "probeBudgetNote": "Second probe batch used max_tokens=8. kimi-k3.2-flash still reported 156 total tokens (reasoning). qwen3.8-flash returned HTTP 200 with empty content after using the 8 completion tokens, so it is not marked available."
 }

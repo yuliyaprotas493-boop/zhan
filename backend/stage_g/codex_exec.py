@@ -16,6 +16,8 @@ import subprocess
 import time
 from pathlib import Path
 
+from .progress import run_watched
+
 CODEX_BIN = Path("/workspace/stage-g-tools/node_modules/.bin/codex")
 PLACEHOLDER = "proxy-managed-placeholder"
 
@@ -67,15 +69,11 @@ def run_codex_seat(seat_run_dir: Path, candidate: Path, task: str, *, model: str
              "-s", "workspace-write", "-m", model, "-C", "/work", "-o", "/codex-home/last-message.txt",
              task + "\n\nHost limits: at most about " + str(max_steps) + " model turns are budgeted for this seat."]
     t0 = time.monotonic()
-    try:
-        p = subprocess.run(bwrap_argv(candidate, home, inner), capture_output=True, text=True, errors="replace",
-                           timeout=timeout_sec, stdin=subprocess.DEVNULL, env={"PATH": "/usr/bin:/bin"})
-        rc, out, err, timed_out = p.returncode, p.stdout, p.stderr, False
-    except subprocess.TimeoutExpired as e:
-        rc, timed_out = None, True
-        out = e.stdout.decode(errors="replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
-        err = e.stderr.decode(errors="replace") if isinstance(e.stderr, bytes) else (e.stderr or "")
-    wall = round(time.monotonic() - t0, 1)
+    watched = run_watched(bwrap_argv(candidate, home, inner), candidate=candidate, timeout_sec=timeout_sec,
+                          env={"PATH": "/usr/bin:/bin"})
+    rc, out, err = watched["returncode"], watched["stdout"], watched["stderr"]
+    timed_out, stalled = watched["timedOut"], watched["stalled"]
+    wall = watched["wallSec"]
     (seat_run_dir / "codex-events.jsonl").write_text(out or "", encoding="utf-8")
     (seat_run_dir / "codex-stderr.txt").write_text((err or "")[-20000:], encoding="utf-8")
     turns, usage, failed = 0, {"input_tokens": 0, "output_tokens": 0}, False
@@ -94,9 +92,10 @@ def run_codex_seat(seat_run_dir: Path, candidate: Path, task: str, *, model: str
     src_last = home / "last-message.txt"
     if src_last.exists():
         shutil.copyfile(src_last, last)
-    ok = rc == 0 and turns > 0 and not timed_out
+    ok = rc == 0 and turns > 0 and not timed_out and not stalled
     summary = last.read_text(encoding="utf-8", errors="replace")[:2000] if last.exists() else ""
     return {"returncode": 0 if ok else (rc if rc not in (0, None) else 1), "timedOut": timed_out,
+            "stalled": stalled,
             "summary": summary,
             "exitStatus": "Submitted" if ok else ("turn_failed" if failed else f"codex_rc_{rc}"),
             "wallSec": wall, "executor": "codex-cli", "turns": turns, "codexReportedUsage": usage,

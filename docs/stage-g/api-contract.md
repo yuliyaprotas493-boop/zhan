@@ -51,3 +51,9 @@
 - `maxSteps` 上限 18，`maxTotalTokens` 上限 300000，`maxReorganizations` 上限 2。
 - `arm`：`genorg`（模型动态组织）或 `solo`（固定单 Agent 对照臂）。
 - 运行在后台线程执行；用 GET `orgs/<orgId>` 轮询。
+
+## 稳定性
+
+- `orgId` 只接受 `^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`，且不能包含 `..`。非法值返回 400 `{"error":"invalid orgId"}`；合法但不存在的 id 返回 404。
+- GET 只读，不创建 `dataDir/stage-g`。空目录时 `GET /api/stage-g/orgs` 返回 `{"orgs":[]}`，列表按目录名排序。
+- POST 非法 JSON、超过 1,000,000 字节、缺少 `goal`/`sourceDir`、非法 `orgId`、非整数预算字段，返回 400 JSON。

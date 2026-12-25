@@ -133,6 +133,55 @@ def authorized_workspaces() -> list[str]:
     return [str(Path(p).resolve()) for p in raw.split(os.pathsep) if p.strip()]
 
 
+def executor_model_telemetry() -> list[dict]:
+    """Empirical (executor, model) hints from recorded probes and prior Stage G runs. No invented values."""
+    rows: dict[tuple, dict] = {}
+    try:
+        probes = json.loads(EVIDENCE.read_text(encoding="utf-8")).get("modelCalls", [])
+    except (OSError, ValueError):
+        probes = []
+    for r in probes:
+        if not isinstance(r, dict) or not r.get("model"):
+            continue
+        key = (r.get("executor") or "direct-host-probe", r["model"])
+        row = rows.setdefault(key, {"executor": key[0], "model": key[1], "family": model_family(key[1]),
+                                    "probeOk": None, "probeWallMs": None, "seatRuns": 0, "seatChangedFiles": 0,
+                                    "seatWallSec": [], "seatTokens": []})
+        if r.get("executor") in (None, "direct-host-probe"):
+            row["probeOk"] = bool(r.get("ok"))
+            row["probeWallMs"] = r.get("wallMs")
+    evdir = EVIDENCE.parent
+    for org in sorted(evdir.glob("benchmark-*/org.json")):
+        try:
+            doc = json.loads(org.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        for seat in doc.get("seats") or []:
+            ex, model = seat.get("executor"), seat.get("model")
+            if not ex or not model or ex == "test-double":
+                continue
+            key = (ex, model)
+            row = rows.setdefault(key, {"executor": ex, "model": model, "family": model_family(model),
+                                        "probeOk": None, "probeWallMs": None, "seatRuns": 0, "seatChangedFiles": 0,
+                                        "seatWallSec": [], "seatTokens": []})
+            row["seatRuns"] += 1
+            ch = seat.get("changes") or {}
+            if ch.get("added") or ch.get("modified") or ch.get("deleted"):
+                row["seatChangedFiles"] += 1
+            if isinstance(seat.get("wallSec"), (int, float)):
+                row["seatWallSec"].append(seat["wallSec"])
+            if isinstance(seat.get("tokens"), int):
+                row["seatTokens"].append(seat["tokens"])
+    out = []
+    for row in rows.values():
+        walls, toks = row.pop("seatWallSec"), row.pop("seatTokens")
+        row["meanSeatWallSec"] = round(sum(walls) / len(walls), 1) if walls else None
+        row["meanSeatTokens"] = int(sum(toks) / len(toks)) if toks else None
+        row["progressRate"] = round(row["seatChangedFiles"] / row["seatRuns"], 2) if row["seatRuns"] else None
+        out.append(row)
+    return sorted(out, key=lambda r: (r["executor"], r["model"]))
+
+
 def build_registry(live_probe: bool = False, call_receipts: list[dict] | None = None,
                    probe_fn=probe_models) -> dict:
     """Structured capability registry. call_receipts: recorded real model calls [{model, ok, httpStatus}]."""
@@ -153,9 +202,11 @@ def build_registry(live_probe: bool = False, call_receipts: list[dict] | None = 
     for name in names:
         if name in called_ok:
             status, basis = "available", "recorded_real_call_succeeded"
+        elif name in called_fail:
+            status, basis = "unavailable", "recorded_real_call_failed"
         elif name in listed:
             status, basis = "unverified", "listed_by_v1_models_not_yet_called"
-        elif name in called_fail:
+        elif False:
             status, basis = "unavailable", "recorded_real_call_failed"
         else:
             status, basis = "unverified", "previously_used_route_not_probed_now"
@@ -202,6 +253,7 @@ def build_registry(live_probe: bool = False, call_receipts: list[dict] | None = 
         "workspaceBoundaries": {"authorizedWorkspaces": ws, "sandboxNetwork": "none (bwrap --unshare-all)",
                                 "sandboxWritable": "isolated candidate copy only"},
         "missing_gaps": gaps,
+        "executorModelTelemetry": executor_model_telemetry(),
     }
 
 
