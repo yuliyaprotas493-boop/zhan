@@ -59,3 +59,37 @@ python3 -m unittest -v members.test_batch2_c_members members.test_batch2_c_conti
 ```
 
 本轮选定回归 101/101 通过，32.776 秒，含 18 项成员测试、3 项真实入口绑定检查；仍有未关闭文件 ResourceWarning。
+
+## 第二批六端口离线候选（未独审，未启用默认派发）
+
+父提交 02015eb50db71782d53f1c0701dda6941cbfd0e7，契约 zhan.batch2.v1。下列为选择性移植的来源，未合并各分支历史，未复制大体积性能原始记录。G 的冻结测试保留在原分支，未改断言。
+
+| 路 | 本轮依据 | 集成处理 |
+|---|---|---|
+| A | 3cc5397e0f0d657de72d9217aa23f04587aa3169 | 保留旧委派和请求幂等，合并 Workbench 构造参数。旧委派和 member_binding 同时配置时拒绝执行，防止漏掉成员检查。新增 v1 dispatch。 |
+| B | ed1af0f58c24eaf0a042836ffff7f7df8ffafd89 | 既有 SQLite 租约同事务存资源明细、作用域和调用身份。发送资格和控制凭据摘要同时写入。跨池总额、保护额度及各非 Token 项显式上限同时生效，未知用量保留整笔。 |
+| C | b4ef738beaa965935e6201687f36592adfd0e81a | 复用成员任命、租约、历史与真实回执。 |
+| D | 1a450875a144c0dd8f225d3023f328fb985c3bbb | 拒绝空施工史、缺身份、空原件引用与矛盾证据。新端口要求宿主证明记录来源、覆盖清单、合同检查项和明确用户回执。 |
+| E | 03a555c866df2d79103f3ae130e3667b634f5ae6 | 独立全读清单。补齐 payload_hash、共享租约、响应模型及停止后连接回收。dbOps 仅作诊断。关闭基准两侧均使用一次性 Rust CLI，排除常驻 Rust 进程两根管道和空闲回收线程，保留原泄漏断言。 |
+| F | 未取得单独分支，本轮在集成分支实现 | 元数据授权在正文之前。按任命、用途、策略、运行实例和模型隔离，验摘要、去重、限长、撤回并失效派生上下文。 |
+| G | 6e5315df6955a5a5ee240171a0a8aded3ea20ed1 | 仅由集成者在隔离副本加载原测试，未代签。 |
+
+### 实际边界
+
+受信宿主入口为 backend/stage_e/batch2_local.py 的 LocalUnit.run。单个私有、零 Token 预算根目录，单元级文本写入，固定 result.txt。调用方先持久分配 key 和真实任命，提供不可变、同内容同引用的 store/resolve、实时 authorize、policy、记录来源 authenticate、模型家族映射和 steps 上限。policy 必须核对任命和现行权限，只返回已获准元数据和完整祖先链。回执、上下文原文与凭据不得进入公开视图。禁止将这些依赖直接交给请求者控制。
+
+合同显式绑定目标版本、来源、预期字节摘要及 content 条款。C 领取、F 编译、A 协调 B 预留及发送前复核、Rust fn.fs.write 真实执行、回执入账及 C 归还、E 双读、D 评估。LocalUnit.evaluate 再次核对文件与历史。未知不重发，先核原件和在途占用。审批、跨家族独审和用户验收仍须外部权威记录。
+
+此路径没有切换默认 V9 HTTP 目标执行。原 A 多席委派与本轮单元路径独立，尚需逐能力接入同一受信宿主。未验证外部付费模型、多设备撤回、真实供应商金额对账、全链并发或百倍增益。撤回使引用失效，原始材料的保留与清除由宿主负责。回退先停发、保留原数据库和原件、对账在途，再切回上一版入口。不可用旧账本写入已有资源向量的根目录。
+
+### 可复核测试
+
+隔离检出，PYTHONPATH=backend，STAGE_E_MODEL_ALLOW_PAID=0，复用基线三个 Rust release 和实体 dist。离线镜像的基线提交别名 ceade20，扫描器按固定 SHA-256 核验。正式仓库默认读取 0f057e5533f7ca0a09e28d92e3fa2f5d429059e6。仅本机回环上游及临时数据。
+
+- python3 scripts/check-batch2-integration.py 覆盖 18 份样例，六端口可构造，liveDispatch=false。review 五例符合预期，send-once 两线程仅一份发送权。
+- python3 -m unittest stage_e.test_batch2_joint 共 10/10。含真实 Rust 成果、改写拒交、重启拒重发、未知保留、跨项目检索前拒绝、派生撤回、缓存、保护额与多资源回滚。测试用宿主授权和内存引用库，未签独审。
+- python3 -m unittest miniswe_adapter.test_batch2_b_send_once miniswe_adapter.test_batch2_b_budget_acceptance miniswe_adapter.test_batch2_b_mock_provider orca.test_batch2_b_budget_bridge verification.test_batch2_d_verification 共 33/33。
+- python3 -m unittest discover -s backend/performance -t backend 共 52/52。不是整机性能提升证据。
+- 上节 101 项加 stage_e.test_batch2_a_execution 共 130/131。比较任务探针受阻，仍有 ResourceWarning。
+- 将 G 冻结 tests/batch2_acceptance 原样放入临时副本，python3 -m unittest discover -s tests/batch2_acceptance 共 18 通过、2 固定跳过。跳过项为跨项目与个人撤回。本轮自测另覆盖，不能抵扣独审缺项。
+- 单列 python3 -m unittest stage_e.test_e2e_workbench。候选和直接父版同机均 1 通过、4 失败、1 异常。比较链原始错误为 bwrap: loopback: Failed to create NETLINK_ROUTE socket: Operation not permitted。保留隔离要求。须在允许该沙箱的环境复测，并由未参与施工的审核者对候选 SHA 补验后再决定是否启用。

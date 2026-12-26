@@ -49,8 +49,18 @@ def read_json(path: Path, default=None):
         return default
 
 
+_LEGACY = object()
+
+
 class Workbench:
-    def __init__(self, root: Path, adapter=None, *, member_binding=None):
+    """Inject delegation=Ports(...) for all new V9 goals, including external proposals.
+
+    Omission retains the standalone batch-1 host until public wiring cuts over.
+    Passing None explicitly never grants legacy execution. Existing goals always
+    recover under the execution mode saved at submission.
+    """
+    def __init__(self, root: Path, adapter=None, *, member_binding=None, delegation=_LEGACY):
+        self.delegation = delegation
         self.member_binding = member_binding
         self.root = Path(root).resolve()
         self.root.mkdir(parents=True, exist_ok=True)
@@ -102,16 +112,31 @@ class Workbench:
 
     def view(self, gid: str) -> dict:
         from .views import build_view
-        return build_view(self, gid, persist=False)
+        view = build_view(self, gid, persist=False)
+        data = self.meta(gid).get("delegation")
+        if data is not None:
+            from .org_bridge import projection
+            view["delegation"] = projection(data)
+        return view
 
     # ------------------------------------------------------------ goal submission
     def submit(self, text: str, proposal: dict | None = None, d_goal_id: str | None = None,
                execution_mode: str | None = None, seed_files: dict | None = None, max_steps: int | None = None,
-               *, _gid: str | None = None) -> dict:
+               *, _gid: str | None = None, request_id: str | None = None) -> dict:
+        if request_id is not None:
+            from .request_identity import submit
+            body = dict(text=text, proposal=proposal, dGoalId=d_goal_id, executionMode=execution_mode,
+                        seedFiles=seed_files, maxSteps=max_steps, requestId=request_id)
+            return submit(self, {k: v for k, v in body.items() if v is not None})
         text = (text or "").strip()
         if not text:
             raise ValueError("目标不能为空")
         gid = _gid or "g-" + uuid.uuid4().hex[:10]
+        delegated = self.delegation is not _LEGACY or execution_mode == "delegated"
+        if delegated and self.member_binding is not None:
+            raise ValueError("delegation must enforce its own member authority")
+        if (self.gdir(gid) / "meta.json").exists():
+            raise ValueError("goal already exists")
         (self.gdir(gid) / "files" / "work" / gid).mkdir(parents=True, exist_ok=True)
         if proposal is not None:
             proposal = json.loads(json.dumps(proposal, ensure_ascii=False).replace("__GOALID__", gid))
@@ -126,6 +151,8 @@ class Workbench:
             name = "external-proposal"
         elif self.adapter is not None:
             planned, name = self.adapter(text, gid), "external-adapter"
+        elif delegated:
+            planned, name = local_planner(text, gid), "local-generative-planner"
         else:
             from .model_config import resolve_route
             _route, _ = resolve_route()
@@ -151,6 +178,12 @@ class Workbench:
              "handoffs": [], "log": [], "createdAt": int(time.time())}
         if self.member_binding is not None:
             m["memberScope"] = self.member_binding.scope.copy()
+        if delegated:
+            from .station_plan import delegated_layout
+            m["executionMode"] = "delegated"
+            m["delegation"] = delegated_layout(planned)
+            if d_goal_id:
+                m["delegation"]["authorityGoal"] = d_goal_id
         req = kernel_request(gid, text, 1, planned["proposal"])
         write_json(self.gdir(gid) / "kernel-request.json", req)
         _, plan = run_kernel("compile", req)
@@ -164,8 +197,21 @@ class Workbench:
         self.event(gid, "kernel_admitted", waves=len(plan["execution"]["waves"]), digest=plan["structureDigest"])
         org = self.org(gid)
         org.open_goal(gid, 1, ENVELOPE)
-        admitted = apply_stations(self, m, org, planned["stations"], "p-initial")
-        if not admitted.get("ok"):
+        try:
+            admitted = apply_stations(self, m, org, planned["stations"], "p-initial")
+        except OrgError as exc:
+            if not delegated:
+                raise
+            admitted = {"ok": False, "error": exc.as_dict()}
+        if delegated:
+            ids = admitted.get("stations") or {}
+            keys = {s["key"] for s in planned["stations"]}
+            if (not isinstance(ids, dict) or not ids or set(ids) != keys
+                    or not all(isinstance(v, str) and v for v in ids.values())
+                    or len(set(ids.values())) != len(keys)):
+                admitted = {"ok": False, "error": "invalid station mapping"}
+            m["delegation"].update(plan=plan["structureDigest"], stations=ids)
+        if admitted.get("ok") is not True:
             m["status"] = "blocked"
             m["log"].append({"admissionDenied": admitted.get("reason") or admitted.get("error")})
             self.save(m)
@@ -178,6 +224,8 @@ class Workbench:
                 raise ValueError("绑定 D 权威目标需要 goal_web 宿主")
             bind(self, gid, d_goal_id, cfg)
         self.advance(gid)
+        if delegated:
+            return self.view(gid)
         from .views import build_view
         return build_view(self, gid)
 
@@ -207,6 +255,9 @@ class Workbench:
     def advance(self, gid: str) -> None:
         with self.lock:
             m = self.meta(gid)
+            if m.get("executionMode") == "delegated":
+                from .org_bridge import advance_locked
+                return advance_locked(self, gid)
             if m.get("executionMode") == "environment":
                 from .env_loop import resume_environment_goal
                 resume_environment_goal(self, gid)
@@ -395,7 +446,12 @@ def complete_finished_stations(wb: Workbench, m, org) -> None:
         arts += [{"path": d["artifact"]} for d in m["decisions"].values()
                  if d["state"] != "pending" and d["unitId"] in units and d.get("artifact")]
         try:
-            org.complete(s["id"], result="units done", artifacts=arts)
+            result = org.complete(s["id"], result="units done", artifacts=arts)
+            if m.get("executionMode") == "delegated" and (
+                    result.get("ok") is not True or result.get("station") != s["id"] or result.get("state") != "done"):
+                raise ValueError("station completion refused")
             wb.event(m["goalId"], "station_completed", station=s["id"], key=s["key"])
         except OrgError as e:
+            if m.get("executionMode") == "delegated":
+                raise
             m["log"].append({"station": s["id"], "completeError": e.as_dict()})
