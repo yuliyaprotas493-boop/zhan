@@ -44,16 +44,22 @@ class LocalUnit:
                 and contract["scope"] == scope(key) and work["resources"] == STEP
                 and hashlib.sha256(ctx["text"].encode()).hexdigest() == contract["expected_sha256"])
 
+    def _order(self, key, contract):
+        return "fn.fs.write", []
+
+    def _invoke(self, key, order, ctx, ws, folder):
+        run = dict(capabilityId="fn.fs.write", input=dict(path=self._output(key), content=ctx["text"]),
+                   outputs=[self._output(key)])
+        return execution.invoke(key["invocation_id"], run, ws, folder / "runtime")
+
     def receive(self, key, order, ctx):
         folder = self.folder(key)
         ws = folder / "candidate"
         ws.mkdir(parents=True, exist_ok=False)
         inv = key["invocation_id"]
-        run = dict(capabilityId="fn.fs.write",input=dict(path=self._output(key),content=ctx["text"]),
-                   outputs=[self._output(key)])
-        result = execution.invoke(inv,run,ws,folder / "runtime")
+        result = self._invoke(key, order, ctx, ws, folder)
         raw = execution.read_receipt(inv,folder / "runtime")
-        if raw["status"] != result["status"] or raw["capabilityId"] != run["capabilityId"]:
+        if raw["status"] != result["status"] or raw["capabilityId"] != order["capability"]:
             raise ValueError("runtime mismatch")
         return dict(invocation_id=raw["invocationId"],provider_id="local-"+digest(key),
                     state=raw["status"],usage=STEP,receipt_sha256=hashlib.sha256(self.raw(key)).hexdigest())
@@ -83,9 +89,10 @@ class LocalUnit:
             spec = dict(**binding,purpose="implementation",policy_version=contract["policy_version"])
             ctx = call(self.ports,key,"F","compile",**spec,material_refs=contract["materials"],
                        max_chars=contract["max_chars"])
+            capability, dependencies = self._order(key, contract)
             order = dict(**spec,key=key,contract_ref=contract_ref,clause_refs=[contract_ref],
-                         capability="fn.fs.write",outputs=contract["outputs"],write_set=contract["outputs"],
-                         dependencies=[],inputs=ctx["source_refs"],resources=STEP)
+                         capability=capability,outputs=contract["outputs"],write_set=contract["outputs"],
+                         dependencies=dependencies,inputs=ctx["source_refs"],resources=STEP)
             ref = self.store("order",order)
             result = call(self.ports,key,"A","dispatch",**control,work_ref=ref,context_ref=ctx["context_ref"],
                           resources=STEP,request_hash=digest([order,ctx["context_ref"]]))

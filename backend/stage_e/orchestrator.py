@@ -187,6 +187,8 @@ class Workbench:
             if d_goal_id:
                 m["delegation"]["authorityGoal"] = d_goal_id
         req = kernel_request(gid, text, 1, planned["proposal"])
+        if delegated and "coreScope" in m["delegation"]:
+            req["authority"]["maxParallel"] = self.delegation.parallelism
         write_json(self.gdir(gid) / "kernel-request.json", req)
         _, plan = run_kernel("compile", req)
         write_json(self.gdir(gid) / "kernel-plan.json", plan)
@@ -198,6 +200,8 @@ class Workbench:
             return self.view(gid)
         self.event(gid, "kernel_admitted", waves=len(plan["execution"]["waves"]), digest=plan["structureDigest"])
         org = self.org(gid)
+        if delegated and "coreScope" in m["delegation"]:
+            org.configure(limits={"maxConcurrentStations": self.delegation.parallelism})
         org.open_goal(gid, 1, ENVELOPE)
         try:
             admitted = apply_stations(self, m, org, planned["stations"], "p-initial")

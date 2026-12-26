@@ -9,6 +9,7 @@ from batch2_protocol import Refusal, digest
 from stage_g.dispatch import Lease, Ports, Verdict, dispatch, manifest, valid_until
 from . import execution
 from .planner import AUTHORITY
+from genorg.org_base import DEFAULT_LIMITS
 from .batch2_dispatch import call
 from .batch2_local import LocalUnit, STEP
 
@@ -29,7 +30,8 @@ class Core(LocalUnit):
                  review_for, cancelled, parallelism=2, retain=None, release_temp=None, **deps):
         if not all(callable(f) for f in (appoint, current, contract_for, review_for, cancelled)):
             raise ValueError("host authority required")
-        if type(parallelism) is not int or not 1 <= parallelism <= AUTHORITY["maxParallel"]:
+        if type(parallelism) is not int or not 1 <= parallelism <= min(
+                DEFAULT_LIMITS["maxStationsPerGoal"], AUTHORITY["memoryBudgetMb"] // 160):
             raise ValueError("invalid worker bound")
         if not all(isinstance(value, str) and value.strip() for value in (org_id, project_id)):
             raise ValueError("host scope required")
@@ -93,9 +95,11 @@ class Core(LocalUnit):
             return db.reclaim_temporary(a.member_id)["status"]
         return "retained"
 
+    capabilities = ("fn.fs.write",)
+
     def bind(self, a):
         t = a.ticket
-        if t.capability != "fn.fs.write" or len(t.outputs) != 1:
+        if t.capability not in self.capabilities or len(t.outputs) != 1:
             raise ValueError("unsupported delegated effect")
         return Lease(a, digest([self.key(t), a.appointment_id]), a.expires_at)
 
@@ -132,11 +136,7 @@ class Core(LocalUnit):
         finally:
             self.active.reset(token)
 
-    def execute(self, lease, run, candidate, runtime):
-        a = lease.appointment
-        t = a.ticket
-        key = self.key(t)
-        path = self._output(key)
+    def _contract(self, t, run, path, key):
         ref = self.contract_for(t)
         contract = self.resolve(ref)
         text = run["input"]["content"]
@@ -145,13 +145,22 @@ class Core(LocalUnit):
                 or contract["key"] != key or contract["review_required"] is not True
                 or contract["expected_sha256"] != sha256(text.encode()).hexdigest()):
             raise Refusal("UNBOUND_WORK")
+        return ref
+
+    def execute(self, lease, run, candidate, runtime):
+        a = lease.appointment
+        t = a.ticket
+        key = self.key(t)
+        path = self._output(key)
         try:
-            result = self.run(key, ref, a.appointment_id, a.member_id)
+            ref = self._contract(t, run, path, key)
+            result = self.run(key, ref, a.appointment_id, a.member_id,
+                              expected_epoch=int(t.attempt_id.endswith(".a2")))
         except Refusal as exc:
             # Stage G has entered receive but A may still be before mark_sending.
             # Only downgrade explicit refusals with matching unsent budget state.
             if str(exc) in ("BUDGET_EXHAUSTED", "STALE_AUTHORITY", "NOT_AUTHORIZED",
-                            "UNSUPPORTED_CONTRACT", "ASSIGNMENT_INVALID"):
+                            "UNSUPPORTED_CONTRACT", "ASSIGNMENT_INVALID", "INVALID_PROJECT_INPUT"):
                 if call(self.ports, key, "B", "lookup")["state"] in ("absent", "released"):
                     self.active.get()[2]["unsent"] = str(exc)
             raise

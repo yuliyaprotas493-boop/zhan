@@ -179,6 +179,8 @@ def restore_lease(rec):
 def finish(wb, m, org, lease, rec, result):
     if "coreScope" in m["delegation"]:
         summary, output, evidence = result
+        if "interval" in evidence:
+            rec["runtimeIntervalNs"] = evidence["interval"]
         if summary["status"] == "succeeded":
             rec["bundle"] = evidence["bundle"]
     else:
@@ -240,9 +242,11 @@ def finish(wb, m, org, lease, rec, result):
 def wave(wb, m, org, ready):
     ports = wb.delegation
     busy, leases = set(), []
+    ceiling = (m["kernelPlan"]["execution"]["maxParallel"] if "coreScope" in m["delegation"]
+               else AUTHORITY["maxParallel"])
     try:
         for uid in ready:
-            if len(leases) >= min(ports.parallelism, AUTHORITY["maxParallel"]):
+            if len(leases) >= min(ports.parallelism, ceiling):
                 break
             if wb.unit(m, uid)["run"].get("kind") != "decision":
                 prepare(wb, m, org, uid, busy, leases)
