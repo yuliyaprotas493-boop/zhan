@@ -162,6 +162,7 @@ def main(argv=None):
     ap.add_argument("--port", type=int, default=8790)
     ap.add_argument("--workspace", default=str(REPO / "backend" / "data" / "stage-e-workbench"))
     ap.add_argument("--token", default=os.environ.get("STAGE_E_TOKEN"))
+    ap.add_argument("--batch2-preflight", action="store_true", help="inspect isolated port construction only")
     a = ap.parse_args(argv)
     root = Path(a.workspace)
     root.mkdir(parents=True, exist_ok=True)
@@ -175,6 +176,9 @@ def main(argv=None):
             tf.write_text(token)
             os.chmod(tf, 0o600)
     wb = Workbench(root)
+    if a.batch2_preflight:
+        from stage_e.batch2_host import preflight
+        wb.batch2_snapshot = preflight()
     from stage_e.reconcile import recover_after_restart
     recover_after_restart(wb)  # 上次进程执行中被杀的单元按 unknown 处理，不重放
     hub = Hub()

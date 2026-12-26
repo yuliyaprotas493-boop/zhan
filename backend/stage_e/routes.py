@@ -22,6 +22,14 @@ def health(wb, static_built: bool) -> dict:
 def get(wb, path: str, static_built: bool = False, query=None):
     if path == PREFIX + "/health":
         return 200, health(wb, static_built), "json"
+    if path == PREFIX + "/integration":
+        # Authenticated read-only projection. No imports of worker code on GET.
+        assembly = getattr(wb, "batch2", None)
+        if hasattr(wb, "batch2_snapshot"):
+            return 200, wb.batch2_snapshot, "json"
+        if assembly is None:
+            return 200, {"ports": {}, "liveDispatch": False, "state": "not_configured"}, "json"
+        return 200, assembly.snapshot(), "json"
     if path == PREFIX + "/workspaces":
         return 200, {"workspaces": wb.list_goals(), "session": wb.session}, "json"
     parts = path.strip("/").split("/")

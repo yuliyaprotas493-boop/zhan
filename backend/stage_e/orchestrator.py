@@ -18,9 +18,9 @@ import uuid
 from pathlib import Path
 
 BACKEND = Path(__file__).resolve().parents[1]
-for p in (BACKEND, BACKEND / "genorg"):
-    if str(p) not in sys.path:
-        sys.path.insert(0, str(p))
+# GenOrg uses package imports. Its directory would shadow collector/organization.
+if str(BACKEND) not in sys.path:
+    sys.path.insert(0, str(BACKEND))
 
 from genorg.organization import GenerativeOrganization, OrgError  # noqa: E402
 

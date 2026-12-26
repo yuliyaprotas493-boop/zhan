@@ -60,6 +60,9 @@ def workbench(server) -> Workbench:
             cfg = mobile.wake.read_config(server.config)
             root = Path(cfg["dataDir"]) / "stage-e"
             wb = Workbench(root)
+            if os.environ.get("ZHAN_BATCH2_PREFLIGHT") == "1":
+                from stage_e.batch2_host import preflight
+                wb.batch2_snapshot = preflight()
             from stage_e.reconcile import recover_after_restart
             recover_after_restart(wb)  # 上次进程执行中被杀的单元按 unknown 处理，不重放
             wb.host = "goal_web"
@@ -264,7 +267,25 @@ def _stage_g_post(handler, u) -> bool:
         return True
     try:
         n = int(handler.headers.get("Content-Length") or 0)
-        if not 0 < n <= 1_000_000:
+        if n > 1_000_000:
+            # Reply before closing. A bounded discard lets local senders finish a
+            # near-limit upload without a broken pipe. Never parse this body.
+            handler.close_connection = True
+            _reply(handler, 400, {"error": "invalid_request"})
+            handler.connection.settimeout(0.25)
+            remaining = min(n, 2_000_000)
+            import time
+            deadline = time.monotonic() + 0.25
+            try:
+                while remaining and time.monotonic() < deadline:
+                    chunk = handler.rfile.read1(min(65536, remaining))
+                    if not chunk:
+                        break
+                    remaining -= len(chunk)
+            except OSError:
+                pass
+            return True
+        if n <= 0:
             raise ValueError("bad content length")
         body = json.loads(handler.rfile.read(n).decode("utf-8"))
         if not isinstance(body, dict):
