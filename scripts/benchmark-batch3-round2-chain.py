@@ -12,6 +12,8 @@ if subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=baseline, text=True
 driver = root / "scripts/benchmark-batch3-performance.py"
 code = """import json, runpy, sys
 from pathlib import Path
+import performance
+performance.__path__.insert(0, str(Path(sys.argv[1]).parents[1]/"backend/performance"))
 print(json.dumps(runpy.run_path(sys.argv[1])['one'](sys.argv[2], Path.cwd())))"""
 trees = [("before", baseline), ("branch", root), ("proposal", proposed)]
 for i in range(4):
@@ -22,3 +24,5 @@ for i in range(4):
         row.update(tree=label, pair=i, extra_ms=row["with_audit_ms"]-row["ms"],
                    plan_excluding_worker_close_ms=row["stages_ms"]["_run_plan"]-sum(row["worker_close_ms"]))
         print(json.dumps(row), flush=True)
+        if row["accepted"] != 1:
+            raise SystemExit("evidence mismatch")

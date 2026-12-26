@@ -51,21 +51,33 @@ class StateJournal:
         # Never mutate the caller's revision on rollback or ambiguous commit.
         if doc["schema"]!=SCHEMA or type(doc["revision"]) is not int or type(doc["seq"]) is not int:
             raise ValueError("schema")
+        # Freeze the exact bytes before taking the single SQLite writer slot.
+        # A concurrent commit during encoding is rejected by the in-tx CAS.
+        expected, end = doc["revision"], doc["seq"]
+        start = end - len(events)
+        snapshot = dict(doc, revision=expected + 1)
+        options = dict(ensure_ascii=False, indent=1, sort_keys=True)
+        encode = getattr(self.formatter, "encode_checkpoint", None)
+        if encode is not None:
+            checkpoint = encode(snapshot, **options)
+        else:
+            buffer = io.StringIO()
+            self.formatter.dump(snapshot, buffer, **options)
+            checkpoint = buffer.getvalue().encode()
+        rows = []
+        for i, event in enumerate(events, start + 1):
+            if type(event["seq"]) is not int or event["seq"] != i:
+                raise ValueError("event gap")
+            rows.append((i, (json.dumps(event, ensure_ascii=False, sort_keys=True)+"\n").encode()))
         cursor = self.db.cursor()
         cursor.execute("BEGIN IMMEDIATE")
         try:
-            rev,seq = cursor.execute("SELECT revision,seq FROM state WHERE id=1").fetchone() or (0,0)
-            if doc["revision"]!=rev or doc["seq"]!=seq+len(events):
+            rev, seq = cursor.execute("SELECT revision,seq FROM state WHERE id=1").fetchone() or (0, 0)
+            if (rev, seq) != (expected, start):
                 raise ValueError("stale revision or missing event")
-            buffer = io.StringIO()
-            self.formatter.dump(dict(doc,revision=rev+1),buffer,ensure_ascii=False,indent=1,sort_keys=True)
             cursor.execute("INSERT OR REPLACE INTO state VALUES(1,?,?,?)",
-                           (rev+1,doc["seq"],buffer.getvalue().encode()))
-            for i,event in enumerate(events,seq+1):
-                if type(event["seq"]) is not int or event["seq"]!=i:
-                    raise ValueError("event gap")
-                raw = (json.dumps(event,ensure_ascii=False,sort_keys=True)+"\n").encode()
-                cursor.execute("INSERT INTO events VALUES(?,?)",(i,raw))
+                           (rev + 1, end, checkpoint))
+            cursor.executemany("INSERT INTO events VALUES(?,?)", rows)
             self.db.commit()
         except BaseException:
             self.db.rollback()

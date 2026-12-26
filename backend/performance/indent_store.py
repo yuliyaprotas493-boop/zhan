@@ -20,7 +20,8 @@ class StateJson:
         self._format = fn
         self.encoded = self.fallbacks = 0
 
-    def dump(self, obj, file, **options):
+    def encode_checkpoint(self, obj, **options):
+        """Keep the resident Rust formatter output as bytes for SQLite BLOBs."""
         if options == dict(ensure_ascii=False, indent=1, sort_keys=True):
             raw = json.dumps(obj, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode("utf-8")
             # No shared mutable buffer across tasks or threads. Bound temporary memory.
@@ -29,8 +30,10 @@ class StateJson:
                 buf = ctypes.create_string_buffer(size)
                 n = self._format(raw, len(raw), buf, size)
                 if 0 < n <= size:
-                    file.write(buf[:n].decode("utf-8"))
                     self.encoded += 1
-                    return
+                    return buf[:n]
         self.fallbacks += 1
-        json.dump(obj, file, **options)
+        return json.dumps(obj, **options).encode("utf-8")
+
+    def dump(self, obj, file, **options):
+        file.write(self.encode_checkpoint(obj, **options).decode("utf-8"))

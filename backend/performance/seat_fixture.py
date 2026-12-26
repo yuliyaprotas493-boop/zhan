@@ -36,11 +36,14 @@ def nested(runner, factory, observe, workers):
                   and prompt["hostAcceptance"]["passed"] and prompt["changedFileContents"] == expected)
         return chat_reply(json.dumps({"verdict": "pass" if passed else "fail"}), model=body["model"])
 
+    work, writes = [], []
+
     def worker(folder, candidate, task, *, model, shared_proxy_base, max_tokens, max_steps):
         i = len(workers)+1
         ctl = _Control(folder, max_tokens)
         ctl.state_path = folder / "adapter-state.json"
         proxy = factory(ctl, shared_proxy_base, lambda: "", step_cap=max_steps).start()
+        begin = clock()
         invocation = f"worker-{i}"
         try:
             body = dict(model=model, messages=[dict(role="user", content=task)], max_tokens=100)
@@ -50,7 +53,11 @@ def nested(runner, factory, observe, workers):
                 content = json.load(response)["choices"][0]["message"]["content"]
             if content != files[str(i)]:
                 raise ValueError("wrong seat response")
+            write = clock()
             (candidate / str(i)).write_text(content)
+            end = clock()
+            writes.append((end-write)/1e6)
+            work.append((end-begin)/1e6)
         finally:
             start = clock()
             proxy.stop()
@@ -101,6 +108,7 @@ def nested(runner, factory, observe, workers):
                     and len(upstream.requests) == 8 and got == want and len(scans) == 13):
                 raise ValueError(f"nested execution failed: {state['status']} {state['errors']}")
             return dict(ms=wall, rss_kib=mem(), disk_bytes=physical, scan_ms=sum(scans),
+                        construction_ms=sum(work), file_write_ms=sum(writes),
                         stages_ms=timings, calls=scans, revision=state["candidateRevision"],
                         worker_close_ms=[w[2] for w in workers], status=state["status"],
                         accepted=1, **vars(counts))

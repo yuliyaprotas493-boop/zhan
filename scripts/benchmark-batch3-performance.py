@@ -207,6 +207,9 @@ def main():
     a = parser.parse_args()
     roots = dict(first=a.trees/"first", previous=a.trees/"prev", best=a.trees/"prev",
                  **{m:a.trees/"wired" for m in ("wired","tuned","pool")})
+    # This checkout now uses LifecycleProxy. Never label it as the polling baseline.
+    for label in ("integration", "shared_only", "seat_only"):
+        roots[label] = a.trees / "integration"
     if a.child:
         print(json.dumps(one(a.child,roots.get(a.child, ROOT).resolve())))
         return
