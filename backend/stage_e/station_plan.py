@@ -65,3 +65,49 @@ def derive_stations(proposal: dict, gid: str) -> list[dict]:
                 st["reviewOf"] = author
             out.append(st)
     return out
+
+
+def delegated_layout(planned: dict) -> dict:
+    """Split independent experiments of one temporary role into exact file owners.
+
+    Preserve formal permissions. Do not split review authors or widen ownership.
+    Other plans retain their explicit roles. The consuming unit defines the
+    subteam's shared result and lifetime, without creating another goal.
+    """
+    proposal = planned["proposal"]
+    units = _units(proposal)
+    groups = {}
+    by_id = {u["id"]: u for u in units}
+    for join in units:
+        deps = join.get("dependsOn", [])
+        if len(deps) < 2 or any(d not in by_id for d in deps):
+            continue
+        children = [by_id[d] for d in deps]
+        if any(u.get("run", {}).get("kind") == "decision" for u in children):
+            continue
+        if any(set(u.get("dependsOn", [])) & set(deps) for u in children):
+            continue
+        for d in deps:
+            groups.setdefault(d, join["id"])
+    for spec in list(planned["stations"]):
+        pid = spec["key"]
+        children = [u for u in units if u.get("participant") == pid]
+        if (len(children) < 2 or any(u["id"] not in groups or u.get("kind") != "experiment"
+                                    or u.get("reviews") for u in children)
+                or any(s.get("reviewOf") == pid for s in planned["stations"])):
+            continue
+        participant = next((p for p in proposal["participants"] if isinstance(p, dict)
+                            and p.get("id") == pid and p.get("form") == "temporary_executor"), None)
+        if not participant or any(pid in (r.get("from"), r.get("to")) for r in proposal.get("relations", [])):
+            continue
+        scopes = [u["run"]["outputs"] for u in children]
+        if not all(any(o == p or o.startswith(p + "/") for p in spec["owns"]) for xs in scopes for o in xs):
+            continue
+        spec["owns"] = scopes[0]
+        for i, u in enumerate(children[1:], 1):
+            key = f"{pid}-{i}"
+            proposal["participants"].append(dict(participant, id=key))
+            planned["stations"].append(dict(spec, key=key, owns=scopes[i]))
+            u["participant"] = key
+    mode = "subswarm" if groups else ("team" if len(planned["stations"]) > 1 else "solo")
+    return {"mode": mode, "groups": groups, "history": [], "pending": {}}
