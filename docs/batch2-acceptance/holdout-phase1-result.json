@@ -1,0 +1,30 @@
+{
+  "env": {
+    "gitSha": "0f057e5533f7ca0a09e28d92e3fa2f5d429059e6",
+    "gitBranch": "dev/batch2-g-acceptance",
+    "rustBins": {
+      "console-core": true,
+      "gen-runtime": true,
+      "genkernel": true
+    },
+    "bwrapPath": "/usr/bin/bwrap",
+    "bwrapUnshareNetOk": true,
+    "bwrapError": null
+  },
+  "elapsedSec": 4.842,
+  "testsRun": 18,
+  "passed": 16,
+  "failures": [],
+  "errors": [],
+  "skipped": [
+    {
+      "test": "test_09_cross_project_memory_isolation (tests.batch2_acceptance.test_holdout_suite.Batch2HoldoutAcceptance.test_09_cross_project_memory_isolation)",
+      "reason": "尚未接通: 当前基线 0f057e55 未提供跨项目个人记忆存储/隔离 API（仅存在 genorg 工位 writeScopes 文件隔离）。待第二批接入记忆模块后补充真实验证。"
+    },
+    {
+      "test": "test_10_personal_memory_revocation (tests.batch2_acceptance.test_holdout_suite.Batch2HoldoutAcceptance.test_10_personal_memory_revocation)",
+      "reason": "尚未接通: 当前基线 0f057e55 未提供个人记忆撤回及上下文剔除 API。待第二批接入记忆模块后补充真实验证。"
+    }
+  ],
+  "ok": true
+}
