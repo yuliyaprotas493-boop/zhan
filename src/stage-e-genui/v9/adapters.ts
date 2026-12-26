@@ -66,10 +66,33 @@ function stepLines(view: WorkbenchView): string[] {
     .filter(Boolean);
 }
 
+function executionLines(view: WorkbenchView): string[] {
+  const facts = rec(view.executionFacts);
+  if (!facts) return [];
+  const lines: string[] = [];
+  const add = (label: string, value: unknown) => {
+    const line = plainLine(text(value));
+    if (line) lines.push(label + "　" + line);
+  };
+  add("状态", view.statusLabel);
+  add("负责人", facts.owner);
+  add("首个动作", facts.firstAction);
+  add("费用", view.costLabel);
+  const counts = [["回执", facts.receiptCount], ["交接", facts.handoffs], ["待处理", facts.pending]] as const;
+  for (const [label, count] of counts) {
+    if (typeof count === "number" && Number.isSafeInteger(count) && count >= 0) lines.push(label + "　" + count);
+  }
+  add("审查", facts.review);
+  add("验收", facts.acceptance);
+  return lines;
+}
+
 function resultSections(view: WorkbenchView): { title: string; lines: string[] }[] {
   const sections: { title: string; lines: string[] }[] = [];
   const verdict = plainLine(readVerdictLabel(view) || view.statusLabel || "");
   if (verdict) sections.push({ title: "结论", lines: [verdict] });
+  const execution = executionLines(view);
+  if (execution.length) sections.push({ title: "执行情况", lines: execution });
   const done = view.kernel?.doneCount;
   const total = view.kernel?.unitCount;
   if (typeof done === "number" && typeof total === "number") {
@@ -86,7 +109,10 @@ function resultSections(view: WorkbenchView): { title: string; lines: string[] }
 
 function focusSummary(view: WorkbenchView): string {
   const verdict = plainLine(readVerdictLabel(view) || "");
-  if (verdict.includes("通过")) return "已通过";
+  const acceptance = plainLine(text(rec(view.executionFacts)?.acceptance));
+  if (acceptance) return acceptance;
+  if (view.task_passed === false) return "任务未通过";
+  if (view.task_passed === true) return "任务已通过";
   if (view.status === "completed" || (view.statusLabel || "").includes("完成")) return "已完成";
   if (verdict) return verdict.length > 12 ? verdict.slice(0, 12) : verdict;
   return "";
@@ -139,6 +165,7 @@ export function adaptFactsToV9(
       id: `live-ws-${w.id}`,
       remoteId: w.id,
       title: w.title,
+      execution: view?.id === w.id ? executionLines(view) : undefined,
       summary: w.statusLabel,
       status: w.statusLabel.includes("完成") ? "done" : w.statusLabel.includes("待") ? "pending" : "doing",
       statusLabel: w.statusLabel,

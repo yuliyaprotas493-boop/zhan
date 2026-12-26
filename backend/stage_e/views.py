@@ -38,7 +38,17 @@ def _assign(node, prefix="root"):
     return node
 
 
-def build_view(wb: Workbench, gid: str) -> dict:
+def _readonly_org_snapshot(org_root, gid):
+    doc = read_json(org_root / "organization-state.json", None) or {}
+    stations = [st for st in (doc.get("stations") or {}).values() if st.get("goalId") == gid]
+    keys = ("id", "goalId", "key", "responsibility", "authoritySeat", "actions", "owns", "state", "resource",
+            "pid", "generation", "waitingFor", "successor", "inheritedFrom", "staleIntent", "artifacts", "deliverable")
+    return {"stations": [{k: st.get(k) for k in keys} for st in stations],
+            "relations": [r for r in doc.get("relations") or [] if r.get("goalId") == gid],
+            "board": [b for b in doc.get("board") or [] if b.get("goalId") == gid][-200:]}
+
+
+def build_view(wb: Workbench, gid: str, persist: bool = True) -> dict:
     m = wb.meta(gid)
     plan = m.get("kernelPlan") or {}
     status = wb.kstatus(m) if plan.get("execution") else {}
@@ -56,7 +66,7 @@ def build_view(wb: Workbench, gid: str) -> dict:
                       "peakTreeRssKb": r.get("peakTreeRssKb") or 0, "durationMs": r.get("durationMs") or 0,
                       "exitCode": r.get("exitCode") if r.get("exitCode") is not None else -1,
                       "artifactsLabel": "；".join(f"{a['path']} ({a['sha256'][:12]})" for a in r.get("artifacts", []))})
-    snap = wb.org(gid).snapshot(gid) if (wb.gdir(gid) / "org").exists() else {"stations": [], "board": [], "relations": []}
+    snap = (wb.org(gid).snapshot(gid) if persist else _readonly_org_snapshot(wb.gdir(gid) / "org", gid)) if (wb.gdir(gid) / "org").exists() else {"stations": [], "board": [], "relations": []}
     stations = [{"id": s["id"], "key": s["key"], "state": s["state"], "authoritySeat": s["authoritySeat"],
                  "ownsLabel": "、".join(s["owns"]) or "无", "resource": (s.get("resource") or {}).get("id", "") if isinstance(s.get("resource"), dict) else str(s.get("resource") or ""),
                  "artifacts": len(s.get("artifacts") or [])} for s in snap["stations"]]
@@ -117,7 +127,7 @@ def build_view(wb: Workbench, gid: str) -> dict:
     view["costLabel"] = ("0（仅本机零费用能力）" if view["cost"]["known"] else "unknown（费用未知，不按 0 计）")
     from .handoff import split_verdicts
     from .handoff import integrity_report
-    sv = split_verdicts(wb, m, integrity_report(wb, m))
+    sv = split_verdicts(wb, m, integrity_report(wb, m, persist=persist))
     view["task_passed"] = sv["task_passed"]
     view["taskVerdict"] = sv["taskVerdict"]
     view["taskVerdictLabel"] = ("真实任务通过" if sv["task_passed"] else "真实任务未通过：" + "；".join(sv["taskVerdict"]["reasons"]))
@@ -151,12 +161,15 @@ def build_view(wb: Workbench, gid: str) -> dict:
     view["declaration"] = declare(view)
     view["provenance"] = {"planning": m.get("provenance") or {"origin": "local_deterministic"}}
     from .model_select import declaration_for
-    view["declaration"], view["provenance"]["declaration"] = declaration_for(wb, gid, view, view["declaration"], action_ids(view))
+    view["declaration"], view["provenance"]["declaration"] = declaration_for(wb, gid, view, view["declaration"], action_ids(view), persist=persist)
     view["planner"] = m["planner"] + " · 规划来源 " + origin_text(view["provenance"]["planning"]) \
         + " · 界面声明来源 " + origin_text(view["provenance"]["declaration"])
-    write_json(wb.gdir(gid) / "presentation.json", view["declaration"])
-    from .ledger import sync_goal
-    sync_goal(wb.meta(gid), view["provenance"]["declaration"].get("origin"))
+    from .request_identity import facts
+    view["executionFacts"] = facts(m, view)
+    if persist:
+        write_json(wb.gdir(gid) / "presentation.json", view["declaration"])
+        from .ledger import sync_goal
+        sync_goal(wb.meta(gid), view["provenance"]["declaration"].get("origin"))
     return view
 
 

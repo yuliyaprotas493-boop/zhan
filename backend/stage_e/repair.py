@@ -176,6 +176,9 @@ def try_repair(wb, m: dict, uid: str, unit: dict, summ: dict) -> bool:
     used = sum(1 for r in repairs if r["unitId"] == uid)
     if run.get("capabilityId") not in REPAIRABLE_CAPS or used >= limit:
         return False
+    if (summ.get("stderr") or "").startswith("bwrap: loopback: Failed to create NETLINK_ROUTE socket:"):
+        m["log"].append({"unit": uid, "repairSkipped": "sandbox_unavailable"})
+        return False
     route, diag = _route()
     if route is None:
         m["log"].append({"unit": uid, "repairSkipped": diag.get("reason")})
@@ -217,7 +220,8 @@ def try_repair(wb, m: dict, uid: str, unit: dict, summ: dict) -> bool:
         inv = f"{gid}.{uid}.a{attempt}"
         wb.apply_receipts(m, [{"unitId": uid, "outcome": "started"}])
         wb.save(m)
-        receipt = execution.invoke(inv, materialize_run(run, files_root), files_root, wb.gdir(gid) / "runtime")
+        from .request_identity import invoke_bound
+        receipt = invoke_bound(wb, m, uid, inv, run)
         summ = execution.summarize(receipt)
         summ.update({"unitId": uid, "attempt": attempt, "repair": used})
         m["receipts"][uid] = summ

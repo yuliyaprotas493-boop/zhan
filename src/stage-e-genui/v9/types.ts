@@ -56,6 +56,7 @@ export interface V9Task {
   statusLabel?: string;
   due?: string;
   steps?: string[];
+  execution?: string[];
   remoteId?: string;
   backendStatus?: string;
 }

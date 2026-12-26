@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hmac
 import json
+import os
 import queue
 import sys
 import threading
@@ -20,7 +21,7 @@ BACKEND = Path(__file__).resolve().parents[1]
 if str(BACKEND) not in sys.path:
     sys.path.insert(0, str(BACKEND))
 
-from stage_e import routes  # noqa: E402
+from stage_e import routes, session_reuse  # noqa: E402
 from stage_e.orchestrator import Workbench  # noqa: E402
 
 _LOCK = threading.Lock()
@@ -63,6 +64,10 @@ def workbench(server) -> Workbench:
             recover_after_restart(wb)  # 上次进程执行中被杀的单元按 unknown 处理，不重放
             wb.host = "goal_web"
             wb.authority_config = str(server.config)  # D 权威目标登记所在的 goal_web 配置
+            if not os.environ.get("STAGE_E_PROJECT_RO_DIR"):
+                ro = cfg.get("project_ro_dir")
+                if isinstance(ro, str) and ro.strip():
+                    os.environ["STAGE_E_PROJECT_RO_DIR"] = ro.strip()
             hub = Hub()
             wb.listeners.append(hub.publish)
             server.stage_e_hub = hub
@@ -83,18 +88,38 @@ def _token_ok(handler, query, allow_query: bool) -> bool:
     return bool(auth) and hmac.compare_digest(given.encode(), auth)
 
 
-def _reply(handler, code, payload, ctype="json"):
+def _cookie_ok(handler, allow_query: bool, method: str) -> bool:
+    if not _loopback(handler) or not session_reuse.session_valid(handler.headers):
+        return False
+    if handler.headers.get("Authorization") or (allow_query and "token" in parse_qs(urlsplit(handler.path).query)):
+        return False  # an explicit credential is judged on its own, never rescued by a cookie
+    host = handler.headers.get("Host", "")
+    if method == "POST" and handler.headers.get("Origin") != "http://" + host:
+        return False
+    return session_reuse.same_origin_context(handler.headers, host, method)
+
+
+def _reply(handler, code, payload, ctype="json", cookie=None):
     if ctype == "json":
         data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         mime = "application/json; charset=utf-8"
     else:
         data = payload if isinstance(payload, bytes) else str(payload).encode("utf-8")
         mime = ctype
-    handler.reply(code, data, mime)
+    if cookie is None:
+        return handler.reply(code, data, mime)
+    handler.send_response(code)
+    for k, v in (("Content-Type", mime), ("Content-Length", str(len(data))), ("Cache-Control", "no-store"),
+                 ("X-Content-Type-Options", "nosniff"), ("Set-Cookie", cookie)):
+        handler.send_header(k, v)
+    handler.end_headers()
+    handler.wfile.write(data)
 
 
 def handle_get(handler) -> bool:
     u = urlsplit(handler.path)
+    if _stage_g().is_stage_g(u.path):
+        return _stage_g_get(handler, u)
     if not routes.is_stage_e(u.path):
         return False
     q = parse_qs(u.query)
@@ -107,27 +132,32 @@ def handle_get(handler) -> bool:
             return True
         _reply(handler, 200, routes.health(wb, built))
         return True
-    if not _loopback(handler) or not _token_ok(handler, q, allow_query=(u.path == routes.PREFIX + "/events")):
+    ev = u.path == routes.PREFIX + "/events"
+    if not _loopback(handler) or not (_token_ok(handler, q, allow_query=ev) or _cookie_ok(handler, ev, "GET")):
         _reply(handler, 403, {"error": "forbidden"})
         return True
     if u.path == routes.PREFIX + "/events":
         _sse(handler)
         return True
-    code, payload, ctype = routes.get(wb, u.path, built)
+    code, payload, ctype = routes.get(wb, u.path, built, q)
     _reply(handler, code, payload, ctype)
     return True
 
 
 def handle_post(handler) -> bool:
     u = urlsplit(handler.path)
+    if _stage_g().is_stage_g(u.path):
+        return _stage_g_post(handler, u)
     if not routes.is_stage_e(u.path):
         return False
     host = handler.headers.get("Host", "")
     if (not _loopback(handler) or handler.headers.get("Origin") != "http://" + host
             or handler.headers.get_content_type() != "application/json"
-            or not _token_ok(handler, {}, allow_query=False)):
+            or not (_token_ok(handler, {}, allow_query=False) or _cookie_ok(handler, False, "POST"))):
         _reply(handler, 403, {"error": "forbidden"})
         return True
+    if u.path == session_reuse.SESSION_PATH:
+        return _session(handler)
     try:
         n = int(handler.headers.get("Content-Length") or 0)
         if not 0 < n <= 1_000_000:
@@ -186,3 +216,66 @@ def install(handler_cls):
     handler_cls.do_GET = do_GET
     handler_cls.do_POST = do_POST
     handler_cls._stage_e_installed = True
+
+
+def _session(handler) -> bool:
+    """POST /api/stage-e/session (already authenticated, same-origin JSON): issue a cookie only for a Bearer
+    owner key; {"end": true} revokes the presented session cookie."""
+    try:
+        n = int(handler.headers.get("Content-Length") or 0)
+        body = json.loads(handler.rfile.read(n).decode("utf-8")) if 0 < n <= 1_000_000 else {}
+    except (ValueError, OSError):
+        body = {}
+    if isinstance(body, dict) and body.get("end") is True:
+        session_reuse.revoke(session_reuse.cookie_session(handler.headers))
+        _reply(handler, 200, {"ended": True}, cookie=session_reuse.clear_cookie_header())
+        return True
+    if not handler.headers.get("Authorization", "").startswith("Bearer ") or not _token_ok(handler, {}, False):
+        _reply(handler, 403, {"error": "forbidden"})
+        return True
+    _reply(handler, 200, {"session": "issued", "cookie": session_reuse.COOKIE},
+           cookie=session_reuse.set_cookie_header(session_reuse.issue()))
+    return True
+
+
+def _stage_g():
+    from stage_g import api
+    return api
+
+
+def _stage_g_get(handler, u) -> bool:
+    """GET /api/stage-g/*: same loopback + owner token/cookie rules as Stage E reads."""
+    q = parse_qs(u.query)
+    if not _loopback(handler) or not (_token_ok(handler, q, allow_query=False) or _cookie_ok(handler, False, "GET")):
+        _reply(handler, 403, {"error": "forbidden"})
+        return True
+    code, payload, ctype = _stage_g().get(data_root_g(handler.server), u.path, q)
+    _reply(handler, code, payload, ctype)
+    return True
+
+
+def _stage_g_post(handler, u) -> bool:
+    """POST /api/stage-g/*: owner token/cookie AND same-origin Origin AND JSON, as Stage E writes."""
+    host = handler.headers.get("Host", "")
+    if (not _loopback(handler) or handler.headers.get("Origin") != "http://" + host
+            or handler.headers.get_content_type() != "application/json"
+            or not (_token_ok(handler, {}, allow_query=False) or _cookie_ok(handler, False, "POST"))):
+        _reply(handler, 403, {"error": "forbidden"})
+        return True
+    try:
+        n = int(handler.headers.get("Content-Length") or 0)
+        if not 0 < n <= 1_000_000:
+            raise ValueError("bad content length")
+        body = json.loads(handler.rfile.read(n).decode("utf-8"))
+        if not isinstance(body, dict):
+            raise ValueError("body must be object")
+    except (ValueError, TypeError, OSError):
+        _reply(handler, 400, {"error": "invalid_request"})
+        return True
+    code, payload, ctype = _stage_g().post(data_root_g(handler.server), u.path, body)
+    _reply(handler, code, payload, ctype)
+    return True
+
+
+def data_root_g(server):
+    return _stage_g().data_root(server)

@@ -16,6 +16,7 @@ import type { Surface } from "./protocol";
 import { MuseV9Shell, type V9IntentResult } from "./v9";
 import { endStageESession, issueStageESession, probeStageESession, stageEEventsUrl, stageERequest, type StageEBody as Body, type StageERes as Res } from "./stageEClient";
 import { StructuredReadPanel } from "./StructuredReadPanel";
+import { PendingGoals } from "./pendingGoals";
 import "./genui.css";
 
 const req = stageERequest;
@@ -36,6 +37,8 @@ export function StageEEntry({ embedded = false }: { embedded?: boolean } = {}) {
 
 export function WorkbenchApp() {
   const token = useRef("");
+  // 只在本次连接中保留未确认的提交，确认后同文再提交也是新目标。
+  const [pendingGoals] = useState(() => new PendingGoals());
   const [connection, setConnection] = useState<ConnectionState>("disconnected");
   const [note, setNote] = useState("");
   const [keyDraft, setKeyDraft] = useState("");
@@ -122,7 +125,7 @@ export function WorkbenchApp() {
     if (a.confirm && !window.confirm(a.confirm)) { setOutcome({ state: "refused", message: "你取消了，未执行。" }); return { status: "failed", message: "你取消了，未执行。" }; }
     if (a.kind === "local") { setGoalId(null); setView(null); void refresh(null); return { status: "confirmed", message: "已返回。" }; }
     if (actionId === "workspace.verify" && goalRef.current) {
-      const r = await req("/api/stage-e/workspaces/" + goalRef.current + "/verify", token.current);
+      const r = await req("/api/stage-e/workspaces/" + goalRef.current + "/verify", token.current, {});
       const b = (r.body ?? {}) as Record<string, unknown>;
       setVerifyText(JSON.stringify({ task_passed: b.task_passed, integrity_passed: b.integrity_passed, overall: b.overall,
         taskVerdict: b.taskVerdict, integrityVerdict: b.integrityVerdict, verdict: b.verdict, failing: b.failing, workbench: b.workbench }, null, 1));
@@ -144,8 +147,19 @@ export function WorkbenchApp() {
       if (actionId === "goal.submit") {
         const text = String(submitted ?? local["draft.goal"] ?? "").trim();
         if (!text) { setOutcome({ state: "refused", message: "先写下目标再提交。" }); return { status: "failed", message: "先写下目标再提交。" }; }
-        r = await req("/api/stage-e/goals", token.current, { text });
-        if (r.status === 200 && r.body?.id) { setGoalId(r.body.id); setLocal("draft.goal", ""); }
+        const { requestId, release } = await pendingGoals.claim(text);
+        r = await req("/api/stage-e/goals", token.current, { text, requestId });
+        if (r.status === 200 && typeof r.body?.id === "string" && r.body.id) {
+          release();
+          setGoalId(r.body.id);
+          setLocal("draft.goal", "");
+        } else if (r.status === null || r.status === 200 || r.status === 408 || r.status === 409 || r.status >= 500) {
+          const message = "提交结果尚未确认，可用原文重试。";
+          setOutcome({ state: "unknown", message });
+          return { status: "unknown", message };
+        } else {
+          release();
+        }
       } else if (body.op === "reconcile") {
         const evidence = String(local["reconcile.evidence:" + String(body.unitId)] ?? "").trim();
         if (!evidence) { setOutcome({ state: "refused", message: "请先写明核对依据再提交。" }); return { status: "failed", message: "请先写明核对依据再提交。" }; }
@@ -184,11 +198,12 @@ export function WorkbenchApp() {
       if (r.status === null) return { status: "unknown", message: "连接中断，服务端是否收到未知。" };
       return { status: "failed", message: String(r.body?.error ?? r.status) };
     } finally { setBusy(null); }
-  }, [facts, local, refresh, setLocal]);
+  }, [facts, local, refresh, setLocal, pendingGoals]);
 
   // 连接成功后用密钥换取同源会话 cookie；之后刷新页面可免再次输入密钥。会话签发失败不影响本次 Bearer 连接。
   const disconnectSession = async () => {
     token.current = "";
+    pendingGoals.clear();
     await endStageESession();
     setConnection("disconnected");
     setNote("");

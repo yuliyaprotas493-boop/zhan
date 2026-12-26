@@ -89,6 +89,9 @@ export function DetailSheet({ m }: { m: MuseV9Model }) {
             {m.activeSheetTask ? (
               <article className="card">
                 <h3 className="card-title">{m.activeSheetTask.title}</h3>
+                {m.activeSheetTask.execution?.map((line) => (
+                  <p key={line} className="card-desc">{line}</p>
+                ))}
               </article>
             ) : null}
 

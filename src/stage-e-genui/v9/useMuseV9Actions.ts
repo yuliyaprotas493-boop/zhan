@@ -124,6 +124,7 @@ export function useMuseV9Actions(args: {
         showToast("已交给工作台");
         return;
       }
+      if (result && result.status === "unknown") setQuickText((draft) => draft || quickText);
       showToast((result && "message" in result ? result.message : "") || "没有提交成功。");
     });
   }, [adaptedLive, onIntent, quickText, showToast]);

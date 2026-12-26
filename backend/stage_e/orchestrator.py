@@ -101,15 +101,16 @@ class Workbench:
 
     def view(self, gid: str) -> dict:
         from .views import build_view
-        return build_view(self, gid)
+        return build_view(self, gid, persist=False)
 
     # ------------------------------------------------------------ goal submission
     def submit(self, text: str, proposal: dict | None = None, d_goal_id: str | None = None,
-               execution_mode: str | None = None, seed_files: dict | None = None, max_steps: int | None = None) -> dict:
+               execution_mode: str | None = None, seed_files: dict | None = None, max_steps: int | None = None,
+               *, _gid: str | None = None) -> dict:
         text = (text or "").strip()
         if not text:
             raise ValueError("目标不能为空")
-        gid = "g-" + uuid.uuid4().hex[:10]
+        gid = _gid or "g-" + uuid.uuid4().hex[:10]
         (self.gdir(gid) / "files" / "work" / gid).mkdir(parents=True, exist_ok=True)
         if proposal is not None:
             proposal = json.loads(json.dumps(proposal, ensure_ascii=False).replace("__GOALID__", gid))
@@ -160,7 +161,12 @@ class Workbench:
         self.event(gid, "kernel_admitted", waves=len(plan["execution"]["waves"]), digest=plan["structureDigest"])
         org = self.org(gid)
         org.open_goal(gid, 1, ENVELOPE)
-        apply_stations(self, m, org, planned["stations"], "p-initial")
+        admitted = apply_stations(self, m, org, planned["stations"], "p-initial")
+        if not admitted.get("ok"):
+            m["status"] = "blocked"
+            m["log"].append({"admissionDenied": admitted.get("reason") or admitted.get("error")})
+            self.save(m)
+            return self.view(gid)
         self.save(m)
         if d_goal_id:
             from .authority import bind
@@ -169,7 +175,8 @@ class Workbench:
                 raise ValueError("绑定 D 权威目标需要 goal_web 宿主")
             bind(self, gid, d_goal_id, cfg)
         self.advance(gid)
-        return self.view(gid)
+        from .views import build_view
+        return build_view(self, gid)
 
     # ------------------------------------------------------------ kernel state helpers
     def kstatus(self, m) -> dict:
@@ -301,8 +308,11 @@ def activate(org, sid) -> bool:
     for s in org.snapshot()["stations"]:
         if s["id"] == sid:
             st = s
+    if st and st.get("staleIntent"):
+        return False
     if st and st["state"] in ("proposed", "waiting"):
-        return org.activate(sid).get("state") == "active"
+        result = org.activate(sid)
+        return result.get("ok") is True and result.get("station") == sid and result.get("state") == "active"
     return bool(st and st["state"] == "active")
 
 
@@ -329,13 +339,14 @@ def run_unit(wb: Workbench, m, org, uid, unit) -> bool:
     inv = f"{gid}.{uid}.a{attempt}"
     wb.apply_receipts(m, [{"unitId": uid, "outcome": "started"}])
     wb.save(m)  # 崩溃时该单元停在 running → 接手时按 unknown 处理，不重放
-    from .work_semantics import materialize_run
-    receipt = execution.invoke(inv, materialize_run(run, wb.gdir(gid) / "files"), wb.gdir(gid) / "files",
-                               wb.gdir(gid) / "runtime")
+    from .request_identity import invoke_bound
+    receipt = invoke_bound(wb, m, uid, inv, run)
     summ = execution.summarize(receipt)
-    summ.update({"unitId": uid, "station": sid, "attempt": attempt})
+    summ.update({"performedBy": unit.get("participant"), "actionLabel": unit.get("purpose"),
+                 "unitId": uid, "station": sid, "attempt": attempt})
     m["receipts"][uid] = summ
     if receipt.get("status") == "unknown":
+        m["status"] = "needs_reconcile"
         wb.apply_receipts(m, [{"unitId": uid, "outcome": "unknown"}])
         org.fail(sid, "runtime outcome unknown", result_known=False)
         wb.event(gid, "unit_unknown", unitId=uid)
@@ -347,6 +358,9 @@ def run_unit(wb: Workbench, m, org, uid, unit) -> bool:
             complete_finished_stations(wb, m, org)
             seal(wb, m, "unit-repaired:" + uid)
             return True
+        if wb.kstatus(m).get(uid) == "unknown":
+            m["status"] = "needs_reconcile"
+            return False
         org.fail(sid, f"runtime {receipt.get('status')}")
         wb.event(gid, "unit_failed", unitId=uid, status=receipt.get("status"))
         m["status"] = "blocked"

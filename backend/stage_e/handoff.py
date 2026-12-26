@@ -119,8 +119,11 @@ def cold_handoff(wb: Workbench, gid: str) -> dict:
     from .orchestrator import Workbench as WB
     fresh = WB(wb.root, adapter=wb.adapter)
     fresh.listeners = wb.listeners
+    fresh.authority_config = getattr(wb, "authority_config", None)
     g = fresh.gdir(gid)
     m = fresh.meta(gid)
+    if not m.get("capsule"):
+        raise ValueError("现场未封存或有未决动作，请先核对，禁止自动重放")
     report = resume_mod.resume(g / "continuity", artifacts_base=g / "files", repo=REPO)
     chain = cap_mod.verify_chain(g / "continuity")
     is_env = m.get("executionMode") == "environment"
@@ -138,7 +141,7 @@ def cold_handoff(wb: Workbench, gid: str) -> dict:
             drift.append("env_state_version_mismatch")
     elif sealed_digest != now_digest:
         drift.append("kernel_state_digest_mismatch")
-    if report["artifacts"]["changed"] or report["artifacts"]["missing"]:
+    if any(report["artifacts"].get(k) for k in ("changed", "missing", "refused")):
         drift.append("artifact_drift")
     if not chain.get("ok"):
         drift.append("capsule_chain_broken")
@@ -150,12 +153,14 @@ def cold_handoff(wb: Workbench, gid: str) -> dict:
              "resumeStatus": report["status"], "chainOk": chain.get("ok"), "drift": drift,
              "doNotRedo": report["do_not_redo"], "doNotReplay": report["do_not_replay"],
              "userExplanationRequired": report["user_explanation_required"], "doneBefore": done_before}
+    if drift:
+        raise ValueError("现场与封存版本不一致，禁止接手")
     (g / "handoff-brief.md").write_text(report["brief"], encoding="utf-8")
     m["sessions"].append({"session": fresh.session, "event": "cold-handoff", "at": int(time.time())})
     m["handoffs"].append(entry)
     fresh.save(m)
     fresh.event(gid, "cold_handoff", **{k: entry[k] for k in ("toSession", "resumeStatus", "drift")})
-    if not drift and (m["status"] in ("running", "paused", "paused_by_authority") if is_env else report["status"] in ("continue", "waiting")):
+    if m["status"] != "needs_reconcile" and (m["status"] in ("running", "paused", "paused_by_authority") if is_env else report["status"] in ("continue", "waiting")):
         fresh.advance(gid)
     m = fresh.meta(gid)
     done_after = ([f"env-step-{s['step']}" for s in m.get("envSteps", [])] if is_env
@@ -166,6 +171,8 @@ def cold_handoff(wb: Workbench, gid: str) -> dict:
     m["handoffs"][-1] = entry
     fresh.save(m)
     seal(fresh, m, "after-handoff")
+    if m["status"] == "completed":
+        independent_verify(fresh, gid)
     view = fresh.view(gid)
     view["handoff"] = entry
     view["brief"] = report["brief"]
@@ -200,6 +207,9 @@ def independent_verify(wb: Workbench, gid: str) -> dict:
         "cost": cost_facts(m),
     }
     report.update(split_verdicts(wb, m, report))
+    report["verifiedCapsule"] = (m.get("capsule") or {}).get("integrity")
+    write_json(g / "verification-report.json", report)
+    write_json(g / "integrity-view-cache.json", {"seq": (m.get("capsule") or {}).get("seq"), "verdict": report.get("verdict")})
     return report
 
 
@@ -211,6 +221,18 @@ def split_verdicts(wb: Workbench, m: dict, report: dict) -> dict:
     声明的交付物真实落盘且非空、没有未决审批/阻断/结果不明。任务 blocked 时 task_passed 必为 False。
     """
     integrity = report.get("verdict") == "PASS"
+    if m.get("capsule"):
+        try:
+            latest = resume_mod.load_latest(wb.gdir(m["goalId"]) / "continuity")
+            drift = resume_mod.reconcile_artifacts(latest, wb.gdir(m["goalId"]) / "files")
+            stale = (latest["integrity"] != m["capsule"]["integrity"]
+                     or any(drift[k] for k in ("changed", "missing", "refused")))
+        except (OSError, ValueError, KeyError, cap_mod.CapsuleError, resume_mod.ResumeError):
+            stale = True
+        if stale:
+            return {"integrity_passed": False, "task_passed": False, "overall": "neither_passed",
+                    "taskVerdict": {"passed": False, "status": m["status"], "reasons": ["sealed_evidence_changed"]},
+                    "integrityVerdict": {"passed": False, "sourceVerdict": "FAIL", "failing": ["sealed_evidence_changed"]}}
     if m.get("executionMode") == "environment":
         return _split_env_verdicts(wb, m, report, integrity)
     status = wb.kstatus(m) if m.get("kernelPlan", {}) and m["kernelPlan"].get("execution") else {}
@@ -278,7 +300,7 @@ def cost_facts(m: dict) -> dict:
     return {"spentMicros": 0, "known": True, "source": "仅本机零费用能力" + ("；模型线路声明为 free" if model_used else "")}
 
 
-def integrity_report(wb: Workbench, m: dict) -> dict:
+def integrity_report(wb: Workbench, m: dict, *, persist=True) -> dict:
     """视图用的现场完整性结论：与独立核验同一套 verify，按最新胶囊序号缓存，避免每次刷新重复全量校验。"""
     g = wb.gdir(m["goalId"])
     seq = (m.get("capsule") or {}).get("seq")
@@ -289,7 +311,7 @@ def integrity_report(wb: Workbench, m: dict) -> dict:
             return {"verdict": c.get("verdict")}
     except (OSError, ValueError):
         pass
-    if seq is None:
+    if seq is None or not persist:
         return {"verdict": None}
     state_file = g / ("env-state.json" if (m.get("executionMode") == "environment" and (g / "env-state.json").is_file()) else ("meta.json" if m.get("executionMode") == "environment" else "kernel-plan.json"))
     spec = {"repo": str(REPO), "continuity_root": str(g / "continuity"), "artifacts_base": str(g / "files"),

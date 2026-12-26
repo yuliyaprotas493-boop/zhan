@@ -75,20 +75,26 @@ def recover_after_restart(wb: Workbench) -> list[dict]:
     out = []
     for row in wb.list_goals():
         gid = row["id"]
+        from .request_identity import command, Busy
         try:
-            m = wb.meta(gid)
-        except KeyError:
+            with command(wb, gid):
+                _recover_one(wb, gid, out)
+        except (KeyError, Busy):
             continue
-        if not m.get("kernelPlan") or not m["kernelPlan"].get("execution"):
-            continue
-        running = sorted(u for u, s in wb.kstatus(m).items() if s == "running")
-        if not running:
-            continue
-        wb.apply_receipts(m, [{"unitId": u, "outcome": "unknown"} for u in running])
-        m["status"] = "needs_reconcile"
-        m["sessions"].append({"session": wb.session, "event": "restart-recovery", "at": int(time.time())})
-        m["log"].append({"restartRecovery": {"runningToUnknown": running}})
-        wb.save(m)
-        wb.event(gid, "restart_recovery", units=running)
-        out.append({"goalId": gid, "runningToUnknown": running})
     return out
+
+
+def _recover_one(wb, gid, out):
+    m = wb.meta(gid)
+    if not m.get("kernelPlan") or not m["kernelPlan"].get("execution"):
+        return
+    running = sorted(u for u, s in wb.kstatus(m).items() if s == "running")
+    if not running:
+        return
+    wb.apply_receipts(m, [{"unitId": u, "outcome": "unknown"} for u in running])
+    m["status"] = "needs_reconcile"
+    m["sessions"].append({"session": wb.session, "event": "restart-recovery", "at": int(time.time())})
+    m["log"].append({"restartRecovery": {"runningToUnknown": running}})
+    wb.save(m)
+    wb.event(gid, "restart_recovery", units=running)
+    out.append({"goalId": gid, "runningToUnknown": running})
