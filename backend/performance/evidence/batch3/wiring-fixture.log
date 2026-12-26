@@ -1,0 +1,29 @@
+test_runner_start_build_execution_and_failure (performance.test_batch3_wiring.Wiring.test_runner_start_build_execution_and_failure) ... ERROR
+test_shared_init_failure (performance.test_batch3_wiring.Wiring.test_shared_init_failure) ... ok
+
+======================================================================
+ERROR: test_runner_start_build_execution_and_failure (performance.test_batch3_wiring.Wiring.test_runner_start_build_execution_and_failure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/b3/wired/backend/performance/test_batch3_wiring.py", line 60, in test_runner_start_build_execution_and_failure
+    runpy.run_path(str(runner),run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/workspace/scratch/b3/wired/backend/miniswe_adapter/runner.py", line 150, in <module>
+    main()
+  File "/workspace/scratch/b3/wired/backend/miniswe_adapter/runner.py", line 127, in main
+    control, agent = build(run_dir, candidate)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/b3/wired/backend/miniswe_adapter/runner.py", line 111, in build
+    model = GatedModel(inner, control)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/b3/wired/backend/miniswe_adapter/host_control.py", line 144, in __init__
+    self.config = inner.config
+                  ^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'config'
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.053s
+
+FAILED (errors=1)

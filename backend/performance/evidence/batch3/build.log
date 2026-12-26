@@ -1,0 +1,19 @@
+   Compiling console-core v0.1.0 (/workspace/scratch/b3/build/backend/core-rust)
+warning: function `run_gate` is never used
+   --> src/gate.rs:850:8
+    |
+850 | pub fn run_gate(root: &Path, layers: &[(PathBuf, bool)]) -> i32 {
+    |        ^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` on by default
+
+warning: method `as_str` is never used
+  --> src/health.rs:24:12
+   |
+23 | impl Level {
+   | ---------- method in this implementation
+24 |     pub fn as_str(self) -> &'static str {
+   |            ^^^^^^
+
+warning: `console-core` (bin "console-core") generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 1m 02s

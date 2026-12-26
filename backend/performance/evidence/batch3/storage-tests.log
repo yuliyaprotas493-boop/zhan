@@ -1,0 +1,11 @@
+test_concurrent_stale_update_and_rollback (performance.test_batch3_storage.Storage.test_concurrent_stale_update_and_rollback) ... ok
+test_exact_state_all_checkpoints_and_reopen (performance.test_batch3_storage.Storage.test_exact_state_all_checkpoints_and_reopen) ... ok
+test_journal_disallows_mixed_formats (performance.test_batch3_storage.Storage.test_journal_disallows_mixed_formats) ... ok
+test_native_rejects_truncated_frame (performance.test_batch3_storage.Storage.test_native_rejects_truncated_frame) ... ok
+test_pin_link_and_failure (performance.test_batch3_storage.Storage.test_pin_link_and_failure) ... ok
+test_two_copies_including_attributes (performance.test_batch3_storage.Storage.test_two_copies_including_attributes) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.793s
+
+OK

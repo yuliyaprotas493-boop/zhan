@@ -1,0 +1,13 @@
+test_bind_failure (performance.test_batch3_proxy.Proxy.test_bind_failure) ... ok
+test_fence_and_payload_not_lost (performance.test_batch3_proxy.Proxy.test_fence_and_payload_not_lost) ... ok
+test_idle_saturation_and_stop (performance.test_batch3_proxy.Proxy.test_idle_saturation_and_stop) ... ok
+test_nested_drains_after_delivery (performance.test_batch3_proxy.Proxy.test_nested_drains_after_delivery) ... ok
+test_pending_is_not_clear_and_late_receipt (performance.test_batch3_proxy.Proxy.test_pending_is_not_clear_and_late_receipt) ... ok
+test_pool_bounds_and_fresh_database (performance.test_batch3_proxy.Proxy.test_pool_bounds_and_fresh_database) ... ok
+test_price_required (performance.test_batch3_proxy.Proxy.test_price_required) ... ok
+test_summary_tampering (performance.test_batch3_proxy.Proxy.test_summary_tampering) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 4.065s
+
+OK

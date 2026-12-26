@@ -1,0 +1,56 @@
+test_runner_start_build_execution_and_failure (performance.test_batch3_wiring.Wiring.test_runner_start_build_execution_and_failure) ... ok
+test_shared_init_failure (performance.test_batch3_wiring.Wiring.test_shared_init_failure) ... ok
+test_unresolved_hold_blocks_otherwise_passing_finish (performance.test_batch3_wiring.Wiring.test_unresolved_hold_blocks_otherwise_passing_finish) ... ok
+test_artifact_receipts_sha256 (stage_g.tests.test_stage_g.BudgetAndArtifacts.test_artifact_receipts_sha256) ... ok
+test_step_cap_blocks_host_calls (stage_g.tests.test_stage_g.BudgetAndArtifacts.test_step_cap_blocks_host_calls) ... ok
+test_unified_cap_blocks_before_forward_and_cost_null (stage_g.tests.test_stage_g.BudgetAndArtifacts.test_unified_cap_blocks_before_forward_and_cost_null) ... ok
+test_failed_acceptance_triggers_reorganization_preserving_artifacts (stage_g.tests.test_stage_g.OrgFlow.test_failed_acceptance_triggers_reorganization_preserving_artifacts) ... ok
+test_invalid_model_plan_is_rejected_without_execution (stage_g.tests.test_stage_g.OrgFlow.test_invalid_model_plan_is_rejected_without_execution) ... ok
+test_team_run_handoff_review_label_and_budget (stage_g.tests.test_stage_g.OrgFlow.test_team_run_handoff_review_label_and_budget) ... ok
+test_admission_rejects_authority_violations (stage_g.tests.test_stage_g.PlannerAdmission.test_admission_rejects_authority_violations) ... ok
+test_dynamic_team_and_solo_admitted (stage_g.tests.test_stage_g.PlannerAdmission.test_dynamic_team_and_solo_admitted) ... ok
+test_failed_probe_recorded_and_missing_key_unavailable (stage_g.tests.test_stage_g.RegistryHonesty.test_failed_probe_recorded_and_missing_key_unavailable) ... ok
+test_listed_is_unverified_and_cost_null (stage_g.tests.test_stage_g.RegistryHonesty.test_listed_is_unverified_and_cost_null) ... ok
+test_review_independence_labels (stage_g.tests.test_stage_g.RegistryHonesty.test_review_independence_labels) ... ok
+test_post_requires_same_origin_and_authorized_workspace (stage_g.tests.test_stage_g.SameOriginApi.test_post_requires_same_origin_and_authorized_workspace) ... ok
+test_reads_require_token_and_return_real_records (stage_g.tests.test_stage_g.SameOriginApi.test_reads_require_token_and_return_real_records) ... ok
+test_unknown_usage_reservation_is_included_in_ledger_totals (stage_g.tests.test_stage_g.SameOriginApi.test_unknown_usage_reservation_is_included_in_ledger_totals)
+A forwarded non-200 call with unknown usage must be counted in spent tokens and unknown calls. ... ok
+test_activation_requires_matching_active_station (stage_g.tests.test_admission.Admission.test_activation_requires_matching_active_station) ... ok
+test_advisory_legacy (stage_g.tests.test_admission.Admission.test_advisory_legacy) ... ok
+test_bad_receipt (stage_g.tests.test_admission.Admission.test_bad_receipt) ... ok
+test_bad_verdict (stage_g.tests.test_admission.Admission.test_bad_verdict) ... ok
+test_completion_failure_blocks_dependent (stage_g.tests.test_admission.Admission.test_completion_failure_blocks_dependent) ... ok
+test_current_independent_review (stage_g.tests.test_admission.Admission.test_current_independent_review) ... ok
+test_failed_review (stage_g.tests.test_admission.Admission.test_failed_review) ... ok
+test_failed_worker_blocks_dependent (stage_g.tests.test_admission.Admission.test_failed_worker_blocks_dependent) ... ok
+test_invalid_proposals (stage_g.tests.test_admission.Admission.test_invalid_proposals) ... ok
+test_missing_artifact (stage_g.tests.test_admission.Admission.test_missing_artifact) ... ok
+test_missing_dependency (stage_g.tests.test_admission.Admission.test_missing_dependency) ... ok
+test_missing_review (stage_g.tests.test_admission.Admission.test_missing_review) ... ok
+test_prior_review_cannot_pass_new_generation (stage_g.tests.test_admission.Admission.test_prior_review_cannot_pass_new_generation) ... ok
+test_review_exception (stage_g.tests.test_admission.Admission.test_review_exception) ... ok
+test_same_family (stage_g.tests.test_admission.Admission.test_same_family) ... ok
+test_stale_candidate (stage_g.tests.test_admission.Admission.test_stale_candidate) ... ok
+test_wrong_response_family (stage_g.tests.test_admission.Admission.test_wrong_response_family) ... ok
+test_incomplete_review (stage_g.tests.test_scan.Scans.test_incomplete_review) ... ok
+test_mismatch_stops_and_reverts (stage_g.tests.test_scan.Scans.test_mismatch_stops_and_reverts) ... ok
+test_undeclared_writes_and_renames (stage_g.tests.test_scan.Scans.test_undeclared_writes_and_renames) ... ok
+test_bill_cannot_settle_two_invocations (miniswe_adapter.test_budget_identity.BudgetIdentity.test_bill_cannot_settle_two_invocations) ... ok
+test_concurrent_reserve_duplicate_and_conflicting_receipts (miniswe_adapter.test_budget_identity.BudgetIdentity.test_concurrent_reserve_duplicate_and_conflicting_receipts) ... ok
+test_crash_before_response_then_verified_receipt (miniswe_adapter.test_budget_identity.BudgetIdentity.test_crash_before_response_then_verified_receipt) ... ok
+test_hard_cost_limit_and_malformed_bounds_block_before_send (miniswe_adapter.test_budget_identity.BudgetIdentity.test_hard_cost_limit_and_malformed_bounds_block_before_send) ... ok
+test_known_cost_reconciliation_preserves_existing_cost (miniswe_adapter.test_budget_identity.BudgetIdentity.test_known_cost_reconciliation_preserves_existing_cost) ... ok
+test_late_receipt_updates_summary_without_another_step (miniswe_adapter.test_budget_identity.BudgetIdentity.test_late_receipt_updates_summary_without_another_step) ... ok
+test_nested_proxy_import_and_restart (miniswe_adapter.test_budget_identity.BudgetIdentity.test_nested_proxy_import_and_restart) ... ok
+test_bridge_loser_does_not_rewrite_orca_receipt (miniswe_adapter.test_batch2_b_send_once.Batch2BSendOnce.test_bridge_loser_does_not_rewrite_orca_receipt) ... ok
+test_many_rounds_high_contention_and_restart (miniswe_adapter.test_batch2_b_send_once.Batch2BSendOnce.test_many_rounds_high_contention_and_restart) ... ok
+test_port_duplicate_mark_sending (miniswe_adapter.test_batch2_b_send_once.Batch2BSendOnce.test_port_duplicate_mark_sending) ... {"portSendGrants": 1, "conflicts": 5}
+ok
+test_proxy_same_call_forwards_once (miniswe_adapter.test_batch2_b_send_once.Batch2BSendOnce.test_proxy_same_call_forwards_once) ... ok
+test_two_threads_one_grant (miniswe_adapter.test_batch2_b_send_once.Batch2BSendOnce.test_two_threads_one_grant) ... ok
+
+----------------------------------------------------------------------
+Ran 49 tests in 19.872s
+
+OK

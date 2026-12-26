@@ -1,0 +1,8 @@
+test_runner_start_build_execution_and_failure (performance.test_batch3_wiring.Wiring.test_runner_start_build_execution_and_failure) ... ok
+test_shared_init_failure (performance.test_batch3_wiring.Wiring.test_shared_init_failure) ... ok
+test_unresolved_hold_blocks_otherwise_passing_finish (performance.test_batch3_wiring.Wiring.test_unresolved_hold_blocks_otherwise_passing_finish) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.087s
+
+OK
