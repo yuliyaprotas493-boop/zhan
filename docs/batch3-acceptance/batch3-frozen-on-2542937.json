@@ -1,0 +1,29 @@
+{
+  "env": {
+    "gitSha": "25429370a455fc7f1d9177128e66470ca02c3ed6",
+    "gitBranch": "HEAD",
+    "bwrapPath": "/usr/bin/bwrap",
+    "bwrapUnshareNetOk": true
+  },
+  "elapsedSec": 1.231,
+  "testsRun": 12,
+  "passed": 9,
+  "failures": [],
+  "errors": [
+    {
+      "test": "test_11_orca_spend_history_container_overlayfs (tests.batch3_acceptance.test_batch3_frozen.Batch3FrozenAcceptance.test_11_orca_spend_history_container_overlayfs)",
+      "trace": "Traceback (most recent call last):\n  File \"/tmp/zhan-b3-accept/wt-2542937/tests/batch3_acceptance/test_batch3_frozen.py\", line 362, in test_11_orca_spend_history_container_overlayfs\n    spend_account.configure(orca_root, policy, expected_revision=0)\n  File \"/tmp/zhan-b3-accept/wt-2542937/backend/orca/spend_account.py\", line 149, in configure\n    with _connection(root, write=True, create=create) as db:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/pyenv/versions/3.12.16/lib/python3.12/contextlib.py\", line 137, in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\n  File \"/tmp/zhan-b3-accept/wt-2542937/backend/orca/spend_account.py\", line 108, in _connection\n    history.attach(db, directory, MARKER, mode)\n  File \"/tmp/zhan-b3-accept/wt-2542937/backend/orca/spend_history.py\", line 56, in attach\n    raise BudgetError(\"private account witness required\")\nspend_limits.BudgetError: private account witness required\n"
+    },
+    {
+      "test": "test_12_perf_hardware_probe_graceful_without_cgroup (tests.batch3_acceptance.test_batch3_frozen.Batch3FrozenAcceptance.test_12_perf_hardware_probe_graceful_without_cgroup)",
+      "trace": "Traceback (most recent call last):\n  File \"/tmp/zhan-b3-accept/wt-2542937/tests/batch3_acceptance/test_batch3_frozen.py\", line 372, in test_12_perf_hardware_probe_graceful_without_cgroup\n    info = measure.hardware()\n           ^^^^^^^^^^^^^^^^^^\n  File \"/tmp/zhan-b3-accept/wt-2542937/backend/performance/measure.py\", line 62, in hardware\n    quota=(cg / \"cpu.max\").read_text().strip(), memory=(cg / \"memory.max\").read_text().strip(),\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/pyenv/versions/3.12.16/lib/python3.12/pathlib.py\", line 1027, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors) as f:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/pyenv/versions/3.12.16/lib/python3.12/pathlib.py\", line 1013, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'\n"
+    }
+  ],
+  "skipped": [
+    {
+      "test": "test_09_batch3_delegated_host_binding (tests.batch3_acceptance.test_batch3_frozen.Batch3FrozenAcceptance.test_09_batch3_delegated_host_binding)",
+      "reason": "尚未接通: dev/batch3-core (0ea752a) 当前仅交付 docs/batch3/CORE.md 设计边界，尚未合入 delegated -> LocalUnit 的代码实现。"
+    }
+  ],
+  "ok": false
+}
