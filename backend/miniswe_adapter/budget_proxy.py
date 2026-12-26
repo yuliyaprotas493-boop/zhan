@@ -251,7 +251,13 @@ class BudgetProxy:
                     headers["Authorization"] = "Bearer " + secret
                 req = urllib.request.Request(proxy.upstream + path, data=raw, method="POST", headers=headers)
                 # Fence dispatch BEFORE outbound I/O so cancel_unsent cannot release an in-flight call.
-                proxy.ledger.mark_dispatched(lease_id)
+                grant = proxy.ledger.mark_dispatched(lease_id)
+                if grant.get("ok") is not True:
+                    proxy.blocked += 1
+                    proxy._event("blocked_before_forward", reason=grant.get("reason") or "already_dispatched",
+                                 invocation=info.get("invocation"), leaseId=lease_id)
+                    return self._reply(409, json.dumps({"error": {"message": grant.get("code") or "ALREADY_MARKED",
+                                                                  "type": "host_budget_gate", **grant}}).encode())
                 proxy.forwarded += 1
                 usage, cost, receipt_id = None, None, None
                 try:

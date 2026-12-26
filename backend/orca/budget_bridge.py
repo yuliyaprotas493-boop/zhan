@@ -192,10 +192,16 @@ class BudgetBridge:
         return {"ok": False, "action": "reject", "reason": reason, "callId": req.call_id, **info}
 
     def mark_dispatched(self, call_id: str) -> dict:
-        fp = self._orca_holds.get(call_id)
-        if fp:
-            self._mark_receipt_dispatched(call_id, fp)
-        return self.ledger.mark_dispatched(call_id)
+        res = self.ledger.mark_dispatched(call_id)
+        # Only the unique winner may advance the Orca receipt. Losers must not rewrite it.
+        if res.get("ok") is True:
+            fp = self._orca_holds.get(call_id)
+            if fp:
+                self._mark_receipt_dispatched(call_id, fp)
+        return res
+
+    def mark_sending(self, call_id: str) -> dict:
+        return self.mark_dispatched(call_id)
 
     def cancel(self, call_id: str, *, reason: str = "unsent_abort") -> dict:
         res = self.ledger.cancel_unsent(call_id, reason=reason)
@@ -309,3 +315,8 @@ class BudgetBridge:
 
     def close(self) -> None:
         self.ledger.close()
+
+
+def build_port(*, root, deps):
+    from orca.batch2_b_port import build_port as _build
+    return _build(root=root, deps=deps)

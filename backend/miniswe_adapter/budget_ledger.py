@@ -295,13 +295,28 @@ class BudgetLedger:
                           "pool": pool, "memberId": member_id, "phase": ph}
 
     def mark_dispatched(self, key: str) -> dict:
+        """Grant send permission only to the caller that atomically moves reserved_unsent -> dispatched."""
         with self._transaction() as c:
             row = c.execute("SELECT * FROM leases WHERE lease_id=? OR invocation=?", (key, key)).fetchone()
-            if not row or row["status"] != "active":
-                return {"ok": False, "reason": "lease_not_found" if not row else "lease_not_active"}
-            c.execute("UPDATE leases SET dispatch_state='dispatched', updated_at=? WHERE lease_id=?",
-                      (time.time(), row["lease_id"]))
-            return {"ok": True, "leaseId": row["lease_id"], "invocation": row["invocation"], "dispatchState": "dispatched"}
+            if not row:
+                return {"ok": False, "reason": "lease_not_found", "status": "conflict", "code": "NOT_FOUND"}
+            cur = c.execute(
+                "UPDATE leases SET dispatch_state='dispatched', updated_at=? "
+                "WHERE lease_id=? AND status='active' "
+                "AND (dispatch_state IS NULL OR dispatch_state='reserved_unsent')",
+                (time.time(), row["lease_id"]),
+            )
+            if cur.rowcount == 1:
+                return {"ok": True, "leaseId": row["lease_id"], "invocation": row["invocation"],
+                        "dispatchState": "dispatched", "status": "ok", "code": "OK"}
+            fresh = c.execute("SELECT status, dispatch_state FROM leases WHERE lease_id=?", (row["lease_id"],)).fetchone()
+            state = fresh["dispatch_state"] if fresh else None
+            if fresh and fresh["status"] == "active" and state == "dispatched":
+                return {"ok": False, "reason": "already_dispatched", "status": "conflict", "code": "ALREADY_MARKED",
+                        "leaseId": row["lease_id"], "invocation": row["invocation"], "dispatchState": state}
+            return {"ok": False, "reason": "lease_not_active", "status": "conflict", "code": "NOT_SENDABLE",
+                    "leaseId": row["lease_id"], "invocation": row["invocation"],
+                    "leaseStatus": fresh["status"] if fresh else None, "dispatchState": state}
 
     def cancel_unsent(self, key: str, *, reason: str = "unsent_abort") -> dict:
         """Safely release a reservation ONLY if proven never dispatched."""
