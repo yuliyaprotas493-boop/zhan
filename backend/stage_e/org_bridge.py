@@ -113,10 +113,23 @@ def prepare(wb, m, org, uid, busy, leases):
     if ports.cancelled(t) is not False:
         phase(wb, m, rec, "cancelled")
         raise ValueError("cancelled")
+    bound = "coreScope" in data
+    if bound:
+        # The host may persist an assignment before returning. Preserve the
+        # invocation for reconciliation even if this process dies in appoint.
+        rec["appointmentPending"] = True
+        wb.save(m)
     a = ports.appoint(t)
+    if bound:
+        rec["appointmentPending"] = False
     if (not isinstance(a, Appointment) or a.ticket != t or not valid_until(a.expires_at)
             or not all(isinstance(x, str) and x.strip() for x in (a.member_id, a.appointment_id))):
         raise ValueError("no valid appointment")
+    if bound and ("member", a.member_id) not in busy:
+        # This handle only binds identity. B is reserved later inside A.
+        lease = ports.core.bind(a)
+        leases.append((lease, rec))
+        rec.update(lease_id=lease.lease_id, lease=asdict(lease))
     if t.group:
         leads = data.setdefault("groupLeads", {})
         if (not isinstance(a.group_lead, str) or not a.group_lead.strip()
@@ -131,16 +144,17 @@ def prepare(wb, m, org, uid, busy, leases):
     if not activate(org, sid) or not station(org, t):
         raise ValueError("station not active or outside ownership")
     phase(wb, m, rec, "admitted")
-    rec["reservationPending"] = True
-    wb.save(m)  # orphaned reservation keys require reconciliation, never a second reserve
-    lease = ports.reserve(a)
-    if lease is None:
-        rec["reservationPending"] = False
-        raise ValueError("budget refused")
-    if not isinstance(lease, Lease) or lease.appointment != a or not isinstance(lease.lease_id, str) or not lease.lease_id.strip():
-        raise ValueError("budget or lease refused")
-    leases.append((lease, rec))
-    rec.update(lease_id=lease.lease_id, lease=asdict(lease), reservationPending=False)
+    if not bound:
+        rec["reservationPending"] = True
+        wb.save(m)  # orphaned reservation keys require reconciliation, never a second reserve
+        lease = ports.reserve(a)
+        if lease is None:
+            rec["reservationPending"] = False
+            raise ValueError("budget refused")
+        if not isinstance(lease, Lease) or lease.appointment != a or not isinstance(lease.lease_id, str) or not lease.lease_id.strip():
+            raise ValueError("budget or lease refused")
+        leases.append((lease, rec))
+        rec.update(lease_id=lease.lease_id, lease=asdict(lease), reservationPending=False)
     if ("lease", lease.lease_id) in busy or not authorized(wb, m, org, lease):
         raise ValueError("lease conflict or revoked")
     busy.update({("station", sid), ("member", a.member_id), ("lease", lease.lease_id)})
@@ -297,7 +311,7 @@ def wave(wb, m, org, ready):
 
 def unresolved(data):
     return data.get("settlementPending") or any(
-        r.get("reservationPending") or ("lease" in r and not r.get("settled")) for r in data["history"])
+        r.get("appointmentPending") or r.get("reservationPending") or ("lease" in r and not r.get("settled")) for r in data["history"])
 
 
 def check_evidence(wb, m, status, final):
@@ -317,7 +331,14 @@ def check_evidence(wb, m, status, final):
             if "coreScope" in data:
                 verdict = wb.delegation.review(restore_lease(rec), digest, tuple(artifacts),
                                                bundle=rec["bundle"], evidence=rec["verification"])
-                if verdict is None or asdict(verdict) != rec["review"]:
+                if verdict is None:
+                    # A later participant changed C.history. Only a new signature can
+                    # restore approval. Never rerun already published work.
+                    data["pending"][uid] = rec["invocation_id"]
+                    rec.pop("review", None)
+                    rec.pop("verification", None)
+                    phase(wb, m, rec, "awaiting_review")
+                elif asdict(verdict) != rec["review"]:
                     raise ValueError("final review no longer current")
 
 
@@ -353,11 +374,19 @@ def advance(wb, m, org):
             if any(d["state"] == "pending" for d in m["decisions"].values()):
                 m["status"] = "awaiting_decision"
                 break
+            deps = {u["id"]: u["dependsOn"] for u in m["kernelPlan"]["execution"]["units"]}
+            # A project batch has a single fan-in. Avoid querying every signature
+            # after each partial wave, before all sibling identities are known.
+            gathering = (getattr(getattr(wb.delegation, "core", None), "batch_review", False)
+                         and any(not deps[k] and v in ("pending", "failed") for k, v in status.items()))
             for rec in data["history"]:
-                if rec["invocation_id"] == data["pending"].get(rec["unit_id"]):
+                if not gathering and rec["invocation_id"] == data["pending"].get(rec["unit_id"]):
                     review(wb, m, rec, restore_lease(rec))
             final = not data["pending"] and all(s == "done" for s in status.values())
             check_evidence(wb, m, {k: v for k, v in status.items() if k not in data["pending"]}, final)
+            if final and data["pending"]:
+                m["status"] = "awaiting_review"
+                break
             if any(s == "cancelled" for s in status.values()):
                 raise ValueError("cancelled unit")
             if final:
@@ -374,7 +403,6 @@ def advance(wb, m, org):
                             except Exception:
                                 rec["learning"] = "unconfirmed"
                 break
-            deps = {u["id"]: u["dependsOn"] for u in m["kernelPlan"]["execution"]["units"]}
             failed = [uid for uid, s in status.items() if s == "failed"]
             ready = failed or [uid for uid, s in status.items() if s == "pending"
                                and all(status[d] == "done" and d not in data["pending"] for d in deps[uid])]

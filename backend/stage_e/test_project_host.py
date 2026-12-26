@@ -195,7 +195,9 @@ class Project(TestCase):
         self.submit(self.hash_jobs(2))
         self.core.authorize_plan = lambda *args: False
         self.signed = True
-        self.assertEqual(self.core.advance(self.gid)["status"], "blocked")
+        for method in (self.core.advance, self.core.handoff, self.core.view):
+            with self.assertRaisesRegex(Refusal, "UNAUTHORIZED_PLAN"):
+                method(self.gid)
         self.assertEqual(len(self.raw()), 2)
 
     def test_no_rework_grant(self):
@@ -236,6 +238,87 @@ class Project(TestCase):
         self.assertEqual(self.resolve(row["bundle"]["contract_ref"])["experience"], exp)
         self.assertEqual(len(self.raw()), 3)
         self.assertEqual(len(self.db.list_experiences(self.lead, "p", include_candidates=True)), 1)
+
+    def inventory(self, count, width):
+        entries = []
+        self.per_unit = {"index":[self.index]}
+        for i in range(count):
+            text = f"material {i}"
+            path = f"data-{i}.txt"
+            ref = self.material(path, text)
+            entries.append(dict(ref=ref, path=path, sha256=checksum(text)))
+            self.per_unit[f"file-{i+1}"] = [ref]
+        self.ref = self.store("plan", dict(objective="项目文件校验清单", org_id="org", project_id="p",
+                                          policy_version=1, inventory=entries, lanes=width, index_ref=self.index))
+        self.open(width)
+        return entries
+
+    def test_inventory_and_late_review(self):
+        entries = self.inventory(5, 2)
+        calls = []
+        def lookup(key, bundle):
+            calls.append(key["unit_id"])
+            if self.signed or len(self.resolve(bundle["history_ref"])["participants"]) == len(entries):
+                return self.fixture_review(key, bundle)
+        self.core.review_for = lookup
+        view = self.core.submit(self.ref, request_id="inventory")
+        gid = view["id"]
+        m = self.wb.meta(gid)
+        self.assertEqual(m["status"], "awaiting_review", m["log"])
+        self.assertEqual(len(self.raw()), 6)
+        self.assertEqual(len(m["delegation"]["stations"]), 3)
+        self.assertEqual(len(calls), 6)
+        self.signed = True
+        self.assertEqual(self.core.advance(gid)["status"], "completed")
+        self.assertEqual(len(self.raw()), 6)
+        sums = self.wb.gdir(gid) / "files" / "work" / gid / "SHA256SUMS"
+        self.assertEqual(sums.read_text(), "".join(i["sha256"] + "  " + i["path"] + "\n" for i in entries))
+
+    def test_worker_history_refresh_requires_new_review(self):
+        self.inventory(2, 2)
+        def initial_only(key, bundle):
+            if key["unit_id"] == "index" or len(self.resolve(bundle["history_ref"])["participants"]) == 2:
+                return self.fixture_review(key, bundle)
+        self.core.review_for = initial_only
+        view = self.core.submit(self.ref, request_id="review")
+        self.assertEqual(view["status"], "awaiting_review")
+        gid = view["id"]
+        self.assertEqual(len(self.raw()), 3)
+        self.assertEqual(set(self.wb.meta(gid)["delegation"]["pending"]), {"file-1","file-2"})
+        self.open()
+        self.assertEqual(self.core.handoff(gid)["handoff"]["rerunCompletedUnits"], [])
+        self.signed = True
+        self.assertEqual(self.core.advance(gid)["status"], "completed")
+        self.assertEqual(len(self.raw()), 3)
+
+    def test_appointment_interrupted(self):
+        self.inventory(2, 2)
+        before = self.appoint
+        calls = []
+        def interrupted(ticket):
+            calls.append(before(ticket))
+            raise TimeoutError()
+        self.appoint = interrupted
+        self.open()
+        view = self.core.submit(self.ref, request_id="interrupted")
+        self.assertEqual(view["status"], "needs_reconcile")
+        gid = view["id"]
+        rec, = self.wb.meta(gid)["delegation"]["history"]
+        self.assertEqual(rec["invocation_id"], calls[0].ticket.invocation_id)
+        self.open()
+        self.core.advance(gid)
+        self.assertFalse(self.raw())
+        self.assertEqual(len(calls), 1)
+
+    def test_denied_station_releases_worker(self):
+        from unittest.mock import patch
+        self.inventory(2, 2)
+        with patch("stage_e.org_bridge.activate", return_value=False):
+            view = self.core.submit(self.ref, request_id="denied")
+        self.assertEqual(view["status"], "blocked")
+        rec, = self.wb.meta(view["id"])["delegation"]["history"]
+        self.assertEqual(rec["workerRelease"], "reclaimed")
+        self.assertFalse(self.raw())
 
 
 del _Helpers

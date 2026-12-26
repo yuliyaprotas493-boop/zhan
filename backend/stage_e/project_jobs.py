@@ -51,9 +51,32 @@ def index_text(rows):
     return json.dumps(dict(sorted(rows)), ensure_ascii=False, sort_keys=True, indent=2) + "\n"
 
 
+def inventory_jobs(plan):
+    """Expand an authorized inventory into Rust checks, without trusting proposed results."""
+    files = plan["inventory"]
+    if "jobs" in plan or not isinstance(files, list) or not 1 <= len(files) <= 99:
+        raise Refusal("INVALID_INVENTORY")
+    paths = set()
+    result = []
+    for i, item in enumerate(files):
+        path = safe_path(item["path"])
+        h = item["sha256"]
+        if path in paths or not re.fullmatch("[0-9a-f]{64}", h):
+            raise Refusal("INVALID_INVENTORY")
+        paths.add(path)
+        result.append(dict(op="hash", sources=[item["ref"]], output=f"results/{i+1}.json",
+                           expected_sha256=sha256(json.dumps(h).encode()).hexdigest()))
+    return result
+
+
+def sums(files):
+    return "".join(f'{item["sha256"]}  {item["path"]}\n' for item in sorted(files, key=lambda f:f["path"]))
+
+
 def jobs(plan):
-    entries = plan["jobs"]
-    if not isinstance(entries, list) or not 1 <= len(entries) <= 31:
+    inventory = "inventory" in plan
+    entries = inventory_jobs(plan) if inventory else plan["jobs"]
+    if not isinstance(entries, list) or not 1 <= len(entries) <= 99:
         raise Refusal("INVALID_PLAN")
     result = {}
     paths = set()
@@ -75,31 +98,51 @@ def jobs(plan):
             raise Refusal("OVERLAPPING_OUTPUT")
         paths.add(path)
         result[f"file-{n+1}"] = item
-    if len(entries) > 1:
+    if len(entries) > 1 or inventory:
         if not plan.get("index_ref") or any(p.parts[0] == "manifest.json" for p in paths):
             raise Refusal("MISSING_OR_CONFLICTING_INDEX")
         content = index_text((j["output"], j["expected_sha256"]) for j in entries)
-        result["index"] = dict(op="index", output="manifest.json", sources=[plan["index_ref"]],
+        if inventory:
+            content = sums(plan["inventory"])
+        result["index"] = dict(op="index", output="SHA256SUMS" if inventory else "manifest.json",
+                               sources=[plan["index_ref"]],
                                expected_sha256=sha256(content.encode()).hexdigest())
     return result
 
 
+def run_for(plan_ref, plan_hash, gid, job):
+    out = f"work/{gid}/" + job["output"]
+    return dict(capabilityId=CAPS[job["op"]], input=dict(path=out, plan_ref=plan_ref, plan_hash=plan_hash),
+                outputs=[out])
+
+
 def proposal(plan_ref, plan, gid="__GOALID__"):
-    units, people = [], []
-    for uid, job in jobs(plan).items():
-        cap = CAPS[job["op"]]
-        out = f"work/{gid}/" + job["output"]
+    units, people = [], {}
+    plan_hash = digest(plan)
+    batch = jobs(plan)
+    lanes = plan.get("lanes", min(len(batch), 31))
+    if type(lanes) is not int or not 1 <= lanes <= 31:
+        raise Refusal("INVALID_LANES")
+    for i, (uid, job) in enumerate(batch.items()):
         deps = [u["id"] for u in units] if uid == "index" else []
-        people.append(dict(id=uid, form="temporary_executor"))
-        run = dict(capabilityId=cap, input=dict(path=out, plan_ref=plan_ref, plan_hash=digest(plan)),
-                   outputs=[out])
-        units.append(dict(id=uid, kind="work", capability=cap, purpose="项目材料处理 " + job["op"],
-                          participant=uid, dependsOn=deps, produces=[job["output"]],
+        pid = uid if deps else f"file-{1+i%lanes}"
+        people[pid] = dict(id=pid, form="temporary_executor")
+        run = run_for(plan_ref, plan_hash, gid, job)
+        units.append(dict(id=uid, kind="work", capability=run["capabilityId"], purpose="项目材料处理 " + job["op"],
+                          participant=pid, dependsOn=deps, produces=[job["output"]],
                           acceptance=["acceptance"], run=run))
-    return dict(units=units, participants=people, relations=[], rationale="按获准文件拆分，独审后汇总清单")
+    return dict(units=units, participants=list(people.values()), relations=[], rationale="按获准文件拆分，独审后汇总清单")
 
 
-def prepare_input(root, job, ctx, ticket):
+def inventory_result(plan, ticket):
+    prefix = f"work/{ticket.goal_id}/"
+    expected = {prefix+j["output"]: j["expected_sha256"] for j in inventory_jobs(plan)}
+    if dict(ticket.inputs) != expected:
+        raise Refusal("UNVERIFIED_INPUT")
+    return sums(plan["inventory"])
+
+
+def prepare_input(root, job, ctx, ticket, plan):
     refs = ctx["source_refs"]
     lines = ctx["text"].split("\n")
     if sorted(refs) != sorted(job["sources"]) or len(lines) != len(refs):
@@ -109,11 +152,17 @@ def prepare_input(root, job, ctx, ticket):
     if op == "index":
         if list(descriptors.values()) != [{"index": True}] or not ticket.inputs:
             raise Refusal("INVALID_INDEX")
+        if "inventory" in plan:
+            return inventory_result(plan, ticket)
         prefix = f"work/{ticket.goal_id}/"
         return index_text((p.removeprefix(prefix), h) for p, h in ticket.inputs)
     limit = MAX_BINARY if op in ("hash", "stats") else MAX_TEXT
     parts = []
     for ref in job["sources"]:
+        if "inventory" in plan:
+            item = next(i for i in plan["inventory"] if i["ref"] == ref)
+            if descriptors[ref] != dict(path=item["path"], sha256=item["sha256"]):
+                raise Refusal("WRONG_SOURCE")
         data = read_source(root, descriptors[ref], limit)
         if op in ("hash", "stats"):
             return data

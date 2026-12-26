@@ -28,7 +28,9 @@ class Core(LocalUnit):
 
     def __init__(self, root, *, org_id, project_id, appoint, current, contract_for,
                  review_for, cancelled, parallelism=2, retain=None, release_temp=None, **deps):
-        if not all(callable(f) for f in (appoint, current, contract_for, review_for, cancelled)):
+        if type(self)._contract is Core._contract and not callable(contract_for):
+            raise ValueError("host contract required")
+        if not all(callable(f) for f in (appoint, current, review_for, cancelled)):
             raise ValueError("host authority required")
         if type(parallelism) is not int or not 1 <= parallelism <= min(
                 DEFAULT_LIMITS["maxStationsPerGoal"], AUTHORITY["memoryBudgetMb"] // 160):
@@ -54,7 +56,8 @@ class Core(LocalUnit):
         self.ports["B"].target.ledger.close()
 
     def key(self, t):
-        return dict(**self.scope, goal_id=t.goal_id, revision=t.revision, unit_id=t.unit_id,
+        return dict(org_id=self.scope["org_id"], project_id=self.scope["project_id"],
+                    goal_id=t.goal_id, revision=t.revision, unit_id=t.unit_id,
                     attempt_id=t.attempt_id, invocation_id=t.invocation_id)
 
     def scoped_policy(self, key, binding):

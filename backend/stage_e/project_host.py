@@ -12,12 +12,14 @@ from .batch3_core import Core
 from .project_learning import ProjectLearning
 from .batch2_local import STEP
 from .orchestrator import Workbench
-from .project_jobs import CAPS, jobs, prepare_input, proposal
+from .request_identity import command
+from .project_jobs import CAPS, jobs, prepare_input, proposal, run_for
 
 
 class ProjectHost(ProjectLearning, Core):
     """One host per authorized project. No network, source writes or signature generation."""
-    capabilities = tuple(set(CAPS.values()))
+    capabilities = tuple(sorted(set(CAPS.values())))
+    batch_review = True
 
     def __init__(self, root, *, project, authorize_plan, authorize_rework=None, reuse=None, **deps):
         self.project = Path(project).resolve(strict=True)
@@ -28,18 +30,10 @@ class ProjectHost(ProjectLearning, Core):
         self.authorize_plan = authorize_plan
         self.authorize_rework, self.reuse = authorize_rework, reuse
         self.prepared = ContextVar("project_input")
-        super().__init__(root / "private", contract_for=self._unused, **deps)
+        super().__init__(root / "private", contract_for=None, **deps)
         self.delegation = replace(self.delegation, rework=int(callable(authorize_rework)))
         self.scope["project_root_digest"] = digest(str(self.project))
         self.workbench = Workbench(root / "goals", delegation=self.delegation)
-
-    def key(self, ticket):
-        key = super().key(ticket)
-        key.pop("project_root_digest")
-        return key
-
-    def _unused(self, ticket):
-        raise Refusal("PROJECT_PLAN_REQUIRED")
 
     def plan(self, ref):
         if (not isinstance(ref, str) or not ref or "__GOALID__" in ref
@@ -55,19 +49,45 @@ class ProjectHost(ProjectLearning, Core):
         plan = self.plan(plan_ref)
         if not request_id:
             raise ValueError("request_id required")
-        return self.workbench.submit(plan["objective"], proposal(plan_ref, plan), request_id=request_id)
+        draft = proposal(plan_ref, plan)
+        files = len(draft["units"]) - int(draft["units"][-1]["id"] == "index")
+        lanes = plan.get("lanes", 31)
+        if files > lanes > self.delegation.parallelism:
+            raise Refusal("REUSED_LANES_EXCEED_CAPACITY")
+        return self.workbench.submit(plan["objective"], draft, request_id=request_id)
+
+    def _check_goal(self, goal_id):
+        meta = self.workbench.meta(goal_id)
+        if meta.get("delegation", {}).get("coreScope") != self.scope:
+            raise Refusal("WRONG_PROJECT")
+        first = meta["proposal"]["units"][0]["run"]["input"]
+        plan = self.plan(first["plan_ref"])
+        if digest(plan) != first["plan_hash"]:
+            raise Refusal("STALE_PLAN")
+
+    def view(self, goal_id):
+        self._check_goal(goal_id)
+        return self.workbench.view(goal_id)
+
+    def handoff(self, goal_id):
+        from .handoff import cold_handoff
+        with command(self.workbench, goal_id):
+            self._check_goal(goal_id)
+            return cold_handoff(self.workbench, goal_id)
 
     def advance(self, goal_id):
-        self.workbench.advance(goal_id)
-        return self.workbench.view(goal_id)
+        with command(self.workbench, goal_id):
+            self._check_goal(goal_id)
+            self.workbench.advance(goal_id)
+            return self.workbench.view(goal_id)
 
     def _contract(self, t, run, path, key):
         ref = run["input"]["plan_ref"]
         plan = self.plan(ref)
         job = jobs(plan)[t.unit_id]
-        template = next(u for u in proposal(ref, plan, t.goal_id)["units"] if u["id"] == t.unit_id)
-        if (run != template["run"] or run_digest(run) != t.run_digest or run["outputs"] != [path]
-                or t.capability != CAPS[job["op"]] or bool(t.inputs) != bool(template["dependsOn"])):
+        template = run_for(ref, digest(plan), t.goal_id, job)
+        if (run != template or run_digest(run) != t.run_digest or run["outputs"] != [path]
+                or t.capability != CAPS[job["op"]] or bool(t.inputs) != (job["op"] == "index")):
             raise Refusal("UNBOUND_WORK")
         selection = self.selection(key, job)
         return self.store("contract", dict(**selection, scope=scope(key), key=key, outputs=[path], plan_ref=ref,
@@ -119,7 +139,7 @@ class ProjectHost(ProjectLearning, Core):
         job = dict(jobs(plan)[ticket.unit_id], sources=contract["materials"])
         ctx = self.resolve(data["context_ref"])
         try:
-            value = prepare_input(self.project, job, ctx, ticket)
+            value = prepare_input(self.project, job, ctx, ticket, plan)
         except (ValueError, KeyError, TypeError, OSError, Refusal) as exc:
             raise Refusal("INVALID_PROJECT_INPUT") from exc
         if isinstance(value, str) and sha256(value.encode()).hexdigest() != contract["expected_sha256"]:
