@@ -4,7 +4,7 @@ index 01e5757..365876c 100644
 +++ b/backend/genorg/org_handoff.py
 @@ -135,6 +135,7 @@ class HandoffMixin:
          return self._tx(op)
- 
+
      def _reap(self, doc, events, now):
 +        changed = False
          ttl = doc["limits"]["leaseTtlSec"]
@@ -24,7 +24,7 @@ index 01e5757..365876c 100644
              doc["board"] = doc["board"][-win:]
 +            changed = True
 +        return changed or bool(events)
- 
+
      # ---- projection for frontend / continuity (只读)
      def snapshot(self, goal_id=None):
 diff --git a/backend/genorg/org_scheduling.py b/backend/genorg/org_scheduling.py
@@ -33,7 +33,7 @@ index 11c45d1..259ffa0 100644
 +++ b/backend/genorg/org_scheduling.py
 @@ -157,16 +157,33 @@ class SchedulingMixin:
          return self._tx(op)
- 
+
      # ---- ownership check used by executors before writing
 +    def _write_permission(self, doc, sid, path):
 +        s = self._station(doc, sid)
@@ -71,6 +71,6 @@ index 11c45d1..259ffa0 100644
 +                        and station["state"] == "active" and not station["staleIntent"]
 +                        and station["resource"] and paths
 +                        and all(self._write_permission(doc, station_id, p)["ok"] for p in paths))
- 
+
      # ---- dynamic adjustment
      def adjust(self, sid, changes, reason=""):

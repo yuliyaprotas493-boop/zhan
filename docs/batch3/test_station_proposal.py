@@ -41,3 +41,17 @@ class Station(Base):
             doc = self.org.store.load()
         self.assertEqual(doc["board"], [2])
         self.assertIsNotNone(doc["stations"][self.sid]["exitedSeenAt"])
+
+    def test_denial_never_retries_an_older_authority(self):
+        from types import SimpleNamespace
+        from stage_e.org_bridge import station
+        ticket = SimpleNamespace(goal_id="g1", station=self.sid, revision=1,
+                                 station_generation=self.generation, outputs=("work/a",))
+        with patch.object(self.org, "snapshot", side_effect=AssertionError):
+            self.assertTrue(station(self.org, ticket))
+            for result in (False, None, {"ok": True}, 1):
+                with patch.object(self.org, "check_station", return_value=result):
+                    self.assertFalse(station(self.org, ticket))
+            with patch.object(self.org, "check_station", side_effect=OSError):
+                with self.assertRaises(OSError):
+                    station(self.org, ticket)
