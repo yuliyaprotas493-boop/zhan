@@ -1,0 +1,18 @@
+test_bound_parallel_writer_and_cleanup (performance.test_batch2_e_trees.Copies.test_bound_parallel_writer_and_cleanup) ... ok
+test_cleanup_after_failure_and_invalid_layout (performance.test_batch2_e_trees.Copies.test_cleanup_after_failure_and_invalid_layout) ... ok
+test_metadata_and_distinct_inodes (performance.test_batch2_e_trees.Copies.test_metadata_and_distinct_inodes) ... ok
+test_durable_records_and_failed_sync (performance.test_batch2_e_trees.Encoder.test_durable_records_and_failed_sync) ... ok
+test_exact_encoding_and_bounded_fallback (performance.test_batch2_e_trees.Encoder.test_exact_encoding_and_bounded_fallback) ... ok
+test_replace_and_event_sync_failures_match_original (performance.test_batch2_e_trees.Encoder.test_replace_and_event_sync_failures_match_original) ... ok
+test_different_skip_rules_links_and_path_order (performance.test_batch2_e_trees.Host.test_different_skip_rules_links_and_path_order) ... ok
+test_edits_renames_removal_and_large_binary (performance.test_batch2_e_trees.Host.test_edits_renames_removal_and_large_binary) ... ok
+test_functional_mutation_same_size_and_restored_mtime (performance.test_batch2_e_trees.Host.test_functional_mutation_same_size_and_restored_mtime) ... ok
+test_limits_deletion_and_original_gate (performance.test_batch2_e_trees.Host.test_limits_deletion_and_original_gate) ... ok
+test_no_reuse_of_forged_scan_and_io_errors (performance.test_batch2_e_trees.Host.test_no_reuse_of_forged_scan_and_io_errors) ... ok
+test_post_gate_change_still_detected (performance.test_batch2_e_trees.Host.test_post_gate_change_still_detected) ... ok
+test_wrong_binding_and_failing_commands (performance.test_batch2_e_trees.Host.test_wrong_binding_and_failing_commands) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 1.019s
+
+OK
