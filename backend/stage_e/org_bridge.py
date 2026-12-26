@@ -36,6 +36,10 @@ def phase(wb, m, rec, state):
 
 
 def station(org, ticket):
+    check = getattr(org, "check_station", None)
+    if check is not None:
+        return check(ticket.goal_id, ticket.station, ticket.revision,
+                     ticket.station_generation, ticket.outputs) is True
     snap = org.snapshot(ticket.goal_id)
     if snap["goals"][ticket.goal_id]["intentGeneration"] != ticket.revision:
         return False

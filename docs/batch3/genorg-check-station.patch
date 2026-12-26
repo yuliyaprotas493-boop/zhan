@@ -1,0 +1,76 @@
+diff --git a/backend/genorg/org_handoff.py b/backend/genorg/org_handoff.py
+index 01e5757..365876c 100644
+--- a/backend/genorg/org_handoff.py
++++ b/backend/genorg/org_handoff.py
+@@ -135,6 +135,7 @@ class HandoffMixin:
+         return self._tx(op)
+ 
+     def _reap(self, doc, events, now):
++        changed = False
+         ttl = doc["limits"]["leaseTtlSec"]
+         grace = doc["limits"].get("reportGraceSec", 30) if self._grace is None else self._grace
+         for s in doc["stations"].values():
+@@ -144,6 +145,7 @@ class HandoffMixin:
+                 # 进程已退出但没有 complete/fail。宿主可能正在收取结果，先记
+                 # 退出时刻；超过宽限仍无报告才判结果不明，不重放、锁保留待核对。
+                 if s.get("exitedSeenAt") is None:
++                    changed = True
+                     s["exitedSeenAt"] = now
+                     if grace > 0:
+                         continue
+@@ -160,6 +162,8 @@ class HandoffMixin:
+         win = doc["limits"]["boardWindow"]
+         if len(doc["board"]) > win:
+             doc["board"] = doc["board"][-win:]
++            changed = True
++        return changed or bool(events)
+ 
+     # ---- projection for frontend / continuity (只读)
+     def snapshot(self, goal_id=None):
+diff --git a/backend/genorg/org_scheduling.py b/backend/genorg/org_scheduling.py
+index 11c45d1..259ffa0 100644
+--- a/backend/genorg/org_scheduling.py
++++ b/backend/genorg/org_scheduling.py
+@@ -157,16 +157,33 @@ class SchedulingMixin:
+         return self._tx(op)
+ 
+     # ---- ownership check used by executors before writing
++    def _write_permission(self, doc, sid, path):
++        s = self._station(doc, sid)
++        p = _norm_path(path)
++        if s["state"] != "active":
++            return {"ok": False, "reason": "station-not-active", "state": s["state"]}
++        if not any(p == o or p.startswith(o + "/") for o in s["owns"]):
++            return {"ok": False, "reason": "not-owner", "path": p, "owns": s["owns"]}
++        return {"ok": True, "path": p}
++
+     def check_write(self, sid, path):
+-        def op(doc, events, now):
+-            s = self._station(doc, sid)
+-            p = _norm_path(path)
+-            if s["state"] != "active":
+-                return {"ok": False, "reason": "station-not-active", "state": s["state"]}
+-            if not any(p == o or p.startswith(o + "/") for o in s["owns"]):
+-                return {"ok": False, "reason": "not-owner", "path": p, "owns": s["owns"]}
+-            return {"ok": True, "path": p}
+-        return self._tx(op)
++        return self._tx(lambda doc, events, now: self._write_permission(doc, sid, path))
++
++    def check_station(self, goal_id, station_id, intent_generation, station_generation, paths):
++        """One locked read per authorization. Persist all reap effects, even on denial."""
++        with self.store.locked():
++            doc = self.store.load()
++            events = []
++            if self._reap(doc, events, self.clock()) or events:
++                self.store.save(doc, events)
++            goal = doc["goals"].get(goal_id)
++            station = doc["stations"].get(station_id)
++            return bool(goal and station and station["goalId"] == goal_id
++                        and goal["intentGeneration"] == intent_generation
++                        and station["generation"] == station_generation
++                        and station["state"] == "active" and not station["staleIntent"]
++                        and station["resource"] and paths
++                        and all(self._write_permission(doc, station_id, p)["ok"] for p in paths))
+ 
+     # ---- dynamic adjustment
+     def adjust(self, sid, changes, reason=""):

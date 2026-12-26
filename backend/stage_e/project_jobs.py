@@ -57,13 +57,16 @@ def inventory_jobs(plan):
     if "jobs" in plan or not isinstance(files, list) or not 1 <= len(files) <= 99:
         raise Refusal("INVALID_INVENTORY")
     paths = set()
+    refs = set()
     result = []
     for i, item in enumerate(files):
         path = safe_path(item["path"])
         h = item["sha256"]
-        if path in paths or not re.fullmatch("[0-9a-f]{64}", h):
+        if (path in paths or not isinstance(item["ref"], str) or item["ref"] in refs
+                or not re.fullmatch("[0-9a-f]{64}", h)):
             raise Refusal("INVALID_INVENTORY")
         paths.add(path)
+        refs.add(item["ref"])
         result.append(dict(op="hash", sources=[item["ref"]], output=f"results/{i+1}.json",
                            expected_sha256=sha256(json.dumps(h).encode()).hexdigest()))
     return result
@@ -80,6 +83,7 @@ def jobs(plan):
         raise Refusal("INVALID_PLAN")
     result = {}
     paths = set()
+    directories = set()
     for n, item in enumerate(entries):
         out = safe_path(item["output"])
         sources = item["sources"]
@@ -94,9 +98,10 @@ def jobs(plan):
                                     or not item["alternate"].strip() or item["alternate"] in sources):
             raise Refusal("INVALID_ALTERNATE")
         path = PurePosixPath(out)
-        if any(p == path or p in path.parents or path in p.parents for p in paths):
+        if path in paths or path in directories or not paths.isdisjoint(path.parents):
             raise Refusal("OVERLAPPING_OUTPUT")
         paths.add(path)
+        directories.update(path.parents)
         result[f"file-{n+1}"] = item
     if len(entries) > 1 or inventory:
         if not plan.get("index_ref") or any(p.parts[0] == "manifest.json" for p in paths):

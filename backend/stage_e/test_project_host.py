@@ -239,6 +239,21 @@ class Project(TestCase):
         self.assertEqual(len(self.raw()), 3)
         self.assertEqual(len(self.db.list_experiences(self.lead, "p", include_candidates=True)), 1)
 
+        self.signed = False
+        pending = self.core.submit(self.ref, request_id="order-3")
+        self.assertEqual(pending["status"], "awaiting_review")
+        self.core.reuse = lambda *args: False
+        self.signed = True
+        self.assertEqual(self.core.advance(pending["id"])["status"], "blocked")
+        self.assertEqual(len(self.raw()), 4)
+
+    def test_duplicate_material_cannot_attest_two_paths(self):
+        from .project_jobs import jobs
+        entries = self.inventory(2, 2)
+        entries[1].update(ref=entries[0]["ref"], sha256=entries[0]["sha256"])
+        with self.assertRaisesRegex(Refusal, "INVALID_INVENTORY"):
+            jobs(dict(inventory=entries, index_ref=self.index))
+
     def inventory(self, count, width):
         entries = []
         self.per_unit = {"index":[self.index]}

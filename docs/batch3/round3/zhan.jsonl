@@ -1,0 +1,2 @@
+{"files": 40, "workers": 8, "elapsed_s": 8.966425333000188, "receipts": 40, "review_queries": 40, "status": "awaiting_review", "load": 1191, "save": 585}
+{"files": 99, "workers": 8, "elapsed_s": 40.644152538000526, "receipts": 99, "review_queries": 99, "status": "awaiting_review", "load": 2910, "save": 1411}

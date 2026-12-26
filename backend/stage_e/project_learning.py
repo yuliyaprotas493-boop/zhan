@@ -15,9 +15,17 @@ class ProjectLearning:
                 or assignment["status"] != "active" or assignment["goal_ref"] != key["goal_id"]
                 or assignment["unit_ref"] != key["unit_id"]):
             return None
+        return self.confirmed(key, a, strategy)
+
+    def confirmed(self, key, a, strategy, required=None):
+        # A released assignment need not be active at final review. Recheck the
+        # original experience by ID even if a newer matching method exists.
+        db = self.ports["C"].target.registry(key["org_id"])
+        binding = self.resolve(a.appointment_id)
         rows = db.list_experiences(a.member_id, key["project_id"], model_id=binding["model_id"])
         return next((row["experience_id"] for row in rows if strategy in row["applies_to"]
-                     and row["status"] == "confirmed" and row["outcome"] == "useful"), None)
+                     and row["status"] == "confirmed" and row["outcome"] == "useful"
+                     and (required is None or row["experience_id"] == required)), None)
 
     def rework_evidence(self, key, strategy):
         data = self.workbench.meta(key["goal_id"])["delegation"]

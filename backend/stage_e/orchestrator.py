@@ -35,10 +35,10 @@ ENVELOPE = {"authoritySeats": ["bing.1", "gong.1", "xing.1", "menxia.1", "li_rit
 TERMINAL_STATIONS = ("done", "failed", "revoked", "expired", "handed_off", "rejected")
 
 
-def write_json(path: Path, obj) -> None:
+def write_json(path: Path, obj, *, compact=False) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + f".{os.getpid()}.{threading.get_ident()}.tmp")
-    tmp.write_text(json.dumps(obj, ensure_ascii=False, indent=1), encoding="utf-8")
+    tmp.write_text(json.dumps(obj, ensure_ascii=False, indent=None if compact else 1), encoding="utf-8")
     os.replace(tmp, path)
 
 
@@ -83,7 +83,8 @@ class Workbench:
 
     def save(self, m: dict) -> None:
         m["updatedAt"] = int(time.time())
-        write_json(self.gdir(m["goalId"]) / "meta.json", m)
+        write_json(self.gdir(m["goalId"]) / "meta.json", m,
+                   compact="coreScope" in (m.get("delegation") or {}))
         from .ledger import sync_goal
         sync_goal(m)  # D/E 共用 SQLite 账本：目标状态、来源、模型调用与费用口径
 

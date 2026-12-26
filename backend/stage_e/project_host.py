@@ -101,6 +101,13 @@ class ProjectHost(ProjectLearning, Core):
         contract = self.resolve(bundle["contract_ref"])
         if digest(self.plan(contract["plan_ref"])) != contract["plan_hash"]:
             raise Refusal("STALE_PLAN")
+        if contract["experience"]:
+            a = lease.appointment
+            key = self.key(a.ticket)
+            strategy, exp = contract["strategy"], contract["experience"]
+            if (not self.reuse or self.reuse(key.copy(), a.member_id, strategy) is not True
+                    or self.confirmed(key, a, strategy, exp) != exp):
+                raise Refusal("EXPERIENCE_REVOKED")
         return super().review(lease, artifact_digest, artifacts, bundle=bundle, evidence=evidence)
 
     def _order(self, key, contract):
