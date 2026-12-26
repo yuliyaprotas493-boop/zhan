@@ -22,9 +22,15 @@ MODES = ("full", "batch1", "scandir", "journal")
 clock = time.perf_counter_ns
 
 
-def frozen():
-    source = subprocess.check_output(["git", "show", BASE + ":backend/stage_g/scan.py"], cwd=REPO)
-    if hashlib.sha256(source).hexdigest() != "aea63c54fd141a2084772a3f843815d1c2f7008e621018fcf95b7c404396ff3a":
+def frozen(*, prior=False):
+    ref = BASE
+    checksum = "aea63c54fd141a2084772a3f843815d1c2f7008e621018fcf95b7c404396ff3a"
+    if prior:
+        # The override also works after git am changes the original commit ID.
+        ref = os.environ.get("BATCH2_E_PRIOR", "9ed21288154fc8b017c21b5661875c50bca9f8d5")
+        checksum = "fa51aa02ad67cf1e5eac76fc4a4b561db22b872ec585c7c6eab9490e90a7a713"
+    source = subprocess.check_output(["git", "show", ref + ":backend/stage_g/scan.py"], cwd=REPO)
+    if hashlib.sha256(source).hexdigest() != checksum:
         raise ValueError("unexpected baseline")
     namespace = {"__package__": "stage_g"}
     exec(compile(source, "batch1/scan.py", "exec"), namespace)

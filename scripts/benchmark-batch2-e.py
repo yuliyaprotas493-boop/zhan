@@ -23,6 +23,9 @@ def cases(suite):
     elif suite == "large":
         for rounds, dirty in [(128, 1), (16, 32), (1, 2048)]:
             yield 2048, 512, rounds, dirty
+    elif suite == "reuse":
+        yield 256, 16384, 128, 1
+        yield 2048, 512, 128, 1
     elif suite == "delta":
         yield 2048, 512, 128, 1
         yield 256, 512, 4, 256
@@ -35,20 +38,20 @@ def cases(suite):
 
 def run_child(case):
     # Same import and pinned reference setup in all four fresh processes.
-    original = frozen()
+    original = frozen(prior=case["suite"] == "reuse")
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp) / "candidate"
         root.mkdir()
         files = sorted(root / str(i) for i in range(case["files"]))
         result = sample(root, files, case["mode"], case["rounds"], case["dirty"],
                         case["size"], original, case["suite"] != "clean", case["suite"] in ("capture", "delta"),
-                        case["suite"] in ("exact", "large", "delta"))
+                        case["suite"] in ("exact", "large", "delta", "reuse"))
     print(json.dumps(result))
 
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--suite", default="smoke", choices=["smoke", "matrix", "large", "capture", "clean", "exact", "delta"])
+    p.add_argument("--suite", default="smoke", choices=["smoke", "matrix", "large", "capture", "clean", "exact", "delta", "reuse"])
     p.add_argument("--pairs", type=int, default=5)
     p.add_argument("--child", help=argparse.SUPPRESS)
     args = p.parse_args()
@@ -63,6 +66,8 @@ def main():
         for pair in range(args.pairs):
             # Rotate and reverse to balance warmup and noisy neighbours.
             modes = ("journal", "delta") if args.suite == "delta" else MODES
+            if args.suite == "reuse":
+                modes = ("prior", "scandir")
             pivot = pair//2 % len(modes)
             order = modes[pivot:] + modes[:pivot]
             trace = None

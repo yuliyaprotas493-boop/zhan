@@ -54,14 +54,17 @@ class CandidateScans:
                 elif stat.S_ISREG(s.st_mode):
                     signature = self.stamp(s)
                     old = self.cache.get(name)
-                    if old and old[0] == signature and s.st_nlink == 1:
+                    if old and old[0] == signature and s.st_nlink == 1 and old[2] == name:
+                        # Share keys between retained checkpoints. The key lives
+                        # only as long as its cache entry or a returned snapshot.
+                        name = old[2]
                         cached = old
                     else:
                         path = Path(entry.path)
                         digest = sha256_bytes(path.read_bytes())
                         if signature != self.stamp(path.lstat()):
                             raise RuntimeError("candidate changed during scan")
-                        cached = signature, digest
+                        cached = signature, digest, name
                     cache[name] = cached
                     out[name] = cached[1]
             else:

@@ -68,8 +68,8 @@ class Portable(Directory):
 
     def test_cache_corruption_does_not_pass_verification(self):
         self.check()
-        stamp, _ = self.scans.cache["a"]
-        self.scans.cache["a"] = stamp, "wrong"
+        stamp, _, name = self.scans.cache["a"]
+        self.scans.cache["a"] = stamp, "wrong", name
         self.scans.snapshot()
         with self.assertRaisesRegex(RuntimeError, "mismatch"):
             self.scans.verify()
