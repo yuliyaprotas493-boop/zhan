@@ -49,7 +49,7 @@ class Flow(TestCase):
             authenticate=lambda kind, ref, key, obj: self.record(ref) == [kind, obj],
             step_cap=self.limit, appoint=self.appoint, current=lambda lease: self.allowed,
             contract_for=self.contract, review_for=self.lookup, cancelled=lambda t: False)
-        self.addCleanup(self.core.ports["B"].target.ledger.close)
+        self.addCleanup(self.core.close)
         self.db = self.core.ports["C"].target.registry("org")
         self.wb = Workbench(self.root / "goals", self.plan, delegation=self.core.delegation)
 
@@ -164,7 +164,9 @@ class Flow(TestCase):
         self.limit = 0
         self.open()
         m = self.submit()
-        self.assertNotEqual(m["status"], "completed")
+        self.assertEqual(m["status"], "blocked")
+        self.assertEqual(m["receipts"]["intake"]["reason"], "BUDGET_EXHAUSTED")
+        self.assertTrue(m["delegation"]["history"][0]["settled"])
         self.assertEqual(self.raw(), [])
         self.assertFalse((self.files / "goal.txt").exists())
 
@@ -226,3 +228,15 @@ class Flow(TestCase):
         self.assertEqual(m["status"], "awaiting_review", m["log"])
         self.assertEqual(len(self.raw()), 2)
         self.assertEqual(len({path.parent.parent.parent for path in self.raw()}), 2)
+
+    def test_connections_bounded_across_callers(self):
+        from concurrent.futures import ThreadPoolExecutor
+        ledger = self.core.ports["B"].target.ledger
+        for i in range(5):
+            with ThreadPoolExecutor(max_workers=1) as caller:
+                view = caller.submit(self.wb.submit, "保存记录", request_id=f"bounded.{i}").result()
+            self.assertEqual(view["status"], "awaiting_review")
+        self.assertEqual(len(self.raw()), 5)
+        self.assertLessEqual(len(ledger._conns), 1 + self.core.delegation.parallelism)
+        self.core.close()
+        self.assertEqual(len(ledger._conns), 0)

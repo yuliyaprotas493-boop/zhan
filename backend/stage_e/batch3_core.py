@@ -1,4 +1,5 @@
 """Private, opt-in Workbench adapter. Authority, records and review remain host-owned."""
+from concurrent.futures import ThreadPoolExecutor
 from contextvars import ContextVar
 from dataclasses import dataclass
 from hashlib import sha256
@@ -7,6 +8,7 @@ from shutil import copyfile
 from batch2_protocol import Refusal, digest
 from stage_g.dispatch import Lease, Ports, Verdict, dispatch, manifest, valid_until
 from . import execution
+from .planner import AUTHORITY
 from .batch2_dispatch import call
 from .batch2_local import LocalUnit, STEP
 
@@ -27,14 +29,26 @@ class Core(LocalUnit):
                  review_for, cancelled, parallelism=2, retain=None, **deps):
         if not all(callable(f) for f in (appoint, current, contract_for, review_for, cancelled)):
             raise ValueError("host authority required")
+        if type(parallelism) is not int or not 1 <= parallelism <= AUTHORITY["maxParallel"]:
+            raise ValueError("invalid worker bound")
+        if not all(isinstance(value, str) and value.strip() for value in (org_id, project_id)):
+            raise ValueError("host scope required")
         self.scope = dict(org_id=org_id, project_id=project_id)
         self.retain = retain
         self.contract_for, self.review_for = contract_for, review_for
         self.active = ContextVar("worker")
         super().__init__(root, **deps)
+        # BudgetLedger retains one connection per calling thread until close.
+        # Reuse only within this isolated host, including settlement lookups.
+        self.pool = ThreadPoolExecutor(max_workers=parallelism, thread_name_prefix="core")
         # The outer handle identifies the appointment only. A alone reserves and settles B.
         self.delegation = _Bound(appoint, self.bind, current, self.accounted, self.review,
                                  self.execute, cancelled, parallelism, core=self)
+
+    def close(self):
+        """Host stops submissions and drains Workbench commands before closing."""
+        self.pool.shutdown(wait=True)
+        self.ports["B"].target.ledger.close()
 
     def key(self, t):
         return dict(**self.scope, goal_id=t.goal_id, revision=t.revision, unit_id=t.unit_id,
@@ -48,7 +62,7 @@ class Core(LocalUnit):
 
     def accounted(self, lease, summary):
         key = self.key(lease.appointment.ticket)
-        row = call(self.ports, key, "B", "lookup")
+        row = self.pool.submit(call, self.ports, key, "B", "lookup").result()
         if summary["status"] in ("not_sent", "denied", "cancelled"):
             return row["state"] in ("absent", "released")
         return (summary["status"] in ("succeeded", "failed") and row["state"] == "settled"
@@ -72,6 +86,9 @@ class Core(LocalUnit):
         token = self.active.set((lease, guard, evidence))
         try:
             summary, files = dispatch(self.delegation, lease, run, goal, guard)
+            denial = evidence.pop("unsent", None)
+            if denial and summary["status"] == "unknown":
+                summary = dict(status="denied", reason=denial)
             return summary, files, evidence
         finally:
             self.active.reset(token)
@@ -89,7 +106,16 @@ class Core(LocalUnit):
                 or contract["key"] != key or contract["review_required"] is not True
                 or contract["expected_sha256"] != sha256(text.encode()).hexdigest()):
             raise Refusal("UNBOUND_WORK")
-        result = self.run(key, ref, a.appointment_id, a.member_id)
+        try:
+            result = self.run(key, ref, a.appointment_id, a.member_id)
+        except Refusal as exc:
+            # Stage G has entered receive but A may still be before mark_sending.
+            # Only downgrade explicit refusals with matching unsent budget state.
+            if str(exc) in ("BUDGET_EXHAUSTED", "STALE_AUTHORITY", "NOT_AUTHORIZED",
+                            "UNSUPPORTED_CONTRACT", "ASSIGNMENT_INVALID"):
+                if call(self.ports, key, "B", "lookup")["state"] in ("absent", "released"):
+                    self.active.get()[2]["unsent"] = str(exc)
+            raise
         raw = execution.read_receipt(t.invocation_id, self.folder(key) / "runtime")
         if result["state"] == "succeeded":
             if result["verdict"]["machine"] != "pass":

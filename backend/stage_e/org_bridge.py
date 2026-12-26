@@ -9,7 +9,9 @@ import copy
 import fcntl
 import os
 import uuid
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
+from contextlib import nullcontext
+from functools import partial
 from dataclasses import asdict
 
 from stage_g.dispatch import (Appointment, Lease, Ports, Ticket, Verdict, dispatch,
@@ -255,11 +257,18 @@ def wave(wb, m, org, ready):
             phase(wb, m, rec, "dispatching")
         wb.apply_receipts(m, starts)
         wb.save(m)
-        with ThreadPoolExecutor(max_workers=len(leases)) as pool:
-            worker = ports.core.worker if "coreScope" in m["delegation"] else lambda *args: dispatch(ports, *args)
-            jobs = [pool.submit(worker, lease, copy.deepcopy(wb.unit(m, rec["unit_id"])["run"]),
-                                wb.gdir(m["goalId"]), lambda l: authorized(wb, m, org, l))
-                    for lease, rec in leases]
+        core = ports.core if "coreScope" in m["delegation"] else None
+        worker = core.worker if core else partial(dispatch, ports)
+        with (nullcontext(core.pool) if core else ThreadPoolExecutor(max_workers=len(leases))) as pool:
+            jobs = []
+            try:
+                for lease, rec in leases:
+                    run = copy.deepcopy(wb.unit(m, rec["unit_id"])["run"])
+                    jobs.append(pool.submit(worker, lease, run, wb.gdir(m["goalId"]),
+                                            lambda l: authorized(wb, m, org, l)))
+            finally:
+                # Shared workers must finish even if another submission failed.
+                wait(jobs)
             results = [job.result() for job in jobs]
         for (lease, rec), result in zip(leases, results):
             finish(wb, m, org, lease, rec, result)

@@ -28,3 +28,17 @@
     python3 -m unittest stage_e.test_batch3_core stage_e.test_batch2_host stage_e.test_batch2_joint stage_e.test_batch2_a_execution stage_e.test_batch1_flow stage_e.test_batch1_independent stage_e.test_member_binding members.test_batch2_c_members members.test_batch2_c_continuity members.test_batch2_c_port miniswe_adapter.test_batch2_b_send_once miniswe_adapter.test_batch2_b_budget_acceptance miniswe_adapter.test_batch2_b_mock_provider orca.test_batch2_b_budget_bridge verification.test_batch2_d_verification
 
 python3 -m stage_e.batch3_measure 交替运行一工位与两工位，计时从提交到两份真实文件待审，含冷目标、临时库，不含独审等待或汇合。pairs.jsonl 十对中位数 330.84 / 265.65 ms，单个执行器回执峰值最高 1600 KiB，双工位 3/10 观察到 execution.invoke 调用区间重叠，不能推出 Rust 内部 CPU 同时执行。每次 2 份原件，无模型。早期与回归并跑六对见 pairs-under-load.jsonl，中位数 577.16 / 504.98 ms。均不代表生产有效产出。回退沿用停发与对账流程，保留经验原件，关闭 retain。
+
+## 阶段三 · 长运行资源
+
+原波次创建短命线程，B 的 BudgetLedger 按线程保留连接到关闭。改为单受信宿主复用有界线程池，B 的核对也经同池，波次提交部分异常仍等已提交任务结束。宿主停止接单并排空 Workbench 命令后调用 core.close()。无新调度器或常驻模型。只在 A 明确拒绝且 B 核实 absent/released 时将外层未知改为未发拒绝。丢包仍保留 held。
+
+同机同 Rust 产物，PYTHONPATH 指向对应检出 backend，运行 python3 docs/batch3/measure_connections.py。connections.jsonl 六行版本依次为前、后、后、前、前、后，前版为 1175f39。每行同宿主连续八次新请求，每次一份 Rust 回执并待审。三轮末尾预算连接均由 9 降至 2，进程文件描述符由 27 降至 13。各版 24 次提交中位数 279.15 / 218.34 ms。首轮探查单组 216.63 / 307.72 ms，存在波动，按连接占用验收。关闭后连接列表为空。
+
+上阶段组合加 stage_e.test_e2e_workbench，125/126，41.503 s。历史远端断言在干净基线 2542937 单测同样失败。仍有 fork 弃用及未关闭文件警告，未归因。契约检查 18 例，六端口可构造，liveDispatch=false。双线程仅一份发送权，五项 review 探针符合预期。切回先停发并关池，对账后可回 1175f39，注意旧版连接增长。
+
+## 待总架构师裁决
+
+1. 维持公共 v1 不变。按受信范围给 Workbench 注入 Core，必须给出稳定的任命选择、项目根、合同来源、证据认证、撤权和独审查询。禁止在宿主中复用测试的授权函数或按提案自行签发合同。
+2. 本路径不支持通用脚本、在线模型或任意读写。建议先约定 F 对多份带路径输入的授权方式、B 对执行时间与资源上界的保守预留、D 对非预知摘要的独立检查原件，再按能力扩展。不得把统计分析或脚本执行伪装成文本写入。
+3. 需按调用号提供受信原件解析及在途对账入口，仅限核对，不自动重放。公共投影中的独审与签收语义归总架构师。付费调用、默认切流、真实跨家族签名、生产有效产出与百倍增益均未验收。
