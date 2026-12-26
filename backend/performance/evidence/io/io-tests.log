@@ -1,0 +1,17 @@
+test_existing_dest_or_recursive_layout_never_overwritten (performance.test_batch2_e_pair.Pair.test_existing_dest_or_recursive_layout_never_overwritten) ... ok
+test_full_copy_metadata_order_and_isolation (performance.test_batch2_e_pair.Pair.test_full_copy_metadata_order_and_isolation) ... ok
+test_genorg_store_bytes_sequence_and_fsync_failure (performance.test_batch2_e_pair.Pair.test_genorg_store_bytes_sequence_and_fsync_failure) ... ok
+test_short_write_and_source_changed_during_stream (performance.test_batch2_e_pair.Pair.test_short_write_and_source_changed_during_stream) ... ok
+test_symlinks_special_files_and_partial_copy (performance.test_batch2_e_pair.Pair.test_symlinks_special_files_and_partial_copy) ... ok
+test_abrupt_exit_before_and_after_commits (performance.test_batch2_e_session.Session.test_abrupt_exit_before_and_after_commits) ... ok
+test_constructor_start_errors_and_stop_do_not_leak (performance.test_batch2_e_session.Session.test_constructor_start_errors_and_stop_do_not_leak) ... ok
+test_contention_one_cap_and_no_duplicates (performance.test_batch2_e_session.Session.test_contention_one_cap_and_no_duplicates) ... ok
+test_cross_process_cost_conflict_and_limit_invalidation (performance.test_batch2_e_session.Session.test_cross_process_cost_conflict_and_limit_invalidation) ... ok
+test_full_per_commit_and_rollback (performance.test_batch2_e_session.Session.test_full_per_commit_and_rollback) ... ok
+test_race_during_miss_does_not_cache_previous_generation (performance.test_batch2_e_session.Session.test_race_during_miss_does_not_cache_previous_generation) ... ok
+test_wrong_process_or_replaced_file_is_never_cached (performance.test_batch2_e_session.Session.test_wrong_process_or_replaced_file_is_never_cached) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.973s
+
+OK

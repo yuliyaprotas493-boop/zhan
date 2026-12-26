@@ -1,0 +1,12 @@
+test_abrupt_exit_before_and_after_commits (performance.test_batch2_e_session.Session.test_abrupt_exit_before_and_after_commits) ... ok
+test_constructor_start_errors_and_stop_do_not_leak (performance.test_batch2_e_session.Session.test_constructor_start_errors_and_stop_do_not_leak) ... ok
+test_contention_one_cap_and_no_duplicates (performance.test_batch2_e_session.Session.test_contention_one_cap_and_no_duplicates) ... ok
+test_cross_process_cost_conflict_and_limit_invalidation (performance.test_batch2_e_session.Session.test_cross_process_cost_conflict_and_limit_invalidation) ... ok
+test_full_per_commit_and_rollback (performance.test_batch2_e_session.Session.test_full_per_commit_and_rollback) ... ok
+test_race_during_miss_does_not_cache_previous_generation (performance.test_batch2_e_session.Session.test_race_during_miss_does_not_cache_previous_generation) ... ok
+test_wrong_process_or_replaced_file_is_never_cached (performance.test_batch2_e_session.Session.test_wrong_process_or_replaced_file_is_never_cached) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.976s
+
+OK

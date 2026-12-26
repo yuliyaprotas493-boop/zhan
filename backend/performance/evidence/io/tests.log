@@ -1,0 +1,206 @@
+test_damaged_records (performance.test_batch2_e.Fallback.test_damaged_records) ... ok
+test_watch_unavailable (performance.test_batch2_e.Fallback.test_watch_unavailable) ... ok
+test_delta_and_fallback (performance.test_batch2_e.Journal.test_delta_and_fallback) ... ok
+test_final_read_detects_out_of_contract_mmap (performance.test_batch2_e.Journal.test_final_read_detects_out_of_contract_mmap) ... ok
+test_hardlink_topology_and_rename (performance.test_batch2_e.Journal.test_hardlink_topology_and_rename) ... ok
+test_lost_notification (performance.test_batch2_e.Journal.test_lost_notification) ... ok
+test_multiple_writes_and_empty_scan (performance.test_batch2_e.Journal.test_multiple_writes_and_empty_scan) ... ok
+test_new_directory (performance.test_batch2_e.Journal.test_new_directory) ... ok
+test_no_scan_during_write (performance.test_batch2_e.Journal.test_no_scan_during_write) ... ok
+test_overflow (performance.test_batch2_e.Journal.test_overflow) ... ok
+test_partial_write (performance.test_batch2_e.Journal.test_partial_write) ... ok
+test_root_replaced (performance.test_batch2_e.Journal.test_root_replaced) ... ok
+test_undeclared_write (performance.test_batch2_e.Journal.test_undeclared_write) ... ok
+test_same_content_write_is_not_an_artifact (performance.test_batch2_e.Measurement.test_same_content_write_is_not_an_artifact) ... ok
+test_cache_corruption_does_not_pass_verification (performance.test_batch2_e.Portable.test_cache_corruption_does_not_pass_verification) ... ok
+test_full_is_default_and_does_not_reuse (performance.test_batch2_e.Portable.test_full_is_default_and_does_not_reuse) ... ok
+test_hardlink_not_cached (performance.test_batch2_e.Portable.test_hardlink_not_cached) ... ok
+test_mid_read_replacement (performance.test_batch2_e.Portable.test_mid_read_replacement) ... ok
+test_nested_and_ordered (performance.test_batch2_e.Portable.test_nested_and_ordered) ... ok
+test_no_descent_into_ignored_directory (performance.test_batch2_e.Portable.test_no_descent_into_ignored_directory) ... ok
+test_randomized_differential (performance.test_batch2_e.Portable.test_randomized_differential) ... ok
+test_close_before_start_and_fail_closed_cost_cap (performance.test_batch2_e_close.Close.test_close_before_start_and_fail_closed_cost_cap) ... ok
+test_close_during_forward_does_not_cut_off_usage (performance.test_batch2_e_close.Close.test_close_during_forward_does_not_cut_off_usage) ... ok
+test_concurrent_admitted_handlers_and_disconnected_client (performance.test_batch2_e_close.Close.test_concurrent_admitted_handlers_and_disconnected_client) ... ok
+test_conflict_blocks_after_restart (performance.test_batch2_e_close.Close.test_conflict_blocks_after_restart) ... ok
+test_crash_after_forward_then_one_recovery (performance.test_batch2_e_close.Close.test_crash_after_forward_then_one_recovery) ... ----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 57948)
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 766, in __init__
+    self.handle()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/server.py", line 440, in handle
+    self.handle_one_request()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/server.py", line 428, in handle_one_request
+    method()
+  File "/workspace/zhan/backend/stage_g/tests/mock_upstream.py", line 30, in do_POST
+    self.wfile.write(data)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+ok
+test_idle_partial_body_cannot_authorize_after_stop (performance.test_batch2_e_close.Close.test_idle_partial_body_cannot_authorize_after_stop) ... ok
+test_immediate_and_repeated_stop_no_leak (performance.test_batch2_e_close.Close.test_immediate_and_repeated_stop_no_leak) ... ok
+test_never_sweep_untracked_reservation (performance.test_batch2_e_close.Close.test_never_sweep_untracked_reservation) ... ok
+test_start_failure_closes_descriptors (performance.test_batch2_e_close.Close.test_start_failure_closes_descriptors) ... ok
+test_storage_error_on_actual_delivery_fails_closed (performance.test_batch2_e_close.Close.test_storage_error_on_actual_delivery_fails_closed) ... ok
+test_timeout_preserves_hold_and_late_receipt (performance.test_batch2_e_close.Close.test_timeout_preserves_hold_and_late_receipt) ... ----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 52662)
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 766, in __init__
+    self.handle()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/server.py", line 440, in handle
+    self.handle_one_request()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/server.py", line 428, in handle_one_request
+    method()
+  File "/workspace/zhan/backend/stage_g/tests/mock_upstream.py", line 30, in do_POST
+    self.wfile.write(data)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+ok
+test_unknown_and_reconciliation_after_restart (performance.test_batch2_e_close.Close.test_unknown_and_reconciliation_after_restart) ... ok
+test_unpaired_direct_call_remains_pending_until_receipt (performance.test_batch2_e_close.Close.test_unpaired_direct_call_remains_pending_until_receipt) ... ok
+test_io_error_cannot_be_used_as_empty_result (performance.test_batch2_e_fresh.FullTree.test_io_error_cannot_be_used_as_empty_result) ... ok
+test_order_links_and_different_exclusions (performance.test_batch2_e_fresh.FullTree.test_order_links_and_different_exclusions) ... ok
+test_restored_timestamp_same_length_and_nested_edits (performance.test_batch2_e_fresh.FullTree.test_restored_timestamp_same_length_and_nested_edits) ... ok
+test_actual_six_seat_summary_and_independent_mismatches (performance.test_batch2_e_guard.CloseCheck.test_actual_six_seat_summary_and_independent_mismatches) ... ok
+test_no_summary_can_override_unclosed_or_pending (performance.test_batch2_e_guard.CloseCheck.test_no_summary_can_override_unclosed_or_pending) ... ok
+test_abrupt_exit_before_and_after_commits (performance.test_batch2_e_session.Session.test_abrupt_exit_before_and_after_commits) ... ok
+test_constructor_start_errors_and_stop_do_not_leak (performance.test_batch2_e_session.Session.test_constructor_start_errors_and_stop_do_not_leak) ... ok
+test_contention_one_cap_and_no_duplicates (performance.test_batch2_e_session.Session.test_contention_one_cap_and_no_duplicates) ... ok
+test_cross_process_cost_conflict_and_limit_invalidation (performance.test_batch2_e_session.Session.test_cross_process_cost_conflict_and_limit_invalidation) ... ok
+test_full_per_commit_and_rollback (performance.test_batch2_e_session.Session.test_full_per_commit_and_rollback) ... ok
+test_race_during_miss_does_not_cache_previous_generation (performance.test_batch2_e_session.Session.test_race_during_miss_does_not_cache_previous_generation) ... ok
+test_wrong_process_or_replaced_file_is_never_cached (performance.test_batch2_e_session.Session.test_wrong_process_or_replaced_file_is_never_cached) ... ok
+test_existing_dest_or_recursive_layout_never_overwritten (performance.test_batch2_e_pair.Pair.test_existing_dest_or_recursive_layout_never_overwritten) ... ok
+test_full_copy_metadata_order_and_isolation (performance.test_batch2_e_pair.Pair.test_full_copy_metadata_order_and_isolation) ... ok
+test_genorg_store_bytes_sequence_and_fsync_failure (performance.test_batch2_e_pair.Pair.test_genorg_store_bytes_sequence_and_fsync_failure) ... ok
+test_short_write_and_source_changed_during_stream (performance.test_batch2_e_pair.Pair.test_short_write_and_source_changed_during_stream) ... ok
+test_symlinks_special_files_and_partial_copy (performance.test_batch2_e_pair.Pair.test_symlinks_special_files_and_partial_copy) ... ok
+test_activation_requires_matching_active_station (stage_g.tests.test_admission.Admission.test_activation_requires_matching_active_station) ... ok
+test_advisory_legacy (stage_g.tests.test_admission.Admission.test_advisory_legacy) ... ok
+test_bad_receipt (stage_g.tests.test_admission.Admission.test_bad_receipt) ... ok
+test_bad_verdict (stage_g.tests.test_admission.Admission.test_bad_verdict) ... ok
+test_completion_failure_blocks_dependent (stage_g.tests.test_admission.Admission.test_completion_failure_blocks_dependent) ... ok
+test_current_independent_review (stage_g.tests.test_admission.Admission.test_current_independent_review) ... ok
+test_failed_review (stage_g.tests.test_admission.Admission.test_failed_review) ... ok
+test_failed_worker_blocks_dependent (stage_g.tests.test_admission.Admission.test_failed_worker_blocks_dependent) ... ok
+test_invalid_proposals (stage_g.tests.test_admission.Admission.test_invalid_proposals) ... ok
+test_missing_artifact (stage_g.tests.test_admission.Admission.test_missing_artifact) ... ok
+test_missing_dependency (stage_g.tests.test_admission.Admission.test_missing_dependency) ... ok
+test_missing_review (stage_g.tests.test_admission.Admission.test_missing_review) ... ok
+test_prior_review_cannot_pass_new_generation (stage_g.tests.test_admission.Admission.test_prior_review_cannot_pass_new_generation) ... ok
+test_review_exception (stage_g.tests.test_admission.Admission.test_review_exception) ... ok
+test_same_family (stage_g.tests.test_admission.Admission.test_same_family) ... ok
+test_stale_candidate (stage_g.tests.test_admission.Admission.test_stale_candidate) ... ok
+test_wrong_response_family (stage_g.tests.test_admission.Admission.test_wrong_response_family) ... ok
+test_incomplete_review (stage_g.tests.test_scan.Scans.test_incomplete_review) ... ok
+test_mismatch_stops_and_reverts (stage_g.tests.test_scan.Scans.test_mismatch_stops_and_reverts) ... ok
+test_undeclared_writes_and_renames (stage_g.tests.test_scan.Scans.test_undeclared_writes_and_renames) ... ok
+test_artifact_receipts_sha256 (stage_g.tests.test_stage_g.BudgetAndArtifacts.test_artifact_receipts_sha256) ... ok
+test_step_cap_blocks_host_calls (stage_g.tests.test_stage_g.BudgetAndArtifacts.test_step_cap_blocks_host_calls) ... ok
+test_unified_cap_blocks_before_forward_and_cost_null (stage_g.tests.test_stage_g.BudgetAndArtifacts.test_unified_cap_blocks_before_forward_and_cost_null) ... ok
+test_failed_acceptance_triggers_reorganization_preserving_artifacts (stage_g.tests.test_stage_g.OrgFlow.test_failed_acceptance_triggers_reorganization_preserving_artifacts) ... ok
+test_invalid_model_plan_is_rejected_without_execution (stage_g.tests.test_stage_g.OrgFlow.test_invalid_model_plan_is_rejected_without_execution) ... ok
+test_team_run_handoff_review_label_and_budget (stage_g.tests.test_stage_g.OrgFlow.test_team_run_handoff_review_label_and_budget) ... ok
+test_admission_rejects_authority_violations (stage_g.tests.test_stage_g.PlannerAdmission.test_admission_rejects_authority_violations) ... ok
+test_dynamic_team_and_solo_admitted (stage_g.tests.test_stage_g.PlannerAdmission.test_dynamic_team_and_solo_admitted) ... ok
+test_failed_probe_recorded_and_missing_key_unavailable (stage_g.tests.test_stage_g.RegistryHonesty.test_failed_probe_recorded_and_missing_key_unavailable) ... ok
+test_listed_is_unverified_and_cost_null (stage_g.tests.test_stage_g.RegistryHonesty.test_listed_is_unverified_and_cost_null) ... ok
+test_review_independence_labels (stage_g.tests.test_stage_g.RegistryHonesty.test_review_independence_labels) ... ok
+test_post_requires_same_origin_and_authorized_workspace (stage_g.tests.test_stage_g.SameOriginApi.test_post_requires_same_origin_and_authorized_workspace) ... ok
+test_reads_require_token_and_return_real_records (stage_g.tests.test_stage_g.SameOriginApi.test_reads_require_token_and_return_real_records) ... ok
+test_unknown_usage_reservation_is_included_in_ledger_totals (stage_g.tests.test_stage_g.SameOriginApi.test_unknown_usage_reservation_is_included_in_ledger_totals)
+A forwarded non-200 call with unknown usage must be counted in spent tokens and unknown calls. ... ok
+test_empty_data_dir_and_get_is_read_only (stage_g.tests.test_stage_g_api.StageGApiStability.test_empty_data_dir_and_get_is_read_only) ... ok
+test_list_order_is_deterministic_and_concurrent_reads_agree (stage_g.tests.test_stage_g_api.StageGApiStability.test_list_order_is_deterministic_and_concurrent_reads_agree) ... ok
+test_malformed_org_id_is_clean_json (stage_g.tests.test_stage_g_api.StageGApiStability.test_malformed_org_id_is_clean_json) ... ok
+test_post_rejects_invalid_json_oversized_and_missing_fields (stage_g.tests.test_stage_g_api.StageGApiStability.test_post_rejects_invalid_json_oversized_and_missing_fields) ... ERROR
+test_session_cookie_path_covers_stage_g_reads (stage_g.tests.test_stage_g_api.StageGSessionCookiePath.test_session_cookie_path_covers_stage_g_reads) ... ok
+test_bill_cannot_settle_two_invocations (miniswe_adapter.test_budget_identity.BudgetIdentity.test_bill_cannot_settle_two_invocations) ... ok
+test_concurrent_reserve_duplicate_and_conflicting_receipts (miniswe_adapter.test_budget_identity.BudgetIdentity.test_concurrent_reserve_duplicate_and_conflicting_receipts) ... ok
+test_crash_before_response_then_verified_receipt (miniswe_adapter.test_budget_identity.BudgetIdentity.test_crash_before_response_then_verified_receipt) ... ok
+test_hard_cost_limit_and_malformed_bounds_block_before_send (miniswe_adapter.test_budget_identity.BudgetIdentity.test_hard_cost_limit_and_malformed_bounds_block_before_send) ... ok
+test_known_cost_reconciliation_preserves_existing_cost (miniswe_adapter.test_budget_identity.BudgetIdentity.test_known_cost_reconciliation_preserves_existing_cost) ... ok
+test_late_receipt_updates_summary_without_another_step (miniswe_adapter.test_budget_identity.BudgetIdentity.test_late_receipt_updates_summary_without_another_step) ... ok
+test_nested_proxy_import_and_restart (miniswe_adapter.test_budget_identity.BudgetIdentity.test_nested_proxy_import_and_restart) ... ok
+test_reservation_upper_bounds_prompt_bytes (miniswe_adapter.test_budget_crash_restart.CrashRestartBudget.test_reservation_upper_bounds_prompt_bytes) ... ok
+test_restart_enforces_cap_using_persisted_spend (miniswe_adapter.test_budget_crash_restart.CrashRestartBudget.test_restart_enforces_cap_using_persisted_spend) ... ok
+test_sigkill_inflight_then_restart_charges_lease_and_never_resets (miniswe_adapter.test_budget_crash_restart.CrashRestartBudget.test_sigkill_inflight_then_restart_charges_lease_and_never_resets) ... /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/case.py:589: ResourceWarning: unclosed file <_io.TextIOWrapper name=7 encoding='UTF-8'>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/case.py:589: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='UTF-8'>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_connection_drop_mid_response_keeps_reservation_charged (miniswe_adapter.test_budget_unknown_outcomes.UnknownOutcomeBudget.test_connection_drop_mid_response_keeps_reservation_charged) ... ok
+test_http_200_malformed_json_keeps_reservation_charged (miniswe_adapter.test_budget_unknown_outcomes.UnknownOutcomeBudget.test_http_200_malformed_json_keeps_reservation_charged) ... ok
+test_http_200_missing_usage_keeps_reservation_charged (miniswe_adapter.test_budget_unknown_outcomes.UnknownOutcomeBudget.test_http_200_missing_usage_keeps_reservation_charged) ... ok
+test_http_200_null_usage_keeps_reservation_charged (miniswe_adapter.test_budget_unknown_outcomes.UnknownOutcomeBudget.test_http_200_null_usage_keeps_reservation_charged) ... ok
+test_http_502_keeps_reservation_charged (miniswe_adapter.test_budget_unknown_outcomes.UnknownOutcomeBudget.test_http_502_keeps_reservation_charged) ... ok
+test_http_503_keeps_reservation_charged (miniswe_adapter.test_budget_unknown_outcomes.UnknownOutcomeBudget.test_http_503_keeps_reservation_charged) ... ok
+test_timeout_keeps_reservation_charged (miniswe_adapter.test_budget_unknown_outcomes.UnknownOutcomeBudget.test_timeout_keeps_reservation_charged) ... ok
+
+======================================================================
+ERROR: test_post_rejects_invalid_json_oversized_and_missing_fields (stage_g.tests.test_stage_g_api.StageGApiStability.test_post_rejects_invalid_json_oversized_and_missing_fields)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/urllib/request.py", line 1344, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/client.py", line 1386, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/client.py", line 1432, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/client.py", line 1381, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/client.py", line 1180, in _send_output
+    self.send(chunk)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/client.py", line 1105, in send
+    self.sock.sendall(data)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/zhan/backend/stage_g/tests/test_stage_g_api.py", line 113, in test_post_rejects_invalid_json_oversized_and_missing_fields
+    code, body = self.req("/api/stage-g/orgs", "POST", raw=b"x" * 1_000_001)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/zhan/backend/stage_g/tests/test_stage_g_api.py", line 82, in req
+    with urllib.request.urlopen(r, timeout=30) as resp:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/urllib/request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/urllib/request.py", line 515, in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/urllib/request.py", line 532, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/urllib/request.py", line 1373, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/urllib/request.py", line 1347, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error [Errno 32] Broken pipe>
+
+----------------------------------------------------------------------
+Ran 107 tests in 67.950s
+
+FAILED (errors=1)
+sys:1: ResourceWarning: unclosed file <_io.TextIOWrapper name=3 encoding='UTF-8'>
+sys:1: ResourceWarning: unclosed file <_io.TextIOWrapper name=4 encoding='UTF-8'>
+sys:1: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='UTF-8'>

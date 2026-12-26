@@ -1,0 +1,180 @@
+ledger SessionLedger
+test_bill_cannot_settle_two_invocations (miniswe_adapter.test_budget_identity.BudgetIdentity.test_bill_cannot_settle_two_invocations) ... ok
+test_concurrent_reserve_duplicate_and_conflicting_receipts (miniswe_adapter.test_budget_identity.BudgetIdentity.test_concurrent_reserve_duplicate_and_conflicting_receipts) ... ok
+test_crash_before_response_then_verified_receipt (miniswe_adapter.test_budget_identity.BudgetIdentity.test_crash_before_response_then_verified_receipt) ... ok
+test_hard_cost_limit_and_malformed_bounds_block_before_send (miniswe_adapter.test_budget_identity.BudgetIdentity.test_hard_cost_limit_and_malformed_bounds_block_before_send) ... ok
+test_known_cost_reconciliation_preserves_existing_cost (miniswe_adapter.test_budget_identity.BudgetIdentity.test_known_cost_reconciliation_preserves_existing_cost) ... ok
+test_late_receipt_updates_summary_without_another_step (miniswe_adapter.test_budget_identity.BudgetIdentity.test_late_receipt_updates_summary_without_another_step) ... ok
+test_nested_proxy_import_and_restart (miniswe_adapter.test_budget_identity.BudgetIdentity.test_nested_proxy_import_and_restart) ... ok
+test_activation_requires_matching_active_station (stage_g.tests.test_admission.Admission.test_activation_requires_matching_active_station) ... ok
+test_advisory_legacy (stage_g.tests.test_admission.Admission.test_advisory_legacy) ... ok
+test_bad_receipt (stage_g.tests.test_admission.Admission.test_bad_receipt) ... ok
+test_bad_verdict (stage_g.tests.test_admission.Admission.test_bad_verdict) ... ok
+test_completion_failure_blocks_dependent (stage_g.tests.test_admission.Admission.test_completion_failure_blocks_dependent) ... ok
+test_current_independent_review (stage_g.tests.test_admission.Admission.test_current_independent_review) ... ok
+test_failed_review (stage_g.tests.test_admission.Admission.test_failed_review) ... ok
+test_failed_worker_blocks_dependent (stage_g.tests.test_admission.Admission.test_failed_worker_blocks_dependent) ... ok
+test_invalid_proposals (stage_g.tests.test_admission.Admission.test_invalid_proposals) ... ok
+test_missing_artifact (stage_g.tests.test_admission.Admission.test_missing_artifact) ... ok
+test_missing_dependency (stage_g.tests.test_admission.Admission.test_missing_dependency) ... ok
+test_missing_review (stage_g.tests.test_admission.Admission.test_missing_review) ... ok
+test_prior_review_cannot_pass_new_generation (stage_g.tests.test_admission.Admission.test_prior_review_cannot_pass_new_generation) ... ok
+test_review_exception (stage_g.tests.test_admission.Admission.test_review_exception) ... ok
+test_same_family (stage_g.tests.test_admission.Admission.test_same_family) ... ok
+test_stale_candidate (stage_g.tests.test_admission.Admission.test_stale_candidate) ... ok
+test_wrong_response_family (stage_g.tests.test_admission.Admission.test_wrong_response_family) ... ok
+test_failed_acceptance_triggers_reorganization_preserving_artifacts (stage_g.tests.test_stage_g.OrgFlow.test_failed_acceptance_triggers_reorganization_preserving_artifacts) ... ok
+test_invalid_model_plan_is_rejected_without_execution (stage_g.tests.test_stage_g.OrgFlow.test_invalid_model_plan_is_rejected_without_execution) ... ok
+test_team_run_handoff_review_label_and_budget (stage_g.tests.test_stage_g.OrgFlow.test_team_run_handoff_review_label_and_budget) ... ok
+test_artifact_receipts_sha256 (stage_g.tests.test_stage_g.BudgetAndArtifacts.test_artifact_receipts_sha256) ... ok
+test_step_cap_blocks_host_calls (stage_g.tests.test_stage_g.BudgetAndArtifacts.test_step_cap_blocks_host_calls) ... ok
+test_unified_cap_blocks_before_forward_and_cost_null (stage_g.tests.test_stage_g.BudgetAndArtifacts.test_unified_cap_blocks_before_forward_and_cost_null) ... ok
+test_incomplete_review (stage_g.tests.test_scan.Scans.test_incomplete_review) ... ok
+test_mismatch_stops_and_reverts (stage_g.tests.test_scan.Scans.test_mismatch_stops_and_reverts) ... ok
+test_undeclared_writes_and_renames (stage_g.tests.test_scan.Scans.test_undeclared_writes_and_renames) ... ok
+test_close_before_start_and_fail_closed_cost_cap (performance.test_batch2_e_close.Close.test_close_before_start_and_fail_closed_cost_cap) ... ok
+test_close_during_forward_does_not_cut_off_usage (performance.test_batch2_e_close.Close.test_close_during_forward_does_not_cut_off_usage) ... ok
+test_concurrent_admitted_handlers_and_disconnected_client (performance.test_batch2_e_close.Close.test_concurrent_admitted_handlers_and_disconnected_client) ... ok
+test_conflict_blocks_after_restart (performance.test_batch2_e_close.Close.test_conflict_blocks_after_restart) ... ok
+test_crash_after_forward_then_one_recovery (performance.test_batch2_e_close.Close.test_crash_after_forward_then_one_recovery) ... ----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 34368)
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 766, in __init__
+    self.handle()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/server.py", line 440, in handle
+    self.handle_one_request()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/server.py", line 428, in handle_one_request
+    method()
+  File "/workspace/zhan/backend/stage_g/tests/mock_upstream.py", line 30, in do_POST
+    self.wfile.write(data)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+ok
+test_idle_partial_body_cannot_authorize_after_stop (performance.test_batch2_e_close.Close.test_idle_partial_body_cannot_authorize_after_stop) ... ok
+test_immediate_and_repeated_stop_no_leak (performance.test_batch2_e_close.Close.test_immediate_and_repeated_stop_no_leak) ... ok
+test_never_sweep_untracked_reservation (performance.test_batch2_e_close.Close.test_never_sweep_untracked_reservation) ... ok
+test_start_failure_closes_descriptors (performance.test_batch2_e_close.Close.test_start_failure_closes_descriptors) ... ok
+test_storage_error_on_actual_delivery_fails_closed (performance.test_batch2_e_close.Close.test_storage_error_on_actual_delivery_fails_closed) ... ok
+test_timeout_preserves_hold_and_late_receipt (performance.test_batch2_e_close.Close.test_timeout_preserves_hold_and_late_receipt) ... ----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 36684)
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 766, in __init__
+    self.handle()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/server.py", line 440, in handle
+    self.handle_one_request()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/server.py", line 428, in handle_one_request
+    method()
+  File "/workspace/zhan/backend/stage_g/tests/mock_upstream.py", line 30, in do_POST
+    self.wfile.write(data)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+ok
+test_unknown_and_reconciliation_after_restart (performance.test_batch2_e_close.Close.test_unknown_and_reconciliation_after_restart) ... ok
+test_unpaired_direct_call_remains_pending_until_receipt (performance.test_batch2_e_close.Close.test_unpaired_direct_call_remains_pending_until_receipt) ... ok
+
+----------------------------------------------------------------------
+Ran 46 tests in 9.160s
+
+OK
+ledger VersionLedger
+test_bill_cannot_settle_two_invocations (miniswe_adapter.test_budget_identity.BudgetIdentity.test_bill_cannot_settle_two_invocations) ... ok
+test_concurrent_reserve_duplicate_and_conflicting_receipts (miniswe_adapter.test_budget_identity.BudgetIdentity.test_concurrent_reserve_duplicate_and_conflicting_receipts) ... ok
+test_crash_before_response_then_verified_receipt (miniswe_adapter.test_budget_identity.BudgetIdentity.test_crash_before_response_then_verified_receipt) ... ok
+test_hard_cost_limit_and_malformed_bounds_block_before_send (miniswe_adapter.test_budget_identity.BudgetIdentity.test_hard_cost_limit_and_malformed_bounds_block_before_send) ... ok
+test_known_cost_reconciliation_preserves_existing_cost (miniswe_adapter.test_budget_identity.BudgetIdentity.test_known_cost_reconciliation_preserves_existing_cost) ... ok
+test_late_receipt_updates_summary_without_another_step (miniswe_adapter.test_budget_identity.BudgetIdentity.test_late_receipt_updates_summary_without_another_step) ... ok
+test_nested_proxy_import_and_restart (miniswe_adapter.test_budget_identity.BudgetIdentity.test_nested_proxy_import_and_restart) ... ok
+test_activation_requires_matching_active_station (stage_g.tests.test_admission.Admission.test_activation_requires_matching_active_station) ... ok
+test_advisory_legacy (stage_g.tests.test_admission.Admission.test_advisory_legacy) ... ok
+test_bad_receipt (stage_g.tests.test_admission.Admission.test_bad_receipt) ... ok
+test_bad_verdict (stage_g.tests.test_admission.Admission.test_bad_verdict) ... ok
+test_completion_failure_blocks_dependent (stage_g.tests.test_admission.Admission.test_completion_failure_blocks_dependent) ... ok
+test_current_independent_review (stage_g.tests.test_admission.Admission.test_current_independent_review) ... ok
+test_failed_review (stage_g.tests.test_admission.Admission.test_failed_review) ... ok
+test_failed_worker_blocks_dependent (stage_g.tests.test_admission.Admission.test_failed_worker_blocks_dependent) ... ok
+test_invalid_proposals (stage_g.tests.test_admission.Admission.test_invalid_proposals) ... ok
+test_missing_artifact (stage_g.tests.test_admission.Admission.test_missing_artifact) ... ok
+test_missing_dependency (stage_g.tests.test_admission.Admission.test_missing_dependency) ... ok
+test_missing_review (stage_g.tests.test_admission.Admission.test_missing_review) ... ok
+test_prior_review_cannot_pass_new_generation (stage_g.tests.test_admission.Admission.test_prior_review_cannot_pass_new_generation) ... ok
+test_review_exception (stage_g.tests.test_admission.Admission.test_review_exception) ... ok
+test_same_family (stage_g.tests.test_admission.Admission.test_same_family) ... ok
+test_stale_candidate (stage_g.tests.test_admission.Admission.test_stale_candidate) ... ok
+test_wrong_response_family (stage_g.tests.test_admission.Admission.test_wrong_response_family) ... ok
+test_failed_acceptance_triggers_reorganization_preserving_artifacts (stage_g.tests.test_stage_g.OrgFlow.test_failed_acceptance_triggers_reorganization_preserving_artifacts) ... ok
+test_invalid_model_plan_is_rejected_without_execution (stage_g.tests.test_stage_g.OrgFlow.test_invalid_model_plan_is_rejected_without_execution) ... ok
+test_team_run_handoff_review_label_and_budget (stage_g.tests.test_stage_g.OrgFlow.test_team_run_handoff_review_label_and_budget) ... ok
+test_artifact_receipts_sha256 (stage_g.tests.test_stage_g.BudgetAndArtifacts.test_artifact_receipts_sha256) ... ok
+test_step_cap_blocks_host_calls (stage_g.tests.test_stage_g.BudgetAndArtifacts.test_step_cap_blocks_host_calls) ... ok
+test_unified_cap_blocks_before_forward_and_cost_null (stage_g.tests.test_stage_g.BudgetAndArtifacts.test_unified_cap_blocks_before_forward_and_cost_null) ... ok
+test_incomplete_review (stage_g.tests.test_scan.Scans.test_incomplete_review) ... ok
+test_mismatch_stops_and_reverts (stage_g.tests.test_scan.Scans.test_mismatch_stops_and_reverts) ... ok
+test_undeclared_writes_and_renames (stage_g.tests.test_scan.Scans.test_undeclared_writes_and_renames) ... ok
+test_close_before_start_and_fail_closed_cost_cap (performance.test_batch2_e_close.Close.test_close_before_start_and_fail_closed_cost_cap) ... ok
+test_close_during_forward_does_not_cut_off_usage (performance.test_batch2_e_close.Close.test_close_during_forward_does_not_cut_off_usage) ... ok
+test_concurrent_admitted_handlers_and_disconnected_client (performance.test_batch2_e_close.Close.test_concurrent_admitted_handlers_and_disconnected_client) ... ok
+test_conflict_blocks_after_restart (performance.test_batch2_e_close.Close.test_conflict_blocks_after_restart) ... ok
+test_crash_after_forward_then_one_recovery (performance.test_batch2_e_close.Close.test_crash_after_forward_then_one_recovery) ... ----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 40560)
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 766, in __init__
+    self.handle()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/server.py", line 440, in handle
+    self.handle_one_request()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/server.py", line 428, in handle_one_request
+    method()
+  File "/workspace/zhan/backend/stage_g/tests/mock_upstream.py", line 30, in do_POST
+    self.wfile.write(data)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+ok
+test_idle_partial_body_cannot_authorize_after_stop (performance.test_batch2_e_close.Close.test_idle_partial_body_cannot_authorize_after_stop) ... ok
+test_immediate_and_repeated_stop_no_leak (performance.test_batch2_e_close.Close.test_immediate_and_repeated_stop_no_leak) ... ok
+test_never_sweep_untracked_reservation (performance.test_batch2_e_close.Close.test_never_sweep_untracked_reservation) ... ok
+test_start_failure_closes_descriptors (performance.test_batch2_e_close.Close.test_start_failure_closes_descriptors) ... ok
+test_storage_error_on_actual_delivery_fails_closed (performance.test_batch2_e_close.Close.test_storage_error_on_actual_delivery_fails_closed) ... ok
+test_timeout_preserves_hold_and_late_receipt (performance.test_batch2_e_close.Close.test_timeout_preserves_hold_and_late_receipt) ... ----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 52208)
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 766, in __init__
+    self.handle()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/server.py", line 440, in handle
+    self.handle_one_request()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/server.py", line 428, in handle_one_request
+    method()
+  File "/workspace/zhan/backend/stage_g/tests/mock_upstream.py", line 30, in do_POST
+    self.wfile.write(data)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+ok
+test_unknown_and_reconciliation_after_restart (performance.test_batch2_e_close.Close.test_unknown_and_reconciliation_after_restart) ... ok
+test_unpaired_direct_call_remains_pending_until_receipt (performance.test_batch2_e_close.Close.test_unpaired_direct_call_remains_pending_until_receipt) ... ok
+
+----------------------------------------------------------------------
+Ran 46 tests in 9.021s
+
+OK
