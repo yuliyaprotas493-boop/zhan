@@ -94,12 +94,19 @@ def evaluate(goal: GoalVersion, cand: Candidate, evidence: list, review: Review 
 
     # 机器检查：每条款须有绑定当前候选摘要的工具证据且通过；无产物直接失败
     machine_ok = True
-    if not cand.artifacts:
+    if cand.goal_version != goal.version:
+        machine_ok = False
+        fail(None, "candidate_goal_version_mismatch", "候选须绑定当前目标版本，重新提交")
+    if not goal.clauses:
+        machine_ok = False
+        fail(None, "empty_goal", "目标条款为空不能交付")
+    if not cand.artifacts or any(not str(v).strip() for v in cand.artifacts.values()):
         machine_ok = False
         fail(None, "no_artifacts", "提交实际产物及其哈希，自称完成无效")
     for cid in goal.clauses:
         ev = [e for e in evidence if e.clause_id == cid and e.source == "tool"
-              and e.candidate_digest == cand.digest]
+              and e.candidate_digest == cand.digest and str(e.ref).strip()
+              and str(e.kind).strip()]
         if not ev:
             machine_ok = False
             fail(cid, "missing_evidence", "补绑定当前候选的测试/回执证据")
@@ -113,6 +120,11 @@ def evaluate(goal: GoalVersion, cand: Candidate, evidence: list, review: Review 
     if review is None:
         pending.append("awaiting_independent_review")
     else:
+        if not all(str(review.reviewer.get(k) or "").strip()
+                   for k in ("member", "instance", "family")):
+            fail(None, "reviewer_identity_empty", "审核人成员/实例/家族须完整非空")
+        if review.goal_version != goal.version:
+            fail(None, "review_goal_version_mismatch", "审查须绑定当前目标版本")
         if len(goal.clauses) > max_clauses_per_review:
             pending.append("candidate_exceeds_review_capacity:split_required")
         if not indep["member_independent"] or not indep["instance_independent"]:
