@@ -1,0 +1,7 @@
+test_actual_six_seat_summary_and_independent_mismatches (performance.test_batch2_e_guard.CloseCheck.test_actual_six_seat_summary_and_independent_mismatches) ... ok
+test_no_summary_can_override_unclosed_or_pending (performance.test_batch2_e_guard.CloseCheck.test_no_summary_can_override_unclosed_or_pending) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.467s
+
+OK

@@ -1,0 +1,41 @@
+--- a/backend/performance/wakeup_proxy.py
++++ b/backend/performance/wakeup_proxy.py
+@@ -26,0 +27 @@
++        self._manual = {}
+@@ -118 +118,0 @@
+-            ok, info = super().reserve(*args, **kwargs)
+@@ -120,3 +120,28 @@
+-            if ok and worker in self._clients:
+-                self._clients[worker] = None
+-            return ok, info
++            if worker in self._clients:
++                ok, info = super().reserve(*args, **kwargs)
++                if ok:
++                    self._clients[worker] = None
++                return ok, info
++            # Callers may use reserve/release directly, outside HTTP. Only
++            # remember outstanding reservations made through this instance.
++            with self.lock:
++                ok, info = super().reserve(*args, **kwargs)
++                if ok:
++                    self._manual[info["leaseId"]] = info["reservedTokens"]
++                return ok, info
++
++    def release(self, need, usage, cost, lease_id=None, forwarded_ok=True, *, receipt_id=None):
++        with self.lock:
++            result = super().release(need, usage, cost, lease_id, forwarded_ok, receipt_id=receipt_id)
++            self._manual.pop(lease_id, None)
++            return result
++
++    def _snapshot_after_drain(self):
++        with self.lock:
++            # Unpaired direct calls have no handler to join. Preserve the
++            # entire hold via the original unknown-outcome path. Never infer a
++            # refund, invent a receipt or recover another owner's leases.
++            for lease, need in self._manual.items():
++                super().release(need, None, None, lease, forwarded_ok=False)
++            self._manual.clear()
++            return self.ledger.snapshot()
+@@ -146 +171 @@
+-                self.final_snapshot = self.ledger.snapshot()
++                self.final_snapshot = self._snapshot_after_drain()

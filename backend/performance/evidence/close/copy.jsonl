@@ -1,0 +1,25 @@
+{"hardware": {"kernel": "6.18.64", "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]", "cpu": "INTEL(R) XEON(R) PLATINUM 8573C", "affinity": [0, 1, 2, 3, 4], "quota": "400000 100000", "memory": "17179869184", "fs": "overlayfs", "rust": "rustc 1.88.0 (6b00bc388 2025-06-23)", "base": "0f057e5533f7ca0a09e28d92e3fa2f5d429059e6"}, "clone_probe": {"supported": false, "errno": 95}}
+{"pair": 0, "mode": "serial", "ms": 127.794328, "cpu_ms": 125.158912, "disk_bytes": 0, "rss_kib": 23176, "accepted": 1}
+{"pair": 0, "mode": "parallel", "ms": 78.659861, "cpu_ms": 111.291172, "disk_bytes": 0, "rss_kib": 23560, "accepted": 1}
+{"pair": 1, "mode": "parallel", "ms": 149.321935, "cpu_ms": 211.815997, "disk_bytes": 0, "rss_kib": 23560, "accepted": 1}
+{"pair": 1, "mode": "serial", "ms": 88.567047, "cpu_ms": 86.607066, "disk_bytes": 0, "rss_kib": 23688, "accepted": 1}
+{"pair": 2, "mode": "serial", "ms": 85.166896, "cpu_ms": 82.026869, "disk_bytes": 0, "rss_kib": 23688, "accepted": 1}
+{"pair": 2, "mode": "parallel", "ms": 159.720393, "cpu_ms": 225.557486, "disk_bytes": 0, "rss_kib": 23688, "accepted": 1}
+{"pair": 3, "mode": "parallel", "ms": 99.56933, "cpu_ms": 144.891188, "disk_bytes": 0, "rss_kib": 23688, "accepted": 1}
+{"pair": 3, "mode": "serial", "ms": 87.724654, "cpu_ms": 86.241902, "disk_bytes": 0, "rss_kib": 23688, "accepted": 1}
+{"pair": 4, "mode": "serial", "ms": 81.023877, "cpu_ms": 79.397013, "disk_bytes": 0, "rss_kib": 23688, "accepted": 1}
+{"pair": 4, "mode": "parallel", "ms": 129.564665, "cpu_ms": 202.301453, "disk_bytes": 0, "rss_kib": 23688, "accepted": 1}
+{"pair": 5, "mode": "parallel", "ms": 89.598725, "cpu_ms": 123.730003, "disk_bytes": 0, "rss_kib": 23688, "accepted": 1}
+{"pair": 5, "mode": "serial", "ms": 78.540839, "cpu_ms": 77.80062, "disk_bytes": 0, "rss_kib": 23688, "accepted": 1}
+{"pair": 6, "mode": "serial", "ms": 63.889613, "cpu_ms": 63.591513, "disk_bytes": 0, "rss_kib": 23688, "accepted": 1}
+{"pair": 6, "mode": "parallel", "ms": 92.793632, "cpu_ms": 131.673184, "disk_bytes": 0, "rss_kib": 23688, "accepted": 1}
+{"pair": 7, "mode": "parallel", "ms": 66.045188, "cpu_ms": 101.126759, "disk_bytes": 0, "rss_kib": 23688, "accepted": 1}
+{"pair": 7, "mode": "serial", "ms": 71.114788, "cpu_ms": 69.450267, "disk_bytes": 0, "rss_kib": 23688, "accepted": 1}
+{"pair": 8, "mode": "serial", "ms": 59.255833, "cpu_ms": 58.976395, "disk_bytes": 0, "rss_kib": 23688, "accepted": 1}
+{"pair": 8, "mode": "parallel", "ms": 67.789839, "cpu_ms": 106.033478, "disk_bytes": 0, "rss_kib": 23688, "accepted": 1}
+{"pair": 9, "mode": "parallel", "ms": 108.751648, "cpu_ms": 148.030168, "disk_bytes": 0, "rss_kib": 23688, "accepted": 1}
+{"pair": 9, "mode": "serial", "ms": 68.849394, "cpu_ms": 68.268714, "disk_bytes": 0, "rss_kib": 23688, "accepted": 1}
+{"pair": 10, "mode": "serial", "ms": 61.929574, "cpu_ms": 61.204081, "disk_bytes": 0, "rss_kib": 23688, "accepted": 1}
+{"pair": 10, "mode": "parallel", "ms": 74.959427, "cpu_ms": 107.609631, "disk_bytes": 0, "rss_kib": 24584, "accepted": 1}
+{"pair": 11, "mode": "parallel", "ms": 97.437573, "cpu_ms": 133.377509, "disk_bytes": 0, "rss_kib": 24584, "accepted": 1}
+{"pair": 11, "mode": "serial", "ms": 79.598973, "cpu_ms": 78.872709, "disk_bytes": 0, "rss_kib": 24584, "accepted": 1}

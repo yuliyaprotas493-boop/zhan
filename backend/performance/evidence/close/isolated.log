@@ -1,0 +1,59 @@
+test_close_before_start_and_fail_closed_cost_cap (performance.test_batch2_e_close.Close.test_close_before_start_and_fail_closed_cost_cap) ... ok
+test_close_during_forward_does_not_cut_off_usage (performance.test_batch2_e_close.Close.test_close_during_forward_does_not_cut_off_usage) ... ok
+test_concurrent_admitted_handlers_and_disconnected_client (performance.test_batch2_e_close.Close.test_concurrent_admitted_handlers_and_disconnected_client) ... ok
+test_conflict_blocks_after_restart (performance.test_batch2_e_close.Close.test_conflict_blocks_after_restart) ... ok
+test_crash_after_forward_then_one_recovery (performance.test_batch2_e_close.Close.test_crash_after_forward_then_one_recovery) ... ----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 59968)
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 766, in __init__
+    self.handle()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/server.py", line 440, in handle
+    self.handle_one_request()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/server.py", line 428, in handle_one_request
+    method()
+  File "/workspace/zhan/backend/stage_g/tests/mock_upstream.py", line 30, in do_POST
+    self.wfile.write(data)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+ok
+test_idle_partial_body_cannot_authorize_after_stop (performance.test_batch2_e_close.Close.test_idle_partial_body_cannot_authorize_after_stop) ... ok
+test_immediate_and_repeated_stop_no_leak (performance.test_batch2_e_close.Close.test_immediate_and_repeated_stop_no_leak) ... ok
+test_never_sweep_untracked_reservation (performance.test_batch2_e_close.Close.test_never_sweep_untracked_reservation) ... ok
+test_start_failure_closes_descriptors (performance.test_batch2_e_close.Close.test_start_failure_closes_descriptors) ... ok
+test_storage_error_on_actual_delivery_fails_closed (performance.test_batch2_e_close.Close.test_storage_error_on_actual_delivery_fails_closed) ... ok
+test_timeout_preserves_hold_and_late_receipt (performance.test_batch2_e_close.Close.test_timeout_preserves_hold_and_late_receipt) ... ----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 53150)
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 766, in __init__
+    self.handle()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/server.py", line 440, in handle
+    self.handle_one_request()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/server.py", line 428, in handle_one_request
+    method()
+  File "/workspace/zhan/backend/stage_g/tests/mock_upstream.py", line 30, in do_POST
+    self.wfile.write(data)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+ok
+test_unknown_and_reconciliation_after_restart (performance.test_batch2_e_close.Close.test_unknown_and_reconciliation_after_restart) ... ok
+test_unpaired_direct_call_remains_pending_until_receipt (performance.test_batch2_e_close.Close.test_unpaired_direct_call_remains_pending_until_receipt) ... ok
+test_io_error_cannot_be_used_as_empty_result (performance.test_batch2_e_fresh.FullTree.test_io_error_cannot_be_used_as_empty_result) ... ok
+test_order_links_and_different_exclusions (performance.test_batch2_e_fresh.FullTree.test_order_links_and_different_exclusions) ... ok
+test_restored_timestamp_same_length_and_nested_edits (performance.test_batch2_e_fresh.FullTree.test_restored_timestamp_same_length_and_nested_edits) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 5.118s
+
+OK

@@ -1,0 +1,38 @@
+test_bill_cannot_settle_two_invocations (miniswe_adapter.test_budget_identity.BudgetIdentity.test_bill_cannot_settle_two_invocations) ... ok
+test_concurrent_reserve_duplicate_and_conflicting_receipts (miniswe_adapter.test_budget_identity.BudgetIdentity.test_concurrent_reserve_duplicate_and_conflicting_receipts) ... ok
+test_crash_before_response_then_verified_receipt (miniswe_adapter.test_budget_identity.BudgetIdentity.test_crash_before_response_then_verified_receipt) ... ok
+test_hard_cost_limit_and_malformed_bounds_block_before_send (miniswe_adapter.test_budget_identity.BudgetIdentity.test_hard_cost_limit_and_malformed_bounds_block_before_send) ... ok
+test_known_cost_reconciliation_preserves_existing_cost (miniswe_adapter.test_budget_identity.BudgetIdentity.test_known_cost_reconciliation_preserves_existing_cost) ... ok
+test_late_receipt_updates_summary_without_another_step (miniswe_adapter.test_budget_identity.BudgetIdentity.test_late_receipt_updates_summary_without_another_step) ... ok
+test_nested_proxy_import_and_restart (miniswe_adapter.test_budget_identity.BudgetIdentity.test_nested_proxy_import_and_restart) ... ok
+test_activation_requires_matching_active_station (stage_g.tests.test_admission.Admission.test_activation_requires_matching_active_station) ... ok
+test_advisory_legacy (stage_g.tests.test_admission.Admission.test_advisory_legacy) ... ok
+test_bad_receipt (stage_g.tests.test_admission.Admission.test_bad_receipt) ... ok
+test_bad_verdict (stage_g.tests.test_admission.Admission.test_bad_verdict) ... ok
+test_completion_failure_blocks_dependent (stage_g.tests.test_admission.Admission.test_completion_failure_blocks_dependent) ... ok
+test_current_independent_review (stage_g.tests.test_admission.Admission.test_current_independent_review) ... ok
+test_failed_review (stage_g.tests.test_admission.Admission.test_failed_review) ... ok
+test_failed_worker_blocks_dependent (stage_g.tests.test_admission.Admission.test_failed_worker_blocks_dependent) ... ok
+test_invalid_proposals (stage_g.tests.test_admission.Admission.test_invalid_proposals) ... ok
+test_missing_artifact (stage_g.tests.test_admission.Admission.test_missing_artifact) ... ok
+test_missing_dependency (stage_g.tests.test_admission.Admission.test_missing_dependency) ... ok
+test_missing_review (stage_g.tests.test_admission.Admission.test_missing_review) ... ok
+test_prior_review_cannot_pass_new_generation (stage_g.tests.test_admission.Admission.test_prior_review_cannot_pass_new_generation) ... ok
+test_review_exception (stage_g.tests.test_admission.Admission.test_review_exception) ... ok
+test_same_family (stage_g.tests.test_admission.Admission.test_same_family) ... ok
+test_stale_candidate (stage_g.tests.test_admission.Admission.test_stale_candidate) ... ok
+test_wrong_response_family (stage_g.tests.test_admission.Admission.test_wrong_response_family) ... ok
+test_failed_acceptance_triggers_reorganization_preserving_artifacts (stage_g.tests.test_stage_g.OrgFlow.test_failed_acceptance_triggers_reorganization_preserving_artifacts) ... ok
+test_invalid_model_plan_is_rejected_without_execution (stage_g.tests.test_stage_g.OrgFlow.test_invalid_model_plan_is_rejected_without_execution) ... ok
+test_team_run_handoff_review_label_and_budget (stage_g.tests.test_stage_g.OrgFlow.test_team_run_handoff_review_label_and_budget) ... ok
+test_artifact_receipts_sha256 (stage_g.tests.test_stage_g.BudgetAndArtifacts.test_artifact_receipts_sha256) ... ok
+test_step_cap_blocks_host_calls (stage_g.tests.test_stage_g.BudgetAndArtifacts.test_step_cap_blocks_host_calls) ... ok
+test_unified_cap_blocks_before_forward_and_cost_null (stage_g.tests.test_stage_g.BudgetAndArtifacts.test_unified_cap_blocks_before_forward_and_cost_null) ... ok
+test_incomplete_review (stage_g.tests.test_scan.Scans.test_incomplete_review) ... ok
+test_mismatch_stops_and_reverts (stage_g.tests.test_scan.Scans.test_mismatch_stops_and_reverts) ... ok
+test_undeclared_writes_and_renames (stage_g.tests.test_scan.Scans.test_undeclared_writes_and_renames) ... ok
+
+----------------------------------------------------------------------
+Ran 33 tests in 4.511s
+
+OK
