@@ -67,6 +67,9 @@ def jobs(plan):
                 or len(set(sources)) != len(sources)
                 or not re.fullmatch("[0-9a-f]{64}", item["expected_sha256"])):
             raise Refusal("INVALID_JOB")
+        if "alternate" in item and (op not in ("hash", "stats") or not isinstance(item["alternate"], str)
+                                    or not item["alternate"].strip() or item["alternate"] in sources):
+            raise Refusal("INVALID_ALTERNATE")
         path = PurePosixPath(out)
         if any(p == path or p in path.parents or path in p.parents for p in paths):
             raise Refusal("OVERLAPPING_OUTPUT")

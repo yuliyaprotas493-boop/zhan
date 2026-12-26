@@ -1,5 +1,6 @@
 """In-process integration surface for offline, immutable project orders."""
 from contextvars import ContextVar
+from dataclasses import replace
 from hashlib import sha256
 from pathlib import Path
 from time import monotonic_ns
@@ -8,24 +9,27 @@ from batch2_protocol import Refusal, digest, scope
 from stage_g.dispatch import run_digest, valid_until
 from . import execution
 from .batch3_core import Core
+from .project_learning import ProjectLearning
 from .batch2_local import STEP
 from .orchestrator import Workbench
 from .project_jobs import CAPS, jobs, prepare_input, proposal
 
 
-class ProjectHost(Core):
+class ProjectHost(ProjectLearning, Core):
     """One host per authorized project. No network, source writes or signature generation."""
     capabilities = tuple(set(CAPS.values()))
 
-    def __init__(self, root, *, project, authorize_plan, **deps):
+    def __init__(self, root, *, project, authorize_plan, authorize_rework=None, reuse=None, **deps):
         self.project = Path(project).resolve(strict=True)
         root = Path(root).resolve()
         if (not self.project.is_dir() or root.is_relative_to(self.project)
                 or self.project.is_relative_to(root) or not callable(authorize_plan)):
             raise ValueError("require disjoint private and project directories and trusted authority")
         self.authorize_plan = authorize_plan
+        self.authorize_rework, self.reuse = authorize_rework, reuse
         self.prepared = ContextVar("project_input")
         super().__init__(root / "private", contract_for=self._unused, **deps)
+        self.delegation = replace(self.delegation, rework=int(callable(authorize_rework)))
         self.scope["project_root_digest"] = digest(str(self.project))
         self.workbench = Workbench(root / "goals", delegation=self.delegation)
 
@@ -65,20 +69,27 @@ class ProjectHost(Core):
         if (run != template["run"] or run_digest(run) != t.run_digest or run["outputs"] != [path]
                 or t.capability != CAPS[job["op"]] or bool(t.inputs) != bool(template["dependsOn"])):
             raise Refusal("UNBOUND_WORK")
-        return self.store("contract", dict(scope=scope(key), key=key, outputs=[path], plan_ref=ref,
+        selection = self.selection(key, job)
+        return self.store("contract", dict(**selection, scope=scope(key), key=key, outputs=[path], plan_ref=ref,
             plan_hash=digest(plan), plan_digest=t.plan_digest, run_digest=t.run_digest,
             clauses={"content":dict(text="核验指定文件及授权操作的输出摘要", constraints=[])},
             checks={"content":["sha256"]}, expected_sha256=job["expected_sha256"],
-            policy_version=plan["policy_version"], materials=job["sources"], max_chars=32768,
+            policy_version=plan["policy_version"], max_chars=32768,
             review_required=True, capability=t.capability, dependencies=[list(p) for p in t.inputs]))
+
+    def review(self, lease, artifact_digest, artifacts, *, bundle, evidence):
+        contract = self.resolve(bundle["contract_ref"])
+        if digest(self.plan(contract["plan_ref"])) != contract["plan_hash"]:
+            raise Refusal("STALE_PLAN")
+        return super().review(lease, artifact_digest, artifacts, bundle=bundle, evidence=evidence)
 
     def _order(self, key, contract):
         return contract["capability"], contract["dependencies"]
 
-    def worker(self, *args):
+    def worker(self, *args, **kwargs):
         token = self.prepared.set({})
         try:
-            return super().worker(*args)
+            return super().worker(*args, **kwargs)
         finally:
             self.prepared.reset(token)
 
@@ -95,13 +106,17 @@ class ProjectHost(Core):
                 or guard(lease) is not True or not valid_until(lease.expires_at)
                 or self.delegation.cancelled(ticket) is not False):
             return False
+        if contract["rework_of"] and self.rework_evidence(key, contract["strategy"]) != contract["rework_of"]:
+            return False
+        if contract["experience"] and self.experience(key, contract["strategy"]) != contract["experience"]:
+            return False
         if state:
             return (state["order"] == data["request_hash"]
                     and self.authorize_plan(self.scope.copy(), ref) is True)
         plan = self.plan(ref)
         if digest(plan) != contract["plan_hash"]:
             return False
-        job = jobs(plan)[ticket.unit_id]
+        job = dict(jobs(plan)[ticket.unit_id], sources=contract["materials"])
         ctx = self.resolve(data["context_ref"])
         try:
             value = prepare_input(self.project, job, ctx, ticket)

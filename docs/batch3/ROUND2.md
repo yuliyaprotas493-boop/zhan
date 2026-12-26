@@ -45,3 +45,11 @@ STAGE_E_MODEL_ALLOW_PAID=0、STAGE_E_MODEL_ROUTE_FILE 为空，python3 -m stage_
 四核配额下同输入单次最快为 8 路，约 2.48 倍。24 和 31 路仅作容量验证。不能推断端到端独审交付增益。回退先停发、排空、关池，保留全部数据库、计划、工作区和调用原件，held/sending 逐笔核对。e40aa9f 不识别项目单元，已有项目目标只读，不在旧版重发。
 
 python3 -m unittest stage_e.test_project_host stage_e.test_batch3_core stage_e.test_batch2_joint stage_e.test_batch2_a_execution 共 61/61，25.577 s。离线审核正例仅测试程序分支，未取得真实跨家族签名。
+
+## R2.2 已知失败与经验
+
+hash、stats 可在获准任务中附 alternate（单份不同的备选来源引用）。仅当真实运行已结算、D 对私有候选明确报告 EVIDENCE_FAILED，且宿主纯查询 authorize_rework(key, bundle) 持续明确授权，才允许使用第二次尝试。第一份实际回执和被拒候选仍可核查，拒绝发布。二次尝试换调用号和 C 代次，并在发送前核对原件。相同要求、目标路径、工具和输出摘要不变。第二次仍失败就停止。F 策略须区分备选材料和必需材料，只给获准的来源元数据，不得将未选备选标为必需。未知、授权撤回和预检失败不触发返工。
+
+开启 retain 后沿用正式成员库。经验需另走原成员库的独立审核。reuse(key, member_id, strategy) 显式许可时，按同项目、同成员、模型范围、相同配方摘要查询已确认的有效经验，允许先选已验证的备选材料。每次仍须重新通过 C 和 F。复用不复制经验、不跳过施工和审核。更换来源、路径或预期摘要后不套用旧策略。
+
+python3 -m unittest stage_e.test_project_host stage_e.test_batch3_core stage_e.test_batch2_joint stage_e.test_batch2_a_execution members.test_batch2_c_continuity members.test_batch2_c_members members.test_batch2_c_port 共 84/84，31.815 s，有既有多线程 fork 弃用提示。独审和经验确认记录是夹具。在同一标题、输入和质量约束的新请求中实测 Rust 调用从 2 次降到 1 次；无授权 1 次后阻断，备选也错误时 2 次封顶，撤回后无第二次调用。结构闸门 9 文件通过。回退先禁用 reuse、retain 和 authorize_rework，停发排空后保留成员库和所有失败原件，不将已有返工历史交由旧宿主重跑。

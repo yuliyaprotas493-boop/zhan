@@ -32,6 +32,7 @@ class Project(TestCase):
         self.project = self.root / "project"
         self.project.mkdir()
         self.allowed = set()
+        self.options = {}
         self.lead = None
         self.family = "fixture"
         self.signed = False
@@ -48,10 +49,11 @@ class Project(TestCase):
         return self.source(dict(path=path, sha256=checksum(raw)))
 
     def policy(self, key, binding):
-        meta = {r:dict(version=1, required=True, origin="explicit", trust="owner", domain="project",
+        meta = {r:dict(version=1, required=False, origin="explicit", trust="owner", domain="project",
                        digest=digest(self.resolve(r)), expires=4000000000, conflict=False, ancestors=[])
                 for r in self.per_unit[key["unit_id"]] if r in self.allowed}
-        return dict(key=key, binding=binding, epoch=1, runtime_id=key["invocation_id"], model_id="rust",
+        controller = self.db.current_controller("p", key["goal_id"], key["unit_id"])
+        return dict(key=key, binding=binding, epoch=controller["fence"], runtime_id=key["invocation_id"], model_id="rust",
                     expires=4000000000, sources=meta)
 
     def open(self, width=2):
@@ -62,13 +64,16 @@ class Project(TestCase):
             authenticate=lambda kind, ref, key, obj: self.record(ref) == [kind, obj],
             step_cap=100, appoint=self.appoint, current=lambda lease: True,
             review_for=lambda k,b: self.fixture_review(k,b) if self.signed else None,
-            cancelled=lambda t: False, release_temp=lambda *args: True)
+            cancelled=lambda t: False, release_temp=lambda *args: True, **self.options)
         self.addCleanup(self.core.close)
         self.db = self.core.ports["C"].target.registry("org")
         self.wb = self.core.workbench
 
     def submit(self, jobs, width=2):
         self.per_unit = {f"file-{i+1}":j["sources"] for i,j in enumerate(jobs)}
+        for i,job in enumerate(jobs):
+            if "alternate" in job:
+                self.per_unit[f"file-{i+1}"] = job["sources"] + [job["alternate"]]
         self.per_unit["index"] = [self.index]
         self.ref = self.store("plan", dict(objective="处理项目资料", org_id="org", project_id="p",
                                           policy_version=1, jobs=jobs, index_ref=self.index))
@@ -160,6 +165,77 @@ class Project(TestCase):
         self.assertEqual(len({r["member_id"] for r in m["delegation"]["history"]}), 16)
         self.assertTrue(all(r["workerRelease"] == "reclaimed" for r in m["delegation"]["history"]))
         self.assertFalse((self.files / "manifest.json").exists())
+
+    def alternate(self, value):
+        jobs = self.hash_jobs(1)
+        jobs[0].update(alternate=self.material("backup", value),
+                       expected_sha256=checksum(json.dumps(checksum("correct"))))
+        return jobs
+
+    def test_limit(self):
+        self.options.update(authorize_rework=lambda *args: True)
+        m = self.submit(self.alternate("still wrong"))
+        self.assertEqual(m["status"], "blocked", m["log"])
+        self.assertEqual(len(self.raw()), 2, m["log"])
+        self.assertFalse((self.files / "hash/0.json").exists())
+        self.assertTrue(all(r["settled"] for r in m["delegation"]["history"]))
+
+    def test_rework_revoked_before_second_attempt(self):
+        calls = []
+        def grant(*args):
+            calls.append(True)
+            return len(calls) == 1
+        self.options.update(authorize_rework=grant)
+        m = self.submit(self.alternate("correct"))
+        self.assertEqual(m["status"], "blocked")
+        self.assertEqual(len(self.raw()), 1)
+        self.assertEqual(len(calls), 2)
+
+    def test_plan_revoked_during_review(self):
+        self.submit(self.hash_jobs(2))
+        self.core.authorize_plan = lambda *args: False
+        self.signed = True
+        self.assertEqual(self.core.advance(self.gid)["status"], "blocked")
+        self.assertEqual(len(self.raw()), 2)
+
+    def test_no_rework_grant(self):
+        m = self.submit(self.alternate("correct"))
+        self.assertEqual(m["status"], "blocked")
+        self.assertEqual(len(self.raw()), 1)
+        self.assertFalse((self.files / "hash/0.json").exists())
+
+    def test_reviewed_experience_avoids_repeat_failure(self):
+        self.options.update(authorize_rework=lambda *args: True, retain=lambda *args: True,
+                            reuse=lambda *args: True)
+        self.signed = True
+        m = self.submit(self.alternate("correct"))
+        self.assertEqual(m["status"], "completed", (m["log"], m["receipts"]))
+        first, second = m["delegation"]["history"]
+        self.assertEqual(first["phase"], "failed")
+        self.assertEqual(first["receiver"]["runtimeStatus"], "succeeded")
+        self.assertNotEqual(first["invocation_id"], second["invocation_id"])
+        self.assertEqual(len(self.raw()), 2)
+        exp = second["learning"]
+        self.assertEqual(self.db.get_experience(exp)["status"], "candidate")
+        self.assertEqual(self.db.list_experiences(self.lead, "p"), [])
+        reviewer = self.db.create_member("测试审核", "review")["member_id"]
+        self.db.activate_member(reviewer)
+        assignment = self.db.assign_task(reviewer, "p", self.gid, authority_ref="test",
+                                         unit_ref="file-1", scope=("read","review"))
+        target = self.db.experience_review_target(exp)
+        source = "independent-review://test/experience"
+        fact = self.db.record_review(assignment["assignment_id"], project_id="p", goal_ref=self.gid,
+            unit_ref="file-1", **target, verdict="accepted", source_ref=source,
+            evidence=[dict(kind="review", ref=source, sha256=digest(target))])
+        self.db.review_experience(exp, reviewer, decision="confirm", review_fact_id=fact["fact_id"])
+        self.open()
+        view = self.core.submit(self.ref, request_id="order-2")
+        m = self.wb.meta(view["id"])
+        self.assertEqual(m["status"], "completed", m["log"])
+        row, = m["delegation"]["history"]
+        self.assertEqual(self.resolve(row["bundle"]["contract_ref"])["experience"], exp)
+        self.assertEqual(len(self.raw()), 3)
+        self.assertEqual(len(self.db.list_experiences(self.lead, "p", include_candidates=True)), 1)
 
 
 del _Helpers

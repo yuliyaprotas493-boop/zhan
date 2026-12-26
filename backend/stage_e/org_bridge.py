@@ -181,7 +181,7 @@ def finish(wb, m, org, lease, rec, result):
         summary, output, evidence = result
         if "interval" in evidence:
             rec["runtimeIntervalNs"] = evidence["interval"]
-        if summary["status"] == "succeeded":
+        if "bundle" in evidence:
             rec["bundle"] = evidence["bundle"]
     else:
         summary, output = result
@@ -269,7 +269,8 @@ def wave(wb, m, org, ready):
                 for lease, rec in leases:
                     run = copy.deepcopy(wb.unit(m, rec["unit_id"])["run"])
                     jobs.append(pool.submit(worker, lease, run, wb.gdir(m["goalId"]),
-                                            lambda l: authorized(wb, m, org, l)))
+                                            lambda l: authorized(wb, m, org, l),
+                                            **({"attempt": m["attempts"][rec["unit_id"]]} if core else {})))
             finally:
                 # Shared workers must finish even if another submission failed.
                 wait(jobs)

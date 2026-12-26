@@ -124,11 +124,16 @@ class Core(LocalUnit):
                 and self.delegation.cancelled(lease.appointment.ticket) is False
                 and valid_until(lease.expires_at))
 
-    def worker(self, lease, run, goal, guard):
-        evidence = {}
+    def worker(self, lease, run, goal, guard, *, attempt=1):
+        evidence = {"attempt": attempt}
         token = self.active.set((lease, guard, evidence))
         try:
             summary, files = dispatch(self.delegation, lease, run, goal, guard)
+            if "rejected" in evidence and summary["status"] == "succeeded":
+                # The private tool ran and was charged. No rejected byte may be published.
+                summary.update(status="failed", runtimeStatus="succeeded", startConfirmed=True,
+                               reason="CHECK_FAILED", artifacts=[], retryable=evidence["rejected"])
+                files = {}
             denial = evidence.pop("unsent", None)
             if denial and summary["status"] == "unknown":
                 summary = dict(status="denied", reason=denial)
@@ -155,19 +160,20 @@ class Core(LocalUnit):
         try:
             ref = self._contract(t, run, path, key)
             result = self.run(key, ref, a.appointment_id, a.member_id,
-                              expected_epoch=int(t.attempt_id.endswith(".a2")))
+                              expected_epoch=self.active.get()[2]["attempt"] - 1)
         except Refusal as exc:
             # Stage G has entered receive but A may still be before mark_sending.
             # Only downgrade explicit refusals with matching unsent budget state.
             if str(exc) in ("BUDGET_EXHAUSTED", "STALE_AUTHORITY", "NOT_AUTHORIZED",
-                            "UNSUPPORTED_CONTRACT", "ASSIGNMENT_INVALID", "INVALID_PROJECT_INPUT"):
+                            "UNSUPPORTED_CONTRACT", "ASSIGNMENT_INVALID", "INVALID_PROJECT_INPUT",
+                            "UNAUTHORIZED_PLAN", "REWORK_DENIED", "MISSING_REQUIRED", "SOURCE_INVALID"):
                 if call(self.ports, key, "B", "lookup")["state"] in ("absent", "released"):
                     self.active.get()[2]["unsent"] = str(exc)
             raise
         raw = execution.read_receipt(t.invocation_id, self.folder(key) / "runtime")
         if result["state"] == "succeeded":
             if result["verdict"]["machine"] != "pass":
-                raise Refusal("CHECK_FAILED")
+                self.active.get()[2]["rejected"] = self._retry(key, result)
             src = self.folder(key) / "candidate"
             raw["_artifacts"], _ = manifest(src, t.outputs)
             dest = candidate / path
@@ -175,6 +181,9 @@ class Core(LocalUnit):
             copyfile(src / path, dest)
             self.active.get()[2]["bundle"] = result["bundle"]
         return raw
+
+    def _retry(self, key, result):
+        return False
 
     def evaluate(self, key, bundle, **kwargs):
         # A sibling may finish between C.history and D. Refresh only the unsigned
@@ -217,6 +226,12 @@ class Core(LocalUnit):
         evidence.update(review_ref=ref, history_ref=updated["history_ref"])
         return Verdict(t.invocation_id, artifact_digest, reviewer, True)
 
+    def _method(self, ticket, rec):
+        return dict(applies_to=[ticket.capability],
+                    method="用已授权的单一文本生成隔离副本，双读清单并核对约定摘要后交付。",
+                    conditions="仅适用于指定路径与预期内容摘要的本地文本写入。",
+                    counterexamples="来源撤回、跨项目或摘要不符时禁止复用。")
+
     def learn(self, lease, rec):
         """Only the existing member store retains evidence-backed, unconfirmed methods."""
         a = lease.appointment
@@ -234,9 +249,6 @@ class Core(LocalUnit):
         evidence = [dict(kind="task_receipt", ref=source, sha256=sha256(self.raw(key)).hexdigest())]
         if fact["evidence"] != evidence or fact["late"]:
             raise Refusal("EVIDENCE_CHANGED")
-        row = db.propose_experience(a.member_id, key["project_id"], applies_to=[t.capability],
-            method="用已授权的单一文本生成隔离副本，双读清单并核对约定摘要后交付。",
-            conditions="仅适用于指定路径与预期内容摘要的本地文本写入。",
-            counterexamples="来源撤回、跨项目或摘要不符时禁止复用。",
+        row = db.propose_experience(a.member_id, key["project_id"], **self._method(t, rec),
             evidence=evidence, outcome="useful", model_scope=fact["model_id"])
         return row["experience_id"]
