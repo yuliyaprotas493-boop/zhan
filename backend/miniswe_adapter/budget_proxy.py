@@ -2,27 +2,32 @@
 
 mini-swe-agent / litellm only ever see a non-secret placeholder and talk to this local proxy. The proxy
 injects the real Authorization header on outbound requests, reserves estimated prompt tokens + max_tokens
-against the remaining total-token budget BEFORE forwarding (fail closed), commits actual usage afterwards,
-and applies fail-closed handling for unknown cost. It never writes the secret to disk.
+against the remaining total-token budget BEFORE forwarding (fail closed), marks dispatch right before
+sending, commits actual usage + payload hash afterwards, and applies fail-closed handling for unknown cost.
+It never writes the secret to disk.
 """
 from __future__ import annotations
 
 import hashlib
 import json
 import math
-import re
 import os
+import re
 import threading
 import time
 import urllib.error
 import urllib.request
-from urllib.parse import urlsplit
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlsplit
 
 from miniswe_adapter.budget_ledger import BudgetLedger, usage_counts, valid_tokens
 
 PLACEHOLDER_KEY = "proxy-managed-placeholder"
 AUTH_HEADER_NAMES = {"authorization", "api-key", "x-api-key", "proxy-authorization"}
+BUDGET_HEADERS = {
+    "x-budget-invocation", "x-budget-pool", "x-budget-member",
+    "x-budget-goal", "x-budget-phase", "x-budget-max-cost",
+}
 
 
 def estimate_prompt_tokens(body: dict) -> int:
@@ -46,9 +51,18 @@ def extract_cost(resp: dict):
     return None
 
 
+def _parse_max_cost(raw: str | None) -> float | None:
+    if not raw:
+        return None
+    try:
+        v = float(raw)
+        return v if math.isfinite(v) and 0.0 <= v <= 1e308 else None
+    except ValueError:
+        return None
+
+
 def sse_usage(raw: bytes):
-    """Usage from a streamed Responses API body (Codex CLI): last event carrying response.usage.
-    Returns a chat-style usage dict, or None when no usage event is present (caller then charges reservation)."""
+    """Usage from a streamed Responses API body (Codex CLI): last event carrying response.usage."""
     found = None
     for line in raw.decode("utf-8", "replace").splitlines():
         if not line.startswith("data:"):
@@ -74,21 +88,25 @@ def sse_usage(raw: bytes):
 
 class BudgetProxy:
     def __init__(self, control, upstream_base: str, secret_getter, *, max_tokens_default: int = 8192,
-                 cost_cap_usd: float | None = None, require_known_cost: bool = False, prompt_estimator=None, step_cap=None):
+                 cost_cap_usd: float | None = None, require_known_cost: bool = False, prompt_estimator=None,
+                 step_cap=None):
         self.control = control
         self.upstream = upstream_base.rstrip("/")
-        self._secret = secret_getter  # callable returning the real key; kept only in memory
+        self._secret = secret_getter
         self.max_tokens_default = max_tokens_default
         self._estimator = prompt_estimator or estimate_prompt_tokens
         self.cost_cap_usd = cost_cap_usd
         self.require_known_cost = require_known_cost or cost_cap_usd is not None
         self.upstream_timeout = float(os.environ.get("MINISWE_PROXY_TIMEOUT_SEC", "600") or 600)
         self.lock = threading.RLock()
-        self.ledger = BudgetLedger(control.run_dir, seed_spent=int(control.state.get("totalTokens") or 0),
-                                   token_cap=control.max_total_tokens, step_cap=step_cap,
-                                   cost_capped=cost_cap_usd is not None, require_cost=self.require_known_cost,
-                                   seed_cost=control.state.get("knownCostUsd") or 0.0,
-                                   seed_unknown_cost=control.state.get("costUnknownCalls") or 0)
+        self.ledger = BudgetLedger(
+            control.run_dir, seed_spent=int(control.state.get("totalTokens") or 0),
+            token_cap=control.max_total_tokens, step_cap=step_cap,
+            cost_capped=cost_cap_usd is not None, cost_cap_usd=cost_cap_usd,
+            require_cost=self.require_known_cost,
+            seed_cost=control.state.get("knownCostUsd") or 0.0,
+            seed_unknown_cost=control.state.get("costUnknownCalls") or 0,
+        )
         self.recovered = self.ledger.recover()
         snapshot = self.ledger.snapshot()
         self.require_known_cost = snapshot["requireCost"]
@@ -97,7 +115,7 @@ class BudgetProxy:
         self.forwarded = 0
         self.blocked = 0
         st = control.state
-        st["knownCostUsd"] = snapshot["knownCostUsd"] or 0.0
+        st["knownCostUsd"] = snapshot["knownCostUsd"]
         st["costUnknownCalls"] = snapshot["costUnknownCalls"]
         st.setdefault("proxyEvents", [])
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), self._handler())
@@ -115,6 +133,7 @@ class BudgetProxy:
     def stop(self):
         self.server.shutdown()
         self.server.server_close()
+        self.ledger.close()
 
     def _event(self, kind: str, **kw):
         with self.lock:
@@ -123,7 +142,9 @@ class BudgetProxy:
             self.control.state["proxyEvents"] = self.control.state["proxyEvents"][-200:]
             self.control.save_state()
 
-    def reserve(self, body: dict, *, invocation=None, path="") -> tuple[bool, dict]:
+    def reserve(self, body: dict, *, invocation=None, path="", pool: str = "execution",
+                member_id: str | None = None, goal_id: str | None = None,
+                phase: str = "attempt", max_cost_usd: float | None = None) -> tuple[bool, dict]:
         if not isinstance(body, dict) or not body:
             return False, {"reason": "invalid_request"}
         if invocation is not None and not re.fullmatch(r"[A-Za-z0-9_.-]{1,100}", invocation):
@@ -144,25 +165,28 @@ class BudgetProxy:
             st = self.control.state
             if self.require_known_cost and (st.get("costUnknownCalls") or self.reserved):
                 return False, {"reason": "unknown_cost_fail_closed", "reservedTokens": need}
-            if self.cost_capped:
-                # A post-response price alone cannot bound even the first call.
+            if self.cost_capped and max_cost_usd is None:
                 return False, {"reason": "cost_upper_bound_unavailable"}
-            ok, info = self.ledger.reserve(need, self.control.max_total_tokens,
-                                           invocation=invocation, request_hash=digest)
+            ok, info = self.ledger.reserve(
+                need, self.control.max_total_tokens, invocation=invocation, request_hash=digest,
+                pool=pool, member_id=member_id, goal_id=goal_id, phase=phase, max_cost_usd=max_cost_usd,
+            )
             if not ok:
                 return False, info
             self.reserved += need
             return True, {**info, "estimatedPromptTokens": est, "maxTokensReserve": mt}
 
     def release(self, need: int, usage: dict | None, cost, lease_id: str | None = None,
-                forwarded_ok: bool = True, *, receipt_id=None) -> dict:
+                forwarded_ok: bool = True, *, receipt_id=None, payload_hash: str | None = None) -> dict:
         with self.lock:
-            result = self.ledger.settle(lease_id, usage, forwarded_ok, receipt_id=receipt_id, cost=cost)
+            result = self.ledger.settle(
+                lease_id, usage, forwarded_ok, receipt_id=receipt_id, cost=cost, payload_hash=payload_hash
+            )
             snapshot = self.ledger.snapshot()
             self.reserved = snapshot["activeReserved"]
             st = self.control.state
             if result["settled"]:
-                st["knownCostUsd"] = snapshot["knownCostUsd"] or 0.0
+                st["knownCostUsd"] = snapshot["knownCostUsd"]
                 st["costUnknownCalls"] = snapshot["costUnknownCalls"]
                 self.control.save_state()
             return result
@@ -187,11 +211,19 @@ class BudgetProxy:
                 except ValueError:
                     body = {}
                 path = self.path[3:] if self.path.startswith("/v1/") else self.path
-                ok, info = proxy.reserve(body, invocation=self.headers.get("X-Budget-Invocation"), path=path)
+                inv_hdr = self.headers.get("X-Budget-Invocation")
+                pool_hdr = (self.headers.get("X-Budget-Pool") or "execution").strip() or "execution"
+                member_hdr = self.headers.get("X-Budget-Member") or None
+                goal_hdr = self.headers.get("X-Budget-Goal") or None
+                phase_hdr = (self.headers.get("X-Budget-Phase") or "attempt").strip() or "attempt"
+                max_cost = _parse_max_cost(self.headers.get("X-Budget-Max-Cost"))
+                ok, info = proxy.reserve(
+                    body, invocation=inv_hdr, path=path, pool=pool_hdr,
+                    member_id=member_hdr, goal_id=goal_hdr, phase=phase_hdr, max_cost_usd=max_cost,
+                )
                 if not ok:
-                    invocation = self.headers.get("X-Budget-Invocation")
-                    if invocation and re.fullmatch(r"[A-Za-z0-9_.-]{1,100}", invocation):
-                        info["invocation"] = invocation
+                    if inv_hdr and re.fullmatch(r"[A-Za-z0-9_.-]{1,100}", inv_hdr):
+                        info["invocation"] = inv_hdr
                     proxy.blocked += 1
                     proxy._event("blocked_before_forward", **info)
                     return self._reply(403, json.dumps({"error": {"message": info["reason"], "type": "host_budget_gate",
@@ -199,20 +231,27 @@ class BudgetProxy:
                 need = info["reservedTokens"]
                 lease_id = info.get("leaseId")
                 if not any(k in body for k in ("max_tokens", "max_completion_tokens", "max_output_tokens")):
-                    # Cap completion at the amount reserved, so the provider cannot exceed the reservation.
                     body["max_output_tokens" if path.endswith("/responses") else "max_tokens"] = info["maxTokensReserve"]
                     raw = json.dumps(body).encode()
                 headers = {k: v for k, v in self.headers.items()
-                           if k.lower() not in AUTH_HEADER_NAMES | {"host", "content-length", "connection",
-                                                                      "accept-encoding", "x-budget-invocation"}}
+                           if k.lower() not in AUTH_HEADER_NAMES | BUDGET_HEADERS | {"host", "content-length", "connection", "accept-encoding"}}
                 if urlsplit(proxy.upstream).hostname in ("127.0.0.1", "localhost", "::1"):
                     headers["X-Budget-Invocation"] = info["invocation"]
+                    headers["X-Budget-Pool"] = pool_hdr
+                    if member_hdr:
+                        headers["X-Budget-Member"] = member_hdr
+                    if goal_hdr:
+                        headers["X-Budget-Goal"] = goal_hdr
+                    if phase_hdr:
+                        headers["X-Budget-Phase"] = phase_hdr
                 headers["User-Agent"] = "curl/8.5.0"
                 headers["Content-Type"] = "application/json"
                 secret = proxy._secret()
                 if secret:
                     headers["Authorization"] = "Bearer " + secret
                 req = urllib.request.Request(proxy.upstream + path, data=raw, method="POST", headers=headers)
+                # Fence dispatch BEFORE outbound I/O so cancel_unsent cannot release an in-flight call.
+                proxy.ledger.mark_dispatched(lease_id)
                 proxy.forwarded += 1
                 usage, cost, receipt_id = None, None, None
                 try:
@@ -222,35 +261,39 @@ class BudgetProxy:
                     status = e.code
                     try:
                         resp = e.read()
-                    except Exception:  # noqa: BLE001 body dropped mid-response
+                    except Exception:  # noqa: BLE001
                         resp = b""
-                except Exception as e:  # noqa: BLE001 timeout / connection error
+                except Exception as e:  # noqa: BLE001
                     status, resp = 599, json.dumps({"error": {"message": "proxy_upstream_error: " + type(e).__name__}}).encode()
+                payload_hash = hashlib.sha256(resp).hexdigest() if status == 200 and resp else None
                 try:
                     parsed = json.loads(resp)
                     if isinstance(parsed, dict):
                         usage = parsed.get("usage") if status == 200 else None
                         cost = extract_cost(parsed) if status == 200 else None
-                        # A response id can be reused by compatible servers. Only explicit billing ids
-                        # are globally unique evidence, otherwise use the local invocation.
                         rid = parsed.get("receipt_id")
                         if isinstance(rid, str) and 0 < len(rid) <= 256:
                             receipt_id = rid
                 except ValueError:
                     if status == 200 and resp.lstrip().startswith((b"event:", b"data:")):
                         usage = sse_usage(resp)
-                result = proxy.release(need, usage if status == 200 else None, cost, lease_id,
-                                       forwarded_ok=(status == 200), receipt_id=receipt_id)
+                result = proxy.release(
+                    need, usage if status == 200 else None, cost, lease_id,
+                    forwarded_ok=(status == 200), receipt_id=receipt_id, payload_hash=payload_hash,
+                )
                 if status == 200 and usage is None:
                     proxy._event("usage_missing_in_response")
                 known = usage_counts(usage) if result["settled"] else None
                 gate = (status == 403 and urlsplit(proxy.upstream).hostname in ("127.0.0.1", "localhost", "::1")
                         and b"host_budget_gate" in resp)
-                proxy._event("forwarded", sharedGateBlocked=gate, status=status, reservedTokens=need, invocation=info["invocation"],
-                             leaseId=lease_id, receiptId=result.get("receiptId"),
-                             totalTokens=known[0] if known else None, chargedTokens=result.get("charged"),
-                             settlement=result.get("reason") or ("actual_usage" if known else "reserved_charged_usage_unknown"),
-                             costUsd=cost, costKnown=cost is not None)
+                proxy._event(
+                    "forwarded", sharedGateBlocked=gate, status=status, reservedTokens=need,
+                    invocation=info["invocation"], leaseId=lease_id, receiptId=result.get("receiptId"),
+                    pool=pool_hdr, memberId=member_hdr, totalTokens=known[0] if known else None,
+                    chargedTokens=result.get("charged"),
+                    settlement=result.get("reason") or ("actual_usage" if known else "reserved_charged_usage_unknown"),
+                    costUsd=cost, costKnown=cost is not None,
+                )
                 if result.get("reason") == "receipt_conflict":
                     return self._reply(502, b'{"error":{"message":"receipt_conflict"}}')
                 return self._reply(status, resp)
