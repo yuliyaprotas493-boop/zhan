@@ -50,7 +50,8 @@ def read_json(path: Path, default=None):
 
 
 class Workbench:
-    def __init__(self, root: Path, adapter=None):
+    def __init__(self, root: Path, adapter=None, *, member_binding=None):
+        self.member_binding = member_binding
         self.root = Path(root).resolve()
         self.root.mkdir(parents=True, exist_ok=True)
         self.adapter = adapter
@@ -148,6 +149,8 @@ class Workbench:
              "decisions": {}, "receipts": {}, "attempts": {}, "kernelPlan": None, "kernelState": None,
              "sessions": [{"session": self.session, "event": "created", "at": int(time.time())}],
              "handoffs": [], "log": [], "createdAt": int(time.time())}
+        if self.member_binding is not None:
+            m["memberScope"] = self.member_binding.scope.copy()
         req = kernel_request(gid, text, 1, planned["proposal"])
         write_json(self.gdir(gid) / "kernel-request.json", req)
         _, plan = run_kernel("compile", req)

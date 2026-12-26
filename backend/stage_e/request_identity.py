@@ -86,10 +86,18 @@ def invoke_bound(wb, m, uid, invocation, run):
     from .work_semantics import materialize_run
     goal = wb.gdir(m["goalId"])
     try:
-        receipt = execution.invoke(invocation, materialize_run(run, goal / "files"),
+        concrete = materialize_run(run, goal / "files")
+        binding = getattr(wb, "member_binding", None) if "memberScope" in m else None
+        if "memberScope" in m and binding is None:
+            raise ValueError("member control unavailable")
+        if binding is not None:
+            lease = binding.before(wb, m, uid, invocation)
+        receipt = execution.invoke(invocation, concrete,
                                    goal / "files", goal / "runtime")
         if (receipt.get("invocationId") != invocation or receipt.get("capabilityId") != run["capabilityId"]):
             raise ValueError("调用回执与当前执行不符，需核对")
+        if binding is not None:
+            binding.after(wb, m, uid, invocation, receipt, lease)
         return receipt
     except Exception:
         wb.apply_receipts(m, [{"unitId": uid, "outcome": "unknown"}])

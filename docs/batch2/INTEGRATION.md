@@ -42,3 +42,20 @@ performance.test_batch2_e miniswe_adapter.test_batch2_b_budget_acceptance minisw
 另跑 stage_e.test_batch2_a_execution、python3 -m unittest discover -s tests/batch2_acceptance 和两项独立探针。117 项中不含 A 专测、D 反例、B 双发送资格探针或 G 留出集。全批未通过。
 
 [本机 E 复测原始数据](integration-scan.jsonl) 使用 scripts/benchmark-batch2-e.py --suite exact --pairs 5。因本地为镜像提交，测试包装层仅将 BASE 指向相同内容的本地基线（原检查的 scan.py SHA-256 保留），缺 /sys/fs/cgroup/cpu.max 的硬件信息标未知。四种实现、每种五次、每次 257 个检查点，20 条 trace 一致。相对全量配对加速中位值为通用受控 17.64×、独占写入实验 103.70×（范围 55.64–111.14×）。相对第一批分别 10.08×、59.25×。仅限 256 个 16 KiB 文件、128 轮每轮改一个的扫描负载，未测整体交付加速。独占实验不启用。
+
+## C 工位补丁接入更新
+
+C 分支 dev/batch2-c-members 提交 b4ef738beaa965935e6201687f36592adfd0e81a，基于第一批固定版本，吸收外部补丁 7143204、cf9fb61。旧 SQLite 成员档案保留，按职责拆分。新增 lease_versions 与领取、交接同事务写入。每组织独立数据库，项目、目标、修订和单元用于校验归属。未登记版本的历史仅作责任追溯，不授权控制。模型家族由可信映射提供，缺失保持 null。history 覆盖已登记租约及既往代次，不能据此证明未登记执行者的独立性。
+
+- members.port.build_port 通过宿主 resolve(assignment_ref) 读取 org_id、project_id、goal_id、unit_id、revision、assignment_id、runtime_id、model_id。宿主须先验证权限。store(kind, value) 持有历史快照。control_lease_id 只在受信进程内传递，严禁记录到投影、日志和上下文。
+- Stage E Workbench 的可选 member_binding 参数接收 stage_e.member_binding.MemberBinding。宿主指定组织和项目，select(key) 提供真实任命下已获准的当前控制凭据。仅显式启用的新目标记录 memberScope。工具外发前复核，在原始回执落盘后关联成员事实。成功回执自动归还控制，迟到结果仅归原主并进入待核。冷接手保留绑定，进程重启必须由宿主重新注入，缺失禁止新发。
+- 仍未自动选任成员。默认 V9 未开启成员派发。仅验证 Stage E invoke_bound 所经路径，环境工具与 Stage G 委派路径仍需分别接入。没有接通在线模型或代签审核。
+- 离线复验需同版本 Rust release 产物和真实 dist 目录。首次使用指向外部目录的 dist 符号链接导致两项挂载断言失败，换回同版实体构建目录，保留原路径检查。
+- 回退先停止新派发并逐项核对在途，保留档案与原始回执。旧宿主不识别 memberScope，禁止用其恢复已绑定目标。
+
+```sh
+export PYTHONPATH=backend STAGE_E_MODEL_ALLOW_PAID=0
+python3 -m unittest -v members.test_batch2_c_members members.test_batch2_c_continuity members.test_batch2_c_port stage_e.test_member_binding stage_e.test_batch2_host stage_e.test_batch1_flow stage_e.test_batch1_independent stage_e.test_ledger_and_route stage_e.test_goal_web_mount stage_g.tests.test_admission stage_g.tests.test_scan stage_g.tests.test_stage_g stage_g.tests.test_stage_g_api miniswe_adapter.test_budget_identity miniswe_adapter.test_budget_crash_restart miniswe_adapter.test_budget_unknown_outcomes
+```
+
+本轮选定回归 101/101 通过，32.776 秒，含 18 项成员测试、3 项真实入口绑定检查；仍有未关闭文件 ResourceWarning。

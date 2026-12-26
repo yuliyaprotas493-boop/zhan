@@ -119,6 +119,7 @@ def cold_handoff(wb: Workbench, gid: str) -> dict:
     from .orchestrator import Workbench as WB
     fresh = WB(wb.root, adapter=wb.adapter)
     fresh.listeners = wb.listeners
+    fresh.member_binding = getattr(wb, "member_binding", None)
     fresh.authority_config = getattr(wb, "authority_config", None)
     g = fresh.gdir(gid)
     m = fresh.meta(gid)
@@ -354,3 +355,118 @@ def _split_env_verdicts(wb: Workbench, m: dict, report: dict, integrity: bool) -
             "overall": ("task_and_integrity_passed" if task and integrity else
                         "integrity_passed_task_not_passed" if integrity else
                         "task_passed_integrity_failed" if task else "neither_passed")}
+
+
+# ---- Optional stable-member bridge; Stage E remains the task/receipt authority ----
+def record_stage_e_member_facts(wb: Workbench, m: dict, store_path: str | Path,
+                                project_id: str, assignments_by_unit: dict,
+                                *, leases_by_assignment: dict | None = None,
+                                fences_by_invocation: dict | None = None) -> dict:
+    """Link existing Stage E receipt files to explicit member assignments.
+
+    `assignments_by_unit` is supplied by the caller after authorization; this
+    function never treats proposal participants, station keys or sessions as a
+    member identity. Only receipt URIs and digests are added to the member index.
+    """
+    import re
+    from members import LeaseConflict, MemberStore
+
+    if not isinstance(assignments_by_unit, dict):
+        raise ValueError("explicit unit-to-assignment mapping is required")
+    leases_by_assignment = leases_by_assignment or {}
+    fences_by_invocation = fences_by_invocation or {}
+    if not isinstance(leases_by_assignment, dict) or not isinstance(fences_by_invocation, dict):
+        raise ValueError("lease and late-fence mappings must be explicit dictionaries")
+    store = MemberStore(store_path)
+    gid = m["goalId"]
+    goal_dir = Path(wb.gdir(gid)).resolve(strict=True)
+    runtime_dir = goal_dir / "runtime"
+    receipt_dir = runtime_dir / "receipts"
+    if (runtime_dir.is_symlink() or receipt_dir.is_symlink()
+            or not runtime_dir.is_dir() or not receipt_dir.is_dir()):
+        raise ValueError("authoritative Stage E receipt directory is unavailable")
+    trusted_receipt_dir = receipt_dir.resolve(strict=True)
+    linked, skipped = [], []
+    for unit_key, summary in (m.get("receipts") or {}).items():
+        if not isinstance(summary, dict):
+            skipped.append({"unit": unit_key, "reason": "invalid_summary"})
+            continue
+        invocation = summary.get("invocationId")
+        assignment_id = assignments_by_unit.get(summary.get("unitId") or unit_key)
+        if not assignment_id:
+            skipped.append({"unit": unit_key, "reason": "no_explicit_member_assignment"})
+            continue
+        if not isinstance(invocation, str) or not re.fullmatch(r"[A-Za-z0-9_.:-]{1,160}", invocation):
+            skipped.append({"unit": unit_key, "reason": "no_valid_invocation"})
+            continue
+        receipt_path = receipt_dir / (invocation + ".json")
+        if receipt_path.is_symlink() or not receipt_path.is_file():
+            skipped.append({"unit": unit_key, "reason": "authoritative_receipt_missing"})
+            continue
+        if receipt_path.resolve(strict=True).parent != trusted_receipt_dir:
+            skipped.append({"unit": unit_key, "reason": "receipt_outside_trusted_directory"})
+            continue
+        raw = receipt_path.read_bytes()
+        try:
+            receipt = json.loads(raw)
+        except (ValueError, UnicodeDecodeError):
+            skipped.append({"unit": unit_key, "reason": "authoritative_receipt_invalid"})
+            continue
+        if not isinstance(receipt, dict) or receipt.get("invocationId") != invocation:
+            skipped.append({"unit": unit_key, "reason": "receipt_identity_mismatch"})
+            continue
+        outcome = receipt.get("status")
+        if outcome not in ("succeeded", "failed", "unknown", "cancelled"):
+            skipped.append({"unit": unit_key, "reason": "receipt_outcome_unrecognized"})
+            continue
+        if summary.get("status") is not None and summary["status"] != outcome:
+            skipped.append({"unit": unit_key, "reason": "receipt_outcome_mismatch"})
+            continue
+        assignment = store.get_assignment(assignment_id)
+        unit_id = summary.get("unitId") or unit_key
+        if (assignment["project_id"] != project_id or assignment["goal_ref"] not in (None, gid)
+                or assignment["unit_ref"] not in (None, unit_id)):
+            raise ValueError("member assignment does not cover this project and goal")
+        evidence = [{"kind": "task_receipt", "ref": f"stage-e://{gid}/runtime/receipts/{invocation}",
+                     "sha256": __import__("hashlib").sha256(raw).hexdigest()}]
+        source_ref = f"stage-e://{gid}/runtime/receipts/{invocation}"
+        lease = leases_by_assignment.get(assignment_id)
+        fact = None
+        if lease is not None:
+            if (lease.get("assignment_id") != assignment_id or lease.get("member_id") != assignment["member_id"]
+                    or lease.get("project_id") != project_id or lease.get("goal_ref") != gid
+                    or lease.get("unit_ref") != unit_id):
+                raise ValueError("lease proof does not match the explicit member assignment")
+            if (receipt.get("runtimeId") is not None and receipt["runtimeId"] != lease.get("runtime_id")
+                    or receipt.get("modelId") is not None and receipt["modelId"] != lease.get("model_id")):
+                raise ValueError("receipt runtime or model does not match the lease proof")
+            try:
+                fact = store.record_execution_receipt(
+                    assignment_id, lease, source_system="stage-e", source_ref=source_ref,
+                    receipt_bytes=raw, evidence=evidence, outcome=outcome,
+                    action_label="stage-e-invocation")
+            except LeaseConflict:
+                # A persisted original fence permits attribution only; it cannot restore control.
+                late_fence = lease.get("fence")
+        else:
+            late_fence = fences_by_invocation.get(invocation)
+        if fact is None:
+            if type(late_fence) is not int or late_fence < 1:
+                skipped.append({"unit": unit_key, "reason": "no_member_lease_proof"})
+                continue
+            fact = store.record_execution_result(
+                assignment_id, project_id=project_id, goal_ref=gid, unit_ref=unit_id,
+                fence=late_fence, source_ref=source_ref, receipt_bytes=raw,
+                evidence=evidence, outcome=outcome)
+        linked.append({"unit": unit_key, "invocation": invocation, "fact_id": fact["fact_id"]})
+    return {"linked": linked, "skipped": skipped}
+
+
+def handoff_member_control(store_path: str | Path, old_lease: dict, new_assignment_id: str,
+                           *, runtime_id: str, model_id: str, evidence: list[dict],
+                           ttl_seconds: int = 60, now: float | None = None) -> dict:
+    """Atomically transfer one member's task control to an eligible successor."""
+    from members import MemberStore
+    return MemberStore(store_path).handoff_control(
+        old_lease, new_assignment_id, runtime_id=runtime_id, model_id=model_id,
+        evidence=evidence, ttl_seconds=ttl_seconds, now=now)
