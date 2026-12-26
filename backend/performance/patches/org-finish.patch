@@ -1,0 +1,20 @@
+diff --git a/backend/stage_g/org_runner.py b/backend/stage_g/org_runner.py
+index 92eb058..0e293a5 100644
+--- a/backend/stage_g/org_runner.py
++++ b/backend/stage_g/org_runner.py
+@@ -361,7 +361,15 @@ class OrgRun:
+
+     def _finish(self, budget, candidate, base, t0, g) -> dict:
+         acc = self.state["acceptance"][-1] if self.state["acceptance"] else None
++        from performance.lifecycle import DrainError
++        budget.close()
+         self.state["budget"] = budget.summary()
++        try:
++            budget.verify_closed(self.state["budget"])
++        except DrainError:
++            if self.state["status"] in ("created", "running"):
++                self.state["status"] = "error"
++            self.state["errors"].append("budget reconciliation required")
+         try:
+             self.state["artifacts"] = self.store.list()
+             self.state["artifactIntegrity"] = self.store.verify()

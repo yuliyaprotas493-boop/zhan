@@ -54,12 +54,20 @@ def disk():
                     if line.startswith("read_bytes:")))
 
 
+def cgroup_value(name):
+    """Missing cgroup v2 files are unknown, never unlimited or zero."""
+    try:
+        value = (Path("/sys/fs/cgroup") / name).read_text().strip()
+    except (OSError, UnicodeError):
+        return None
+    return value or None
+
+
 def hardware():
-    cg = Path("/sys/fs/cgroup")
     return dict(kernel=platform.release(), python=sys.version, cpu=next(
         line.split(":")[1].strip() for line in Path("/proc/cpuinfo").read_text().splitlines()
         if line.startswith("model name")), affinity=sorted(os.sched_getaffinity(0)),
-        quota=(cg / "cpu.max").read_text().strip(), memory=(cg / "memory.max").read_text().strip(),
+        quota=cgroup_value("cpu.max"), memory=cgroup_value("memory.max"),
         fs=subprocess.check_output(["stat", "-f", "-c", "%T", "."], text=True).strip(),
         rust=subprocess.check_output(["rustc", "--version"], text=True).strip(), base=BASE)
 

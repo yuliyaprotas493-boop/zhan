@@ -20,7 +20,8 @@ BACKEND = Path(__file__).resolve().parents[1]
 if str(BACKEND) not in sys.path:
     sys.path.insert(0, str(BACKEND))
 
-from miniswe_adapter.budget_proxy import PLACEHOLDER_KEY, BudgetProxy  # noqa: E402
+from miniswe_adapter.budget_proxy import PLACEHOLDER_KEY
+from performance.lifecycle import LifecycleProxy as BudgetProxy, require_clear  # noqa: E402
 
 from .registry import API_BASE, KEY_ENV, model_family  # noqa: E402
 
@@ -114,15 +115,19 @@ class UnifiedBudget:
             self.control, upstream, lambda: os.environ.get(key_env, ""),
             max_tokens_default=4096, step_cap=self.max_steps, cost_cap_usd=cost_cap_usd,
         ).start()
-        if pools:
-            self.proxy.ledger.configure_pools(pools)
-        limits = self.ledger()
-        self.max_total_tokens = self.control.max_total_tokens = limits["maxTotalTokens"]
-        self.max_steps = limits["maxSteps"]
-        self.calls_path = self.org_dir / "model-calls.jsonl"
-        self.lock = threading.Lock()
-        self._recorded = set()
-        self.steps_used = self._count_steps()
+        try:
+            if pools:
+                self.proxy.ledger.configure_pools(pools)
+            limits = self.ledger()
+            self.max_total_tokens = self.control.max_total_tokens = limits["maxTotalTokens"]
+            self.max_steps = limits["maxSteps"]
+            self.calls_path = self.org_dir / "model-calls.jsonl"
+            self.lock = threading.Lock()
+            self._recorded = set()
+            self.steps_used = self._count_steps()
+        except BaseException:
+            self.proxy.stop()
+            raise
 
     def _count_steps(self) -> int:
         if not self.calls_path.exists():
@@ -145,6 +150,9 @@ class UnifiedBudget:
 
     def close(self) -> None:
         self.proxy.stop()
+
+    def verify_closed(self, summary: dict) -> None:
+        require_clear(self.proxy, summary)
 
     def ledger(self) -> dict:
         return self.proxy.ledger.snapshot()

@@ -20,7 +20,8 @@ from minisweagent.config import builtin_config_dir, get_config_from_spec  # noqa
 from minisweagent.exceptions import InterruptAgentFlow  # noqa: E402
 from minisweagent.models.litellm_model import LitellmModel  # noqa: E402
 
-from miniswe_adapter.budget_proxy import PLACEHOLDER_KEY, BudgetProxy  # noqa: E402
+from miniswe_adapter.budget_proxy import PLACEHOLDER_KEY
+from performance.lifecycle import LifecycleProxy as BudgetProxy, require_clear  # noqa: E402
 from miniswe_adapter.host_control import GatedModel, HostControl, atomic_write_json  # noqa: E402
 from miniswe_adapter.sandbox_env import BwrapCandidateEnvironment  # noqa: E402
 
@@ -98,20 +99,24 @@ def build(run_dir: Path, candidate: Path):
     proxy = BudgetProxy(control, upstream, lambda: os.environ.get(key_env, ""),
                         cost_cap_usd=float(cost_cap) if cost_cap else None,
                         require_known_cost=os.environ.get("MINISWE_REQUIRE_KNOWN_COST") == "1").start()
-    control.proxy = proxy
-    # mini-swe-agent / litellm only receive a non-secret placeholder; the proxy injects the real key in memory.
-    inner = LitellmModel(model_name="openai/deepseek-v4.1-flash-1214", cost_tracking="ignore_errors",
-                         context_window=128000,
-                         model_kwargs={"api_base": proxy.base_url, "api_key": PLACEHOLDER_KEY,
-                                       "max_tokens": 8192, "drop_params": False,
-                                       "extra_headers": {"User-Agent": "curl/8.5.0"},
-                                       "extra_body": {"thinking": {"type": "disabled"}}})
-    model = GatedModel(inner, control)
-    env = BwrapCandidateEnvironment(candidate, gate=control.gate, on_action=control.record_action)
-    agent_cfg = dict(cfg.get("agent", {}))
-    agent_cfg.update(step_limit=0, cost_limit=0, mode="yolo", output_path=run_dir / "trajectory.json")
-    agent = AtomicCheckpointAgent(model, env, **agent_cfg)
-    return control, agent
+    try:
+        control.proxy = proxy
+        # mini-swe-agent / litellm only receive a non-secret placeholder; the proxy injects the real key in memory.
+        inner = LitellmModel(model_name="openai/deepseek-v4.1-flash-1214", cost_tracking="ignore_errors",
+                             context_window=128000,
+                             model_kwargs={"api_base": proxy.base_url, "api_key": PLACEHOLDER_KEY,
+                                           "max_tokens": 8192, "drop_params": False,
+                                           "extra_headers": {"User-Agent": "curl/8.5.0"},
+                                           "extra_body": {"thinking": {"type": "disabled"}}})
+        model = GatedModel(inner, control)
+        env = BwrapCandidateEnvironment(candidate, gate=control.gate, on_action=control.record_action)
+        agent_cfg = dict(cfg.get("agent", {}))
+        agent_cfg.update(step_limit=0, cost_limit=0, mode="yolo", output_path=run_dir / "trajectory.json")
+        agent = AtomicCheckpointAgent(model, env, **agent_cfg)
+        return control, agent
+    except BaseException:
+        proxy.stop()
+        raise
 
 
 def main() -> None:
@@ -120,18 +125,20 @@ def main() -> None:
     pause_after = int(os.environ.get("MINISWE_PAUSE_AFTER_CALLS", "0") or 0)
     run_dir.mkdir(parents=True, exist_ok=True)
     control, agent = build(run_dir, candidate)
-    task = task_file.read_text(encoding="utf-8")
-    control.state["sessions"].append({"pid": os.getpid(), "resume": resume, "at": int(time.time())})
-    control.save_state()
-    t0 = time.monotonic()
-    traj = run_dir / "trajectory.json"
-    if resume and traj.exists():
-        result = continue_from_checkpoint(agent, json.loads(traj.read_text(encoding="utf-8")))
-    else:
-        agent.extra_template_vars |= {}
-        result = agent.run(task)
-    if getattr(control, "proxy", None) is not None:
+    try:
+        task = task_file.read_text(encoding="utf-8")
+        control.state["sessions"].append({"pid": os.getpid(), "resume": resume, "at": int(time.time())})
+        control.save_state()
+        t0 = time.monotonic()
+        traj = run_dir / "trajectory.json"
+        if resume and traj.exists():
+            result = continue_from_checkpoint(agent, json.loads(traj.read_text(encoding="utf-8")))
+        else:
+            agent.extra_template_vars |= {}
+            result = agent.run(task)
+    finally:
         control.proxy.stop()
+    require_clear(control.proxy)
     info = {"pid": os.getpid(), "resume": resume, "exitStatus": result.get("exit_status"),
             "wallSec": round(time.monotonic() - t0, 1), "usage": control.usage(),
             "sandboxActions": control.state["sandboxActions"], "stops": control.state["stops"]}

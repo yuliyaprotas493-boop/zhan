@@ -3,6 +3,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing,ExitStack
 import hashlib
+import argparse
 import json
 import os
 from pathlib import Path
@@ -20,18 +21,21 @@ import urllib.request
 HERE = Path(__file__).resolve()
 sys.path.insert(0,str(HERE.parents[1]/"backend"))
 from performance.lifecycle import BoundedProxy, require_clear
-from performance.measure import clock, hardware, mem
+from performance.measure import clock, hardware, mem, cgroup_value
 from stage_g.budget import _Control
 from stage_g.tests.mock_upstream import MockUpstream, chat_reply
 io = runpy.run_path(str(HERE.with_name("benchmark-batch3-performance.py")))["io"]
 
 
 def guard(width):
-    cg = Path("/sys/fs/cgroup")
     for name,need in (("memory",(1024+width*24)<<20),("pids",128+width*4)):
-        limit = (cg/(name+".max")).read_text().strip()
-        if limit!="max" and int(limit)-int((cg/(name+".current")).read_text()) < need:
-            raise RuntimeError("insufficient "+name)
+        limit = cgroup_value(name+".max")
+        if limit != "max":
+            current = cgroup_value(name+".current")
+            if not limit or not current or not limit.isdecimal() or not current.isdecimal():
+                raise RuntimeError("unknown cgroup capacity: "+name)
+            if int(limit)-int(current) < need:
+                raise RuntimeError("insufficient "+name)
     if width>128 or width<1 or resource.getrlimit(resource.RLIMIT_NOFILE)[0]<512+width*10:
         raise RuntimeError("width or descriptor limit")
 
@@ -122,10 +126,14 @@ def run(width):
 
 
 def main():
-    if len(sys.argv)==2:
-        print(json.dumps(run(int(sys.argv[1]))))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("child", type=int, nargs="?")
+    parser.add_argument("--widths", type=int, nargs="+", default=[1,4,8,16,32,64,128])
+    args = parser.parse_args()
+    if args.child is not None:
+        print(json.dumps(run(args.child)))
         return
-    widths=[4,8,16,32,64,128]
+    widths=args.widths
     print(json.dumps(dict(hardware=hardware(),widths=widths,pairs=3)),flush=True)
     for k in range(3):
         for width in widths[::-1] if k==1 else widths:
