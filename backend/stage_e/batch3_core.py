@@ -26,7 +26,7 @@ class Core(LocalUnit):
     """One shared assembly per isolated host. No scheduler, new ledger or model route."""
 
     def __init__(self, root, *, org_id, project_id, appoint, current, contract_for,
-                 review_for, cancelled, parallelism=2, retain=None, **deps):
+                 review_for, cancelled, parallelism=2, retain=None, release_temp=None, **deps):
         if not all(callable(f) for f in (appoint, current, contract_for, review_for, cancelled)):
             raise ValueError("host authority required")
         if type(parallelism) is not int or not 1 <= parallelism <= AUTHORITY["maxParallel"]:
@@ -34,10 +34,11 @@ class Core(LocalUnit):
         if not all(isinstance(value, str) and value.strip() for value in (org_id, project_id)):
             raise ValueError("host scope required")
         self.scope = dict(org_id=org_id, project_id=project_id)
-        self.retain = retain
+        self.retain, self.release_temp = retain, release_temp
         self.contract_for, self.review_for = contract_for, review_for
         self.active = ContextVar("worker")
-        super().__init__(root, **deps)
+        self.host_policy = deps.pop("policy")
+        super().__init__(root, policy=self.scoped_policy, **deps)
         # BudgetLedger retains one connection per calling thread until close.
         # Reuse only within this isolated host, including settlement lookups.
         self.pool = ThreadPoolExecutor(max_workers=parallelism, thread_name_prefix="core")
@@ -53,6 +54,44 @@ class Core(LocalUnit):
     def key(self, t):
         return dict(**self.scope, goal_id=t.goal_id, revision=t.revision, unit_id=t.unit_id,
                     attempt_id=t.attempt_id, invocation_id=t.invocation_id)
+
+    def scoped_policy(self, key, binding):
+        """Check C against the host grant before F can read a single source body."""
+        lease, guard, _ = self.active.get()
+        a = lease.appointment
+        t = a.ticket
+        if (key != self.key(t) or binding["member_id"] != a.member_id
+                or binding["assignment_ref"] != a.appointment_id or guard(lease) is not True
+                or self.delegation.cancelled(t) is not False):
+            return None
+        grant = self.host_policy(key.copy(), binding.copy())
+        if not grant:
+            return None
+        db = self.ports["C"].target.registry(key["org_id"])
+        current = db.current_controller(key["project_id"], t.goal_id, t.unit_id)
+        if (not current or current["member_id"] != a.member_id
+                or current["assignment_id"] != self.resolve(a.appointment_id)["assignment_id"]
+                or type(grant["epoch"]) is not int or grant["epoch"] != current["fence"]
+                or any(grant[field] != current[field] for field in ("runtime_id", "model_id"))):
+            return None
+        if t.group:
+            lead = db.get_member(a.group_lead)
+            member = db.get_member(a.member_id)
+            if (lead["kind"] != "formal" or lead["status"] != "active"
+                    or member["kind"] == "temporary" and member["parent_member_id"] != a.group_lead):
+                return None
+        return grant
+
+    def release_worker(self, lease):
+        """Only reclaim an explicitly dedicated one-invocation member after settlement."""
+        a = lease.appointment
+        key = self.key(a.ticket)
+        db = self.ports["C"].target.registry(key["org_id"])
+        member = db.get_member(a.member_id)
+        if (member["kind"] == "temporary" and member["cohort_id"] == key["invocation_id"]
+                and self.release_temp(key.copy(), a.member_id) is True):
+            return db.reclaim_temporary(a.member_id)["status"]
+        return "retained"
 
     def bind(self, a):
         t = a.ticket
@@ -163,8 +202,11 @@ class Core(LocalUnit):
             raise Refusal("REVIEW_FAILED")
         if not ref or result["review"] != "pass" or result["deliverable"] is not True:
             return None
+        reviewer = self.resolve(ref)["reviewer"]["member"]
+        if reviewer == lease.appointment.group_lead:
+            raise Refusal("REVIEWER_LED_TEAM")
         evidence.update(review_ref=ref, history_ref=updated["history_ref"])
-        return Verdict(t.invocation_id, artifact_digest, self.resolve(ref)["reviewer"]["member"], True)
+        return Verdict(t.invocation_id, artifact_digest, reviewer, True)
 
     def learn(self, lease, rec):
         """Only the existing member store retains evidence-backed, unconfirmed methods."""

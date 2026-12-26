@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import subprocess
 import sys
 import time
@@ -310,10 +311,14 @@ def integrity_report(wb: Workbench, m: dict, *, persist=True) -> dict:
     cache = g / "integrity-view-cache.json"
     try:
         c = json.loads(cache.read_text("utf-8"))
-        if c.get("seq") == seq and seq is not None:
-            return {"verdict": c.get("verdict")}
-    except (OSError, ValueError):
-        pass
+    except FileNotFoundError:
+        c = None
+    except (OSError, ValueError) as error:
+        logging.getLogger(__name__).warning("Integrity cache read failed (%s)", type(error).__name__)
+        c = None
+    if (isinstance(c, dict) and type(c.get("seq")) is int and c["seq"] == seq
+            and c.get("verdict") in ("PASS", "FAIL")):
+        return {"verdict": c["verdict"]}
     if seq is None or not persist:
         return {"verdict": None}
     state_file = g / ("env-state.json" if (m.get("executionMode") == "environment" and (g / "env-state.json").is_file()) else ("meta.json" if m.get("executionMode") == "environment" else "kernel-plan.json"))
@@ -328,8 +333,9 @@ def integrity_report(wb: Workbench, m: dict, *, persist=True) -> dict:
         verdict = None
     try:
         cache.write_text(json.dumps({"seq": seq, "verdict": verdict}), "utf-8")
-    except OSError:
-        pass
+    except OSError as error:
+        logging.getLogger(__name__).warning(
+            "Integrity cache write failed (%s)", type(error).__name__)
     return {"verdict": verdict}
 
 

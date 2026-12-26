@@ -282,6 +282,11 @@ def wave(wb, m, org, ready):
                 rec["settled"] = False
             if not rec["settled"]:
                 m["delegation"]["settlementPending"] = True
+            elif "coreScope" in m["delegation"] and ports.core.release_temp is not None:
+                try:
+                    rec["workerRelease"] = ports.core.release_worker(lease)
+                except Exception:
+                    rec["workerRelease"] = "unconfirmed"
         wb.save(m)
 
 

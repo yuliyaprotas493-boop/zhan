@@ -22,6 +22,7 @@ class Flow(TestCase):
         self.refs = self.root / "records"
         self.refs.mkdir()
         self.limit = 5
+        self.lead = None
         self.allowed = True
         self.open()
 
@@ -57,12 +58,18 @@ class Flow(TestCase):
         return (graph if text == "team" else one_write)(text, gid)
 
     def appoint(self, t):
-        m = self.db.create_member(t.unit_id, "engineering")["member_id"]
-        self.db.activate_member(m)
+        if self.lead is None:
+            self.lead = self.db.create_member("负责人", "engineering")["member_id"]
+            self.db.activate_member(self.lead)
+        m = self.lead
+        if t.group:
+            m = self.db.create_member(t.unit_id, "engineering", kind="temporary",
+                cohort_id=t.invocation_id, parent_member_id=self.lead)["member_id"]
+            self.db.activate_member(m)
         aid = self.db.assign_task(m, "p", t.goal_id, unit_ref=t.unit_id, authority_ref="host")["assignment_id"]
         ref = self.store("assignment", dict(**self.core.key(t), assignment_id=aid,
                                              runtime_id=t.invocation_id, model_id="rust"))
-        return Appointment(t, m, ref, time.time()+60, "lead" if t.group else None)
+        return Appointment(t, m, ref, time.time()+60, self.lead if t.group else None)
 
     def source(self, key):
         return self.store("source", dict(text="保存记录" if key["unit_id"] == "intake" else key["unit_id"]))
@@ -153,10 +160,13 @@ class Flow(TestCase):
     def test_fixture_fan_in(self):
         self.family = "fixture"
         self.core.review_for = self.fixture_review
+        self.core.release_temp = lambda *args: True
         m = self.submit("team")
         self.assertEqual(m["status"], "completed", m["log"])
         self.assertEqual(len(self.raw()), 3)
         for rec in m["delegation"]["history"]:
+            if rec["group"]:
+                self.assertEqual(self.db.get_member(rec["member_id"])["status"], "reclaimed")
             self.assertEqual(len(self.resolve(rec["verification"]["history_ref"])["participants"]), 3)
         self.assertEqual((self.files / "goal.txt").read_text(), "join")
 
@@ -182,7 +192,7 @@ class Flow(TestCase):
         def revoke(*args):
             self.allowed = False
             return policy(*args)
-        self.core.ports["F"].target.deps["policy"] = revoke
+        self.core.host_policy = revoke
         self.submit()
         self.assertFalse(self.allowed)
         self.assertEqual(self.raw(), [])
@@ -240,3 +250,42 @@ class Flow(TestCase):
         self.assertLessEqual(len(ledger._conns), 1 + self.core.delegation.parallelism)
         self.core.close()
         self.assertEqual(len(ledger._conns), 0)
+
+    def test_wrong_grant_cannot_resolve_source(self):
+        reads = []
+        original = self.core.ports["F"].target.deps["resolve"]
+        def track(ref):
+            reads.append(ref)
+            return original(ref)
+        self.core.ports["F"].target.deps["resolve"] = track
+        for field, value in (("epoch", True), ("runtime_id", "other"), ("model_id", "other")):
+            with self.subTest(field=field):
+                self.core.host_policy = lambda k, b: dict(self.policy(k, b), **{field:value})
+                view = self.wb.submit("保存记录", request_id=field)
+                self.assertEqual(view["status"], "blocked")
+                self.assertEqual(reads, [])
+                self.assertEqual(self.raw(), [])
+
+    def test_team_lead_cannot_sign_own_group(self):
+        self.family = "fixture"
+        def lookup(key, bundle):
+            row = self.resolve(self.fixture_review(key, bundle))
+            row["reviewer"]["member"] = self.lead
+            return self.store("review", row)
+        self.core.review_for = lookup
+        m = self.submit("team")
+        self.assertEqual(m["status"], "blocked")
+        self.assertEqual(len(self.raw()), 2)
+        self.assertFalse((self.files / "goal.txt").exists())
+
+    def test_invalid_integrity_cache_never_promotes(self):
+        from .handoff import integrity_report
+        m = self.submit()
+        cache = self.wb.gdir(self.gid) / "integrity-view-cache.json"
+        for payload in ([], {"seq": True, "verdict": "PASS"}, {"seq": m["capsule"]["seq"], "verdict": 1}):
+            cache.write_text(json.dumps(payload))
+            self.assertIsNone(integrity_report(self.wb, m, persist=False)["verdict"])
+        cache.write_text("{")
+        with self.assertLogs("stage_e.handoff", level="WARNING"):
+            self.assertIsNone(integrity_report(self.wb, m, persist=False)["verdict"])
+        self.assertEqual(cache.read_text(), "{")
