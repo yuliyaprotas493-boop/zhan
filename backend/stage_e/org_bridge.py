@@ -153,7 +153,8 @@ def review(wb, m, rec, lease):
     artifacts, digest = manifest(files, rec["outputs"])
     if digest != rec["artifact_digest"]:
         raise ValueError("changed candidate")
-    verdict = wb.delegation.review(lease, digest, tuple(artifacts))
+    kwargs = {"bundle": rec["bundle"]} if "coreScope" in m["delegation"] else {}
+    verdict = wb.delegation.review(lease, digest, tuple(artifacts), **kwargs)
     if verdict is None:
         return
     if (not isinstance(verdict, Verdict) or verdict.approved is not True
@@ -174,7 +175,12 @@ def restore_lease(rec):
 
 
 def finish(wb, m, org, lease, rec, result):
-    summary, output = result
+    if "coreScope" in m["delegation"]:
+        summary, output, evidence = result
+        if summary["status"] == "succeeded":
+            rec["bundle"] = evidence["bundle"]
+    else:
+        summary, output = result
     uid = rec["unit_id"]
     t = lease.appointment.ticket
     status = summary["status"]
@@ -250,7 +256,8 @@ def wave(wb, m, org, ready):
         wb.apply_receipts(m, starts)
         wb.save(m)
         with ThreadPoolExecutor(max_workers=len(leases)) as pool:
-            jobs = [pool.submit(dispatch, ports, lease, copy.deepcopy(wb.unit(m, rec["unit_id"])["run"]),
+            worker = ports.core.worker if "coreScope" in m["delegation"] else lambda *args: dispatch(ports, *args)
+            jobs = [pool.submit(worker, lease, copy.deepcopy(wb.unit(m, rec["unit_id"])["run"]),
                                 wb.gdir(m["goalId"]), lambda l: authorized(wb, m, org, l))
                     for lease, rec in leases]
             results = [job.result() for job in jobs]
@@ -284,8 +291,14 @@ def check_evidence(wb, m, status, final):
         rec = by_unit.get(uid, {})
         if rec.get("phase") != "reviewed":
             raise ValueError("review evidence missing")
-        if final and manifest(wb.gdir(m["goalId"]) / "files", rec["outputs"])[1] != rec["artifact_digest"]:
-            raise ValueError("reviewed output changed")
+        if final:
+            artifacts, digest = manifest(wb.gdir(m["goalId"]) / "files", rec["outputs"])
+            if digest != rec["artifact_digest"]:
+                raise ValueError("reviewed output changed")
+            if "coreScope" in data:
+                verdict = wb.delegation.review(restore_lease(rec), digest, tuple(artifacts), bundle=rec["bundle"])
+                if verdict is None or asdict(verdict) != rec["review"]:
+                    raise ValueError("final review no longer current")
 
 
 def advance(wb, m, org):
@@ -298,6 +311,8 @@ def advance(wb, m, org):
         if not isinstance(wb.delegation, Ports) or not all(callable(getattr(wb.delegation, name))
                 for name in ("appoint", "reserve", "authorized", "settle", "receive", "review", "cancelled")):
             raise ValueError("delegation adapters required")
+        if data.get("coreScope") != getattr(wb.delegation, "core_scope", None):
+            raise ValueError("changed delegation authority")
         if data["plan"] != m["kernelPlan"]["structureDigest"] or not data.get("stations"):
             raise ValueError("plan requires new admission")
         for _ in range(len(m["proposal"]["units"]) * 2 + 1):

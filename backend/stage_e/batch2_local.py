@@ -32,12 +32,15 @@ class LocalUnit:
             raise Refusal("WRONG_WORKSPACE")
         return self.folder(key) / "candidate"
 
+    def _output(self, key):
+        return "result.txt"
+
     def admit(self, key, data):
         work = self.resolve(data["work_ref"])
         ctx = self.resolve(data["context_ref"])
         contract = self.resolve(work["contract_ref"])
         return (work["capability"] == "fn.fs.write" and work["dependencies"] == []
-                and work["write_set"] == work["outputs"] == contract["outputs"] == ["result.txt"]
+                and work["write_set"] == work["outputs"] == contract["outputs"] == [self._output(key)]
                 and contract["scope"] == scope(key) and work["resources"] == STEP
                 and hashlib.sha256(ctx["text"].encode()).hexdigest() == contract["expected_sha256"])
 
@@ -46,8 +49,8 @@ class LocalUnit:
         ws = folder / "candidate"
         ws.mkdir(parents=True, exist_ok=False)
         inv = key["invocation_id"]
-        run = dict(capabilityId="fn.fs.write",input=dict(path="result.txt",content=ctx["text"]),
-                   outputs=["result.txt"])
+        run = dict(capabilityId="fn.fs.write",input=dict(path=self._output(key),content=ctx["text"]),
+                   outputs=[self._output(key)])
         result = execution.invoke(inv,run,ws,folder / "runtime")
         raw = execution.read_receipt(inv,folder / "runtime")
         if raw["status"] != result["status"] or raw["capabilityId"] != run["capabilityId"]:
@@ -64,7 +67,7 @@ class LocalUnit:
             if not re.fullmatch("[A-Za-z0-9_-][A-Za-z0-9_.:-]{0,159}",key[field]):
                 raise Refusal("INVALID_IDENTIFIER")
         contract = self.resolve(contract_ref)
-        if (contract["scope"] != scope(key) or contract["outputs"] != ["result.txt"]
+        if (contract["scope"] != scope(key) or contract["outputs"] != [self._output(key)]
                 or contract["checks"] != {"content":["sha256"]} or set(contract["clauses"]) != {"content"}):
             raise Refusal("UNSUPPORTED_CONTRACT")
         if call(self.ports,key,"B","lookup")["state"] != "absent":
@@ -109,7 +112,7 @@ class LocalUnit:
         history = call(self.ports,key,"C","history")
         candidate = self.store("candidate",dict(key=key,contract_ref=contract_ref,deleted=[],
                                receipt_ref=result["receipt_ref"],**verified))
-        passed = self.resolve(snap["manifest_ref"]) == {"result.txt": contract["expected_sha256"]}
+        passed = self.resolve(snap["manifest_ref"]) == {self._output(key): contract["expected_sha256"]}
         check = self.store("tool",dict(candidate_ref=candidate,contract_ref=contract_ref,
                             clause_id="content",kind="sha256",passed=passed))
         bundle = dict(contract_ref=contract_ref,candidate_ref=candidate,**snap,

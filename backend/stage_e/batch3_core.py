@@ -1,0 +1,125 @@
+"""Private, opt-in Workbench adapter. Authority, records and review remain host-owned."""
+from contextvars import ContextVar
+from dataclasses import dataclass
+from hashlib import sha256
+from shutil import copyfile
+
+from batch2_protocol import Refusal, digest
+from stage_g.dispatch import Lease, Ports, Verdict, dispatch, manifest, valid_until
+from . import execution
+from .batch2_dispatch import call
+from .batch2_local import LocalUnit, STEP
+
+
+@dataclass(frozen=True)
+class _Bound(Ports):
+    core: object = None
+
+    @property
+    def core_scope(self):
+        return self.core.scope.copy()
+
+
+class Core(LocalUnit):
+    """One shared assembly per isolated host. No scheduler, new ledger or model route."""
+
+    def __init__(self, root, *, org_id, project_id, appoint, current, contract_for,
+                 review_for, cancelled, parallelism=2, **deps):
+        if not all(callable(f) for f in (appoint, current, contract_for, review_for, cancelled)):
+            raise ValueError("host authority required")
+        self.scope = dict(org_id=org_id, project_id=project_id)
+        self.contract_for, self.review_for = contract_for, review_for
+        self.active = ContextVar("worker")
+        super().__init__(root, **deps)
+        # The outer handle identifies the appointment only. A alone reserves and settles B.
+        self.delegation = _Bound(appoint, self.bind, current, self.accounted, self.review,
+                                 self.execute, cancelled, parallelism, core=self)
+
+    def key(self, t):
+        return dict(**self.scope, goal_id=t.goal_id, revision=t.revision, unit_id=t.unit_id,
+                    attempt_id=t.attempt_id, invocation_id=t.invocation_id)
+
+    def bind(self, a):
+        t = a.ticket
+        if t.capability != "fn.fs.write" or len(t.outputs) != 1:
+            raise ValueError("unsupported delegated effect")
+        return Lease(a, digest([self.key(t), a.appointment_id]), a.expires_at)
+
+    def accounted(self, lease, summary):
+        key = self.key(lease.appointment.ticket)
+        row = call(self.ports, key, "B", "lookup")
+        if summary["status"] in ("not_sent", "denied", "cancelled"):
+            return row["state"] in ("absent", "released")
+        return (summary["status"] in ("succeeded", "failed") and row["state"] == "settled"
+                and row["usage"] == STEP)
+
+    def _output(self, key):
+        lease, guard, _ = self.active.get()
+        t = lease.appointment.ticket
+        if key != self.key(t):
+            raise Refusal("WRONG_TICKET")
+        return t.outputs[0]
+
+    def admit(self, key, data):
+        lease, guard, _ = self.active.get()
+        return (super().admit(key, data) and guard(lease) is True
+                and self.delegation.cancelled(lease.appointment.ticket) is False
+                and valid_until(lease.expires_at))
+
+    def worker(self, lease, run, goal, guard):
+        evidence = {}
+        token = self.active.set((lease, guard, evidence))
+        try:
+            summary, files = dispatch(self.delegation, lease, run, goal, guard)
+            return summary, files, evidence
+        finally:
+            self.active.reset(token)
+
+    def execute(self, lease, run, candidate, runtime):
+        a = lease.appointment
+        t = a.ticket
+        key = self.key(t)
+        path = self._output(key)
+        ref = self.contract_for(t)
+        contract = self.resolve(ref)
+        text = run["input"]["content"]
+        if (run != dict(capabilityId="fn.fs.write", input=dict(path=path, content=text), outputs=[path])
+                or contract["plan_digest"] != t.plan_digest or contract["run_digest"] != t.run_digest
+                or contract["key"] != key or contract["review_required"] is not True
+                or contract["expected_sha256"] != sha256(text.encode()).hexdigest()):
+            raise Refusal("UNBOUND_WORK")
+        result = self.run(key, ref, a.appointment_id, a.member_id)
+        raw = execution.read_receipt(t.invocation_id, self.folder(key) / "runtime")
+        if result["state"] == "succeeded":
+            if result["verdict"]["machine"] != "pass":
+                raise Refusal("CHECK_FAILED")
+            src = self.folder(key) / "candidate"
+            raw["_artifacts"], _ = manifest(src, t.outputs)
+            dest = candidate / path
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            copyfile(src / path, dest)
+            self.active.get()[2]["bundle"] = result["bundle"]
+        return raw
+
+    def review(self, lease, artifact_digest, artifacts, *, bundle):
+        """Refresh full participation before looking up a signature, including siblings."""
+        t = lease.appointment.ticket
+        key = self.key(t)
+        record = self.resolve(bundle["candidate_ref"])
+        proof = self.resolve(record["receipt_ref"])
+        contract = self.resolve(bundle["contract_ref"])
+        if (contract["key"] != key or contract["plan_digest"] != t.plan_digest
+                or contract["run_digest"] != t.run_digest or contract["outputs"] != list(t.outputs)
+                or contract["review_required"] is not True or proof["key"] != key
+                or sha256(self.raw(key)).hexdigest() != proof["raw"]["receipt_sha256"]
+                or {a["path"]: a["sha256"] for a in artifacts} != self.resolve(bundle["manifest_ref"])):
+            raise Refusal("EVIDENCE_CHANGED")
+        history = call(self.ports, key, "C", "history")
+        updated = dict(bundle, history_ref=history["history_ref"])
+        ref = self.review_for(key.copy(), updated.copy())
+        result = self.evaluate(key, updated, review_ref=ref)
+        if result["machine"] != "pass" or result["review"] == "fail":
+            raise Refusal("REVIEW_FAILED")
+        if not ref or result["review"] != "pass" or result["deliverable"] is not True:
+            return None
+        return Verdict(t.invocation_id, artifact_digest, self.resolve(ref)["reviewer"]["member"], True)

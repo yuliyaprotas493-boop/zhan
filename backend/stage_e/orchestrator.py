@@ -182,6 +182,8 @@ class Workbench:
             from .station_plan import delegated_layout
             m["executionMode"] = "delegated"
             m["delegation"] = delegated_layout(planned)
+            if getattr(self.delegation, "core_scope", None):
+                m["delegation"]["coreScope"] = self.delegation.core_scope
             if d_goal_id:
                 m["delegation"]["authorityGoal"] = d_goal_id
         req = kernel_request(gid, text, 1, planned["proposal"])
