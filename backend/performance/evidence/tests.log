@@ -1,0 +1,66 @@
+test_damaged_records (performance.test_batch2_e.Fallback.test_damaged_records) ... ok
+test_watch_unavailable (performance.test_batch2_e.Fallback.test_watch_unavailable) ... ok
+test_delta_and_fallback (performance.test_batch2_e.Journal.test_delta_and_fallback) ... ok
+test_final_read_detects_out_of_contract_mmap (performance.test_batch2_e.Journal.test_final_read_detects_out_of_contract_mmap) ... ok
+test_hardlink_topology_and_rename (performance.test_batch2_e.Journal.test_hardlink_topology_and_rename) ... ok
+test_lost_notification (performance.test_batch2_e.Journal.test_lost_notification) ... ok
+test_multiple_writes_and_empty_scan (performance.test_batch2_e.Journal.test_multiple_writes_and_empty_scan) ... ok
+test_new_directory (performance.test_batch2_e.Journal.test_new_directory) ... ok
+test_no_scan_during_write (performance.test_batch2_e.Journal.test_no_scan_during_write) ... ok
+test_overflow (performance.test_batch2_e.Journal.test_overflow) ... ok
+test_partial_write (performance.test_batch2_e.Journal.test_partial_write) ... ok
+test_root_replaced (performance.test_batch2_e.Journal.test_root_replaced) ... ok
+test_undeclared_write (performance.test_batch2_e.Journal.test_undeclared_write) ... ok
+test_same_content_write_is_not_an_artifact (performance.test_batch2_e.Measurement.test_same_content_write_is_not_an_artifact) ... ok
+test_cache_corruption_does_not_pass_verification (performance.test_batch2_e.Portable.test_cache_corruption_does_not_pass_verification) ... ok
+test_full_is_default_and_does_not_reuse (performance.test_batch2_e.Portable.test_full_is_default_and_does_not_reuse) ... ok
+test_hardlink_not_cached (performance.test_batch2_e.Portable.test_hardlink_not_cached) ... ok
+test_mid_read_replacement (performance.test_batch2_e.Portable.test_mid_read_replacement) ... ok
+test_nested_and_ordered (performance.test_batch2_e.Portable.test_nested_and_ordered) ... ok
+test_no_descent_into_ignored_directory (performance.test_batch2_e.Portable.test_no_descent_into_ignored_directory) ... ok
+test_randomized_differential (performance.test_batch2_e.Portable.test_randomized_differential) ... ok
+test_activation_requires_matching_active_station (stage_g.tests.test_admission.Admission.test_activation_requires_matching_active_station) ... ok
+test_advisory_legacy (stage_g.tests.test_admission.Admission.test_advisory_legacy) ... ok
+test_bad_receipt (stage_g.tests.test_admission.Admission.test_bad_receipt) ... ok
+test_bad_verdict (stage_g.tests.test_admission.Admission.test_bad_verdict) ... ok
+test_completion_failure_blocks_dependent (stage_g.tests.test_admission.Admission.test_completion_failure_blocks_dependent) ... ok
+test_current_independent_review (stage_g.tests.test_admission.Admission.test_current_independent_review) ... ok
+test_failed_review (stage_g.tests.test_admission.Admission.test_failed_review) ... ok
+test_failed_worker_blocks_dependent (stage_g.tests.test_admission.Admission.test_failed_worker_blocks_dependent) ... ok
+test_invalid_proposals (stage_g.tests.test_admission.Admission.test_invalid_proposals) ... ok
+test_missing_artifact (stage_g.tests.test_admission.Admission.test_missing_artifact) ... ok
+test_missing_dependency (stage_g.tests.test_admission.Admission.test_missing_dependency) ... ok
+test_missing_review (stage_g.tests.test_admission.Admission.test_missing_review) ... ok
+test_prior_review_cannot_pass_new_generation (stage_g.tests.test_admission.Admission.test_prior_review_cannot_pass_new_generation) ... ok
+test_review_exception (stage_g.tests.test_admission.Admission.test_review_exception) ... ok
+test_same_family (stage_g.tests.test_admission.Admission.test_same_family) ... ok
+test_stale_candidate (stage_g.tests.test_admission.Admission.test_stale_candidate) ... ok
+test_wrong_response_family (stage_g.tests.test_admission.Admission.test_wrong_response_family) ... ok
+test_incomplete_review (stage_g.tests.test_scan.Scans.test_incomplete_review) ... ok
+test_mismatch_stops_and_reverts (stage_g.tests.test_scan.Scans.test_mismatch_stops_and_reverts) ... ok
+test_undeclared_writes_and_renames (stage_g.tests.test_scan.Scans.test_undeclared_writes_and_renames) ... ok
+test_artifact_receipts_sha256 (stage_g.tests.test_stage_g.BudgetAndArtifacts.test_artifact_receipts_sha256) ... ok
+test_step_cap_blocks_host_calls (stage_g.tests.test_stage_g.BudgetAndArtifacts.test_step_cap_blocks_host_calls) ... ok
+test_unified_cap_blocks_before_forward_and_cost_null (stage_g.tests.test_stage_g.BudgetAndArtifacts.test_unified_cap_blocks_before_forward_and_cost_null) ... ok
+test_failed_acceptance_triggers_reorganization_preserving_artifacts (stage_g.tests.test_stage_g.OrgFlow.test_failed_acceptance_triggers_reorganization_preserving_artifacts) ... ok
+test_invalid_model_plan_is_rejected_without_execution (stage_g.tests.test_stage_g.OrgFlow.test_invalid_model_plan_is_rejected_without_execution) ... ok
+test_team_run_handoff_review_label_and_budget (stage_g.tests.test_stage_g.OrgFlow.test_team_run_handoff_review_label_and_budget) ... ok
+test_admission_rejects_authority_violations (stage_g.tests.test_stage_g.PlannerAdmission.test_admission_rejects_authority_violations) ... ok
+test_dynamic_team_and_solo_admitted (stage_g.tests.test_stage_g.PlannerAdmission.test_dynamic_team_and_solo_admitted) ... ok
+test_failed_probe_recorded_and_missing_key_unavailable (stage_g.tests.test_stage_g.RegistryHonesty.test_failed_probe_recorded_and_missing_key_unavailable) ... ok
+test_listed_is_unverified_and_cost_null (stage_g.tests.test_stage_g.RegistryHonesty.test_listed_is_unverified_and_cost_null) ... ok
+test_review_independence_labels (stage_g.tests.test_stage_g.RegistryHonesty.test_review_independence_labels) ... ok
+test_post_requires_same_origin_and_authorized_workspace (stage_g.tests.test_stage_g.SameOriginApi.test_post_requires_same_origin_and_authorized_workspace) ... ok
+test_reads_require_token_and_return_real_records (stage_g.tests.test_stage_g.SameOriginApi.test_reads_require_token_and_return_real_records) ... ok
+test_unknown_usage_reservation_is_included_in_ledger_totals (stage_g.tests.test_stage_g.SameOriginApi.test_unknown_usage_reservation_is_included_in_ledger_totals)
+A forwarded non-200 call with unknown usage must be counted in spent tokens and unknown calls. ... ok
+test_empty_data_dir_and_get_is_read_only (stage_g.tests.test_stage_g_api.StageGApiStability.test_empty_data_dir_and_get_is_read_only) ... ok
+test_list_order_is_deterministic_and_concurrent_reads_agree (stage_g.tests.test_stage_g_api.StageGApiStability.test_list_order_is_deterministic_and_concurrent_reads_agree) ... ok
+test_malformed_org_id_is_clean_json (stage_g.tests.test_stage_g_api.StageGApiStability.test_malformed_org_id_is_clean_json) ... ok
+test_post_rejects_invalid_json_oversized_and_missing_fields (stage_g.tests.test_stage_g_api.StageGApiStability.test_post_rejects_invalid_json_oversized_and_missing_fields) ... ok
+test_session_cookie_path_covers_stage_g_reads (stage_g.tests.test_stage_g_api.StageGSessionCookiePath.test_session_cookie_path_covers_stage_g_reads) ... ok
+
+----------------------------------------------------------------------
+Ran 60 tests in 37.187s
+
+OK
