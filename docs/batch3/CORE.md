@@ -18,3 +18,13 @@
 实际改动仅 stage_e 的 orchestrator、org_bridge、batch2_local、batch3_core 和专项测试。受信宿主构造 Core 后将 core.delegation 传给 Workbench。appoint 返回已有 Appointment，其中 appointment_id 指向不可变任命，current 复核宿主权限。contract_for(ticket) 返回绑定 key、plan_digest、run_digest、单路径及内容 SHA 的合同引用，review_for(key,bundle) 只查签名。store/resolve 必须持久、线程安全且按授权隔离，authenticate 核验原件来源。固定私有根与组织项目。仅接受严格单路径 fn.fs.write，不启用默认路由。原件通过 Core.raw(key) 读取。独审必需，未签不放行。
 
 本地 Rust 1.90 release，PYTHONPATH=backend，STAGE_E_MODEL_ALLOW_PAID=0，STAGE_E_MODEL_ROUTE_FILE 为空。python3 -m unittest stage_e.test_batch2_joint stage_e.test_batch2_a_execution 基线 40/40，7.878 s。加 stage_e.test_batch3_core 和 stage_e.test_e2e_workbench 后 47/48，16.529 s。唯一失败为 test_full_chain_with_decision_pause_and_cold_handoff 要求远端不存在的 origin/task/d3-muse-validation 指向 7709819，保留断言。新测两例 0.857 s，分别一份和两份 Rust 原件，重复请求无新增，均停在独审。测试使用离线宿主身份、材料和授权，不代表生产认证或增益。
+
+## 阶段二 · 并发、恢复及经验
+
+补入 stage_e/handoff.py 内部冷接手和 batch3_measure.py。显式委派目标沿用同一受信绑定，换域拒绝。未签机器检查遇并发参与史变化仅有限刷新证据。独审查询须覆盖最新参与史，最后再次核对所有已发布产物与原件。签名引用只保存在私有目标历史。可选 retain(key, member_id, verification) 必须明确返回 True 才可提取当前正式成员的成功回执，写入原成员库的待审经验。单独审核前不可用。完成先落盘，学习写入中断可能缺候选，禁止重放。
+
+同上环境运行下列组合 119/119，32.143 s。有 Python 多线程进程 fork 弃用告警。独审通过、汇合与学习的正例仅用合成签名检查程序逻辑。真实 Rust 回执丢包测试保持 held 且不重发。未解决上阶段远端引用断言。
+
+    python3 -m unittest stage_e.test_batch3_core stage_e.test_batch2_host stage_e.test_batch2_joint stage_e.test_batch2_a_execution stage_e.test_batch1_flow stage_e.test_batch1_independent stage_e.test_member_binding members.test_batch2_c_members members.test_batch2_c_continuity members.test_batch2_c_port miniswe_adapter.test_batch2_b_send_once miniswe_adapter.test_batch2_b_budget_acceptance miniswe_adapter.test_batch2_b_mock_provider orca.test_batch2_b_budget_bridge verification.test_batch2_d_verification
+
+python3 -m stage_e.batch3_measure 交替运行一工位与两工位，计时从提交到两份真实文件待审，含冷目标、临时库，不含独审等待或汇合。pairs.jsonl 十对中位数 330.84 / 265.65 ms，单个执行器回执峰值最高 1600 KiB，双工位 3/10 观察到 execution.invoke 调用区间重叠，不能推出 Rust 内部 CPU 同时执行。每次 2 份原件，无模型。早期与回归并跑六对见 pairs-under-load.jsonl，中位数 577.16 / 504.98 ms。均不代表生产有效产出。回退沿用停发与对账流程，保留经验原件，关闭 retain。

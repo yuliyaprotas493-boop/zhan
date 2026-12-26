@@ -123,6 +123,8 @@ def cold_handoff(wb: Workbench, gid: str) -> dict:
     fresh.authority_config = getattr(wb, "authority_config", None)
     g = fresh.gdir(gid)
     m = fresh.meta(gid)
+    if (m.get("delegation") or {}).get("coreScope"):
+        fresh.delegation = wb.delegation
     if not m.get("capsule"):
         raise ValueError("现场未封存或有未决动作，请先核对，禁止自动重放")
     report = resume_mod.resume(g / "continuity", artifacts_base=g / "files", repo=REPO)

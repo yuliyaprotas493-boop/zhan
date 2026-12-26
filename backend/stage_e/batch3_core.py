@@ -24,10 +24,11 @@ class Core(LocalUnit):
     """One shared assembly per isolated host. No scheduler, new ledger or model route."""
 
     def __init__(self, root, *, org_id, project_id, appoint, current, contract_for,
-                 review_for, cancelled, parallelism=2, **deps):
+                 review_for, cancelled, parallelism=2, retain=None, **deps):
         if not all(callable(f) for f in (appoint, current, contract_for, review_for, cancelled)):
             raise ValueError("host authority required")
         self.scope = dict(org_id=org_id, project_id=project_id)
+        self.retain = retain
         self.contract_for, self.review_for = contract_for, review_for
         self.active = ContextVar("worker")
         super().__init__(root, **deps)
@@ -101,7 +102,21 @@ class Core(LocalUnit):
             self.active.get()[2]["bundle"] = result["bundle"]
         return raw
 
-    def review(self, lease, artifact_digest, artifacts, *, bundle):
+    def evaluate(self, key, bundle, **kwargs):
+        # A sibling may finish between C.history and D. Refresh only the unsigned
+        # machine check. Never carry a review over to a different history.
+        if kwargs or self.active.get(None) is None:
+            return super().evaluate(key, bundle, **kwargs)
+        for _ in range(self.delegation.parallelism):
+            try:
+                return super().evaluate(key, bundle)
+            except Refusal as exc:
+                if str(exc) != "HISTORY_CHANGED":
+                    raise
+                bundle["history_ref"] = call(self.ports, key, "C", "history")["history_ref"]
+        return super().evaluate(key, bundle)
+
+    def review(self, lease, artifact_digest, artifacts, *, bundle, evidence):
         """Refresh full participation before looking up a signature, including siblings."""
         t = lease.appointment.ticket
         key = self.key(t)
@@ -122,4 +137,29 @@ class Core(LocalUnit):
             raise Refusal("REVIEW_FAILED")
         if not ref or result["review"] != "pass" or result["deliverable"] is not True:
             return None
+        evidence.update(review_ref=ref, history_ref=updated["history_ref"])
         return Verdict(t.invocation_id, artifact_digest, self.resolve(ref)["reviewer"]["member"], True)
+
+    def learn(self, lease, rec):
+        """Only the existing member store retains evidence-backed, unconfirmed methods."""
+        a = lease.appointment
+        t = a.ticket
+        key = self.key(t)
+        if self.retain(key.copy(), a.member_id, rec["verification"].copy()) is not True:
+            return "not_authorized"
+        db = self.ports["C"].target.registry(key["org_id"])
+        if db.get_member(a.member_id)["kind"] != "formal":
+            return "temporary"
+        source = f"stage-e://{t.goal_id}/runtime/receipts/{t.invocation_id}"
+        facts = db.task_facts(key["project_id"], t.goal_id)
+        fact, = (f for f in facts if f["event_type"] == "receipt" and f["member_id"] == a.member_id
+                 and f["unit_ref"] == t.unit_id and f["source_ref"] == source and f["outcome"] == "succeeded")
+        evidence = [dict(kind="task_receipt", ref=source, sha256=sha256(self.raw(key)).hexdigest())]
+        if fact["evidence"] != evidence or fact["late"]:
+            raise Refusal("EVIDENCE_CHANGED")
+        row = db.propose_experience(a.member_id, key["project_id"], applies_to=[t.capability],
+            method="用已授权的单一文本生成隔离副本，双读清单并核对约定摘要后交付。",
+            conditions="仅适用于指定路径与预期内容摘要的本地文本写入。",
+            counterexamples="来源撤回、跨项目或摘要不符时禁止复用。",
+            evidence=evidence, outcome="useful", model_scope=fact["model_id"])
+        return row["experience_id"]

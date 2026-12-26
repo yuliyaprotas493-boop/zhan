@@ -1,0 +1,12 @@
+{"pair": 0, "width": 1, "wall_ms": 594.220856, "overlap_ms": 0.0, "peak_worker_kib": 1588, "receipts": 2, "status": "awaiting_review"}
+{"pair": 0, "width": 2, "wall_ms": 464.723321, "overlap_ms": 0.766729, "peak_worker_kib": 1496, "receipts": 2, "status": "awaiting_review"}
+{"pair": 1, "width": 2, "wall_ms": 434.099299, "overlap_ms": 0.0, "peak_worker_kib": 1516, "receipts": 2, "status": "awaiting_review"}
+{"pair": 1, "width": 1, "wall_ms": 560.103147, "overlap_ms": 0.0, "peak_worker_kib": 1596, "receipts": 2, "status": "awaiting_review"}
+{"pair": 2, "width": 1, "wall_ms": 506.01676, "overlap_ms": 0.0, "peak_worker_kib": 1596, "receipts": 2, "status": "awaiting_review"}
+{"pair": 2, "width": 2, "wall_ms": 545.244488, "overlap_ms": 2.573392, "peak_worker_kib": 1524, "receipts": 2, "status": "awaiting_review"}
+{"pair": 3, "width": 2, "wall_ms": 593.258889, "overlap_ms": 0.0, "peak_worker_kib": 1596, "receipts": 2, "status": "awaiting_review"}
+{"pair": 3, "width": 1, "wall_ms": 816.200189, "overlap_ms": 0.0, "peak_worker_kib": 1592, "receipts": 2, "status": "awaiting_review"}
+{"pair": 4, "width": 1, "wall_ms": 672.064904, "overlap_ms": 0.0, "peak_worker_kib": 1488, "receipts": 2, "status": "awaiting_review"}
+{"pair": 4, "width": 2, "wall_ms": 385.362387, "overlap_ms": 0.0, "peak_worker_kib": 1564, "receipts": 2, "status": "awaiting_review"}
+{"pair": 5, "width": 2, "wall_ms": 608.947541, "overlap_ms": 0.0, "peak_worker_kib": 1592, "receipts": 2, "status": "awaiting_review"}
+{"pair": 5, "width": 1, "wall_ms": 461.202668, "overlap_ms": 0.0, "peak_worker_kib": 1596, "receipts": 2, "status": "awaiting_review"}

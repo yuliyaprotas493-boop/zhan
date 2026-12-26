@@ -117,3 +117,112 @@ class Flow(TestCase):
         for name in ("left", "right"):
             self.assertEqual((self.files / name).read_text(), name)
         self.assertFalse((self.files / "goal.txt").exists())
+
+    def fixture_review(self, key, bundle):
+        # Synthetic authority record solely for testing D and downstream gates.
+        from verification.core import GoalVersion
+        contract = self.resolve(bundle["contract_ref"])
+        goal = GoalVersion(key["revision"], contract["clauses"])
+        return self.store("review", dict(candidate_ref=bundle["candidate_ref"],
+            contract_ref=bundle["contract_ref"], history_ref=bundle["history_ref"], substitute=False,
+            reviewer=dict(member="test-review", instance="test-instance", family=self.family),
+            covered=["content"], clause_hashes=goal.clause_hashes, verdict="pass", reviewed_deleted=[]))
+
+    def test_fixture_review_gate_and_learning(self):
+        self.family = "rust"
+        self.core.review_for = self.fixture_review
+        self.core.retain = lambda *args: True
+        m = self.submit()
+        self.assertEqual(m["status"], "awaiting_review")
+        rec, = m["delegation"]["history"]
+        member = rec["member_id"]
+        self.assertFalse(self.db.list_experiences(member, "p", include_candidates=True))
+        self.family = "fixture"
+        self.wb.advance(self.gid)
+        m = self.wb.meta(self.gid)
+        self.assertEqual(m["status"], "completed", m["log"])
+        rec, = m["delegation"]["history"]
+        self.wb.advance(self.gid)
+        row, = self.db.list_experiences(member, "p", include_candidates=True)
+        self.assertEqual(rec["learning"], row["experience_id"])
+        self.assertEqual(row["status"], "candidate")
+        self.assertFalse(self.db.list_experiences(member, "p"))
+        self.assertFalse(self.db.list_experiences(member, "foreign", include_candidates=True))
+        self.assertEqual(len(self.raw()), 1)
+
+    def test_fixture_fan_in(self):
+        self.family = "fixture"
+        self.core.review_for = self.fixture_review
+        m = self.submit("team")
+        self.assertEqual(m["status"], "completed", m["log"])
+        self.assertEqual(len(self.raw()), 3)
+        for rec in m["delegation"]["history"]:
+            self.assertEqual(len(self.resolve(rec["verification"]["history_ref"])["participants"]), 3)
+        self.assertEqual((self.files / "goal.txt").read_text(), "join")
+
+    def test_budget_denied(self):
+        self.limit = 0
+        self.open()
+        m = self.submit()
+        self.assertNotEqual(m["status"], "completed")
+        self.assertEqual(self.raw(), [])
+        self.assertFalse((self.files / "goal.txt").exists())
+
+    def test_raw_drift(self):
+        self.submit()
+        self.raw()[0].write_text("{}")
+        self.wb.advance(self.gid)
+        self.assertEqual(self.wb.meta(self.gid)["status"], "blocked")
+        self.assertEqual(len(self.raw()), 1)
+
+    def test_revoke_at_compile(self):
+        policy = self.policy
+        def revoke(*args):
+            self.allowed = False
+            return policy(*args)
+        self.core.ports["F"].target.deps["policy"] = revoke
+        self.submit()
+        self.assertFalse(self.allowed)
+        self.assertEqual(self.raw(), [])
+
+    def test_lost_reply(self):
+        send = self.core.ports["A"].target.deps["receive"]
+        def lost(*args):
+            send(*args)
+            raise TimeoutError()
+        self.core.ports["A"].target.deps["receive"] = lost
+        m = self.submit()
+        self.assertEqual(m["status"], "needs_reconcile")
+        self.open()
+        self.wb.advance(self.gid)
+        self.assertEqual(len(self.raw()), 1)
+        self.assertFalse((self.files / "goal.txt").exists())
+        from .org_bridge import restore_lease
+        from .batch2_dispatch import call
+        t = restore_lease(m["delegation"]["history"][0]).appointment.ticket
+        self.assertEqual(call(self.core.ports, self.core.key(t), "B", "lookup")["state"], "held")
+
+    def test_cold_handoff_and_scope_fence(self):
+        from .handoff import cold_handoff
+        self.submit("team")
+        view = cold_handoff(self.wb, self.gid)
+        self.assertEqual(view["handoff"]["rerunCompletedUnits"], [])
+        self.assertEqual(len(self.raw()), 2)
+        self.open()
+        self.core.scope["project_id"] = "foreign"
+        self.wb.advance(self.gid)
+        self.assertEqual(self.wb.meta(self.gid)["status"], "blocked")
+        self.assertEqual(len(self.raw()), 2)
+
+    def test_concurrent_effect_boundaries(self):
+        from threading import Barrier
+        both = Barrier(2, timeout=5)
+        send = self.core.ports["A"].target.deps["receive"]
+        def concurrent(*args):
+            both.wait()
+            return send(*args)
+        self.core.ports["A"].target.deps["receive"] = concurrent
+        m = self.submit("team")
+        self.assertEqual(m["status"], "awaiting_review", m["log"])
+        self.assertEqual(len(self.raw()), 2)
+        self.assertEqual(len({path.parent.parent.parent for path in self.raw()}), 2)

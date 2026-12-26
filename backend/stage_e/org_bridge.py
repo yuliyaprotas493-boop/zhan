@@ -153,7 +153,7 @@ def review(wb, m, rec, lease):
     artifacts, digest = manifest(files, rec["outputs"])
     if digest != rec["artifact_digest"]:
         raise ValueError("changed candidate")
-    kwargs = {"bundle": rec["bundle"]} if "coreScope" in m["delegation"] else {}
+    kwargs = {"bundle": rec["bundle"], "evidence": rec.setdefault("verification", {})} if "coreScope" in m["delegation"] else {}
     verdict = wb.delegation.review(lease, digest, tuple(artifacts), **kwargs)
     if verdict is None:
         return
@@ -296,7 +296,8 @@ def check_evidence(wb, m, status, final):
             if digest != rec["artifact_digest"]:
                 raise ValueError("reviewed output changed")
             if "coreScope" in data:
-                verdict = wb.delegation.review(restore_lease(rec), digest, tuple(artifacts), bundle=rec["bundle"])
+                verdict = wb.delegation.review(restore_lease(rec), digest, tuple(artifacts),
+                                               bundle=rec["bundle"], evidence=rec["verification"])
                 if verdict is None or asdict(verdict) != rec["review"]:
                     raise ValueError("final review no longer current")
 
@@ -344,6 +345,15 @@ def advance(wb, m, org):
                 complete_finished_stations(wb, m, org)
                 m["status"] = "completed"
                 wb.event(gid, "goal_completed")
+                if "coreScope" in data and wb.delegation.core.retain is not None:
+                    # Persist completion first. A crash must never replay a learning write.
+                    wb.save(m)
+                    for rec in data["history"]:
+                        if rec["phase"] == "reviewed":
+                            try:
+                                rec["learning"] = wb.delegation.core.learn(restore_lease(rec), rec)
+                            except Exception:
+                                rec["learning"] = "unconfirmed"
                 break
             deps = {u["id"]: u["dependsOn"] for u in m["kernelPlan"]["execution"]["units"]}
             failed = [uid for uid, s in status.items() if s == "failed"]
