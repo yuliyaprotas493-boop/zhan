@@ -177,7 +177,7 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
   // A confirmed @-selection can leave an empty editor. Keep the room's
   // routing on reload without advertising an empty message as unfinished.
   const hasRoute = Object.values(books).some(({draft:d})=>d.mode || d.to);
-  const {saved:encrypted,recovery,retry,scope} = useBookDraft(confirmed,hasDraft || hasRoute || feishuDraft ?
+  const {saved:encrypted,recovery,retry,scope,warning:draftWarning,acknowledge:checkDraft} = useBookDraft(confirmed,hasDraft || hasRoute || feishuDraft ?
     JSON.stringify({version:1, books, outbox, assembly, invitations, feishuDraft, active:current && asTopic(current)}) : "",restore,discussionView);
   const enabled=confirmed && recovery==="ready";
   const settle = (room:string,requestId:string) => setOutbox(old => {
@@ -228,26 +228,38 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
     refreshNow();
   };
   const delivery=useDeliveryBook(personal,enabled ? scope : undefined,api,{
-    pending:post=>setOutbox(old=>old[post.room]?.requestId===post.requestId ? old : {...old,[post.room]:post}),
+    pending:post=>setOutbox(old=>old[post.room] ? old : {...old,[post.room]:post}),
     complete,issue:reload,
   });
   const ticket=delivery.entries.find(t=>t.post.requestId===pending?.requestId);
   useEffect(()=>{
-    // A sibling tab may have received the exact receipt while this surface was hidden.
+    if (!api || !scope || !enabled || saving.current) return;
+    let live=true;
+    // A sibling may replace a delivered ticket with a later one while this tab sleeps.
+    // Keep the original id locked until its exact receipt (or return) is proven.
+    // A later revision in the same room is never itself evidence of delivery.
     for (const item of delivery.entries) {
       const staged=outbox[item.post.room];
-      if (item.phase==="delivered" && staged?.requestId===item.post.requestId && !saving.current)
-        complete(staged);
+      if (!staged) continue;
+      if (staged.requestId===item.post.requestId) {
+        if (item.phase==="delivered") complete(staged);
+      } else if (navigator.onLine && !delivery.returns.some(r=>r.requestId===staged.requestId && r.room===staged.room)) {
+        void api.registered(staged).then(registered=>{
+          if (live && registered) {complete(staged);delivery.check();}
+        }).catch(e=>{if (live && e instanceof ConversationError && e.denied) reload(e);});
+      }
     }
     // A missing row is ambiguous. Only a receipt for this exact request may
     // unlock the other window. Never touch a different request or its editor.
-    if (!saving.current) for (const item of delivery.returns) {
+    for (const item of delivery.returns) {
       if (outbox[item.room]?.requestId!==item.requestId) continue;
       settle(item.room,item.requestId);
+      delivery.check();
       if (current?.id===item.room) setError(item.kept ?
         "已在另一窗口取回。原文可在历史的发件箱中查看。" : "原请求已停止，未继续投递。");
     }
-  },[delivery.entries,delivery.returns,outbox,busy]);
+    return ()=>{live=false;};
+  },[delivery.entries,delivery.returns,outbox,busy,enabled,scope,api]);
   useLayoutEffect(() => {
     seq.current++;
     epoch.current++;
@@ -663,7 +675,7 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
   return {lane, setLane, panel, setPanel, query:confirmed ? query : "", setQuery, directory, bots,
     rooms:enabled ? rooms : [], current:enabled ? current : undefined, saved:enabled ? saved : undefined, turns,
     recovery:confirmed ? recovery : "ready",retryRecovery:retry,
-    books:confirmed ? books : {} as Books, draft, encrypted, itemLabel,
+    books:confirmed ? books : {} as Books, draft, encrypted, draftWarning, checkDraft, itemLabel,
     resumeItem:enabled && nextItem ? {pending:"room" in nextItem,label:itemLabel(nextItem)} : undefined,
     unsettled:confirmed ? unsettled : [], assembly:confirmed ? assembly : {} as Assembly, assemble, connect, setTool, jump, pin,
     templates:requestTool("templates"), activity:requestTool("activity"), device:requestTool("device"), skills:requestTool("skills"),

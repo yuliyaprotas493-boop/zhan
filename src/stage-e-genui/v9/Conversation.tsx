@@ -294,6 +294,8 @@ export function Conversation({m, close}:BookProps) {
       {running && <div className="room-wait" role="status"><span>{replyProgress(jobs,o.bots)}
         <WaitTime started={last?.id===o.saved?.latest ? last?.at : undefined}/>，可离开对话。</span>
         <button type="button" aria-label="停止回复" onClick={() => void o.stop(o.saved!)}>停止</button></div>}
+      {o.draftWarning && <div className="room-wait" role="alert">{o.draftWarning}
+        {o.encrypted && <button type="button" onClick={o.checkDraft}>知道了</button>}</div>}
       {!o.busy && (o.error || notice || o.pending) && <div role="status" className="room-wait">
         {o.ticket ? phaseNote[o.ticket.phase] : o.error || notice || "原消息送达情况待核对。"}
         {o.ticket?.phase==="dead" && <button type="button" onClick={()=>void o.delivery.retry(o.ticket!)}>重新排队</button>}

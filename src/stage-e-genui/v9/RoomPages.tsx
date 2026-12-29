@@ -173,7 +173,7 @@ export function WritingPage({m,close}:BookProps) {
     <textarea ref={editor} className="room-editor" aria-label="创作文稿" maxLength={30000} value={page}
       onChange={e => {tell("");remember("");askClear(false);o.edit({page:e.target.value});}}
       placeholder="在这里起草，或把对话中的一句话放进来。选中需要的段落，再带回对话。"/>
-    <p className="org-hint" role="status">{notice || (page.length+" 字 · "+(o.encrypted ? "本次连接内可刷新续写" : "只在当前页面编辑")+"，可下载留存")}</p>
+    <p className="org-hint" role="status">{o.draftWarning || notice || (page.length+" 字 · "+(o.encrypted ? "本次连接内可刷新续写" : "只在当前页面编辑")+"，可下载留存")}</p>
     <div className="room-actions">
       <button type="button" onClick={close}>返回</button>
       <button type="button" disabled={!page} onClick={() => void safeCopyText(passage()).then(ok => tell(ok ? "已复制" : "请选中文字复制"))}>复制</button>

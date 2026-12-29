@@ -161,6 +161,8 @@ export function OrganizationHome({m}:Props) {
       : !o.directory ? <button type="button" className="org-link" onClick={o.refreshNow}>重新读取成员名册</button> : <>
       {recent && <>
         {muse && (!q || pinned || contacts.includes(muse)) && <Contact m={m} person={muse} room={pinned}/>}
+        {o.draftWarning && <p role="alert" className="org-hint">{o.draftWarning}
+          {o.encrypted && <button type="button" className="org-link" onClick={o.checkDraft}>知道了</button>}</p>}
         {!q && o.enabled && o.hasDraft && <button type="button" className="org-forward"
           onClick={() => m.enterAiBook(m.space,o.resumeDraft())}>
           <span>{o.resumeItem?.pending ? "核对未确认的消息" : o.resumeItem ? "继续编辑草稿" : "继续筹备"}</span>

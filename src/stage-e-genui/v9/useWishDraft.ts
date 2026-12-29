@@ -4,6 +4,10 @@ import { discardScope, type DeliveryScope } from "./deliveryJournal";
 
 const wish = "zhan.v9.wish.reload";
 const book = "zhan.v9.book.reload";
+// One slot spans many 30,000-character documents. Bound the unencrypted JSON
+// below one origin's usual sessionStorage allowance even for CJK and base64.
+const bookLimit=768*1024;
+const changed=book+".pending";
 const data = new TextEncoder();
 const isReload = () => (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type === "reload";
 
@@ -15,6 +19,7 @@ export function clearWishDraft() {
 let currentBox="";
 export function clearBookDraft() {
   erase(book);
+  erase(changed);
   if (currentBox) void discardScope(currentBox).catch(()=>{ /* Session removal also destroys the key. */ });
   currentBox="";
 }
@@ -54,7 +59,7 @@ export function useWishDraft(enabled: boolean, hidden: boolean, text: string, se
 }
 
 export function useBookDraft(enabled:boolean, text:string, restore:(state:string)=>void,discussionView?:string) {
-  return useSealedDraft(book,120000,enabled,false,text,restore,discussionView);
+  return useSealedDraft(book,bookLimit,enabled,false,text,restore,discussionView);
 }
 
 function useSealedDraft(slot:string, limit:number, enabled:boolean, hidden:boolean, text:string,
@@ -62,6 +67,8 @@ function useSealedDraft(slot:string, limit:number, enabled:boolean, hidden:boole
   const [scope, setKey] = useState<DeliveryScope | null>(null);
   const key=scope?.key;
   const [saved, setSaved] = useState("");
+  const [writeError, failed] = useState(false);
+  const [previous, reloaded] = useState(false);
   // The book is one envelope containing many rooms and unknown receipts.
   // Editing a different room before opening it could replace the whole envelope.
   const [recovery,status] = useState<"ready"|"reading"|"failed">(()=>
@@ -88,7 +95,12 @@ function useSealedDraft(slot:string, limit:number, enabled:boolean, hidden:boole
         try { restored = await recover(next.key,slot,limit); } catch { /* A different session cannot read this draft. */ }
       }
       if (!alive) return;
-      if (pristine.current && restored) setText(restored);
+      if (pristine.current && restored) {
+        if (slot===book) {
+          try { reloaded(sessionStorage.getItem(changed)==="1"); } catch { reloaded(true); }
+        }
+        setText(restored);
+      }
       if (slot===book) currentBox=next.box;
       status("ready");
       setKey(next);
@@ -98,10 +110,20 @@ function useSealedDraft(slot:string, limit:number, enabled:boolean, hidden:boole
 
   useLayoutEffect(() => {
     if (!enabled || !key) return;
-    // A cleared or newer draft must not be replaced by a slower previous write.
-    erase(slot);
     setSaved("");
-    if (!text || hidden || text.length > limit) return;
+    failed(false);
+    if (!text || hidden) {
+      erase(slot);
+      if (slot===book) erase(changed);
+      return;
+    }
+    // setItem replaces a value atomically. Never delete all previous rooms
+    // before encryption, size checks or a quota failure. The one-bit marker
+    // lets an interrupted reload distinguish the last good copy from current edits.
+    if (slot===book) {
+      try { sessionStorage.setItem(changed,"1"); } catch { /* The payload may still fit. */ }
+    } else erase(slot);
+    if (text.length > limit) {failed(true); return;}
     let alive = true;
     const iv = crypto.getRandomValues(new Uint8Array(12));
     void crypto.subtle.encrypt({name:"AES-GCM", iv, additionalData:data.encode(slot)}, key, data.encode(text))
@@ -114,10 +136,16 @@ function useSealedDraft(slot:string, limit:number, enabled:boolean, hidden:boole
         for (let offset = 0; offset < bytes.length; offset += 16384)
           raw += String.fromCharCode(...bytes.subarray(offset, offset+16384));
         sessionStorage.setItem(slot, btoa(raw));
+        if (slot===book) {
+          try {sessionStorage.setItem(changed,"0");} catch {erase(changed);}
+        }
         setSaved(text);
-      }).catch(() => { /* No plaintext fallback. */ });
+      }).catch(() => { if (alive) failed(true); });
     return () => { alive = false; };
   }, [enabled, key, hidden, text, slot, limit]);
   return {saved:enabled && !hidden && !!key && !!text && text === saved,recovery,retry,
-    scope:enabled && scope?.box ? scope : undefined};
+    warning:enabled && !!key && slot===book && (writeError ?
+      "草稿未能完整保存。请先下载文稿或复制新内容，再刷新页面。" :
+      previous ? "上次写入中断，已恢复最后保存的草稿。发送前请核对内容。" : ""),
+    acknowledge:()=>reloaded(false),scope:enabled && scope?.box ? scope : undefined};
 }
