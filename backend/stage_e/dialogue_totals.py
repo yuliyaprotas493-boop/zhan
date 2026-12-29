@@ -50,6 +50,29 @@ def free_terms(question):
         for s in clauses)]
 
 
+_SUPPLIED = re.compile(r"(?:本次|此次|已确定)?([一-龥]{1,10}?)(?:已|是|为)?(?:免费|无偿)(?:提供|借用|领取)?")
+_UNCLEAR = re.compile(r"不|未|没|无|并非|想|可否|能否|都|再|暂|试|部分")
+
+
+def supplied_items(question):
+    """Only stand-alone clauses in the current turn, never quoted text or guesses.
+
+    Names are extracted user data and may not be appended to trusted instructions.
+    """
+    if ("免费" not in question and "无偿" not in question) or any(x.search(question) for x in
+            (_AMBIGUOUS, _DIFFERENT_SCOPE, _SEPARATE)) or re.search(r"原价|买赠|折扣|抵扣|活动期间|押金|另付|换购",question):
+        return []
+    result=[]
+    for piece in _CLOSED.split(question):
+        match=_SUPPLIED.fullmatch(piece.strip())
+        if not match or _UNCLEAR.search(match[1]) or question.count(match[1])!=1:
+            continue
+        name=match[1]
+        if not any(re.fullmatch(aliases,name) for aliases in _FEES.values()):
+            result.append(name)
+    return result[:5]
+
+
 _COUNTERS = "张|本|份|台|辆|套|桶|人|袋|件|只|组|箱|块|瓶|包|杯|盒|页|枚|次|个"
 _ASKED_UNIT = re.compile(r"(?:几|多少)\s*("+_COUNTERS+r")(?=[？?。，,！!；;、\s]|$)")
 _SHORT_QUANTITY = re.compile(r"\s*[0-9零〇一二三四五六七八九十百千万两]+\s*("+_COUNTERS+r")\s*[。.!！]?\s*")
@@ -69,6 +92,16 @@ def contradictions(question,reply):
     short = _SHORT_QUANTITY.fullmatch(reply)
     if unit and short and short[1] != unit:
         warnings.append(f"你问的是几{unit}，回答用的是“{short[1]}”，请核对单位。")
+    for name in supplied_items(question):
+        purchase = re.compile(r"(?:购买|买|采购|订购|购置|添置)(?:一[套个批张台只])?"+
+                              re.escape(name)+r"(?=$|[：:！! ]|以|来|用于|便于)")
+        for piece in _SPLIT.split(reply):
+            if (_NEGATED.search(piece) or _AMBIGUOUS.search(piece)
+                    or re.search("无需|不用|别|曾|原建议|此前|转述|已经|买过",piece)):
+                continue
+            if purchase.search(piece.strip()):
+                warnings.append(f"你已说明{name}免费。这里又建议购买，请先核对是否还需采购。")
+                break
     for name in free_terms(question):
         for piece in _SPLIT.split(reply):
             if _NEGATED.search(piece) or _GROUPED.search(piece):

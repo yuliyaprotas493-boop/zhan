@@ -1,6 +1,6 @@
 from unittest import TestCase
 
-from .dialogue_totals import contradictions, cross_check, free_terms, requested_unit
+from .dialogue_totals import contradictions, cross_check, free_terms, requested_unit, supplied_items
 
 
 class DiscussionTotals(TestCase):
@@ -14,6 +14,17 @@ class DiscussionTotals(TestCase):
         for question in ("一共几本，几页？", "那几张展签怎么办？", "翻译“几张？”", "每组几页？请换算成张"):
             self.assertIsNone(requested_unit(question))
             self.assertFalse(contradictions(question,"4组。"))
+
+    def test_purchase_advice_for_newly_free_items(self):
+        question="沿用刚才的预算，书架免费。先做哪件事？不超过三十字。"
+        self.assertEqual(supplied_items(question),["书架"])
+        self.assertIn("建议购买",contradictions(question,"预算建议：先买书架。书架免费，优先确保书籍存放基础。")[0])
+        self.assertTrue(contradictions("投影仪已免费提供。请重新安排。","优先采购一台投影仪。"))
+        for reply in ("不必买书架。","先买书架配件。","先买书。", "之前建议买书架，现在不用了。", "请问是否购买书架？"):
+            self.assertFalse(contradictions(question,reply))
+        for text in ("书架免费吗？", "如果纸张免费，该怎么分？","书架免费，书架另收押金。",
+                     "书架免费，仅限首日。","上次说“书架免费”。","投影仪不免费。", "书架免费试用七天。"):
+            self.assertEqual(supplied_items(text),[])
 
     def test_free_service_conflict_does_not_depend_on_which_member_speaks(self):
         q="小区旧书交换会有40人，场地免费。物料预算300元，怎么安排？请给出分项金额，留出机动金，100字以内。"

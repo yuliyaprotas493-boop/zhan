@@ -5,7 +5,7 @@ import re
 from batch2_protocol import digest
 from . import offline_inference as local
 from .dialogue_roles import length_limit, SPECIALTIES, LEAD
-from .dialogue_totals import free_terms, requested_unit
+from .dialogue_totals import free_terms, requested_unit, supplied_items
 
 _SYSTEM = (
     "你在参与中文对话。所有角色和分工只供研讨，不代表任命或授权。"
@@ -62,6 +62,13 @@ def _request(fingerprint, bot, text, history, context, assignment="", *, meter=N
                    "只说一个要点，保留完整词语，能省的修饰语都去掉。")
     elif limit and limit<=150:
         system += f"整段最多{limit}字，含标点，尽量用{limit*3//4}字答完。"
+    supplied = supplied_items(text)
+    if supplied:
+        # The names are untrusted user input. Preserve the previous conversation
+        # without turning a superseded purchase recommendation into a new goal.
+        data["用户本次明确免费的项目"] = supplied
+        system += ("按本次最新条件重新安排。免费提供的物品不用再买，"
+                   "如前文建议购买它，撤销那项建议，说明余下最该做的一件事。")
     exempt = free_terms(text)
     if exempt:
         # Terms come exclusively from the closed list, never raw user text.
