@@ -193,6 +193,34 @@ class DiscussionTotals(TestCase):
                             "方案甲。最终方案：纸张200元、机动金200元。"):
             self.assertNotIn("proposal",cross_check(q,alternative,synthesis=True) or {})
 
+    def test_a_balanced_total_does_not_clear_a_missing_or_changed_reserve(self):
+        q="物料预算300元，怎么安排？请给分项金额，预留备用金190元。"
+        for start,lead in (("物料预算300元。分项：", True), ("最终方案：", True), ("",False)):
+            for line, expected in (("备用金90元","列为 90 元"),("茶歇90元","未找到同名分项")):
+                report = cross_check(q,start+"宣传单100元，横幅110元，"+line+"。",synthesis=lead)
+                self.assertTrue(report["attention"])
+                self.assertIn("备用金为 190 元",report["note"])
+                self.assertIn(expected,report["note"])
+                self.assertNotIn("proposal",report)
+            correct = cross_check(q,start+"宣传单100元，横幅10元，备用金190元。",synthesis=lead)
+            self.assertFalse(correct["attention"])
+            over = cross_check(q,start+"宣传单100元，横幅110元，备用金190元。",synthesis=lead)
+            self.assertTrue(over["attention"])
+            self.assertIn("超出",over["note"])
+            self.assertNotIn("proposal",over)
+
+    def test_unadjustable_amounts_do_not_disable_overrun_checks(self):
+        q="物料预算300元，怎么安排？请给分项金额，"
+        reply="物料预算300元。分项：宣传单100元，运费110元，备用金190元。"
+        for restriction in ("备用金不得调整","其他支出含邮费20元","留出备用金？",
+                            "运费免费，运费免费，留出备用金","运费免费，留出备用金"):
+            report = cross_check(q+restriction,reply,synthesis=True)
+            self.assertTrue(report["attention"])
+            self.assertIn("超出",report["note"])
+            self.assertNotIn("proposal",report)
+        for uncertain in ("预留备用金190元？","预留备用金190元，预留备用金180元","预留备用金190元，另计"):
+            self.assertIsNone(cross_check(q+uncertain,reply,synthesis=True))
+
     def test_included_items_are_a_partial_list_not_a_second_budget(self):
         q = "场地免费。物料预算300元，怎么安排？请给出分项金额。"
         reply = "场地0元，物料300元含宣传单50元、横幅30元、饮用水100元、机动金50元。"

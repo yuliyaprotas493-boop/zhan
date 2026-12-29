@@ -256,8 +256,16 @@ def journey(ui):
             assert replies[-1]['contextMeter']['required']==2
             assert [r['contextMeter']['included'] for r in replies]==[0,0,2]
             if 'totals' in replies[-1]:
-                assert replies[-1]['totals']['scope']=='final'
+                report = replies[-1]['totals']
+                assert report['scope']=='final'
                 expect(ui.log).to_contain_text('最终方案复算')
+                ui.row['allocationCheck'] = report
+                if report.get('proposal'):
+                    assert report['attention'] is True
+                    proposal = ui.log.locator('.room-proposal').last
+                    expect(proposal).to_have_text('可选调整　'+report['proposal'])
+                    proposal.scroll_into_view_if_needed()
+                    ui.shot('allocation')
             assert all('场地费100元' not in r['text'] or r.get('conflicts') or '无需场地费' in r['text']
                        for r in replies)
             assert len({r['assignment'] for r in replies}) == 3

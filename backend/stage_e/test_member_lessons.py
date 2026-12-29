@@ -63,6 +63,15 @@ class Lessons(TestCase):
         return self.request("confirmed",source={k:source[k] for k in ("topic","head","revision")},
                             method="按实际报名人数采购")
 
+    def test_owner_reserve_survives_recalculation_and_blocks_learning(self):
+        question = "物料预算300元，怎么安排？请给分项金额，预留备用金190元。"
+        for item in ("备用金90元","茶歇90元","备用金190元"):
+            with self.book._db(write=True) as db:
+                db.execute("UPDATE dialogue_turns SET text=?, mode='brief' WHERE id=?", (question,self.turn))
+                db.execute("UPDATE dialogue_work SET result=? WHERE turn=?",
+                           (store.encode(dict(text="最终方案：宣传单100元，横幅110元，"+item+"。")),self.turn))
+            self.assertEqual(self.load()["item"]["blocked"],"原回复存在待核对的数值")
+
     def test_explicit_evidence_replay_and_scope(self):
         page = lessons.handle(self.service,dict(room=self.room))
         self.assertFalse(page["liveDispatch"] or page["actionAllowed"])

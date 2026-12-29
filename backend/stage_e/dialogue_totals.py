@@ -249,8 +249,34 @@ _REQUEST = re.compile(r"(?:请)?(?:(?:如何|怎么)(?:安排|分配|分|花)|(?
                       r"(?:分项(?:金额|清单|明细)?|明细|清单)|(?:控制在|不超过)?[0-9]{1,4}字(?:以内|内)?)")
 _LIMIT_LINE = re.compile(r"[一-龥]{0,10}预算\s*(?:为|是|：|:)?\s*"+_PRICE)
 _ATTENDANCE = re.compile(r"[一-龥]{0,16}(?:参加人数|有|预计)\d{1,6}人")
-_FIXED_RESERVE = re.compile(rf"(?:请)?(?:预留|留出|留)(?:一笔)?(?:{_BUFFER.pattern})"+_PRICE)
+_FIXED_RESERVE = re.compile(rf"(?:请)?(?:预留|留出|留)(?:一笔)?({_BUFFER.pattern})\s*"+_PRICE)
+_LOCK = re.compile(rf"(?:(?:{_BUFFER.pattern})?不得调整|不得调整(?:{_BUFFER.pattern})?)")
+_INCLUDED_FEE = re.compile(r"(?:其他支出|费用|开支)(?:中)?(?:含|包含|包括)([一-龥]{1,6})\s*"+_PRICE)
 
+
+def _requirements(question):
+    """Keep an owner's exact amounts separate from the single budget cap."""
+    fixed = {}
+    constraints = False
+    remaining = []
+    for clause in _SPLIT.split(question):
+        piece = clause.strip()
+        match = _FIXED_RESERVE.fullmatch(piece) or _INCLUDED_FEE.fullmatch(piece)
+        if match and not re.search(re.escape(piece)+r"\s*[?？]",question):
+            if match[1] in fixed or _SKIP.search(match[1]):
+                return question, {}, True
+            fixed[match[1]] = Decimal(match[2])
+            constraints = True
+        elif _LOCK.fullmatch(piece):
+            constraints = True
+        else:
+            remaining.append(piece)
+    if not constraints:
+        return question, {}, False
+    rest = "，".join(remaining)
+    if _AMBIGUOUS.search(rest) or _DIFFERENT_SCOPE.search(rest):
+        return question, {}, True
+    return rest, fixed, True
 
 
 def _allowance(question, items, cap, total):
@@ -259,13 +285,19 @@ def _allowance(question, items, cap, total):
     if len(names)!=1:
         return None
     name = names[0]
+    if re.search(name+r"\s*[?？]",question):
+        return None
     requested = False
     for piece in _SPLIT.split(question):
         piece = piece.strip()
         if re.fullmatch(r"(?:请)?(?:留出|预留|留)(?:一笔)?"+name,piece):
             requested = True
+        elif free_terms(piece):
+            for term in free_terms(piece):
+                if term not in free_terms(question) or any(re.search(_FEES[term],key) for key in items):
+                    return None
         elif piece and not (_REQUEST.fullmatch(piece) or _LIMIT_LINE.fullmatch(piece)
-                            or _ATTENDANCE.fullmatch(piece) or free_terms(piece)):
+                            or _ATTENDANCE.fullmatch(piece)):
             # Other clauses may constrain priorities, costs or the reserve.
             return None
     if not requested or name not in items or sum(bool(_BUFFER.search(key)) for key in items)!=1:
@@ -285,17 +317,9 @@ def cross_check(question, reply, *, synthesis=False):
             return balance
     # Scope qualifications apply to the whole answer, also before the lead's
     # final list. A separately funded reserve is not part of the same cap.
-    # Only a closed, single final list may be compared when the owner
-    # specifies an exact reserve. Its amount is inside the budget, not a
-    # second cap, and must never become a suggestion to change that reserve.
-    fixed_reserve = False
-    if synthesis and not _FINAL.search(reply):
-        clauses = [p.strip() for p in _SPLIT.split(question)]
-        fixed = [p for p in clauses if _FIXED_RESERVE.fullmatch(p) or
-                 p in ("不得调整","不得调整备用金","不得调整机动金","不得调整应急金")]
-        if fixed and len(fixed)==len(set(fixed)) and sum("元" in x for x in fixed)<=1:
-            question = "，".join(p for p in clauses if p not in fixed)
-            fixed_reserve = True
+    # A specified reserve is an item within the cap. Removing it from the
+    # cap search must not discard the obligation to check the exact amount.
+    question, fixed, restricted = _requirements(question)
     inline = not synthesis and bool(_INLINE.search(reply))
     explicit = synthesis and bool(_FINAL.search(reply))
     if inline or (synthesis and not explicit):
@@ -359,7 +383,8 @@ def cross_check(question, reply, *, synthesis=False):
         piece = piece.strip()
         reserve = re.fullmatch(r"(?:预留|留出|留)"+_PRICE+r"(?:作为|作)?(?:机动金?|备用金?|应急金?)",piece)
         if reserve:
-            piece = "机动金"+reserve[1]+"元"
+            label = re.search(r"(?:机动|备用|应急)金?",piece)[0]
+            piece = label+reserve[1]+"元"
         match = _ITEM.fullmatch(piece)
         if not match or _SKIP.search(match[1]) or not re.search(r"[一-龥A-Za-z]",match[1]):
             if synthesis:
@@ -388,12 +413,17 @@ def cross_check(question, reply, *, synthesis=False):
     mismatch = not extra and stated is not None and stated!=total
     if mismatch:
         result = f"列出的分项合计 {display(total)} 元，与回复写的 {display(stated)} 元不同。"+result
+    for name, required in fixed.items():
+        if items.get(name) != required:
+            observed = f"列为 {display(items[name])} 元" if name in items else "未找到同名分项"
+            result += f"你指定的{name}为 {display(required)} 元，回复中{observed}，请核对。"
+            mismatch = True
     report = dict(calculation=expression, note=result,
                   attention=extra or mismatch or total>cap or ((synthesis or inline) and total!=cap),
                   **({"scope":"final"} if synthesis else {}))
     # A closing list following several competing suggestions is not sufficient
     # to infer an adjustable amount. Use only a single, completely parsed budget.
-    if synthesis and not explicit and not fixed_reserve and not mismatch and total>cap:
+    if synthesis and not explicit and not restricted and not mismatch and total>cap:
         proposal = _allowance(question,items,cap,total)
         if proposal:
             report["proposal"] = proposal
