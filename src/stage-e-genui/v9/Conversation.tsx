@@ -259,9 +259,9 @@ export function Conversation({m, close}:BookProps) {
               {r.conflicts?.map(message=><p className="org-hint" key={message}>
                 <strong>与原话核对　</strong>{message}</p>)}
               {r.totals && <details open={r.totals.attention} className="room-total">
-                <summary>{r.totals.scope==="final" ? "最终方案复算" : "本机复算"} · {r.totals.note}</summary>
+                <summary>{r.totals.scope==="balance" ? "余额核对" : r.totals.scope==="final" ? "最终方案复算" : "本机复算"} · {r.totals.note}</summary>
                 <span>{r.totals.calculation}</span>
-                <small>{r.totals.scope==="final" ? "只计最终方案中明确列出的金额，未叠加前面的提议。" : "按明确列出的元数相加，仅供核对。"}</small>
+                <small>{r.totals.scope==="balance" ? "依据你的原话，用预算减去数量与单价的乘积。保留成员原答。" : r.totals.scope==="final" ? "只计最终方案中明确列出的金额，未叠加前面的提议。" : "按明确列出的元数相加，仅供核对。"}</small>
               </details>}
               <MarkBadge entry={t.marks?.[r.actor]}/>
               {options(t.id,r.actor,t.turn)}

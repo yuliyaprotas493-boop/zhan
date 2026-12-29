@@ -48,6 +48,52 @@ class DiscussionTotals(TestCase):
         self.assertIsNone(cross_check("物料预算300元，请分项，预留另计。","物料300元，预留50元。"))
         self.assertIsNone(cross_check("物料预算300元，请分项。","物料300元，预留50元，另算。"))
 
+    def test_single_purchase_balance_checks_member_and_lead_independently(self):
+        q = "书房有300元，买十本书，每本20元，还剩多少？请用一句话答。"
+        for synthesis in (False,True):
+            wrong = cross_check(q,"书房剩余50元。",synthesis=synthesis)
+            self.assertEqual(wrong, dict(scope="balance", calculation="300 − 10 × 20 = 100 元",
+                note="按提问复算，余额为 100 元，与回复写的 50 元不同。", attention=True))
+            right = cross_check(q,"书房购买十本20元的书花费200元，剩余100元。",synthesis=synthesis)
+            self.assertEqual(right, dict(scope="balance", calculation=wrong["calculation"],
+                note="按提问复算，余额为 100 元，与回复一致。", attention=False))
+
+    def test_balance_uses_exact_yuan_and_bound_quantity(self):
+        for q, reply, expected, attention in (
+            ("我有三百元，买了两件衣服，每件一百零五元，还剩多少钱？","我还剩九十元钱。","300 − 2 × 105 = 90 元",False),
+            ("有 1 元, 买3张卡, 每张 10 分, 剩多少分?","剩下70分","1 − 3 × 0.1 = 0.7 元",False),
+            ("预算为0.30元，订购三份纸，单价0.1元，余额是多少？","余额为零元。","0.3 − 3 × 0.1 = 0 元",False),
+            ("有一千零一十元，每台单价为二百三十五元，购买四台机器，还剩多少元？",
+             "共花940元，余额是六十元。","1010 − 4 × 235 = 70 元",True),
+            ("现有100元，采购十二盒粉笔，每盒8.05元，剩余多少？","剩3.40元","100 − 12 × 8.05 = 3.4 元",False),
+            ("有20元，买三支笔，2.5元/支，还剩多少？","12.5元。","20 − 3 × 2.5 = 12.5 元",False),
+            ("共有两百元，买十一张票，每张十九元，还剩多少钱？","还剩九元","200 − 11 × 19 = -9 元",True)):
+            with self.subTest(question=q):
+                result = cross_check(q,reply)
+                self.assertEqual(result["scope"],"balance")
+                self.assertEqual(result["calculation"],expected)
+                self.assertIs(result["attention"],attention)
+
+    def test_balance_rejects_unbound_units_more_charges_and_other_claims(self):
+        q = "有100元，买3包纸，每包20元，剩多少钱？"
+        for bad in ("没有100元","若有100元","每人有100元","据说有100元","有1 00元","有一百二元",
+                    "有100美元","有100","有100元和30元","有0元"):
+            self.assertIsNone(cross_check(q.replace("有100元",bad),"剩40元"),bad)
+        for bad in ("买0包纸","买3包纸和笔","买3包纸再买笔","买2到3包纸","买3.5包纸","买三四包纸",
+                    "买3包纸赠笔","买3包纸，另有运费","买3包纸和2包笔"):
+            self.assertIsNone(cross_check(q.replace("买3包纸",bad),"剩40元"),bad)
+        for bad in ("每箱20元","20元/箱","每包20","每包20.001元","每包20元打折","约20元","每包20元，另付1元",
+                    "每包20或30元","每包20元，第二包免费","每包20元，满减5元"):
+            self.assertIsNone(cross_check(q.replace("每包20元",bad),"剩40元"),bad)
+        for bad in ("还剩几包纸","一共多少钱","够不够","余额是否超过20元","还剩多少，比较两种方案"):
+            self.assertIsNone(cross_check(q.replace("剩多少钱",bad),"剩40元"),bad)
+        for reply in ("花费60元。","剩40","剩40美元","剩40元？","剩40元或50元","约剩40元",
+                      "甲说剩40元。","不剩40元。","剩40元，不是50元。","剩40元，剩50元。",
+                      "花了60元？剩40元。","花了50元，剩40元。","购买2包纸花60元，剩40元。","购买3包笔花60元，剩40元。",
+                      "购买3包30元的纸花60元，剩40元。","运费60元，剩40元。"):
+            for synthesis in (False,True):
+                self.assertIsNone(cross_check(q,reply,synthesis=synthesis),reply)
+
     def test_decimal_yuan(self):
         for request, transcript, amount, attention in (
                 ("新人预算300元，如何安排？","预算300元，建议：宣传单50元，展架30元，垃圾袋20元，胶带20元，机动金210元。",330,True),
