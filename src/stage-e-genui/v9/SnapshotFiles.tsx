@@ -92,10 +92,12 @@ export function SnapshotFiles({read,changed}:Props) {
           </li>)}</ul>}
           <input type="file" multiple hidden ref={field} accept=".json" aria-label="选择旧版快照文件"
             onChange={e=>{const f=Array.from(e.currentTarget.files??[]);e.currentTarget.value="";if(f.length) void load(f)}}/>
+          <div className="sw-control">
           <button type="button" className="btn-touch btn-ghost" disabled={busy}
             onClick={()=>field.current?.click()}>{view.files.length?"换一批快照":"选择快照文件"}</button>
           {view.mode==="selected" && <button type="button" className="btn-touch btn-ghost" disabled={busy}
             onClick={()=>void load("disconnect")}>断开本批</button>}
+          </div>
           <details><summary>接受哪些文件</summary>
             <ul>{view.allowed.map(n=><li key={n}>{label(n)} · {n}</li>)}</ul>
             <p>带独审依据的目标附件与离线回放仍需单独核对导出摘要。</p>

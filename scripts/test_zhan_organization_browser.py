@@ -22,11 +22,13 @@ import traceback
 from urllib.parse import urlsplit
 
 CASES = {
+    "snapshots": "本人选择真实文件、两类读数、处置留存、拒绝危险输入与断开释放",
     "approvals": "本机插件权限收件、飞书离线提醒、拒绝一次与重启归档",
     "shelves": "四个话题长稿与浏览器真实存储配额不足恢复",
     "sleepack": "窗口休眠期间后续消息替换回执，恢复后核对第一笔",
     "delegate": "群内按职责分派、负责人汇总、追踪水位和保留主人决定",
     "members": "真实成员的工作偏好、私有笔记、版本恢复、定时例程与重启",
+    "savings": "长文实际输入对照、原文归档与重启撤回",
     "guide": "本机模型、成员偏好、话题水位、审批和自动摘录、撤回与重启",
     "inboxes": "同区文件原件、本人取回、逐成员转交、重启及逐字节核对",
     "stream": "双窗口事件连接中断后续读和去重",
@@ -62,7 +64,7 @@ CASES = {
     "feedback": "本机两人回复、反馈、取消队列、占用核对和重启",
     "journey": "本机单聊、三人研讨、群聊点名、引用追问和额度耗尽",
 }
-MODEL_CASES = {"feedback", "journey", "guide", "handovers", "lessonflow", "delegate"}
+MODEL_CASES = {"feedback", "journey", "guide", "savings", "handovers", "lessonflow", "delegate"}
 API = "/api/stage-e/"
 LINK = re.compile(rb"http://127[.]0[.]0[.]1:[0-9]+/stage-e-genui.html#launch=[A-Za-z0-9_-]{43}")
 POSTS = {"launch", "dialogue", "dialogue/group", "dialogue/resolve", "dialogue/search",
@@ -154,10 +156,13 @@ class Controls:
         self.width, self.fresh = row["width"], row["phase"] == "fresh"
         self.origin = "http://" + urlsplit(url).netloc
         self.allowed = POSTS.copy()
-        if case in ("members","guide"):
+        if case in ("members","guide","savings"):
             self.allowed.update(("dialogue/preferences", "dialogue/routines"))
         self.allowed.add("dialogue/incidents")
         self.allowed.add("dialogue/context")  # 进入「待我定」时读取候选，不代表批准
+        if case=="snapshots":
+            self.allowed.update(("dialogue/snapshots","dialogue/funding","dialogue/sources","dialogue/device",
+                                 "channel-desk/decide"))
         if case=="approvals":
             self.allowed.add("dialogue/approvals")
         if case=="intake":
@@ -340,11 +345,12 @@ def exercise(args, result):
     from zhan_organization_cases_model import feedback, journey
     from zhan_organization_cases_stream import stream
     from zhan_organization_cases_approval import approvals
+    from zhan_organization_cases_sources import snapshots
     from zhan_organization_cases_restore import (delegate, shelves, sleepack, handovers, lessonflow, ordered, reclaimed, members,
-        inboxes, updates, guide, delivery, evidence, seatdocs, replay, samewords, grantgap)
+        inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, samewords, grantgap)
     from zhan_organization_cases_links import carry, pair, web, intake
 
-    case = {f.__name__: f for f in (approvals, delegate, shelves, sleepack, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
+    case = {f.__name__: f for f in (snapshots, approvals, delegate, shelves, sleepack, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
                                   branches, pending, board, receipts, feedback, journey, departments, quoting, teamwork, todos)}[args.case]
     args.app = args.app.resolve(strict=True)
     assert args.app.name == "start.py" and args.app.is_file()

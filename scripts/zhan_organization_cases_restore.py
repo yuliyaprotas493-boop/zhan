@@ -153,7 +153,11 @@ def updates(ui):
         second.close()
 
 
-def guide(ui):
+def savings(ui):
+    guide(ui,extended=True)
+
+
+def guide(ui,*,extended=False):
     def trace():
         ui.tap("脉络")
         area=ui.p.locator(".room-trace .room-context").first
@@ -203,7 +207,14 @@ def guide(ui):
         ui.tap("启用本机模型")
         expect(ui.btn("停用本机模型")).to_be_visible(timeout=90000)
         ui.tap("返回",ui.dialog)
-        style=ask("社区图书角有三百元，先买书还是先买书架？",1)
+        first="社区图书角有三百元，先买书还是先买书架？"
+        if extended:
+            first+=("社区发来了一段活动记录，希望你参考。书架的宽度还要等工作人员周四下午到场后复核。"
+                    "我们准备给阅读角整理一份新的登记表，让志愿者每个星期日更新一次图书清单。"
+                    "有居民愿意在周末来帮忙，门卫同意代收暂存的书籍。此前的阅读活动收到了几份意见，"
+                    "小朋友想读桥梁书，家长们建议从低年级读物开始。"
+                    "第一期只讨论用现有的三百元预算买书还是先买书架，简短答。")
+        style=ask(first,1)
         assert style["answerDepth"]=="brief" and style["answerDepthUsed"] is True
         area=trace()
         area.locator(".rc-settings summary").click()
@@ -219,10 +230,18 @@ def guide(ui):
         expect(area.locator(".rc-settings summary")).to_contain_text("自动压缩",timeout=15000)
         ui.tap("对话")
         meter=ask("沿用刚才的预算，书架免费。先做哪件事？不超过三十字。",2)
-        assert meter["excerptUsed"] is True
+        if extended or meter["excerptUsed"]:
+            assert meter["excerptUsed"] is True and meter["excerptDeltaBytes"]<0
+            assert meter["replaced"]==2 and meter["excerptAdded"]==0
+            explanation="节省 "+str(-meter["excerptDeltaBytes"])+" 字节"
+        else:
+            assert meter["excerptSkip"]=="no_saving" and "excerptDeltaBytes" not in meter
+            assert "replaced" not in meter
+            explanation="已保留原文"
         assert meter["answerDepthUsed"] is False and meter["answerDepthSkip"]=="instruction"
         area=trace()
         expect(area).to_contain_text("自动")
+        expect(area).to_contain_text(explanation)
         expect(ui.btn("第 2 轮原文",area)).to_be_visible()
         ui.shot("after-auto")
     else:
@@ -915,6 +934,20 @@ def delegate(ui):
         expect(area).to_contain_text("核对到 1 次转交")
         area.get_by_text("负责人汇总",exact=False).first.scroll_into_view_if_needed()
         ui.shot("proof")
+    def balance(room):
+        turn,=ui.api("dialogue/"+room["id"])["turns"]
+        reports=[r.get("totals",{}) for r in turn["replies"]]
+        assert len(reports)==2 and all(r.get("scope")=="balance" and
+                r.get("calculation")=="300 − 10 × 20 = 100 元" for r in reports),reports
+        expect(ui.log.locator(".room-total summary").filter(has_text="余额核对")).to_have_count(2)
+        for i,report in enumerate(reports):
+            entry=ui.log.locator(".room-total").nth(i)
+            expect(entry.locator("summary")).to_contain_text(report["note"])
+            if not entry.evaluate("e=>e.open"):entry.locator("summary").click()
+            expect(entry.locator("span").first).to_have_text(report["calculation"])
+        ui.row["recalculated"]=reports
+        ui.shot("balances")
+
     if ui.fresh:
         ui.start_chat()
         ui.tap("连接本机模型，开始对话")
@@ -953,6 +986,7 @@ def delegate(ui):
         assert rows[1]["contextMeter"]["required"]==1 and rows[0]["contextMeter"]["required"]==0
         assert all(r["state"]=="answered" for r in rows)
         assert ui.row["posts"].count("dialogue")==1
+        balance(room)
         expected=300-10*20
         ui.row.update(members=3,actualRecipients=2,leadLast=True,requests=1,expectedBalance=expected,
                       statesBalance=[bool(re.search(r"(?:100|一百)\s*元",r["text"])) for r in rows])
@@ -987,6 +1021,7 @@ def delegate(ui):
     else:
         ui.tap("进入群聊 "+title)
         expect(ui.log.locator(".room-answer")).to_have_count(2,timeout=20000)
+        balance(ui.api("dialogue")["rooms"][0])
         proof()
         area=ui.p.locator(".room-trace .room-context").first
         if not area.evaluate("el=>el.open"):area.locator("summary").first.click()
