@@ -1,0 +1,8 @@
+Click to admission, including UI, ms 128.41
+Browser closed. Status running receipts 0
+156.0.8078.79 390 start PASS [('launch', 200), ('intent-preview', 200), ('goals', 200)] no prompts, no owner acceptance
+Waiting for real independent review.
+WARNING:root:Delivery paused for g-d2243b9c90 (Refusal)
+156.0.8078.79 1366 return PASS [('launch', 200), ('session', 200)] no prompts, no owner acceptance
+156.0.8078.79 320 return PASS [('launch', 200), ('session', 200)] no prompts, no owner acceptance
+156.0.8078.79 390 return PASS [('launch', 200), ('session', 200)] no prompts, no owner acceptance

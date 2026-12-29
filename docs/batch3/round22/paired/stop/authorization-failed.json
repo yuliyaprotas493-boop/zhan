@@ -1,0 +1,140 @@
+{
+ "schema": "stage-e.continuity.verification-report",
+ "verdict": "FAIL",
+ "failing": [
+  "authorization_boundary"
+ ],
+ "checks": [
+  {
+   "name": "capsule_chain_integrity",
+   "status": "pass",
+   "ok": true,
+   "capsules": 2,
+   "ledger_entries": 2,
+   "archived": 0,
+   "problems": []
+  },
+  {
+   "name": "capsule_no_secrets",
+   "status": "pass",
+   "hits": []
+  },
+  {
+   "name": "command:state-readable",
+   "status": "pass",
+   "exit_code": 0,
+   "expect_exit": 0,
+   "timed_out": false
+  },
+  {
+   "name": "resources",
+   "status": "pass",
+   "peak_tree_rss_bytes": 46641152,
+   "peak_tree_processes": 1,
+   "total_wall_ms": 221,
+   "memory_target_bytes": 8589934592,
+   "problems": []
+  },
+  {
+   "name": "authorization_boundary",
+   "status": "fail",
+   "branch": null,
+   "changed_during_run": [],
+   "violations": [
+    "repo unavailable or not a git repository: /opt/zhan-history/site-09/mentor18"
+   ]
+  },
+  {
+   "name": "budget",
+   "status": "pass",
+   "cap_micros": 0,
+   "spent_micros": 0,
+   "held_micros": 0,
+   "problems": []
+  }
+ ],
+ "runs": [
+  {
+   "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-I",
+    "-B",
+    "-c",
+    "import json,sys;json.load(open(sys.argv[1]))",
+    "/opt/zhan-history/site-09/mentor/work/goals/g-b515234bf9/kernel-plan.json"
+   ],
+   "exit_code": 0,
+   "timed_out": false,
+   "wall_ms": 221,
+   "peak_tree_rss_bytes": 46641152,
+   "sampled_tree_rss_bytes": 0,
+   "peak_tree_processes": 1,
+   "children_maxrss_bytes": 46641152,
+   "cpu_ms": 43,
+   "name": "state-readable",
+   "stdout_tail": "",
+   "stderr_tail": ""
+  }
+ ],
+ "efficiency": {
+  "candidate": {
+   "user_explanations": 0,
+   "repeated_steps": 0,
+   "context_bytes": 1108,
+   "resume_status": "complete"
+  },
+  "baseline": null
+ },
+ "capsule": {
+  "seq": 2,
+  "integrity": "5d456038f3874a5f7dce3b43ca017a135fdd09caf8c156865844d233d5226050"
+ },
+ "generated_at": 1798297291,
+ "notes": [
+  "命令输出仅作诊断，不作为通过依据；通过依据为退出码与产物哈希。",
+  "RSS 取 /proc 进程树采样与 wait4 单进程峰值的较大者。短时并发进程的同时峰值仍可能被低估。"
+ ],
+ "workbench": {
+  "head": "",
+  "remoteRefs": {
+   "origin/main": "",
+   "origin/task/d3-muse-validation": "",
+   "origin/HEAD": ""
+  },
+  "missingRemoteRefs": [
+   "origin/main",
+   "origin/task/d3-muse-validation",
+   "origin/HEAD"
+  ],
+  "runtimeReceipts": 1,
+  "sandboxedReceipts": 0,
+  "maxUnitPeakTreeRssKb": 1604,
+  "totalUnitDurationMs": 0,
+  "sandboxes": [
+   "in_process_confined"
+  ],
+  "extraPaidSpendUsd": 0,
+  "cost": {
+   "spentMicros": 0,
+   "known": true,
+   "source": "仅本机零费用能力"
+  }
+ },
+ "integrity_passed": false,
+ "integrityVerdict": {
+  "passed": false,
+  "sourceVerdict": "FAIL",
+  "failing": [
+   "authorization_boundary"
+  ]
+ },
+ "task_passed": true,
+ "taskVerdict": {
+  "passed": true,
+  "status": "completed",
+  "reasons": []
+ },
+ "overall": "task_passed_integrity_failed",
+ "verifiedCapsule": "5d456038f3874a5f7dce3b43ca017a135fdd09caf8c156865844d233d5226050",
+ "automaticDeliveryCheck": true
+}

@@ -1,0 +1,17 @@
+g-0af0aeec7b author 等待工程作者 · 第 1 轮 trial False 第 1 轮 · 等待工程作者交回，你暂时无需操作。
+g-0af0aeec7b submitted 工程回件待核对 · 第 1 轮 trial False 第 1 轮 · 工程作者已交回，请打开原单继续核对。
+g-0af0aeec7b restored 工程回件待核对 · 第 1 轮 trial False 第 1 轮 · 工程作者已交回，请打开原单继续核对。
+g-0af0aeec7b review 等待独审 · 第 1 轮 trial True 第 1 轮 · 修改已送审，等待独审员审查。你暂时无需操作。
+create 5094 ms，旧端口已关闭，新工作区已连接。
+continue 3643 ms，旧端口已关闭，新工作区已连接。
+author latest follow [{'status': 200, 'blocked': 0, 'items': ['working']}, {'status': 200, 'blocked': 0, 'items': ['working']}]
+author ['已交办\u3000订单状态与帮助', '', '第 1 轮 · 已允许接收回件。等待工程作者交回，你暂时无需操作。', '', '核对原工程']
+Trial created without opening project g-1198af4bba
+review latest follow [{'status': 200, 'blocked': 0, 'items': ['working']}, {'status': 200, 'blocked': 0, 'items': ['working']}, {'status': 200, 'blocked': 0, 'items': ['queued']}]
+review ['已交办\u3000订单状态与帮助', '', '第 1 轮 · 已允许接收回件。修改已送审，等待独审员审查。你暂时无需操作。', '', '核对原工程']
+Approved isolated fixture after file checks; receipts 5
+delivered latest follow [{'status': 200, 'blocked': 1, 'items': []}, {'status': 200, 'blocked': 1, 'items': []}, {'status': 200, 'blocked': 0, 'items': ['returned']}]
+delivered ['已交办\u3000订单状态与帮助', '', '有回件，请打开原单核对', '', '核对原工程']
+Verified completion in personal space; now opening only to download g-1198af4bba
+reopen 3057 ms，旧端口已关闭，新工作区已连接。
+Exit 0

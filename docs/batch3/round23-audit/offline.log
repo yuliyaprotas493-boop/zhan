@@ -1,0 +1,64 @@
+Service package a75c6bef171a8681de440343cd6bba801f16b588ecb0701f84e656e2de557457 216 matched
+fold35 pack and verify agree. Offline bundle SHA256 694094b2b2b489c853f4e1008b6be16c8eaf3ba087f812bd839e3c2d42c2d4db
+{
+  "goal": "g-5a7e4ef8c8",
+  "trial": "2af914ecc5860468c37a27fdcee39849da233eae544baf5a4ac10a917c445e74",
+  "round": 1,
+  "original": "成员名册里常驻 BOT 那一长串太占地方了，能不能让我把这一组收起来，需要时再展开看？",
+  "files": [
+    {
+      "path": "src/stage-e-genui/v9/MemberDirectory.tsx",
+      "before": "30564689c0d2e6dbc2c0cabc3cb6c41fb08ca069047dde741b83e5a3cc1e3727",
+      "after": "c15d725952ea80cbf875e07320657fc0def8e0cb25179a0aa01059b7453fdd3d"
+    }
+  ],
+  "reviewSignatures": 1,
+  "historyWaves": 1,
+  "manifest": null,
+  "evidence": "0b57c04a36208ccc3ae30cb0c168d17256a523bc9bc80d1ac082113009419e1c",
+  "package": "4543930acaa28df341abf7fb62f79e2cbf2bef15c9b8757593e0ef3abceea863"
+}
+已核对离线记录和交付字节。当前权限、实时账本与本人签收仍须在原工作台核实。
+
+show35 pack and verify agree. Offline bundle SHA256 ad02e508875fc34befded2fe8747d34122fb43346f5cb4042c469137552a225b
+{
+  "goal": "g-cb63799490",
+  "trial": "dcbf107db280d3f2766eefdebeb8a1a9e79edfa93c0515fc0f263a1438761607",
+  "round": 1,
+  "original": "我翻全部想法时总得点进去才知道当初选了什么，能不能在有了选择的每条想法旁边直接看到我选的做法？",
+  "files": [
+    {
+      "path": "src/stage-e-genui/v9/Wishes.tsx",
+      "before": "e5c06c99d4d1695ef2b9250edabba7e1a250b54a3662d77e0041ba09f6758919",
+      "after": "2dbe11c30362acd472914a8a1ce08586092d2515c48a606942ad923acda9114b"
+    }
+  ],
+  "reviewSignatures": 1,
+  "historyWaves": 1,
+  "manifest": null,
+  "evidence": "0bb2eba730e852009e68f653ae19ea5988c681577fefdc76853e7f83cf73774d",
+  "package": "e993736a75e3c43c4cf7effc5e55d4ff058ca1866b1373f21056140fd6cae6df"
+}
+已核对离线记录和交付字节。当前权限、实时账本与本人签收仍须在原工作台核实。
+
+ctrl35 pack and verify agree. Offline bundle SHA256 40dcb66d0d7486ed570fab2997f77ed9fe275f247af582287da6267285bf6906
+{
+  "goal": "g-4f3d3a114c",
+  "trial": "58c9a0a7b9ec11a9854b3aaa8bb8e8ad0e1df1a0dc9ca9e05a64535d66298366",
+  "round": 1,
+  "original": "我在电脑上写完想法后，能不能按 Ctrl 加回车就直接进入仅讨论，不用再去点鼠标？",
+  "files": [
+    {
+      "path": "src/stage-e-genui/v9/Wishes.tsx",
+      "before": "e5c06c99d4d1695ef2b9250edabba7e1a250b54a3662d77e0041ba09f6758919",
+      "after": "a426cf412242defdca801d17cc5a598b49d1bba6dec74ec7fb089b83ababa7ab"
+    }
+  ],
+  "reviewSignatures": 1,
+  "historyWaves": 1,
+  "manifest": null,
+  "evidence": "da12ee18167531d0a107f16a93ff0a4c89a877636879ce33c1b294f05d755439",
+  "package": "3ae696161300816366a5f2f822ffe222b5b39dcd5c682e2f8c312579b368b3b6"
+}
+已核对离线记录和交付字节。当前权限、实时账本与本人签收仍须在原工作台核实。
+

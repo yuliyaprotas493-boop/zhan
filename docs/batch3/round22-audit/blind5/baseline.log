@@ -1,0 +1,9 @@
+Chromium 156.0.8078.79
+{'focused': False, 'start': 0, 'end': 0, 'expected': '想给外婆过一个安静的生日 10:30', 'actual': '想给外婆过一个安静的生日'}
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-09/newcomer/check.py", line 111, in <module>
+    check(page)
+  File "/opt/zhan-history/site-09/newcomer/check.py", line 102, in check
+    assert focused and start==end==len(original) and actual==original+suffix, '直接续写失败'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 直接续写失败

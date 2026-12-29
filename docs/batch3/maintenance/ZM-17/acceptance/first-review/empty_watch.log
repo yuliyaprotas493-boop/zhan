@@ -1,0 +1,2 @@
+{"files": 259, "manifestSha256": "b6df54467c58f23cbeacf3829040357342993b7a9c25f80ad2f492164c8fccbc", "mode": "linux-project-v1", "revision": "49352bedf9dcbdcc67c3f8e7f7b5aab194f5bf2d"}
+{"advertises_watch": true, "case": "init-confirm", "entries": 0, "has_journal": true, "journal_orders": 0, "mandates": 1, "phase": null, "remaining": 2, "submit": "rejected/OSError"}

@@ -1,16 +1,13 @@
 """生成式组织测试共用夹具：临时目录、资源/授权信封样本、状态查询助手。"""
-import os
-import subprocess
 import sys
 import tempfile
-import time
 import unittest
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-from organization import GenerativeOrganization, pid_alive  # noqa: E402
-from runner import run_goal, spawn  # noqa: E402
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    __package__ = "genorg"
+from .organization import GenerativeOrganization
 
 
 RESOURCES = [

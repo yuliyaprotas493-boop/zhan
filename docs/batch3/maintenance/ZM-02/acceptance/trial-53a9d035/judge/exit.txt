@@ -1,0 +1,10 @@
+start UTC 2026-12-28T20:37:12Z
+plan.json mtime UTC 2026-12-28T20:38:13.215292547Z
+1.json mtime UTC 2026-12-28T20:51:13.924562713Z
+progress.txt mtime UTC 2026-12-28T20:51:13.948562543Z
+process exit 1
+stdout bytes 0
+stderr bytes 61
+complete absent
+trial.decision absent
+trial.evidence absent

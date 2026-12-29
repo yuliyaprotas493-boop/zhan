@@ -1,0 +1,52 @@
+Chromium 156.0.8078.79 {'width': 390, 'height': 844}
+深色 - complementary "工具抽屉":
+  - text: Muse 工作台
+  - img
+  - searchbox "搜索工作台"
+  - button "打开对话 · 创作 · 脉络"
+  - button "成员名册"
+  - text: 主题
+  - button "浅色"
+  - button "深色" [pressed]
+  - button "暖纸"
+  - text: 密度
+  - button "舒展"
+  - button "紧凑"
+  - button "重置布局"
+  - button "断开连接"
+  - button "标准视图"
+无障碍选中项 ['深色']
+暖纸 - complementary "工具抽屉":
+  - text: Muse 工作台
+  - img
+  - searchbox "搜索工作台"
+  - button "打开对话 · 创作 · 脉络"
+  - button "成员名册"
+  - text: 主题
+  - button "浅色"
+  - button "深色"
+  - button "暖纸" [pressed]
+  - text: 密度
+  - button "舒展"
+  - button "紧凑"
+  - button "重置布局"
+  - button "断开连接"
+  - button "标准视图"
+无障碍选中项 ['暖纸']
+浅色 - complementary "工具抽屉":
+  - text: Muse 工作台
+  - img
+  - searchbox "搜索工作台"
+  - button "打开对话 · 创作 · 脉络"
+  - button "成员名册"
+  - text: 主题
+  - button "浅色" [pressed]
+  - button "深色"
+  - button "暖纸"
+  - text: 密度
+  - button "舒展"
+  - button "紧凑"
+  - button "重置布局"
+  - button "断开连接"
+  - button "标准视图"
+无障碍选中项 ['浅色']

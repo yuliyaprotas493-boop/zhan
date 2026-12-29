@@ -1,0 +1,9 @@
+Original trial 53a9d035b48eb5527c91aec8510cfeec48f44d73a995b652a6a0fcb2a45bf3a3
+Prior signed meter 31681f9b75b187f593eb7ca3287d03848da8c0108e8b2ce093e4119dcdb72056
+New observation UTF-8 bytes 690 SHA-256 aaae4eca93fe4ed1b1c73e1df99e462f8ec7daf05b9513c00f1a8df737a4d5cd
+Cited ranges 8 full files 4 UTF-8 bytes 49613
+Exhibits 893d7eaa45a588e79020afa3f002205f2be3191f5832a6af26da4caac7644d59
+Preflight model request SHA-256 25b783bedb9ad3d0b7aaa6028b2f05c5c4ba6b0cb7029cdaf1e50e686a4de62d
+Grant digest 3f2337f07b3ffe37d1b57e7ea3be87d7d1bcd3b2fd72621c6131f99c62b8d90c
+Verified message fields ['additional', 'checks', 'original', 'patch', 'trial'] additional ['observation', 'sourceLines']
+No addendum slot, assignment, hold, decision or trial evidence on operator side

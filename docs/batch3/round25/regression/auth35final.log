@@ -1,0 +1,32 @@
+test_bounded_sibling_table (stage_e.test_ui_program.Program.test_bounded_sibling_table) ... ok
+test_choose_opposite_directions_and_decline (stage_e.test_ui_program.Program.test_choose_opposite_directions_and_decline) ... ok
+test_focus_accepts_only_literal_safe_keys (stage_e.test_ui_program.Program.test_focus_accepts_only_literal_safe_keys) ... ok
+test_no_key_inference_or_chords (stage_e.test_ui_program.Program.test_no_key_inference_or_chords) ... ok
+test_old_protocol_and_unrelated_text (stage_e.test_ui_program.Program.test_old_protocol_and_unrelated_text) ... ok
+test_stale_and_duplicate_bindings_cannot_be_selected (stage_e.test_ui_program.Program.test_stale_and_duplicate_bindings_cannot_be_selected) ... ok
+test_callback_is_reused_by_identity (stage_e.test_interface_actions.Gestures.test_callback_is_reused_by_identity) ... ok
+test_decision_is_mandatory_and_cannot_grant_new_scope (stage_e.test_interface_actions.Gestures.test_decision_is_mandatory_and_cannot_grant_new_scope) ... ok
+test_public_fixtures_have_a_single_bound_action (stage_e.test_interface_actions.Gestures.test_public_fixtures_have_a_single_bound_action) ... ok
+test_stops_on_uncertain_binding_or_action (stage_e.test_interface_actions.Gestures.test_stops_on_uncertain_binding_or_action) ... ok
+test_actual_base_inventory_without_model_or_execution (stage_e.test_ui_bindings.BoundUI.test_actual_base_inventory_without_model_or_execution) ... ok
+test_key_identity_matches_only_one_explicit_chord_and_control (stage_e.test_ui_bindings.BoundUI.test_key_identity_matches_only_one_explicit_chord_and_control) ... ok
+test_navigation_omission_requires_order_and_unique_caption (stage_e.test_ui_bindings.BoundUI.test_navigation_omission_requires_order_and_unique_caption) ... ok
+test_old_protocol_never_loads_new_catalog (stage_e.test_ui_bindings.BoundUI.test_old_protocol_never_loads_new_catalog) ... ok
+test_refuses_side_effect_permit_and_ambiguous_summary (stage_e.test_ui_bindings.BoundUI.test_refuses_side_effect_permit_and_ambiguous_summary) ... ok
+test_uses_only_existing_summary_on_full_view (stage_e.test_ui_bindings.BoundUI.test_uses_only_existing_summary_on_full_view) ... ok
+test_v33_does_not_consider_direct_actions (stage_e.test_ui_bindings.BoundUI.test_v33_does_not_consider_direct_actions) ... ok
+test_editor_sees_the_bound_collection_and_its_source (stage_e.test_scene_route.Connected.test_editor_sees_the_bound_collection_and_its_source) ... ok
+test_end_to_end_literal_controller_and_historical_replay (stage_e.test_scene_route.Connected.test_end_to_end_literal_controller_and_historical_replay) ... ok
+test_new_protocol_never_infers_when_unknown (stage_e.test_scene_route.Connected.test_new_protocol_never_infers_when_unknown) ... ok
+test_only_literal_nondenied_titles_can_fill_a_code (stage_e.test_scene_route.Connected.test_only_literal_nondenied_titles_can_fill_a_code) ... ok
+test_cache_lifetime_and_no_paths (stage_e.test_scope_guard.LexicalTests.test_cache_lifetime_and_no_paths) ... ok
+test_duplicate_explicit_props_only (stage_e.test_scope_guard.LexicalTests.test_duplicate_explicit_props_only) ... ok
+test_local_value_import_dom_and_event_bindings (stage_e.test_scope_guard.LexicalTests.test_local_value_import_dom_and_event_bindings) ... ok
+test_missing_values_at_use_site (stage_e.test_scope_guard.LexicalTests.test_missing_values_at_use_site) ... ok
+test_prior_unresolved_values_are_file_local (stage_e.test_scope_guard.LexicalTests.test_prior_unresolved_values_are_file_local) ... ok
+test_reject_malformed_inputs_or_missing_tool (stage_e.test_scope_guard.LexicalTests.test_reject_malformed_inputs_or_missing_tool) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 92.306s
+
+OK

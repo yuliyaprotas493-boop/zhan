@@ -1,0 +1,21 @@
+test_ordinary_files_not_loaded (stage_e.test_commission_read_scope.CommissionReadScope.test_ordinary_files_not_loaded) ... FAIL
+
+======================================================================
+FAIL: test_ordinary_files_not_loaded (stage_e.test_commission_read_scope.CommissionReadScope.test_ordinary_files_not_loaded)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-11/backend/stage_e/test_commission_read_scope.py", line 48, in test_ordinary_files_not_loaded
+    self.assertEqual(reads, [])
+AssertionError: Lists differ: ['tree', 'title.ts', 'tree', 'title.ts'] != []
+
+First list contains 4 additional elements.
+First extra element 0:
+'tree'
+
+- ['tree', 'title.ts', 'tree', 'title.ts']
++ []
+
+----------------------------------------------------------------------
+Ran 1 test in 6.609s
+
+FAILED (failures=1)

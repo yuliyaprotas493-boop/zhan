@@ -1,0 +1,16 @@
+test_bound_return_reuses_trigger_not_generated_names (stage_e.test_action_author.ActionProposal.test_bound_return_reuses_trigger_not_generated_names) ... ok
+test_legacy_branch_does_not_consult_action_graph (stage_e.test_action_author.ActionProposal.test_legacy_branch_does_not_consult_action_graph) ... ok
+test_line_edits_are_tied_to_actual_action (stage_e.test_action_author.ActionProposal.test_line_edits_are_tied_to_actual_action) ... ok
+test_local_uses_existing_hotkey_and_state (stage_e.test_action_author.ActionProposal.test_local_uses_existing_hotkey_and_state) ... ok
+test_namespace_and_crlf (stage_e.test_action_author.ActionProposal.test_namespace_and_crlf) ... ok
+test_other_action_cannot_edit_unseen_import (stage_e.test_action_author.ActionProposal.test_other_action_cannot_edit_unseen_import) ... ok
+test_ref_or_ambiguous_button_never_silently_replaced (stage_e.test_action_author.ActionProposal.test_ref_or_ambiguous_button_never_silently_replaced) ... ok
+test_short_choice_codes_are_checked_at_every_transition (stage_e.test_action_author.ActionProposal.test_short_choice_codes_are_checked_at_every_transition) ... ok
+test_unchanged_result_or_unrelated_origin_is_refused (stage_e.test_action_author.ActionProposal.test_unchanged_result_or_unrelated_origin_is_refused) ... ok
+test_unquoted_full_not_partial_and_inspection_cache (stage_e.test_action_author.ActionProposal.test_unquoted_full_not_partial_and_inspection_cache) ... ok
+test_visible_options_and_typed_location (stage_e.test_action_author.ActionProposal.test_visible_options_and_typed_location) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 16.634s
+
+OK

@@ -1,0 +1,8 @@
+rolldown-vite v7.3.1 building client environment for production...
+transforming...✓ 50 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-stage-e-genui/stage-e-genui.html                   0.50 kB │ gzip:   0.37 kB
+dist-stage-e-genui/assets/stage-e-genui-CiiUifrA.css  109.90 kB │ gzip:  18.31 kB
+dist-stage-e-genui/assets/stage-e-genui-DSk7i8_I.js   354.05 kB │ gzip: 110.31 kB
+✓ built in 411ms

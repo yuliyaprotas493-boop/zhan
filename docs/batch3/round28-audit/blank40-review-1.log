@@ -1,0 +1,13 @@
+55ed0670d89d79e217a052e70d0c3f4dc22379f0 24e885b7ac7a2b3ea2979f9bee0fc7a121adefeb86a922e020df7e98a387ebc7 229 files and manifest matched
+Authority blank40 g-9f97eac623 36 originals, seven seats, mandate 11cd7d7fb5b28cf06300aa4a045445aab1caa7820f975d64048d911521b585b8
+Settled proposal-1-1 decision 223 624b1cba983647a41f274b36851082d34647796dcb65cda01acc5b1160ee401d
+Verified signed trial a0159ae7dd8b61e93273c2f31bfbe8490b27e69826b11c3c16e7dfa35882104a pass d8c76c8249c491788c6606a54fd6bc9d95c3fa920e250b20ff4055ad99e9444c
+Usage proposal-1-1 prompt 185 completion 38
+Ledger {'spent': 223, 'unknown_usage': 0, 'settled': 2} limits 12 49152
+[('proposal', 223, 'settled', 'settled', 0, None), ('execution', 0, 'settled', 'settled', 0, None)]
+Settled proposal-1-1 decision 223 624b1cba983647a41f274b36851082d34647796dcb65cda01acc5b1160ee401d
+Verified signed trial a0159ae7dd8b61e93273c2f31bfbe8490b27e69826b11c3c16e7dfa35882104a pass d8c76c8249c491788c6606a54fd6bc9d95c3fa920e250b20ff4055ad99e9444c
+Verified written unit file-1 20f515afe5e0e0cfd4e6eb84c7c67bb73c59987956a7580a4fff7d491ea761af 2e1f14f10193e0177bd68d8a60afa7c996b8057112c2726932741f56f36309c1
+Reconstructed request 2e6ae861ab195da1e325b0b19598847cb138708f36920784dadae911b88ccf12 No signature or acceptance issued.
+Exact tested output candidate/src/stage-e-genui/v9/SpaceViews.tsx 2e1f14f10193e0177bd68d8a60afa7c996b8057112c2726932741f56f36309c1
+blank40 2e6ae861ab195da1e325b0b19598847cb138708f36920784dadae911b88ccf12 1dbbcbe56d1526dafefeaaa9a98757d0d6c534f25f7f5514fa8ca6b44841e231

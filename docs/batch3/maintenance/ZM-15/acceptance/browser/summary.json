@@ -1,0 +1,39 @@
+{
+  "revision": "f2b2b03e5c0493195a7198929e069bdb9d0665dd",
+  "package": "c9358718e4f95fa5904f84568500c247a352c3b091d1eea3ba49f73c9f312396",
+  "manifest": "44d4a18adc7068cfa234367fcd120c111dcbcc505ddd889f262603839d5c549d",
+  "chromium": "156.0.8078.79",
+  "runs": 6,
+  "sessions": 14,
+  "issued": 4,
+  "orderChecks": 14,
+  "ledgerChecks": 14,
+  "checkouts": 4,
+  "files": 12,
+  "controls": [
+    {
+      "mode": "existing",
+      "staleStatus": null,
+      "withdrawn": true
+    },
+    {
+      "mode": "new",
+      "staleStatus": 409,
+      "withdrawn": false
+    }
+  ],
+  "counts": {
+    "existing": {
+      "clicks": 3,
+      "confirmations": 1,
+      "reselected": 0,
+      "fields": 0
+    },
+    "new": {
+      "clicks": 4,
+      "confirmations": 1,
+      "reselected": 0,
+      "fields": 5
+    }
+  }
+}

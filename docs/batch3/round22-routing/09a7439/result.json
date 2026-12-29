@@ -1,0 +1,81 @@
+{
+  "revision": "09a74390118b32f6b9add457d6708f4fb7c6c871",
+  "sha256": "fb569c0aacd5aa9059471127d90d1bcffec6c30dc430cdca70058894915dde0a",
+  "chromium": "156.0.8078.79",
+  "width": 390,
+  "attempt": {
+    "posts": [
+      [
+        "intent-preview",
+        403
+      ],
+      [
+        "deliberations",
+        200
+      ]
+    ],
+    "requestedWork": true,
+    "notice": "我的想法\n帮我整理小区活动计划，找人分工，明天给我一份安排\n\n没能从最初的要求里匹配到本项目能办的事。只保存了讨论，没有派给成员，也不会自动开工。\n\n查看能办的事\n当前可核对已选文件，不会修改原件。\n修改想法\n隐藏列表预览",
+    "unassigned": true,
+    "noAutoStart": true,
+    "entry": [
+      "查看能办的事"
+    ]
+  },
+  "discussion": {
+    "posts": [
+      [
+        "deliberations",
+        200
+      ]
+    ],
+    "requestedWork": null,
+    "notice": "我的想法\n帮我整理小区活动计划，找人分工，明天给我一份安排\n\n仅在本项目讨论，未开始执行。\n\n修改想法\n隐藏列表预览",
+    "unassigned": false,
+    "noAutoStart": false,
+    "entry": []
+  },
+  "hiddenPosts": [
+    [
+      "deliberations",
+      200
+    ]
+  ],
+  "hiddenInMenu": true,
+  "reopened": {
+    "discussion": {
+      "requestedWork": null,
+      "notice": "我的想法\n帮我整理小区活动计划，找人分工，明天给我一份安排\n\n仅在本项目讨论，未开始执行。\n\n修改想法\n隐藏列表预览",
+      "unassigned": false,
+      "noAutoStart": false,
+      "entry": []
+    },
+    "attempt": {
+      "requestedWork": true,
+      "notice": "我的想法\n帮我整理小区活动计划，找人分工，明天给我一份安排\n\n没能从最初的要求里匹配到本项目能办的事。只保存了讨论，没有派给成员，也不会自动开工。\n\n查看能办的事\n当前可核对已选文件，不会修改原件。\n修改想法\n隐藏列表预览",
+      "unassigned": true,
+      "noAutoStart": true,
+      "entry": [
+        "查看能办的事"
+      ]
+    }
+  },
+  "choices": [
+    "核对交接资料",
+    "找重复文件",
+    "留一份校验清单"
+  ],
+  "subsequentWrites": 0,
+  "tasks": 0,
+  "checks": {
+    "fresh": true,
+    "freshDistinct": true,
+    "freshEvent": true,
+    "freshEntry": true,
+    "reopened": true,
+    "reopenedDistinct": true,
+    "reopenedEvent": true,
+    "reopenedEntry": true,
+    "availableChoices": true
+  }
+}

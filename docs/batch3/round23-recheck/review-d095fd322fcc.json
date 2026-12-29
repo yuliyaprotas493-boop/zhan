@@ -1,0 +1,81 @@
+{
+  "acceptance": [
+    "粘贴出的内容与页面里当前这段原文逐字一致。",
+    "切换其他记录后复制的是新内容，未自动发送。"
+  ],
+  "baseline": "13847ff4157ab18495ab598effa0bbffd441fdcb60dc91c0b2d3d22505c11e05",
+  "check": {
+    "authorship": {
+      "calls": [
+        {
+          "context": "36cdf82247fc3471e911c40e07f5c9a2d54e4e18a8c7c4d287106a7e990b0342",
+          "fact": "fact_e1b4a03a2e5f409d9dc82cbf8d66835d",
+          "order": "c692bc474b444cbf5b0949fe79053528599507442cdabf27112b5fe92dc569dd",
+          "receipt": "5bdcff4706fa709850116d02be3f35e0ba766c9f463a9219d0edbfd10549e670",
+          "sha256": "f2a518fe617c03f55aad24a3354ad450dac646e7e4aadc506004dbe6411bc2e4",
+          "tokens": 215,
+          "unit": "proposal-1-1"
+        }
+      ],
+      "decision": "f5aa9863447a4597eff800ee7c03ab815fb9585b43aa121a1652ec2dd471db17",
+      "independentEvidence": "097027986f31832ebdce018ac39de67a08c3db870ec1f2953194e4c3e4831352",
+      "mandate": "b587a427f06d9264b528f98f7219712a3bec6919a742f220d18f1cfa5f0722d2",
+      "trial": "57c76801e6b6ead75237a64083433a72af2b75f588fc192b2055d959b2ca6590"
+    },
+    "bundle": {
+      "artifact_digest": "fc489dbba562ea3ce8aeccb54b3c9ddf33214f6b0907e3f4ff5dba52d008ab28",
+      "candidate_ref": "4bbc49d92b939a100ee94d00fe145c9396511d6308a4dcaa48f74fae2019aa07",
+      "contract_ref": "6a39943e95c9d168df1b98d3166874348f1a96e9094477239ed4b07fc49d782c",
+      "evidence_refs": [
+        "363e15acdecffd528d47a8f75b01369d6d9d9847a89f09833bd890d76c3c19fd"
+      ],
+      "history_ref": "0dde0e3220bb6e211c2a7b6381c5e415ae0e201d61c3ba91a939957132ebcae3",
+      "manifest_ref": "7b5d89bf4cc284feca75532416ed9331419d11a4668e385c63c1edd92cc830f8"
+    },
+    "inputs": [
+      {
+        "ref": "f57be0cea8d5303a6857384441fb91c31307fa2b37eed2e8e08e225f26f46002",
+        "sha256": "44f5260f1358ee10321d1b50492ad528e3f5f3c602312a2a175c6614bbb0a7f8",
+        "size": 22916
+      }
+    ],
+    "key": {
+      "attempt_id": "g-eb632de41c.file-1.a1",
+      "goal_id": "g-eb632de41c",
+      "invocation_id": "i-36de263e1ecd4905a9dd244d3540fdb2",
+      "org_id": "org_a7b294f45a4644d7948d0875d90429a1",
+      "project_id": "p-e84316c469a55a1e53993d50",
+      "revision": 1,
+      "unit_id": "file-1"
+    },
+    "method": "changes.python-literal-splice.v1",
+    "output_sha256": "67f456b6a07e196c28cd4f9ca78df6ce7bc66a738e8c43132b9a8180d1edd455",
+    "receipt_sha256": "5952e176a44aba0bf1c344e9db3ddcaef8d464e17bac88ce27f25524769756ba"
+  },
+  "check_ref": "774e6235115c17296802b4b8931512b34d7110f340a974762f72813d4561114e",
+  "clauses": {
+    "content": {
+      "constraints": [],
+      "text": "核验指定文件及授权操作的输出摘要"
+    }
+  },
+  "original": "我想把讨论里自己写的想法发给家人，能让我一下就复制这段话吗？别把绽的建议也带上。",
+  "output": [
+    "work/g-eb632de41c/candidate/src/stage-e-genui/v9/DiscussionSheet.tsx"
+  ],
+  "plan_ref": "60f3c859ec4fa51da95330e56b1bb59d23b6035f488ed1017d94442438a78f01",
+  "protocol": "zhan.development.approval.v1",
+  "public_key": "87b59f8ae07b0abadec7402bf17db659e426b9ed0641168d33fdd5a337a68d34",
+  "reviewer": {
+    "family": "gpt-6",
+    "instance": "r23-independent-audit-copy36",
+    "member": "mem_r23_audit_copy36"
+  },
+  "scope": {
+    "org_id": "org_a7b294f45a4644d7948d0875d90429a1",
+    "project_id": "p-e84316c469a55a1e53993d50",
+    "project_root_digest": "caa8fa88423507bbd9bbe64474772ea0869758550cbfd1f5a8c7069997feaef2"
+  },
+  "signing_means": "I independently checked the trial, its evidence and the exact written change against this goal. This is not user acceptance.",
+  "trial": "57c76801e6b6ead75237a64083433a72af2b75f588fc192b2055d959b2ca6590"
+}

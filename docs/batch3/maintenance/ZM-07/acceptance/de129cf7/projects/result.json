@@ -1,0 +1,48 @@
+{
+  "revision": "de129cf7ba9bac90fdca977dfc5f80b0c3ad94db",
+  "session": {
+    "readyMs": 3840,
+    "exit": 0
+  },
+  "chromium": "156.0.8078.79",
+  "liveDispatch": false,
+  "elapsedMsToBoth": 140291,
+  "phases": [
+    [
+      "working",
+      "queued"
+    ],
+    [
+      "returned",
+      "working"
+    ],
+    [
+      "returned",
+      "returned"
+    ]
+  ],
+  "cases": [
+    {
+      "goal": "g-67f6cda971",
+      "orderSha256": "e55a6eeb6834baf7973143f1da331b3ac7f8572020cf9d0fae66f13f5e209313",
+      "title": "首次启动说明中的链接用语",
+      "trial": "9fe39978d98b791899c9f0c6235e8069b36c0af2967c964005e24aaa8a3a2f44",
+      "quotaSpent": 1,
+      "userAccepted": false,
+      "signatures": 5,
+      "gitApplyRoundTrip": true,
+      "offlineTrial": true
+    },
+    {
+      "goal": "g-4ab01b0c66",
+      "orderSha256": "60f2adeadc072c075ddac9279ec159ba413cfbb239009330a011a7efa6a8a93d",
+      "title": "绽的工程使用说明",
+      "trial": "ab4139605f6003ed4f65d2b8382e3683eb5d65fe78d9e6b359b0e2d1edce3ac5",
+      "quotaSpent": 1,
+      "userAccepted": false,
+      "signatures": 5,
+      "gitApplyRoundTrip": true,
+      "offlineTrial": true
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+临时包 fb569c0aacd5aa9059471127d90d1bcffec6c30dc430cdca70058894915dde0a
+只读检查覆盖默认、新建、缺件、签署身份限制、源码、预算、引擎和语法工具，未执行模型。
+临时包 fb569c0aacd5aa9059471127d90d1bcffec6c30dc430cdca70058894915dde0a
+报价检查、默认与自选演练端口冲突后重开通过。原演练记录未替换。
+临时包 fb569c0aacd5aa9059471127d90d1bcffec6c30dc430cdca70058894915dde0a
+Traceback (most recent call last):
+  File "<checkout>/scripts/test_zhan_evidence_cancel.py", line 152, in <module>
+    run(args.root, args.python, args.chromium)
+  File "<checkout>/scripts/test_zhan_evidence_cancel.py", line 138, in run
+    exercise(page, "support" if width == 390 else "challenge")
+  File "<checkout>/scripts/test_zhan_evidence_cancel.py", line 48, in exercise
+    cancel()
+  File "<checkout>/scripts/test_zhan_evidence_cancel.py", line 37, in cancel
+    assert len(prompts) == count
+           ^^^^^^^^^^^^^^^^^^^^^
+AssertionError

@@ -1,0 +1,9 @@
+test_valid_unknown_sealed_once_never_creates_a_decision (stage_e.test_addendum_qa.AddendumQA.test_valid_unknown_sealed_once_never_creates_a_decision) ... ok
+test_consent_and_unknown_are_separate_from_waiting (stage_e.test_unresolved_review.InterruptedReview.test_consent_and_unknown_are_separate_from_waiting) ... ok
+test_once_only_restart_and_no_route_to_work (stage_e.test_review_meter_qa.ReviewMeterQA.test_once_only_restart_and_no_route_to_work) ... ok
+test_held_review_never_authorizes_work_and_joint_binds_prior (stage_e.test_inconclusive_review.Inconclusive.test_held_review_never_authorizes_work_and_joint_binds_prior) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 28.252s
+
+OK

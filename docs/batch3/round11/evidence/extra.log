@@ -1,0 +1,14 @@
+test_duplicate_moves (__main__.More.test_duplicate_moves) ... ok
+test_lost_initial_member_event (__main__.More.test_lost_initial_member_event) ... ok
+test_lost_office_assignment (__main__.More.test_lost_office_assignment) ... ok
+test_lost_status_event (__main__.More.test_lost_status_event) ... ok
+test_receipt_loss (__main__.More.test_receipt_loss) ... ok
+test_receipt_loss_with_experience (__main__.More.test_receipt_loss_with_experience) ... ok
+test_unknown_db_version (__main__.More.test_unknown_db_version) ... ok
+test_unknown_member_lifecycle_event (__main__.More.test_unknown_member_lifecycle_event) ... ok
+test_unknown_seat_status (__main__.More.test_unknown_seat_status) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.681s
+
+OK

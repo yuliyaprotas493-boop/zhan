@@ -1,0 +1,11 @@
+{
+  "revision": "a0a81abd7b5667315af50ee792fcd69ea3a8a120",
+  "package": "e435ed3dfaa6ebebb8b81868db2c7b9ef555068329b3f392dd4cbd003f56a659",
+  "application": {
+    "readyMs": 6590,
+    "exit": 0
+  },
+  "restart": {},
+  "refusals": {},
+  "interrupted": "AssertionError"
+}

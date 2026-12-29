@@ -1,0 +1,11 @@
+test_confirm_only_approved_scope (test_costs_blackbox.CostComparisonBlackBox.test_confirm_only_approved_scope) ... ok
+test_disconnected_then_restart_with_no_approval (test_costs_blackbox.CostComparisonBlackBox.test_disconnected_then_restart_with_no_approval) ... ok
+test_grant_cannot_be_combined_or_retrofitted (test_costs_blackbox.CostComparisonBlackBox.test_grant_cannot_be_combined_or_retrofitted) ... ok
+test_inclusive_boundaries_and_single_bom (test_costs_blackbox.CostComparisonBlackBox.test_inclusive_boundaries_and_single_bom) ... ok
+test_refuse_invalid_material_without_dispatch (test_costs_blackbox.CostComparisonBlackBox.test_refuse_invalid_material_without_dispatch) ... ok
+test_simultaneous_replay_and_second_claim (test_costs_blackbox.CostComparisonBlackBox.test_simultaneous_replay_and_second_claim) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 13.486s
+
+OK

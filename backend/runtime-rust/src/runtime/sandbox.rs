@@ -18,6 +18,8 @@ pub struct Policy {
     /// 面向 8GB 单机：低于该可用内存水位拒绝接纳新执行
     pub min_available_mb: u64,
     pub max_host_processes: u64,
+    /// Preserve an operator's explicit ceiling on all process entries, including zombies.
+    pub strict_process_count: bool,
     /// 同一状态目录下允许的并发执行数
     pub max_concurrent: u64,
     pub max_output_bytes: usize,
@@ -30,6 +32,7 @@ impl Default for Policy {
         Policy {
             min_available_mb: 768,
             max_host_processes: 4096,
+            strict_process_count: false,
             max_concurrent: 4,
             max_output_bytes: 256 * 1024,
             breaker_failures: 3,

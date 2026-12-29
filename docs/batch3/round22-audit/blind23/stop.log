@@ -1,0 +1,15 @@
+3f44a5f43d927a519e400240c518dd72523f984c 3fee44d52f1207bbc3d3d1c83219864fa1d24bb584eeea2afa533c0dae0c0c02 223 files and manifest matched
+Authorized g-532af447bd source f01aed4ba610502f460267bc1e3ce215d91dc467f0ba1ac5214fbb584bedc217 wish 95717f24a0bc4e526b8587aef2ea590e03ad92cd8204efb6c5ef1f5f5ec1d692 mandate 576e52040d6028a93b09f0ace1b6b43d57544222790e0c490a9f002ac47bac1a seats 7
+Verified 36 files 87f44477a7b50bc913c79439b01b572b52e7801b
+Settled proposal-1-1 decision 320 03b87b279e8a06924779c6a8913f54795ee944bc3aa283acbc08228dd09c16c1
+proposal-1-1 request 80133f7d97bcc23240f4a8067c155eaa4689cd3a8c4c697c378c0777579b9065 response 136db03da72e9168597000a396a3ea439aad5740fc295fed34a1d499a1b06f2a
+Settled proposal-1-2 decision 699 d2b698d6c165ac35860ddd16424e0b101e31b01f465e95cbf265d9180a0d1d7e
+proposal-1-2 request 84239164a7c18357cec982380dbffb97957d0f40fe7421a9a1c197060547ff7b response 2ba5fec9f302958498c883cef41735dcad073b227f45197b3fe5168e41b6e57a
+Stopped ValueError 需要更明确的操作目标。
+local_author.py 266 propose
+guided_author.py 187 plan
+local_author.py 56 _require
+Usage proposal-1-1 prompt 240 completion 80
+Usage proposal-1-2 prompt 619 completion 80
+Limits 12 calls 49152 tokens. Unknown usage 0
+Settled 2 calls 1019 tokens, zero pending. No trial, review, file, approval or acceptance.

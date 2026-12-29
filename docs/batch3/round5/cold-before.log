@@ -1,0 +1,14 @@
+test_sigterm_restart_unknown_reconcile_and_continue (stage_e.test_cold_restart.ColdRestart.test_sigterm_restart_unknown_reconcile_and_continue) ... FAIL
+
+======================================================================
+FAIL: test_sigterm_restart_unknown_reconcile_and_continue (stage_e.test_cold_restart.ColdRestart.test_sigterm_restart_unknown_reconcile_and_continue)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-11/backend/stage_e/test_cold_restart.py", line 178, in test_sigterm_restart_unknown_reconcile_and_continue
+    self.assertTrue(ver["task_passed"], ver["taskVerdict"])
+AssertionError: False is not true : {'passed': False, 'status': 'completed', 'reasons': ['deliverable_missing_or_empty=修复说明.md']}
+
+----------------------------------------------------------------------
+Ran 1 test in 1.333s
+
+FAILED (failures=1)

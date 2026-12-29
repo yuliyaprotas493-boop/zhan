@@ -1,0 +1,157 @@
+{
+  "goalId": "g-7bc245b101",
+  "status": "completed",
+  "text": "请帮我比较这几种方案的总成本",
+  "attempts": {
+    "file-1": 1,
+    "file-2": 1,
+    "file-3": 1,
+    "file-4": 1,
+    "file-5": 1,
+    "index": 1
+  },
+  "updatedAt": 1798285221,
+  "createdAt": 1798285006,
+  "capsule": {
+    "seq": 4,
+    "integrity": "e91e193462fe116df5e304855f1ca414770cdd42e41a72ec02d9cf78e94b5b7f",
+    "reason": "completed"
+  },
+  "modelCalls": [],
+  "pending": {},
+  "acceptancePresent": false,
+  "history": [
+    {
+      "unit_id": "file-1",
+      "member_id": "mem_local_inventory_0",
+      "invocation_id": "i-ab3cdc065ea84d1ba869f4ab45fcb1a7",
+      "station": "st-g-7bc245b101-file-1-1",
+      "phase": "reviewed",
+      "runtimeIntervalNs": [
+        14625546821033,
+        14625578913974
+      ],
+      "settled": true,
+      "review": {
+        "invocation_id": "i-ab3cdc065ea84d1ba869f4ab45fcb1a7",
+        "artifact_digest": "1c1a17c1905b4b3c0de3d197b4370d56c98cf056c298c3812da50a78917d6da1",
+        "reviewer_id": "mem_r20_independent_audit",
+        "approved": true
+      },
+      "verification": {
+        "review_ref": "18f53eb150f2841eb15eb9600e076a1840e13bfe17d8b57d0f79b4a602e20613",
+        "history_ref": "1108b868fce05068a37f06dfe8a00c6a6c42b7812d2f327cb7d56e8c8d46f722"
+      }
+    },
+    {
+      "unit_id": "file-2",
+      "member_id": "mem_local_inventory_1",
+      "invocation_id": "i-e17efead7bc74f5d89078673254f4702",
+      "station": "st-g-7bc245b101-file-2-2",
+      "phase": "reviewed",
+      "runtimeIntervalNs": [
+        14625642608690,
+        14625671479596
+      ],
+      "settled": true,
+      "review": {
+        "invocation_id": "i-e17efead7bc74f5d89078673254f4702",
+        "artifact_digest": "0d901437fa9f311d095aa369ab232acee974d85638af54c2ebaf68c97b9b4eff",
+        "reviewer_id": "mem_r20_independent_audit",
+        "approved": true
+      },
+      "verification": {
+        "review_ref": "485caac3eb4245d670cacdfd7b6484c0bc82a020286d1b5b1b887ac8abc9345d",
+        "history_ref": "1108b868fce05068a37f06dfe8a00c6a6c42b7812d2f327cb7d56e8c8d46f722"
+      }
+    },
+    {
+      "unit_id": "file-3",
+      "member_id": "mem_local_inventory_2",
+      "invocation_id": "i-7db4077a455d4c7aae15e2fe9ebe5ade",
+      "station": "st-g-7bc245b101-file-3-3",
+      "phase": "reviewed",
+      "runtimeIntervalNs": [
+        14625562538317,
+        14625603871701
+      ],
+      "settled": true,
+      "review": {
+        "invocation_id": "i-7db4077a455d4c7aae15e2fe9ebe5ade",
+        "artifact_digest": "a5131864e968885db5710aa6d9e0fdf4bfb6392028efca69e9ee2ec2ace3f1b1",
+        "reviewer_id": "mem_r20_independent_audit",
+        "approved": true
+      },
+      "verification": {
+        "review_ref": "78a343d2f7e50c490da227da730c1dd0c47b709d523fa3eb1a0ee41226746cf7",
+        "history_ref": "1108b868fce05068a37f06dfe8a00c6a6c42b7812d2f327cb7d56e8c8d46f722"
+      }
+    },
+    {
+      "unit_id": "file-4",
+      "member_id": "mem_local_inventory_3",
+      "invocation_id": "i-3b016ba43474456f93811c96418aa14b",
+      "station": "st-g-7bc245b101-file-4-4",
+      "phase": "reviewed",
+      "runtimeIntervalNs": [
+        14625588832118,
+        14625635697367
+      ],
+      "settled": true,
+      "review": {
+        "invocation_id": "i-3b016ba43474456f93811c96418aa14b",
+        "artifact_digest": "ee259dca0f2bf6b96b9afa76788253e141c5ce863cefbd6ff7b68df9023c4608",
+        "reviewer_id": "mem_r20_independent_audit",
+        "approved": true
+      },
+      "verification": {
+        "review_ref": "3c13e21f6c9d17bed6e49ce44f1fb4914b8ab9140cc6983bbbb742a6536741c3",
+        "history_ref": "1108b868fce05068a37f06dfe8a00c6a6c42b7812d2f327cb7d56e8c8d46f722"
+      }
+    },
+    {
+      "unit_id": "file-5",
+      "member_id": "mem_local_inventory_0",
+      "invocation_id": "i-0dab5dfc5d2444f8ac644a3df5bf9bbb",
+      "station": "st-g-7bc245b101-file-1-1",
+      "phase": "reviewed",
+      "runtimeIntervalNs": [
+        14625876533807,
+        14625898867868
+      ],
+      "settled": true,
+      "review": {
+        "invocation_id": "i-0dab5dfc5d2444f8ac644a3df5bf9bbb",
+        "artifact_digest": "0c09669a2bb8187ffa3d14adbb60ccd40147fb578f8d8dbf55bed139a867267b",
+        "reviewer_id": "mem_r20_independent_audit",
+        "approved": true
+      },
+      "verification": {
+        "review_ref": "f47562ee1327d298cf4e7814d1449cfed5631ff22ba3d738baa3ac040a40fd7a",
+        "history_ref": "1108b868fce05068a37f06dfe8a00c6a6c42b7812d2f327cb7d56e8c8d46f722"
+      }
+    },
+    {
+      "unit_id": "index",
+      "member_id": "mem_local_inventory_lead",
+      "invocation_id": "i-bfb4a65bd26f4ac18176f86fd0e27e79",
+      "station": "st-g-7bc245b101-index-5",
+      "phase": "reviewed",
+      "runtimeIntervalNs": [
+        14757137473089,
+        14757167184050
+      ],
+      "settled": true,
+      "review": {
+        "invocation_id": "i-bfb4a65bd26f4ac18176f86fd0e27e79",
+        "artifact_digest": "2ad11461aabfc5c9f14a4240de5d299fb704c6355bdc63ad104e8ff7f008fcb7",
+        "reviewer_id": "mem_r20_independent_audit",
+        "approved": true
+      },
+      "verification": {
+        "review_ref": "8ca919c4a8cba31391f5cad0da0268f6a76ca9e4f9ab0590219230042d60d136",
+        "history_ref": "1108b868fce05068a37f06dfe8a00c6a6c42b7812d2f327cb7d56e8c8d46f722"
+      }
+    }
+  ]
+}

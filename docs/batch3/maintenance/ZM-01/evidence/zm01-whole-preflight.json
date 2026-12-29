@@ -1,0 +1,95 @@
+{
+  "planOnly": true,
+  "inference": false,
+  "plans": [
+    {
+      "protocol": "zhan.engineering.judgement.v1",
+      "trial": "ff7d44aa0f682ce0300699523b8a57a2099673ae28767d598471bf2e368ead42",
+      "checks": "6b98ea981bc965e0249a8ff12c8e13b124209370f01aed7fac9190bacad79de5",
+      "order": "5e952a84f6ccc5274d7ad40632e89bf0be2f7b690982a2b0b3ed9f425a92d6de",
+      "outputs": "dd063823aa883fe88c16626a78e0f988294c3ab386e9fc1d9567eb71a0e82003",
+      "authorFamily": "gpt",
+      "reviewerFamily": "qwen3-4b",
+      "engine": "225794cf9ed2f24457896638ef6d3f7ba450aba760e6326dced9e5be26a05eb3",
+      "calls": 4,
+      "maxTotal": 16384,
+      "maxOutput": 256,
+      "paidLimit": 0,
+      "coverage": [
+        {
+          "first": 1,
+          "last": 36,
+          "files": [
+            "src/stage-e-genui/v9/MemberDirectory.tsx"
+          ]
+        },
+        {
+          "first": 37,
+          "last": 60,
+          "files": [
+            "src/stage-e-genui/v9/MemberDirectory.tsx"
+          ]
+        },
+        {
+          "first": 61,
+          "last": 92,
+          "files": [
+            "src/stage-e-genui/v9/MemberDirectory.tsx",
+            "src/stage-e-genui/v9/membersClient.ts"
+          ]
+        },
+        {
+          "first": 93,
+          "last": 100,
+          "files": [
+            "src/stage-e-genui/v9/membersClient.ts",
+            "src/stage-e-genui/v9/styles/members.css"
+          ]
+        }
+      ],
+      "requestDigests": [
+        "ce902e8a53dcc0bb797643c227285e32d921b318693449d8f01c33052b44215e",
+        "9cc0eb7ae3e3a76eac3d98f82ae0e1b382a689775c86cc15c7eb33fed6686b2f",
+        "6ad8c590579ba2d8940575b9b61d26a8fd4dc9c83555a518180b7e64ddaf27e1",
+        "bbac2c261a0016b3dd543d4ce184617f054a07bd344f6d3c3c7d10b0174c0d0d"
+      ],
+      "bytes": [
+        3687,
+        3816,
+        3820,
+        1994
+      ]
+    },
+    {
+      "protocol": "zhan.engineering.judgement.v2",
+      "trial": "ff7d44aa0f682ce0300699523b8a57a2099673ae28767d598471bf2e368ead42",
+      "checks": "6b98ea981bc965e0249a8ff12c8e13b124209370f01aed7fac9190bacad79de5",
+      "order": "5e952a84f6ccc5274d7ad40632e89bf0be2f7b690982a2b0b3ed9f425a92d6de",
+      "outputs": "dd063823aa883fe88c16626a78e0f988294c3ab386e9fc1d9567eb71a0e82003",
+      "authorFamily": "gpt",
+      "reviewerFamily": "qwen3-4b",
+      "engine": "225794cf9ed2f24457896638ef6d3f7ba450aba760e6326dced9e5be26a05eb3",
+      "calls": 1,
+      "maxTotal": 16384,
+      "maxOutput": 256,
+      "paidLimit": 0,
+      "coverage": [
+        {
+          "first": 1,
+          "last": 100,
+          "files": [
+            "src/stage-e-genui/v9/MemberDirectory.tsx",
+            "src/stage-e-genui/v9/membersClient.ts",
+            "src/stage-e-genui/v9/styles/members.css"
+          ]
+        }
+      ],
+      "requestDigests": [
+        "4771ee7ad61feb9c290401be353a82778bade578d5fb3a0edbb62963fb1c7bbe"
+      ],
+      "bytes": [
+        14075
+      ]
+    }
+  ]
+}

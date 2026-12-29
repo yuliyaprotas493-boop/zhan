@@ -1,0 +1,63 @@
+{
+  "bands": [
+    {
+      "best": [
+        "租用"
+      ],
+      "from": 3,
+      "through": 5
+    },
+    {
+      "best": [
+        "租用",
+        "购入"
+      ],
+      "from": 6,
+      "through": 6
+    },
+    {
+      "best": [
+        "购入"
+      ],
+      "from": 7,
+      "through": 12
+    }
+  ],
+  "budgetFen": 500000,
+  "currency": "CNY",
+  "maxMonths": 12,
+  "minMonths": 3,
+  "options": [
+    {
+      "exitFen": 0,
+      "firstFen": 548000,
+      "lastFen": 602000,
+      "monthlyFen": 6000,
+      "name": "定制",
+      "source": "演练报价丙",
+      "upfrontFen": 530000,
+      "withinThrough": null
+    },
+    {
+      "exitFen": 10000,
+      "firstFen": 160000,
+      "lastFen": 610000,
+      "monthlyFen": 50000,
+      "name": "租用",
+      "source": "演练报价甲",
+      "upfrontFen": 0,
+      "withinThrough": 9
+    },
+    {
+      "exitFen": 10000,
+      "firstFen": 280000,
+      "lastFen": 370000,
+      "monthlyFen": 10000,
+      "name": "购入",
+      "source": "演练报价乙",
+      "upfrontFen": 240000,
+      "withinThrough": 12
+    }
+  ],
+  "schema": "zhan.cost-comparison.v1"
+}

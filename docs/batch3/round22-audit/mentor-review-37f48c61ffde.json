@@ -1,0 +1,10 @@
+{
+  "action": "approve",
+  "conclusion": "已逐项核对旧原件与授权、四份提案回执、独审签章、Rust 写入及账本，唯一候选与本人隔离测试通过文件逐字节相同。仅确认交付，不代表本人签收或批准经验。",
+  "goal": "g-b515234bf9",
+  "log": "Settled proposal-1-1 decision 236 7355c074e882b320d2d9e0625cbf1fb147ea7a8b3245fbf59d836d07ebf2ce7b\nSettled proposal-1-2 decision 672 140c757212ff8497892af1fd38d9aea38b1db8e7d22024cb10948fac0a3a3b93\nSettled proposal-1-3 architecture 531 7d84bade76f23bb2f15225774eaa33ccd559bced60c8c5ac1f0e4dc8bd67ba07\nSettled proposal-1-4 engineering 442 8bc3360e0f66872439d913489b7d354c60e611ff28c236f8bbd8fa3d38750ace\nVerified signed trial 738f516935d5384a4bf608495b8b62a57ec3f9479cde5e56e8b922ebeff131b7 pass cb721f4980b7548834870bae23912f6d23adebc440cedbb3977072531896cb4a\nVerified written unit file-1 13ca6d17118a9f79c1379454269df4850052bdcf62ea1d4d088252c13ec29b4b a53c0d01963429bfec62c76b82442a8abcd79888b262c2f50e7d85117f2d31d6\nReconstructed request 37f48c61ffde0ba95c6f47fcdd4d559659d23b647ede96f2df9e4dae01c705c8 No signature or acceptance issued.\n",
+  "output": "work/g-b515234bf9/candidate/src/stage-e-genui/v9/Wishes.tsx",
+  "outputSHA256": "a53c0d01963429bfec62c76b82442a8abcd79888b262c2f50e7d85117f2d31d6",
+  "request": "37f48c61ffde0ba95c6f47fcdd4d559659d23b647ede96f2df9e4dae01c705c8",
+  "trial": "738f516935d5384a4bf608495b8b62a57ec3f9479cde5e56e8b922ebeff131b7"
+}

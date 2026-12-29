@@ -1,0 +1,42 @@
+{
+  "revision": "26b6f34e09440c64d838a0a890dcbef3c329683e",
+  "mode": "linux-project-v1",
+  "sessions": [
+    {
+      "cold": false,
+      "width": 390,
+      "readyMs": 6014,
+      "liveDispatch": false,
+      "initialWorkspaces": 0,
+      "posts": [
+        "launch",
+        "deliberations"
+      ],
+      "errors": [],
+      "exit": 0,
+      "orderStatus": {
+        "limit": 0,
+        "goals": [],
+        "personalSpace": "discussion-only"
+      }
+    },
+    {
+      "cold": true,
+      "width": 1280,
+      "readyMs": 9970,
+      "liveDispatch": false,
+      "initialWorkspaces": 0,
+      "posts": [
+        "launch"
+      ],
+      "errors": [],
+      "exit": 0,
+      "orderStatus": {
+        "limit": 0,
+        "goals": [],
+        "personalSpace": "discussion-only"
+      }
+    }
+  ],
+  "chromium": "156.0.8078.79"
+}

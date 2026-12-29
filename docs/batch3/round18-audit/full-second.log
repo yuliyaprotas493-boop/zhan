@@ -1,0 +1,18 @@
+ZIP f5cfc02f48f48a432c0031fb762983386333adfa576d3c453656b35ffd3782c3 2ae2e713586c6ae7bf8ac5273c32d7c23f60edc0 g-3044c0582a
+Unsigned and foreign orders refused, pending status 409
+DELIBERATIONS_REVOKED 403
+REVOKED 403
+租用.json changed; import response 409
+COSTS.json changed; import response 409
+No discussion created after invalid requests
+Concurrent same-month requests, event replay and source projection passed
+Month 3 lowest ['租用']
+Month 4 lowest ['租用']
+Month 5 lowest ['租用']
+Month 7 lowest ['购入']
+Month 8 lowest ['购入']
+Month 9 lowest ['购入']
+Month 10 lowest ['购入']
+Month 11 lowest ['购入']
+Month 12 lowest ['购入']
+Restart passed. Inputs, receipts and signatures unchanged; no acceptance.

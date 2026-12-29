@@ -1,0 +1,18 @@
+{
+  "prompt": "<|im_start|>system\n只审这段代码。用中文给出一条验证同名不同编号档案是否正确的具体反例测试及预期，限60字。<|im_end|>\n<|im_start|>user\n成员名册好长，找一个人要从头往下翻。想一打开名册就有个框，打名字里的几个字，只留下名字里有这几个字的人。删掉这几个字就能再看全名单，筛出来的人也能照常点开档案。\n\nexport function filterDirectory(directory: Directory, query: string): Directory {\n  const term = query.trim();\n  if (!term) return directory;\n  const matches = (member: Member) => member.name.includes(term);\n  return {\n    ...directory,\n    seats: directory.seats.filter(matches),\n    bots: directory.bots.filter(matches),\n    operators: directory.operators.filter(matches),\n  };\n}\n\n  const showProfile = (button: HTMLButtonElement, id: string) => {\n    lastFocus.current = button;\n    setSelected(id);\n  };\n  const entry = (id: string, name: string, status: string) =>\n    <button type=\"button\" className=\"member-line\" key={id} aria-label={name} aria-description={status}\n      onClick={e => showProfile(e.currentTarget, id)}>\n      <span>{name}</span><small>{status}</small><span aria-hidden=\"true\">›</span>\n    </button>;\n  const entries = (people: Member[]) => people.map(p => entry(p.id, p.name, (labels[p.status] ?? \"状态待核\") +\n    (p.receipts !== undefined ? \" · 本项目 \" + p.receipts + \" 份回执\" : \"\")));\n<|im_end|>\n<|im_start|>assistant\n",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "test": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "test"
+    ],
+    "additionalProperties": false
+  },
+  "tokens": 155,
+  "context": 4096,
+  "format": "chatml-coder-v1"
+}

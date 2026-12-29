@@ -1,0 +1,12 @@
+只按所给报价核算成本，不核实报价、不购买、不外联。
+仅作本机演练，使用 4 份封存样例。
+在浏览器打开下方本机地址。下次可加 --browser 自动打开。按 Ctrl+C 停止。
+156.0.8078.79 320 return PASS [('launch', 200), ('session', 200)] no prompts, no owner acceptance
+只按所给报价核算成本，不核实报价、不购买、不外联。
+仅作本机演练，使用 4 份封存样例。
+在浏览器打开下方本机地址。下次可加 --browser 自动打开。按 Ctrl+C 停止。
+156.0.8078.79 390 return PASS [('launch', 200), ('session', 200)] no prompts, no owner acceptance
+只按所给报价核算成本，不核实报价、不购买、不外联。
+仅作本机演练，使用 4 份封存样例。
+在浏览器打开下方本机地址。下次可加 --browser 自动打开。按 Ctrl+C 停止。
+156.0.8078.79 1366 return PASS [('launch', 200), ('session', 200)] no prompts, no owner acceptance

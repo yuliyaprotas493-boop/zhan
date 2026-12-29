@@ -1,0 +1,45 @@
+{
+  "title": "晨间报表",
+  "wish": "把报表标题中的「月报」改为「周报」，保留英文说明。",
+  "files": {
+    "src/title.ts": "export const label = '月报';\n",
+    "README.md": "Weekly report labels.\n"
+  },
+  "expected": {
+    "src/title.ts": "export const label = '周报';\n",
+    "README.md": "Weekly report labels.\n"
+  },
+  "sourceSha256": {
+    "README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+    "src/title.ts": "82976b728b3da73f92e36f02d9b81f163f4142ece92619036b070cd2594c6cf6"
+  },
+  "expectedSha256": {
+    "README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+    "src/title.ts": "0604baaa64fd217a7086d8a2d39dc34a114d500b8f17407a5bf3b5ccd3724f30"
+  },
+  "limit": 4,
+  "expectedRemaining": 3,
+  "round": 1,
+  "contract": {
+    "reference": "b29ae860a77c7e9936c0b17bdc768b2795a60a25",
+    "readmeSha256": "c9faab42e84abb098c30ad48664de906e98fe2ace17a80ae6476c1416eeb0636"
+  },
+  "history": {
+    "version": "adb4275160b11bb73a8ad3207b5e57e0c3f98a85",
+    "browser": "156.0.8078.79",
+    "sha256": "a4be5f64c8f8c239971c0ec31725d5b7d9f78bb49f13f52a8dec7f583e86ad51",
+    "buttonsFromHome": 6,
+    "buttonsFromSavedIdea": 4,
+    "afterInspect": "晨间报表　第 1 轮 · 已允许接收回件。修改已送审，等待独审员审查。你暂时无需操作。",
+    "ordersState": "等待独审 · 第 1 轮"
+  },
+  "widthModes": {
+    "390": "goal",
+    "1280": "current"
+  },
+  "inputs": {
+    "summary": "报表标题改为周报",
+    "why": "报表发布频率为每周一次",
+    "accept": "标题按周展示，英文说明保持不变"
+  }
+}

@@ -1,0 +1,8 @@
+test_held_review_never_authorizes_work_and_joint_binds_prior (stage_e.test_inconclusive_review.Inconclusive.test_held_review_never_authorizes_work_and_joint_binds_prior) ... ok
+test_replay_only_without_journal_claims_nothing (stage_e.test_inconclusive_review.Inconclusive.test_replay_only_without_journal_claims_nothing) ... ok
+test_second_inconclusive_claim_is_final_and_tamper_fails_closed (stage_e.test_inconclusive_review.Inconclusive.test_second_inconclusive_claim_is_final_and_tamper_fails_closed) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 60.105s
+
+OK

@@ -1,0 +1,8 @@
+test_explicit_scope_only_current_text_reaches_the_author (stage_e.test_intake_scope_qa.IntakeScopeQA.test_explicit_scope_only_current_text_reaches_the_author) ... ok
+test_stale_visibility_and_both_live_grants (stage_e.test_intake_scope_qa.IntakeScopeQA.test_stale_visibility_and_both_live_grants) ... ok
+test_concurrent_submit_lost_reply_cold_reopen_then_rewrite (stage_e.test_intake_scope_qa.IntakeScopeQA.test_concurrent_submit_lost_reply_cold_reopen_then_rewrite) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 24.532s
+
+OK

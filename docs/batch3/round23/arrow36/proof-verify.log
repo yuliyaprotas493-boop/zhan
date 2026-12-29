@@ -1,0 +1,19 @@
+{
+  "goal": "g-42aaea3e24",
+  "trial": "8bb4df704d41537ac7cfbbe75db6ccacd14395a35b6812143074b0196e78a5dc",
+  "round": 1,
+  "original": "我不太方便用鼠标，打开快捷轮盘后，能让我用左右方向键来回挑，按回车再进去吗？",
+  "files": [
+    {
+      "path": "src/stage-e-genui/v9/ShellChrome.tsx",
+      "before": "af7478ed47b230ed3b49f6e3ca443db7866f9a6655006fe2c63955c97bbeda62",
+      "after": "f5ad7320727f847a2dca1c39d63b1f5e18e315f408a4e8d29f9b648b2561b29f"
+    }
+  ],
+  "reviewSignatures": 1,
+  "historyWaves": 1,
+  "manifest": null,
+  "evidence": "57475ebba98e9c72242472ec7290a3ac552f2645c648354f6a88e5c0fd5b991d",
+  "package": "cfcbaa895d78cb6fe536571e3e9aa76d075b267678894896426563dd4d7f99a9"
+}
+已核对离线记录和交付字节。当前权限、实时账本与本人签收仍须在原工作台核实。

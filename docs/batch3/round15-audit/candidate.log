@@ -1,0 +1,9 @@
+zip 0c0d1b63049a0fd98ba34bca59c972c9e77483e6 2f8ad70e338c06d4412cc7e89ad70765e71c7e619c8387b4af7bb4c3f4e4f406
+zip 6c5095960f3ec1e5c2dd12b43e634846657aaff9 3574a1418eb7937a79fb865ce20cdbf6e5d669e4a23354d55123aaf13f8751ae
+zip 07ab2d004831578d71e1e8d96b809ed0b071a7f4 73b6524d1e27a2e0717895f8dc560f107998447237ce8d2c0821c5dadf061b59
+legacy reopen unchanged, no new grant, discussions False
+legacy reopen unchanged, no new grant, discussions True
+four independent private files; original removed
+sealed replay awaiting review: four Rust hashes unchanged, separate revocations effective
+modified seal, same-size change, added sample and global revocation refused
+preflight refusal, no data directory and no fallback

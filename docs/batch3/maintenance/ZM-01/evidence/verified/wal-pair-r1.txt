@@ -1,0 +1,42 @@
+test_linux_volume_without_anonymous_temporary_files (stage_e.test_concurrent_reads.AtomicFile.test_linux_volume_without_anonymous_temporary_files) ... ok
+test_concurrent_commit_stays_a_hard_stop (stage_e.test_concurrent_reads.ConcurrentReads.test_concurrent_commit_stays_a_hard_stop) ... ok
+test_concurrent_read_rechecks_all_terms_without_writing (stage_e.test_concurrent_reads.ConcurrentReads.test_concurrent_read_rechecks_all_terms_without_writing) ... ok
+test_idle_registry_connection_holds_no_snapshot_or_checkpoint (stage_e.test_concurrent_reads.ConcurrentReads.test_idle_registry_connection_holds_no_snapshot_or_checkpoint) ... ok
+test_lost_publication_uses_only_the_original_signed_receipt (stage_e.test_concurrent_reads.ConcurrentReads.test_lost_publication_uses_only_the_original_signed_receipt) ... ok
+test_owner_read_still_open_at_the_end_of_the_first_snapshot (stage_e.test_concurrent_reads.ConcurrentReads.test_owner_read_still_open_at_the_end_of_the_first_snapshot) ... ok
+test_recheck_observes_revocation_and_never_resubmits (stage_e.test_concurrent_reads.ConcurrentReads.test_recheck_observes_revocation_and_never_resubmits) ... ok
+test_registry_opens_between_wal_and_shm_checks (stage_e.test_concurrent_reads.ConcurrentReads.test_registry_opens_between_wal_and_shm_checks) ... ok
+test_repeated_uncertainty_is_bounded (stage_e.test_concurrent_reads.ConcurrentReads.test_repeated_uncertainty_is_bounded) ... ok
+test_signed_trial_waits_for_the_reader_before_submitting_once (stage_e.test_concurrent_reads.ConcurrentReads.test_signed_trial_waits_for_the_reader_before_submitting_once) ... ok
+test_competing_settlements (stage_e.test_personal_decisions_qa.PersonalDecisionsQA.test_competing_settlements)
+One stalled reviewer terminal resumes while another runs settle on the same receipt. ... ok
+test_crash_after_successor_mandate_link (stage_e.test_personal_decisions_qa.PersonalDecisionsQA.test_crash_after_successor_mandate_link) ... ok
+test_crash_before_successor_mandate_link (stage_e.test_personal_decisions_qa.PersonalDecisionsQA.test_crash_before_successor_mandate_link) ... ok
+test_repeat_decision_before_worker_consumes_it (stage_e.test_personal_decisions_qa.SignedReplayQA.test_repeat_decision_before_worker_consumes_it) ... ok
+test_repeat_submission_before_worker_consumes_it (stage_e.test_personal_decisions_qa.SignedReplayQA.test_repeat_submission_before_worker_consumes_it) ... ok
+test_handover_before_review_and_busy_or_paused_goal (verification.test_review_live.Live.test_handover_before_review_and_busy_or_paused_goal) ... ok
+test_ledger_commit_during_read (verification.test_review_live.Live.test_ledger_commit_during_read) ... ok
+test_live_wal_two_orders_shared_registry_and_offline_parity (verification.test_review_live.Live.test_live_wal_two_orders_shared_registry_and_offline_parity) ... ok
+test_material_change_before_and_during_read (verification.test_review_live.Live.test_material_change_before_and_during_read) ... ok
+test_missing_registration_or_unsafe_journal (verification.test_review_live.Live.test_missing_registration_or_unsafe_journal) ... ok
+test_quotes_original_receipts_and_withdrawal (verification.test_review_live.Live.test_quotes_original_receipts_and_withdrawal) ... ok
+test_settlement_and_bindings_are_checked_against_active_wal (verification.test_review_live.Live.test_settlement_and_bindings_are_checked_against_active_wal) ... ok
+test_unbound_member_and_missing_context_never_create_a_database (verification.test_review_live.Live.test_unbound_member_and_missing_context_never_create_a_database) ... ok
+test_unsupported_order_and_unresolved_meta (verification.test_review_live.Live.test_unsupported_order_and_unresolved_meta) ... ok
+test_budget_endpoint_tie_and_exact_bytes (verification.test_review_costs.Costs.test_budget_endpoint_tie_and_exact_bytes) ... ok
+test_full_window_constant_zero_and_highest_price (verification.test_review_costs.Costs.test_full_window_constant_zero_and_highest_price) ... ok
+test_malformed_bytes_names_and_shape (verification.test_review_costs.Costs.test_malformed_bytes_names_and_shape) ... ok
+test_normalized_collisions_and_unsafe_labels (verification.test_review_costs.Costs.test_normalized_collisions_and_unsafe_labels) ... ok
+test_numeric_contract (verification.test_review_costs.Costs.test_numeric_contract) ... ok
+test_single_month (verification.test_review_costs.Costs.test_single_month) ... ok
+test_exact_summary_and_pinned_input_order (verification.test_review_costs.Evidence.test_exact_summary_and_pinned_input_order) ... ok
+test_no_other_options_or_basis_drift (verification.test_review_costs.Evidence.test_no_other_options_or_basis_drift) ... ok
+test_no_supplement_or_return (verification.test_review_costs.Evidence.test_no_supplement_or_return) ... ok
+test_required_claim_and_exactly_one_intent (verification.test_review_costs.Evidence.test_required_claim_and_exactly_one_intent) ... ok
+test_summary_contract_rejects_old_clause (verification.test_review_costs.Evidence.test_summary_contract_rejects_old_clause) ... ok
+test_real_order_unsigned_and_stopped_at_file_review (verification.test_review_costs.Rehearsal.test_real_order_unsigned_and_stopped_at_file_review) ... ok
+
+----------------------------------------------------------------------
+Ran 36 tests in 83.556s
+
+OK

@@ -5,22 +5,16 @@
 真实杀死/退出进程验证异常回收。不调用模型、不联网、不产生费用。
 运行：python3 -m unittest backend/genorg/test_organization.py -v
 """
-import json
-import os
-import subprocess
 import sys
-import tempfile
-import time
+from unittest.mock import patch
 import unittest
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-from organization import GenerativeOrganization, pid_alive  # noqa: E402
-from runner import run_goal, spawn  # noqa: E402
-from test_org_support import Base, ENVELOPE, RESOURCES  # noqa: E402,F401
-# 真实运行类测试按职责移至 test_org_realrun；在此导入以保证按文件名运行时仍执行全部用例。
-from org_realrun_cases import RealRunTests  # noqa: E402,F401
+if not __package__:  # 兼容直接执行测试文件
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    __package__ = "genorg"
+from .test_org_support import Base, ENVELOPE, RESOURCES
+from .org_realrun_cases import RealRunTests  # noqa: F401
 
 
 class LifecycleTests(Base):
@@ -107,6 +101,67 @@ class LifecycleTests(Base):
         self.assertEqual(snap["a"]["owns"], ["work/a", "work/c"])
 
 
+class StationCheckTests(Base):
+    def setUp(self):
+        super().setUp()
+        self.org.open_goal("g1", 1, ENVELOPE)
+        self.org.apply_proposal("g1", {"stations": [
+            {"key": "build", "authoritySeat": "gong.1", "actions": ["build"], "owns": ["work/a"]}]})
+        self.sid = self.ids()["build"]
+        self.assertTrue(self.org.activate(self.sid, prefer="free-model")["ok"])
+
+    def check(self, *paths):
+        return self.org.check_station("g1", self.sid, 1, 1, paths)
+
+    def test_one_read_no_revision_churn(self):
+        store = self.org.store
+        before = self.org.snapshot()["revision"]
+        with patch.object(store, "load", wraps=store.load) as load:
+            self.assertTrue(self.check("work/a/x", "work/a/y"))
+            load.assert_called_once_with()
+        self.assertFalse(self.check("work/a", "work/ab"))
+        self.assertFalse(self.check("work/a/../x"))
+        self.assertFalse(self.check())
+        self.assertFalse(self.org.check_station("g1", self.sid, True, 1, ["work/a"]))
+        self.assertFalse(self.org.check_station("g1", self.sid, 1, 2, ["work/a"]))
+        self.assertEqual(self.org.snapshot()["revision"], before)
+
+    def test_refresh_authority_each_time(self):
+        self.assertTrue(self.check("work/a"))
+        self.org.configure(blocked_pools=["free-pool"])
+        self.assertFalse(self.check("work/a"))
+        self.org.configure(blocked_pools=[], resources=RESOURCES[:1])
+        self.assertFalse(self.check("work/a"))
+        self.org.configure(resources=RESOURCES)
+        self.assertTrue(self.check("work/a"))
+        self.org.open_goal("g2", 1, ENVELOPE)
+        self.assertFalse(self.org.check_station("g2", self.sid, 1, 1, ["work/a"]))
+        self.org.open_goal("g1", 2, ENVELOPE)
+        self.assertFalse(self.check("work/a"))
+        self.assertFalse(self.org.check_station("g1", self.sid, 2, 1, ["work/a"]))
+
+    def test_grace_persists_once_and_reconciliation_blocks_writes(self):
+        def exited(doc, events, now):
+            doc["stations"][self.sid]["pid"] = 99999999
+        self.org._tx(exited)
+        before = self.org.snapshot()["revision"]
+        start = self.org.clock()
+        self.org.clock = lambda: start
+        self.assertFalse(self.check("work/b"))
+        self.assertFalse(self.check("work/b"))
+        self.assertEqual(self.org.snapshot()["revision"], before + 1)
+        self.org.clock = lambda: start + 31
+        self.assertFalse(self.check("work/a"))
+        self.assertEqual(self.states()["build"], "needs_reconcile")
+        self.assertEqual(self.org.snapshot()["revision"], before + 2)
+
+    def test_lease_expired_on_denied_check(self):
+        before = self.org.snapshot()["revision"]
+        self.org.clock = lambda: 10**12
+        self.assertFalse(self.check("work/a"))
+        self.assertEqual(self.states()["build"], "expired")
+        self.assertEqual(self.org.snapshot()["revision"], before + 1)
+        self.assertIn("station_expired", self.org.store.events.read_text())
 
 
 if __name__ == "__main__":

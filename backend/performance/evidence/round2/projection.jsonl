@@ -1,0 +1,13 @@
+{"capture_ms": 85.796887}
+{"pair": 0, "count": 8, "scratch_ms": 11.090773, "check_ms": 0.746788, "final_ms": 619.088363, "audit_ms": 56.977874, "total_ms": 687.903798}
+{"pair": 0, "count": 1024, "scratch_ms": 500.01838, "check_ms": 40.090119, "final_ms": 501.055297, "audit_ms": 77.903559, "total_ms": 1119.067355}
+{"pair": 1, "count": 1024, "scratch_ms": 530.266774, "check_ms": 63.381451, "final_ms": 406.142997, "audit_ms": 34.100741, "total_ms": 1033.891963}
+{"pair": 1, "count": 8, "scratch_ms": 7.592178, "check_ms": 0.322587, "final_ms": 466.560486, "audit_ms": 68.953508, "total_ms": 543.428759}
+{"pair": 2, "count": 8, "scratch_ms": 14.328614, "check_ms": 0.449279, "final_ms": 430.949735, "audit_ms": 28.783929, "total_ms": 474.511557}
+{"pair": 2, "count": 1024, "scratch_ms": 477.180508, "check_ms": 38.126112, "final_ms": 351.061507, "audit_ms": 61.758005, "total_ms": 928.126132}
+{"pair": 3, "count": 1024, "scratch_ms": 402.456924, "check_ms": 41.595532, "final_ms": 369.680124, "audit_ms": 90.159225, "total_ms": 903.891805}
+{"pair": 3, "count": 8, "scratch_ms": 12.936401, "check_ms": 0.277228, "final_ms": 375.949386, "audit_ms": 46.040907, "total_ms": 435.203922}
+{"pair": 4, "count": 8, "scratch_ms": 10.174641, "check_ms": 0.399123, "final_ms": 571.497348, "audit_ms": 57.264119, "total_ms": 639.335231}
+{"pair": 4, "count": 1024, "scratch_ms": 1106.601996, "check_ms": 53.023085, "final_ms": 484.158459, "audit_ms": 54.879926, "total_ms": 1698.663466}
+{"pair": 5, "count": 1024, "scratch_ms": 634.990713, "check_ms": 40.432919, "final_ms": 409.063907, "audit_ms": 62.971206, "total_ms": 1147.458745}
+{"pair": 5, "count": 8, "scratch_ms": 13.466778, "check_ms": 0.312543, "final_ms": 622.428442, "audit_ms": 42.612061, "total_ms": 678.819824}

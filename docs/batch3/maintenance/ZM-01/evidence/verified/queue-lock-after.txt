@@ -1,0 +1,39 @@
+test_signed_trial_waits_for_the_reader_before_submitting_once (stage_e.test_concurrent_reads.ConcurrentReads.test_signed_trial_waits_for_the_reader_before_submitting_once) ... ok
+test_cold_start_second_revision_stops_without_third_call (stage_e.test_development_queue.ReviewQueue.test_cold_start_second_revision_stops_without_third_call) ... WARNING:root:Development work stopped for g-c8b4220249 (Refusal)
+ok
+test_cold_start_simulated_pass_reaches_submit_once (stage_e.test_development_queue.ReviewQueue.test_cold_start_simulated_pass_reaches_submit_once) ... WARNING:root:Development work stopped for g-de1bccf96b (Refusal)
+ok
+test_evidence_rechecks_current_authority_before_recording (stage_e.test_development_queue.ReviewQueue.test_evidence_rechecks_current_authority_before_recording) ... WARNING:root:Development work stopped for g-13a61882af (Refusal)
+ok
+test_existing_unknown_stop_blocks_even_with_decision_on_disk (stage_e.test_development_queue.ReviewQueue.test_existing_unknown_stop_blocks_even_with_decision_on_disk) ... WARNING:root:Development work stopped for g-f869fe2be3 (Refusal)
+ok
+test_indirect_evidence_and_duplicated_decision_are_rejected (stage_e.test_development_queue.ReviewQueue.test_indirect_evidence_and_duplicated_decision_are_rejected) ... WARNING:root:Development work stopped for g-aa9bab648e (Refusal)
+WARNING:root:Development work stopped for g-de9f0c2e7f (Refusal)
+ok
+test_invalid_evidence_does_not_approve_or_spend_on_revision (stage_e.test_development_queue.ReviewQueue.test_invalid_evidence_does_not_approve_or_spend_on_revision) ... WARNING:root:Development work stopped for g-8a5d97265e (Refusal)
+ok
+test_invalid_signature_is_rejected_while_worker_busy (stage_e.test_development_queue.ReviewQueue.test_invalid_signature_is_rejected_while_worker_busy) ... WARNING:root:Development work stopped for g-096ca25017 (Refusal)
+WARNING:root:Development work stopped for g-d850c6aa82 (Refusal)
+ok
+test_legacy_replay_does_not_change_request_bytes (stage_e.test_development_queue.ReviewQueue.test_legacy_replay_does_not_change_request_bytes) ... WARNING:root:Development work stopped for g-d15a796dfc (Refusal)
+ok
+test_missing_evidence_survives_restart_and_resumes_once (stage_e.test_development_queue.ReviewQueue.test_missing_evidence_survives_restart_and_resumes_once) ... ok
+test_missing_proposal_cannot_trigger_another_call (stage_e.test_development_queue.ReviewQueue.test_missing_proposal_cannot_trigger_another_call) ... WARNING:root:Development work stopped for g-a179ac9b3d (Refusal)
+WARNING:root:Development work stopped for g-f6262ff64f (Refusal)
+ok
+test_pause_during_signature_check_defers_publication (stage_e.test_development_queue.ReviewQueue.test_pause_during_signature_check_defers_publication) ... WARNING:root:Development work stopped for g-938d95cb04 (Refusal)
+ok
+test_pause_resume_and_revocation (stage_e.test_development_queue.ReviewQueue.test_pause_resume_and_revocation) ... WARNING:root:Development work stopped for g-e5a9673ab4 (Refusal)
+WARNING:root:Development work stopped for g-85c66206d4 (Refusal)
+ok
+test_revision_still_requires_model_budget (stage_e.test_development_queue.ReviewQueue.test_revision_still_requires_model_budget) ... WARNING:root:Development work stopped for g-23ed94fc6d (Refusal)
+ok
+test_second_attempt_cannot_use_a_draft_without_actual_initial_receipts (stage_e.test_development_queue.ReviewQueue.test_second_attempt_cannot_use_a_draft_without_actual_initial_receipts) ... WARNING:root:Development work stopped for g-58a5ef1ad4 (Refusal)
+ok
+test_simulated_revision_is_visible_then_drafted_only_once (stage_e.test_development_queue.ReviewQueue.test_simulated_revision_is_visible_then_drafted_only_once) ... WARNING:root:Development work stopped for g-0e7d572125 (Refusal)
+ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 63.609s
+
+OK

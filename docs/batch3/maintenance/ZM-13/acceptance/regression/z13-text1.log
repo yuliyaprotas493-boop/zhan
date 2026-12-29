@@ -1,0 +1,37 @@
+test_lease_and_live_scope (stage_e.test_continued_authority_qa.Draining.test_lease_and_live_scope) ... ok
+test_old_observation_and_invalid_report (stage_e.test_continued_authority_qa.Draining.test_old_observation_and_invalid_report) ... ok
+test_reopen_old_stop_and_restart (stage_e.test_continued_authority_qa.Draining.test_reopen_old_stop_and_restart) ... WARNING:root:Continuing project needs a check (Mismatch)
+ok
+test_stop_drains_and_counts_final_write (stage_e.test_continued_authority_qa.Draining.test_stop_drains_and_counts_final_write) ... ok
+test_abrupt_parent_exit (stage_e.test_continued_authority_qa.Installed.test_abrupt_parent_exit)
+Linux pidfd observes our worker without sending a signal to that worker. ... ok
+test_new_order_invalidates_preview (stage_e.test_continued_authority_qa.Installed.test_new_order_invalidates_preview) ... ok
+test_reappointed_seat (stage_e.test_continued_authority_qa.Installed.test_reappointed_seat) ... ok
+test_restart_after_candidate (stage_e.test_continued_authority_qa.Installed.test_restart_after_candidate) ... ok
+test_revoked_and_paused_before_handoff (stage_e.test_continued_authority_qa.Installed.test_revoked_and_paused_before_handoff) ... ok
+test_stop_after_checkout_and_foreground (stage_e.test_continued_authority_qa.Installed.test_stop_after_checkout_and_foreground) ... ok
+test_download_paths_fit (stage_e.test_text_commission_qa.Admission.test_download_paths_fit) ... ok
+test_resume_until_receipts (stage_e.test_text_commission_qa.Commission.test_resume_until_receipts) ... WARNING:root:Local program held g-78127c498b (Mismatch)
+ok
+test_unedited_page_break (stage_e.test_text_commission_qa.Commission.test_unedited_page_break) ... ok
+test_escape_lookalike (stage_e.test_text_commission_qa.JsonRules.test_escape_lookalike) ... ok
+test_encoded_edits_fit_before_debit (stage_e.test_text_commission_qa.Packet.test_encoded_edits_fit_before_debit)
+Check a pair exactly at both byte caps, with no large files on disk. ... ok
+test_pause_then_missing_reference (stage_e.test_text_stop_qa.TextStop.test_pause_then_missing_reference) ... WARNING:root:Local program held g-c822d0d046 (Mismatch)
+WARNING:root:Local program held g-c822d0d046 (Mismatch)
+ok
+test_reviewer_stop_blocks_both_roles (stage_e.test_text_stop_qa.TextStop.test_reviewer_stop_blocks_both_roles) ... WARNING:root:Local program held g-e9b6b57d04 (Mismatch)
+WARNING:root:Local program held g-e9b6b57d04 (Mismatch)
+WARNING:root:Local program held g-e9b6b57d04 (Mismatch)
+ok
+test_revoked_after_commit (stage_e.test_text_stop_qa.TextStop.test_revoked_after_commit) ... ok
+test_truncated_candidate_is_not_replaced (stage_e.test_text_stop_qa.TextStop.test_truncated_candidate_is_not_replaced) ... WARNING:root:Development work stopped for g-f16b2c71d9 (JSONDecodeError)
+ok
+test_stop_before_publish (stage_e.test_project_version_revocation.VersionWithdrawal.test_stop_before_publish) ... ok
+test_ordinary_files_not_loaded (stage_e.test_commission_read_scope.CommissionReadScope.test_ordinary_files_not_loaded) ... ok
+test_no_implicit_versioning_for_private_or_ordinary_project (stage_e.test_version_authority_qa.Ordinary.test_no_implicit_versioning_for_private_or_ordinary_project) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 338.970s
+
+OK

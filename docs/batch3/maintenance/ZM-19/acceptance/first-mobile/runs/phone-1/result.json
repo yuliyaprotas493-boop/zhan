@@ -1,0 +1,1406 @@
+{
+  "run": "phone-1",
+  "revision": "81fa78b6fb5dcfa46258c802775362b256819b6a",
+  "archiveSha256": "9240701914e1d38ab384ce040b0e96ce6fd81d7b2f89be47069d04c03b85f76e",
+  "protocol": "c46512a5c9d8fe4a39a33599b39185335a9d462284ac1808851fc1e612e7f953",
+  "fixtureSha256": "26d8178751d28746e4c8850ad4897d3184545d8e7c61c5cc36866cde7dc92efd",
+  "scriptSha256": "dd32ccdf6696e3b3c1581a5ef7185d6a38084b2e5c6e3bd79fac0bd01387d919",
+  "cpuCount": 1,
+  "nice": 12,
+  "status": "observed-issue",
+  "start": "2026-12-29T07:06:07.526+00:00",
+  "mode": "goal",
+  "width": 390,
+  "height": 844,
+  "touch": true,
+  "sessions": [
+    {
+      "ready": "2026-12-29T07:07:14.605+00:00",
+      "exit": 0,
+      "stopped": "2026-12-29T07:12:16.269+00:00"
+    },
+    {
+      "ready": "2026-12-29T07:12:29.770+00:00",
+      "exit": 0,
+      "stopped": "2026-12-29T07:16:39.245+00:00"
+    }
+  ],
+  "actions": [
+    {
+      "ms": 102619,
+      "phase": "save",
+      "label": "说说我的想法",
+      "kind": "button"
+    },
+    {
+      "ms": 103746,
+      "phase": "save",
+      "label": "原话",
+      "kind": "field"
+    },
+    {
+      "ms": 105557,
+      "phase": "save",
+      "label": "仅讨论",
+      "kind": "button"
+    },
+    {
+      "ms": 111998,
+      "phase": "dispatch",
+      "label": "交给受托工程",
+      "kind": "button"
+    },
+    {
+      "ms": 115640,
+      "phase": "dispatch",
+      "label": "新建工程",
+      "kind": "button"
+    },
+    {
+      "ms": 116387,
+      "phase": "dispatch",
+      "label": "项目名称",
+      "kind": "field"
+    },
+    {
+      "ms": 117551,
+      "phase": "dispatch",
+      "label": "工单上限",
+      "kind": "field"
+    },
+    {
+      "ms": 119798,
+      "phase": "dispatch",
+      "label": "选择源码目录",
+      "kind": "choice"
+    },
+    {
+      "ms": 121789,
+      "phase": "dispatch",
+      "label": "工程作者公开身份",
+      "kind": "choice"
+    },
+    {
+      "ms": 122426,
+      "phase": "dispatch",
+      "label": "独审员公开身份",
+      "kind": "choice"
+    },
+    {
+      "ms": 123697,
+      "phase": "dispatch",
+      "label": "核对授权范围",
+      "kind": "button"
+    },
+    {
+      "ms": 128717,
+      "phase": "dispatch",
+      "label": "新建、交办并接收回件",
+      "kind": "grant"
+    },
+    {
+      "ms": 313832,
+      "phase": "initial-lookup",
+      "label": "展开目标原话",
+      "kind": "button"
+    },
+    {
+      "ms": 319170,
+      "phase": "initial-lookup",
+      "label": "查看讨论",
+      "kind": "button"
+    },
+    {
+      "ms": 331482,
+      "phase": "initial-lookup",
+      "label": "核对原工程",
+      "kind": "button"
+    },
+    {
+      "ms": 336266,
+      "phase": "initial-lookup",
+      "label": "打开原单",
+      "kind": "button"
+    },
+    {
+      "ms": 523672,
+      "phase": "restart",
+      "label": "重载个人页",
+      "kind": "reload"
+    },
+    {
+      "ms": 595425,
+      "phase": "cold-lookup",
+      "label": "展开目标原话",
+      "kind": "button"
+    },
+    {
+      "ms": 598477,
+      "phase": "cold-lookup",
+      "label": "查看讨论",
+      "kind": "button"
+    },
+    {
+      "ms": 604835,
+      "phase": "cold-lookup",
+      "label": "核对原工程",
+      "kind": "button"
+    },
+    {
+      "ms": 607640,
+      "phase": "cold-lookup",
+      "label": "打开原单",
+      "kind": "button"
+    }
+  ],
+  "events": [
+    {
+      "ms": 25032,
+      "event": "fresh-fixtures"
+    },
+    {
+      "ms": 204198,
+      "event": "orders",
+      "phase": "issued",
+      "goal": "g-147e3721c1",
+      "state": "等待工程作者 · 第 1 轮"
+    },
+    {
+      "ms": 204210,
+      "event": "issued",
+      "goal": "g-147e3721c1"
+    },
+    {
+      "ms": 204211,
+      "event": "receiver-waiting",
+      "mode": "goal"
+    },
+    {
+      "ms": 229275,
+      "event": "author-ready",
+      "receiverWaiting": true
+    },
+    {
+      "ms": 243682,
+      "event": "author-submitted"
+    },
+    {
+      "ms": 264325,
+      "event": "receive-reviews",
+      "status": "received"
+    },
+    {
+      "ms": 264396,
+      "event": "inbox-bytes",
+      "changed": 1,
+      "unmodified": 1
+    },
+    {
+      "ms": 264432,
+      "event": "integrity",
+      "phase": "first-arrival"
+    },
+    {
+      "ms": 296964,
+      "event": "personal-check",
+      "direct": true,
+      "explicit": true
+    },
+    {
+      "ms": 310299,
+      "event": "orders",
+      "phase": "before-lookup",
+      "goal": "g-147e3721c1",
+      "state": "独审方已接件，等待实测 · 第 1 轮"
+    },
+    {
+      "ms": 365324,
+      "event": "orders",
+      "phase": "initial-project",
+      "goal": "g-147e3721c1",
+      "state": "独审方已接件，等待实测 · 第 1 轮"
+    },
+    {
+      "ms": 365351,
+      "event": "integrity",
+      "phase": "initial-project"
+    },
+    {
+      "ms": 368790,
+      "event": "integrity",
+      "phase": "after-stop"
+    },
+    {
+      "ms": 594166,
+      "event": "personal-check",
+      "direct": false,
+      "explicit": false
+    },
+    {
+      "ms": 629970,
+      "event": "orders",
+      "phase": "cold-project",
+      "goal": "g-147e3721c1",
+      "state": "独审方已接件，等待实测 · 第 1 轮"
+    },
+    {
+      "ms": 630067,
+      "event": "integrity",
+      "phase": "cold-project"
+    },
+    {
+      "ms": 638836,
+      "event": "receive-reviews",
+      "status": "existing"
+    },
+    {
+      "ms": 638847,
+      "event": "inbox-bytes",
+      "changed": 1,
+      "unmodified": 1
+    },
+    {
+      "ms": 643667,
+      "event": "orders",
+      "phase": "after-restart",
+      "goal": "g-147e3721c1",
+      "state": "独审方已接件，等待实测 · 第 1 轮"
+    },
+    {
+      "ms": 643732,
+      "event": "integrity",
+      "phase": "final"
+    },
+    {
+      "ms": 643732,
+      "event": "finished",
+      "issues": [
+        "cold-card",
+        "cold-idea"
+      ]
+    }
+  ],
+  "posts": [
+    {
+      "op": "launch",
+      "status": 200,
+      "ms": 89586,
+      "phase": "setup"
+    },
+    {
+      "op": "deliberations",
+      "status": 200,
+      "ms": 106975,
+      "phase": "save"
+    },
+    {
+      "op": "projects",
+      "status": 200,
+      "ms": 113424,
+      "phase": "dispatch"
+    },
+    {
+      "op": "prepare",
+      "status": 200,
+      "ms": 125103,
+      "phase": "dispatch"
+    },
+    {
+      "op": "create",
+      "status": 200,
+      "ms": 148871,
+      "phase": "handoff"
+    },
+    {
+      "op": "launch",
+      "status": 200,
+      "ms": 162636,
+      "phase": "handoff"
+    },
+    {
+      "op": "reopen",
+      "status": 200,
+      "ms": 341970,
+      "phase": "initial-lookup"
+    },
+    {
+      "op": "launch",
+      "status": 200,
+      "ms": 347031,
+      "phase": "initial-lookup"
+    },
+    {
+      "op": "launch",
+      "status": 200,
+      "ms": 409237,
+      "phase": "restart"
+    },
+    {
+      "op": "reopen",
+      "status": 200,
+      "ms": 612198,
+      "phase": "cold-lookup"
+    },
+    {
+      "op": "launch",
+      "status": 200,
+      "ms": 617844,
+      "phase": "cold-lookup"
+    }
+  ],
+  "failures": [],
+  "commands": [
+    {
+      "command": "check",
+      "ms": 5005,
+      "exit": 0,
+      "finishedMs": 10647
+    },
+    {
+      "command": "identity",
+      "ms": 10675,
+      "exit": 0,
+      "finishedMs": 17457
+    },
+    {
+      "command": "identity",
+      "ms": 17483,
+      "exit": 0,
+      "finishedMs": 25031
+    },
+    {
+      "command": "orders",
+      "ms": 197622,
+      "exit": 0,
+      "finishedMs": 204190
+    },
+    {
+      "command": "receive-reviews",
+      "ms": 204210,
+      "exit": 0,
+      "finishedMs": 264325
+    },
+    {
+      "command": "checkout",
+      "ms": 205131,
+      "exit": 0,
+      "finishedMs": 229252
+    },
+    {
+      "command": "submit",
+      "ms": 229275,
+      "exit": 0,
+      "finishedMs": 243682
+    },
+    {
+      "command": "orders",
+      "ms": 297182,
+      "exit": 0,
+      "finishedMs": 310298
+    },
+    {
+      "command": "orders",
+      "ms": 356443,
+      "exit": 0,
+      "finishedMs": 365324
+    },
+    {
+      "command": "orders",
+      "ms": 623418,
+      "exit": 0,
+      "finishedMs": 629970
+    },
+    {
+      "command": "receive-reviews",
+      "ms": 631719,
+      "exit": 0,
+      "finishedMs": 638835
+    },
+    {
+      "command": "orders",
+      "ms": 638847,
+      "exit": 0,
+      "finishedMs": 643667
+    }
+  ],
+  "flags": [
+    {
+      "ms": 110962,
+      "entries": 0,
+      "reviewReceived": false,
+      "session": 1
+    },
+    {
+      "ms": 174206,
+      "entries": 1,
+      "reviewReceived": false,
+      "session": 1
+    },
+    {
+      "ms": 293632,
+      "entries": 1,
+      "reviewReceived": true,
+      "session": 1
+    },
+    {
+      "ms": 428996,
+      "entries": 1,
+      "reviewReceived": false,
+      "session": 2
+    }
+  ],
+  "screens": [
+    {
+      "ms": 96864,
+      "name": "00-empty",
+      "text": [
+        "全部想法",
+        "0 条",
+        "记一件事…",
+        "在个人空间记下第一个想法",
+        "",
+        "写一句话就能开始。你可以比较做法、记下选择，稍后再回来补充。",
+        "",
+        "记录想法不会派工。给文档改词，可以写「把“旧词”改成“新词”」。点「仅讨论」保存，再点「交给工程」选文件。",
+        "",
+        "说说我的想法",
+        "工程项目",
+        "修订文字或委托维护源码"
+      ],
+      "overflow": 0
+    },
+    {
+      "ms": 109956,
+      "name": "01-saved",
+      "text": [
+        "全部想法",
+        "返回",
+        "个人空间　仅讨论",
+        "把报表标题中的「月报」改为「周报」，保留英文说明。",
+        "",
+        "在个人空间保存或改写想法不会执行任务。曾经交办过的内容，请到对应的工程查看原单。",
+        "",
+        "交给受托工程",
+        "修改源码，由工程作者交回，独审员另行审查。不会自动调用模型。",
+        "",
+        "正在核对交办记录…",
+        "",
+        "想改软件，怎样另开工程项目？",
+        "修改想法",
+        "工程项目",
+        "复制我的想法",
+        "隐藏列表预览",
+        "先想清楚这一点",
+        "",
+        "谈到「把报表标题中的「月报」改为「周报」」，先把维持现状和只改变一件小事放在一起看。",
+        "",
+        "看到什么具体变化，你才会觉得值得继续？",
+        "",
+        "回答这个问题",
+        "",
+        "如果短期改善难以持续，或中途退出的代价太高，就把维持现状也放回来比较。",
+        "",
+        "本机按你的原话和材料梳理，未做外部调查。",
+        "",
+        "有哪些做法？",
+        "",
+        "可以先写一个可能的方向，也可以把维持现状放进来比较。",
+        "",
+        "添加做法",
+        "回看最初的愿望与 1 条记录",
+        "暂时放下",
+        "撤回讨论",
+        "返回"
+      ],
+      "overflow": 0
+    },
+    {
+      "ms": 125856,
+      "name": "02-scope",
+      "text": [
+        "全部想法",
+        "核对交办范围",
+        "只交办这句原话",
+        "",
+        "把报表标题中的「月报」改为「周报」，保留英文说明。",
+        "",
+        "讨论记录、提醒和其他想法都留在个人空间。",
+        "",
+        "晨间报表",
+        "",
+        "确认后新建工程，把以下源码副本保存到本机。工单上限 4 张，新开时占用 1 张工单，剩余 3 张。",
+        "",
+        "每单最多改 2 份源码副本，原件不变。工程作者须交回修改，独审员须独立交回审查意见。交办和接收都不调用模型。",
+        "",
+        "主工作台没有模型调用或付费额度。工程作者和独审方的外部费用未知。",
+        "",
+        "源码范围 · 2 份",
+        "查看文件摘要",
+        "README.md",
+        "22 字节",
+        "src/title.ts",
+        "31 字节",
+        "",
+        "请对照双方各自提供的公开身份，核对成员、家族和完整公钥。",
+        "",
+        "工程作者　fixture-engineer",
+        "",
+        "家族　test-engineer",
+        "",
+        "身份编号　engineer-017972a80e72ab88e1dc16667c3d2a1c",
+        "",
+        "公钥　[摘要或公钥已略]",
+        "",
+        "独审员　fixture-reviewer",
+        "",
+        "家族　test-reviewer",
+        "",
+        "身份编号　reviewer-359c4e4c9e49791c2b26e5688b677b94",
+        "",
+        "公钥　[摘要或公钥已略]",
+        "",
+        "办理中可在「任务详情」点「暂停派工」。已开始的步骤会先收尾，已占用的工单保留。点「继续办理」可恢复。",
+        "",
+        "交办后要接收回件吗？",
+        "",
+        "只交办会打开「晨间报表」。选择接收会返回个人空间，签收仍由你决定。",
+        "",
+        "本批已有 0 张工单，算上这次最多共 1 张。只接收这批回件，不含以后新开的单。",
+        "",
+        "仅在本机应用运行且授权有效时接收。退出应用会暂停，用同一版本重启可恢复。可在「工程项目」里点「停止续办」。",
+        "",
+        "取消",
+        "授权新建并交办",
+        "新建、交办并接收回件"
+      ],
+      "overflow": 0
+    },
+    {
+      "ms": 127300,
+      "name": "03-receive-choice",
+      "text": [
+        "全部想法",
+        "核对交办范围",
+        "只交办这句原话",
+        "",
+        "把报表标题中的「月报」改为「周报」，保留英文说明。",
+        "",
+        "讨论记录、提醒和其他想法都留在个人空间。",
+        "",
+        "晨间报表",
+        "",
+        "确认后新建工程，把以下源码副本保存到本机。工单上限 4 张，新开时占用 1 张工单，剩余 3 张。",
+        "",
+        "每单最多改 2 份源码副本，原件不变。工程作者须交回修改，独审员须独立交回审查意见。交办和接收都不调用模型。",
+        "",
+        "主工作台没有模型调用或付费额度。工程作者和独审方的外部费用未知。",
+        "",
+        "源码范围 · 2 份",
+        "查看文件摘要",
+        "README.md",
+        "22 字节",
+        "src/title.ts",
+        "31 字节",
+        "",
+        "请对照双方各自提供的公开身份，核对成员、家族和完整公钥。",
+        "",
+        "工程作者　fixture-engineer",
+        "",
+        "家族　test-engineer",
+        "",
+        "身份编号　engineer-017972a80e72ab88e1dc16667c3d2a1c",
+        "",
+        "公钥　[摘要或公钥已略]",
+        "",
+        "独审员　fixture-reviewer",
+        "",
+        "家族　test-reviewer",
+        "",
+        "身份编号　reviewer-359c4e4c9e49791c2b26e5688b677b94",
+        "",
+        "公钥　[摘要或公钥已略]",
+        "",
+        "办理中可在「任务详情」点「暂停派工」。已开始的步骤会先收尾，已占用的工单保留。点「继续办理」可恢复。",
+        "",
+        "交办后要接收回件吗？",
+        "",
+        "只交办会打开「晨间报表」。选择接收会返回个人空间，签收仍由你决定。",
+        "",
+        "本批已有 0 张工单，算上这次最多共 1 张。只接收这批回件，不含以后新开的单。",
+        "",
+        "仅在本机应用运行且授权有效时接收。退出应用会暂停，用同一版本重启可恢复。可在「工程项目」里点「停止续办」。",
+        "",
+        "取消",
+        "授权新建并交办",
+        "新建、交办并接收回件"
+      ],
+      "overflow": 0
+    },
+    {
+      "ms": 196094,
+      "name": "04-waiting-author",
+      "text": [
+        "全部想法",
+        "1 条",
+        "记一件事…",
+        "",
+        "记录想法只供讨论，不会派工。先前授权续办的工单可在「工程项目」中查看。",
+        "",
+        "工程项目",
+        "有续办记录，打开查看进展",
+        "已交办（1）",
+        "把报表标题中的「月报」改为「周报」，保留英文说明。",
+        "晨间报表　第 1 轮 · 已允许接收回件。等待工程作者交回，你暂时无需操作。"
+      ],
+      "overflow": 0
+    },
+    {
+      "ms": 294637,
+      "name": "05-received",
+      "text": [
+        "全部想法",
+        "1 条",
+        "记一件事…",
+        "",
+        "记录想法只供讨论，不会派工。先前授权续办的工单可在「工程项目」中查看。",
+        "",
+        "工程项目",
+        "有续办记录，打开查看进展",
+        "已交办（1）",
+        "把报表标题中的「月报」改为「周报」，保留英文说明。",
+        "晨间报表　第 1 轮 · 已允许接收回件。独审方已接件，等待实测。尚无审查结论，你暂时无需操作。"
+      ],
+      "overflow": 0
+    },
+    {
+      "ms": 326250,
+      "name": "06-idea",
+      "text": [
+        "全部想法",
+        "交办记录待核对（1）",
+        "把报表标题中的「月报」改为「周报」，保留英文说明。",
+        "双击查看原话和后续记录。",
+        "查看讨论",
+        "返回",
+        "个人空间　仅讨论",
+        "把报表标题中的「月报」改为「周报」，保留英文说明。",
+        "",
+        "在个人空间保存或改写想法不会执行任务。曾经交办过的内容，请到对应的工程查看原单。",
+        "",
+        "交给受托工程",
+        "修改源码，由工程作者交回，独审员另行审查。不会自动调用模型。",
+        "已交办　晨间报表",
+        "",
+        "第 1 轮 · 已允许接收回件。独审方已接件，等待实测。尚无审查结论，你暂时无需操作。",
+        "",
+        "核对原工程",
+        "想改软件，怎样另开工程项目？",
+        "修改想法",
+        "工程项目",
+        "复制我的想法",
+        "隐藏列表预览",
+        "展开讨论",
+        "回看最初的愿望与 1 条记录",
+        "暂时放下",
+        "撤回讨论",
+        "返回"
+      ],
+      "overflow": 0
+    },
+    {
+      "ms": 334332,
+      "name": "07-original-scope",
+      "text": [
+        "全部想法",
+        "交办记录待核对（1）",
+        "把报表标题中的「月报」改为「周报」，保留英文说明。",
+        "双击查看原话和后续记录。",
+        "查看讨论",
+        "核对授权范围",
+        "晨间报表",
+        "",
+        "重新打开会沿用原授权，之前交办的工作可能继续。工单额度不会重置。",
+        "",
+        "工单上限 4 张，剩余 3 张。每版最多改 2 份副本。",
+        "",
+        "主工作台没有模型调用或付费额度。工程作者和独审方的外部费用未知。",
+        "",
+        "源码范围 · 2 份",
+        "查看文件摘要",
+        "README.md",
+        "22 字节",
+        "src/title.ts",
+        "31 字节",
+        "",
+        "请对照双方各自提供的公开身份，核对成员、家族和完整公钥。",
+        "",
+        "工程作者　fixture-engineer",
+        "",
+        "家族　test-engineer",
+        "",
+        "身份编号　engineer-017972a80e72ab88e1dc16667c3d2a1c",
+        "",
+        "公钥　[摘要或公钥已略]",
+        "",
+        "独审员　fixture-reviewer",
+        "",
+        "家族　test-reviewer",
+        "",
+        "身份编号　reviewer-359c4e4c9e49791c2b26e5688b677b94",
+        "",
+        "公钥　[摘要或公钥已略]",
+        "",
+        "打开原单不会转交讨论、新增工单或替你签收。",
+        "",
+        "取消",
+        "打开原单"
+      ],
+      "overflow": 0
+    },
+    {
+      "ms": 355107,
+      "name": "08-original-detail",
+      "text": [
+        "任务",
+        "1 项",
+        "独审方已用独立原件复原本版。等待实测和审查结论，尚未通过或交付。",
+        "交付进度 40%",
+        "查看分工与进度",
+        "未完成",
+        "把报表标题中的「月报」改为「周报」，保留英文说明。",
+        "返回",
+        "任务详情",
+        "把报表标题中的「月报」改为「周报」，保留英文说明。",
+        "交付进度 40%　2/5 项",
+        "",
+        "独审方已用独立原件复原本版。等待实测和审查结论，尚未通过或交付。",
+        "",
+        "本单第 1 版　受托工程作者负责修改，独审员另行核验。本版回件涉及 1 份文件。",
+        "",
+        "本项目授权上限为 4 张工单。共有 2 份源码，每版最多改 2 份副本。",
+        "",
+        "主工作台没有模型调用或付费额度。工程作者和独审方的外部费用未知。",
+        "",
+        "工程作者的理解　报表标题改为周报",
+        "",
+        "工程作者提交的核对项",
+        "",
+        "这些是根据原话拟的建议。实际验证了什么，请看独审结论。",
+        "",
+        "标题按周展示，英文说明保持不变",
+        "分工与施工记录",
+        "暂停派工",
+        "独审方已接件，等待实测",
+        "",
+        "尚未交付，暂不能下载或签收。"
+      ],
+      "overflow": 0
+    },
+    {
+      "ms": 519687,
+      "name": "11-before-reload",
+      "text": [
+        "全部想法",
+        "1 条",
+        "记一件事…",
+        "",
+        "记录想法只供讨论，不会派工。先前授权续办的工单可在「工程项目」中查看。",
+        "",
+        "工程项目",
+        "有续办记录，打开查看进展",
+        "已交办（1）",
+        "把报表标题中的「月报」改为「周报」，保留英文说明。",
+        "晨间报表　已停止续办"
+      ],
+      "overflow": 0
+    },
+    {
+      "ms": 592192,
+      "name": "11-restarted",
+      "text": [
+        "全部想法",
+        "1 条",
+        "记一件事…",
+        "",
+        "记录想法只供讨论，不会派工。先前授权续办的工单可在「工程项目」中查看。",
+        "",
+        "工程项目",
+        "有续办记录，打开查看进展",
+        "已交办（1）",
+        "把报表标题中的「月报」改为「周报」，保留英文说明。",
+        "晨间报表　已停止续办"
+      ],
+      "overflow": 0
+    },
+    {
+      "ms": 602181,
+      "name": "12-restarted-idea",
+      "text": [
+        "全部想法",
+        "交办记录待核对（1）",
+        "把报表标题中的「月报」改为「周报」，保留英文说明。",
+        "双击查看原话和后续记录。",
+        "查看讨论",
+        "返回",
+        "个人空间　仅讨论",
+        "把报表标题中的「月报」改为「周报」，保留英文说明。",
+        "",
+        "在个人空间保存或改写想法不会执行任务。曾经交办过的内容，请到对应的工程查看原单。",
+        "",
+        "交给受托工程",
+        "修改源码，由工程作者交回，独审员另行审查。不会自动调用模型。",
+        "已交办　晨间报表",
+        "",
+        "已停止续办",
+        "",
+        "核对原工程",
+        "想改软件，怎样另开工程项目？",
+        "修改想法",
+        "工程项目",
+        "复制我的想法",
+        "隐藏列表预览",
+        "展开讨论",
+        "回看最初的愿望与 1 条记录",
+        "暂时放下",
+        "撤回讨论",
+        "返回"
+      ],
+      "overflow": 0
+    },
+    {
+      "ms": 605787,
+      "name": "13-restarted-scope",
+      "text": [
+        "全部想法",
+        "交办记录待核对（1）",
+        "把报表标题中的「月报」改为「周报」，保留英文说明。",
+        "双击查看原话和后续记录。",
+        "查看讨论",
+        "核对授权范围",
+        "晨间报表",
+        "",
+        "重新打开会沿用原授权，之前交办的工作可能继续。工单额度不会重置。",
+        "",
+        "工单上限 4 张，剩余 3 张。每版最多改 2 份副本。",
+        "",
+        "主工作台没有模型调用或付费额度。工程作者和独审方的外部费用未知。",
+        "",
+        "源码范围 · 2 份",
+        "查看文件摘要",
+        "README.md",
+        "22 字节",
+        "src/title.ts",
+        "31 字节",
+        "",
+        "请对照双方各自提供的公开身份，核对成员、家族和完整公钥。",
+        "",
+        "工程作者　fixture-engineer",
+        "",
+        "家族　test-engineer",
+        "",
+        "身份编号　engineer-017972a80e72ab88e1dc16667c3d2a1c",
+        "",
+        "公钥　[摘要或公钥已略]",
+        "",
+        "独审员　fixture-reviewer",
+        "",
+        "家族　test-reviewer",
+        "",
+        "身份编号　reviewer-359c4e4c9e49791c2b26e5688b677b94",
+        "",
+        "公钥　[摘要或公钥已略]",
+        "",
+        "打开原单不会转交讨论、新增工单或替你签收。",
+        "",
+        "取消",
+        "打开原单"
+      ],
+      "overflow": 0
+    },
+    {
+      "ms": 622914,
+      "name": "14-restarted-detail",
+      "text": [
+        "任务",
+        "1 项",
+        "独审方已用独立原件复原本版。等待实测和审查结论，尚未通过或交付。",
+        "交付进度 40%",
+        "查看分工与进度",
+        "未完成",
+        "把报表标题中的「月报」改为「周报」，保留英文说明。",
+        "返回",
+        "任务详情",
+        "把报表标题中的「月报」改为「周报」，保留英文说明。",
+        "交付进度 40%　2/5 项",
+        "",
+        "独审方已用独立原件复原本版。等待实测和审查结论，尚未通过或交付。",
+        "",
+        "本单第 1 版　受托工程作者负责修改，独审员另行核验。本版回件涉及 1 份文件。",
+        "",
+        "本项目授权上限为 4 张工单。共有 2 份源码，每版最多改 2 份副本。",
+        "",
+        "主工作台没有模型调用或付费额度。工程作者和独审方的外部费用未知。",
+        "",
+        "工程作者的理解　报表标题改为周报",
+        "",
+        "工程作者提交的核对项",
+        "",
+        "这些是根据原话拟的建议。实际验证了什么，请看独审结论。",
+        "",
+        "标题按周展示，英文说明保持不变",
+        "分工与施工记录",
+        "暂停派工",
+        "独审方已接件，等待实测",
+        "",
+        "尚未交付，暂不能下载或签收。"
+      ],
+      "overflow": 0
+    }
+  ],
+  "observations": [
+    {
+      "where": "initial-card",
+      "explicit": true,
+      "text": [
+        "把报表标题中的「月报」改为「周报」，保留英文说明。",
+        "晨间报表　第 1 轮 · 已允许接收回件。独审方已接件，等待实测。尚无审查结论，你暂时无需操作。"
+      ],
+      "ms": 294437
+    },
+    {
+      "where": "initial-idea",
+      "explicit": true,
+      "text": [
+        "把报表标题中的「月报」改为「周报」，保留英文说明。",
+        "",
+        "在个人空间保存或改写想法不会执行任务。曾经交办过的内容，请到对应的工程查看原单。",
+        "",
+        "交给受托工程",
+        "修改源码，由工程作者交回，独审员另行审查。不会自动调用模型。",
+        "已交办　晨间报表",
+        "",
+        "第 1 轮 · 已允许接收回件。独审方已接件，等待实测。尚无审查结论，你暂时无需操作。",
+        "",
+        "核对原工程",
+        "想改软件，怎样另开工程项目？",
+        "修改想法",
+        "工程项目",
+        "复制我的想法",
+        "隐藏列表预览",
+        "展开讨论",
+        "回看最初的愿望与 1 条记录",
+        "暂时放下",
+        "撤回讨论",
+        "返回"
+      ],
+      "ms": 325991
+    },
+    {
+      "where": "initial-detail",
+      "explicit": true,
+      "text": [
+        "返回",
+        "任务详情",
+        "把报表标题中的「月报」改为「周报」，保留英文说明。",
+        "交付进度 40%　2/5 项",
+        "",
+        "独审方已用独立原件复原本版。等待实测和审查结论，尚未通过或交付。",
+        "",
+        "本单第 1 版　受托工程作者负责修改，独审员另行核验。本版回件涉及 1 份文件。",
+        "",
+        "本项目授权上限为 4 张工单。共有 2 份源码，每版最多改 2 份副本。",
+        "",
+        "主工作台没有模型调用或付费额度。工程作者和独审方的外部费用未知。",
+        "",
+        "工程作者的理解　报表标题改为周报",
+        "",
+        "工程作者提交的核对项",
+        "",
+        "这些是根据原话拟的建议。实际验证了什么，请看独审结论。",
+        "",
+        "标题按周展示，英文说明保持不变",
+        "分工与施工记录",
+        "暂停派工",
+        "独审方已接件，等待实测",
+        "",
+        "尚未交付，暂不能下载或签收。"
+      ],
+      "ms": 356030
+    },
+    {
+      "where": "cold-card",
+      "explicit": false,
+      "text": [
+        "把报表标题中的「月报」改为「周报」，保留英文说明。",
+        "晨间报表　已停止续办"
+      ],
+      "ms": 591997
+    },
+    {
+      "where": "cold-idea",
+      "explicit": false,
+      "text": [
+        "把报表标题中的「月报」改为「周报」，保留英文说明。",
+        "",
+        "在个人空间保存或改写想法不会执行任务。曾经交办过的内容，请到对应的工程查看原单。",
+        "",
+        "交给受托工程",
+        "修改源码，由工程作者交回，独审员另行审查。不会自动调用模型。",
+        "已交办　晨间报表",
+        "",
+        "已停止续办",
+        "",
+        "核对原工程",
+        "想改软件，怎样另开工程项目？",
+        "修改想法",
+        "工程项目",
+        "复制我的想法",
+        "隐藏列表预览",
+        "展开讨论",
+        "回看最初的愿望与 1 条记录",
+        "暂时放下",
+        "撤回讨论",
+        "返回"
+      ],
+      "ms": 602123
+    },
+    {
+      "where": "cold-detail",
+      "explicit": true,
+      "text": [
+        "返回",
+        "任务详情",
+        "把报表标题中的「月报」改为「周报」，保留英文说明。",
+        "交付进度 40%　2/5 项",
+        "",
+        "独审方已用独立原件复原本版。等待实测和审查结论，尚未通过或交付。",
+        "",
+        "本单第 1 版　受托工程作者负责修改，独审员另行核验。本版回件涉及 1 份文件。",
+        "",
+        "本项目授权上限为 4 张工单。共有 2 份源码，每版最多改 2 份副本。",
+        "",
+        "主工作台没有模型调用或付费额度。工程作者和独审方的外部费用未知。",
+        "",
+        "工程作者的理解　报表标题改为周报",
+        "",
+        "工程作者提交的核对项",
+        "",
+        "这些是根据原话拟的建议。实际验证了什么，请看独审结论。",
+        "",
+        "标题按周展示，英文说明保持不变",
+        "分工与施工记录",
+        "暂停派工",
+        "独审方已接件，等待实测",
+        "",
+        "尚未交付，暂不能下载或签收。"
+      ],
+      "ms": 623312
+    }
+  ],
+  "issues": [
+    "cold-card",
+    "cold-idea"
+  ],
+  "live": [
+    {
+      "where": "personal",
+      "value": false,
+      "ms": 96431
+    },
+    {
+      "where": "initial-after-receipt",
+      "value": false,
+      "ms": 296836
+    },
+    {
+      "where": "initial-project",
+      "value": false,
+      "ms": 356443
+    },
+    {
+      "where": "personal",
+      "value": false,
+      "ms": 423651
+    },
+    {
+      "where": "cold-after-receipt",
+      "value": false,
+      "ms": 594095
+    },
+    {
+      "where": "cold-project",
+      "value": false,
+      "ms": 623418
+    }
+  ],
+  "orders": [
+    {
+      "ms": 204198,
+      "phase": "issued",
+      "goal": "g-147e3721c1",
+      "limit": 4,
+      "count": 1,
+      "stage": "等待工程作者 · 第 1 轮"
+    },
+    {
+      "ms": 310298,
+      "phase": "before-lookup",
+      "goal": "g-147e3721c1",
+      "limit": 4,
+      "count": 1,
+      "stage": "独审方已接件，等待实测 · 第 1 轮"
+    },
+    {
+      "ms": 365324,
+      "phase": "initial-project",
+      "goal": "g-147e3721c1",
+      "limit": 4,
+      "count": 1,
+      "stage": "独审方已接件，等待实测 · 第 1 轮"
+    },
+    {
+      "ms": 629970,
+      "phase": "cold-project",
+      "goal": "g-147e3721c1",
+      "limit": 4,
+      "count": 1,
+      "stage": "独审方已接件，等待实测 · 第 1 轮"
+    },
+    {
+      "ms": 643667,
+      "phase": "after-restart",
+      "goal": "g-147e3721c1",
+      "limit": 4,
+      "count": 1,
+      "stage": "独审方已接件，等待实测 · 第 1 轮"
+    }
+  ],
+  "sampleExecuted": false,
+  "ownerAccepted": false,
+  "reviewDecisionIssued": false,
+  "fixture": true,
+  "packageFiles": 261,
+  "manifestSha256": "7d11943c873a42115e19709095a1b2b164362cfcf8a3b5f53de04e2846195e0f",
+  "checkedRevision": "81fa78b6fb5dcfa46258c802775362b256819b6a",
+  "roleKeyDigests": {
+    "engineer": "ac59d94a6862c08186146c2891a53e47a389225315910551254f1164d698178e",
+    "reviewer": "c551e7f9142e17c5b6c7927357eeb76d2e9b45dd39994ab04f95e0c723f7f242"
+  },
+  "browser": "156.0.8078.79",
+  "scope": {
+    "identitiesAndFiles": true,
+    "limit": 4,
+    "remaining": 3,
+    "initialBatch": 0,
+    "maxBatch": 1,
+    "checks": {
+      "selected": 0,
+      "overflow": [],
+      "autoAction": null,
+      "buttons": [
+        [
+          "查看文件摘要",
+          false,
+          44
+        ],
+        [
+          "取消",
+          false,
+          40
+        ],
+        [
+          "授权新建并交办",
+          false,
+          40
+        ],
+        [
+          "新建、交办并接收回件",
+          false,
+          40
+        ]
+      ]
+    }
+  },
+  "authorizedMs": 128717,
+  "authorizedAtAction": 12,
+  "orderSha256": "8c9bbdca89f73da5979731975a7c4e767f24e73ea1f2a47c2a62d6ec120454de",
+  "goal": "g-147e3721c1",
+  "receiverStartedMs": 204210,
+  "checkedOut": {
+    "README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+    "src/title.ts": "82976b728b3da73f92e36f02d9b81f163f4142ece92619036b070cd2594c6cf6"
+  },
+  "submitted": {
+    "README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+    "src/title.ts": "0604baaa64fd217a7086d8a2d39dc34a114d500b8f17407a5bf3b5ccd3724f30"
+  },
+  "receiverAliveBeforeSubmit": true,
+  "submitStartMs": 229275,
+  "submittedMs": 243682,
+  "receivedMs": 264325,
+  "receipt": {
+    "goal": "g-147e3721c1",
+    "round": 1,
+    "status": "received",
+    "ms": 264339,
+    "trialIdSha256": "23241e2db7b0625acfc08f88e116c498588f053967135c0e4bb7ef95b0153b4e",
+    "files": {
+      "README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+      "src/title.ts": "0604baaa64fd217a7086d8a2d39dc34a114d500b8f17407a5bf3b5ccd3724f30"
+    }
+  },
+  "arrivalActions": 0,
+  "trialSha256": "c27a0513c875192079b2c9549ed1ff1b815ad8ba81a54c76dbd5fe0d199c29b7",
+  "integrity": [
+    {
+      "phase": "first-arrival",
+      "ms": 264432,
+      "orders": 1,
+      "trials": 1,
+      "decisions": 0,
+      "accepted": false,
+      "originals": {
+        "README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+        "src/title.ts": "82976b728b3da73f92e36f02d9b81f163f4142ece92619036b070cd2594c6cf6"
+      },
+      "inbox": {
+        "README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+        "src/title.ts": "0604baaa64fd217a7086d8a2d39dc34a114d500b8f17407a5bf3b5ccd3724f30"
+      }
+    },
+    {
+      "phase": "initial-project",
+      "ms": 365351,
+      "orders": 1,
+      "trials": 1,
+      "decisions": 0,
+      "accepted": false,
+      "originals": {
+        "README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+        "src/title.ts": "82976b728b3da73f92e36f02d9b81f163f4142ece92619036b070cd2594c6cf6"
+      },
+      "inbox": {
+        "README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+        "src/title.ts": "0604baaa64fd217a7086d8a2d39dc34a114d500b8f17407a5bf3b5ccd3724f30"
+      }
+    },
+    {
+      "phase": "after-stop",
+      "ms": 368790,
+      "orders": 1,
+      "trials": 1,
+      "decisions": 0,
+      "accepted": false,
+      "originals": {
+        "README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+        "src/title.ts": "82976b728b3da73f92e36f02d9b81f163f4142ece92619036b070cd2594c6cf6"
+      },
+      "inbox": {
+        "README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+        "src/title.ts": "0604baaa64fd217a7086d8a2d39dc34a114d500b8f17407a5bf3b5ccd3724f30"
+      }
+    },
+    {
+      "phase": "cold-project",
+      "ms": 630067,
+      "orders": 1,
+      "trials": 1,
+      "decisions": 0,
+      "accepted": false,
+      "originals": {
+        "README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+        "src/title.ts": "82976b728b3da73f92e36f02d9b81f163f4142ece92619036b070cd2594c6cf6"
+      },
+      "inbox": {
+        "README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+        "src/title.ts": "0604baaa64fd217a7086d8a2d39dc34a114d500b8f17407a5bf3b5ccd3724f30"
+      }
+    },
+    {
+      "phase": "final",
+      "ms": 643732,
+      "orders": 1,
+      "trials": 1,
+      "decisions": 0,
+      "accepted": false,
+      "originals": {
+        "README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+        "src/title.ts": "82976b728b3da73f92e36f02d9b81f163f4142ece92619036b070cd2594c6cf6"
+      },
+      "inbox": {
+        "README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+        "src/title.ts": "0604baaa64fd217a7086d8a2d39dc34a114d500b8f17407a5bf3b5ccd3724f30"
+      }
+    }
+  ],
+  "initialCardAuto": true,
+  "desks": [
+    {
+      "goal": "g-147e3721c1",
+      "modelCalls": 0,
+      "remaining": 3,
+      "ms": 350153
+    },
+    {
+      "goal": "g-147e3721c1",
+      "modelCalls": 0,
+      "remaining": 3,
+      "ms": 619151
+    }
+  ],
+  "coldCardAuto": false,
+  "sameFilesOnRecheck": true,
+  "existingReceipt": {
+    "goal": "g-147e3721c1",
+    "round": 1,
+    "status": "existing",
+    "ms": 638836,
+    "trialIdSha256": "23241e2db7b0625acfc08f88e116c498588f053967135c0e4bb7ef95b0153b4e",
+    "files": {
+      "README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+      "src/title.ts": "0604baaa64fd217a7086d8a2d39dc34a114d500b8f17407a5bf3b5ccd3724f30"
+    }
+  },
+  "progressSignalSeen": true,
+  "counts": {
+    "save": {
+      "buttons": 2,
+      "grants": 0,
+      "choices": 0,
+      "fields": 1,
+      "reloads": 0
+    },
+    "dispatch": {
+      "buttons": 4,
+      "grants": 1,
+      "choices": 3,
+      "fields": 2,
+      "reloads": 0
+    },
+    "initial-lookup": {
+      "buttons": 4,
+      "grants": 0,
+      "choices": 0,
+      "fields": 0,
+      "reloads": 0
+    },
+    "restart": {
+      "buttons": 0,
+      "grants": 0,
+      "choices": 0,
+      "fields": 0,
+      "reloads": 1
+    },
+    "cold-lookup": {
+      "buttons": 4,
+      "grants": 0,
+      "choices": 0,
+      "fields": 0,
+      "reloads": 0
+    }
+  },
+  "buttonsFromHome": 6,
+  "buttonsFromSavedIdea": 4,
+  "installUnchanged": true,
+  "end": "2026-12-29T07:16:54.589+00:00"
+}

@@ -1,0 +1,8 @@
+Linux installation 17091ceb
+personal_start 0
+project_kit 0
+owner_return 0
+reuse_browser 0
+diagnostic reproduction from task command runner
+set -eu;rc=0;exit "$rc" -> 1 (also without running the installer)
+set -eu;rc=0;test "$rc" -eq 0 -> 0

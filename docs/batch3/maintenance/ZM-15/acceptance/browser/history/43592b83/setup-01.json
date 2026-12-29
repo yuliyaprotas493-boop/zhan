@@ -1,0 +1,115 @@
+{
+  "scenario": "probe",
+  "mode": "new",
+  "width": 390,
+  "revision": "43592b83a822a32333cc0d439b438cd15027587e",
+  "sha256": "a9f45a77fe67c71293298d5a204b6e00103db61cf99f9a3b5f4b84214a15257f",
+  "criteria": "e5aa008d9c7fa7b5dbd27fb9431173d96b99e2fa4ae348fc53ec8c454c5ac7b2",
+  "program": {
+    "run.py": "fb9a9c7087d889a82cbf07ee5b8629c9188c134ece7a14a0f47a9c3948765046",
+    "exercise.py": "7f18dcd4cd30a7f560a63012e7c3d63a8a9ce2180e97e341b1a98aa6a5cb2f88"
+  },
+  "manifest": "ea6f0714d9be77996a2fc030089f5a56a253848c872d03fd5bd319692a2452b7",
+  "browser": "156.0.8078.79",
+  "assets": {
+    "labels.py": "274e1653c40943d6966b58b630b1b1d982d2279aab1e2abbe336e8fe1ca95ee0",
+    "tests/test_labels.py": "48f5e9253de916feb0cf325a285ea94eb12e3b6da7d00e74995798696900e338",
+    "README.md": "7bc68eb846c0f67edce68fd312457c83e86aed08b33238e04162f8aeac337744"
+  },
+  "actions": {
+    "setup": [
+      [
+        "click",
+        "说说我的想法"
+      ],
+      [
+        "click",
+        "仅讨论"
+      ],
+      [
+        "click",
+        "返回工作台"
+      ]
+    ]
+  },
+  "network": [
+    [
+      "setup",
+      "POST",
+      "launch"
+    ],
+    [
+      "setup",
+      "response",
+      "launch",
+      200
+    ],
+    [
+      "setup",
+      "POST",
+      "deliberations"
+    ],
+    [
+      "setup",
+      "response",
+      "deliberations",
+      200
+    ],
+    [
+      "setup",
+      "GET",
+      "project-shelf/follow-ups"
+    ],
+    [
+      "setup",
+      "GET",
+      "project-shelf/follow-ups"
+    ]
+  ],
+  "sessions": [
+    {
+      "readyMs": 4107,
+      "liveDispatch": false,
+      "exit": 0
+    }
+  ],
+  "publicIdentitySha256": {
+    "engineer": "1ab1e72de6692448de8b64b1c7559077fafa53fe369593d19d439b66b1e8700d",
+    "reviewer": "ef9f4655ae735eb67e546a207b3ab30d94214b14898e5e4d973526e1b6a40bbc"
+  },
+  "attempted": "说说我的想法",
+  "lastScreen": "全部想法\n1 条\n记一件事…\n\n记录想法只供讨论，不会派工。要修改文件，请先打开工程项目，选择文件和工单额度。\n\n工程项目\n修订文字或委托维护源码\n还在考虑（1）\n旁项烛光乙，安排下月的散步路线。",
+  "passed": false,
+  "error": "TimeoutError",
+  "lines": [
+    [
+      "run.py",
+      31,
+      "<module>"
+    ],
+    [
+      "exercise.py",
+      236,
+      "setup"
+    ],
+    [
+      "exercise.py",
+      214,
+      "note"
+    ],
+    [
+      "exercise.py",
+      178,
+      "click"
+    ]
+  ],
+  "blocked": [],
+  "counts": {
+    "setup": {
+      "clicks": 3,
+      "confirmations": 0,
+      "reselected": 0,
+      "fields": 0
+    }
+  }
+}

@@ -1,0 +1,53 @@
+test_an_active_writer_does_not_hide_sibling_orders (stage_e.test_pending_progress.WorkProgress.test_an_active_writer_does_not_hide_sibling_orders) ... ok
+test_only_public_step_and_round_and_no_grant (stage_e.test_pending_progress.WorkProgress.test_only_public_step_and_round_and_no_grant) ... ok
+test_revision_requires_verified_previous_trial (stage_e.test_pending_progress.WorkProgress.test_revision_requires_verified_previous_trial) ... ok
+test_revocation_during_read_wins (stage_e.test_pending_progress.WorkProgress.test_revocation_during_read_wins) ... ok
+test_lease_and_live_scope (stage_e.test_continued_authority_qa.Draining.test_lease_and_live_scope) ... ok
+test_old_observation_and_invalid_report (stage_e.test_continued_authority_qa.Draining.test_old_observation_and_invalid_report) ... ok
+test_reopen_old_stop_and_restart (stage_e.test_continued_authority_qa.Draining.test_reopen_old_stop_and_restart) ... WARNING:root:Continuing project needs a check (Mismatch)
+ok
+test_stop_drains_and_counts_final_write (stage_e.test_continued_authority_qa.Draining.test_stop_drains_and_counts_final_write) ... ok
+test_concurrent_stop_cannot_be_overwritten (stage_e.test_project_continuation.JournalChecks.test_concurrent_stop_cannot_be_overwritten) ... ok
+test_reading_does_not_create_or_start (stage_e.test_project_continuation.JournalChecks.test_reading_does_not_create_or_start) ... ok
+test_report_alone_is_never_a_return (stage_e.test_project_continuation.JournalChecks.test_report_alone_is_never_a_return) ... ok
+test_revocation_and_mismatched_identity_deny (stage_e.test_project_continuation.JournalChecks.test_revocation_and_mismatched_identity_deny) ... ok
+test_scope_is_single_and_withdrawal_fences_old_work (stage_e.test_project_continuation.JournalChecks.test_scope_is_single_and_withdrawal_fences_old_work) ... ok
+test_terminal_observation_cannot_change_the_authorization (stage_e.test_project_continuation.JournalChecks.test_terminal_observation_cannot_change_the_authorization) ... ok
+test_unrelated_source_is_not_read (stage_e.test_idea_read_scope.PersonalReadScope.test_unrelated_source_is_not_read) ... ok
+test_cold_start_second_revision_stops_without_third_call (stage_e.test_development_queue.ReviewQueue.test_cold_start_second_revision_stops_without_third_call) ... WARNING:root:Development work stopped for g-9d0136bd8d (Refusal)
+ok
+test_cold_start_simulated_pass_reaches_submit_once (stage_e.test_development_queue.ReviewQueue.test_cold_start_simulated_pass_reaches_submit_once) ... WARNING:root:Development work stopped for g-48925841f2 (Refusal)
+ok
+test_evidence_rechecks_current_authority_before_recording (stage_e.test_development_queue.ReviewQueue.test_evidence_rechecks_current_authority_before_recording) ... WARNING:root:Development work stopped for g-91733aa416 (Refusal)
+ok
+test_existing_unknown_stop_blocks_even_with_decision_on_disk (stage_e.test_development_queue.ReviewQueue.test_existing_unknown_stop_blocks_even_with_decision_on_disk) ... WARNING:root:Development work stopped for g-20ab7d91b8 (Refusal)
+ok
+test_indirect_evidence_and_duplicated_decision_are_rejected (stage_e.test_development_queue.ReviewQueue.test_indirect_evidence_and_duplicated_decision_are_rejected) ... WARNING:root:Development work stopped for g-585f0f8333 (Refusal)
+WARNING:root:Development work stopped for g-7f1c16b366 (Refusal)
+ok
+test_invalid_evidence_does_not_approve_or_spend_on_revision (stage_e.test_development_queue.ReviewQueue.test_invalid_evidence_does_not_approve_or_spend_on_revision) ... WARNING:root:Development work stopped for g-858bdd2cf8 (Refusal)
+ok
+test_invalid_signature_is_rejected_while_worker_busy (stage_e.test_development_queue.ReviewQueue.test_invalid_signature_is_rejected_while_worker_busy) ... WARNING:root:Development work stopped for g-5ca8256fda (Refusal)
+WARNING:root:Development work stopped for g-080e5e8cb7 (Refusal)
+ok
+test_legacy_replay_does_not_change_request_bytes (stage_e.test_development_queue.ReviewQueue.test_legacy_replay_does_not_change_request_bytes) ... WARNING:root:Development work stopped for g-356a1aeb2f (Refusal)
+ok
+test_missing_evidence_survives_restart_and_resumes_once (stage_e.test_development_queue.ReviewQueue.test_missing_evidence_survives_restart_and_resumes_once) ... ok
+test_missing_proposal_cannot_trigger_another_call (stage_e.test_development_queue.ReviewQueue.test_missing_proposal_cannot_trigger_another_call) ... WARNING:root:Development work stopped for g-0131af5e98 (Refusal)
+WARNING:root:Development work stopped for g-6506541c58 (Refusal)
+ok
+test_pause_during_signature_check_defers_publication (stage_e.test_development_queue.ReviewQueue.test_pause_during_signature_check_defers_publication) ... WARNING:root:Development work stopped for g-61035eaefa (Refusal)
+ok
+test_pause_resume_and_revocation (stage_e.test_development_queue.ReviewQueue.test_pause_resume_and_revocation) ... WARNING:root:Development work stopped for g-e26ec136cd (Refusal)
+WARNING:root:Development work stopped for g-6feda47119 (Refusal)
+ok
+test_revision_still_requires_model_budget (stage_e.test_development_queue.ReviewQueue.test_revision_still_requires_model_budget) ... WARNING:root:Development work stopped for g-02bcd2ee7e (Refusal)
+ok
+test_second_attempt_cannot_use_a_draft_without_actual_initial_receipts (stage_e.test_development_queue.ReviewQueue.test_second_attempt_cannot_use_a_draft_without_actual_initial_receipts) ... WARNING:root:Development work stopped for g-98b49e6827 (Refusal)
+ok
+test_simulated_revision_is_visible_then_drafted_only_once (stage_e.test_development_queue.ReviewQueue.test_simulated_revision_is_visible_then_drafted_only_once) ... ok
+
+----------------------------------------------------------------------
+Ran 30 tests in 117.357s
+
+OK

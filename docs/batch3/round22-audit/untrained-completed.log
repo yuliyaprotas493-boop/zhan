@@ -1,0 +1,17 @@
+Settled proposal-1-1 decision 220 e90197a471ed5b371e13bc6cbc3dca5a391ea30a8015e53cd4268d24b350e482
+Settled proposal-1-2 decision 671 d9a96eca92e31b919079f69766b0c7ad2be6512fe5f2eaed511da4879455f94f
+Settled proposal-1-3 architecture 532 ea2088a0a572810768f9bae03f48a3fc8de150f446627e0221bb312d5d191284
+Settled proposal-1-4 engineering 450 baf9cbf1897c2b9070d285eab6695d291cd469683899f12ea939c6734f7913e4
+Verified signed trial 701e1f21d629272f8740046c0cd5f86172dedc63b36a5bdb2992b9f6e86fbeda pass fee5272b3511bd6cc5143480faf1c9be113abc9d773c0b60935492d580160e90
+Verified written unit file-1 c545b11968cd373ba0029e7eb776a0e76382db7ea49851e50d50502cf755ae82 a53c0d01963429bfec62c76b82442a8abcd79888b262c2f50e7d85117f2d31d6
+Reconstructed request 18955782080a9c4ab60c778450fcba188dcc5491c356d303667bc6a6e1634fc0 No signature or acceptance issued.
+18955782080a9c4ab60c778450fcba188dcc5491c356d303667bc6a6e1634fc0  18955782080a9c4ab60c778450fcba188dcc5491c356d303667bc6a6e1634fc0.json
+fad5c668ddf4bb8e65d540022e922de9fdffb0457c0adfb38db1f20becf7f5fa  18955782080a9c4ab60c778450fcba188dcc5491c356d303667bc6a6e1634fc0.sig
+{"at": 1798296383, "goalId": "g-33c5729877", "kind": "delegated_reviewed", "session": "7991e56e", "unitId": "file-1", "invocationId": "i-912eb9650bdb4429bc8afe9a4bfad4a0"}
+{"at": 1798296383, "goalId": "g-33c5729877", "kind": "goal_completed", "session": "7991e56e"}
+{'verdict': 'PASS', 'task_passed': True, 'integrity_passed': True}
+report SHA256 cdac678bee5478bb1c155776eceb4ada6f65f4b643b1e090bf5807c0d6f400fb
+18955782080a9c4ab60c778450fcba188dcc5491c356d303667bc6a6e1634fc0 file-1 work/g-33c5729877/candidate/src/stage-e-genui/v9/Wishes.tsx a53c0d01963429bfec62c76b82442a8abcd79888b262c2f50e7d85117f2d31d6
+Verified 64 bytes fad5c668ddf4bb8e65d540022e922de9fdffb0457c0adfb38db1f20becf7f5fa
+history count 5
+[('proposal', 220, 'settled', 'settled', 0, None), ('proposal', 671, 'settled', 'settled', 0, None), ('proposal', 532, 'settled', 'settled', 0, None), ('proposal', 450, 'settled', 'settled', 0, None), ('execution', 0, 'settled', 'settled', 0, None)]

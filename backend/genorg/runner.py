@@ -26,8 +26,10 @@ import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from organization import GenerativeOrganization  # noqa: E402
+if __package__:
+    from .organization import GenerativeOrganization
+else:  # 真实子进程直接运行本文件
+    from organization import GenerativeOrganization
 
 
 def _read(workspace, p):

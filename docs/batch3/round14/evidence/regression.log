@@ -1,0 +1,61 @@
+structural-gate: PASS (16 files, 0 violations, 145.82ms)
+test_changed_input_identity (stage_e.test_project_queue.Orders.test_changed_input_identity) ... ok
+test_checklist_requires_a_single_unambiguous_line_per_path (stage_e.test_project_queue.Orders.test_checklist_requires_a_single_unambiguous_line_per_path) ... ok
+test_cold_restart_and_retry (stage_e.test_project_queue.Orders.test_cold_restart_and_retry) ... ok
+test_full_claim_before_submit_and_no_authority_upgrade (stage_e.test_project_queue.Orders.test_full_claim_before_submit_and_no_authority_upgrade) ... ok
+test_lost_claim_does_not_grant_another_order (stage_e.test_project_queue.Orders.test_lost_claim_does_not_grant_another_order) ... ok
+test_lost_settlement_stops_subsequent_dispatch (stage_e.test_project_queue.Orders.test_lost_settlement_stops_subsequent_dispatch) ... ok
+test_missing_ledger_does_not_create_new_registration (stage_e.test_project_queue.Orders.test_missing_ledger_does_not_create_new_registration) ... ok
+test_missing_raw_evidence_stops_subsequent_dispatch (stage_e.test_project_queue.Orders.test_missing_raw_evidence_stops_subsequent_dispatch) ... ok
+test_pause_before_first_dispatch_and_revocation_before_resume (stage_e.test_project_queue.Orders.test_pause_before_first_dispatch_and_revocation_before_resume) ... ok
+test_replay_cannot_lock_empty_goal_directory_before_original_writer (stage_e.test_project_queue.Orders.test_replay_cannot_lock_empty_goal_directory_before_original_writer) ... ok
+test_resumes_only_missing_units_after_fully_settled_wave (stage_e.test_project_queue.Orders.test_resumes_only_missing_units_after_fully_settled_wave) ... ok
+test_unknown_state_stops_advance (stage_e.test_project_queue.Orders.test_unknown_state_stops_advance) ... ok
+test_concurrent_orders_do_not_duplicate_dispatch (stage_e.test_handover_blackbox.HandoverBlackBox.test_concurrent_orders_do_not_duplicate_dispatch) ... ok
+test_disconnected_unsigned_replay_restart_and_revocation (stage_e.test_handover_blackbox.HandoverBlackBox.test_disconnected_unsigned_replay_restart_and_revocation) ... ok
+test_either_single_plan_precludes_handover (stage_e.test_handover_blackbox.HandoverBlackBox.test_either_single_plan_precludes_handover) ... ok
+test_handover_first_excludes_both_single_plans (stage_e.test_handover_blackbox.HandoverBlackBox.test_handover_first_excludes_both_single_plans) ... ok
+test_new_workspace_and_both_default_grants_required (stage_e.test_handover_blackbox.HandoverBlackBox.test_new_workspace_and_both_default_grants_required) ... ok
+test_preview_is_read_only_and_exact (stage_e.test_handover_blackbox.HandoverBlackBox.test_preview_is_read_only_and_exact) ... ok
+test_simultaneous_replay_and_rephrased_request (stage_e.test_handover_blackbox.HandoverBlackBox.test_simultaneous_replay_and_rephrased_request) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 14.394s
+
+OK
+PASS 5 sources, 2 duplicate groups, 6 settled receipts, 11 approvals, 3 downloads, 0 owner acceptances
+PASS 7910 placements
+PASS 680 integer interval combinations
+PASS 7 invalid time projections rejected
+test_claims_mutually_exclusive_unique_and_bound (verification.test_review_packet.Handover.test_claims_mutually_exclusive_unique_and_bound) ... ok
+test_exact_first_wave_byte_proof_is_required_even_when_empty (verification.test_review_packet.Handover.test_exact_first_wave_byte_proof_is_required_even_when_empty) ... ok
+test_nested_bytes_and_canonical_input_order (verification.test_review_packet.Handover.test_nested_bytes_and_canonical_input_order) ... ok
+test_no_extra_authority_or_unlinked_plan (verification.test_review_packet.Handover.test_no_extra_authority_or_unlinked_plan) ... ok
+test_old_return_or_supplement_cannot_apply (verification.test_review_packet.Handover.test_old_return_or_supplement_cannot_apply) ... ok
+test_orphan_registration_survives_missing_goal_and_claim (verification.test_review_packet.Handover.test_orphan_registration_survives_missing_goal_and_claim) ... ok
+test_bound_records_original_and_two_output_copies (verification.test_review_packet.Packet.test_bound_records_original_and_two_output_copies) ... ok
+test_changed_claim_and_owner_scope (verification.test_review_packet.Packet.test_changed_claim_and_owner_scope) ... ok
+test_member_facts_are_rechecked (verification.test_review_packet.Packet.test_member_facts_are_rechecked) ... ok
+test_mismatched_participation_and_independence (verification.test_review_packet.Packet.test_mismatched_participation_and_independence) ... ok
+test_read_only_current_requests_and_two_orders (verification.test_review_packet.Packet.test_read_only_current_requests_and_two_orders) ... ok
+test_source_authority_before_read_and_no_indirect_file (verification.test_review_packet.Packet.test_source_authority_before_read_and_no_indirect_file) ... ok
+test_untrusted_signature_invalid_request_and_missing_unit (verification.test_review_packet.Packet.test_untrusted_signature_invalid_request_and_missing_unit) ... ok
+test_older_round_is_stale_even_with_valid_signature (verification.test_review_packet.PublicRehearsals.test_older_round_is_stale_even_with_valid_signature) ... ok
+test_public_signatures_existing_return_and_aggregate_bytes (verification.test_review_packet.PublicRehearsals.test_public_signatures_existing_return_and_aggregate_bytes) ... ok
+test01_self_claim_no_artifact (verification.test_batch2_d_verification.Batch2D.test01_self_claim_no_artifact) ... ok
+test02_missing_test_evidence (verification.test_batch2_d_verification.Batch2D.test02_missing_test_evidence) ... ok
+test03_old_version_review (verification.test_batch2_d_verification.Batch2D.test03_old_version_review) ... ok
+test04_candidate_changed_after_review (verification.test_batch2_d_verification.Batch2D.test04_candidate_changed_after_review) ... ok
+test05_partial_revision_keeps_unaffected (verification.test_batch2_d_verification.Batch2D.test05_partial_revision_keeps_unaffected) ... ok
+test06_reviewer_participated_renamed (verification.test_batch2_d_verification.Batch2D.test06_reviewer_participated_renamed) ... ok
+test07_same_family_fake_cross (verification.test_batch2_d_verification.Batch2D.test07_same_family_fake_cross) ... ok
+test08_done_no_review (verification.test_batch2_d_verification.Batch2D.test08_done_no_review) ... ok
+test09_reviewed_no_user_sign (verification.test_batch2_d_verification.Batch2D.test09_reviewed_no_user_sign) ... ok
+test10_oversize_candidate (verification.test_batch2_d_verification.Batch2D.test10_oversize_candidate) ... ok
+test11_correct_candidate_released (verification.test_batch2_d_verification.Batch2D.test11_correct_candidate_released) ... ok
+test12_repeat_no_redeliver_and_substitute (verification.test_batch2_d_verification.Batch2D.test12_repeat_no_redeliver_and_substitute) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 4.143s
+
+OK

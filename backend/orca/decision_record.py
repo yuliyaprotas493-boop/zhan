@@ -66,7 +66,7 @@ def _identity(db, subject, project, request_id, version):
 
 
 @contextmanager
-def _open(path, *, create=False, write=False):
+def _open(path, *, create=False, write=False, timeout=5.0):
     if create:
         path.parent.mkdir(mode=0o700, exist_ok=True)
     directory = path.parent.lstat()
@@ -76,12 +76,13 @@ def _open(path, *, create=False, write=False):
         try:
             path.touch(mode=0o600, exist_ok=False)
         except FileExistsError:
-            pass
+            if path.is_symlink():
+                raise ValueError("private decision file cannot be a link") from None
     info = path.lstat()
     if not stat.S_ISREG(info.st_mode) or info.st_mode & 0o077 or info.st_nlink != 1:
         raise ValueError("invalid private decision file")
     mode = 'rw' if write else 'ro'
-    with closing(sqlite3.connect(path.as_uri() + '?mode=' + mode, uri=True)) as conn, conn:
+    with closing(sqlite3.connect(path.as_uri() + '?mode=' + mode, uri=True, timeout=timeout)) as conn, conn:
         if write:
             conn.execute("BEGIN IMMEDIATE")
         if create:
@@ -290,3 +291,15 @@ def room_outcomes(db, *, subject, project, request_id, version, track, source, s
                     for event, outcome, known in rows]
     except FileNotFoundError:
         return []
+
+
+@contextmanager
+def private_partition(db, *, subject, project, write=False, create=False, timeout=5.0):
+    """Open a scoped transaction for a trusted owner's non-executing decision records."""
+    path, _ = _partition(db, subject, project)
+    if create and not write:
+        raise ValueError("initializing a partition requires explicit write access")
+    with _open(path, create=create, write=write, timeout=timeout) as conn:
+        if not write:
+            conn.execute("BEGIN")  # consistent head and history across concurrent choices
+        yield conn

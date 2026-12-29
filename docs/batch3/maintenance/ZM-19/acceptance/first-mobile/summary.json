@@ -1,0 +1,104 @@
+{
+  "cancellations": [
+    {
+      "run": "desk-1",
+      "reason": "手机用例已记录问题。集成方通知停止本版桌面补测，改用后续修复版。",
+      "status": "cancelled-before-app",
+      "recordSha256": "ba9d4a35f18d26ce37b65755fd2fc4ac4c49eb7adba5d5269a08fd2fd719d72f"
+    }
+  ],
+  "protocol": "c46512a5c9d8fe4a39a33599b39185335a9d462284ac1808851fc1e612e7f953",
+  "fixture": "26d8178751d28746e4c8850ad4897d3184545d8e7c61c5cc36866cde7dc92efd",
+  "runs": [
+    {
+      "run": "phone-1",
+      "status": "observed-issue",
+      "width": 390,
+      "mode": "goal",
+      "recordSha256": "975c409a5c676f009c55ed3f98e7a0e1994c84aed40a19e3365966f38042922e",
+      "images": 14,
+      "revision": "81fa78b6fb5dcfa46258c802775362b256819b6a",
+      "zip": "9240701914e1d38ab384ce040b0e96ce6fd81d7b2f89be47069d04c03b85f76e",
+      "issues": [
+        "cold-card",
+        "cold-idea"
+      ],
+      "goal": "g-147e3721c1",
+      "browser": "156.0.8078.79",
+      "homeButtons": 6,
+      "savedButtons": 4,
+      "grant": 1,
+      "actionsUntilReceipt": 0,
+      "initialCardAuto": true,
+      "coldCardAuto": false,
+      "observedReloads": 1,
+      "submitReturnToReceiverMs": 20643,
+      "receiverStartToReturnMs": 60115,
+      "sameTrialAfterRestart": true,
+      "sameFilesOnRecheck": true,
+      "remaining": 3,
+      "commands": {
+        "check": 1,
+        "identity": 2,
+        "orders": 5,
+        "receive-reviews": 2,
+        "checkout": 1,
+        "submit": 1
+      },
+      "states": [
+        {
+          "ms": 204198,
+          "phase": "issued",
+          "goal": "g-147e3721c1",
+          "limit": 4,
+          "count": 1,
+          "stage": "等待工程作者 · 第 1 轮"
+        },
+        {
+          "ms": 310298,
+          "phase": "before-lookup",
+          "goal": "g-147e3721c1",
+          "limit": 4,
+          "count": 1,
+          "stage": "独审方已接件，等待实测 · 第 1 轮"
+        },
+        {
+          "ms": 365324,
+          "phase": "initial-project",
+          "goal": "g-147e3721c1",
+          "limit": 4,
+          "count": 1,
+          "stage": "独审方已接件，等待实测 · 第 1 轮"
+        },
+        {
+          "ms": 629970,
+          "phase": "cold-project",
+          "goal": "g-147e3721c1",
+          "limit": 4,
+          "count": 1,
+          "stage": "独审方已接件，等待实测 · 第 1 轮"
+        },
+        {
+          "ms": 643667,
+          "phase": "after-restart",
+          "goal": "g-147e3721c1",
+          "limit": 4,
+          "count": 1,
+          "stage": "独审方已接件，等待实测 · 第 1 轮"
+        }
+      ],
+      "displays": {
+        "initial-card": true,
+        "initial-idea": true,
+        "initial-detail": true,
+        "cold-card": false,
+        "cold-idea": false,
+        "cold-detail": true
+      }
+    }
+  ],
+  "totalScreenshots": 14,
+  "outcomes": {
+    "observed-issue": 1
+  }
+}

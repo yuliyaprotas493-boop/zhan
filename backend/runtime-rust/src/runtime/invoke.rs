@@ -125,8 +125,8 @@ pub fn invoke(registry: &Registry, policy: &Policy, state_dir: &Path, request: &
     if host.mem_available_kb / 1024 < policy.min_available_mb {
         return rb.finish("resource_rejected", Some(format!("MemAvailable {}MB < watermark {}MB", host.mem_available_kb / 1024, policy.min_available_mb)));
     }
-    if host.process_count > policy.max_host_processes {
-        return rb.finish("resource_rejected", Some(format!("process count {} > limit {}", host.process_count, policy.max_host_processes)));
+    if let Some(reason) = super::capacity::process_pressure(&host, policy) {
+        return rb.finish("resource_rejected", Some(reason));
     }
     let running_dir = state_dir.join("running");
     let _ = fs::create_dir_all(&running_dir);
@@ -183,7 +183,7 @@ pub fn invoke(registry: &Registry, policy: &Policy, state_dir: &Path, request: &
     };
     let started = Instant::now();
     let result = match &desc.binding {
-        Binding::Builtin(name) => run_builtin(name, &ctx),
+        Binding::Builtin(name) => run_builtin(name, &ctx, &mut rb.timing),
         Binding::Module { interpreter, path } => run_module(interpreter, path, &ctx),
         Binding::Command { argv } => run_command(&cap_id, argv, &ctx),
         Binding::Service { argv, ready_path } => run_service(argv, ready_path, &ctx),

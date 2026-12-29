@@ -1,0 +1,15 @@
+test_signed_trial_waits_for_the_reader_before_submitting_once (stage_e.test_concurrent_reads.ConcurrentReads.test_signed_trial_waits_for_the_reader_before_submitting_once) ... WARNING:root:Development work stopped for g-7db0bc845b (Busy)
+FAIL
+
+======================================================================
+FAIL: test_signed_trial_waits_for_the_reader_before_submitting_once (stage_e.test_concurrent_reads.ConcurrentReads.test_signed_trial_waits_for_the_reader_before_submitting_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-11/backend/stage_e/test_concurrent_reads.py", line 169, in test_signed_trial_waits_for_the_reader_before_submitting_once
+    self.assertFalse((f.folder/"development-stop.json").exists())
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 1 test in 5.559s
+
+FAILED (failures=1)

@@ -1,0 +1,27 @@
+test_two_admitted_confirmations_report_one_conflict (stage_e.test_workspace_switch.WorkspaceSwitch.test_two_admitted_confirmations_report_one_conflict)
+Both pass request admission before either begins a workspace switch. ... FAIL
+
+======================================================================
+FAIL: test_two_admitted_confirmations_report_one_conflict (stage_e.test_workspace_switch.WorkspaceSwitch.test_two_admitted_confirmations_report_one_conflict)
+Both pass request admission before either begins a workspace switch.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-11/backend/stage_e/test_workspace_switch.py", line 342, in test_two_admitted_confirmations_report_one_conflict
+    self.assertNotIn("launch", other.result())
+                               ^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-11/backend/stage_e/test_workspace_switch.py", line 133, in call
+    self.assertEqual(response.status, status, path)
+AssertionError: 403 != 409 : /project-shelf/create
+
+----------------------------------------------------------------------
+Ran 1 test in 4.871s
+
+FAILED (failures=1)

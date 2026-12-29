@@ -1,0 +1,24 @@
+Chromium 156.0.8078.79 390
+Esc returns to launcher and Enter reopens twice
+initial - dialog "详情":
+  - text: 任务详情
+  - article:
+    - heading "交接前查重并生成校验清单" [level=3]
+    - paragraph: 已核对材料 0/3 份
+    - paragraph: 仍有执行或结算记录待核对
+    - group: 查看执行记录与费用
+  - article:
+    - heading "有结果不明的步骤，需核对" [level=3]
+    - paragraph: 本地演练，仅在本工作区记录。
+reconnected - dialog "详情":
+  - text: 任务详情
+  - article:
+    - heading "交接前查重并生成校验清单" [level=3]
+    - paragraph: 已核对材料 0/3 份
+    - paragraph: 仍有执行或结算记录待核对
+    - group: 查看执行记录与费用
+  - article:
+    - heading "有结果不明的步骤，需核对" [level=3]
+    - paragraph: 本地演练，仅在本工作区记录。
+Writes [('POST', '/api/stage-e/intent-preview'), ('POST', '/api/stage-e/goals')]
+Persisted needs_reconcile acceptance False

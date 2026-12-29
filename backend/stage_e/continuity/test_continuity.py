@@ -274,6 +274,27 @@ class TestVerifier(Base):
         self.assertTrue(any("D-stage" in v for v in b["violations"]))
         self.assertEqual(rep["verdict"], "FAIL")
 
+    def test_existing_dirty_protected_document_changes_again(self):
+        repo = self.make_repo()
+        name = "docs/D阶段施工与验收.md"
+        (repo / name).write_text("before")
+        command = [sys.executable, "-c", "from pathlib import Path; Path('docs/D阶段施工与验收.md').write_text('after!')"]
+        report = verify({"repo": str(repo), "allowed_write_roots": ["docs"],
+                         "commands": [{"name": "rewrite", "argv": command}]})
+        self.assertIn("authorization_boundary", report["failing"])
+        self.assertEqual(report["verdict"], "FAIL")
+
+    def test_move_records_original_and_literal_destination(self):
+        repo = self.make_repo()
+        old = "docs/D阶段施工与验收.md"
+        new = "moved -> 新文件\n第二行.md"
+        rep = verify({"repo": str(repo), "allowed_write_roots": ["docs", new],
+                      "commands": [{"name": "move", "argv": ["git", "mv", old, new]}]})
+        boundary = next(c for c in rep["checks"] if c["name"] == "authorization_boundary")
+        self.assertCountEqual(boundary["changed_during_run"], [old, new])
+        self.assertTrue(any("D-stage" in v for v in boundary["violations"]))
+        self.assertEqual(rep["verdict"], "FAIL")
+
     def test_verifier_blocks_protected_branch(self):
         repo = self.make_repo(branch="main-tmp")
         git(repo, "branch", "-m", "main")

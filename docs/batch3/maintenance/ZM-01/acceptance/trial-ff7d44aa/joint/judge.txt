@@ -1,0 +1,9 @@
+{"protocol": "zhan.engineering.judgement.v2", "trial": "ff7d44aa0f682ce0300699523b8a57a2099673ae28767d598471bf2e368ead42", "checks": "6b98ea981bc965e0249a8ff12c8e13b124209370f01aed7fac9190bacad79de5", "engine": "225794cf9ed2f24457896638ef6d3f7ba450aba760e6326dced9e5be26a05eb3", "coverage": [{"first": 1, "last": 100, "files": ["src/stage-e-genui/v9/MemberDirectory.tsx", "src/stage-e-genui/v9/membersClient.ts", "src/stage-e-genui/v9/styles/members.css"]}], "calls": 1, "maxTotal": 16384, "maxOutput": 256, "paidLimit": 0, "priorUsage": {"attempt": 1, "calls": 4, "engine": "qwen3-4b", "elapsedMs": 2213866, "prompt": 3743, "completion": 394, "total": 4137}, "counts": {"prompt": 3901, "completion": 118, "total": 4019}, "elapsedMs": 1882011, "reviews": [{"basis": "补丁新增了搜索功能，允许用户输入名字片段进行筛选，且支持跨组匹配和同名不同编号的匹配。实测显示输入「一席」「核验员」后能正确筛选，清空后所有人可见，且能读取「文件核验员 3」的档案。", "counterexample": "若输入非成员姓名片段，可能无法正确筛选，但根据判据，应支持跨组匹配，因此该场景不构成反例。", "decision": "正向"}], "request": "ff7d44aa0f682ce0300699523b8a57a2099673ae28767d598471bf2e368ead42", "decision": "pass", "reason": "独立试用通过，已连同上下文核对完整补丁。依据及反例见核对包。", "evidence": "e544b983318b55c16ed453e34101074398291670e8830c1866b582e59fe04a9a", "replayOnly": true, "remainingCalls": 0, "usage": {"attempt": 1, "calls": 5, "engine": "qwen3-4b", "elapsedMs": 4095877, "prompt": 7644, "completion": 512, "total": 8156, "supplemental": true}}
+独审已核对并签署本批 3 份实际回执。
+独审已核对并签署本批 1 份实际回执。
+独审已核对并签署本批 3 份实际回执。
+{
+  "trial": "ff7d44aa0f682ce0300699523b8a57a2099673ae28767d598471bf2e368ead42",
+  "receiptsSigned": 7,
+  "ownerAccepted": false
+}

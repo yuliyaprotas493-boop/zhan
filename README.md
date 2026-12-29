@@ -1,4 +1,30 @@
-# 工程控制台
+# 绽 V9 · 我的组织
+
+在「对话」页直接找人、发起群聊或组织一次蜂群研讨。单人 BOT 使用独立头像，群聊显示成员组合，蜂群显示蓝色蜂巢。14 位专业成员与 7 项常设职能分开管理。点进话题可以追问、引用、留待办、组队、查用量，也可以把选定文字带到工程工作台。
+
+**这个分支对应本机工程版 `0bba42d6`。** 从 [使用说明](docs/batch3/maintenance/README-project.md) 和 [验收与交接记录](docs/batch3/maintenance/V9-ORG/README.md) 开始。默认停用模型，未连接时可整理本机笔记、组队、对照材料。打开本机推理需要自行准备引擎和明确授权。多席位共享一台本机引擎，按顺序回答。工程派工、独审和主人签收各有单独的权限。
+
+## 从这个分支生成可运行包
+
+需要 Linux x86_64、glibc 2.39 或更新版本、Python 3.11+ 和可供 `python3 -IB` 导入的 `cryptography`、现代浏览器。构建还需要 Git、unzip、Node.js 22.12+、npm、Rust stable、Cargo、系统链接器和 Rust 随附的标准库许可文件。第一次安装锁定的前端依赖时需要访问 npm。请使用 Git 检出以保留构建清单的版本依据。
+
+```bash
+git clone --depth 1 --branch release/v9-organization-0bba42d6 https://github.com/yuliyaprotas493-boop/zhan.git zhan-v9
+cd zhan-v9
+python3 -IB scripts/build_v9_project.py --output ../zhan-v9.zip
+cd ..
+unzip -n zhan-v9.zip -d zhan-v9-local
+cd zhan-v9-local/zhan-project
+python3 -IB start.py start --browser
+```
+
+在空目录中开始。构建过程使用独立临时目录，运行四个 Rust 构建、TypeScript 校验、Vite 构建和解压自检。已有同名 ZIP 会停止写入。安装包可在另一台环境相符的 Linux 机器直接启动。打开后保留终端，用 Ctrl+C 停止。首次链接仅本人使用。
+
+公开版本沿用原仓库默认分支的历史，另收录本次集成的源码快照。[副本校验表](docs/batch3/maintenance/V9-ORG/public-variants.json) 标明测试文本的等价改写、历史材料中本机工作目录的匿名化和 6 份仅保留本地原件摘要的签名档案。可执行程序、模型、个人账户和历史工作目录不随 Git 分发。
+
+## 历史工程控制台说明
+
+> 当前本地集成版《绽》请从[研发接管索引](docs/batch3/接管.md)进入。[可用范围与实际证据](docs/batch3/round22/README.md)和[本机试用](docs/batch3/round12-kit/README.md)适用于 integration/b3-r22。下文保留早期工程控制台的操作说明，历史分支与部署状态不能用于判断新版是否已经上线。
 
 面向一人公司的个人智能工作环境。当前已具备工程工作台底座，下一阶段探索 **生成式组织（GenOrg）**：用户只表达目标，智能根据实际需要创造合适的研究、协作与实现结构。
 

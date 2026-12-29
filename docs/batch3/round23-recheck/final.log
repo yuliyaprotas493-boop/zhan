@@ -1,0 +1,10 @@
+copy36 g-eb632de41c authorized, seven seats, 36 files, no acceptance
+Settled proposal-1-1 decision 215 f2a518fe617c03f55aad24a3354ad450dac646e7e4aadc506004dbe6411bc2e4
+Verified signed trial 57c76801e6b6ead75237a64083433a72af2b75f588fc192b2055d959b2ca6590 pass 097027986f31832ebdce018ac39de67a08c3db870ec1f2953194e4c3e4831352
+[('settled', 215, 0, None, 'settled'), ('settled', 0, 0, None, 'settled')]
+Completed candidate/src/stage-e-genui/v9/DiscussionSheet.tsx 67f456b6a07e196c28cd4f9ca78df6ce7bc66a738e8c43132b9a8180d1edd455
+arrow36 g-42aaea3e24 authorized, seven seats, 36 files, no acceptance
+Settled proposal-1-1 decision 224 37d5c8a06a3223b201b734ebcfccd997f6ec49c1070495eb0aee5d329e7a1c0b
+Verified signed trial 8bb4df704d41537ac7cfbbe75db6ccacd14395a35b6812143074b0196e78a5dc pass 57475ebba98e9c72242472ec7290a3ac552f2645c648354f6a88e5c0fd5b991d
+[('settled', 224, 0, None, 'settled'), ('settled', 0, 0, None, 'settled')]
+Completed candidate/src/stage-e-genui/v9/ShellChrome.tsx f5ad7320727f847a2dca1c39d63b1f5e18e315f408a4e8d29f9b648b2561b29f

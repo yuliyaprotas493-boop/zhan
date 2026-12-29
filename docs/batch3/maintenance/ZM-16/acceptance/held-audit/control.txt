@@ -1,0 +1,7 @@
+1b18aec5afaf41960350f77ab02b9a68ae9dabed304fc5f8c4b73b9890568310  -
+test_compare (__main__.Control.test_compare) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 17.436s
+
+OK

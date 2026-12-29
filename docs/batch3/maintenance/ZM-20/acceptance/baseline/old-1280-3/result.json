@@ -1,0 +1,197 @@
+{
+  "cpuCount": 5,
+  "niceness": 15,
+  "route": "baseline",
+  "width": 1280,
+  "revision": "81fa78b6fb5dcfa46258c802775362b256819b6a",
+  "zip": "9240701914e1d38ab384ce040b0e96ce6fd81d7b2f89be47069d04c03b85f76e",
+  "definitions": {
+    "PROTOCOL.md": "5f6117b2a00afa531d97bf67374e737ce5e38e4fddf6248901538af2a2d4cd7c",
+    "fixtures.json": "53aaa22d6100405387f70f6eddd94949030633fe25d641909b2ba1167c56b69c",
+    "repeat.py": "62164ea7dba06bf741e27dca0ee00499797a92d20c62137b448f8742c3f24ba2"
+  },
+  "status": "pass",
+  "manifest": "7d11943c873a42115e19709095a1b2b164362cfcf8a3b5f53de04e2846195e0f",
+  "checkedRevision": "81fa78b6fb5dcfa46258c802775362b256819b6a",
+  "sources": {
+    "README.md": "3ac0167c4b8db454abb225e7989c8cf9043873adf0692876e32e2e6c68f73546",
+    "BOT.md": "e6dd7779293a2d1696567add7fb3585ffe7dd6e80173c9f37dacc2e1779bd259"
+  },
+  "expected": {
+    "README.md": "4c7ec03e09402fb2aa5539d3525a7819c71bb0d2f52cba6777d3f4b0d33ea8ec",
+    "BOT.md": "e6dd7779293a2d1696567add7fb3585ffe7dd6e80173c9f37dacc2e1779bd259"
+  },
+  "title": "安装说明用语修订",
+  "original": "帮我把安装说明里拗口的叫法换掉，其他内容不动。",
+  "plan": {
+    "before": "只做规定文字的统一替换时",
+    "after": "想把几个文件里的同一段文字全部换成另一段时",
+    "matches": {
+      "README.md": 1
+    }
+  },
+  "limit": 1,
+  "viewport": [
+    1280,
+    844
+  ],
+  "touch": false,
+  "sessions": [
+    {
+      "readyMs": 15414,
+      "exit": 0
+    }
+  ],
+  "network": [
+    [
+      "first",
+      "POST",
+      "launch",
+      200
+    ],
+    [
+      "first",
+      "POST",
+      "deliberations",
+      200
+    ],
+    [
+      "first",
+      "GET",
+      "follow-ups",
+      200
+    ]
+  ],
+  "blocked": [],
+  "actions": [
+    {
+      "group": "first",
+      "label": "说说我的想法",
+      "kind": "activate",
+      "method": "Enter",
+      "tabs": 4,
+      "authorization": false,
+      "reselect": false
+    },
+    {
+      "group": "first",
+      "label": "想法",
+      "kind": "field",
+      "method": "keyboard",
+      "tabs": 0
+    },
+    {
+      "group": "first",
+      "label": "仅讨论",
+      "kind": "activate",
+      "method": "Enter",
+      "tabs": 3,
+      "authorization": false,
+      "reselect": false
+    }
+  ],
+  "controls": [],
+  "snapshots": [
+    {
+      "name": "01-home",
+      "text": [
+        "全部想法",
+        "正在读取",
+        "记一件事…",
+        "工程项目",
+        "修订文字或委托维护源码"
+      ]
+    },
+    {
+      "name": "02-entry",
+      "text": [
+        "全部想法",
+        "想记下什么？",
+        "还剩 1024 字",
+        "",
+        "记录想法不会派工。给文档改词，可以写「把“旧词”改成“新词”」。点「仅讨论」保存，再点「交给工程」选文件。",
+        "",
+        "用表格试算费用",
+        "不派工，不保存报价",
+        "取消",
+        "仅讨论"
+      ]
+    },
+    {
+      "name": "03-saved",
+      "text": [
+        "帮我把安装说明里拗口的叫法换掉，其他内容不动。",
+        "",
+        "在个人空间保存或改写想法不会执行任务。曾经交办过的内容，请到对应的工程查看原单。",
+        "",
+        "交给受托工程",
+        "修改源码，由工程作者交回，独审员另行审查。不会自动调用模型。",
+        "想改软件，怎样另开工程项目？",
+        "修改想法",
+        "工程项目",
+        "复制我的想法",
+        "隐藏列表预览",
+        "先想清楚这一点",
+        "",
+        "谈到「帮我把安装说明里拗口的叫法换掉」，先把维持现状和只改变一件小事放在一起看。",
+        "",
+        "看到什么具体变化，你才会觉得值得继续？",
+        "",
+        "回答这个问题",
+        "",
+        "如果短期改善难以持续，或中途退出的代价太高，就把维持现状也放回来比较。",
+        "",
+        "本机按你的原话和材料梳理，未做外部调查。",
+        "",
+        "有哪些做法？",
+        "",
+        "可以先写一个可能的方向，也可以把维持现状放进来比较。",
+        "",
+        "添加做法",
+        "回看最初的愿望与 1 条记录",
+        "暂时放下",
+        "撤回讨论",
+        "返回"
+      ]
+    }
+  ],
+  "chromium": "156.0.8078.79",
+  "entryFields": 1,
+  "entryButtons": [
+    "用表格试算费用",
+    "取消",
+    "仅讨论"
+  ],
+  "savedButtons": [
+    "交给受托工程",
+    "修改想法",
+    "工程项目",
+    "复制我的想法",
+    "隐藏列表预览",
+    "回答这个问题",
+    "添加做法",
+    "暂时放下",
+    "撤回讨论",
+    "返回"
+  ],
+  "emptyChecks": [
+    {
+      "group": "first",
+      "projects": 0,
+      "orders": 0
+    },
+    {
+      "group": "first",
+      "projects": 0,
+      "orders": 0
+    }
+  ],
+  "entryAvailable": false,
+  "savedAvailable": false,
+  "authorizations": 0,
+  "activations": 2,
+  "tabs": 7,
+  "grants": 0,
+  "collectedChildren": 4,
+  "zipEqualBeforeAndAfter": true
+}

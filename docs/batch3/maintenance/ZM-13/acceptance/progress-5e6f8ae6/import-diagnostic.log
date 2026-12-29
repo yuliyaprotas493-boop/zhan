@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/tmp/zm12-records-JC2aA2ye/progress.py", line 19, in <module>
+    sys.path.insert(0, str(HERE.parents[4] / "scripts"))
+                           ~~~~~~~~~~~~^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 282, in __getitem__
+    raise IndexError(idx)
+IndexError: 4
+Exit 1

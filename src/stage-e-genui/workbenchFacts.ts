@@ -2,6 +2,18 @@
 // 单一事实来源：不推断进度；服务端没给的字段保持空/0，并由来源字段说明。动作清单只来自当前状态。
 import { factsRevision, type ConnectionState, type FactAction, type WorkFacts } from "./facts";
 
+export type OrderProgress = {
+  kind: "inventory" | "duplicates" | "handover" | "costs";
+  inputCount: number; checked: number; pendingInputs: number;
+  pendingSummary: boolean; summaryReady: boolean; unsettled: boolean;
+  responsibility?: {
+    checkers: {id: string; name: string; checked: number}[];
+    summary: {id: string; name: string; done: boolean};
+    review: {keyConfigured: boolean; approvedInputs: number; approvedSummary: boolean};
+    next: "check" | "reviewInputs" | "summarize" | "reviewSummary" | "verify" | "accept" | "done";
+  };
+};
+
 export type WorkbenchView = Record<string, unknown> & {
   id: string; text: string; status: string; statusLabel: string; shape: string; planner: string; paused: boolean;
   kernel: { verdict?: string; structureDigest: string; stateDigest: string; waves: unknown[]; waveCount: number; units: unknown[]; unitCount: number; doneCount: number };
@@ -10,6 +22,38 @@ export type WorkbenchView = Record<string, unknown> & {
   decisions: { id: string; pending: boolean; approval: boolean; question: boolean; answerKey: string }[];
   continuity: Record<string, unknown>;
   declaration?: unknown;
+  development?: {
+    commissioned?: boolean;
+    trialSourceCount?: number;
+    returnOf?: { goal: string; reason: string };
+    engineerId?: string; reviewerId?: string;
+    reviewEngine?: "qwen3-4b";
+    insufficientReview?: { attempt: number; contextReview: boolean };
+    unresolvedReview?: { attempt: number };
+    nonconformingReview?: { attempt: number; pending?: boolean };
+    reviewUsage?: { attempt: number; calls: number; prompt: number; completion: number;
+      total: number; elapsedMs: number; engine: "qwen3-4b"; supplemental?: boolean; addendum?: boolean }[];
+    phase: string; summary: string; original: string; attempt: number; model: string;
+    preflight?: "clean" | "unavailable"; recalled?: boolean;
+    calls: { name: string; settled: boolean; status?: string; durationMs?: number; tokens?: number; attempt?: number }[];
+    roundReviews?: { attempt: number; decision: "pass" | "revise"; reason: string }[];
+    roles: { role: string; name: string; duty: string }[];
+    understanding?: string; rationale?: string; acceptance?: string[]; feedback?: string; review?: string; paths?: string[];
+  };
+  projectDelivery?: {
+    stopReason?: string;
+    ownerReturn?: { status: "available"; remaining: number } |
+      { status: "returned"; reason: string; at: string; nextGoal?: string };
+    progress?: { done: number; steps: string[] };
+    work?: OrderProgress; participants?: {id: string; name: string; receipts: number}[];
+    automatic?: boolean; attention?: boolean; verified: boolean; accepted: boolean; rehearsal: boolean;
+    trialNoSigner?: boolean; learned?: number; authorLearned?: number; handoffLearned?: number; methods?: string[]; pending?: boolean;
+    learning?: {status: "available" | "waiting" | "enabled" | "disabled" | "rejected"; revision: string};
+    releaseChanged?: boolean; checkFailed?: boolean;
+  };
+  capsuleIntegrity?: string;
+  deliverable?: { change?: {forward: string; reverse: string; trial: string}; costs?: import("./costs").Comparison; handover?: { "DUPLICATES.json": string; SHA256SUMS: string };
+    duplicates?: { files: number; groups: number; copies: number; names?: string[][] }; path: string; text: string; present: boolean };
 };
 
 export type WorkbenchFacts = WorkFacts & Partial<Omit<WorkbenchView, "id">> & {

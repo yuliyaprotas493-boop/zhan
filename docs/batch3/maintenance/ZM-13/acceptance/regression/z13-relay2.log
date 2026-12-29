@@ -1,0 +1,10 @@
+installed {'mode': 'linux-project-v1', 'revision': '82e6d5f08d548b3a84752c6ef8cd3e358961517a', 'manifestSha256': '70e10e6b4bb15c0b81f78d0321f9409e59796c09b78888e399d59cf8eafe9925', 'files': 259}
+test_arrival_before_parent_records_wait_is_not_lost (__main__.Relay.test_arrival_before_parent_records_wait_is_not_lost) ... ok
+test_stop_then_arrival_does_not_resume (__main__.Relay.test_stop_then_arrival_does_not_resume) ... ok
+test_two_projects_survive_restart_and_one_withdrawal (__main__.Relay.test_two_projects_survive_restart_and_one_withdrawal) ... ok
+test_wait_release_queue_and_two_rounds (__main__.Relay.test_wait_release_queue_and_two_rounds) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 280.941s
+
+OK

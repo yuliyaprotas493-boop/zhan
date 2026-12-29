@@ -1,0 +1,14 @@
+Chromium 156.0.8078.79 {'width': 390, 'height': 844}
+- region "对话空间":
+  - button "创作"
+  - button "对话" [pressed]
+  - button "脉络"
+  - button "历史": ≡
+  - text: Muse
+  - button "新对话": +
+  - button "返回上一页": 返回
+  - button "添加附件": +
+  - textbox "问 Muse 点消息…"
+  - button "发送": ↑
+键盘方式能回到全局
+轻点即回到全局

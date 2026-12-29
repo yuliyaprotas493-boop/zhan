@@ -1,0 +1,49 @@
+test_changed_input_identity (stage_e.test_project_queue.Orders.test_changed_input_identity) ... ok
+test_checklist_requires_a_single_unambiguous_line_per_path (stage_e.test_project_queue.Orders.test_checklist_requires_a_single_unambiguous_line_per_path) ... ok
+test_cold_restart_and_retry (stage_e.test_project_queue.Orders.test_cold_restart_and_retry) ... ok
+test_full_claim_before_submit_and_no_authority_upgrade (stage_e.test_project_queue.Orders.test_full_claim_before_submit_and_no_authority_upgrade) ... ok
+test_lost_claim_does_not_grant_another_order (stage_e.test_project_queue.Orders.test_lost_claim_does_not_grant_another_order) ... ok
+test_lost_settlement_stops_subsequent_dispatch (stage_e.test_project_queue.Orders.test_lost_settlement_stops_subsequent_dispatch) ... ok
+test_missing_ledger_does_not_create_new_registration (stage_e.test_project_queue.Orders.test_missing_ledger_does_not_create_new_registration) ... ok
+test_missing_raw_evidence_stops_subsequent_dispatch (stage_e.test_project_queue.Orders.test_missing_raw_evidence_stops_subsequent_dispatch) ... ok
+test_pause_before_first_dispatch_and_revocation_before_resume (stage_e.test_project_queue.Orders.test_pause_before_first_dispatch_and_revocation_before_resume) ... ok
+test_replay_cannot_lock_empty_goal_directory_before_original_writer (stage_e.test_project_queue.Orders.test_replay_cannot_lock_empty_goal_directory_before_original_writer) ... ok
+test_resumes_only_missing_units_after_fully_settled_wave (stage_e.test_project_queue.Orders.test_resumes_only_missing_units_after_fully_settled_wave) ... ok
+test_revoking_a_queued_question_prevents_its_first_wave (stage_e.test_project_queue.Orders.test_revoking_a_queued_question_prevents_its_first_wave) ... ok
+test_two_multiwave_orders_share_capacity_without_mixing_claims (stage_e.test_project_queue.Orders.test_two_multiwave_orders_share_capacity_without_mixing_claims) ... ok
+test_unknown_state_stops_advance (stage_e.test_project_queue.Orders.test_unknown_state_stops_advance) ... ok
+test_conflicting_start_disqualifies_refusal (stage_e.test_resource_refusal.ResourceRefusal.test_conflicting_start_disqualifies_refusal) ... ok
+test_denial_returns_control_without_execution (stage_e.test_resource_refusal.ResourceRefusal.test_denial_returns_control_without_execution) ... ok
+test_lost_stdout_keeps_hold (stage_e.test_resource_refusal.ResourceRefusal.test_lost_stdout_keeps_hold) ... ok
+test_preexisting_start_is_unknown_even_with_zero_capacity (stage_e.test_resource_refusal.ResourceRefusal.test_preexisting_start_is_unknown_even_with_zero_capacity) ... ok
+test_refusal_for_a_different_invocation_is_not_proof (stage_e.test_resource_refusal.ResourceRefusal.test_refusal_for_a_different_invocation_is_not_proof) ... ok
+test_separate_authorized_order_can_use_the_only_step (stage_e.test_resource_refusal.ResourceRefusal.test_separate_authorized_order_can_use_the_only_step) ... ok
+test_sibling_success_stays_charged_without_publishing_report (stage_e.test_resource_refusal.ResourceRefusal.test_sibling_success_stays_charged_without_publishing_report) ... ok
+test_do_not_omit_any_other_demands (stage_e.test_natural_order.NaturalOrder.test_do_not_omit_any_other_demands) ... ok
+test_only_the_whole_approved_batch (stage_e.test_natural_order.NaturalOrder.test_only_the_whole_approved_batch) ... ok
+test_route_checks_both_the_scope_and_actual_plan_and_replays_once (stage_e.test_natural_order.NaturalOrder.test_route_checks_both_the_scope_and_actual_plan_and_replays_once) ... ok
+test_exact_reviewer_does_not_inherit_the_new_rule (verification.test_review_questions.Questions.test_exact_reviewer_does_not_inherit_the_new_rule) ... ok
+test_independent_live_packet_accepts_only_a_whole_batch (verification.test_review_questions.Questions.test_independent_live_packet_accepts_only_a_whole_batch) ... ok
+test_cost_materials_are_not_a_cost_summary (stage_e.test_order_progress.OrderProgress.test_cost_materials_are_not_a_cost_summary) ... ok
+test_mismatch_and_missing_facts_do_not_gain_credit (stage_e.test_order_progress.OrderProgress.test_mismatch_and_missing_facts_do_not_gain_credit) ... ok
+test_orders_are_taken_from_the_grant (stage_e.test_order_progress.OrderProgress.test_orders_are_taken_from_the_grant) ... ok
+test_busy_workspace (stage_e.test_auto_flow.AutoFlowTests.test_busy_workspace) ... ok
+test_completed_fixture_is_verified_without_owner_action (stage_e.test_auto_flow.AutoFlowTests.test_completed_fixture_is_verified_without_owner_action) ... ok
+test_no_trusted_reviewer (stage_e.test_auto_flow.AutoFlowTests.test_no_trusted_reviewer) ... ok
+test_paused (stage_e.test_auto_flow.AutoFlowTests.test_paused) ... ok
+test_restart_after_verify_before_marking_report_origin (stage_e.test_auto_flow.AutoFlowTests.test_restart_after_verify_before_marking_report_origin) ... ok
+test_restart_no_signatures (stage_e.test_auto_flow.AutoFlowTests.test_restart_no_signatures) ... ok
+test_revoked (stage_e.test_auto_flow.AutoFlowTests.test_revoked) ... ok
+test_unrelated_truncated_and_invalid_signature_files (stage_e.test_auto_flow.AutoFlowTests.test_unrelated_truncated_and_invalid_signature_files) ... ok
+test_a_public_key_and_unverified_files_do_not_count_as_approval (stage_e.test_order_responsibility.OrderResponsibility.test_a_public_key_and_unverified_files_do_not_count_as_approval) ... ok
+test_missing_or_conflicting_evidence_never_gets_credit (stage_e.test_order_responsibility.OrderResponsibility.test_missing_or_conflicting_evidence_never_gets_credit) ... ok
+test_shared_roster_and_reopening_follow_real_receipts (stage_e.test_order_responsibility.OrderResponsibility.test_shared_roster_and_reopening_follow_real_receipts) ... ok
+test_invalid_tree (stage_e.test_local_project.LocalProject.test_invalid_tree) ... ok
+test_no_implicit_rescan (stage_e.test_local_project.LocalProject.test_no_implicit_rescan) ... ok
+test_record_integrity_and_goal_binding (stage_e.test_local_project.LocalProject.test_record_integrity_and_goal_binding) ... ok
+test_submit_restart_revoke (stage_e.test_local_project.LocalProject.test_submit_restart_revoke) ... ok
+
+----------------------------------------------------------------------
+Ran 44 tests in 29.872s
+
+OK

@@ -1,0 +1,9 @@
+6eb269d4fe7b65af421e7f921d208e241dd90fbc43ca56540fec7a9bc40bf5de 333593 bytes
+Chromium 156.0.8078.79
+1366 PASS 34 originals, tie, slider, budget, 4 quotes, CRC, reopen, undo, invalid file
+390 PASS 34 originals, tie, slider, budget, 4 quotes, CRC, reopen, undo, invalid file
+320 PASS 34 originals, tie, slider, budget, 4 quotes, CRC, reopen, undo, invalid file
+PASS 2/32 options, 120 months, zero price, maximum rate, visible labels stay text
+768 PASS 34 originals, tie, slider, budget, 4 quotes, CRC, reopen, undo, invalid file
+PASS damaged quote, signature or unreadable data leaves only an empty draft
+PASS no dialogs, page errors, unexpected requests or persisted local/session state

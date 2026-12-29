@@ -1,0 +1,85 @@
+{
+  "totals": {
+    "id": 1,
+    "spent": 0,
+    "prompt": 0,
+    "completion": 0,
+    "unknown_usage": 0,
+    "settled": 6,
+    "charged_leases": 0
+  },
+  "leases": [
+    {
+      "invocation": "i-09f6a748e60946ffab8dc4030fa89f41",
+      "status": "settled",
+      "reserved": 0,
+      "charged": 0,
+      "prompt": 0,
+      "completion": 0,
+      "pending": 0,
+      "conflict": null,
+      "dispatch_state": "settled",
+      "goal_id": "g-d2243b9c90"
+    },
+    {
+      "invocation": "i-173c0afbc2904dde8b2969fa21f897e5",
+      "status": "settled",
+      "reserved": 0,
+      "charged": 0,
+      "prompt": 0,
+      "completion": 0,
+      "pending": 0,
+      "conflict": null,
+      "dispatch_state": "settled",
+      "goal_id": "g-d2243b9c90"
+    },
+    {
+      "invocation": "i-521d67aa20a042e1bd32a89fb64e1c57",
+      "status": "settled",
+      "reserved": 0,
+      "charged": 0,
+      "prompt": 0,
+      "completion": 0,
+      "pending": 0,
+      "conflict": null,
+      "dispatch_state": "settled",
+      "goal_id": "g-d2243b9c90"
+    },
+    {
+      "invocation": "i-8a840811a7204507b95bfded7506f0c7",
+      "status": "settled",
+      "reserved": 0,
+      "charged": 0,
+      "prompt": 0,
+      "completion": 0,
+      "pending": 0,
+      "conflict": null,
+      "dispatch_state": "settled",
+      "goal_id": "g-d2243b9c90"
+    },
+    {
+      "invocation": "i-a1150f7754da406ca207de97af78521a",
+      "status": "settled",
+      "reserved": 0,
+      "charged": 0,
+      "prompt": 0,
+      "completion": 0,
+      "pending": 0,
+      "conflict": null,
+      "dispatch_state": "settled",
+      "goal_id": "g-d2243b9c90"
+    },
+    {
+      "invocation": "i-eee94ab5ba53479d97d2c0a18b73a3db",
+      "status": "settled",
+      "reserved": 0,
+      "charged": 0,
+      "prompt": 0,
+      "completion": 0,
+      "pending": 0,
+      "conflict": null,
+      "dispatch_state": "settled",
+      "goal_id": "g-d2243b9c90"
+    }
+  ]
+}

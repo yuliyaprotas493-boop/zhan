@@ -1,0 +1,103 @@
+rustc 1.101.0 (4fe83d837 2026-12-22)
+cargo 1.101.0 (6b5fa4792 2026-12-16)
+warning: `gen-runtime` (lib) generated 56 warnings (run `cargo fix --lib -p gen-runtime` to apply 56 suggestions)
+warning: `gen-runtime` (lib test) generated 56 warnings (56 duplicates)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.57s
+warning: `gen-runtime` (lib) generated 56 warnings (run `cargo fix --lib -p gen-runtime` to apply 56 suggestions)
+    Finished `release` profile [optimized] target(s) in 2.38s
+structural-gate: PASS (1 files, 0 violations, 1.65ms)
+     Running unittests src/lib.rs (backend/runtime-rust/target/r14/debug/build/gen-runtime/89a60217ad59375d/out/gen_runtime-89a60217ad59375d)
+
+running 3 tests
+test runtime::timing::tests::completion_belongs_to_finish_even_without_execution ... ok
+test runtime::timing::tests::incomplete_or_backwards_samples_are_omitted ... ok
+test runtime::timing::tests::scope_requires_a_valid_boot_and_unambiguous_namespaces ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (backend/runtime-rust/target/r14/debug/build/gen-runtime/7f778c1e50249fe2/out/gen_runtime-7f778c1e50249fe2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (backend/runtime-rust/target/r14/debug/build/gen-runtime/4548d678db5dc311/out/integration-4548d678db5dc311)
+
+running 14 tests
+test catalog_reports_tiers_honestly ... ok
+test concurrency_limit ... ok
+test container_and_vm_are_honestly_unavailable ... ok
+test admission_watermarks_and_authorization ... ok
+test idempotency_and_unknown_not_replayed ... ok
+test function_tier_real_and_confined ... ok
+test module_tier_real_process_in_bwrap ... ok
+test memory_limit_kills ... ok
+test output_is_capped ... ok
+test circuit_breaker_opens_after_consecutive_failures ... ok
+test parallel_invocations_do_not_corrupt_state ... ok
+test command_tier_sandbox_boundaries ... ok
+test service_tier_real_http_and_recycled ... ok
+test timeout_kills_whole_tree ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.96s
+
+     Running tests/timing.rs (backend/runtime-rust/target/r14/debug/build/gen-runtime/74f9f47fc4062ee7/out/timing-74f9f47fc4062ee7)
+
+running 3 tests
+test preflight_and_unresolved_attempts_have_no_execution_span ... ok
+test original_timing_is_not_rewritten_on_replay ... ok
+test returned_builtin_attempts_share_the_same_monotonic_epoch ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+   Doc-tests gen_runtime
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+test_ambiguous_patch (stage_e.test_project_host.Project.test_ambiguous_patch) ... ok
+test_appointment_interrupted (stage_e.test_project_host.Project.test_appointment_interrupted) ... ok
+test_authorized_width (stage_e.test_project_host.Project.test_authorized_width) ... ok
+test_changed_source (stage_e.test_project_host.Project.test_changed_source) ... ok
+test_denied_station_releases_worker (stage_e.test_project_host.Project.test_denied_station_releases_worker) ... ok
+test_duplicate_material_cannot_attest_two_paths (stage_e.test_project_host.Project.test_duplicate_material_cannot_attest_two_paths) ... ok
+test_invalid_writes (stage_e.test_project_host.Project.test_invalid_writes) ... ok
+test_inventory_and_late_review (stage_e.test_project_host.Project.test_inventory_and_late_review) ... ok
+test_limit (stage_e.test_project_host.Project.test_limit) ... ok
+test_mixed (stage_e.test_project_host.Project.test_mixed) ... ok
+test_no_project_read_before_grant (stage_e.test_project_host.Project.test_no_project_read_before_grant) ... ok
+test_no_rework_grant (stage_e.test_project_host.Project.test_no_rework_grant) ... ok
+test_plan_revoked_during_review (stage_e.test_project_host.Project.test_plan_revoked_during_review) ... ok
+test_reviewed_experience_avoids_repeat_failure (stage_e.test_project_host.Project.test_reviewed_experience_avoids_repeat_failure) ... ok
+test_rework_revoked_before_second_attempt (stage_e.test_project_host.Project.test_rework_revoked_before_second_attempt) ... ok
+test_symlink (stage_e.test_project_host.Project.test_symlink) ... ok
+test_worker_history_refresh_requires_new_review (stage_e.test_project_host.Project.test_worker_history_refresh_requires_new_review) ... ok
+test_budget_denied (stage_e.test_batch3_core.Flow.test_budget_denied) ... ok
+test_cold_handoff_and_scope_fence (stage_e.test_batch3_core.Flow.test_cold_handoff_and_scope_fence) ... ok
+test_concurrent_effect_boundaries (stage_e.test_batch3_core.Flow.test_concurrent_effect_boundaries) ... ok
+test_connections_bounded_across_callers (stage_e.test_batch3_core.Flow.test_connections_bounded_across_callers) ... ok
+test_fixture_fan_in (stage_e.test_batch3_core.Flow.test_fixture_fan_in) ... ok
+test_fixture_review_gate_and_learning (stage_e.test_batch3_core.Flow.test_fixture_review_gate_and_learning) ... ok
+test_invalid_integrity_cache_never_promotes (stage_e.test_batch3_core.Flow.test_invalid_integrity_cache_never_promotes) ... ok
+test_lost_reply (stage_e.test_batch3_core.Flow.test_lost_reply) ... ok
+test_pending_restart (stage_e.test_batch3_core.Flow.test_pending_restart) ... ok
+test_raw_drift (stage_e.test_batch3_core.Flow.test_raw_drift) ... ok
+test_revoke_at_compile (stage_e.test_batch3_core.Flow.test_revoke_at_compile) ... ok
+test_subswarm (stage_e.test_batch3_core.Flow.test_subswarm) ... ok
+test_team_lead_cannot_sign_own_group (stage_e.test_batch3_core.Flow.test_team_lead_cannot_sign_own_group) ... ok
+test_wrong_grant_cannot_resolve_source (stage_e.test_batch3_core.Flow.test_wrong_grant_cannot_resolve_source) ... ok
+test_bound_records_original_and_two_output_copies (verification.test_review_packet.Packet.test_bound_records_original_and_two_output_copies) ... ok
+test_changed_claim_and_owner_scope (verification.test_review_packet.Packet.test_changed_claim_and_owner_scope) ... ok
+test_member_facts_are_rechecked (verification.test_review_packet.Packet.test_member_facts_are_rechecked) ... ok
+test_mismatched_participation_and_independence (verification.test_review_packet.Packet.test_mismatched_participation_and_independence) ... ok
+test_read_only_current_requests_and_two_orders (verification.test_review_packet.Packet.test_read_only_current_requests_and_two_orders) ... ok
+test_source_authority_before_read_and_no_indirect_file (verification.test_review_packet.Packet.test_source_authority_before_read_and_no_indirect_file) ... ok
+test_untrusted_signature_invalid_request_and_missing_unit (verification.test_review_packet.Packet.test_untrusted_signature_invalid_request_and_missing_unit) ... ok
+test_older_round_is_stale_even_with_valid_signature (verification.test_review_packet.PublicRehearsals.test_older_round_is_stale_even_with_valid_signature) ... ok
+test_public_signatures_existing_return_and_aggregate_bytes (verification.test_review_packet.PublicRehearsals.test_public_signatures_existing_return_and_aggregate_bytes) ... ok
+
+----------------------------------------------------------------------
+Ran 40 tests in 21.692s
+
+OK

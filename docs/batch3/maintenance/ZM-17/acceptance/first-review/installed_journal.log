@@ -1,0 +1,21 @@
+Traceback (most recent call last):
+  File "stop_at_preview.py", line 178, in <module>
+    for case in cases: run(case)
+                       ^^^^^^^^^
+  File "stop_at_preview.py", line 174, in run
+    desktop.run(args,seal,app["serve"])
+  File "workspace_switch.py", line 71, in run
+    serve(opts,seal,self)
+  File "start.py", line 179, in serve
+    return _serve(a,seal,None,desktop)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "start.py", line 230, in _serve
+    return serve_workspace(host,d/"desk",a.port,open_browser=a.browser,link=a.link,desktop=desktop)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "stop_at_preview.py", line 128, in handle
+    row=relay.journal.current(slot)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "project_continuation.py", line 265, in current
+    row=db.execute(f"SELECT {_FIELDS} FROM grants WHERE id=? ORDER BY sequence DESC LIMIT 1",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such table: grants

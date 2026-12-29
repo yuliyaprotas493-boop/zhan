@@ -1,0 +1,15 @@
+test_pause_then_missing_reference (stage_e.test_text_stop_qa.TextStop.test_pause_then_missing_reference) ... WARNING:root:Local program held g-fbf402c903 (Mismatch)
+WARNING:root:Local program held g-fbf402c903 (Mismatch)
+ok
+test_reviewer_stop_blocks_both_roles (stage_e.test_text_stop_qa.TextStop.test_reviewer_stop_blocks_both_roles) ... WARNING:root:Local program held g-3c92fd3197 (Mismatch)
+WARNING:root:Local program held g-3c92fd3197 (Mismatch)
+WARNING:root:Local program held g-3c92fd3197 (Mismatch)
+ok
+test_revoked_after_commit (stage_e.test_text_stop_qa.TextStop.test_revoked_after_commit) ... ok
+test_truncated_candidate_is_not_replaced (stage_e.test_text_stop_qa.TextStop.test_truncated_candidate_is_not_replaced) ... WARNING:root:Development work stopped for g-11de88edcc (JSONDecodeError)
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 73.966s
+
+OK

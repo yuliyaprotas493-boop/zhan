@@ -1,0 +1,26 @@
+{
+  "goal": "g-65d37f4658",
+  "width": 1366,
+  "version": "156.0.8078.79",
+  "mode": "before",
+  "original": "我写愿望时总是到最后才发现太长。能不能边写边告诉我还剩多少字？超过上限也告诉我超了多少。像🙂这样的表情按一个字算。",
+  "capsule": "333dc7f8e9a5d15e3188ea8db3f4a4eba37cf0a29769d9c862da6ac6f9379e32",
+  "changed": [
+    "src/stage-e-genui/v9/Wishes.tsx"
+  ],
+  "originals": 32,
+  "restored": true,
+  "files": {
+    "forward.patch": "fdacf2c5ddeed6788e3023821bc9a1a648891287ac751c4a0c80ef5bc5ceca58",
+    "reverse.patch": "972a8edeca9a5985c9325699e7a55444c4f1e5da87c020a7afcfba8659af0b11",
+    "changes.zip": "4e41b3a46f62eeedda85ffe1502b2bf21e41a3cbc8a124ac29b89cd706eb220d"
+  },
+  "outside": 0,
+  "requests": [
+    [
+      "/api/stage-e/workspaces/g-65d37f4658/archive",
+      200
+    ]
+  ],
+  "confirmed": 0
+}

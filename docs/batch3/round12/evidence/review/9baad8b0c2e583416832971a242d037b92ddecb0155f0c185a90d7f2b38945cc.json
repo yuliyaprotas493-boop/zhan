@@ -1,0 +1,101 @@
+{
+  "check": {
+    "bundle": {
+      "artifact_digest": "b3f64924d0b6b3e2cb64d6b88d6cfc497f06925992dd5f0c90d142dbaa9b48a1",
+      "candidate_ref": "5923269c5182669f040f858e1a296317deb4d0bc51a32c412077623daf3a272e",
+      "contract_ref": "a5560e26a1a5ad706b5426280f329ef663b09675935251ba845c482bb5e10d2b",
+      "evidence_refs": [
+        "df9d5a4bfb7e4b6c4d5d452ce0bd767d09f6dbfbdcd0ba42ee958ae68824af6f"
+      ],
+      "history_ref": "89e36c17849fe8fcc62a835584b4d37a63d490daa7cd62b7aba7840c48c75d35",
+      "manifest_ref": "c51704cb091fb3fcec54dcfa5a528a7c8b15f4a57300071d94f4844702657351"
+    },
+    "inputs": [
+      {
+        "ref": "eddaf379a5535135ab37770cd9b802e9989cea4cd0a1a408c498576cc0dcced6",
+        "sha256": "5a1ec577842315887fa9a425b216d8fbc80622a56164bda39108e2bba12d5820",
+        "size": 141
+      },
+      {
+        "ref": "82c56aa79d7fbf6867000e1c2421d1909a6e99af6ac730b1f31c23cf6c581724",
+        "sha256": "5a1ec577842315887fa9a425b216d8fbc80622a56164bda39108e2bba12d5820",
+        "size": 141
+      },
+      {
+        "ref": "a790b6367f7ecf7775faf33d4633b4375f3d4a3a09152996c5981aed4f3ce25a",
+        "sha256": "677d5ada5de0fb6762f6503fc1ad2660234982f9da57b06178e0dbded48648e5",
+        "size": 67
+      },
+      {
+        "ref": "ba4d9fb02dbecde5c44f168d8b39f598be1670db8abe44f14eec57dfb68ba2e5",
+        "sha256": "c830c4afa531e470949832549f8d6ebcd4fb908e9db5378abfc70482e4bd36a6",
+        "size": 69
+      },
+      {
+        "ref": "66c184252da5f165702cdefb638105dee41ef78df6ee8421f23e620277e951d5",
+        "sha256": "c830c4afa531e470949832549f8d6ebcd4fb908e9db5378abfc70482e4bd36a6",
+        "size": 69
+      }
+    ],
+    "key": {
+      "attempt_id": "g-b4d63b1273.index.a1",
+      "goal_id": "g-b4d63b1273",
+      "invocation_id": "i-d796bde2ffbc45589354cfea2608e56a",
+      "org_id": "org_3b187b786fe34d67a87055c31d1236ce",
+      "project_id": "p-6797f7bf73c35f0fb417ead6",
+      "revision": 1,
+      "unit_id": "index"
+    },
+    "method": "duplicates.python-byte-comparison.v1",
+    "output_sha256": "0138ce6fe16aa33ee4c6ff3770e2720970fd8c2989d78d0e90e35a48a1c9a08d",
+    "receipt_sha256": "10ab6062b4650cfaa3cc4199ae94f136a56fd37e82f05d16e5f27d1ccdafa211"
+  },
+  "check_ref": "df0cce25d4186685155a589c923fbf600f84f1b6170ae87001253772e2fe1a77",
+  "clauses": {
+    "content": {
+      "constraints": [],
+      "text": "核验指定文件及授权操作的输出摘要"
+    }
+  },
+  "output": [
+    "work/g-b4d63b1273/DUPLICATES.json"
+  ],
+  "plan_ref": "4290c2b35e48dc3b64632553b12250d9c91737c25289832d7990765ec356b22b",
+  "protocol": "zhan.inventory.approval.v1",
+  "public_key": "d792408831f5462a771b07f84dc53f3ae12ab9aed279a2f00f2b6db8630cd358",
+  "reviewer": {
+    "family": "gpt-6",
+    "instance": "r12-independent-01",
+    "member": "mem_r12_independent"
+  },
+  "scope": {
+    "org_id": "org_3b187b786fe34d67a87055c31d1236ce",
+    "project_id": "p-6797f7bf73c35f0fb417ead6",
+    "project_root_digest": "fbce09b6ff9b15d9b9652fdc045ea5a191e254f3db4c16e9884635f13165c123"
+  },
+  "signing_means": "I independently verified this exact inventory candidate and approve it. This does not constitute user acceptance.",
+  "supplement": {
+    "groups": [
+      {
+        "bytesPerFile": 141,
+        "identical": true,
+        "paths": [
+          "交接/方向-副本.md",
+          "研发/方向.md"
+        ]
+      },
+      {
+        "bytesPerFile": 69,
+        "identical": true,
+        "paths": [
+          "交接/访谈.csv",
+          "研发/访谈表.csv"
+        ]
+      }
+    ],
+    "parent": "d1438acd1c4b8f34b41318f4944804b1ecd3cfa3705708591e40758edd463251",
+    "reason": "byte-proof",
+    "returnSignature": "d8e24b69c0778e1627790604c5ddef3818df9bdbff765976ca2ff71eeac302f1cc778af2a159a7de05ea517e0ca04d509315defa16891f5beb817ddb8520be0b",
+    "round": 1
+  }
+}

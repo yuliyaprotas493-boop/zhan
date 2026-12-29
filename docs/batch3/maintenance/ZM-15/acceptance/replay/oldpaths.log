@@ -1,0 +1,13 @@
+test_local_order_still_usable (oldpaths.Older.test_local_order_still_usable) ... 工程数据目录　/opt/zhan-history/site-10/z15-integrator-replay/tmp/tmpi2u42slb/zhan-projects-502d855d750b101b22bf4b212f057f05a8fdc282a202d8f64271e2c060aa0645/cfd252c607b1d51156a114287e0ee21961d38444c809facba7f79d9efcdee84b/project
+工程数据目录　/opt/zhan-history/site-10/z15-integrator-replay/tmp/tmpi2u42slb/zhan-projects-502d855d750b101b22bf4b212f057f05a8fdc282a202d8f64271e2c060aa0645/cfd252c607b1d51156a114287e0ee21961d38444c809facba7f79d9efcdee84b/project
+ok
+test_existing_reappointment_old_preview (oldpaths.Older.test_existing_reappointment_old_preview) ... 工程数据目录　/opt/zhan-history/site-10/z15-integrator-replay/tmp/tmptwxftapw/zhan-projects-7cb23c6d081a77ee7953e9d5dd764de53ce93e75dfeb97671a6cc245d5db6465/de366f5d9aea8282ef8cd865578ae5ec35ac3852dc330bdc1371a3b04799af69/project
+工程数据目录　/opt/zhan-history/site-10/z15-integrator-replay/tmp/tmptwxftapw/zhan-projects-7cb23c6d081a77ee7953e9d5dd764de53ce93e75dfeb97671a6cc245d5db6465/de366f5d9aea8282ef8cd865578ae5ec35ac3852dc330bdc1371a3b04799af69/project
+ok
+test_rewrite_after_approval_before_switch (oldpaths.Older.test_rewrite_after_approval_before_switch) ... 工程数据目录　/opt/zhan-history/site-10/z15-integrator-replay/tmp/tmprveoe780/zhan-projects-202ae6b2e5c0bc21fe6546e4d466ca009ce1de1aa4bb79dad0ca5f6805c7f737/10afea4fe3be0f33f7e2c2a416664c8c0d6efb5bbb5495c2d0a3959d2c1ccb24/project
+ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 62.636s
+
+OK

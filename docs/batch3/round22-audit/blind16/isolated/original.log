@@ -1,0 +1,19 @@
+刷新前 '周六想和同事去露营，还得问问'
+刷新后 '' POST []
+- text: 你想办成什么？
+- status: 还剩 1024 字
+- textbox "你想办成什么？":
+  - /placeholder: 哪怕只有一个模糊的想法，也可以从这里开始。
+- button "核对交接资料"
+- button "找重复文件"
+- button "留一份校验清单"
+- paragraph: 选“仅讨论”可以比较做法。选“交给绽”能核对这批文件。其他想法只在本项目保存和讨论，不会执行。
+- paragraph: 本次演练没有独立签署人。核对后会停在待审。
+- button "取消"
+- button "仅讨论" [disabled]
+- button "交给绽" [disabled]
+Traceback (most recent call last):
+  File "/workspace/accept15/docs/batch3/round22-audit/blind16/isolated/../check.py", line 23, in <module>
+    assert box.input_value()==draft,"刷新后未恢复草稿"
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 刷新后未恢复草稿

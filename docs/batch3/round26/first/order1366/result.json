@@ -1,0 +1,22 @@
+{
+  "chromium": "156.0.8078.79",
+  "viewport": [
+    1366,
+    844
+  ],
+  "case": "order",
+  "posts": [
+    "intent-preview",
+    "goals"
+  ],
+  "dialogs": [],
+  "goal": "g-2911350ce0",
+  "status": "3 份材料已校验，尚未汇总重复项。演练未连接独审员，停在待审。\n交付进度 40%",
+  "responsibility": "本单分工\n\n停在独审，当前没有可签署的独审员。\n\n文件核验员 1　已核验 1 份\n文件核验员 2　已核验 1 份\n文件核验员 3　已核验 1 份\n项目汇总负责人　负责汇总，尚未提交\n\n本单已记录独审通过的原件 0/3 份。",
+  "goals": 1,
+  "receipts": 3,
+  "ownerAcceptance": false,
+  "pageErrors": [],
+  "externalRequests": 0,
+  "archiveSha256": "eb065d4cb2eafcd45f0099b4e393ad40f411cbf4ce202695d7acc95bf2aafe9e"
+}

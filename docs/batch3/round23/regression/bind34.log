@@ -1,0 +1,20 @@
+test_actual_base_inventory_without_model_or_execution (stage_e.test_ui_bindings.BoundUI.test_actual_base_inventory_without_model_or_execution) ... ok
+test_key_identity_matches_only_one_explicit_chord_and_control (stage_e.test_ui_bindings.BoundUI.test_key_identity_matches_only_one_explicit_chord_and_control) ... ok
+test_navigation_omission_requires_order_and_unique_caption (stage_e.test_ui_bindings.BoundUI.test_navigation_omission_requires_order_and_unique_caption) ... ok
+test_old_protocol_never_loads_new_catalog (stage_e.test_ui_bindings.BoundUI.test_old_protocol_never_loads_new_catalog) ... ok
+test_refuses_side_effect_permit_and_ambiguous_summary (stage_e.test_ui_bindings.BoundUI.test_refuses_side_effect_permit_and_ambiguous_summary) ... ok
+test_uses_only_existing_summary_on_full_view (stage_e.test_ui_bindings.BoundUI.test_uses_only_existing_summary_on_full_view) ... ok
+test_v33_does_not_consider_direct_actions (stage_e.test_ui_bindings.BoundUI.test_v33_does_not_consider_direct_actions) ... ok
+test_live_options_and_original_indices (stage_e.test_scene_match.SceneMatch.test_live_options_and_original_indices) ... ok
+test_namesakes_and_ties (stage_e.test_scene_match.SceneMatch.test_namesakes_and_ties) ... ok
+test_non_targets (stage_e.test_scene_match.SceneMatch.test_non_targets) ... ok
+test_quotes_qualifiers_and_negation (stage_e.test_scene_match.SceneMatch.test_quotes_qualifiers_and_negation) ... ok
+test_callback_is_reused_by_identity (stage_e.test_interface_actions.Gestures.test_callback_is_reused_by_identity) ... ok
+test_decision_is_mandatory_and_cannot_grant_new_scope (stage_e.test_interface_actions.Gestures.test_decision_is_mandatory_and_cannot_grant_new_scope) ... ok
+test_public_fixtures_have_a_single_bound_action (stage_e.test_interface_actions.Gestures.test_public_fixtures_have_a_single_bound_action) ... ok
+test_stops_on_uncertain_binding_or_action (stage_e.test_interface_actions.Gestures.test_stops_on_uncertain_binding_or_action) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 44.617s
+
+OK

@@ -18,9 +18,9 @@ import uuid
 from pathlib import Path
 
 BACKEND = Path(__file__).resolve().parents[1]
-for p in (BACKEND, BACKEND / "genorg"):
-    if str(p) not in sys.path:
-        sys.path.insert(0, str(p))
+# GenOrg uses package imports. Its directory would shadow collector/organization.
+if str(BACKEND) not in sys.path:
+    sys.path.insert(0, str(BACKEND))
 
 from genorg.organization import GenerativeOrganization, OrgError  # noqa: E402
 
@@ -35,10 +35,10 @@ ENVELOPE = {"authoritySeats": ["bing.1", "gong.1", "xing.1", "menxia.1", "li_rit
 TERMINAL_STATIONS = ("done", "failed", "revoked", "expired", "handed_off", "rejected")
 
 
-def write_json(path: Path, obj) -> None:
+def write_json(path: Path, obj, *, compact=False) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + f".{os.getpid()}.{threading.get_ident()}.tmp")
-    tmp.write_text(json.dumps(obj, ensure_ascii=False, indent=1), encoding="utf-8")
+    tmp.write_text(json.dumps(obj, ensure_ascii=False, indent=None if compact else 1), encoding="utf-8")
     os.replace(tmp, path)
 
 
@@ -49,8 +49,19 @@ def read_json(path: Path, default=None):
         return default
 
 
+_LEGACY = object()
+
+
 class Workbench:
-    def __init__(self, root: Path, adapter=None):
+    """Inject delegation=Ports(...) for all new V9 goals, including external proposals.
+
+    Omission retains the standalone batch-1 host until public wiring cuts over.
+    Passing None explicitly never grants legacy execution. Existing goals always
+    recover under the execution mode saved at submission.
+    """
+    def __init__(self, root: Path, adapter=None, *, member_binding=None, delegation=_LEGACY):
+        self.delegation = delegation
+        self.member_binding = member_binding
         self.root = Path(root).resolve()
         self.root.mkdir(parents=True, exist_ok=True)
         self.adapter = adapter
@@ -72,15 +83,14 @@ class Workbench:
 
     def save(self, m: dict) -> None:
         m["updatedAt"] = int(time.time())
-        write_json(self.gdir(m["goalId"]) / "meta.json", m)
+        write_json(self.gdir(m["goalId"]) / "meta.json", m,
+                   compact="coreScope" in (m.get("delegation") or {}))
         from .ledger import sync_goal
-        sync_goal(m)  # D/E 共用 SQLite 账本：目标状态、来源、模型调用与费用口径
+        sync_goal(m, host=getattr(self,"project_host",None))  # 共用目标与费用账本
 
     def org(self, gid: str) -> GenerativeOrganization:
-        o = GenerativeOrganization(self.gdir(gid) / "org")
-        o.configure(resources=RESOURCES)
-        o.set_workspace_root(self.gdir(gid) / "files")
-        return o
+        # Reopening a goal must never restore resources revoked by the host.
+        return GenerativeOrganization(self.gdir(gid) / "org")
 
     def event(self, gid: str, kind: str, **fields) -> None:
         rec = {"at": int(time.time()), "goalId": gid, "kind": kind, "session": self.session, **fields}
@@ -101,15 +111,31 @@ class Workbench:
 
     def view(self, gid: str) -> dict:
         from .views import build_view
-        return build_view(self, gid)
+        view = build_view(self, gid, persist=False)
+        data = self.meta(gid).get("delegation")
+        if data is not None:
+            from .org_bridge import projection
+            view["delegation"] = projection(data)
+        return view
 
     # ------------------------------------------------------------ goal submission
     def submit(self, text: str, proposal: dict | None = None, d_goal_id: str | None = None,
-               execution_mode: str | None = None, seed_files: dict | None = None, max_steps: int | None = None) -> dict:
+               execution_mode: str | None = None, seed_files: dict | None = None, max_steps: int | None = None,
+               *, _gid: str | None = None, request_id: str | None = None) -> dict:
+        if request_id is not None:
+            from .request_identity import submit
+            body = dict(text=text, proposal=proposal, dGoalId=d_goal_id, executionMode=execution_mode,
+                        seedFiles=seed_files, maxSteps=max_steps, requestId=request_id)
+            return submit(self, {k: v for k, v in body.items() if v is not None})
         text = (text or "").strip()
         if not text:
             raise ValueError("目标不能为空")
-        gid = "g-" + uuid.uuid4().hex[:10]
+        gid = _gid or "g-" + uuid.uuid4().hex[:10]
+        delegated = self.delegation is not _LEGACY or execution_mode == "delegated"
+        if delegated and self.member_binding is not None:
+            raise ValueError("delegation must enforce its own member authority")
+        if (self.gdir(gid) / "meta.json").exists():
+            raise ValueError("goal already exists")
         (self.gdir(gid) / "files" / "work" / gid).mkdir(parents=True, exist_ok=True)
         if proposal is not None:
             proposal = json.loads(json.dumps(proposal, ensure_ascii=False).replace("__GOALID__", gid))
@@ -124,6 +150,8 @@ class Workbench:
             name = "external-proposal"
         elif self.adapter is not None:
             planned, name = self.adapter(text, gid), "external-adapter"
+        elif delegated:
+            planned, name = local_planner(text, gid), "local-generative-planner"
         else:
             from .model_config import resolve_route
             _route, _ = resolve_route()
@@ -147,7 +175,19 @@ class Workbench:
              "decisions": {}, "receipts": {}, "attempts": {}, "kernelPlan": None, "kernelState": None,
              "sessions": [{"session": self.session, "event": "created", "at": int(time.time())}],
              "handoffs": [], "log": [], "createdAt": int(time.time())}
+        if self.member_binding is not None:
+            m["memberScope"] = self.member_binding.scope.copy()
+        if delegated:
+            from .station_plan import delegated_layout
+            m["executionMode"] = "delegated"
+            m["delegation"] = delegated_layout(planned)
+            if getattr(self.delegation, "core_scope", None):
+                m["delegation"]["coreScope"] = self.delegation.core_scope
+            if d_goal_id:
+                m["delegation"]["authorityGoal"] = d_goal_id
         req = kernel_request(gid, text, 1, planned["proposal"])
+        if delegated and "coreScope" in m["delegation"]:
+            req["authority"]["maxParallel"] = self.delegation.parallelism
         write_json(self.gdir(gid) / "kernel-request.json", req)
         _, plan = run_kernel("compile", req)
         write_json(self.gdir(gid) / "kernel-plan.json", plan)
@@ -159,9 +199,35 @@ class Workbench:
             return self.view(gid)
         self.event(gid, "kernel_admitted", waves=len(plan["execution"]["waves"]), digest=plan["structureDigest"])
         org = self.org(gid)
+        limits = ({"maxConcurrentStations": self.delegation.parallelism}
+                  if delegated and "coreScope" in m["delegation"] else None)
+        org.configure(resources=RESOURCES, limits=limits)
+        org.set_workspace_root(self.gdir(gid) / "files")
         org.open_goal(gid, 1, ENVELOPE)
-        apply_stations(self, m, org, planned["stations"], "p-initial")
+        try:
+            admitted = apply_stations(self, m, org, planned["stations"], "p-initial")
+        except OrgError as exc:
+            if not delegated:
+                raise
+            admitted = {"ok": False, "error": exc.as_dict()}
+        if delegated:
+            ids = admitted.get("stations") or {}
+            keys = {s["key"] for s in planned["stations"]}
+            if (not isinstance(ids, dict) or not ids or set(ids) != keys
+                    or not all(isinstance(v, str) and v for v in ids.values())
+                    or len(set(ids.values())) != len(keys)):
+                admitted = {"ok": False, "error": "invalid station mapping"}
+            m["delegation"].update(plan=plan["structureDigest"], stations=ids)
+        if admitted.get("ok") is not True:
+            m["status"] = "blocked"
+            m["log"].append({"admissionDenied": admitted.get("reason") or admitted.get("error")})
+            self.save(m)
+            return self.view(gid)
         self.save(m)
+        background = getattr(self, "background_order", None)
+        if delegated and not d_goal_id and background and background.matches(m):
+            background.accept(m)
+            return self.view(gid)
         if d_goal_id:
             from .authority import bind
             cfg = getattr(self, "authority_config", None)
@@ -169,7 +235,10 @@ class Workbench:
                 raise ValueError("绑定 D 权威目标需要 goal_web 宿主")
             bind(self, gid, d_goal_id, cfg)
         self.advance(gid)
-        return self.view(gid)
+        if delegated:
+            return self.view(gid)
+        from .views import build_view
+        return build_view(self, gid)
 
     # ------------------------------------------------------------ kernel state helpers
     def kstatus(self, m) -> dict:
@@ -197,6 +266,12 @@ class Workbench:
     def advance(self, gid: str) -> None:
         with self.lock:
             m = self.meta(gid)
+            if m.get("executionMode") == "delegated":
+                from .org_bridge import advance_locked
+                background = getattr(self, "background_order", None)
+                if background and background.matches(m) and m["status"] in ("running", "awaiting_review"):
+                    background.validate(m)
+                return advance_locked(self, gid)
             if m.get("executionMode") == "environment":
                 from .env_loop import resume_environment_goal
                 resume_environment_goal(self, gid)
@@ -301,8 +376,11 @@ def activate(org, sid) -> bool:
     for s in org.snapshot()["stations"]:
         if s["id"] == sid:
             st = s
+    if st and st.get("staleIntent"):
+        return False
     if st and st["state"] in ("proposed", "waiting"):
-        return org.activate(sid).get("state") == "active"
+        result = org.activate(sid)
+        return result.get("ok") is True and result.get("station") == sid and result.get("state") == "active"
     return bool(st and st["state"] == "active")
 
 
@@ -329,13 +407,14 @@ def run_unit(wb: Workbench, m, org, uid, unit) -> bool:
     inv = f"{gid}.{uid}.a{attempt}"
     wb.apply_receipts(m, [{"unitId": uid, "outcome": "started"}])
     wb.save(m)  # 崩溃时该单元停在 running → 接手时按 unknown 处理，不重放
-    from .work_semantics import materialize_run
-    receipt = execution.invoke(inv, materialize_run(run, wb.gdir(gid) / "files"), wb.gdir(gid) / "files",
-                               wb.gdir(gid) / "runtime")
+    from .request_identity import invoke_bound
+    receipt = invoke_bound(wb, m, uid, inv, run)
     summ = execution.summarize(receipt)
-    summ.update({"unitId": uid, "station": sid, "attempt": attempt})
+    summ.update({"performedBy": unit.get("participant"), "actionLabel": unit.get("purpose"),
+                 "unitId": uid, "station": sid, "attempt": attempt})
     m["receipts"][uid] = summ
     if receipt.get("status") == "unknown":
+        m["status"] = "needs_reconcile"
         wb.apply_receipts(m, [{"unitId": uid, "outcome": "unknown"}])
         org.fail(sid, "runtime outcome unknown", result_known=False)
         wb.event(gid, "unit_unknown", unitId=uid)
@@ -347,6 +426,9 @@ def run_unit(wb: Workbench, m, org, uid, unit) -> bool:
             complete_finished_stations(wb, m, org)
             seal(wb, m, "unit-repaired:" + uid)
             return True
+        if wb.kstatus(m).get(uid) == "unknown":
+            m["status"] = "needs_reconcile"
+            return False
         org.fail(sid, f"runtime {receipt.get('status')}")
         wb.event(gid, "unit_failed", unitId=uid, status=receipt.get("status"))
         m["status"] = "blocked"
@@ -378,7 +460,12 @@ def complete_finished_stations(wb: Workbench, m, org) -> None:
         arts += [{"path": d["artifact"]} for d in m["decisions"].values()
                  if d["state"] != "pending" and d["unitId"] in units and d.get("artifact")]
         try:
-            org.complete(s["id"], result="units done", artifacts=arts)
+            result = org.complete(s["id"], result="units done", artifacts=arts)
+            if m.get("executionMode") == "delegated" and (
+                    result.get("ok") is not True or result.get("station") != s["id"] or result.get("state") != "done"):
+                raise ValueError("station completion refused")
             wb.event(m["goalId"], "station_completed", station=s["id"], key=s["key"])
         except OrgError as e:
+            if m.get("executionMode") == "delegated":
+                raise
             m["log"].append({"station": s["id"], "completeError": e.as_dict()})

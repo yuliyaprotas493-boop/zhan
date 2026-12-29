@@ -9,14 +9,9 @@ import unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_org_support import Base, ENVELOPE, RESOURCES  # noqa: E402,F401
-from organization import GenerativeOrganization, pid_alive  # noqa: E402
-from runner import run_goal, spawn  # noqa: E402
+from .test_org_support import Base, ENVELOPE, RESOURCES
+from .organization import GenerativeOrganization, pid_alive
+from .runner import run_goal, spawn
 
 
 class RealRunTests(Base):

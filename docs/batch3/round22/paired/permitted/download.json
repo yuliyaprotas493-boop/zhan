@@ -1,0 +1,25 @@
+{
+  "width": 390,
+  "chromium": "156.0.8078.79",
+  "trial": "6b23957f5a1f1ecc62ba0e1bde8eac399133a3f235ffee498be18131734f6212",
+  "post": [
+    [
+      "POST",
+      "archive",
+      200
+    ]
+  ],
+  "ownerAccepted": false,
+  "rehearsal": true,
+  "outside": 0,
+  "changed": [
+    "src/stage-e-genui/v9/Wishes.tsx"
+  ],
+  "originals": 32,
+  "restored": true,
+  "files": {
+    "forward.patch": "fdacf2c5ddeed6788e3023821bc9a1a648891287ac751c4a0c80ef5bc5ceca58",
+    "reverse.patch": "972a8edeca9a5985c9325699e7a55444c4f1e5da87c020a7afcfba8659af0b11",
+    "changes.zip": "9622653031739706e0ee5c2a21f5489632a35cdc59c77f68f1b0d1d48aac8c31"
+  }
+}

@@ -1,0 +1,25 @@
+test_bad_input_returns_location_and_no_private_data (stage_e.test_quote_preview.Preview.test_bad_input_returns_location_and_no_private_data) ... ok
+test_draft_has_no_provenance_no_reminder_and_no_new_records (stage_e.test_quote_preview.Preview.test_draft_has_no_provenance_no_reminder_and_no_new_records) ... ok
+test_recheck_on_both_success_and_input_error (stage_e.test_quote_preview.Preview.test_recheck_on_both_success_and_input_error) ... ok
+test_requires_local_discussion_grant (stage_e.test_quote_preview.Preview.test_requires_local_discussion_grant) ... ok
+test_csv_tsv_bom_crlf_and_arbitrary_column_order (stage_e.test_quote_sheet.QuoteSheet.test_csv_tsv_bom_crlf_and_arbitrary_column_order) ... ok
+test_header_and_row_width (stage_e.test_quote_sheet.QuoteSheet.test_header_and_row_width) ... ok
+test_named_field_and_no_data_echo (stage_e.test_quote_sheet.QuoteSheet.test_named_field_and_no_data_echo) ... ok
+test_numeric_limits (stage_e.test_quote_sheet.QuoteSheet.test_numeric_limits) ... ok
+test_same_result_as_existing_engine_and_no_effects (stage_e.test_quote_sheet.QuoteSheet.test_same_result_as_existing_engine_and_no_effects) ... ok
+test_strict_request_and_limits (stage_e.test_quote_sheet.QuoteSheet.test_strict_request_and_limits) ... ok
+test_exact_intersection_and_exit_fee (stage_e.test_costs.CostBands.test_exact_intersection_and_exit_fee) ... ok
+test_pairwise_envelope_matches_all_months (stage_e.test_costs.CostBands.test_pairwise_envelope_matches_all_months) ... ok
+test_zero_and_trailing_fen (stage_e.test_costs.CostBands.test_zero_and_trailing_fen) ... ok
+test_confirm_only_approved_scope (stage_e.test_costs_blackbox.CostComparisonBlackBox.test_confirm_only_approved_scope) ... ok
+test_disconnected_then_restart_with_no_approval (stage_e.test_costs_blackbox.CostComparisonBlackBox.test_disconnected_then_restart_with_no_approval) ... ok
+test_distinct_requests_race_for_one_order (stage_e.test_costs_blackbox.CostComparisonBlackBox.test_distinct_requests_race_for_one_order) ... ok
+test_grant_cannot_be_combined_or_retrofitted (stage_e.test_costs_blackbox.CostComparisonBlackBox.test_grant_cannot_be_combined_or_retrofitted) ... ok
+test_inclusive_boundaries_and_single_bom (stage_e.test_costs_blackbox.CostComparisonBlackBox.test_inclusive_boundaries_and_single_bom) ... ok
+test_refuse_invalid_material_without_dispatch (stage_e.test_costs_blackbox.CostComparisonBlackBox.test_refuse_invalid_material_without_dispatch) ... ok
+test_simultaneous_replay_and_second_claim (stage_e.test_costs_blackbox.CostComparisonBlackBox.test_simultaneous_replay_and_second_claim) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 17.334s
+
+OK

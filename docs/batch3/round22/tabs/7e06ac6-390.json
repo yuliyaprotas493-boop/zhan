@@ -1,0 +1,19 @@
+{
+  "revision": "7e06ac6a1c9a7b03b2d953b5b1e3d4ecd6f943ab",
+  "manifestSha256": "250e517bbb7c7dd62795485497495cf34638664bc4e31ed137bfe8725290c581",
+  "chromium": "156.0.8078.79",
+  "width": 390,
+  "six": {"tabs": 6, "active": 6, "pages": ["first", "recent", "detail", "editing", "goal", "sixth"], "opened": 6},
+  "sixSearch": {"requests": 1, "responses": [], "matched": false, "waiting": true},
+  "afterFirstClosed": {"tabs": 5, "active": 5, "pages": ["recent", "detail", "editing", "goal", "sixth"], "opened": 6},
+  "appendAfterFirstClosed": 200,
+  "beforeRevocation": {"detail": ["title", "saved", "control", "query", "add", "edit"], "editing": ["title", "saved", "draft", "control", "query", "edit"], "goal": ["title", "control", "query"], "sixth": ["title", "saved", "query", "add", "edit"], "menu": ["title", "control", "query"]},
+  "remainingAt0.6": {"detail": ["title", "saved", "control", "query", "add", "edit"], "goal": ["title", "control", "query"]},
+  "remainingAt3.5": {},
+  "remainingAt6.5": {},
+  "goalOpen": true,
+  "staleButton": false,
+  "rereadAfterReload": true,
+  "reconnected": {"tabs": 5, "active": 5, "pages": ["detail", "editing", "goal", "sixth", "menu"], "opened": 7},
+  "passed": false
+}

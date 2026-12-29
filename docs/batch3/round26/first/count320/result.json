@@ -1,0 +1,20 @@
+{
+  "chromium": "156.0.8078.79",
+  "viewport": [
+    320,
+    844
+  ],
+  "case": "count",
+  "posts": [
+    "intent-preview",
+    "deliberations"
+  ],
+  "dialogs": [],
+  "revision": 1,
+  "goals": 0,
+  "receipts": 0,
+  "ownerAcceptance": false,
+  "pageErrors": [],
+  "externalRequests": 0,
+  "archiveSha256": "eb065d4cb2eafcd45f0099b4e393ad40f411cbf4ce202695d7acc95bf2aafe9e"
+}

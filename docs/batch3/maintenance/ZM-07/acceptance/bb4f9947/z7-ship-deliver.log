@@ -1,0 +1,16 @@
+Recorded scope {'width': 1280, 'contentWidth': 1280}
+Recorded authorization {'width': 1280, 'contentWidth': 1280}
+create 15906 ms，旧端口已关闭，新工作区已连接。
+Returned 返回并继续办理 ['mandate.json', 'order-1.json', 'requested-1.json']
+办理中 ['mandate.json', 'order-1.json', 'requested-1.json']
+办理中 ['mandate.json', 'order-1.json', 'proposal-1.json', 'requested-1.json', 'trial-1.json']
+办理中 ['approved-plan.json', 'decision-1.json', 'kernel-plan.json', 'kernel-request.json', 'mandate.json', 'meta.json', 'order-1.json', 'proposal-1.json', 'requested-1.json', 'trial-1.json']
+办理中 ['approved-plan.json', 'decision-1.json', 'kernel-plan.json', 'kernel-request.json', 'kernel-state.json', 'mandate.json', 'meta.json', 'order-1.json', 'proposal-1.json', 'requested-1.json', 'trial-1.json']
+办理中 ['approved-plan.json', 'decision-1.json', 'kernel-plan.json', 'kernel-request.json', 'kernel-state.json', 'mandate.json', 'meta.json', 'order-1.json', 'proposal-1.json', 'requested-1.json', 'trial-1.json', 'verification-report.json']
+有回件，请打开工程核对 ['approved-plan.json', 'decision-1.json', 'kernel-plan.json', 'kernel-request.json', 'kernel-state.json', 'mandate.json', 'meta.json', 'order-1.json', 'proposal-1.json', 'requested-1.json', 'trial-1.json', 'verification-report.json']
+Original order delivered in personal space
+reopen 8358 ms，旧端口已关闭，新工作区已连接。
+Recorded delivery {'width': 1280, 'contentWidth': 1280}
+下载请求 trial-copy 200
+下载请求 archive 200
+下载请求 proof 200

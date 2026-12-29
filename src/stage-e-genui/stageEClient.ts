@@ -55,8 +55,9 @@ export async function probeStageESession(): Promise<StageERes> {
   return stageERequest("/api/stage-e/workspaces", "", undefined, 15000);
 }
 
-export function stageEEventsUrl(token: string): string {
-  return token ? "/api/stage-e/events?token=" + encodeURIComponent(token) : "/api/stage-e/events";
+// EventSource 只复用本机会话，连接密钥永远不写入浏览器请求网址。
+export function stageEEventsUrl(): string {
+  return "/api/stage-e/events";
 }
 
 export type ArtifactRead =

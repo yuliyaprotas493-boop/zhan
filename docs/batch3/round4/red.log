@@ -1,0 +1,29 @@
+test_handler_fault (stage_g.tests.test_finish_recovery.FinishRecovery.test_handler_fault) ... ERROR
+test_summary_read_failed (stage_g.tests.test_finish_recovery.FinishRecovery.test_summary_read_failed) ... ERROR
+
+======================================================================
+ERROR: test_handler_fault (stage_g.tests.test_finish_recovery.FinishRecovery.test_handler_fault)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-11/backend/stage_g/tests/test_finish_recovery.py", line 49, in test_handler_fault
+    self.exercise(DrainError)
+  File "/opt/zhan-history/site-11/backend/stage_g/tests/test_finish_recovery.py", line 39, in exercise
+    self.assertIs(saved["passed"], False)
+                  ~~~~~^^^^^^^^^^
+KeyError: 'passed'
+
+======================================================================
+ERROR: test_summary_read_failed (stage_g.tests.test_finish_recovery.FinishRecovery.test_summary_read_failed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-11/backend/stage_g/tests/test_finish_recovery.py", line 53, in test_summary_read_failed
+    self.exercise(OSError)
+  File "/opt/zhan-history/site-11/backend/stage_g/tests/test_finish_recovery.py", line 39, in exercise
+    self.assertIs(saved["passed"], False)
+                  ~~~~~^^^^^^^^^^
+KeyError: 'passed'
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.049s
+
+FAILED (errors=2)

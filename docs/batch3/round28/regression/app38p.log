@@ -1,0 +1,32 @@
+test_bounded_sibling_table (stage_e.test_ui_program.Program.test_bounded_sibling_table) ... ok
+test_choose_opposite_directions_and_decline (stage_e.test_ui_program.Program.test_choose_opposite_directions_and_decline) ... ok
+test_focus_accepts_only_literal_safe_keys (stage_e.test_ui_program.Program.test_focus_accepts_only_literal_safe_keys) ... ok
+test_height_changes_stay_on_the_evidenced_field_and_do_not_rewrite_older_recipes (stage_e.test_ui_program.Program.test_height_changes_stay_on_the_evidenced_field_and_do_not_rewrite_older_recipes) ... ok
+test_height_upper_limit_refuses_ambiguous_and_invalid_values (stage_e.test_ui_program.Program.test_height_upper_limit_refuses_ambiguous_and_invalid_values) ... ok
+test_no_key_inference_or_chords (stage_e.test_ui_program.Program.test_no_key_inference_or_chords) ... ok
+test_old_protocol_and_unrelated_text (stage_e.test_ui_program.Program.test_old_protocol_and_unrelated_text) ... ok
+test_stale_and_duplicate_bindings_cannot_be_selected (stage_e.test_ui_program.Program.test_stale_and_duplicate_bindings_cannot_be_selected) ... ok
+test_theme_is_one_rederived_multifile_choice_or_none (stage_e.test_ui_program.Program.test_theme_is_one_rederived_multifile_choice_or_none) ... ok
+test_callback_is_reused_by_identity (stage_e.test_interface_actions.Gestures.test_callback_is_reused_by_identity) ... ok
+test_decision_is_mandatory_and_cannot_grant_new_scope (stage_e.test_interface_actions.Gestures.test_decision_is_mandatory_and_cannot_grant_new_scope) ... ok
+test_public_fixtures_have_a_single_bound_action (stage_e.test_interface_actions.Gestures.test_public_fixtures_have_a_single_bound_action) ... ok
+test_stops_on_uncertain_binding_or_action (stage_e.test_interface_actions.Gestures.test_stops_on_uncertain_binding_or_action) ... ok
+test_fresh_tool_identity_and_failed_probe (stage_e.test_inspection_scope.InspectionTests.test_fresh_tool_identity_and_failed_probe) ... ok
+test_scoped_reuse_never_retains_sources_or_authorizes (stage_e.test_inspection_scope.InspectionTests.test_scoped_reuse_never_retains_sources_or_authorizes) ... ok
+test_astral_characters_and_multiple_edits_one_line (stage_e.test_edit_spans.EditSpans.test_astral_characters_and_multiple_edits_one_line) ... ok
+test_guard_branches_and_exact_source_preserved (stage_e.test_edit_spans.EditSpans.test_guard_branches_and_exact_source_preserved) ... ok
+test_insert_adjacent_child_and_reject_echo (stage_e.test_edit_spans.EditSpans.test_insert_adjacent_child_and_reject_echo) ... ok
+test_invalid_parser_offsets_fail_closed (stage_e.test_edit_spans.EditSpans.test_invalid_parser_offsets_fail_closed) ... ok
+test_no_silent_boundary_escape_or_syntax_bypass (stage_e.test_edit_spans.EditSpans.test_no_silent_boundary_escape_or_syntax_bypass) ... ok
+test_protocol_version_and_unchanged_historical_replay (stage_e.test_edit_spans.EditSpans.test_protocol_version_and_unchanged_historical_replay) ... ok
+test_reject_unknown_overlapping_and_multiline_answers (stage_e.test_edit_spans.EditSpans.test_reject_unknown_overlapping_and_multiline_answers) ... ok
+test_uncertain_dispatch_not_retried (stage_e.test_edit_spans.EditSpans.test_uncertain_dispatch_not_retried) ... ok
+test_editor_sees_the_bound_collection_and_its_source (stage_e.test_scene_route.Connected.test_editor_sees_the_bound_collection_and_its_source) ... ok
+test_end_to_end_literal_controller_and_historical_replay (stage_e.test_scene_route.Connected.test_end_to_end_literal_controller_and_historical_replay) ... ok
+test_new_protocol_never_infers_when_unknown (stage_e.test_scene_route.Connected.test_new_protocol_never_infers_when_unknown) ... ok
+test_only_literal_nondenied_titles_can_fill_a_code (stage_e.test_scene_route.Connected.test_only_literal_nondenied_titles_can_fill_a_code) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 45.925s
+
+OK

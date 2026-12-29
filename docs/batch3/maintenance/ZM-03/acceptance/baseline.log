@@ -1,0 +1,4 @@
+check 24f9fc391e8ec0e8e70b1a459df42c98e4830853
+Chromium 156.0.8078.79
+{"mode": "--link", "width": 390, "cold": false, "stage": "启动", "exit": 1, "reason": "所需目录、工单或回执尚不可用。请核对路径和工单进度。", "created": false, "failure": "RuntimeError"}
+{"mode": "--browser", "width": 1280, "cold": false, "stage": "启动", "exit": 1, "reason": "所需目录、工单或回执尚不可用。请核对路径和工单进度。", "created": false, "failure": "RuntimeError"}

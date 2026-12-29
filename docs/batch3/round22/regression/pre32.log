@@ -1,0 +1,21 @@
+test_ambiguous_surface_not_resolved_by_sort_order (stage_e.test_surface_author.SurfaceAuthor.test_ambiguous_surface_not_resolved_by_sort_order) ... ok
+test_closed_scope_and_one_checkable_correction (stage_e.test_surface_author.SurfaceAuthor.test_closed_scope_and_one_checkable_correction) ... ok
+test_exact_action_also_uses_guarded_editor (stage_e.test_surface_author.SurfaceAuthor.test_exact_action_also_uses_guarded_editor) ... ok
+test_no_retry_on_indeterminate_dispatch_or_repeated_action (stage_e.test_surface_author.SurfaceAuthor.test_no_retry_on_indeterminate_dispatch_or_repeated_action) ... ok
+test_visible_heading_selected_even_with_other_inputs (stage_e.test_surface_author.SurfaceAuthor.test_visible_heading_selected_even_with_other_inputs) ... ok
+test_live_options_and_original_indices (stage_e.test_scene_match.SceneMatch.test_live_options_and_original_indices) ... ok
+test_namesakes_and_ties (stage_e.test_scene_match.SceneMatch.test_namesakes_and_ties) ... ok
+test_non_targets (stage_e.test_scene_match.SceneMatch.test_non_targets) ... ok
+test_quotes_qualifiers_and_negation (stage_e.test_scene_match.SceneMatch.test_quotes_qualifiers_and_negation) ... ok
+test_fail_closed (stage_e.test_ui_context.Neighborhood.test_fail_closed) ... ok
+test_local_bindings_and_bounds (stage_e.test_ui_context.Neighborhood.test_local_bindings_and_bounds) ... ok
+test_public_snapshot (stage_e.test_ui_context.Neighborhood.test_public_snapshot) ... ok
+test_callback_is_reused_by_identity (stage_e.test_interface_actions.Gestures.test_callback_is_reused_by_identity) ... ok
+test_decision_is_mandatory_and_cannot_grant_new_scope (stage_e.test_interface_actions.Gestures.test_decision_is_mandatory_and_cannot_grant_new_scope) ... ok
+test_public_fixtures_have_a_single_bound_action (stage_e.test_interface_actions.Gestures.test_public_fixtures_have_a_single_bound_action) ... ok
+test_stops_on_uncertain_binding_or_action (stage_e.test_interface_actions.Gestures.test_stops_on_uncertain_binding_or_action) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 28.267s
+
+OK

@@ -24,6 +24,7 @@ import logging
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import time
@@ -490,3 +491,67 @@ def duty_status(root, runtime, registry, index, now=time.time):
             duties.append(latest or {"action":action,"state":"unverified"})
         result.append({"seat":seat,"configured":bool(routes),"duties":duties})
     return result
+
+
+# ---- Stable member identity bridge (opt-in; never infer identity from a seat) ----
+def member_store(root):
+    """Open the private member registry alongside Orca's existing task data."""
+    from members import MemberStore
+    return MemberStore(Path(root) / "member-registry.sqlite3")
+
+
+def record_member_duty(root, assignment_id, project_id, goal_id, unit_id, invocation,
+                       *, lease, action_label=None):
+    """Link an existing Orca receipt to an explicitly issued member assignment.
+
+    Seat names, binding names, model names and runtime/session IDs are not member
+    identities. The caller must supply the assignment issued to the stable member.
+    Only the receipt reference and digest enter the member responsibility index.
+    """
+    if (not isinstance(invocation, str)
+            or not re.fullmatch(r"[A-Za-z0-9_.:-]{1,160}", invocation)
+            or invocation.startswith("probe-")):
+        raise ValueError("a real non-probe invocation is required")
+    base = Path(root).resolve(strict=True)
+    receipt_dir = base / "resource-receipts"
+    if receipt_dir.is_symlink() or not receipt_dir.is_dir():
+        raise ValueError("authoritative receipt directory is unavailable")
+    trusted_dir = receipt_dir.resolve(strict=True)
+    receipt_path = receipt_dir / (invocation + ".json")
+    if receipt_path.is_symlink() or not receipt_path.is_file():
+        raise ValueError("authoritative execution receipt is unavailable")
+    if receipt_path.resolve(strict=True).parent != trusted_dir:
+        raise ValueError("execution receipt escapes its trusted directory")
+    raw = receipt_path.read_bytes()
+    try:
+        receipt = json.loads(raw)
+    except (ValueError, UnicodeDecodeError):
+        raise ValueError("execution receipt is invalid") from None
+    if not isinstance(receipt, dict) or receipt.get("invocationId") != invocation:
+        raise ValueError("execution receipt identity does not match")
+    status = receipt.get("state", receipt.get("status"))
+    if status not in ("completed", "succeeded", "failed", "unknown", "cancelled"):
+        raise ValueError("execution receipt has no recognized outcome")
+    store = member_store(root)
+    assignment = store.get_assignment(assignment_id)
+    if (assignment["project_id"] != project_id or assignment["goal_ref"] not in (None, goal_id)
+            or assignment["unit_ref"] not in (None, unit_id)):
+        raise ValueError("member assignment does not cover this project and goal")
+    if (not isinstance(lease, dict) or lease.get("assignment_id") != assignment_id
+            or lease.get("project_id") != project_id or lease.get("goal_ref") != goal_id
+            or lease.get("unit_ref") != unit_id or lease.get("member_id") != assignment["member_id"]):
+        raise ValueError("explicit lease proof does not match the member assignment")
+    if (receipt.get("runtimeId") is not None and receipt["runtimeId"] != lease.get("runtime_id")
+            or receipt.get("modelId") is not None and receipt["modelId"] != lease.get("model_id")):
+        raise ValueError("execution receipt runtime or model does not match its lease")
+    evidence = [{"kind": "task_receipt", "ref": f"orca://resource-receipts/{invocation}",
+                 "sha256": hashlib.sha256(raw).hexdigest()}]
+    source_ref = f"orca://resource-receipts/{invocation}"
+    return store.record_execution_receipt(
+        assignment_id, lease, source_system="orca", source_ref=source_ref,
+        receipt_bytes=raw, evidence=evidence, outcome=status, action_label=action_label)
+
+
+def member_facts(root, member_id, project_id, goal_id=None):
+    """Read the scoped, task-reference-only member projection for an authorized view."""
+    return member_store(root).project_facts(member_id, project_id, goal_ref=goal_id)

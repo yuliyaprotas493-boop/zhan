@@ -1,0 +1,15 @@
+F
+======================================================================
+FAIL: test_unknown_placeholder_counts_as_pending_only_after_restart (stage_e.test_admission_evidence.AdmissionEvidence.test_unknown_placeholder_counts_as_pending_only_after_restart)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<checkout>/backend/stage_e/test_admission_evidence.py", line 76, in test_unknown_placeholder_counts_as_pending_only_after_restart
+    self.assert_counts([])
+  File "<checkout>/backend/stage_e/test_admission_evidence.py", line 22, in assert_counts
+    self.assertEqual(view["runtime"]["receiptCount"], len(expected))
+AssertionError: 1 != 0
+
+----------------------------------------------------------------------
+Ran 1 test in 0.479s
+
+FAILED (failures=1)

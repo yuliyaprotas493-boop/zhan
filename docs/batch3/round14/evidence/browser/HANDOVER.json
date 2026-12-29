@@ -1,0 +1,4 @@
+{
+  "DUPLICATES.json": "{\n  \"filesChecked\": 5,\n  \"groups\": [\n    [\n      \"交接/方向-副本.md\",\n      \"研发/方向.md\"\n    ],\n    [\n      \"交接/访谈.csv\",\n      \"研发/访谈表.csv\"\n    ]\n  ]\n}\n",
+  "SHA256SUMS": "5a1ec577842315887fa9a425b216d8fbc80622a56164bda39108e2bba12d5820  交接/方向-副本.md\nc830c4afa531e470949832549f8d6ebcd4fb908e9db5378abfc70482e4bd36a6  交接/访谈.csv\n5a1ec577842315887fa9a425b216d8fbc80622a56164bda39108e2bba12d5820  研发/方向.md\nc830c4afa531e470949832549f8d6ebcd4fb908e9db5378abfc70482e4bd36a6  研发/访谈表.csv\n677d5ada5de0fb6762f6503fc1ad2660234982f9da57b06178e0dbded48648e5  说明.txt\n"
+}

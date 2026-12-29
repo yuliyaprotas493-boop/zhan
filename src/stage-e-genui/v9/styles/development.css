@@ -1,0 +1,58 @@
+.mv9-app .change-details {
+  margin-block: 12px;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+  font-size: 14px;
+}
+.mv9-app .change-details p { margin-block: 8px; }
+.mv9-app .change-details ol { padding-inline-start: 1.6em; margin-block: 4px 8px; }
+.mv9-app .change-details summary { cursor: pointer; padding-block: 8px; }
+.mv9-app .change-brief, .mv9-app .change-delivery { margin-block: 0; }
+.mv9-app .change-brief:empty { display: none; }
+.mv9-app .change-brief :is(p, li) { white-space: pre-wrap; }
+.mv9-app .change-brief li + li { margin-top: 4px; }
+.mv9-app .technical-checks summary {
+  color: var(--text-secondary);
+  padding-block: 11px;
+}
+.mv9-app .technical-checks li {
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.mv9-app .change-delivery .change-try {
+  border-inline-start: 3px solid var(--accent-blue);
+  padding-inline-start: 10px;
+  margin-block: 12px;
+}
+.mv9-app .change-delivery .wish-actions button { min-block-size: 44px; }
+.mv9-app .change-details :is(summary, pre, button):focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+.mv9-app .change-details pre {
+  max-block-size: 40dvh;
+  overflow: auto;
+  padding: 12px;
+  font: 13px/1.6 monospace;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  border-radius: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.mv9-app .owner-return .return-reason,
+.mv9-app .owner-return.wish-editor textarea {
+  user-select: text;
+  -webkit-user-select: text;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+  font-size: 16px;
+}
+.mv9-app .owner-return .return-reason { margin-block: 6px; }
+.mv9-app .wish-actions.owner-return-actions button { min-height: 44px; }
+.mv9-app .owner-return-actions button:focus-visible { outline: 2px solid var(--accent-blue); outline-offset: 2px; }
+.mv9-app .owner-return-actions .btn-touch::after { inset: 0; }

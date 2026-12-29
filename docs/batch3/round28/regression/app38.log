@@ -1,0 +1,2 @@
+36 ['让「主题」未手选时随系统明暗切换，手选后保留偏好']
+appearance 6 ['ShellChrome.tsx', 'storage.ts', 'useMuseV9State.ts'] clean

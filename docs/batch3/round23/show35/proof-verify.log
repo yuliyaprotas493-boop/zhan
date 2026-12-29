@@ -1,0 +1,19 @@
+{
+  "goal": "g-cb63799490",
+  "trial": "dcbf107db280d3f2766eefdebeb8a1a9e79edfa93c0515fc0f263a1438761607",
+  "round": 1,
+  "original": "我翻全部想法时总得点进去才知道当初选了什么，能不能在有了选择的每条想法旁边直接看到我选的做法？",
+  "files": [
+    {
+      "path": "src/stage-e-genui/v9/Wishes.tsx",
+      "before": "e5c06c99d4d1695ef2b9250edabba7e1a250b54a3662d77e0041ba09f6758919",
+      "after": "2dbe11c30362acd472914a8a1ce08586092d2515c48a606942ad923acda9114b"
+    }
+  ],
+  "reviewSignatures": 1,
+  "historyWaves": 1,
+  "manifest": null,
+  "evidence": "0bb2eba730e852009e68f653ae19ea5988c681577fefdc76853e7f83cf73774d",
+  "package": "e993736a75e3c43c4cf7effc5e55d4ff058ca1866b1373f21056140fd6cae6df"
+}
+已核对离线记录和交付字节。当前权限、实时账本与本人签收仍须在原工作台核实。

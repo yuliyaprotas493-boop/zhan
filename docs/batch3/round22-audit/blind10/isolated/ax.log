@@ -1,0 +1,30 @@
+Chosen 深色
+button 浅色 None {'invalid': 'false', 'focusable': True}
+button 深色 None {'invalid': 'false', 'focusable': True, 'focused': True}
+button 暖纸 None {'invalid': 'false', 'focusable': True}
+StaticText 浅色 None {}
+StaticText 深色 None {}
+StaticText 暖纸 None {}
+InlineTextBox 浅色 None {}
+InlineTextBox 深色 None {}
+InlineTextBox 暖纸 None {}
+Chosen 暖纸
+button 浅色 None {'invalid': 'false', 'focusable': True}
+button 深色 None {'invalid': 'false', 'focusable': True}
+button 暖纸 None {'invalid': 'false', 'focusable': True, 'focused': True}
+StaticText 浅色 None {}
+StaticText 深色 None {}
+StaticText 暖纸 None {}
+InlineTextBox 浅色 None {}
+InlineTextBox 深色 None {}
+InlineTextBox 暖纸 None {}
+Chosen 浅色
+button 浅色 None {'invalid': 'false', 'focusable': True, 'focused': True}
+button 深色 None {'invalid': 'false', 'focusable': True}
+button 暖纸 None {'invalid': 'false', 'focusable': True}
+StaticText 浅色 None {}
+StaticText 深色 None {}
+StaticText 暖纸 None {}
+InlineTextBox 浅色 None {}
+InlineTextBox 深色 None {}
+InlineTextBox 暖纸 None {}

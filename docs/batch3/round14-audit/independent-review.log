@@ -1,0 +1,20 @@
+byte groups [(['交接/方向-副本.md', '研发/方向.md'], 141), (['交接/访谈.csv', '研发/访谈表.csv'], 69)]
+HANDOVER 3023eb191e770773567d5b782c8acebfaab50e8fc157380af1e0fcc1cb4d46d8 681
+DUPLICATES.json 0138ce6fe16aa33ee4c6ff3770e2720970fd8c2989d78d0e90e35a48a1c9a08d 182
+SHA256SUMS fe0a569922a0658ec0bdeb0a4814f198209da6504b156f0f77c6a36807cc5350 421
+goal g-d2243b9c90 请帮我检查这些文件，准备交接 completed
+attempts {'file-1': 1, 'file-2': 1, 'file-3': 1, 'file-4': 1, 'file-5': 1, 'index': 1} pending {}
+model calls [] acceptance False
+budget: spent prompt completion unknown settled charged (0, 0, 0, 0, 6, 0)
+verified file-5 participants 5 request 38f000523565013820850c03eddca6a9f5d796dfa3f5d07133ed54d2c51c4436 receipt d5bbb7bbfe8d9fa13c8d7c5c044dd032b75813d4ab10231dc30049672d4f0a5b
+verified index participants 6 request 3c619c2105ba389fa0c58b294f1b7b0491e744937140c69fb168bc62254f2e53 receipt db5e5e594662f812e3542f8aa929bcbd497c7b0a9555898c7d33ed62c89ed9dd
+verified file-1 participants 5 request 455ffea891661a8aba0ed67f5337528278ba8c46e5f882c94d554f83ce55f96b receipt a7a9b1fe4437fb72c7ad630f5b0266616a55244ab53281a32c2cb1ae104b8a81
+verified file-4 participants 6 request 4af9b43d5e18752dbaecc1ec52f0acbb794e8df947a1cf36acb4f68d9dbb3728 receipt 7a38519b18df400fcc71e708ecbd4d6b4ab18b0ad6d66b7e9a30b52264288c5f
+verified file-3 participants 6 request 6eb0cc5c1933110b294036d64808791ae3e035b74143c203e9741017f418700a receipt 975a4f9d0758db7e75fca5ebe611c1a293ba882389247199c95329ce02335cb0
+verified file-2 participants 5 request 79e8b961e45c3de12d47219b094933b3326619d1995d5fa69a0c234e6a8ead41 receipt 25d21ef3f8588113a32a277ddb1158a2f28931cf46d19fa57d19e1ead6678fb0
+verified file-4 participants 5 request 7cd4dd6954a4a096bbd6a36b1fa97490b8b39b454b37ff6ed6ef875161f54929 receipt 7a38519b18df400fcc71e708ecbd4d6b4ab18b0ad6d66b7e9a30b52264288c5f
+verified file-5 participants 6 request 9806131ba19342cd0fa4f91b8ec9ba315b791d1ad710ced23941583dd5009be9 receipt d5bbb7bbfe8d9fa13c8d7c5c044dd032b75813d4ab10231dc30049672d4f0a5b
+verified file-2 participants 6 request 9812d9bc21bd87f10c67681c2a46f745a3ff94572a5161314ca8febee1bb26ce receipt 25d21ef3f8588113a32a277ddb1158a2f28931cf46d19fa57d19e1ead6678fb0
+verified file-3 participants 5 request e89e00b60514625f58626b0d6dc7861a7d66d653dc25e6f8329526857952be6b receipt 975a4f9d0758db7e75fca5ebe611c1a293ba882389247199c95329ce02335cb0
+verified file-1 participants 6 request f340071c92c52817857bc130f23f3ef99cbec04be6df6c8f44cd95f37ca9241e receipt a7a9b1fe4437fb72c7ad630f5b0266616a55244ab53281a32c2cb1ae104b8a81
+requests 11 signatures 11 raw receipts 6

@@ -1,0 +1,14 @@
+Authorized g-e522fda0ea source 1ca70f3bfd12e4ea403cd9f087568557e4b0bf8ee2f88905484897cb0babd437 wish a97ff2eb325cbca6c1b21d0c8f5ed214ad847fd4ca9e5fbae96aaeec7c926d41 plan 2d0f723fdbf395d65a058cec686e472d2bfb38b7e2273757767402f703c0b244
+Verified 32 files e2aab1b61b35e998fdecc1a1045a086510700450 seats 7
+Settled proposal-1-1 decision 200 d900bcc905f6fc75c6b6bbb2d9b9a64a8a498e2eca4778221be2859b6c1285f8
+proposal-1-1 {'operation': '调整这个控件的其他行为或呈现', 'understanding': '用户希望在关闭菜单后，焦点自动回到打开菜单的按钮上，避免需要多次按 Tab 来重新聚焦。'}
+Settled proposal-1-2 architecture 1212 a798f460084a5c8b592f2c021e815d0def8a4356244007d02eab7ef3b1883fe4
+proposal-1-2 {'locations': ['10:60|          <button: 添加 aria-haspopup="true" 以表明按钮可以展开子菜单', '10:60|          <button: 添加 aria-expanded="false" 初始状态，当菜单打开时设置为 true', '32:158|      if (e.key !== "Escape") return;: 在 Esc 事件处理中，检查 memberFocus 是否为 null，若非 null 则设置 focus 到该按钮', '10:60|          <button: 在 onClick 事件中，设置 memberFocus 为该按钮的 id 或 key'], 'acceptance': ["按下 Esc 关闭菜单后，焦点自动回到 '菜单与对话' 按钮上，无需多次按 Tab", "菜单关闭后，'菜单与对话' 按钮保持聚焦状态，确保用户可直接继续操作", '在 Esc 事件处理中，若 memberFocus 不为 null，则设置 focus 到该按钮，保持交互连贯性']}
+Stopped ValueError 设计引用了不可核对的原文。
+stop.py 26 <module>
+local_author.py 251 propose
+action_author.py 93 plan
+action_author.py 72 _lines
+line_author.py 49 _steps
+local_author.py 55 _require
+Settled 2 calls 1412 tokens, zero pending. No trial, review, file, approval or acceptance.

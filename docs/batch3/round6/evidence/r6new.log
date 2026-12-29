@@ -1,0 +1,24 @@
+test_learning_permission_separate_from_acceptance (stage_e.test_acceptance_learning.AcceptanceLearning.test_learning_permission_separate_from_acceptance) ... ok
+test_resume_after_member_commit_before_progress (stage_e.test_acceptance_learning.AcceptanceLearning.test_resume_after_member_commit_before_progress) ... ok
+test_failed_recheck_or_changed_delivery_blocks_acceptance (stage_e.test_r6_independent.ProjectAcceptance.test_failed_recheck_or_changed_delivery_blocks_acceptance) ... ok
+test_handoff_requires_verification_of_new_capsule (stage_e.test_r6_independent.ProjectAcceptance.test_handoff_requires_verification_of_new_capsule) ... ok
+test_pending_or_unverified_or_stale_capsule_cannot_be_accepted (stage_e.test_r6_independent.ProjectAcceptance.test_pending_or_unverified_or_stale_capsule_cannot_be_accepted) ... ok
+test_replay_after_reopen_and_withdrawal (stage_e.test_r6_independent.ProjectAcceptance.test_replay_after_reopen_and_withdrawal) ... ok
+test_invalid_tree (stage_e.test_local_project.LocalProject.test_invalid_tree) ... ok
+test_no_implicit_rescan (stage_e.test_local_project.LocalProject.test_no_implicit_rescan) ... ok
+test_record_integrity_and_goal_binding (stage_e.test_local_project.LocalProject.test_record_integrity_and_goal_binding) ... ok
+test_submit_restart_revoke (stage_e.test_local_project.LocalProject.test_submit_restart_revoke) ... ok
+test_changed_publication (stage_e.test_local_review.LocalReview.test_changed_publication) ... ok
+test_changed_source (stage_e.test_local_review.LocalReview.test_changed_source) ... ok
+test_machine_evidence_is_not_a_review (stage_e.test_local_review.LocalReview.test_machine_evidence_is_not_a_review) ... ok
+test_request_export_does_not_grant_approval (stage_e.test_local_review.LocalReview.test_request_export_does_not_grant_approval) ... ok
+test_revocation_precedes_source_read (stage_e.test_local_review.LocalReview.test_revocation_precedes_source_read) ... ok
+test_wrong_record_or_changed_original (stage_e.test_local_review.LocalReview.test_wrong_record_or_changed_original) ... ok
+test_reopening_cannot_restore_resources (stage_e.test_project_mount.ProjectMount.test_reopening_cannot_restore_resources) ... ok
+test_retry_after_project_directory_changed (stage_e.test_project_mount.ProjectMount.test_retry_after_project_directory_changed) ... ok
+test_v9_text (stage_e.test_project_mount.ProjectMount.test_v9_text) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 12.554s
+
+OK

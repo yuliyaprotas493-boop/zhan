@@ -1,0 +1,10 @@
+create 8874 ms，旧端口已关闭，新工作区已连接。
+continue 2869 ms，旧端口已关闭，新工作区已连接。
+续办许可已交回个人空间 g-27364a9bb6
+应用已退出，原工程锁已释放，未交付 ['mandate.json', 'order-1.json', 'requested-1.json']
+原单在个人空间完成，用时 42382 ms ['working', 'working', 'working', 'working', 'working', 'working', 'working', 'working', 'returned']
+reopen 9715 ms，旧端口已关闭，新工作区已连接。
+下载请求 trial-copy 200
+下载请求 archive 200
+下载请求 proof 200
+PASS restart 三份原件未变，未代签收，同单同额度。

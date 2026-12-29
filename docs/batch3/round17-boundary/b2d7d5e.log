@@ -1,0 +1,12 @@
+ZIP 91e79422cc2e9527eec371114bb37695454bcbc0edd0fd895c37b86047761337 revision b2d7d5e0e08c50ceaaea135519bf77b71b413786
+Waiting for independent review g-3044c0582a
+Automatic check PENDING None
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-03/scripts/test_zhan_boundary_kit.py", line 183, in <module>
+    run(opts.archive.resolve(), opts.sha256, opts.case.resolve())
+  File "/opt/zhan-history/site-03/scripts/test_zhan_boundary_kit.py", line 141, in run
+    wait_for_review(api, goal)
+  File "/opt/zhan-history/site-03/scripts/test_zhan_boundary_kit.py", line 110, in wait_for_review
+    assert pending_seen and verdict["automaticDeliveryCheck"] and verdict["verdict"] == "PASS"
+                            ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'automaticDeliveryCheck'

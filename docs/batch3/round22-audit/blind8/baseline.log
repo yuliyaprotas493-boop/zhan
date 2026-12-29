@@ -1,0 +1,36 @@
+Chromium 156.0.8078.79 {'width': 390, 'height': 844}
+初填 家人群聊 妈妈说想看看晚霞
+取消后的界面 - dialog "详情":
+  - text: 我的想法
+  - article:
+    - heading "带爸妈过周末" [level=3]
+    - paragraph: 仅在本项目讨论，未开始执行。
+    - button "修改想法"
+  - article:
+    - heading "先想清楚这一点" [level=3]
+    - paragraph: 目前只有「去郊外散步」。先和保持现状相比，看看它具体改善了什么。
+    - paragraph: 和维持现状相比，哪一点改善值得你以后持续投入？
+    - paragraph: 如果短期改善难以持续，或中途退出的代价太高，就把维持现状也放回来比较。
+    - paragraph: 本机按你的原话和材料梳理，未做外部调查。
+  - article:
+    - heading "放在一起比较" [level=3]
+    - strong: 去郊外散步
+    - paragraph: 支持的出处 0 个，质疑的出处 0 个。
+    - button "补材料"
+    - button "考虑这个"
+    - group: 材料与调整
+    - button "添加做法"
+    - paragraph: 同一做法同一侧的同名出处只计一次。条数不代表可信度。
+  - group: 回看最初的愿望与 2 条记录
+  - button "暂时放下"
+  - button "撤回讨论"
+  - button "返回"
+重开后 '' ''
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-09/field8/check.py", line 69, in <module>
+    check(p)
+  File "/opt/zhan-history/site-09/field8/check.py", line 50, in check
+    cancel(False)
+  File "/opt/zhan-history/site-09/field8/check.py", line 42, in cancel
+    raise AssertionError("取消后直接关闭，未询问是否放弃")
+AssertionError: 取消后直接关闭，未询问是否放弃

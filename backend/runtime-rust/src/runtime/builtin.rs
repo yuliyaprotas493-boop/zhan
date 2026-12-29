@@ -24,9 +24,9 @@ pub(crate) fn text_source(ctx: &ExecCtx) -> Result<Vec<u8>, String> {
     Err("input.text or input.path required".into())
 }
 
-pub(crate) fn run_builtin(name: &str, ctx: &ExecCtx) -> ExecResult {
+pub(super) fn run_builtin(name: &str, ctx: &ExecCtx, timing: &mut timing::BuiltinTiming) -> ExecResult {
     let start = Instant::now();
-    let r: Result<Json, String> = (|| {
+    let r: Result<Json, String> = timing.measure(|| {
         match name {
             "echo" => Ok(ctx.input.clone()),
             "text_stats" => {
@@ -84,7 +84,7 @@ pub(crate) fn run_builtin(name: &str, ctx: &ExecCtx) -> ExecResult {
             }
             other => Err(format!("builtin {other} not implemented")),
         }
-    })();
+    });
     let rss = rss_kb(unsafe { getpid() } as u32);
     let mut res = match r {
         Ok(v) => ExecResult::ok_value(v),

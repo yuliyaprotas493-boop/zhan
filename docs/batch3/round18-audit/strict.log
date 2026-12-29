@@ -1,0 +1,19 @@
+ZIP 3b99b4b00cbf0c26f438e8c36b5726449179009daac2f04156b9bc7cfab08d56 cce0cce909a829d735eec67d0edcb522bb2acd4c g-3044c0582a
+Restored quote 1 [200, 200, 200, 200, 200]
+Restored quote 2 [200, 200, 200, 200, 200]
+Restored quote 3 [200, 200, 200, 200, 200]
+Restored quote 4 [200, 200, 409, 200, 200]
+Restored quote 5 [200, 200, 200, 200, 200]
+Restored quote 6 [200, 200, 200, 200, 200]
+Restored quote 7 [200, 200, 200, 200, 200]
+Restored quote 8 [200, 200, 200, 200, 200]
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-03/scripts/test_zhan_cost_discussion.py", line 240, in <module>
+    run(args.archive, args.sha256, args.case.resolve(), args.recovery)
+  File "/opt/zhan-history/site-03/scripts/test_zhan_cost_discussion.py", line 225, in run
+    return recovery(kit, data, goal, command)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-03/scripts/test_zhan_cost_discussion.py", line 208, in recovery
+    assert codes == [200] * 40, codes
+           ^^^^^^^^^^^^^^^^^^^
+AssertionError: [200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 409, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200]

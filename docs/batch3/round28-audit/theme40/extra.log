@@ -1,0 +1,15 @@
+theme40 156.0.8078.79
+system-night dark card, background [28, 18]
+system-day light card, background [255, 245]
+deep-0 light card, background [28, 18]
+deep-1 dark card, background [28, 18]
+deep-2 light card, background [28, 18]
+reset-light light card, background [255, 245]
+reset-dark dark card, background [28, 18]
+same-choice light card, background [28, 18]
+Unexpected requests or page errors []
+Original initial and explicit light records are identical
+Original preference light card and background after two schemes [[(255, 255, 255), (245, 245, 247)], [(255, 255, 255), (245, 245, 247)]]
+Original preference dark card and background after two schemes [[(26, 28, 32), (17, 18, 20)], [(26, 28, 32), (17, 18, 20)]]
+Original preference paper card and background after two schemes [[(255, 253, 250), (243, 239, 231)], [(255, 253, 250), (243, 239, 231)]]
+PASS

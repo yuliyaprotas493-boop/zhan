@@ -1,0 +1,4 @@
+report 0e95c84e9059e5b0a94c61f72590d2196db160d8b3c2f4abf6bc52b5a748a760 pass
+new {'completion': 107, 'prompt': 2577, 'total': 2684} 1185830 ms
+total {'attempt': 1, 'calls': 2, 'engine': 'qwen3-4b', 'elapsedMs': 1965863, 'prompt': 3343, 'completion': 217, 'total': 3560, 'addendum': True}
+receiptsSigned 1 ownerAccepted False

@@ -1,0 +1,3 @@
+156.0.8078.79 start PASS [('launch', 200), ('intent-preview', 200), ('goals', 200)] no dialogs, no user acceptance, no URL credentials
+Browser closed. Service running for independent review.
+156.0.8078.79 return PASS [('launch', 200), ('session', 200)] no dialogs, no user acceptance, no credentials in HTTP queries

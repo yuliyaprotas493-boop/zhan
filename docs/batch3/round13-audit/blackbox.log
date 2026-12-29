@@ -1,0 +1,15 @@
+test_action_like_text_stays_in_discussion (test_deliberation_blackbox.DeliberationBlackBox.test_action_like_text_stays_in_discussion) ... ok
+test_authentication_and_revocation (test_deliberation_blackbox.DeliberationBlackBox.test_authentication_and_revocation) ... ok
+test_clear_and_remove_option (test_deliberation_blackbox.DeliberationBlackBox.test_clear_and_remove_option) ... ok
+test_global_revocation (test_deliberation_blackbox.DeliberationBlackBox.test_global_revocation) ... ok
+test_owner_grant_is_explicit_project_local_and_not_retroactive (test_deliberation_blackbox.DeliberationBlackBox.test_owner_grant_is_explicit_project_local_and_not_retroactive) ... ok
+test_pause_restart_resume_and_terminal_withdraw (test_deliberation_blackbox.DeliberationBlackBox.test_pause_restart_resume_and_terminal_withdraw) ... ok
+test_racing_writers_and_simultaneous_replays (test_deliberation_blackbox.DeliberationBlackBox.test_racing_writers_and_simultaneous_replays) ... ok
+test_reconsideration_evidence_outcomes_and_revised_intent (test_deliberation_blackbox.DeliberationBlackBox.test_reconsideration_evidence_outcomes_and_revised_intent) ... ok
+test_rejects_unrecognized_fields_and_invalid_changes (test_deliberation_blackbox.DeliberationBlackBox.test_rejects_unrecognized_fields_and_invalid_changes) ... ok
+test_replay_and_version_conflict_across_restart (test_deliberation_blackbox.DeliberationBlackBox.test_replay_and_version_conflict_across_restart) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 3.838s
+
+OK

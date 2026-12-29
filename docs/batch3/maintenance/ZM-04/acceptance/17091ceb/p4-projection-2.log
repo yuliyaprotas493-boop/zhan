@@ -1,0 +1,36 @@
+test_committed_handoff_survives_loss_of_the_pointer_write (stage_e.test_personal_projection.PersonalProjection.test_committed_handoff_survives_loss_of_the_pointer_write) ... ok
+test_exact_paths_and_explicit_scope (stage_e.test_personal_projection.PersonalProjection.test_exact_paths_and_explicit_scope) ... ok
+test_queued_before_revocation_reads_no_notes (stage_e.test_personal_projection.PersonalProjection.test_queued_before_revocation_reads_no_notes) ... ok
+test_concurrent_submit_lost_reply_cold_reopen_then_rewrite (stage_e.test_intake_scope_qa.IntakeScopeQA.test_concurrent_submit_lost_reply_cold_reopen_then_rewrite) ... ok
+test_crash_after_commit_before_projection_preserves_one_order (stage_e.test_intake_scope_qa.IntakeScopeQA.test_crash_after_commit_before_projection_preserves_one_order) ... ok
+test_cross_project_preview_and_quota_are_not_transferable (stage_e.test_intake_scope_qa.IntakeScopeQA.test_cross_project_preview_and_quota_are_not_transferable) ... ok
+test_explicit_scope_only_current_text_reaches_the_author (stage_e.test_intake_scope_qa.IntakeScopeQA.test_explicit_scope_only_current_text_reaches_the_author) ... ok
+test_last_grant_check_rolls_back_pending_payload_and_quota (stage_e.test_intake_scope_qa.IntakeScopeQA.test_last_grant_check_rolls_back_pending_payload_and_quota) ... ok
+test_pending_payload_check_and_retirement_on_publication (stage_e.test_intake_scope_qa.IntakeScopeQA.test_pending_payload_check_and_retirement_on_publication) ... ok
+test_personal_revoke_before_registration_never_stores_the_text (stage_e.test_intake_scope_qa.IntakeScopeQA.test_personal_revoke_before_registration_never_stores_the_text) ... ok
+test_stale_visibility_and_both_live_grants (stage_e.test_intake_scope_qa.IntakeScopeQA.test_stale_visibility_and_both_live_grants) ... ok
+test_unsent_preview_expires_with_the_session (stage_e.test_intake_scope_qa.IntakeScopeQA.test_unsent_preview_expires_with_the_session) ... ok
+test_expired_wait_does_not_restart_confirmation (stage_e.test_discussion_order_wait.ConfirmationWait.test_expired_wait_does_not_restart_confirmation) ... ok
+test_queued_confirmation_rechecks_revocation_before_read (stage_e.test_discussion_order_wait.ConfirmationWait.test_queued_confirmation_rechecks_revocation_before_read) ... ok
+test_answer_does_not_authorize_or_claim_an_order_executed_elsewhere (stage_e.test_discussion_order.DiscussionOrder.test_answer_does_not_authorize_or_claim_an_order_executed_elsewhere) ... ok
+test_combined_order_excludes_this_selection (stage_e.test_discussion_order.DiscussionOrder.test_combined_order_excludes_this_selection) ... ok
+test_earlier_independent_order_and_missing_claim (stage_e.test_discussion_order.DiscussionOrder.test_earlier_independent_order_and_missing_claim) ... ok
+test_interrupted_order_does_not_dispatch_on_retry (stage_e.test_discussion_order.DiscussionOrder.test_interrupted_order_does_not_dispatch_on_retry) ... ok
+test_later_events_never_reauthorize (stage_e.test_discussion_order.DiscussionOrder.test_later_events_never_reauthorize) ... ok
+test_owner_selection_cannot_move_or_expand (stage_e.test_discussion_order.DiscussionOrder.test_owner_selection_cannot_move_or_expand) ... ok
+test_parallel_confirmation_restart_and_privacy (stage_e.test_discussion_order.DiscussionOrder.test_parallel_confirmation_restart_and_privacy) ... ok
+test_shared_object_only_offers_read_and_unknown_clauses_stay_private (stage_e.test_discussion_order.DiscussionOrder.test_shared_object_only_offers_read_and_unknown_clauses_stay_private) ... ok
+test_stale_authority_inventory_or_members (stage_e.test_discussion_order.DiscussionOrder.test_stale_authority_inventory_or_members) ... ok
+test_missing_material_cannot_be_replaced (stage_e.test_discussion_journal.Journal.test_missing_material_cannot_be_replaced) ... ok
+test_modified_original_blocks_read (stage_e.test_discussion_journal.Journal.test_modified_original_blocks_read) ... ok
+test_normalized_option_duplicate_cannot_reset_a_choice (stage_e.test_discussion_journal.Journal.test_normalized_option_duplicate_cannot_reset_a_choice) ... ok
+test_orphaned_history_is_not_an_empty_notebook (stage_e.test_discussion_journal.Journal.test_orphaned_history_is_not_an_empty_notebook) ... ok
+test_private_partition (stage_e.test_discussion_journal.Journal.test_private_partition) ... ok
+test_revoke_after_commit_does_not_expose_or_duplicate (stage_e.test_discussion_journal.Journal.test_revoke_after_commit_does_not_expose_or_duplicate) ... ok
+test_revoke_inside_transaction_rolls_back (stage_e.test_discussion_journal.Journal.test_revoke_inside_transaction_rolls_back) ... ok
+test_truncated_event_blocks_write (stage_e.test_discussion_journal.Journal.test_truncated_event_blocks_write) ... ok
+
+----------------------------------------------------------------------
+Ran 31 tests in 113.667s
+
+OK

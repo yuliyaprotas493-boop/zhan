@@ -1,0 +1,21 @@
+{
+  "chromium": "156.0.8078.79",
+  "viewport": [
+    1366,
+    844
+  ],
+  "case": "unsure",
+  "posts": [
+    "intent-preview",
+    "deliberations",
+    "events"
+  ],
+  "dialogs": [],
+  "revision": 2,
+  "goals": 0,
+  "receipts": 0,
+  "ownerAcceptance": false,
+  "pageErrors": [],
+  "externalRequests": 0,
+  "archiveSha256": "eb065d4cb2eafcd45f0099b4e393ad40f411cbf4ce202695d7acc95bf2aafe9e"
+}

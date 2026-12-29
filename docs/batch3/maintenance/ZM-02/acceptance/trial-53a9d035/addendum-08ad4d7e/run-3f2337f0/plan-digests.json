@@ -1,0 +1,28 @@
+{
+  "authorFamily": "gpt",
+  "calls": 1,
+  "checks": "efe2850788b815e5de4b8e65b1dfa5afb49b7ac17638c0bbdf49bfb9fdabea56",
+  "coverage": [
+    {
+      "files": [
+        "src/stage-e-genui/v9/SpaceViews.tsx"
+      ],
+      "first": 1,
+      "last": 5
+    }
+  ],
+  "engine": "225794cf9ed2f24457896638ef6d3f7ba450aba760e6326dced9e5be26a05eb3",
+  "exhibits": "893d7eaa45a588e79020afa3f002205f2be3191f5832a6af26da4caac7644d59",
+  "maxOutput": 256,
+  "maxTotal": 12288,
+  "order": "116a80dc668675671c6af828660dc98b9fe4262b87f334b9c34ea37ded7da6c5",
+  "outputs": "cb36e99b7d8f27bad82f880b450c9d01160702c716e41a869b5a00b0173c95e2",
+  "paidLimit": 0,
+  "previous": "31681f9b75b187f593eb7ca3287d03848da8c0108e8b2ce093e4119dcdb72056",
+  "protocol": "zhan.engineering.judgement.v3",
+  "requests": [
+    "25b783bedb9ad3d0b7aaa6028b2f05c5c4ba6b0cb7029cdaf1e50e686a4de62d"
+  ],
+  "reviewerFamily": "qwen3-4b",
+  "trial": "53a9d035b48eb5527c91aec8510cfeec48f44d73a995b652a6a0fcb2a45bf3a3"
+}

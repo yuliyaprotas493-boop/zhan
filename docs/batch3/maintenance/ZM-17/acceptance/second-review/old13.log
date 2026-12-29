@@ -1,0 +1,14 @@
+{'mode': 'linux-project-v1', 'revision': 'd835f7422de438bc3fedb5a1ecad5baf85ceb10c', 'manifestSha256': '6f5dc343f9935a9cb91793c9ae2bfe16a88bd6e18679f0ac5162308de9bce4dc', 'files': 259}
+{"case": "init-journal", "db_bytes": 16384, "entries": 0, "from_note": 1, "mandates": 1, "remaining": 2, "reopen": true, "submit": "rejected/OperationalError", "withdraw_other": true}
+{"case": "stop", "journal_orders": 1, "mandates": 1, "opening": "rejected/Mismatch", "phase": "stopped", "remaining": 2, "stopped": "stopped", "unchanged_preview": false}
+{"advertises_watch": false, "case": "init-confirm", "entries": 0, "has_journal": true, "journal_orders": 0, "mandates": 1, "phase": null, "remaining": 2, "submit": "rejected/OSError"}
+{"case": "previous-term", "mandates": 1, "receipt_offered": false, "remaining": 2}
+{"case": "init-term", "journal_orders": 0, "mandates": 0, "phase": null, "remaining": 3, "submit": "rejected/MemberError"}
+{"case": "late-term", "journal_orders": 1, "mandates": 1, "opening": "allowed", "phase": "stopped", "remaining": 2, "submit": "rejected/Mismatch"}
+{"case": "init-project/DELIBERATIONS_REVOKED", "journal_orders": 0, "mandates": 0, "phase": null, "remaining": 3, "submit": "rejected/Mismatch"}
+{"case": "late-project/DELIBERATIONS_REVOKED", "journal_orders": 1, "mandates": 1, "opening": "allowed", "phase": "stopped", "remaining": 2, "submit": "rejected/Mismatch"}
+{"case": "init-personal/DELIBERATIONS_REVOKED", "journal_orders": 0, "mandates": 0, "phase": null, "remaining": 3, "submit": "rejected/Refusal"}
+{"case": "late-personal/DELIBERATIONS_REVOKED", "journal_orders": 1, "mandates": 1, "opening": "allowed", "phase": "stopped", "remaining": 2, "submit": "rejected/Refusal"}
+{"case": "early-project/DEVELOPMENT_REVOKED", "journal_orders": 1, "mandates": 1, "opening": "rejected/ValueError", "phase": "granted", "remaining": 2}
+{"case": "late-project/DEVELOPMENT_REVOKED", "journal_orders": 1, "mandates": 1, "opening": "allowed", "phase": "stopped", "remaining": 2, "submit": "rejected/Refusal"}
+{"case": "late-project/GOVERNANCE_REVOKED", "journal_orders": 1, "mandates": 1, "opening": "allowed", "phase": "stopped", "remaining": 2, "submit": "rejected/Refusal"}

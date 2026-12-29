@@ -1,0 +1,667 @@
+{
+  "method": "GitHub 连接器以固定提交读取外部源文件、测试和根许可。本地按提交读取 Git 对象。行号自 1 起，含首尾。摘要为静态核验，未执行测试。",
+  "references": [
+    {
+      "id": "P1",
+      "repo": "paperclipai/paperclip",
+      "commit": "526a413d6ca61f56025f85b58f002019e3c23846",
+      "path": "server/src/services/issue-execution-policy.ts",
+      "lines": [
+        664,
+        711
+      ],
+      "blob_sha1": "b064573ab820d45b4663a339d671b436d5f4ce9f",
+      "accessed_utc": "2026-12-29 06:28:29 UTC",
+      "summary": "仅本人可审时可跳过；核验待处理阶段、可选尝试号、当前人。",
+      "url": "https://github.com/paperclipai/paperclip/blob/526a413d6ca61f56025f85b58f002019e3c23846/server/src/services/issue-execution-policy.ts#L664-L711"
+    },
+    {
+      "id": "P2",
+      "repo": "paperclipai/paperclip",
+      "commit": "526a413d6ca61f56025f85b58f002019e3c23846",
+      "path": "server/src/services/issue-execution-policy.ts",
+      "lines": [
+        1057,
+        1116
+      ],
+      "blob_sha1": "b064573ab820d45b4663a339d671b436d5f4ce9f",
+      "accessed_utc": "2026-12-29 06:28:29 UTC",
+      "summary": "保留原受派人，选审者时将其排除；仅本人可审可跳过。",
+      "url": "https://github.com/paperclipai/paperclip/blob/526a413d6ca61f56025f85b58f002019e3c23846/server/src/services/issue-execution-policy.ts#L1057-L1116"
+    },
+    {
+      "id": "P3",
+      "repo": "paperclipai/paperclip",
+      "commit": "526a413d6ca61f56025f85b58f002019e3c23846",
+      "path": "server/src/__tests__/issue-execution-policy.test.ts",
+      "lines": [
+        214,
+        238
+      ],
+      "blob_sha1": "95732932f918910ed26e7a24d4f51f9bfc4ca6a9",
+      "accessed_utc": "2026-12-29 06:28:29 UTC",
+      "summary": "施工人声明完成后转为 QA 待审，未生成决定。",
+      "url": "https://github.com/paperclipai/paperclip/blob/526a413d6ca61f56025f85b58f002019e3c23846/server/src/__tests__/issue-execution-policy.test.ts#L214-L238"
+    },
+    {
+      "id": "P4",
+      "repo": "paperclipai/paperclip",
+      "commit": "526a413d6ca61f56025f85b58f002019e3c23846",
+      "path": "server/src/__tests__/issue-execution-policy.test.ts",
+      "lines": [
+        1227,
+        1261
+      ],
+      "blob_sha1": "95732932f918910ed26e7a24d4f51f9bfc4ca6a9",
+      "accessed_utc": "2026-12-29 06:28:29 UTC",
+      "summary": "只有施工人可审时，审查流程可标为完成。",
+      "url": "https://github.com/paperclipai/paperclip/blob/526a413d6ca61f56025f85b58f002019e3c23846/server/src/__tests__/issue-execution-policy.test.ts#L1227-L1261"
+    },
+    {
+      "id": "P5",
+      "repo": "paperclipai/paperclip",
+      "commit": "526a413d6ca61f56025f85b58f002019e3c23846",
+      "path": "server/src/__tests__/issue-execution-policy.test.ts",
+      "lines": [
+        2411,
+        2475
+      ],
+      "blob_sha1": "95732932f918910ed26e7a24d4f51f9bfc4ca6a9",
+      "accessed_utc": "2026-12-29 06:28:29 UTC",
+      "summary": "重提保持阶段，换尝试号，第一轮旧令牌被拒。",
+      "url": "https://github.com/paperclipai/paperclip/blob/526a413d6ca61f56025f85b58f002019e3c23846/server/src/__tests__/issue-execution-policy.test.ts#L2411-L2475"
+    },
+    {
+      "id": "E1",
+      "repo": "cft0808/edict",
+      "commit": "14a207557719c046af0f993a7bff1cc5a5015b33",
+      "path": "dashboard/server.py",
+      "lines": [
+        2114,
+        2132
+      ],
+      "blob_sha1": "588eb421c21fcd1b9e60860983fe32f7dc05385b",
+      "accessed_utc": "2026-12-29 06:28:29 UTC",
+      "summary": "按状态或部门选择对象，先记入队与触发来源。",
+      "url": "https://github.com/cft0808/edict/blob/14a207557719c046af0f993a7bff1cc5a5015b33/dashboard/server.py#L2114-L2132"
+    },
+    {
+      "id": "E2",
+      "repo": "cft0808/edict",
+      "commit": "14a207557719c046af0f993a7bff1cc5a5015b33",
+      "path": "dashboard/server.py",
+      "lines": [
+        1393,
+        1412
+      ],
+      "blob_sha1": "588eb421c21fcd1b9e60860983fe32f7dc05385b",
+      "accessed_utc": "2026-12-29 06:28:29 UTC",
+      "summary": "启动重派仍在队列中的非终态、未归档项。",
+      "url": "https://github.com/cft0808/edict/blob/14a207557719c046af0f993a7bff1cc5a5015b33/dashboard/server.py#L1393-L1412"
+    },
+    {
+      "id": "E3",
+      "repo": "cft0808/edict",
+      "commit": "14a207557719c046af0f993a7bff1cc5a5015b33",
+      "path": "dashboard/server.py",
+      "lines": [
+        2200,
+        2214
+      ],
+      "blob_sha1": "588eb421c21fcd1b9e60860983fe32f7dc05385b",
+      "accessed_utc": "2026-12-29 06:28:29 UTC",
+      "summary": "未找到派发程序，写明错误与流转日志后返回。",
+      "url": "https://github.com/cft0808/edict/blob/14a207557719c046af0f993a7bff1cc5a5015b33/dashboard/server.py#L2200-L2214"
+    },
+    {
+      "id": "E4",
+      "repo": "cft0808/edict",
+      "commit": "14a207557719c046af0f993a7bff1cc5a5015b33",
+      "path": "tests/test_dashboard_dispatch.py",
+      "lines": [
+        29,
+        59
+      ],
+      "blob_sha1": "414bc3a41729286286be9c9533f4c53037ad30f7",
+      "accessed_utc": "2026-12-29 06:28:29 UTC",
+      "summary": "模拟网关可用且程序缺失，断言状态、可读错误和流转日志。",
+      "url": "https://github.com/cft0808/edict/blob/14a207557719c046af0f993a7bff1cc5a5015b33/tests/test_dashboard_dispatch.py#L29-L59"
+    },
+    {
+      "id": "A1",
+      "repo": "openai/openai-agents-python",
+      "commit": "7869eec5144ce9a9bdb96013473a008aa57c7e45",
+      "path": "src/agents/run_state.py",
+      "lines": [
+        4350,
+        4382
+      ],
+      "blob_sha1": "9bf6c0539ba2304edf7e27047fc5270717f2becd",
+      "accessed_utc": "2026-12-29 06:28:29 UTC",
+      "summary": "显式身份无法匹配则抛错，缺少显式身份仍有名称回退。",
+      "url": "https://github.com/openai/openai-agents-python/blob/7869eec5144ce9a9bdb96013473a008aa57c7e45/src/agents/run_state.py#L4350-L4382"
+    },
+    {
+      "id": "A2",
+      "repo": "openai/openai-agents-python",
+      "commit": "7869eec5144ce9a9bdb96013473a008aa57c7e45",
+      "path": "src/agents/run_state.py",
+      "lines": [
+        5126,
+        5149
+      ],
+      "blob_sha1": "9bf6c0539ba2304edf7e27047fc5270717f2becd",
+      "accessed_utc": "2026-12-29 06:28:29 UTC",
+      "summary": "恢复时重建映射并校验当前执行者。",
+      "url": "https://github.com/openai/openai-agents-python/blob/7869eec5144ce9a9bdb96013473a008aa57c7e45/src/agents/run_state.py#L5126-L5149"
+    },
+    {
+      "id": "A3",
+      "repo": "openai/openai-agents-python",
+      "commit": "7869eec5144ce9a9bdb96013473a008aa57c7e45",
+      "path": "src/agents/_run_state_agent_identity.py",
+      "lines": [
+        450,
+        461
+      ],
+      "blob_sha1": "f15c5553fcae6b9faada65349002bb464ae9f962",
+      "accessed_utc": "2026-12-29 06:28:29 UTC",
+      "summary": "构造身份签名包含模型及设置。",
+      "url": "https://github.com/openai/openai-agents-python/blob/7869eec5144ce9a9bdb96013473a008aa57c7e45/src/agents/_run_state_agent_identity.py#L450-L461"
+    },
+    {
+      "id": "A4",
+      "repo": "openai/openai-agents-python",
+      "commit": "7869eec5144ce9a9bdb96013473a008aa57c7e45",
+      "path": "src/agents/_run_state_agent_identity.py",
+      "lines": [
+        529,
+        533
+      ],
+      "blob_sha1": "f15c5553fcae6b9faada65349002bb464ae9f962",
+      "accessed_utc": "2026-12-29 06:28:29 UTC",
+      "summary": "仅同名身份需计算签名。",
+      "url": "https://github.com/openai/openai-agents-python/blob/7869eec5144ce9a9bdb96013473a008aa57c7e45/src/agents/_run_state_agent_identity.py#L529-L533"
+    },
+    {
+      "id": "A5",
+      "repo": "openai/openai-agents-python",
+      "commit": "7869eec5144ce9a9bdb96013473a008aa57c7e45",
+      "path": "tests/test_run_state_agent_identity.py",
+      "lines": [
+        306,
+        335
+      ],
+      "blob_sha1": "b4cbfb6ba1a3f2153d753e72888944f49e98313b",
+      "accessed_utc": "2026-12-29 06:28:29 UTC",
+      "summary": "两个同名角色交换排列后仍恢复到原角色。",
+      "url": "https://github.com/openai/openai-agents-python/blob/7869eec5144ce9a9bdb96013473a008aa57c7e45/tests/test_run_state_agent_identity.py#L306-L335"
+    },
+    {
+      "id": "A6",
+      "repo": "openai/openai-agents-python",
+      "commit": "7869eec5144ce9a9bdb96013473a008aa57c7e45",
+      "path": "tests/test_run_state_agent_identity.py",
+      "lines": [
+        500,
+        513
+      ],
+      "blob_sha1": "b4cbfb6ba1a3f2153d753e72888944f49e98313b",
+      "accessed_utc": "2026-12-29 06:28:29 UTC",
+      "summary": "保存的同名角色缺失，恢复报身份错误。",
+      "url": "https://github.com/openai/openai-agents-python/blob/7869eec5144ce9a9bdb96013473a008aa57c7e45/tests/test_run_state_agent_identity.py#L500-L513"
+    },
+    {
+      "id": "C1",
+      "repo": "crewAIInc/crewAI",
+      "commit": "7122963e4f05905a6c9581f8669830f362b4c5a6",
+      "path": "lib/crewai/src/crewai/crew.py",
+      "lines": [
+        1875,
+        1887
+      ],
+      "blob_sha1": "e7f3ff4d595b4fa42c2f4c3d5d86bd52fd012241",
+      "accessed_utc": "2026-12-29 06:28:29 UTC",
+      "summary": "指定执行者时仅向其委派，否则可向团队委派。",
+      "url": "https://github.com/crewAIInc/crewAI/blob/7122963e4f05905a6c9581f8669830f362b4c5a6/lib/crewai/src/crewai/crew.py#L1875-L1887"
+    },
+    {
+      "id": "C2",
+      "repo": "crewAIInc/crewAI",
+      "commit": "7122963e4f05905a6c9581f8669830f362b4c5a6",
+      "path": "lib/crewai/tests/test_crew.py",
+      "lines": [
+        397,
+        442
+      ],
+      "blob_sha1": "09ccdf56cf3510a3b1135be6146632f7e58b7495",
+      "accessed_utc": "2026-12-29 06:28:30 UTC",
+      "summary": "模拟执行一次，两个工具描述均指定研究员。",
+      "url": "https://github.com/crewAIInc/crewAI/blob/7122963e4f05905a6c9581f8669830f362b4c5a6/lib/crewai/tests/test_crew.py#L397-L442"
+    },
+    {
+      "id": "C3",
+      "repo": "crewAIInc/crewAI",
+      "commit": "7122963e4f05905a6c9581f8669830f362b4c5a6",
+      "path": "lib/crewai/tests/test_crew.py",
+      "lines": [
+        446,
+        475
+      ],
+      "blob_sha1": "09ccdf56cf3510a3b1135be6146632f7e58b7495",
+      "accessed_utc": "2026-12-29 06:28:30 UTC",
+      "summary": "未指定人时工具列出两个成员。",
+      "url": "https://github.com/crewAIInc/crewAI/blob/7122963e4f05905a6c9581f8669830f362b4c5a6/lib/crewai/tests/test_crew.py#L446-L475"
+    },
+    {
+      "id": "C4",
+      "repo": "crewAIInc/crewAI",
+      "commit": "7122963e4f05905a6c9581f8669830f362b4c5a6",
+      "path": "lib/crewai/src/crewai/llm_overlay.py",
+      "lines": [
+        127,
+        169
+      ],
+      "blob_sha1": "fde4694323780cae73bb9ecf79da5408f5aad69d",
+      "accessed_utc": "2026-12-29 06:28:30 UTC",
+      "summary": "临时替换模型映射，退出或异常时恢复上下文。",
+      "url": "https://github.com/crewAIInc/crewAI/blob/7122963e4f05905a6c9581f8669830f362b4c5a6/lib/crewai/src/crewai/llm_overlay.py#L127-L169"
+    },
+    {
+      "id": "C5",
+      "repo": "crewAIInc/crewAI",
+      "commit": "7122963e4f05905a6c9581f8669830f362b4c5a6",
+      "path": "lib/crewai/tests/test_llm_overlay.py",
+      "lines": [
+        65,
+        94
+      ],
+      "blob_sha1": "3642da3be16c9734f5bf6f0817412203314028d5",
+      "accessed_utc": "2026-12-29 06:28:30 UTC",
+      "summary": "只改变匹配角色；退出、异常和嵌套后核对映射。",
+      "url": "https://github.com/crewAIInc/crewAI/blob/7122963e4f05905a6c9581f8669830f362b4c5a6/lib/crewai/tests/test_llm_overlay.py#L65-L94"
+    },
+    {
+      "id": "C6",
+      "repo": "crewAIInc/crewAI",
+      "commit": "7122963e4f05905a6c9581f8669830f362b4c5a6",
+      "path": "lib/crewai/tests/test_llm_overlay.py",
+      "lines": [
+        391,
+        405
+      ],
+      "blob_sha1": "3642da3be16c9734f5bf6f0817412203314028d5",
+      "accessed_utc": "2026-12-29 06:28:30 UTC",
+      "summary": "跨提供商时断言未沿用原服务密钥和入口。",
+      "url": "https://github.com/crewAIInc/crewAI/blob/7122963e4f05905a6c9581f8669830f362b4c5a6/lib/crewai/tests/test_llm_overlay.py#L391-L405"
+    },
+    {
+      "id": "PL",
+      "repo": "paperclipai/paperclip",
+      "commit": "526a413d6ca61f56025f85b58f002019e3c23846",
+      "path": "LICENSE",
+      "lines": [
+        1,
+        21
+      ],
+      "blob_sha1": "a63594a5150d0ae00c3ddc36b61fa8f708c3ca8c",
+      "accessed_utc": "2026-12-29 06:28:30 UTC",
+      "summary": "MIT 条款允许商用，复制或使用实质部分须保留版权与许可声明，按现状提供。",
+      "url": "https://github.com/paperclipai/paperclip/blob/526a413d6ca61f56025f85b58f002019e3c23846/LICENSE#L1-L21"
+    },
+    {
+      "id": "EL",
+      "repo": "cft0808/edict",
+      "commit": "14a207557719c046af0f993a7bff1cc5a5015b33",
+      "path": "LICENSE",
+      "lines": [
+        1,
+        21
+      ],
+      "blob_sha1": "69499c3250cbecc6079c69dc0e5a0f7a4be716da",
+      "accessed_utc": "2026-12-29 06:28:30 UTC",
+      "summary": "MIT 条款允许商用，复制或使用实质部分须保留版权与许可声明，按现状提供。",
+      "url": "https://github.com/cft0808/edict/blob/14a207557719c046af0f993a7bff1cc5a5015b33/LICENSE#L1-L21"
+    },
+    {
+      "id": "AL",
+      "repo": "openai/openai-agents-python",
+      "commit": "7869eec5144ce9a9bdb96013473a008aa57c7e45",
+      "path": "LICENSE",
+      "lines": [
+        1,
+        21
+      ],
+      "blob_sha1": "e5ad2c5aa30343f143a5c418004ca1a8d2cfaff4",
+      "accessed_utc": "2026-12-29 06:28:30 UTC",
+      "summary": "MIT 条款允许商用，复制或使用实质部分须保留版权与许可声明，按现状提供。",
+      "url": "https://github.com/openai/openai-agents-python/blob/7869eec5144ce9a9bdb96013473a008aa57c7e45/LICENSE#L1-L21"
+    },
+    {
+      "id": "CL",
+      "repo": "crewAIInc/crewAI",
+      "commit": "7122963e4f05905a6c9581f8669830f362b4c5a6",
+      "path": "LICENSE",
+      "lines": [
+        1,
+        19
+      ],
+      "blob_sha1": "a6ee25527ec07201e4373fcbf89f128f304a6f2e",
+      "accessed_utc": "2026-12-29 06:28:30 UTC",
+      "summary": "MIT 条款允许商用，复制或使用实质部分须保留版权与许可声明，按现状提供。",
+      "url": "https://github.com/crewAIInc/crewAI/blob/7122963e4f05905a6c9581f8669830f362b4c5a6/LICENSE#L1-L19"
+    },
+    {
+      "id": "Z1",
+      "repo": "zhan",
+      "commit": "3657e2a0a7614bcb36927bd795be8da4826abdc5",
+      "path": "backend/stage_e/test_constitution.py",
+      "lines": [
+        9,
+        35
+      ],
+      "blob_sha1": "6ff71f7ceb336b9ef2c195cd4a9e02e8d8bef951",
+      "accessed_utc": "2026-12-29 06:29:14 UTC",
+      "summary": "七席名称，席位、发起成员和在任人分离。"
+    },
+    {
+      "id": "Z2",
+      "repo": "zhan",
+      "commit": "3657e2a0a7614bcb36927bd795be8da4826abdc5",
+      "path": "backend/stage_e/work_site.py",
+      "lines": [
+        110,
+        132
+      ],
+      "blob_sha1": "6d281a559d5409c2fe38786c7b13fba54086dfc2",
+      "accessed_utc": "2026-12-29 06:29:15 UTC",
+      "summary": "全席逐项核对成员与任命记录，施工与审查身份分离。"
+    },
+    {
+      "id": "Z3",
+      "repo": "zhan",
+      "commit": "3657e2a0a7614bcb36927bd795be8da4826abdc5",
+      "path": "backend/stage_e/work_order.py",
+      "lines": [
+        52,
+        92
+      ],
+      "blob_sha1": "593faf38f7c5a138aaa6710459500b645c0cdf01",
+      "accessed_utc": "2026-12-29 06:29:15 UTC",
+      "summary": "分开成员、来源、实例和公钥，受托模式宿主调用额度为零，本机 Qwen 审核有严格配对。"
+    },
+    {
+      "id": "Z4",
+      "repo": "zhan",
+      "commit": "3657e2a0a7614bcb36927bd795be8da4826abdc5",
+      "path": "backend/stage_e/engineering.py",
+      "lines": [
+        223,
+        250
+      ],
+      "blob_sha1": "abc3e07d3ce2776d9d1ef1bfbf15bcfdf3944306",
+      "accessed_utc": "2026-12-29 06:29:15 UTC",
+      "summary": "核对领取版本与签名后，发布签署过的候选。"
+    },
+    {
+      "id": "Z5",
+      "repo": "zhan",
+      "commit": "3657e2a0a7614bcb36927bd795be8da4826abdc5",
+      "path": "backend/stage_e/work_order.py",
+      "lines": [
+        185,
+        198
+      ],
+      "blob_sha1": "593faf38f7c5a138aaa6710459500b645c0cdf01",
+      "accessed_utc": "2026-12-29 06:29:15 UTC",
+      "summary": "施工签名覆盖原单、轮次与实改结果。"
+    },
+    {
+      "id": "Z6",
+      "repo": "zhan",
+      "commit": "3657e2a0a7614bcb36927bd795be8da4826abdc5",
+      "path": "backend/stage_e/development_queue.py",
+      "lines": [
+        383,
+        416
+      ],
+      "blob_sha1": "1456639e75ffe7fdb4361b4cdc7d4d55aa0df8b4",
+      "accessed_utc": "2026-12-29 06:29:15 UTC",
+      "summary": "接收候选，验证前后检查委托。"
+    },
+    {
+      "id": "Z7",
+      "repo": "zhan",
+      "commit": "3657e2a0a7614bcb36927bd795be8da4826abdc5",
+      "path": "backend/stage_e/development_queue.py",
+      "lines": [
+        471,
+        534
+      ],
+      "blob_sha1": "1456639e75ffe7fdb4361b4cdc7d4d55aa0df8b4",
+      "accessed_utc": "2026-12-29 06:29:15 UTC",
+      "summary": "重建并绑定试验请求，等签署答复和实证，收件时重核委托。"
+    },
+    {
+      "id": "Z8",
+      "repo": "zhan",
+      "commit": "3657e2a0a7614bcb36927bd795be8da4826abdc5",
+      "path": "backend/stage_e/project_continuation.py",
+      "lines": [
+        136,
+        162
+      ],
+      "blob_sha1": "cf17a5477a61b28e9487d64b2d6e5931b9e2616f",
+      "accessed_utc": "2026-12-29 06:29:16 UTC",
+      "summary": "普通委托的继续授权只接收交件，逐字工程单独启用本机程序。"
+    },
+    {
+      "id": "Z9",
+      "repo": "zhan",
+      "commit": "3657e2a0a7614bcb36927bd795be8da4826abdc5",
+      "path": "backend/stage_e/continued_worker.py",
+      "lines": [
+        88,
+        101
+      ],
+      "blob_sha1": "a941520fc850881411ca468c95c4c3deb72fa259",
+      "accessed_utc": "2026-12-29 06:29:16 UTC",
+      "summary": "普通续办不启动本机角色程序。"
+    },
+    {
+      "id": "Z10",
+      "repo": "zhan",
+      "commit": "3657e2a0a7614bcb36927bd795be8da4826abdc5",
+      "path": "backend/stage_e/continued_worker.py",
+      "lines": [
+        123,
+        153
+      ],
+      "blob_sha1": "a941520fc850881411ca468c95c4c3deb72fa259",
+      "accessed_utc": "2026-12-29 06:29:16 UTC",
+      "summary": "只等回件可释放工作进程。"
+    },
+    {
+      "id": "Z11",
+      "repo": "zhan",
+      "commit": "3657e2a0a7614bcb36927bd795be8da4826abdc5",
+      "path": "backend/stage_e/text_service.py",
+      "lines": [
+        22,
+        50
+      ],
+      "blob_sha1": "ed6ef92575a9ac0990336b7590adcce369d78ed7",
+      "accessed_utc": "2026-12-29 06:29:16 UTC",
+      "summary": "逐字程序按首轮指针唤醒。"
+    },
+    {
+      "id": "Z12",
+      "repo": "zhan",
+      "commit": "3657e2a0a7614bcb36927bd795be8da4826abdc5",
+      "path": "backend/stage_e/work_site.py",
+      "lines": [
+        365,
+        375
+      ],
+      "blob_sha1": "6d281a559d5409c2fe38786c7b13fba54086dfc2",
+      "accessed_utc": "2026-12-29 06:29:16 UTC",
+      "summary": "区分普通等待、已接、结果未知和保留状态。"
+    },
+    {
+      "id": "Z13",
+      "repo": "zhan",
+      "commit": "3657e2a0a7614bcb36927bd795be8da4826abdc5",
+      "path": "backend/stage_e/development_view.py",
+      "lines": [
+        205,
+        235
+      ],
+      "blob_sha1": "2dd772d44ef73a1104abe9a071380ce3d4e160ef",
+      "accessed_utc": "2026-12-29 06:29:16 UTC",
+      "summary": "未知不重派，原额度仍占用；独审实测和实际文件复核分两阶段。"
+    },
+    {
+      "id": "Z14",
+      "repo": "zhan",
+      "commit": "3657e2a0a7614bcb36927bd795be8da4826abdc5",
+      "path": "backend/stage_e/org_bridge.py",
+      "lines": [
+        303,
+        322
+      ],
+      "blob_sha1": "9ca2bf1b6a608125b5ae15a136ffe79f25139bb3",
+      "accessed_utc": "2026-12-29 06:29:17 UTC",
+      "summary": "执行结算与临时人员释放分开，记录未决。"
+    },
+    {
+      "id": "Z15",
+      "repo": "zhan",
+      "commit": "3657e2a0a7614bcb36927bd795be8da4826abdc5",
+      "path": "backend/stage_e/project_follow_up.py",
+      "lines": [
+        117,
+        159
+      ],
+      "blob_sha1": "096e50dee9ef56eefcc01e9ab404b1cd12363a47",
+      "accessed_utc": "2026-12-29 06:29:17 UTC",
+      "summary": "依既有登记和委托查询进度、绑定原单。"
+    },
+    {
+      "id": "Z16",
+      "repo": "zhan",
+      "commit": "3657e2a0a7614bcb36927bd795be8da4826abdc5",
+      "path": "backend/stage_e/test_continued_authority_qa.py",
+      "lines": [
+        226,
+        244
+      ],
+      "blob_sha1": "8693145f85b09a9a200295fc67cfc4ddcdca91a8",
+      "accessed_utc": "2026-12-29 06:29:17 UTC",
+      "summary": "同人复任后旧委托无效。"
+    },
+    {
+      "id": "Z17",
+      "repo": "zhan",
+      "commit": "3657e2a0a7614bcb36927bd795be8da4826abdc5",
+      "path": "backend/stage_e/test_unresolved_review.py",
+      "lines": [
+        42,
+        72
+      ],
+      "blob_sha1": "a3bc5182ed667222b7a613f2d3b67485028c75bd",
+      "accessed_utc": "2026-12-29 06:29:17 UTC",
+      "summary": "确认中断后结果未知，重开不重新签署，不伪报实际用量。"
+    },
+    {
+      "id": "Z18",
+      "repo": "zhan",
+      "commit": "3657e2a0a7614bcb36927bd795be8da4826abdc5",
+      "path": "backend/stage_e/test_work_order.py",
+      "lines": [
+        298,
+        332
+      ],
+      "blob_sha1": "10f933a14e2a692b8c6ca8349e68c44a066dde37",
+      "accessed_utc": "2026-12-29 06:29:17 UTC",
+      "summary": "返工新轮不得复用旧稿，旧回件作废，二次退回不生成第三轮。"
+    },
+    {
+      "id": "Z19",
+      "repo": "zhan",
+      "commit": "3657e2a0a7614bcb36927bd795be8da4826abdc5",
+      "path": "backend/stage_e/test_development_queue.py",
+      "lines": [
+        67,
+        103
+      ],
+      "blob_sha1": "0e9260964ece95b7e3f7e6136b977bd613942898",
+      "accessed_utc": "2026-12-29 06:29:17 UTC",
+      "summary": "模拟签名验证，缺件重开不放行，补齐后仅提交一次。"
+    },
+    {
+      "id": "Z20",
+      "repo": "zhan",
+      "commit": "3657e2a0a7614bcb36927bd795be8da4826abdc5",
+      "path": "backend/stage_e/development_queue.py",
+      "lines": [
+        607,
+        644
+      ],
+      "blob_sha1": "1456639e75ffe7fdb4361b4cdc7d4d55aa0df8b4",
+      "accessed_utc": "2026-12-29 06:29:17 UTC",
+      "summary": "读取原候选，验证通过后按原工单提交，第二次退回终止。"
+    },
+    {
+      "id": "Z21",
+      "repo": "zhan",
+      "commit": "3657e2a0a7614bcb36927bd795be8da4826abdc5",
+      "path": "backend/stage_e/auto_flow.py",
+      "lines": [
+        22,
+        59
+      ],
+      "blob_sha1": "a6e001bdfb9bbf0525d3d0e9d3c57a17235abf7c",
+      "accessed_utc": "2026-12-29 06:29:18 UTC",
+      "summary": "独立核实执行回执后才继续。"
+    },
+    {
+      "id": "Z22",
+      "repo": "zhan",
+      "commit": "3657e2a0a7614bcb36927bd795be8da4826abdc5",
+      "path": "backend/stage_e/development.py",
+      "lines": [
+        220,
+        233
+      ],
+      "blob_sha1": "fccc223c1287498c51c17f6b10ab7ab1f9db66f5",
+      "accessed_utc": "2026-12-29 06:29:18 UTC",
+      "summary": "核对委托、暂停状态与任期标识。"
+    },
+    {
+      "id": "Z23",
+      "repo": "zhan",
+      "commit": "3657e2a0a7614bcb36927bd795be8da4826abdc5",
+      "path": "backend/stage_e/project_continuation.py",
+      "lines": [
+        113,
+        133
+      ],
+      "blob_sha1": "cf17a5477a61b28e9487d64b2d6e5931b9e2616f",
+      "accessed_utc": "2026-12-29 06:29:18 UTC",
+      "summary": "续办核对原登记、额度和任期。"
+    },
+    {
+      "id": "Z24",
+      "repo": "zhan",
+      "commit": "3657e2a0a7614bcb36927bd795be8da4826abdc5",
+      "path": "backend/stage_e/project_follow_up.py",
+      "lines": [
+        186,
+        199
+      ],
+      "blob_sha1": "096e50dee9ef56eefcc01e9ab404b1cd12363a47",
+      "accessed_utc": "2026-12-29 06:29:18 UTC",
+      "summary": "快捷入口只解析唯一原单，缺少原委托时拒绝。"
+    }
+  ]
+}

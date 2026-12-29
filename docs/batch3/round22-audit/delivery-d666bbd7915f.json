@@ -1,0 +1,62 @@
+{
+  "goal": "g-65d37f4658",
+  "items": [
+    {
+      "check": "dcd4b937ba8a7d3662c6ca1c52667475e115ed521a809588fed072d3143f2de6",
+      "history": "cfff7c56fea596a239fcc815dda7091a6d4747fee5e9f78bf841e1c210b40dbc",
+      "output": "work/g-65d37f4658/candidate/src/stage-e-genui/v9/Wishes.tsx",
+      "outputSHA256": "a53c0d01963429bfec62c76b82442a8abcd79888b262c2f50e7d85117f2d31d6",
+      "replay": "Settled proposal-1-1 decision 200 2117be8241b6b6d5953730e22ad347eec902d5d068a5c80223751e35a72f81c9\nSettled proposal-1-2 decision 509 6cc69daca62ae7a7750cd817baa7884875eeddfb69552db7595c39968577bf38\nSettled proposal-1-3 architecture 391 43bb90abc13360ce2f9df1c969cc050f16cd940f21fc29764b6b5523f0089d91\nSettled proposal-1-4 engineering 444 6f7cd0da93d6a50263f40a456e261e1fcb60bfb710fa13ca2a27903314a42c27\nVerified signed trial d666bbd7915fee0026705d11ec952cc034dc4818780247de7a38e04f1436afb8 pass 480c45dc64eba1cf15f0e70a92f2311a8539c8059634487bf3285869b130fbcf\nVerified written unit file-1 86dbdbc18898c190ecb43dd72c6ab1300e9425e80a3c4ccc3fe41be5c58a6663 a53c0d01963429bfec62c76b82442a8abcd79888b262c2f50e7d85117f2d31d6\nReconstructed request af9e3dc16ccb93ce03ff1d577fe00c32e83c43a4f230f5cc7cad545d6cd8b4cb No signature or acceptance issued.\n",
+      "request": "af9e3dc16ccb93ce03ff1d577fe00c32e83c43a4f230f5cc7cad545d6cd8b4cb",
+      "signatureSHA256": "c76c88060c47f92317319a03c48d4cd8ef1f372601454ac326acfbbf94066f4c",
+      "unit": "file-1"
+    }
+  ],
+  "ledger": [
+    [
+      "execution",
+      0,
+      "settled",
+      "settled",
+      0,
+      null
+    ],
+    [
+      "proposal",
+      200,
+      "settled",
+      "settled",
+      0,
+      null
+    ],
+    [
+      "proposal",
+      391,
+      "settled",
+      "settled",
+      0,
+      null
+    ],
+    [
+      "proposal",
+      444,
+      "settled",
+      "settled",
+      0,
+      null
+    ],
+    [
+      "proposal",
+      509,
+      "settled",
+      "settled",
+      0,
+      null
+    ]
+  ],
+  "notes": "按目标及试验摘要隔离两单。仅核对本单受测副本与原样写入。日志记录签名前的检查结果，下列每份 64 字节签名均在写入后另行验证。独审未签用户验收。单文件无汇总。",
+  "receiptCount": 1,
+  "status": "completed",
+  "trial": "d666bbd7915fee0026705d11ec952cc034dc4818780247de7a38e04f1436afb8",
+  "trialEvidence": "480c45dc64eba1cf15f0e70a92f2311a8539c8059634487bf3285869b130fbcf"
+}

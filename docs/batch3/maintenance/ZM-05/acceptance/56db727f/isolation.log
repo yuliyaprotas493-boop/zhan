@@ -1,0 +1,22 @@
+备妥两名可弃测试角色的公开身份与两份测试文件。
+POST launch
+POST deliberations
+GET 清单
+范围 [('roster.md', 19), ('guide/help.txt', 19)] 源码内容 False
+POST preview
+范围 [('roster.md', 19), ('guide/help.txt', 19)] 源码内容 True
+POST create
+POST launch
+A 创建完成，工程未自动读取讨论
+阻断或异常 []
+POST launch
+GET 清单
+B 无个人原话，清单为空，blocked=0
+阻断或异常 []
+POST launch
+GET 清单
+GET 检查工程
+GET 清单
+A 冷开仍有一工程，预览后取消，额度 2/2
+阻断或异常 []
+A orders limit=2 goals=0

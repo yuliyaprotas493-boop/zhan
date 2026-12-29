@@ -1,0 +1,22 @@
+d904ce11baf9c2b0a06557251cc980b9183cb48a 94432d08b05f3064f11ed99bb9daaff51e0a1531d32e6487ee0c82b57f8f3ccf 227 files and manifest matched
+grow39 both widths and downloaded artifacts agree {'forward.patch': '184b7f82950e94c3efff6a5f5a3512a6812bfaf1205e93e738787d7005ae5454', 'reverse.patch': '3eae5a1756ea3a945564b69f39d8b6a812867b14d57e0129d5eeef17e67e571b', 'changes.zip': '74d03eddcd7f4b19795a2d91814c4ec6e8657b93a0f9ea55e6e1d66d129d38ab'}
+grow39 pack and verify agree. Offline bundle SHA256 097762f063e8e8a2f2a228d45ad21d17456ea92d33eeb67b11d09201bcdb37e6
+{
+  "goal": "g-b12ab2eac8",
+  "trial": "051b5ec196bebe4ce8e1207f1cb95d9e4d188b6912ba24ccb3685b4d1bd0416e",
+  "round": 1,
+  "original": "我在手机上跟 Muse 对话，写了四行购物清单，总得上下翻才能看全。输入框能随我写的内容长高，让我同时看到这四行，删到一行时再缩回来吗？",
+  "files": [
+    {
+      "path": "src/stage-e-genui/v9/AiBook.tsx",
+      "before": "2fd437f297e525d69ea67ecd3db19c9d3cf421bb6d5fe97ea05167f3d2b0f1f3",
+      "after": "dbbfacd91df4e6d12c2f2e56587a4977512f83f63d07e73d2a8bf5b41c17a832"
+    }
+  ],
+  "reviewSignatures": 1,
+  "historyWaves": 1,
+  "manifest": null,
+  "evidence": "9719953d345c85e43e90b6976d209abadcb53c0711d5af3fd6274fdba41a88a9",
+  "package": "74d03eddcd7f4b19795a2d91814c4ec6e8657b93a0f9ea55e6e1d66d129d38ab"
+}
+已核对离线记录和交付字节。当前权限、实时账本与本人签收仍须在原工作台核实。

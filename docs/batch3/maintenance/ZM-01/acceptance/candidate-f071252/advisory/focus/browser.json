@@ -1,0 +1,35 @@
+[
+  {
+    "term": "张",
+    "visible": []
+  },
+  {
+    "term": "李",
+    "visible": []
+  },
+  {
+    "term": "核验员",
+    "visible": [
+      "文件核验员 1",
+      "文件核验员 2",
+      "文件核验员 3",
+      "文件核验员 4"
+    ]
+  },
+  {
+    "profile": "文件核验员 1",
+    "sameId": true
+  },
+  {
+    "profile": "文件核验员 2",
+    "sameId": true
+  },
+  {
+    "profile": "文件核验员 3",
+    "sameId": true
+  },
+  {
+    "profile": "文件核验员 4",
+    "sameId": true
+  }
+]

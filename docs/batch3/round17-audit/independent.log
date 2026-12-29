@@ -1,0 +1,108 @@
+===== Initial files =====
+input 定制.json 123 39e29cebf64c27689aace0ed306e3e44a4273874c798fd97fb9c933e231e69a4
+input 租用.json 123 ca1a687cce066e8511de12298790ab97408ee426182c29c539620fa70d15fa70
+input 购入.json 126 61d5d7a67fd9b321db06f97480c3fbda89c90689cae068400eb6af11fee04698
+input 预算.json 75 2731b043ac373d29a9e5841c3fc708436350042a3b724ea3d5005cd46ed1c016
+month 3 CNY-fen {'定制': 548000, '租用': 160000, '购入': 280000} best ['租用']
+month 4 CNY-fen {'定制': 554000, '租用': 210000, '购入': 290000} best ['租用']
+month 5 CNY-fen {'定制': 560000, '租用': 260000, '购入': 300000} best ['租用']
+month 6 CNY-fen {'定制': 566000, '租用': 310000, '购入': 310000} best ['租用', '购入']
+month 7 CNY-fen {'定制': 572000, '租用': 360000, '购入': 320000} best ['购入']
+month 8 CNY-fen {'定制': 578000, '租用': 410000, '购入': 330000} best ['购入']
+month 9 CNY-fen {'定制': 584000, '租用': 460000, '购入': 340000} best ['购入']
+month 10 CNY-fen {'定制': 590000, '租用': 510000, '购入': 350000} best ['购入']
+month 11 CNY-fen {'定制': 596000, '租用': 560000, '购入': 360000} best ['购入']
+month 12 CNY-fen {'定制': 602000, '租用': 610000, '购入': 370000} best ['购入']
+independent COSTS.json 1126 3882281eb0912455dfa9bf44ea717d7f8fd0c859069c31bb20e12368526b8e5f
+请帮我比较这几种方案的总成本 awaiting_review {'file-1': 'i-2f7cad0a4f2746b796204f1456027434', 'file-2': 'i-3104a74d96b241e4ae660930d6e173bf', 'file-3': 'i-86e77e4ed2634f8ab28f97a3fb5d92d1', 'file-4': 'i-078f7246c5a94a1285758f0dae05e481'} zero cost settled
+Manifest ae1f718e5fbe5653fab432aef253982b28a6ffa1 135 files verified. One claim. No owner acceptance.
+Assigned participants [('mem_local_inventory_0', 'rust'), ('mem_local_inventory_1', 'rust'), ('mem_local_inventory_2', 'rust'), ('mem_local_inventory_3', 'rust')]
+Existing verified signatures 0
+file-2 490b8e8eda9737ea40ae499f863ba9f113e758c4be581aa6778b681fe6cb64cc i-3104a74d96b241e4ae660930d6e173bf e20d065803795278db52b6595b78d16626decf3741a17f52ec00d9223fd43feb d58dbdada5da7582d6bf12f1ed6b39da48a0f5e7d2d984b9df1af6b2760a3e40
+file-3 7d4a66f9948616f8c0bc89be96336162500ad4c71f3af41da5923b50671d99bf i-86e77e4ed2634f8ab28f97a3fb5d92d1 33c3287bc8c11888dbcd551124ebd538b90546c350113d111b0327dc5fed7c74 6559b8945cc6e83283900183801d81f07d12d8bd3546d4acb50404c9a266f23b
+file-1 9c99c474baf443ab70606d4cf3f17fb4276615ce5182769169beefe18fb36ac6 i-2f7cad0a4f2746b796204f1456027434 184bcb6102865a547c024866d38c4f3b9e11eaf17ca992ee458be41fa3d2bc9a 416773a95853f75beb9874f35a02d981d2e3f19bcd832293a181511a2d90389d
+file-4 a427258da6c81b32abab8e731662f0c6eb950f0b164eeea4f6d3efba524f9fe4 i-078f7246c5a94a1285758f0dae05e481 cc3fba86d1d4ef23bc391b1b82724d31bdc8c938e30f4e16f3bf40b4739b3f8b 7d3d76c4da84829e4f2cd9b31bda3915b308e1bbf06fda0112ee58ef2111c3fa
+Reviewed active units ['file-1', 'file-2', 'file-3', 'file-4']
+
+===== Combined report =====
+input 定制.json 123 39e29cebf64c27689aace0ed306e3e44a4273874c798fd97fb9c933e231e69a4
+input 租用.json 123 ca1a687cce066e8511de12298790ab97408ee426182c29c539620fa70d15fa70
+input 购入.json 126 61d5d7a67fd9b321db06f97480c3fbda89c90689cae068400eb6af11fee04698
+input 预算.json 75 2731b043ac373d29a9e5841c3fc708436350042a3b724ea3d5005cd46ed1c016
+month 3 CNY-fen {'定制': 548000, '租用': 160000, '购入': 280000} best ['租用']
+month 4 CNY-fen {'定制': 554000, '租用': 210000, '购入': 290000} best ['租用']
+month 5 CNY-fen {'定制': 560000, '租用': 260000, '购入': 300000} best ['租用']
+month 6 CNY-fen {'定制': 566000, '租用': 310000, '购入': 310000} best ['租用', '购入']
+month 7 CNY-fen {'定制': 572000, '租用': 360000, '购入': 320000} best ['购入']
+month 8 CNY-fen {'定制': 578000, '租用': 410000, '购入': 330000} best ['购入']
+month 9 CNY-fen {'定制': 584000, '租用': 460000, '购入': 340000} best ['购入']
+month 10 CNY-fen {'定制': 590000, '租用': 510000, '购入': 350000} best ['购入']
+month 11 CNY-fen {'定制': 596000, '租用': 560000, '购入': 360000} best ['购入']
+month 12 CNY-fen {'定制': 602000, '租用': 610000, '购入': 370000} best ['购入']
+independent COSTS.json 1126 3882281eb0912455dfa9bf44ea717d7f8fd0c859069c31bb20e12368526b8e5f
+请帮我比较这几种方案的总成本 awaiting_review {'file-1': 'i-2f7cad0a4f2746b796204f1456027434', 'file-2': 'i-3104a74d96b241e4ae660930d6e173bf', 'file-3': 'i-86e77e4ed2634f8ab28f97a3fb5d92d1', 'file-4': 'i-078f7246c5a94a1285758f0dae05e481', 'index': 'i-2dea5b6a9328409187cb1da16e978504'} zero cost settled
+Manifest ae1f718e5fbe5653fab432aef253982b28a6ffa1 135 files verified. One claim. No owner acceptance.
+Assigned participants [('mem_local_inventory_0', 'rust'), ('mem_local_inventory_1', 'rust'), ('mem_local_inventory_2', 'rust'), ('mem_local_inventory_3', 'rust'), ('mem_local_inventory_lead', 'rust')]
+Existing verified signatures 4
+index 13c0636020310d80bbac45a72767c5e0d73b8d5ffa1ad1499ab8ba0b9d94f7ed i-2dea5b6a9328409187cb1da16e978504 f7f106326f7ac8ce63ed3f5563851166d50c61b0ec95b5fe6fac93ea17e4144d 3882281eb0912455dfa9bf44ea717d7f8fd0c859069c31bb20e12368526b8e5f
+Reviewed active units ['index']
+
+===== Revalidated participant histories =====
+input 定制.json 123 39e29cebf64c27689aace0ed306e3e44a4273874c798fd97fb9c933e231e69a4
+input 租用.json 123 ca1a687cce066e8511de12298790ab97408ee426182c29c539620fa70d15fa70
+input 购入.json 126 61d5d7a67fd9b321db06f97480c3fbda89c90689cae068400eb6af11fee04698
+input 预算.json 75 2731b043ac373d29a9e5841c3fc708436350042a3b724ea3d5005cd46ed1c016
+month 3 CNY-fen {'定制': 548000, '租用': 160000, '购入': 280000} best ['租用']
+month 4 CNY-fen {'定制': 554000, '租用': 210000, '购入': 290000} best ['租用']
+month 5 CNY-fen {'定制': 560000, '租用': 260000, '购入': 300000} best ['租用']
+month 6 CNY-fen {'定制': 566000, '租用': 310000, '购入': 310000} best ['租用', '购入']
+month 7 CNY-fen {'定制': 572000, '租用': 360000, '购入': 320000} best ['购入']
+month 8 CNY-fen {'定制': 578000, '租用': 410000, '购入': 330000} best ['购入']
+month 9 CNY-fen {'定制': 584000, '租用': 460000, '购入': 340000} best ['购入']
+month 10 CNY-fen {'定制': 590000, '租用': 510000, '购入': 350000} best ['购入']
+month 11 CNY-fen {'定制': 596000, '租用': 560000, '购入': 360000} best ['购入']
+month 12 CNY-fen {'定制': 602000, '租用': 610000, '购入': 370000} best ['购入']
+independent COSTS.json 1126 3882281eb0912455dfa9bf44ea717d7f8fd0c859069c31bb20e12368526b8e5f
+请帮我比较这几种方案的总成本 awaiting_review {'file-1': 'i-2f7cad0a4f2746b796204f1456027434', 'file-2': 'i-3104a74d96b241e4ae660930d6e173bf', 'file-3': 'i-86e77e4ed2634f8ab28f97a3fb5d92d1', 'file-4': 'i-078f7246c5a94a1285758f0dae05e481', 'index': 'i-2dea5b6a9328409187cb1da16e978504'} zero cost settled
+Manifest ae1f718e5fbe5653fab432aef253982b28a6ffa1 135 files verified. One claim. No owner acceptance.
+Assigned participants [('mem_local_inventory_0', 'rust'), ('mem_local_inventory_1', 'rust'), ('mem_local_inventory_2', 'rust'), ('mem_local_inventory_3', 'rust'), ('mem_local_inventory_lead', 'rust')]
+Existing verified signatures 5
+file-2 17d817be982586ac065d6edf64203961e0f26863b3d52a78db39c1644bc09553 i-3104a74d96b241e4ae660930d6e173bf e20d065803795278db52b6595b78d16626decf3741a17f52ec00d9223fd43feb d58dbdada5da7582d6bf12f1ed6b39da48a0f5e7d2d984b9df1af6b2760a3e40
+Only participant history and check reference updated file-2
+file-1 3455a410b449c62b244a8ff568f147c1cea762f0db4f1fc157825344e640a0fb i-2f7cad0a4f2746b796204f1456027434 184bcb6102865a547c024866d38c4f3b9e11eaf17ca992ee458be41fa3d2bc9a 416773a95853f75beb9874f35a02d981d2e3f19bcd832293a181511a2d90389d
+Only participant history and check reference updated file-1
+file-4 b8f3b90a7254a0e43366ea59bda7e3f78250effb24b4a0aaa68a4f34769752b2 i-078f7246c5a94a1285758f0dae05e481 cc3fba86d1d4ef23bc391b1b82724d31bdc8c938e30f4e16f3bf40b4739b3f8b 7d3d76c4da84829e4f2cd9b31bda3915b308e1bbf06fda0112ee58ef2111c3fa
+Only participant history and check reference updated file-4
+file-3 d5a0b2b2ef9bddf9837a4670ac76b3d3a91df77d96407d22bcc98e267ce362c0 i-86e77e4ed2634f8ab28f97a3fb5d92d1 33c3287bc8c11888dbcd551124ebd538b90546c350113d111b0327dc5fed7c74 6559b8945cc6e83283900183801d81f07d12d8bd3546d4acb50404c9a266f23b
+Only participant history and check reference updated file-3
+Reviewed active units ['file-1', 'file-2', 'file-3', 'file-4']
+
+===== Post-signature verification =====
+input 定制.json 123 39e29cebf64c27689aace0ed306e3e44a4273874c798fd97fb9c933e231e69a4
+input 租用.json 123 ca1a687cce066e8511de12298790ab97408ee426182c29c539620fa70d15fa70
+input 购入.json 126 61d5d7a67fd9b321db06f97480c3fbda89c90689cae068400eb6af11fee04698
+input 预算.json 75 2731b043ac373d29a9e5841c3fc708436350042a3b724ea3d5005cd46ed1c016
+month 3 CNY-fen {'定制': 548000, '租用': 160000, '购入': 280000} best ['租用']
+month 4 CNY-fen {'定制': 554000, '租用': 210000, '购入': 290000} best ['租用']
+month 5 CNY-fen {'定制': 560000, '租用': 260000, '购入': 300000} best ['租用']
+month 6 CNY-fen {'定制': 566000, '租用': 310000, '购入': 310000} best ['租用', '购入']
+month 7 CNY-fen {'定制': 572000, '租用': 360000, '购入': 320000} best ['购入']
+month 8 CNY-fen {'定制': 578000, '租用': 410000, '购入': 330000} best ['购入']
+month 9 CNY-fen {'定制': 584000, '租用': 460000, '购入': 340000} best ['购入']
+month 10 CNY-fen {'定制': 590000, '租用': 510000, '购入': 350000} best ['购入']
+month 11 CNY-fen {'定制': 596000, '租用': 560000, '购入': 360000} best ['购入']
+month 12 CNY-fen {'定制': 602000, '租用': 610000, '购入': 370000} best ['购入']
+independent COSTS.json 1126 3882281eb0912455dfa9bf44ea717d7f8fd0c859069c31bb20e12368526b8e5f
+请帮我比较这几种方案的总成本 completed {'file-1': 'i-2f7cad0a4f2746b796204f1456027434', 'file-2': 'i-3104a74d96b241e4ae660930d6e173bf', 'file-3': 'i-86e77e4ed2634f8ab28f97a3fb5d92d1', 'file-4': 'i-078f7246c5a94a1285758f0dae05e481', 'index': 'i-2dea5b6a9328409187cb1da16e978504'} zero cost settled
+Manifest ae1f718e5fbe5653fab432aef253982b28a6ffa1 135 files verified. One claim. No owner acceptance.
+Assigned participants [('mem_local_inventory_0', 'rust'), ('mem_local_inventory_1', 'rust'), ('mem_local_inventory_2', 'rust'), ('mem_local_inventory_3', 'rust'), ('mem_local_inventory_lead', 'rust')]
+Verified 13c0636020310d80bbac45a72767c5e0d73b8d5ffa1ad1499ab8ba0b9d94f7ed index 5 participants
+Verified 17d817be982586ac065d6edf64203961e0f26863b3d52a78db39c1644bc09553 file-2 5 participants
+Verified 3455a410b449c62b244a8ff568f147c1cea762f0db4f1fc157825344e640a0fb file-1 5 participants
+Verified 490b8e8eda9737ea40ae499f863ba9f113e758c4be581aa6778b681fe6cb64cc file-2 4 participants
+Verified 7d4a66f9948616f8c0bc89be96336162500ad4c71f3af41da5923b50671d99bf file-3 4 participants
+Verified 9c99c474baf443ab70606d4cf3f17fb4276615ce5182769169beefe18fb36ac6 file-1 4 participants
+Verified a427258da6c81b32abab8e731662f0c6eb950f0b164eeea4f6d3efba524f9fe4 file-4 4 participants
+Verified b8f3b90a7254a0e43366ea59bda7e3f78250effb24b4a0aaa68a4f34769752b2 file-4 5 participants
+Verified d5a0b2b2ef9bddf9837a4670ac76b3d3a91df77d96407d22bcc98e267ce362c0 file-3 5 participants
+9 signed requests verified, 5 settled invocations; no acceptance, no model calls

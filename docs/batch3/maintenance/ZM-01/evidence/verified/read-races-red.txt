@@ -1,0 +1,68 @@
+test_concurrent_commit_stays_a_hard_stop (stage_e.test_concurrent_reads.ConcurrentReads.test_concurrent_commit_stays_a_hard_stop) ... ok
+test_concurrent_read_rechecks_all_terms_without_writing (stage_e.test_concurrent_reads.ConcurrentReads.test_concurrent_read_rechecks_all_terms_without_writing) ... ERROR
+test_lost_publication_uses_only_the_original_signed_receipt (stage_e.test_concurrent_reads.ConcurrentReads.test_lost_publication_uses_only_the_original_signed_receipt) ... FAIL
+test_recheck_observes_revocation_and_never_resubmits (stage_e.test_concurrent_reads.ConcurrentReads.test_recheck_observes_revocation_and_never_resubmits) ... FAIL
+test_repeated_uncertainty_is_bounded (stage_e.test_concurrent_reads.ConcurrentReads.test_repeated_uncertainty_is_bounded) ... FAIL
+
+======================================================================
+ERROR: test_concurrent_read_rechecks_all_terms_without_writing (stage_e.test_concurrent_reads.ConcurrentReads.test_concurrent_read_rechecks_all_terms_without_writing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-11/backend/stage_e/test_concurrent_reads.py", line 47, in test_concurrent_read_rechecks_all_terms_without_writing
+    self.assertIs(site.current(), site)
+                  ^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-11/backend/stage_e/work_site.py", line 174, in current
+    with _reader(self.registry) as db:
+         ^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py", line 144, in __exit__
+    next(self.gen)
+  File "/opt/zhan-history/site-11/backend/stage_e/decision_costs.py", line 95, in _reader
+    _check(path.parent.stat().st_ctime_ns == parent_time)
+  File "/opt/zhan-history/site-11/backend/stage_e/decision_costs.py", line 23, in _check
+    raise ValueError("成本比较证据不完整或已变化")
+ValueError: 成本比较证据不完整或已变化
+
+======================================================================
+FAIL: test_lost_publication_uses_only_the_original_signed_receipt (stage_e.test_concurrent_reads.ConcurrentReads.test_lost_publication_uses_only_the_original_signed_receipt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-11/backend/stage_e/test_concurrent_reads.py", line 109, in test_lost_publication_uses_only_the_original_signed_receipt
+    project_review.settle(*f.audit,ref,f.tested)
+  File "/opt/zhan-history/site-11/backend/verification/project_review.py", line 364, in settle
+    signature=operator.authorize(site,request)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py", line 1198, in _execute_mock_call
+    raise effect
+AssertionError: duplicate signature
+
+======================================================================
+FAIL: test_recheck_observes_revocation_and_never_resubmits (stage_e.test_concurrent_reads.ConcurrentReads.test_recheck_observes_revocation_and_never_resubmits)
+----------------------------------------------------------------------
+ValueError: 成本比较证据不完整或已变化
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-11/backend/stage_e/test_concurrent_reads.py", line 57, in test_recheck_observes_revocation_and_never_resubmits
+    with overlap, self.assertRaisesRegex(ValueError, "撤权"):
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "撤权" does not match "成本比较证据不完整或已变化"
+
+======================================================================
+FAIL: test_repeated_uncertainty_is_bounded (stage_e.test_concurrent_reads.ConcurrentReads.test_repeated_uncertainty_is_bounded)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-11/backend/stage_e/test_concurrent_reads.py", line 80, in test_repeated_uncertainty_is_bounded
+    self.assertEqual(observed.call_count, 3*len(work_site.FUNCTIONS))
+AssertionError: 7 != 21
+
+----------------------------------------------------------------------
+Ran 5 tests in 30.065s
+
+FAILED (failures=3, errors=1)

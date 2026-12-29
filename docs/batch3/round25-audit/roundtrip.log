@@ -1,0 +1,8 @@
+search37 forward ['--check'] b'<stdin>:53: trailing whitespace.\n  \nwarning: 1 line adds whitespace errors.\n'
+search37 forward [] b'<stdin>:53: trailing whitespace.\n  \nwarning: 1 line adds whitespace errors.\n'
+search37 forward a23571e1d86f365789f6d83d7b41d02719109d25bfeeb263384735c76f3f5ca5 all 36 bytesets match
+search37 reverse f6beb2069e60c90e9fb4b0665d787cfc1a52b1c447356cc99c12346088ff636c all 36 bytesets match
+top37 forward 322d5cc42f53a64698bda6b9308e2d8ff96444f9ebc0f173e4ea15c36b6c4f7b all 36 bytesets match
+top37 reverse 4823e0987dd62e637a2591ec656d3da3b093a72e2b23147b0265e356f383ceb1 all 36 bytesets match
+excess37 forward 99b6735fc256e8bf2cfb4c3aad8f5c0e123582fb6cb4d065f62a84f729ffcca5 all 36 bytesets match
+excess37 reverse 3ff7c44d4996f1e863985cf6727f3ea137e4193b17a5cc9bf8502a40ca205317 all 36 bytesets match

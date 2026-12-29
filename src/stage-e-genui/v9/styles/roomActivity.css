@@ -1,0 +1,27 @@
+.mv9-app .room-activity {
+  flex:1; min-width:0; min-height:0; width:100%; color:var(--text-primary);
+  padding-inline:var(--pad,clamp(15px,4vw,36px));
+}
+.mv9-app .ra-scroll {flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin;}
+.mv9-app .ra-scroll h3 {margin:14px 0 18px; text-align:center; font-weight:600; font-size:18px;}
+.mv9-app .ra-scroll h4 {margin:18px 0 6px; color:var(--text-secondary); font-size:13px; font-weight:500;}
+.mv9-app .ra-filters {display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); gap:6px 10px;}
+.mv9-app .ra-filters :is(select,input,button) {
+  min-width:0; width:100%; min-height:44px; padding:0 9px; font:inherit; font-size:14px;
+  color:var(--text-primary); background:var(--bg-subtle); border:0; border-radius:12px; text-overflow:ellipsis;
+}
+.mv9-app .ra-filters option {color:var(--text-primary); background:var(--bg-card);}
+.mv9-app .ra-summary {margin:12px 0; font-size:15px; line-height:1.75; overflow-wrap:anywhere;}
+.mv9-app .ra-row {
+  width:100%; min-height:46px; margin:4px 0; padding:0 15px; font-size:15px; text-align:start;
+  border-radius:24px; white-space:nowrap; text-overflow:ellipsis; overflow:hidden;
+  background:var(--bg-card); color:var(--text-primary);
+}
+.mv9-app .room-activity button[aria-pressed=true] {background:var(--org-wash); color:var(--org-link);}
+.mv9-app .room-activity .room-actions {flex:none; flex-wrap:wrap;}
+.mv9-app .room-activity button:disabled {opacity:.55;}
+.mv9-app .ra-member {
+  display:flex; align-items:flex-start; gap:10px; width:100%; padding:12px 0; text-align:start; line-height:1.65; font-size:15px;
+  color:var(--text-primary); background:transparent; border-bottom:1px solid var(--border-hairline); overflow-wrap:anywhere;
+}
+.mv9-app .ra-member small {display:block; color:var(--text-secondary); font-size:13px;}

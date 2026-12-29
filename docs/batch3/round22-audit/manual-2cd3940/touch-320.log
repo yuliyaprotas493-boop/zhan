@@ -1,0 +1,26 @@
+{'width': 320, 'height': 640} 156.0.8078.79
+Return tap, draft intact []
+Escape, draft intact []
+- region "对话空间":
+  - button "创作"
+  - button "对话"
+  - button "脉络" [pressed]
+  - button "历史": ≡
+  - text: Muse
+  - button "新对话": +
+  - button "返回上一页": 返回
+  - button "添加附件": +
+  - textbox "问 Muse 点消息…": 别发送这句🙂 未写完
+  - button "发送": ↑
+- region "对话空间":
+  - button "创作"
+  - button "对话" [pressed]
+  - button "脉络"
+  - button "历史": ≡
+  - text: Muse
+  - button "新对话": +
+  - button "返回上一页": 返回
+  - button "添加附件": +
+  - textbox "问 Muse 点消息…": 别发送这句🙂 未写完
+  - button "发送": ↑
+Zero writes

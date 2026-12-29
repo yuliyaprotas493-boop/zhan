@@ -1,0 +1,26 @@
+96aef4d。以下摘自首次等任务列表显出进度信息时 Playwright 失败输出。无超时当帧截图。
+AssertionError: Locator expected to be visible
+Actual value: None
+Error: element(s) not found
+Call log:
+  - Expect "to_be_visible" with timeout 30000ms
+  - waiting for get_by_text("3 份材料已校验").first
+
+Aria snapshot:
+- banner:
+  - heading "任务" [level=1]
+  - text: 1 项
+- button "打开快捷轮盘":
+  - img
+- button "记一件事":
+  - img
+  - text: 记一件事…
+- button "菜单与对话":
+  - img
+- main:
+  - text: 双击任务查看独审进度与交付
+  - heading "最近的想法" [level=2]
+  - button "潮汐便签 🌊 Atelier des marées 土曜日に出かける？ 带一本书"
+  - button "查看全部想法"
+  - heading "未完成" [level=2]
+  - article: 查找内容相同的文件

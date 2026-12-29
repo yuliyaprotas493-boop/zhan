@@ -1,0 +1,13 @@
+test_contended_registered_project_returns_to_personal_with_no_new_order (stage_e.test_workspace_switch.WorkspaceSwitch.test_contended_registered_project_returns_to_personal_with_no_new_order) ... ok
+test_local_shelf_requires_active_launcher_and_current_personal_grant (stage_e.test_workspace_switch.WorkspaceSwitch.test_local_shelf_requires_active_launcher_and_current_personal_grant) ... ok
+test_only_explicit_order_spends_quota_and_survives_cold_restart (stage_e.test_workspace_switch.WorkspaceSwitch.test_only_explicit_order_spends_quota_and_survives_cold_restart) ... ok
+test_pending_shelf_access_cannot_outlive_shutdown (stage_e.test_workspace_switch.WorkspaceSwitch.test_pending_shelf_access_cannot_outlive_shutdown) ... ok
+test_personal_grant_cannot_be_restored_by_returning (stage_e.test_workspace_switch.WorkspaceSwitch.test_personal_grant_cannot_be_restored_by_returning) ... ok
+test_switch_drains_readers_and_rejects_second_confirmation (stage_e.test_workspace_switch.WorkspaceSwitch.test_switch_drains_readers_and_rejects_second_confirmation) ... ok
+test_two_admitted_confirmations_report_one_conflict (stage_e.test_workspace_switch.WorkspaceSwitch.test_two_admitted_confirmations_report_one_conflict)
+Both pass request admission before either begins a workspace switch. ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 33.327s
+
+OK

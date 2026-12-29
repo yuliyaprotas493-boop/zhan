@@ -1,0 +1,9 @@
+test_added_file_under_earlier_directory (verification.test_review_materials.BoundMaterialChecks.test_added_file_under_earlier_directory) ... ok
+test_changed_seal_midway (verification.test_review_materials.BoundMaterialChecks.test_changed_seal_midway) ... ok
+test_one_content_hash_per_file_each_time (verification.test_review_materials.BoundMaterialChecks.test_one_content_hash_per_file_each_time) ... ok
+test_same_size_change_with_original_mtime (verification.test_review_materials.BoundMaterialChecks.test_same_size_change_with_original_mtime) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.105s
+
+OK

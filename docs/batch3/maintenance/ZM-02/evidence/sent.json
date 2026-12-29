@@ -1,0 +1,26 @@
+{
+  "order": "zm02",
+  "text": "我刚记了个想法，点进“成果”才知道只讨论过的要去菜单搜。可我哪记得原话呀？希望在没有成果的那页直接有个“查看全部想法”按钮，点一下就能看到之前记的那些想法。",
+  "wishSHA": "86f4a89b74b26d6e78fc31d6c73a50e3b160e901da7e26e8a99454d061512cf3",
+  "issuedBy": "Chromium",
+  "release": "24f9fc391e8ec0e8e70b1a459df42c98e4830853",
+  "endpoint": "loopback",
+  "rehearsal": false,
+  "startMs": 5637,
+  "chromium": "156.0.8078.79",
+  "width": 390,
+  "height": 844,
+  "liveDispatch": false,
+  "goal": "g-2b33e44271",
+  "submitThroughResponseMs": 1240,
+  "posts": [
+    "launch",
+    "goals"
+  ],
+  "ticket": "86eb7cb09d0ac2b07c13a0148585d875634320240e139342e24ff53c402106dd",
+  "files": 44,
+  "engineer": "author-gpt-ideas",
+  "reviewer": "audit-qwen3-ideas",
+  "ownerAccepted": false,
+  "createdGoals": 1
+}

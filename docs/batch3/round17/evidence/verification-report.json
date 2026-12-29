@@ -1,0 +1,127 @@
+{
+ "schema": "stage-e.continuity.verification-report",
+ "verdict": "PASS",
+ "failing": [],
+ "checks": [
+  {
+   "name": "capsule_chain_integrity",
+   "status": "pass",
+   "ok": true,
+   "capsules": 4,
+   "ledger_entries": 4,
+   "archived": 0,
+   "problems": []
+  },
+  {
+   "name": "capsule_no_secrets",
+   "status": "pass",
+   "hits": []
+  },
+  {
+   "name": "command:state-readable",
+   "status": "pass",
+   "exit_code": 0,
+   "expect_exit": 0,
+   "timed_out": false
+  },
+  {
+   "name": "resources",
+   "status": "pass",
+   "peak_tree_rss_bytes": 0,
+   "peak_tree_processes": 1,
+   "total_wall_ms": 67,
+   "memory_target_bytes": 8589934592,
+   "problems": []
+  },
+  {
+   "name": "authorization_boundary",
+   "status": "pass",
+   "mode": "linux-trial-v1",
+   "revision": "b2d7d5e0e08c50ceaaea135519bf77b71b413786",
+   "manifestSha256": "484fdab8a65841221cca7e74746b779fda7fc115b9f928787e30d8e4db16e755",
+   "files": 137,
+   "violations": []
+  },
+  {
+   "name": "budget",
+   "status": "pass",
+   "cap_micros": 0,
+   "spent_micros": 0,
+   "held_micros": 0,
+   "problems": []
+  }
+ ],
+ "runs": [
+  {
+   "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-I",
+    "-B",
+    "-c",
+    "import json,sys;json.load(open(sys.argv[1]))",
+    "/workspace/scratch/r17/case/demo/work/goals/g-121a0e3192/kernel-plan.json"
+   ],
+   "exit_code": 0,
+   "timed_out": false,
+   "wall_ms": 67,
+   "peak_tree_rss_bytes": 0,
+   "peak_tree_processes": 1,
+   "children_maxrss_bytes": 31641600,
+   "cpu_ms": 33,
+   "name": "state-readable",
+   "stdout_tail": "",
+   "stderr_tail": ""
+  }
+ ],
+ "efficiency": {
+  "candidate": {
+   "user_explanations": 0,
+   "repeated_steps": 0,
+   "context_bytes": 1596,
+   "resume_status": "complete"
+  },
+  "baseline": null
+ },
+ "capsule": {
+  "seq": 4,
+  "integrity": "908ecf2be427b35c01c8ec8a657ad1f931281050b812d98f5529dd7660beff04"
+ },
+ "generated_at": 1798282588,
+ "notes": [
+  "命令输出仅作诊断，不作为通过依据；通过依据为退出码与产物哈希。",
+  "RSS 为 /proc 采样值，采样间隔内的瞬时峰值可能被低估。"
+ ],
+ "workbench": {
+  "head": "b2d7d5e0e08c50ceaaea135519bf77b71b413786",
+  "remoteRefs": {},
+  "missingRemoteRefs": [],
+  "runtimeReceipts": 5,
+  "sandboxedReceipts": 0,
+  "maxUnitPeakTreeRssKb": 1600,
+  "totalUnitDurationMs": 0,
+  "sandboxes": [
+   "in_process_confined"
+  ],
+  "extraPaidSpendUsd": 0,
+  "cost": {
+   "spentMicros": 0,
+   "known": true,
+   "source": "仅本机零费用能力"
+  }
+ },
+ "integrity_passed": true,
+ "integrityVerdict": {
+  "passed": true,
+  "sourceVerdict": "PASS",
+  "failing": []
+ },
+ "task_passed": true,
+ "taskVerdict": {
+  "passed": true,
+  "status": "completed",
+  "reasons": []
+ },
+ "overall": "task_and_integrity_passed",
+ "verifiedCapsule": "908ecf2be427b35c01c8ec8a657ad1f931281050b812d98f5529dd7660beff04",
+ "automaticDeliveryCheck": true
+}

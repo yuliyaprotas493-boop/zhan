@@ -1,0 +1,8 @@
+test_consent_and_unknown_are_separate_from_waiting (stage_e.test_unresolved_review.InterruptedReview.test_consent_and_unknown_are_separate_from_waiting) ... ok
+test_interrupted_write_rechecks_inputs_and_never_resigns (stage_e.test_unresolved_review.InterruptedReview.test_interrupted_write_rechecks_inputs_and_never_resigns) ... ok
+test_no_decision_even_if_partial_result_or_context_appears (stage_e.test_unresolved_review.InterruptedReview.test_no_decision_even_if_partial_result_or_context_appears) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 12.576s
+
+OK

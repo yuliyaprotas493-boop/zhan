@@ -1,0 +1,43 @@
+{
+  "manifest": "9402325a6bbfcbb199e5159a70b3d86cd4eb2cf3f9711c1f6d4180846e9a52bd",
+  "runs": [
+    {
+      "width": 390,
+      "readyMs": 5612,
+      "alert": "请选择工程作者提供的公开身份 public.json。",
+      "posts": [
+        "launch",
+        "deliberations"
+      ],
+      "failures": [],
+      "discussionRetained": true,
+      "shelf": {
+        "items": [],
+        "blocked": 0
+      },
+      "exit": 0,
+      "sourceIntact": true
+    },
+    {
+      "width": 1280,
+      "readyMs": 3794,
+      "alert": "请选择工程作者提供的公开身份 public.json。",
+      "posts": [
+        "launch",
+        "deliberations"
+      ],
+      "failures": [],
+      "discussionRetained": true,
+      "shelf": {
+        "items": [],
+        "blocked": 0
+      },
+      "exit": 0,
+      "sourceIntact": true
+    }
+  ],
+  "case": "3f11d66e4a499265085a9a165c22b2d02c63a178217fc4177715d6daf11cfe04",
+  "revision": "09b61bf7e4e8425b067b0b855321beb1bdca6f79",
+  "browser": "156.0.8078.79",
+  "rawSha256": "a97209fe2dfe526f0ca073c910e152bb4d7b6028db0963bb3be2453999a530a8"
+}

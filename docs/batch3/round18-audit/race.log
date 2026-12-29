@@ -1,0 +1,8 @@
+fresh restart 1 five reopens [200, 200, 200, 200, 200] elapsed ms 289
+fresh restart 2 five reopens [200, 200, 200, 200, 200] elapsed ms 314
+fresh restart 3 five reopens [200, 200, 200, 200, 200] elapsed ms 312
+fresh restart 4 five reopens [200, 200, 200, 200, 200] elapsed ms 299
+fresh restart 5 five reopens [200, 200, 200, 200, 200] elapsed ms 338
+fresh restart 6 five reopens [200, 200, 200, 200, 200] elapsed ms 311
+fresh restart 7 five reopens [200, 200, 200, 200, 200] elapsed ms 307
+fresh restart 8 five reopens [200, 200, 200, 200, 200] elapsed ms 332

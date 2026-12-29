@@ -11,6 +11,9 @@ use std::process::{Command, Stdio};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
+#[cfg(target_os = "linux")]
+mod peak;
+
 // ------------------------------------------------------------- execution
 
 #[derive(Default, Debug)]
@@ -83,6 +86,8 @@ pub(crate) fn spawn_monitored(
     let start = Instant::now();
     let mut child = cmd.spawn().map_err(|e| format!("spawn {prog}: {e}"))?;
     let pid = child.id();
+    #[cfg(target_os = "linux")]
+    let startup = (sandbox && ready.is_none()).then(|| peak::watch(pid));
     if let Some(data) = stdin_data {
         if let Some(mut si) = child.stdin.take() {
             let d = data.to_vec();
@@ -116,6 +121,11 @@ pub(crate) fn spawn_monitored(
                 SERVICE_SINKS.lock().unwrap().insert(pid, (out_sink.clone(), err_sink.clone()));
                 return Ok((o, Some(child), true));
             }
+        }
+        // Read only while this PID is still ours, before the only reaping wait.
+        #[cfg(target_os = "linux")]
+        if let Some(mark) = &startup {
+            peak = peak.max(mark.load(std::sync::atomic::Ordering::Relaxed));
         }
         match child.try_wait() {
             Ok(Some(s)) => {
@@ -195,22 +205,27 @@ pub(crate) fn status_exit(status: &str) -> i32 {
 
 pub(crate) struct ReceiptBuilder {
     pub(crate) j: Json,
+    pub(super) timing: timing::BuiltinTiming,
 }
 
 impl ReceiptBuilder {
     pub(crate) fn new(invocation_id: &str, cap: &str) -> Self {
+        let timing = timing::BuiltinTiming::new();
         let mut j = Json::obj();
         j.set("contract", Json::s(CONTRACT_VERSION));
         j.set("invocationId", Json::s(invocation_id));
         j.set("capabilityId", Json::s(cap));
-        j.set("finishedAtMs", Json::n(now_ms() as f64));
-        ReceiptBuilder { j }
+        ReceiptBuilder { j, timing }
     }
     pub(crate) fn finish(mut self, status: &str, reason: Option<String>) -> InvokeOutcome {
         self.j.set("status", Json::s(status));
         if let Some(r) = reason {
             self.j.set("reason", Json::s(r));
         }
+        if let Some(span) = self.timing.finish() {
+            self.j.set("builtinTiming", span);
+        }
+        self.j.set("finishedAtMs", Json::n(now_ms() as f64));
         InvokeOutcome { receipt: self.j, exit: status_exit(status) }
     }
 }

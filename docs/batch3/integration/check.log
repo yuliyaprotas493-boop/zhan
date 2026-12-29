@@ -1,0 +1,136 @@
++ stage_e.test_batch3_core stage_e.test_project_host stage_e.test_e2e_workbench stage_e.test_batch2_joint stage_e.test_batch2_a_execution stage_e.test_batch2_host stage_e.test_batch1_flow stage_e.test_batch1_independent stage_e.test_member_binding members.test_batch2_c_members members.test_batch2_c_continuity members.test_batch2_c_port miniswe_adapter.test_batch2_b_send_once miniswe_adapter.test_batch2_b_budget_acceptance miniswe_adapter.test_batch2_b_mock_provider orca.test_batch2_b_budget_bridge verification.test_batch2_d_verification
+................................F..................
+[sse] change events: 17
+................................................................{"portSendGrants": 1, "conflicts": 5}
+...[BATCH2_B_ACCEPTANCE] 01_same_call_concurrent_reserve | balance=940 reserved=0 settled=60 pending_reconcile=0 mock_provider_calls=1
+.[BATCH2_B_ACCEPTANCE] 02_crash_after_reserve | balance=380 reserved=0 settled=0 pending_reconcile=1 mock_provider_calls=0
+.[BATCH2_B_ACCEPTANCE] 03_disconnect_after_send | balance=450 reserved=0 settled=0 pending_reconcile=1 mock_provider_calls=1
+.[BATCH2_B_ACCEPTANCE] 04_receipt_received_crash_before_settle | balance=430 reserved=0 settled=70 pending_reconcile=0 mock_provider_calls=1
+.[BATCH2_B_ACCEPTANCE] 05_duplicate_submit_after_settle | balance=710 reserved=0 settled=90 pending_reconcile=0 mock_provider_calls=1
+.[BATCH2_B_ACCEPTANCE] 06_same_receipt_different_content | balance=370 reserved=0 settled=50 pending_reconcile=1 mock_provider_calls=2
+.[BATCH2_B_ACCEPTANCE] 07_multi_member_contention | balance=300 reserved=0 settled=400 pending_reconcile=0 mock_provider_calls=4
+.[BATCH2_B_ACCEPTANCE] 08_late_settlement | balance=455 reserved=0 settled=45 pending_reconcile=0 mock_provider_calls=1
+.[BATCH2_B_ACCEPTANCE] 09_cancel_vs_settle_race | balance=400 reserved=0 settled=100 pending_reconcile=0 mock_provider_calls=0
+.[BATCH2_B_ACCEPTANCE] 10_review_budget_protected_from_execution | balance=600 reserved=0 settled=400 pending_reconcile=0 mock_provider_calls=4
+.[BATCH2_B_ACCEPTANCE] 11_unknown_price_never_zero | balance=425 reserved=0 settled=75 pending_reconcile=0 mock_provider_calls=1
+.[BATCH2_B_ACCEPTANCE] 12_legacy_ledger_recovery | balance=300 reserved=0 settled=0 pending_reconcile=1 mock_provider_calls=0
+...[BATCH2_B_PERF] sqlite_wal_pairs=100 elapsed_ms=107.74 avg_pair_ms=1.077 throughput_pairs_per_sec=928.2 db_ops=204 | rust_spend_calls=10/10 rust_avg_ms=2.165
+..............
+======================================================================
+FAIL: test_full_chain_with_decision_pause_and_cold_handoff (stage_e.test_e2e_workbench.FullChain.test_full_chain_with_decision_pause_and_cold_handoff)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-11/backend/stage_e/test_e2e_workbench.py", line 101, in test_full_chain_with_decision_pause_and_cold_handoff
+    self.assertEqual(rep["workbench"]["remoteRefs"]["origin/task/d3-muse-validation"][:7], "7709819")
+AssertionError: '' != '7709819'
++ 7709819
+
+
+----------------------------------------------------------------------
+Ran 146 tests in 34.562s
+
+FAILED (failures=1)
++ stage_e.test_project_mount genorg.test_organization docs.batch3.test_station_proposal
+........................
+----------------------------------------------------------------------
+Ran 24 tests in 7.183s
+
+OK
+
+[pipeline] peak children = 2 spawned = 4
+
+[scale] peak children under cap 2 = 2
++ discover -s tests/batch3_acceptance -v
+test_01_six_ports_constructed_with_live_dispatch_off (test_batch3_frozen.Batch3FrozenAcceptance.test_01_six_ports_constructed_with_live_dispatch_off)
+[REAL] Assembly constructs all 6 ports; missing authority refuses dispatch. ... ok
+test_02_missing_authority_blocks_dispatch (test_batch3_frozen.Batch3FrozenAcceptance.test_02_missing_authority_blocks_dispatch)
+[REAL] Unauthorized host refuses LocalUnit.run with zero artifact written. ... ok
+test_03_unsupported_output_path_rejected (test_batch3_frozen.Batch3FrozenAcceptance.test_03_unsupported_output_path_rejected)
+[REAL] LocalUnit refuses contracts targeting paths outside result.txt. ... ok
+test_04_b_mark_sending_atomic_single_grant (test_batch3_frozen.Batch3FrozenAcceptance.test_04_b_mark_sending_atomic_single_grant)
+[REAL] Two concurrent threads requesting send eligibility on 1 reservation yield exactly 1 grant. ... ok
+test_05_d_verification_strict_gates (test_batch3_frozen.Batch3FrozenAcceptance.test_05_d_verification_strict_gates)
+[REAL] D evaluate() rejects missing identity, empty workers, wrong goal_version, and empty evidence ref. ... ok
+test_06_f_memory_cross_project_denied (test_batch3_frozen.Batch3FrozenAcceptance.test_06_f_memory_cross_project_denied)
+[REAL] Foreign project material is never compiled into another project's context. ... ok
+test_07_f_memory_revocation_blocks_context (test_batch3_frozen.Batch3FrozenAcceptance.test_07_f_memory_revocation_blocks_context)
+[REAL] Revoked material ref cannot be compiled into execution context. ... ok
+test_08_c_stale_owner_after_handoff_blocked (test_batch3_frozen.Batch3FrozenAcceptance.test_08_c_stale_owner_after_handoff_blocked)
+[REAL] After handoff, old generation lease cannot pass check or mutate state. ... ok
+test_09_batch3_delegated_host_binding (test_batch3_frozen.Batch3FrozenAcceptance.test_09_batch3_delegated_host_binding)
+[PENDING] Verify Workbench(delegation=...) binds ticket/path/contract without falling back to legacy run_unit. ... skipped '尚未接通: dev/batch3-core (0ea752a) 当前仅交付 docs/batch3/CORE.md 设计边界，尚未合入 delegated -> LocalUnit 的代码实现。'
+test_10_default_http_not_silently_claiming_live_dispatch (test_batch3_frozen.Batch3FrozenAcceptance.test_10_default_http_not_silently_claiming_live_dispatch)
+[REAL] Default integration preflight reports liveDispatch=false until explicitly enabled and approved. ... ok
+test_11_orca_spend_history_container_overlayfs (test_batch3_frozen.Batch3FrozenAcceptance.test_11_orca_spend_history_container_overlayfs)
+[REAL] orca.spend_account.configure must succeed on the local filesystem (including overlayfs). ... ok
+test_12_perf_hardware_probe_graceful_without_cgroup (test_batch3_frozen.Batch3FrozenAcceptance.test_12_perf_hardware_probe_graceful_without_cgroup)
+[REAL] performance.measure.hardware() must not crash when /sys/fs/cgroup/cpu.max is absent. ... ok
+test_01_multi_file_contract_explicitly_refused_until_supported (test_batch3_round2_frozen.Batch3Round2FrozenSamples.test_01_multi_file_contract_explicitly_refused_until_supported)
+[REAL] LocalUnit currently supports only result.txt; multi-file contracts must be explicitly refused. ... ok
+test_02_swarm_leader_cannot_review_own_swarm (test_batch3_round2_frozen.Batch3Round2FrozenSamples.test_02_swarm_leader_cannot_review_own_swarm)
+[REAL] A swarm leader listed in workers is blocked from approving the swarm candidate. ... ok
+test_03_rework_partial_invalidation_keeps_unaffected_clause (test_batch3_round2_frozen.Batch3Round2FrozenSamples.test_03_rework_partial_invalidation_keeps_unaffected_clause)
+[REAL] Revising clause c2 invalidates c2 review while preserving c1 clause hash validity. ... ok
+test_04_cross_project_member_assignment_rejected (test_batch3_round2_frozen.Batch3Round2FrozenSamples.test_04_cross_project_member_assignment_rejected)
+[REAL] MemberPort must deny acquire when assignment_ref project_id mismatches request key. ... ok
+test_05_v9_http_entrypoint_live_dispatch_remains_false (test_batch3_round2_frozen.Batch3Round2FrozenSamples.test_05_v9_http_entrypoint_live_dispatch_remains_false)
+[REAL] stage_e.routes GET /api/stage-e/integration reports liveDispatch=false when unconfigured. ... ok
+test_06_multi_file_swarm_end_to_end_pending (test_batch3_round2_frozen.Batch3Round2FrozenSamples.test_06_multi_file_swarm_end_to_end_pending)
+[PENDING] Awaits Batch 3 multi-file capability + real cross-family reviewer + V9 wiring. ... skipped '尚未接通: 当前 batch3_core (e40aa9f) 仅支持单文件 result.txt 确定性文本写入，尚未扩展为多文件施工与默认 V9 HTTP 派发。'
+test_unconfigured (test_project_http.ProjectHTTP.test_unconfigured) ... ok
+test_unsigned_multi_file_and_revocation (test_project_http.ProjectHTTP.test_unsigned_multi_file_and_revocation) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.872s
+
+OK (skipped=2)
++ discover -s backend/performance -t backend
+.........................----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 52378)
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 766, in __init__
+    self.handle()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/server.py", line 440, in handle
+    self.handle_one_request()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/server.py", line 428, in handle_one_request
+    method()
+  File "/opt/zhan-history/site-11/backend/stage_g/tests/mock_upstream.py", line 30, in do_POST
+    self.wfile.write(data)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+......----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 51060)
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 766, in __init__
+    self.handle()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/server.py", line 440, in handle
+    self.handle_one_request()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/server.py", line 428, in handle_one_request
+    method()
+  File "/opt/zhan-history/site-11/backend/stage_g/tests/mock_upstream.py", line 30, in do_POST
+    self.wfile.write(data)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+............................................
+----------------------------------------------------------------------
+Ran 75 tests in 13.301s
+
+OK
++ orca.test_spend_history orca.test_spend_upgrade miniswe_adapter.test_budget_crash_restart
+.....................
+----------------------------------------------------------------------
+Ran 21 tests in 4.812s
+
+OK

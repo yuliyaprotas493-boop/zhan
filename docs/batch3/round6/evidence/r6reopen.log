@@ -1,0 +1,34 @@
+GET 200 http://127.0.0.1:8797/stage-e-genui.html
+GET 200 http://127.0.0.1:8797/assets/stage-e-genui-CiiUifrA.css
+GET 200 http://127.0.0.1:8797/assets/stage-e-genui-B3dC3szo.js
+GET 200 http://127.0.0.1:8797/api/stage-e/health
+GET 403 http://127.0.0.1:8797/api/stage-e/workspaces
+GET 200 http://127.0.0.1:8797/api/stage-e/workspaces
+POST 200 http://127.0.0.1:8797/api/stage-e/session
+GET 200 http://127.0.0.1:8797/api/stage-e/events
+GET 200 http://127.0.0.1:8797/stage-e-genui.html
+GET 200 http://127.0.0.1:8797/assets/stage-e-genui-CiiUifrA.css
+GET 200 http://127.0.0.1:8797/assets/stage-e-genui-B3dC3szo.js
+GET 200 http://127.0.0.1:8797/api/stage-e/health
+GET 200 http://127.0.0.1:8797/api/stage-e/workspaces
+GET 200 http://127.0.0.1:8797/api/stage-e/events
+GET 200 http://127.0.0.1:8797/api/stage-e/workspaces
+GET 200 http://127.0.0.1:8797/api/stage-e/workspaces/g-f10c933102
+156.0.8078.79 390 844 PASS
+GET 200 http://127.0.0.1:8797/stage-e-genui.html
+GET 200 http://127.0.0.1:8797/assets/stage-e-genui-CiiUifrA.css
+GET 200 http://127.0.0.1:8797/assets/stage-e-genui-B3dC3szo.js
+GET 200 http://127.0.0.1:8797/api/stage-e/health
+GET 403 http://127.0.0.1:8797/api/stage-e/workspaces
+GET 200 http://127.0.0.1:8797/api/stage-e/workspaces
+POST 200 http://127.0.0.1:8797/api/stage-e/session
+GET 200 http://127.0.0.1:8797/api/stage-e/events
+GET 200 http://127.0.0.1:8797/stage-e-genui.html
+GET 200 http://127.0.0.1:8797/assets/stage-e-genui-CiiUifrA.css
+GET 200 http://127.0.0.1:8797/assets/stage-e-genui-B3dC3szo.js
+GET 200 http://127.0.0.1:8797/api/stage-e/health
+GET 200 http://127.0.0.1:8797/api/stage-e/workspaces
+GET 200 http://127.0.0.1:8797/api/stage-e/events
+GET 200 http://127.0.0.1:8797/api/stage-e/workspaces
+GET 200 http://127.0.0.1:8797/api/stage-e/workspaces/g-f10c933102
+156.0.8078.79 1366 900 PASS

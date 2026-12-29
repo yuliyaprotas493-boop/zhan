@@ -1,0 +1,73 @@
+.mv9-app .cost-report {
+  font-size: 14px;
+  margin: 14px 0;
+  line-height: 1.55;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.mv9-app .cost-report h4 { font-size: 16px; margin: 0 0 6px }
+.mv9-app .cost-bands { display: grid; gap: 5px; margin: 12px 0 18px }
+.mv9-app .cost-bands button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  text-align: left;
+  background: var(--bg-app);
+  color: var(--text-primary);
+  border-radius: 10px;
+  padding: 10px 13px;
+  font: inherit;
+  font-size: 13px;
+  min-height: 42px;
+  align-items: center;
+  border: 1px solid transparent;
+  white-space: normal;
+}
+.mv9-app .cost-bands strong { text-align: right; overflow-wrap: anywhere }
+.mv9-app .cost-bands button[aria-pressed=true] {
+  background: var(--accent-green-soft);
+  border-color: var(--accent-green);
+}
+.mv9-app :is(.cost-spot,.cost-slider,.cost-label) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.mv9-app .cost-spot { font-size: 16px; line-height: 1.5 }
+.mv9-app .cost-slider { align-items: center; color: var(--text-secondary); font-size: 12px }
+.mv9-app .cost-slider input {
+  flex: 1;
+  width: auto;
+  min-width: 60px;
+  height: 36px;
+  accent-color: var(--accent-green);
+  cursor: pointer;
+}
+.mv9-app .cost-options summary { padding: 10px 0; list-style: none; cursor: pointer }
+.mv9-app .cost-options summary::-webkit-details-marker { display: none }
+.mv9-app .cost-options small { color: var(--text-secondary); font-size: 12px }
+.mv9-app .cost-options details > p { color: var(--text-secondary); padding: 0 0 7px; font-size: 13px }
+.mv9-app .cost-options .cost-label bdi::after { content: " ＋"; color: var(--text-secondary); font-size: .86em }
+.mv9-app .cost-options [open] .cost-label bdi::after { content: " −" }
+.mv9-app .cost-rail {
+  display: block;
+  position: relative;
+  margin: 6px 0 3px;
+  height: 7px;
+  border-radius: 7px;
+  background: var(--bg-subtle);
+}
+.mv9-app .cost-rail i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--text-tertiary);
+}
+.mv9-app .cost-rail b { display: block; position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--text-primary) }
+.mv9-app .best .cost-rail i { background: var(--accent-green) }
+.mv9-app .over .cost-rail i { background: var(--accent-amber) }
+.mv9-app .cost-options .over small { color: var(--accent-amber) }

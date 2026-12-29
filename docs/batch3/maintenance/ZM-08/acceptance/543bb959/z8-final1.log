@@ -1,0 +1,23 @@
+Recorded scope {'width': 1280, 'contentWidth': 1280}
+Recorded authorization {'width': 1280, 'contentWidth': 1280}
+create 10023 ms，旧端口已关闭，新工作区已连接。
+Back in personal space
+Idea record ['已交办\u3000启动时找回我的个人数据', '', '办理中', '', '核对原工程']
+Idea record ['已交办\u3000启动时找回我的个人数据', '', '有回件，请打开原单核对', '', '核对原工程']
+reopen 5942 ms，旧端口已关闭，新工作区已连接。
+Automatic original task g-94f32700b0
+Idea record ['已交办\u3000启动时找回我的个人数据', '', '有回件，请打开原单核对', '', '核对原工程']
+reopen 6874 ms，旧端口已关闭，新工作区已连接。
+Automatic original task g-94f32700b0
+下载请求 trial-copy 200
+下载请求 archive 200
+下载请求 proof 200
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-10/collect-idea8.py", line 80, in <module>
+    qa.main()
+  File "/opt/zhan-history/site-11/scripts/test_zhan_idea_followup_candidate.py", line 258, in main
+    run_browser(app, home, browser, case, row, cli)
+  File "/opt/zhan-history/site-10/collect-idea8.py", line 61, in collect
+    assert len([n for n in z.namelist() if n.endswith(".sig")])==5
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

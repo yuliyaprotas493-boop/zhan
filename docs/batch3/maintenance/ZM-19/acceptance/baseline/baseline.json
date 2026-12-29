@@ -1,0 +1,145 @@
+{
+  "start": "2026-12-29T06:37:30.231+00:00",
+  "fixture": {
+    "src/title.ts": "export const label = '月报';\n",
+    "README.md": "Weekly report labels.\n"
+  },
+  "wish": "把报表标题中的「月报」改为「周报」，保留英文说明。",
+  "archive": "7c6d53cea6da447fd1b4e150c97ecd4ae86995fe1cf67676ec7a04744fd5d660",
+  "commands": [
+    {
+      "command": "check",
+      "rc": 0,
+      "at": "2026-12-29T06:37:35.180+00:00"
+    },
+    {
+      "command": "identity",
+      "rc": 0,
+      "at": "2026-12-29T06:37:38.981+00:00"
+    },
+    {
+      "command": "identity",
+      "rc": 0,
+      "at": "2026-12-29T06:37:43.050+00:00"
+    },
+    {
+      "command": "orders",
+      "rc": 0,
+      "at": "2026-12-29T06:38:23.655+00:00"
+    },
+    {
+      "command": "inspect",
+      "rc": 1,
+      "at": "2026-12-29T06:38:27.931+00:00"
+    },
+    {
+      "command": "checkout",
+      "rc": 0,
+      "at": "2026-12-29T06:38:33.531+00:00"
+    },
+    {
+      "command": "submit",
+      "rc": 0,
+      "at": "2026-12-29T06:38:41.297+00:00"
+    },
+    {
+      "command": "orders",
+      "rc": 0,
+      "at": "2026-12-29T06:38:47.375+00:00"
+    },
+    {
+      "command": "inspect",
+      "rc": 0,
+      "at": "2026-12-29T06:38:58.218+00:00"
+    },
+    {
+      "command": "orders",
+      "rc": 0,
+      "at": "2026-12-29T06:39:01.707+00:00"
+    },
+    {
+      "command": "orders",
+      "rc": 0,
+      "at": "2026-12-29T06:39:29.882+00:00"
+    }
+  ],
+  "liveDispatch": [
+    false,
+    false
+  ],
+  "package": {
+    "mode": "linux-project-v1",
+    "revision": "b29ae860a77c7e9936c0b17bdc768b2795a60a25",
+    "manifestSha256": "4b9bdeab9905a7841b3656bed21eb8762594f55046cb7c64d94cc6af620477a9",
+    "files": 259
+  },
+  "originals": {
+    "README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+    "src/title.ts": "82976b728b3da73f92e36f02d9b81f163f4142ece92619036b070cd2594c6cf6"
+  },
+  "keyHashes": {
+    "reviewer": "11f2bf2e2de4ce88f9661d4a677c4b9298a7d68efb9639be84f183f7fe207f61",
+    "engineer": "7ccfcce7bbd67f8d0c42931a570221593f58a1e098af20f19966987803faba98"
+  },
+  "issued": {
+    "limit": 4,
+    "goals": [
+      {
+        "goal": "g-4cbd408d75",
+        "stage": "等待工程作者 · 第 1 轮"
+      }
+    ]
+  },
+  "changes": {
+    "g-4cbd408d75": {
+      "README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+      "src/title.ts": "0604baaa64fd217a7086d8a2d39dc34a114d500b8f17407a5bf3b5ccd3724f30"
+    }
+  },
+  "before": {
+    "limit": 4,
+    "goals": [
+      {
+        "goal": "g-4cbd408d75",
+        "stage": "等待独审 · 第 1 轮"
+      }
+    ]
+  },
+  "negativeWindow": {
+    "checks": 30,
+    "ms": 6112
+  },
+  "beforeHash": {
+    "order-1.json": "0544215145595bc88e23283ebf906b7790bd9b15dcf3b8f4cca39037e880c6c0",
+    "trial-1.json": "6bdd6c1142fe16818d7d555b7e946ee4950f9c934373fb99779253a0e991ab87"
+  },
+  "copy": {
+    "README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+    "src/title.ts": "0604baaa64fd217a7086d8a2d39dc34a114d500b8f17407a5bf3b5ccd3724f30"
+  },
+  "after": {
+    "limit": 4,
+    "goals": [
+      {
+        "goal": "g-4cbd408d75",
+        "stage": "等待独审 · 第 1 轮"
+      }
+    ]
+  },
+  "restarted": {
+    "limit": 4,
+    "goals": [
+      {
+        "goal": "g-4cbd408d75",
+        "stage": "等待独审 · 第 1 轮"
+      }
+    ]
+  },
+  "afterHash": {
+    "order-1.json": "0544215145595bc88e23283ebf906b7790bd9b15dcf3b8f4cca39037e880c6c0",
+    "trial-1.json": "6bdd6c1142fe16818d7d555b7e946ee4950f9c934373fb99779253a0e991ab87"
+  },
+  "finish": "2026-12-29T06:39:31.306+00:00",
+  "signedDecision": false,
+  "accepted": false
+}

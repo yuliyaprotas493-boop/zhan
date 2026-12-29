@@ -1,0 +1,193 @@
+.mv9-app .wish-form {
+  max-height: calc(100% - var(--kb-offset) - 28px);
+  overflow-y: auto;
+  padding-top: 18px;
+}
+.mv9-app .personal-intake { overscroll-behavior: contain }
+.mv9-app .personal-intake > * { flex: none; min-width: 0; overflow-wrap: anywhere }
+.mv9-app .personal-intake .intake-text {
+  margin: 0;
+  white-space: pre-wrap;
+  user-select: text;
+  -webkit-user-select: text;
+  line-height: 1.55;
+}
+.mv9-app .wish-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+  align-items: center;
+}
+.mv9-app .wish-form .wish-actions { margin-top: 0 }
+.mv9-app .wish-privacy { min-height: 40px; display: flex; align-items: center; gap: 8px; font-size: 14px }
+.mv9-app .wish-privacy input { appearance: auto; width: 18px; height: 18px; margin: 0 }
+.mv9-app .wish-save { display: block; min-height: 1.5em; font-size: 13px; color: var(--text-secondary) }
+.mv9-app .wish-form .trial-note, .mv9-app .section-meta.trial-note, .mv9-app .card-desc.trial-note {
+  color: var(--text-primary);
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: normal;
+}
+.mv9-app .wish-more { border-top: 1px solid var(--border-hairline); margin-top: 12px }
+.mv9-app .wish-more summary {
+  cursor: pointer;
+  font-size: 14px;
+  padding-top: 12px;
+  min-height: 40px;
+}
+.mv9-app .wish-more summary:focus-visible { outline: 2px solid var(--accent-blue) }
+.mv9-app .wish-actions button,
+.mv9-app .discussion button,
+.mv9-app .wish-welcome .btn-primary {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  min-height: 40px;
+  line-height: 1.45;
+  padding: 8px 12px;
+}
+.mv9-app .wish-actions button { flex: auto }
+.mv9-app .wish-welcome .btn-primary { width: 100%; margin-top: 12px }
+.mv9-app .wish-actions button:disabled { opacity: .5; cursor: default }
+.mv9-app .wish-filter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 8px;
+  align-items: center;
+}
+.mv9-app .wish-filter button { min-height: 44px }
+.mv9-app .wish-filter span {
+  grid-column: 1 / -1;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+.mv9-app .wish-filter span:not(:empty) { margin: 8px 4px }
+.mv9-app .wish-filter input,
+.mv9-app .wish-form textarea,
+.mv9-app .wish-editor :is(textarea, input, select) {
+  appearance: auto;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font: inherit;
+  line-height: 1.55;
+  resize: vertical;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.mv9-app .wish-editor :is(input, textarea, select) { margin-top: 8px }
+.mv9-app .wish-filter input:focus,
+.mv9-app .wish-form textarea:focus,
+.mv9-app .wish-editor :focus-visible { outline: 2px solid var(--accent-blue) }
+.mv9-app .wish-row { width: 100%; text-align: left; min-width: 0; overflow: hidden }
+.mv9-app .wish-row:not(.is-collapsed) > .card-compact-row { display: flex }
+.mv9-app .wish-row .card-desc { display: block; overflow-wrap: anywhere }
+.mv9-app .wish-open { align-self: flex-end; margin-top: -8px; min-height: 44px }
+.mv9-app .wish-open:focus-visible { outline: 2px solid var(--accent-blue) }
+.mv9-app .discussion {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 16px;
+}
+.mv9-app .discussion .card { display: block; margin: 0; cursor: auto; min-width: 0 }
+.mv9-app .discussion .card-title,
+.mv9-app .discussion p { white-space: pre-wrap; user-select: text; -webkit-user-select: text }
+.mv9-app .discussion p { margin: 7px 0 }
+.mv9-app .discussion .wish-question { font-weight: 600 }
+.mv9-app .discussion .sample-page > [aria-live] {
+  border-inline-start: 3px solid var(--border-hairline);
+  padding-inline-start: 12px;
+  margin: 14px 0;
+  line-height: 1.8;
+}
+.mv9-app .discussion .sample-page > .btn-primary { width: 100%; margin-top: 8px }
+.mv9-app .discussion .sample-page > .card-desc { font-size: 13px; line-height: 1.5 }
+.mv9-app .discussion .wish-caution { color: var(--accent-amber) }
+.mv9-app .discussion .wish-error, .mv9-app .wish-form [role="alert"] { color: var(--accent-red) }
+.mv9-app .wish-candidate, .mv9-app .wish-event {
+  border-top: 1px solid var(--border-hairline);
+  margin-top: 12px;
+  padding-top: 12px;
+}
+.mv9-app .discussion .wish-event small { color: var(--text-secondary) }
+.mv9-app .discussion summary { padding: 8px 0; font-weight: 600; cursor: pointer }
+.mv9-app .discussion .wish-candidate summary { font-size: 13px; color: var(--text-secondary); font-weight: 400 }
+.mv9-app .discussion .wish-editor { scroll-margin: 12px 0 }
+
+.mv9-app .wish-form textarea { field-sizing: content; min-height: 6.6em; max-height: 34svh }
+.mv9-app .word-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mv9-app .word-fields :is(p,h3,label) { margin: 0; line-height: 1.55 }
+.mv9-app .word-fields bdi { white-space: pre-wrap; user-select: text; -webkit-user-select: text }
+.mv9-app .wish-editor.word-fields textarea { min-height: 46px; max-height: 18svh; field-sizing: content }
+.mv9-app .word-fields .wish-actions button { min-height: 44px }
+.mv9-app .word-fields [role="status"] { font-weight: 600 }
+.mv9-app .discussion .word-fields { margin-block: 12px }
+
+.mv9-app .wish-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+}
+.mv9-app .wish-reset {
+  min-width: 44px;
+  min-height: 40px;
+  margin-block: -8px;
+  padding: 0 4px;
+  color: var(--text-primary);
+  color: color-mix(in srgb, var(--accent-blue) 70%, var(--text-primary));
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mv9-app .wish-reset:focus-visible { outline: 2px solid currentColor; border-radius: 6px }
+.mv9-app .wish-heading output {
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.mv9-app .wish-heading output button {
+  color: var(--accent-red);
+  font: inherit;
+  min-height: 40px;
+  margin-block: -8px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.mv9-app .wish-heading output button:focus-visible { outline: 2px solid currentColor; border-radius: 6px }
+.mv9-app .drawer { overflow-y: auto }
+.mv9-app .drawer-results { flex: none; display: grid; gap: 4px; min-width: 0 }
+.mv9-app .drawer-results .card-ctx-item {
+  gap: 10px;
+  align-items: baseline;
+  justify-content: flex-start;
+  padding: 10px 6px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.mv9-app .drawer-results small { flex: none; color: var(--text-secondary) }
+.mv9-app .drawer-results button:focus-visible,
+.mv9-app .drawer-search:focus-visible { outline: 2px solid var(--accent-blue) }

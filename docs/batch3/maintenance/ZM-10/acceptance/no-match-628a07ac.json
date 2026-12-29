@@ -1,0 +1,349 @@
+{
+  "package": "bfe76dc10b0a4296d933712ff88000e8e7618a3e6014214d5f073bddbb3060ce",
+  "manifest": "448d1e4d85c1bd798debc1e386104f85df9eb01562e973e584df5c413d9784b5",
+  "materials": "1bb53a038073139e39f5fb8fc9ffb4d33176600b6f58b9973e424268a5a9a0e7",
+  "application": {
+    "readyMs": 2407,
+    "exit": 0
+  },
+  "liveDispatch": false,
+  "revision": "628a07ac24ac2558d1f4a119271c91c53af350e4",
+  "browser": "156.0.8078.79",
+  "actions": {
+    "register": [
+      {
+        "label": "工程项目",
+        "kind": "click"
+      },
+      {
+        "label": "新建工程",
+        "kind": "click"
+      },
+      {
+        "label": "本机文字修订",
+        "kind": "click"
+      },
+      {
+        "label": "首次使用 · 找到成员名册",
+        "kind": "type"
+      },
+      {
+        "label": "选择文本目录",
+        "kind": "select-directory"
+      },
+      {
+        "label": "核对授权范围",
+        "kind": "click"
+      },
+      {
+        "label": "授权并新建工程",
+        "kind": "confirm"
+      },
+      {
+        "label": "菜单与对话",
+        "kind": "click"
+      },
+      {
+        "label": "返回个人空间",
+        "kind": "click"
+      },
+      {
+        "label": "确认返回个人空间",
+        "kind": "confirm"
+      }
+    ],
+    "save": [
+      {
+        "label": "说说我的想法",
+        "kind": "click"
+      },
+      {
+        "label": "把「首次使用名册索引」改成「成员名册」。",
+        "kind": "type"
+      },
+      {
+        "label": "仅讨论",
+        "kind": "click"
+      }
+    ],
+    "revisit": [
+      {
+        "label": "返回工作台",
+        "kind": "click"
+      },
+      {
+        "label": "把「首次使用名册索引」改成「成员名册」。",
+        "kind": "click"
+      },
+      {
+        "label": "查看讨论",
+        "kind": "click"
+      }
+    ],
+    "noMatch": [
+      {
+        "label": "交给工程",
+        "kind": "click"
+      },
+      {
+        "label": "首次使用 · 找到成员名册",
+        "kind": "click"
+      },
+      {
+        "label": "返回",
+        "kind": "click"
+      }
+    ]
+  },
+  "postResponsesAfterLaunch": [
+    [
+      "/api/stage-e/project-shelf/programs",
+      200
+    ],
+    [
+      "/api/stage-e/project-shelf/preview",
+      200
+    ],
+    [
+      "/api/stage-e/project-shelf/create",
+      200
+    ],
+    [
+      "/api/stage-e/launch",
+      200
+    ],
+    [
+      "/api/stage-e/project-shelf/return",
+      200
+    ],
+    [
+      "/api/stage-e/launch",
+      200
+    ],
+    [
+      "/api/stage-e/deliberations",
+      200
+    ],
+    [
+      "/api/stage-e/project-shelf/commissions/projects",
+      200
+    ],
+    [
+      "/api/stage-e/project-shelf/commissions/preview",
+      409
+    ]
+  ],
+  "authorization": [
+    "核对授权范围",
+    "首次使用 · 找到成员名册",
+    "",
+    "确认后把以下副本保存到本机工程。原文件不会改变。",
+    "",
+    "工单上限 1 张，剩余 1 张。每版最多改 2 份副本。",
+    "",
+    "本机文字修订只按原话逐字替换。每单从初始副本开始，原件只读。交办后，应用运行此工程时会自动施工和复核。",
+    "",
+    "只检查替换是否准确、其余内容是否保留，不含人工、模型或代码语义审查。全程不联网、不调用模型、不扣费。",
+    "",
+    "文字修订范围 · 2 份",
+    "查看文件摘要",
+    "README.md",
+    "25,254 字节",
+    "maintenance/README.md",
+    "1,859 字节",
+    "",
+    "请核对两个程序各自的长期公开身份和完整公钥。签收和允许复用仍由你决定。",
+    "",
+    "施工程序　local-text-editor",
+    "",
+    "家族　rust-text-edit-v1",
+    "",
+    "身份编号　engineer-7b3fc62444d70f2e13d5009ea83eae1d",
+    "",
+    "公钥　af583fe3b7b1e103643594c32c9f40aa1cb70a761a00a5079ba064d527751b31",
+    "",
+    "独立复核程序　local-text-auditor",
+    "",
+    "家族　python-text-check-v1",
+    "",
+    "身份编号　reviewer-a8cb909ee633ec5e3f32be3ef45c62d6",
+    "",
+    "公钥　ce1191484544731b57bed4955fea46ee0033f3ac7e4494a379590e0bf0d0ae3d",
+    "",
+    "打开工程不会转交讨论或新增工单。要交办一句原话，打开后点「＋」里的「从个人空间选择」。",
+    "",
+    "取消",
+    "授权并新建工程"
+  ],
+  "beforeIdea": {
+    "limit": 1,
+    "goals": []
+  },
+  "justSaved": [
+    "把「首次使用名册索引」改成「成员名册」。",
+    "",
+    "在个人空间保存或改写想法不会执行任务。曾经交办过的内容，请到对应的工程查看原单。",
+    "",
+    "交给工程",
+    "先选本机文字工程，核对后再交办。",
+    "",
+    "正在核对交办记录…",
+    "",
+    "想改软件，怎样另开工程项目？",
+    "修改想法",
+    "工程项目",
+    "复制我的想法",
+    "隐藏列表预览",
+    "展开讨论",
+    "回看最初的愿望与 1 条记录",
+    "暂时放下",
+    "撤回讨论",
+    "返回"
+  ],
+  "justSavedButtons": [
+    "交给工程",
+    "修改想法",
+    "工程项目",
+    "复制我的想法",
+    "隐藏列表预览",
+    "展开讨论",
+    "暂时放下",
+    "撤回讨论",
+    "返回"
+  ],
+  "personal": [
+    "全部想法",
+    "1 条",
+    "记一件事…",
+    "",
+    "记录想法只供讨论，不会派工。要修改文件，请先打开工程项目，选择文件和工单额度。",
+    "",
+    "工程项目",
+    "修订文字或委托维护源码",
+    "",
+    "正在核对交办记录…",
+    "",
+    "交办记录待核对（1）",
+    "把「首次使用名册索引」改成「成员名册」。"
+  ],
+  "beforeDispatch": {
+    "limit": 1,
+    "goals": []
+  },
+  "discussion": [
+    "把「首次使用名册索引」改成「成员名册」。",
+    "",
+    "在个人空间保存或改写想法不会执行任务。曾经交办过的内容，请到对应的工程查看原单。",
+    "",
+    "交给工程",
+    "先选本机文字工程，核对后再交办。",
+    "想改软件，怎样另开工程项目？",
+    "修改想法",
+    "工程项目",
+    "复制我的想法",
+    "隐藏列表预览",
+    "展开讨论",
+    "回看最初的愿望与 1 条记录",
+    "暂时放下",
+    "撤回讨论",
+    "返回"
+  ],
+  "buttons": [
+    "交给工程",
+    "修改想法",
+    "工程项目",
+    "复制我的想法",
+    "隐藏列表预览",
+    "展开讨论",
+    "暂时放下",
+    "撤回讨论",
+    "返回"
+  ],
+  "noMatch": {
+    "projectList": [
+      "全部想法",
+      "交办记录待核对（1）",
+      "把「首次使用名册索引」改成「成员名册」。",
+      "双击查看原话和后续记录。",
+      "查看讨论",
+      "选择本机文字工程",
+      "要交办的原话",
+      "",
+      "把「首次使用名册索引」改成「成员名册」。",
+      "",
+      "点工程名称核对改动和剩余额度。确认前不会开单。",
+      "",
+      "首次使用 · 找到成员名册",
+      "2 份文件，剩余 1 张工单",
+      "取消"
+    ],
+    "projectRequestFields": [
+      "revision",
+      "session",
+      "topicId"
+    ],
+    "previewFields": [
+      "id",
+      "revision",
+      "session",
+      "topicId"
+    ],
+    "status": 409,
+    "error": [
+      "交给工程",
+      "",
+      "开项原件里找不到这段文字。请核对原词、空格和大小写。",
+      "",
+      "返回"
+    ],
+    "backToIdea": [
+      "把「首次使用名册索引」改成「成员名册」。",
+      "",
+      "在个人空间保存或改写想法不会执行任务。曾经交办过的内容，请到对应的工程查看原单。",
+      "",
+      "交给工程",
+      "先选本机文字工程，核对后再交办。",
+      "",
+      "正在核对交办记录…",
+      "",
+      "想改软件，怎样另开工程项目？",
+      "修改想法",
+      "工程项目",
+      "复制我的想法",
+      "隐藏列表预览",
+      "展开讨论",
+      "回看最初的愿望与 1 条记录",
+      "暂时放下",
+      "撤回讨论",
+      "返回"
+    ],
+    "ordersAfter": {
+      "limit": 1,
+      "goals": []
+    }
+  },
+  "counts": {
+    "register": {
+      "clicks": 8,
+      "confirmations": 2
+    },
+    "save": {
+      "clicks": 2,
+      "confirmations": 0
+    },
+    "revisit": {
+      "clicks": 3,
+      "confirmations": 0
+    },
+    "noMatch": {
+      "clicks": 3,
+      "confirmations": 0
+    }
+  },
+  "end": {
+    "limit": 1,
+    "goals": []
+  },
+  "ownerAccepted": false,
+  "sourcesIntact": true
+}

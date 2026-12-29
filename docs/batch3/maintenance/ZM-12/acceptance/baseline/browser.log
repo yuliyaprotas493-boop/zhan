@@ -1,0 +1,28 @@
+create 18396 ms，旧端口已关闭，新工作区已连接。
+return 7666 ms，旧端口已关闭，新工作区已连接。
+author visible 已交办
+author phase recorded
+Explicit default 403
+Explicit requested 403
+author 等待工程作者 · 第 1 轮 订单状态与帮助　已交办 已交办
+submitted visible 已交办
+submitted phase recorded
+submitted 正在核对回件 · 第 1 轮 订单状态与帮助　已交办 已交办
+restored visible 已交办
+restored phase recorded
+restored 正在核对回件 · 第 1 轮 订单状态与帮助　已交办 已交办
+reopen 10115 ms，旧端口已关闭，新工作区已连接。
+return 10137 ms，旧端口已关闭，新工作区已连接。
+review visible 已交办
+review phase recorded
+review 等待独审 · 第 1 轮 订单状态与帮助　已交办 已交办
+reopen 11415 ms，旧端口已关闭，新工作区已连接。
+return 8851 ms，旧端口已关闭，新工作区已连接。
+pause visible 需进工程查看
+pause phase attention
+pause 请在 V9 核对委托状态 订单状态与帮助　需进工程查看 需进工程查看
+old visible 需进工程查看
+old phase attention
+old 请在 V9 核对委托状态 双击查看原话和后续记录。 需进工程查看
+Three distinct underlying checkpoints are not distinguishable in the personal UI.
+Exit 1

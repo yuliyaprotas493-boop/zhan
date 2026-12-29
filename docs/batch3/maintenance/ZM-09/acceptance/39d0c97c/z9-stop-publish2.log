@@ -1,0 +1,17 @@
+test_stop_before_publish (stage_e.test_project_version_revocation.VersionWithdrawal.test_stop_before_publish) ... FAIL
+
+======================================================================
+FAIL: test_stop_before_publish (stage_e.test_project_version_revocation.VersionWithdrawal.test_stop_before_publish)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-11/backend/stage_e/test_project_version_revocation.py", line 39, in test_stop_before_publish
+    self.assertEqual(report["verdict"], "PASS")
+AssertionError: 'FAIL' != 'PASS'
+- FAIL
++ PASS
+
+
+----------------------------------------------------------------------
+Ran 1 test in 34.912s
+
+FAILED (failures=1)

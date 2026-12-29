@@ -1,0 +1,19 @@
+test_stop_before_publish (stage_e.test_project_version_revocation.VersionWithdrawal.test_stop_before_publish) ... ERROR
+
+======================================================================
+ERROR: test_stop_before_publish (stage_e.test_project_version_revocation.VersionWithdrawal.test_stop_before_publish)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-11/backend/stage_e/test_project_version_revocation.py", line 37, in test_stop_before_publish
+    project_acceptance.accept(host, gid, capsule)
+  File "/opt/zhan-history/site-11/backend/stage_e/project_acceptance.py", line 356, in accept
+    meta = _checked_delivery(host, gid, capsule)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-11/backend/stage_e/project_acceptance.py", line 342, in _checked_delivery
+    raise ValueError("verify current delivery first")
+ValueError: verify current delivery first
+
+----------------------------------------------------------------------
+Ran 1 test in 39.021s
+
+FAILED (errors=1)

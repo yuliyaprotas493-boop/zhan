@@ -1,0 +1,19 @@
+{
+  "goal": "g-916f06532c",
+  "trial": "acb8f45f7ceacdae8db638d98f52914730b6d0f2f022e0a447074bb57185d6bc",
+  "round": 1,
+  "original": "我补材料时写到一半手滑点了取消，刚写的就全没了，能不能先问问我是不是真的要放弃？",
+  "files": [
+    {
+      "path": "src/stage-e-genui/v9/DiscussionSheet.tsx",
+      "before": "44f5260f1358ee10321d1b50492ad528e3f5f3c602312a2a175c6614bbb0a7f8",
+      "after": "ad536c37e9931cddd37628676043980f2ab38ebbf67c2fd72a7aeb57aff16012"
+    }
+  ],
+  "reviewSignatures": 1,
+  "historyWaves": 1,
+  "manifest": null,
+  "evidence": "b7fb2c4cb70f95a4fcda5ee745a2736e4e7d6f131353772f3d1cc53fb61e8cd0",
+  "package": "45631bdf27d07684d9306fe3c30520f6c590757a17a09eee72b0bb775ab5bac9"
+}
+已核对离线记录和交付字节。当前权限、实时账本与本人签收仍须在原工作台核实。

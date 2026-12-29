@@ -1,0 +1,18 @@
+{
+  "revision": "17091ceb2b3bf9ab6f19927ab098130aebe932e1",
+  "chromium": "156.0.8078.79",
+  "fixture": true,
+  "goal": "g-56d7fa23f5",
+  "order": "451d2c7ed1dc4e5b1043a7a57d935708aaa7da5f6e60e34e75bd8f2803db2d8d",
+  "trial": "4eb7fa98019beb67083fd1671b4a70c78945859cc66e58a57ec6c1600dc91711",
+  "offline": {
+    "goal": "g-56d7fa23f5",
+    "trial": "4eb7fa98019beb67083fd1671b4a70c78945859cc66e58a57ec6c1600dc91711",
+    "sourceCount": 3,
+    "changedCount": 2,
+    "trialArchiveSha256": "e12f6d4ab01ea86bf6873220c221a658731686a35b69a4c67111ee3648c16fb0"
+  },
+  "receipts": 5,
+  "ownerAccepted": false,
+  "previousDraftFound": false
+}

@@ -1,0 +1,11 @@
+96aef4d3981b7591b475cf0f88efeb019e0fea78 ddd49c29e03e096bf1e61ddac9fb5dfe50931bfbebdd1a0653d64dd4baabbb97 217 files and manifest matched
+Authorized g-4380199c0b source 79b8116ddba427b5ef5212da202aeaed50d967f8526a5cc3c51dbc8497cd8cdf wish 527936e34c268513bd5c9c1daaa6d2ccfeab2caf018a170de2b82563c3d2900c mandate 394e7ec2f99511306e65aec2758c9419a4f8f0c33a1d21edcf83a3755393611a seats 7
+Verified 36 files 87f44477a7b50bc913c79439b01b572b52e7801b
+Settled proposal-1-1 decision 239 52313dbaffb811db65cead533397fbc033d383a7c342389dfefc81c4e23b3492
+proposal-1-1 request 8d5898009285a32851c6ecadf2ad9e6d8463c2d63e4d1a57df13cc7d9abb39ec response b83b4520379b6582f8075ca2fa35db3d60a150785fee54a4ab4e2f7fb6aac9ef
+Stopped ValueError 无法确认用户要改变这个操作。
+local_author.py 262 propose
+action_author.py 162 plan
+local_author.py 56 _require
+Limits 12 calls 49152 tokens. Unknown usage 0
+Settled 1 calls 239 tokens, zero pending. No trial, review, file, approval or acceptance.

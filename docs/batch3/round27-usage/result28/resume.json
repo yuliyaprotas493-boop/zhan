@@ -1,0 +1,32 @@
+{
+  "revision": "a9728f328f08e3d5706c47f3bfda72c31ccbd7c2",
+  "sha256": "b17b16342a82c458c61cf14e4ad86063a303050f8e7e2bffdb58fe0cae1bae05",
+  "chromium": "156.0.8078.79",
+  "text": "帮我找出并删除重复文件",
+  "answer": "只查重，不删除",
+  "posts": [
+    "intent-preview",
+    "deliberations",
+    "events",
+    "intent-preview",
+    "goals"
+  ],
+  "errors": [],
+  "afterAnswer": "帮我找出并删除重复文件\n\n你特别提到　不删除\n\n这次讨论有了补充，不能直接按原话派工。讨论中的回答不会自动开工，也不会取消已经交办的任务。\n\n查看能办的事\n能办理查找重复文件、生成校验清单、交接核对。不会修改原件。\n修改想法\n复制我的想法\n隐藏列表预览",
+  "offerAfterAnswer": false,
+  "backdrop": "全部想法\n",
+  "goalsBeforeStart": 0,
+  "receiptsBeforeStart": 0,
+  "reopened": "帮我找出并删除重复文件\n\n你特别提到　不删除\n\n这个项目已有一单查重，可以直接查看。这次讨论没有派工。\n\n查看查重进度\n修改想法\n复制我的想法\n隐藏列表预览",
+  "existing": true,
+  "sameGoal": true,
+  "linked": true,
+  "reoffer": false,
+  "team": "本单分工\n\n停在独审，当前没有可签署的独审员。\n\n文件核验员 1　已核验 1 份\n文件核验员 2　已核验 1 份\n文件核验员 3　已核验 1 份\n项目汇总负责人　负责汇总，尚未提交\n\n本单已记录独审通过的原件 0/3 份。",
+  "goals": 1,
+  "receipts": 3,
+  "goalStatus": "awaiting_review",
+  "samplesUnchanged": true,
+  "blocked": 0,
+  "verbatimInWork": "private/.decisions"
+}

@@ -1,0 +1,443 @@
+[
+  {
+    "repo": "openai/symphony",
+    "revision": "be10a1b79df723d6d7612b5651c8522704dafb2e",
+    "committed": "2026-09-15T22:12:07Z",
+    "license": "Apache-2.0",
+    "archived": false,
+    "files": [
+      {
+        "path": "elixir/lib/symphony_elixir/orchestrator.ex",
+        "blob": "b52e991c08ac14d1d5c1c4e6f63e33c35f35bb8c",
+        "lines": [
+          190,
+          195
+        ],
+        "title": "实现"
+      },
+      {
+        "path": "elixir/test/symphony_elixir/core_test.exs",
+        "blob": "1263601cdcc106b92a371084fef0198926ac5846",
+        "lines": [
+          1141,
+          1179
+        ],
+        "title": "测试"
+      },
+      {
+        "path": "elixir/lib/symphony_elixir/orchestrator.ex",
+        "blob": "b52e991c08ac14d1d5c1c4e6f63e33c35f35bb8c",
+        "lines": [
+          907,
+          928
+        ],
+        "title": "另见"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+        "lines": [
+          1,
+          16
+        ],
+        "title": "Apache-2.0"
+      },
+      {
+        "path": "NOTICE",
+        "blob": "4face8c22b6bfaa19bbc37ad10294a916fe8e7da",
+        "lines": [
+          1,
+          12
+        ],
+        "title": "NOTICE"
+      }
+    ]
+  },
+  {
+    "repo": "Aider-AI/aider",
+    "revision": "5dc9490bb35f9729ef2c95d00a19ccd30c26339c",
+    "committed": "2026-05-22T14:02:20Z",
+    "license": "Apache-2.0",
+    "archived": false,
+    "files": [
+      {
+        "path": "aider/coders/base_coder.py",
+        "blob": "56613782b02e756085d930554b8f9deeadeebb28",
+        "lines": [
+          1616,
+          1623
+        ],
+        "title": "实现"
+      },
+      {
+        "path": "tests/basic/test_commands.py",
+        "blob": "406e928ebf2deb6145c18c943934c9502e705606",
+        "lines": [
+          1127,
+          1144
+        ],
+        "title": "测试"
+      },
+      {
+        "path": "aider/coders/base_coder.py",
+        "blob": "56613782b02e756085d930554b8f9deeadeebb28",
+        "lines": [
+          933,
+          944
+        ],
+        "title": "另见"
+      },
+      {
+        "path": "LICENSE.txt",
+        "blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+        "lines": [
+          1,
+          17
+        ],
+        "title": "Apache-2.0"
+      }
+    ]
+  },
+  {
+    "repo": "SWE-agent/SWE-agent",
+    "revision": "3ea751c087f32b16e039a2233dd6eefecef325d5",
+    "committed": "2026-07-16T15:21:18Z",
+    "license": "MIT",
+    "archived": false,
+    "files": [
+      {
+        "path": "sweagent/agent/reviewer.py",
+        "blob": "546441ef2f85fd8f1f09d45c9dea541cbd854b94",
+        "lines": [
+          603,
+          630
+        ],
+        "title": "实现"
+      },
+      {
+        "path": "tests/test_agent.py",
+        "blob": "dc0e610ec578d9bcae70e6ba2dad5f7824870b30",
+        "lines": [
+          80,
+          108
+        ],
+        "title": "测试"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "e702436e21844c5c519de31ab68277a6d3b427d9",
+        "lines": [
+          1,
+          16
+        ],
+        "title": "MIT"
+      }
+    ]
+  },
+  {
+    "repo": "OpenHands/OpenHands",
+    "revision": "0451ea0a9d616bdd23297fc439e4b4eed999dc8a",
+    "committed": "2026-12-28T12:01:09Z",
+    "license": "MIT",
+    "archived": false,
+    "files": [
+      {
+        "path": "src/hooks/use-load-older-events.ts",
+        "blob": "b765b323a6f0f37782ac949f5349aa1878132bcd",
+        "lines": [
+          130,
+          155
+        ],
+        "title": "实现"
+      },
+      {
+        "path": "__tests__/hooks/use-load-older-events.test.tsx",
+        "blob": "c53a1f8cd6fd2f94fbad5b07185bc6d014a69924",
+        "lines": [
+          510,
+          553
+        ],
+        "title": "测试"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "f6f60f52368bcc96f82fbe59ec65049c2c3af9db",
+        "lines": [
+          1,
+          16
+        ],
+        "title": "MIT"
+      }
+    ]
+  },
+  {
+    "repo": "langchain-ai/langgraph",
+    "revision": "5069018864d5f07dd862dce5deceed63de5523da",
+    "committed": "2026-12-29T05:08:28Z",
+    "license": "MIT",
+    "archived": false,
+    "files": [
+      {
+        "path": "libs/langgraph/langgraph/pregel/_loop.py",
+        "blob": "426258c00519c85ecd60a2837492b3f113ba56f0",
+        "lines": [
+          1071,
+          1108
+        ],
+        "title": "实现"
+      },
+      {
+        "path": "libs/langgraph/tests/test_strict_resume.py",
+        "blob": "22c98436b09bccb031fd4fde54a41a6aa28292f5",
+        "lines": [
+          90,
+          125
+        ],
+        "title": "测试"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "fc0602feecdd6748623c852ab534e1ca612673c7",
+        "lines": [
+          1,
+          16
+        ],
+        "title": "MIT"
+      }
+    ]
+  },
+  {
+    "repo": "temporalio/sdk-python",
+    "revision": "0d5b2307c06bba97aa0ddb9e1a42950ceca00062",
+    "committed": "2026-12-28T21:43:32Z",
+    "license": "MIT",
+    "archived": false,
+    "files": [
+      {
+        "path": "temporalio/worker/_activity.py",
+        "blob": "fea58a9751c959965ddf0bba3b3955d10aa35a38",
+        "lines": [
+          241,
+          267
+        ],
+        "title": "实现"
+      },
+      {
+        "path": "tests/worker/test_activity.py",
+        "blob": "efe1512902d9509e1a0323e95d6d47daea8d7964",
+        "lines": [
+          906,
+          941
+        ],
+        "title": "测试"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "c7f1b9e7e809f4134614fdd5bd1b00c5e3a8df87",
+        "lines": [
+          1,
+          16
+        ],
+        "title": "MIT"
+      }
+    ]
+  },
+  {
+    "repo": "dbos-inc/dbos-transact-py",
+    "revision": "92efdb3172cfb81fc9c83e313e062642dda1b11a",
+    "committed": "2026-12-21T19:27:16Z",
+    "license": "MIT",
+    "archived": false,
+    "files": [
+      {
+        "path": "dbos/_sys_db.py",
+        "blob": "852138df866a2a6040255c196006c19032057c9a",
+        "lines": [
+          6829,
+          6865
+        ],
+        "title": "实现"
+      },
+      {
+        "path": "tests/test_queue.py",
+        "blob": "7ed5a68cc8dbdd154e4583b34a1bd820d3da3eb5",
+        "lines": [
+          2783,
+          2817
+        ],
+        "title": "测试"
+      },
+      {
+        "path": "dbos/_recovery.py",
+        "blob": "cc74b10645374c3c6801f637fa23578e3e497d38",
+        "lines": [
+          32,
+          43
+        ],
+        "title": "另见"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "fbfc96becbfce6026378db95a29dc68a6bfb3979",
+        "lines": [
+          1,
+          16
+        ],
+        "title": "MIT"
+      }
+    ]
+  },
+  {
+    "repo": "actions/runner",
+    "revision": "55f52e57985ab40b2bce0e5747564787525abaae",
+    "committed": "2026-12-16T14:57:26Z",
+    "license": "MIT",
+    "archived": false,
+    "files": [
+      {
+        "path": "src/Runner.Listener/JobDispatcher.cs",
+        "blob": "dcc896633aa7043bb0970210dd2e54082893e9d1",
+        "lines": [
+          393,
+          411
+        ],
+        "title": "实现"
+      },
+      {
+        "path": "src/Test/L0/Listener/JobDispatcherL0.cs",
+        "blob": "a160ffba2c0a7314bbc4ff651ac2e08862944c8b",
+        "lines": [
+          163,
+          216
+        ],
+        "title": "测试"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "f97f5c674845bbb3a82cea59afcc307d43acb072",
+        "lines": [
+          1,
+          16
+        ],
+        "title": "MIT"
+      }
+    ]
+  },
+  {
+    "repo": "openai/codex",
+    "revision": "cfbdbdcc4a6308425c91e70d30fca332f1bdd530",
+    "committed": "2026-12-28T16:19:28Z",
+    "license": "Apache-2.0",
+    "archived": false,
+    "files": [
+      {
+        "path": "codex-rs/core/src/tasks/review.rs",
+        "blob": "709304e08cea4b7b1d52c28c77dc149dec4ae1e8",
+        "lines": [
+          157,
+          181
+        ],
+        "title": "实现"
+      },
+      {
+        "path": "codex-rs/core/tests/suite/review.rs",
+        "blob": "d77bfe3bb3ae7167d4965fee3578cc007101aaf3",
+        "lines": [
+          408,
+          425
+        ],
+        "title": "测试"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "4606e72e042564097e8780d66c1d4dcb611869bd",
+        "lines": [
+          1,
+          16
+        ],
+        "title": "Apache-2.0"
+      },
+      {
+        "path": "NOTICE",
+        "blob": "2805899d56d0332d175cfc613c67d45d6f006db7",
+        "lines": [
+          1,
+          6
+        ],
+        "title": "NOTICE"
+      }
+    ]
+  },
+  {
+    "repo": "SWE-bench/SWE-bench",
+    "revision": "02e7a74ffd0b707aab73d203fe87bdc7c76afc8e",
+    "committed": "2026-09-02T01:50:34Z",
+    "license": "MIT",
+    "archived": false,
+    "files": [
+      {
+        "path": "swebench/harness/grading.py",
+        "blob": "39174d64aef5c3cc211b27124af5966349d1aa8c",
+        "lines": [
+          309,
+          325
+        ],
+        "title": "实现"
+      },
+      {
+        "path": "tests/test_grading_skipped.py",
+        "blob": "b9d262f5d58e348b4acb2ab23a0f37ca613cab25",
+        "lines": [
+          45,
+          62
+        ],
+        "title": "测试"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "969657c73e7be4c9a796dfac715fb0d57b2acf8a",
+        "lines": [
+          1,
+          16
+        ],
+        "title": "MIT"
+      }
+    ]
+  },
+  {
+    "repo": "OpenHands/software-agent-sdk",
+    "revision": "de083aaac0ffa744f25bca5ff09adcd10b892a57",
+    "committed": "2026-12-28T09:04:55Z",
+    "license": "MIT",
+    "archived": false,
+    "files": [
+      {
+        "path": "openhands-sdk/openhands/sdk/conversation/state.py",
+        "blob": "cef2657cc2871fff8bfcf399369ed5548acfcb3d",
+        "lines": [
+          409,
+          429
+        ],
+        "title": "实现"
+      },
+      {
+        "path": "tests/sdk/conversation/test_state_damaged_event_log.py",
+        "blob": "f856127e46cab335e27aa8b99481c4247f702709",
+        "lines": [
+          95,
+          115
+        ],
+        "title": "测试"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "b0bd86a6335a564bd3766666bebbf014fd6a8013",
+        "lines": [
+          1,
+          16
+        ],
+        "title": "MIT"
+      }
+    ]
+  }
+]

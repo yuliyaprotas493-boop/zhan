@@ -1,0 +1,24 @@
+{
+  "goal": "g-b3f7b4706a",
+  "trial": "7c99a46c57941010c766e00d89e2e586fea0a3bd2ffbc3ddac2280c0868ed140",
+  "round": 1,
+  "original": "我用键盘按 Esc 关掉菜单后总得重新按好几次 Tab，能不能让焦点回到刚才打开菜单的“菜单与对话”按钮上？",
+  "files": [
+    {
+      "path": "src/stage-e-genui/v9/ShellChrome.tsx",
+      "before": "89e3bcca0fbaafbf1575d36510ffc3fa49f5e9f7b81f3fc70ebf9b2ae01e0cc6",
+      "after": "6a74c33c29991f090f61653fa34599e97b01c73cea542a6335d497b6b80e583d"
+    },
+    {
+      "path": "src/stage-e-genui/v9/useMuseV9State.ts",
+      "before": "316bbbb0e41b99bb3bf23f73cbedbb6ea8c7f96a84be0bffd03fb0d13f236820",
+      "after": "ca96d692f7f959fde92dfdcb6cb21acbece43985d3af79f800ce784ef804d1a9"
+    }
+  ],
+  "reviewSignatures": 5,
+  "historyWaves": 2,
+  "manifest": "c268b67256e29a56b5c9caf29e9dcdcb6c67394576ffd0882011480db0272120",
+  "evidence": "812557b2f6297797777e83199063ad37567cd7220daf49d9da0ce4c0dd76b829",
+  "package": "a46b5d1f4283ca4bdd351b8d842940e8feba125344c9c0faf6644325e02cbecd"
+}
+已核对离线记录和交付字节。当前权限、实时账本与本人签收仍须在原工作台核实。

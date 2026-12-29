@@ -1,0 +1,11 @@
+installed {'mode': 'linux-project-v1', 'revision': 'f8aff785b73ae9bdb9d6e6f9e7421ada5cb565ff', 'manifestSha256': 'ca3d57d28e7afe286dbc7e1b82edb3be5762ebcaf2d806272603a8243b507d06', 'files': 259}
+test_choices_do_not_load_other_sources_or_carry_an_old_revision (__main__.EngineeringHandoff.test_choices_do_not_load_other_sources_or_carry_an_old_revision) ... ok
+test_creation_and_cold_retry_spend_one_slot (__main__.EngineeringHandoff.test_creation_and_cold_retry_spend_one_slot) ... ok
+test_interrupted_after_creation_preserves_project_without_a_grant_to_resend (__main__.EngineeringHandoff.test_interrupted_after_creation_preserves_project_without_a_grant_to_resend) ... ok
+test_large_source_is_accepted_only_by_the_import_route (__main__.EngineeringHandoff.test_large_source_is_accepted_only_by_the_import_route) ... ok
+test_revocation_between_preview_and_handoff (__main__.EngineeringHandoff.test_revocation_between_preview_and_handoff) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 35.281s
+
+OK

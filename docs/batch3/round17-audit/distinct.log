@@ -1,0 +1,6 @@
+test_distinct_requests_race_for_one_order (test_costs_blackbox.CostComparisonBlackBox.test_distinct_requests_race_for_one_order) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 1.899s
+
+OK

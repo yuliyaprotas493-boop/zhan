@@ -1,0 +1,28 @@
+{
+  "testOnly": true,
+  "userAccepted": false,
+  "original": {
+    "i18n/zh-CN.json": "7e5dcb62e3826dddde8480ebf850076bd548a62d8401348e20ff3803d7e4221f",
+    "help.md": "75c8a15ac5765f50b86f49aa43f21b24abbcb40421bc2246340623a0904e561a",
+    "i18n/en.json": "e01e42a4f374fd8fb1bc592fe89d7add4f71318d9580d27bb097c75433bad709"
+  },
+  "expected": {
+    "i18n/zh-CN.json": "4bb3c4d2f144160f40467c6c1d821bdac866b496261aba8712ae3ef364770522",
+    "help.md": "c882617a9f65eb0c40e90fbca2f87c99da8b8a6fb2a9fc15b01a4ae97b97f56e",
+    "i18n/en.json": "e01e42a4f374fd8fb1bc592fe89d7add4f71318d9580d27bb097c75433bad709"
+  },
+  "actual": {
+    "help.md": "c882617a9f65eb0c40e90fbca2f87c99da8b8a6fb2a9fc15b01a4ae97b97f56e",
+    "i18n/en.json": "e01e42a4f374fd8fb1bc592fe89d7add4f71318d9580d27bb097c75433bad709",
+    "i18n/zh-CN.json": "4bb3c4d2f144160f40467c6c1d821bdac866b496261aba8712ae3ef364770522"
+  },
+  "goal": "g-f74754dec5",
+  "round": 1,
+  "keys": [
+    "paid",
+    "refunded"
+  ],
+  "amount": "6.50",
+  "allBytesMatch": true,
+  "englishUnchanged": true
+}

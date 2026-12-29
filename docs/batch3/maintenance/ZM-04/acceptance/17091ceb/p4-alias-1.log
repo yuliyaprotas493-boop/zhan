@@ -1,0 +1,21 @@
+test_ordinary_retry_revoked_while_waiting_must_not_bind_alias (stage_e.test_ordinary_intake_wait.OrdinaryIntakeWait.test_ordinary_retry_revoked_while_waiting_must_not_bind_alias) ... ok
+test_ordinary_retry_while_authorized_binds_only_one_alias (stage_e.test_ordinary_intake_wait.OrdinaryIntakeWait.test_ordinary_retry_while_authorized_binds_only_one_alias) ... ok
+test_committed_handoff_survives_loss_of_the_pointer_write (stage_e.test_personal_projection.PersonalProjection.test_committed_handoff_survives_loss_of_the_pointer_write) ... ok
+test_exact_paths_and_explicit_scope (stage_e.test_personal_projection.PersonalProjection.test_exact_paths_and_explicit_scope) ... ok
+test_queued_before_revocation_reads_no_notes (stage_e.test_personal_projection.PersonalProjection.test_queued_before_revocation_reads_no_notes) ... ok
+test_concurrent_submit_lost_reply_cold_reopen_then_rewrite (stage_e.test_intake_scope_qa.IntakeScopeQA.test_concurrent_submit_lost_reply_cold_reopen_then_rewrite) ... ok
+test_crash_after_commit_before_projection_preserves_one_order (stage_e.test_intake_scope_qa.IntakeScopeQA.test_crash_after_commit_before_projection_preserves_one_order) ... ok
+test_cross_project_preview_and_quota_are_not_transferable (stage_e.test_intake_scope_qa.IntakeScopeQA.test_cross_project_preview_and_quota_are_not_transferable) ... ok
+test_explicit_scope_only_current_text_reaches_the_author (stage_e.test_intake_scope_qa.IntakeScopeQA.test_explicit_scope_only_current_text_reaches_the_author) ... ok
+test_last_grant_check_rolls_back_pending_payload_and_quota (stage_e.test_intake_scope_qa.IntakeScopeQA.test_last_grant_check_rolls_back_pending_payload_and_quota) ... ok
+test_pending_payload_check_and_retirement_on_publication (stage_e.test_intake_scope_qa.IntakeScopeQA.test_pending_payload_check_and_retirement_on_publication) ... ok
+test_personal_revoke_before_registration_never_stores_the_text (stage_e.test_intake_scope_qa.IntakeScopeQA.test_personal_revoke_before_registration_never_stores_the_text) ... ok
+test_stale_visibility_and_both_live_grants (stage_e.test_intake_scope_qa.IntakeScopeQA.test_stale_visibility_and_both_live_grants) ... ok
+test_unsent_preview_expires_with_the_session (stage_e.test_intake_scope_qa.IntakeScopeQA.test_unsent_preview_expires_with_the_session) ... ok
+test_owner_only_current_verified_version_and_one_choice (stage_e.test_owner_return.OwnerReturn.test_owner_only_current_verified_version_and_one_choice) ... ok
+test_rework_restarts_with_original_and_feedback_not_approval (stage_e.test_owner_return.OwnerReturn.test_rework_restarts_with_original_and_feedback_not_approval) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 140.662s
+
+OK

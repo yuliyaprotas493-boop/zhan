@@ -1,0 +1,19 @@
+{
+ "binding": {
+  "goal": "g-f10c933102",
+  "capsule": "b1202b3520f69d6d856cc037273daadd6c0ce3edac57af1b701e445fa36b9e0b",
+  "rehearsal": true,
+  "artifacts": {
+   "file-1": "2fff9325ff78623530c40e0931c0bb88bba763b934e3d6df6fc019dfcfb57453",
+   "file-2": "e7aa12b3bb785409cbc0080ae94438d02367865bd67352cee4f6d5360c22f729",
+   "index": "6cbd5f8f6662b5ae3d9632432a7e0444fb338aa61aa6e6b408befb048b54c8fc"
+  }
+ },
+ "at": "2026-12-26T08:18:28.448514+00:00",
+ "experience": {
+  "i-ab6a5952543845438e16733096de0ae7": "exp_eb67e4c0cd4d4701bd857fb04da356d1",
+  "i-cdd5832eb71d45a59b22232be91cb359": "exp_c6b3013d5ce9493abcfbf0df90776b57",
+  "i-f0a759e153094cafbfe091e4d17c62e2": "exp_d65a438f11324224ac9a2d16f40e5b72"
+ },
+ "pending": false
+}

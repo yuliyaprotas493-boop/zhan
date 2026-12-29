@@ -1,0 +1,16 @@
+create 9570 ms，旧端口已关闭，新工作区已连接。
+return 2592 ms，旧端口已关闭，新工作区已连接。
+Saved and revisited the original instruction without dispatch
+Recorded without opening a project.
+Cancelled with original note and unused quota
+commissions/open 12279 ms，旧端口已关闭，新工作区已连接。
+Opened and dispatched g-b80bfacd91
+下载请求 action 200
+pause {'id': 'g-b80bfacd91', 'status': 'paused', 'paused': True}
+下载请求 action 200
+resume {'id': 'g-b80bfacd91', 'status': 'running', 'paused': False}
+Actual delivery visible 21294 ms
+下载请求 trial-copy 200
+下载请求 archive 200
+下载请求 proof 200
+Both Git patches applied, trial reconstructed and no acceptance.

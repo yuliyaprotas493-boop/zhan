@@ -1,0 +1,16 @@
+Mandate 3fa6f828cc4a2d460fd13b49d4d8a379f1017ad6679d012651c75c211f1b5f9c baseline 8caa42202ded7064734dc4d8a72e3819a491fe23eb8d473ccb0710f4b480a895 original a97ff2eb325cbca6c1b21d0c8f5ed214ad847fd4ca9e5fbae96aaeec7c926d41
+Authorized project samples files 32 seats 7
+Stopped {'reason': 'proposal'}
+History count 2
+Settled proposal-1-1 decision 321 abcf641803f648aaf4d44131218eea542e4e19e0c206435878983e9cd16234ec
+proposal-1-1 {'operation': '按线索检索已有内容', 'subject': '菜单与对话', 'understanding': '用户希望在关闭菜单后，焦点能自动回到‘菜单与对话’按钮上，以避免需要多次按 Tab 来重新聚焦。'}
+Settled proposal-1-2 architecture 1191 848eab7754c8ee090df7b3858bdbb73f6e355ae5b32dbde73cf81d6fb2671507
+proposal-1-2 {'locations': '没有足够依据', 'rationale': '没有找到与焦点管理相关的字段或状态', 'acceptance': ["按下 Esc 关闭菜单后，焦点应自动回到 '菜单与对话' 按钮", "点击 '菜单与对话' 按钮后，焦点应保持在该按钮上，直到主动切换焦点"]}
+Replay stopped ValueError 本机提案不完整或无法核对。
+stop.py 23 <module>
+local_author.py 244 propose
+guided_author.py 220 plan
+local_author.py 50 _require
+No submitted proposal, trial, decision, delivery or acceptance
+[('proposal', 321, 'settled', 'settled', 0, None), ('proposal', 1191, 'settled', 'settled', 0, None)]
+No trial or delivery requests, original 32 blobs intact

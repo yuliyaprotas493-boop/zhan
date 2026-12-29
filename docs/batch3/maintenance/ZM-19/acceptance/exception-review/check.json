@@ -1,0 +1,99 @@
+{
+  "checks": {
+    "ctrl_c": {
+      "before_reopen": {
+        "directories": 0,
+        "prepared": true,
+        "published": false
+      },
+      "final_directories": 0,
+      "reopen": [
+        "Mismatch",
+        "Mismatch"
+      ]
+    },
+    "hard_exit": {
+      "before_reopen": {
+        "directories": 1,
+        "prepared": true,
+        "published": false
+      },
+      "final_directories": 1,
+      "reopen": [
+        "complete_copy",
+        "complete_copy"
+      ],
+      "same_inode": true
+    },
+    "io_error": {
+      "before_reopen": {
+        "directories": 0,
+        "prepared": true,
+        "published": false
+      },
+      "final_directories": 0,
+      "reopen": [
+        "Mismatch",
+        "Mismatch"
+      ]
+    },
+    "moved": {
+      "before_reopen": {
+        "directories": 1,
+        "prepared": true,
+        "published": true
+      },
+      "final_directories": 1,
+      "recreated": false,
+      "reopen": [
+        "complete_copy",
+        "complete_copy"
+      ],
+      "same_inode": true,
+      "while_moved": "Mismatch"
+    },
+    "partial": {
+      "before_reopen": {
+        "directories": 1,
+        "prepared": false,
+        "published": false
+      },
+      "final_directories": 1,
+      "reopen": [
+        "complete_copy",
+        "complete_copy"
+      ],
+      "same_inode": true
+    },
+    "replaced": {
+      "before_reopen": {
+        "directories": 1,
+        "prepared": true,
+        "published": true
+      },
+      "final_directories": 1,
+      "recreated": false,
+      "reopen": [
+        "complete_copy",
+        "complete_copy"
+      ],
+      "same_inode": true,
+      "while_moved": "Mismatch"
+    },
+    "wrong_prefix": {
+      "before_reopen": {
+        "directories": 1,
+        "prepared": false,
+        "published": false
+      },
+      "final_directories": 1,
+      "prefix_preserved": true,
+      "reopen": [
+        "Mismatch",
+        "Mismatch"
+      ],
+      "same_inode": false
+    }
+  },
+  "commit": "f56acfd6750a3c846ffe233910d1d5ee4c27756e"
+}

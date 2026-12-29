@@ -1,0 +1,41 @@
+{
+  "protocol": "zhan.engineering.judgement.v3",
+  "trial": "0301324a60614be3b7d22b5b632c9c3bf37a868b09d986d2026ca1a8eaca86b5",
+  "engine": "225794cf9ed2f24457896638ef6d3f7ba450aba760e6326dced9e5be26a05eb3",
+  "calls": 1,
+  "maxTotal": 12288,
+  "paidLimit": 0,
+  "maxOutput": 256,
+  "coverage": [
+    {
+      "first": 1,
+      "last": 29,
+      "files": [
+        "src/stage-e-genui/v9/Wishes.tsx"
+      ]
+    }
+  ],
+  "grant": "adb8536ef3c6934c555193cd91f35647f3ae3e8f656dfca83bb791eceadea9c6",
+  "priorUsage": {
+    "attempt": 1,
+    "calls": 1,
+    "engine": "qwen3-4b",
+    "elapsedMs": 973094,
+    "prompt": 2462,
+    "completion": 127,
+    "total": 2589
+  },
+  "citations": [
+    "src/stage-e-genui/v9/Wishes.tsx:241-244",
+    "src/stage-e-genui/v9/IdeaOrders.tsx:75-80",
+    "src/stage-e-genui/v9/IdeaOrders.tsx:93-110",
+    "src/stage-e-genui/v9/IdeaOrders.tsx:145-157"
+  ],
+  "fullFilesInEvidence": {
+    "src/stage-e-genui/v9/Wishes.tsx": 20968,
+    "src/stage-e-genui/v9/IdeaOrders.tsx": 9176
+  },
+  "inferenceTimeoutSeconds": [
+    2340
+  ]
+}

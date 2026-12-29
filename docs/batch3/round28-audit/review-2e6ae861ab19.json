@@ -1,0 +1,81 @@
+{
+  "acceptance": [
+    "「全局」列表为空时能看见说明，点击入口能回到「任务」。",
+    "有内容时仍能打开原条目，返回不会创建或修改任务。"
+  ],
+  "baseline": "9a6ec99f16ecac0b98603ea6b28d8970e1333901a2096f5e622ba2343be43b54",
+  "check": {
+    "authorship": {
+      "calls": [
+        {
+          "context": "0c7aded9b78ee7d55e82864f7e22fb1699653b232f54f49d90f9032e37ca4bd7",
+          "fact": "fact_92b23c4569da47b6b5e5e1b9341d380f",
+          "order": "5b26e4eed392adadc39d2d7fbb9f623ea8a5bdbf90b23ffc6faf0ec607a99d93",
+          "receipt": "4c8f59475f36cc3d24474152c1a5a4ee0fab2ae1dff615e2bf693dd8b3e6e498",
+          "sha256": "624b1cba983647a41f274b36851082d34647796dcb65cda01acc5b1160ee401d",
+          "tokens": 223,
+          "unit": "proposal-1-1"
+        }
+      ],
+      "decision": "86080715d88f630b363302406630ad5ec8217aeda441a0caf398025b62e0e536",
+      "independentEvidence": "d8c76c8249c491788c6606a54fd6bc9d95c3fa920e250b20ff4055ad99e9444c",
+      "mandate": "11cd7d7fb5b28cf06300aa4a045445aab1caa7820f975d64048d911521b585b8",
+      "trial": "a0159ae7dd8b61e93273c2f31bfbe8490b27e69826b11c3c16e7dfa35882104a"
+    },
+    "bundle": {
+      "artifact_digest": "b2458906f5a0efa86a76fd4d78f10d7dab2b22ef1bf3e3f53d414a49e531b9ab",
+      "candidate_ref": "6589f4e4234850c828ce89937487d0b187be92a39fc2b8ab1b320ce12f18abc9",
+      "contract_ref": "345f3a9762b92202c6141404d0be4c37bdbfa718653b0cb2498cc33b6304a340",
+      "evidence_refs": [
+        "9b17a5d58cc94ef9a21fa250f0ac9db65bdd9615b1988e4dfec184eeadded9c5"
+      ],
+      "history_ref": "1dbbcbe56d1526dafefeaaa9a98757d0d6c534f25f7f5514fa8ca6b44841e231",
+      "manifest_ref": "362a73cff9b6bf712a12e948451a3bf63fc4b4a268bbb6dd44d214f80386fa52"
+    },
+    "inputs": [
+      {
+        "ref": "8b6671d4d23aa7db13ce36426104cc7e3def1292f520b2e624ec37623012f0c1",
+        "sha256": "b625912a38a9b3120c9fbf5009a0f5e5bcc51ab57550c4c74d5d8f3fd93b4396",
+        "size": 15039
+      }
+    ],
+    "key": {
+      "attempt_id": "g-9f97eac623.file-1.a1",
+      "goal_id": "g-9f97eac623",
+      "invocation_id": "i-dbcc698cbc9b41c7b18fba8f9ba32e9a",
+      "org_id": "org_0423b47605c44109b741e102f97dd9c7",
+      "project_id": "p-e9e0d8196f2d69d6a940089e",
+      "revision": 1,
+      "unit_id": "file-1"
+    },
+    "method": "changes.python-literal-splice.v1",
+    "output_sha256": "2e1f14f10193e0177bd68d8a60afa7c996b8057112c2726932741f56f36309c1",
+    "receipt_sha256": "20f515afe5e0e0cfd4e6eb84c7c67bb73c59987956a7580a4fff7d491ea761af"
+  },
+  "check_ref": "92c13ce2aced0ef60c9beca7a55b429ecd9cceb3f8ee81239d6f8cacf4e94c81",
+  "clauses": {
+    "content": {
+      "constraints": [],
+      "text": "核验指定文件及授权操作的输出摘要"
+    }
+  },
+  "original": "我刚用绽，点进全局只见一片空白，还以为卡住了。没东西时能在中间告诉我一声，让我点一下就回到任务页吗？",
+  "output": [
+    "work/g-9f97eac623/candidate/src/stage-e-genui/v9/SpaceViews.tsx"
+  ],
+  "plan_ref": "ad803698e308c3cbcfa451b48df5044f7846ee5e8d3ac0aca947f09119180d3b",
+  "protocol": "zhan.development.approval.v1",
+  "public_key": "34b0e2ebeedbef2e3d5ef847e5ce722b7998197bb2355ede05fffbb42c0f5690",
+  "reviewer": {
+    "family": "gpt-6",
+    "instance": "r28-independent-audit-blank40",
+    "member": "mem_r28_audit_blank40"
+  },
+  "scope": {
+    "org_id": "org_0423b47605c44109b741e102f97dd9c7",
+    "project_id": "p-e9e0d8196f2d69d6a940089e",
+    "project_root_digest": "7dc371223255c2990c8e0e6a79a4f96e094b16a6de4d1d948f729296789315b3"
+  },
+  "signing_means": "I independently checked the trial, its evidence and the exact written change against this goal. This is not user acceptance.",
+  "trial": "a0159ae7dd8b61e93273c2f31bfbe8490b27e69826b11c3c16e7dfa35882104a"
+}

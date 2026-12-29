@@ -1,0 +1,25 @@
+blank40 156.0.8078.79
+360 '这里暂时没有内容\n回到任务' {'x': 115.984375, 'y': 277.1875, 'width': 128.015625, 'height': 36}
+Returned via tap to empty task view
+320 '这里暂时没有内容\n回到任务' {'x': 95.984375, 'y': 277.1875, 'width': 128.015625, 'height': 36}
+Returned via Enter to empty task view
+Unexpected requests or page errors []
+PASS
+Live mobile kit ../zhan-local ['成果', '成果', '当前没有可查看的成果\n\n本次演练没有独立审查员，核对后会停在待审。要拿到报告，请在新建演练时指定审查员。\n\n只讨论过的想法，可以在右下角菜单按原话搜索。\n\n回到任务', ['回到任务']]
+Live mobile kit ../zhan-local ['裁决', '全部想法', '还没想好，也可以先说说。\n\n可以先聊想法，再比较不同做法。选择只在这次讨论里有效。\n\n写下想法', ['写下想法']]
+Live mobile kit ../zhan-local ['任务', '任务', '从你想解决的问题开始\n你想办成什么？\n\n比如，周末想读书又想出门，怎么安排？先比较几种做法，记下你的选择。下次在右下角菜单搜几个字，就能接着想。\n\n说说我的想法\n这些文件，想先弄清什么？\n\n通过独立审查后，才能帮你从 3 份文件里找出重复项、生成校验清单。只在本机核对，不删除，也不发送。\n\n本次演练没有独立审查员，逐份核对后就会停下。双击任务能看进度，不能下载结果。\n\n查看文件核对选项\n想比较报价或改软件？', ['说说我的想法', '查看文件核对选项']]
+Live mobile kit zhan-local ['成果', '成果', '当前没有可查看的成果\n\n本次演练没有独立审查员，核对后会停在待审。要拿到报告，请在新建演练时指定审查员。\n\n只讨论过的想法，可以在右下角菜单按原话搜索。\n\n回到任务', ['回到任务']]
+Live mobile kit zhan-local ['裁决', '全部想法', '还没想好，也可以先说说。\n\n可以先聊想法，再比较不同做法。选择只在这次讨论里有效。\n\n写下想法', ['写下想法']]
+Live mobile kit zhan-local ['任务', '任务', '从你想解决的问题开始\n你想办成什么？\n\n比如，周末想读书又想出门，怎么安排？先比较几种做法，记下你的选择。下次在右下角菜单搜几个字，就能接着想。\n\n说说我的想法\n这些文件，想先弄清什么？\n\n通过独立审查后，才能帮你从 3 份文件里找出重复项、生成校验清单。只在本机核对，不删除，也不发送。\n\n本次演练没有独立审查员，逐份核对后就会停下。双击任务能看进度，不能下载结果。\n\n查看文件核对选项\n想比较报价或改软件？', ['说说我的想法', '查看文件核对选项']]
+Other live views matched original. No writes or page errors.
+Synthetic React control global 1 null 73a77b9ca42accac739f281959332bb0c85a6cc011cce85f10c1495f26897f4c identical
+Synthetic React control global 1 sampleA 9dff1d450089a258fb4586f3fffde2cdee9c3be5a0d0eb4b741658ad48a9aa5e identical
+Synthetic React control global 2 null 9f8e69da09c6cdf554d8ee69c064ddca1565fefc835d68b80390a66d2c268886 identical
+Synthetic React control global 2 sampleA 8eca7bc5c6781880b97506fde3f127f7597b8745e80bf614dbaeb12f120b55b5 identical
+Synthetic React control global 2 sampleB d0f1b5126c575cb1f4ef498f553fbb26810d78ce606bcc0d7a0532a4617a7447 identical
+Synthetic React control deliverables 1 null 3d3c571045f62b8fbf05f94ba924dc1ced941e109f27b6c1feeb16a3936b8087 identical
+Synthetic React control deliverables 1 sampleA 12cc1cde43b2978f1fedf62485f93cee4c4e798319d50b462b2d857c9871bb22 identical
+Synthetic React control deliverables 2 null 001381ca1acfd466917d29cc959547e460d2bab0c5d5bb4f20e49a6a1e76fa4a identical
+Synthetic React control deliverables 2 sampleA 70222557071dd22a8e692d6e4b37e6bf8265160fbb0477a9d8f578dbb7b8122d identical
+Synthetic React control deliverables 2 sampleB fac8d25ad9481776c0f19ab42e575ff02f7f1b0843b555880c115d4d7406bbf1 identical
+PASS

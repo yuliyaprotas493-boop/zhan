@@ -1,0 +1,6 @@
+{"files": 259, "manifestSha256": "f4cdf1df1b33ac7c798dc35d779f34a3f906ec1a3e13f0f80b8dc422ee043cf8", "mode": "linux-project-v1", "revision": "8482c704698219042329dd337c3b5e36fdddce52"}
+{"case": "withdraw-reference", "ledger": {"development_orders": 0, "development_pending": 0, "development_retries": 0, "requests": 0}, "preview_counts": [1, 0], "remaining": 2, "staged": 1, "unavailable": true}
+{"case": "withdraw-source", "ledger": {"development_orders": 0, "development_pending": 0, "development_retries": 0, "requests": 0}, "preview_counts": [1, 0], "remaining": 2, "staged": 1, "unavailable": true}
+{"case": "stop-review", "ledger": {"development_orders": 0, "development_pending": 0, "development_retries": 0, "requests": 0}, "preview_counts": [1, 0], "remaining": 2, "staged": 1, "unavailable": true}
+{"case": "stop-edit", "ledger": {"development_orders": 0, "development_pending": 0, "development_retries": 0, "requests": 0}, "preview_counts": [1, 0], "remaining": 2, "staged": 1, "unavailable": true}
+{"case": "control", "focus": true, "ledger": {"development_orders": 1, "development_pending": 0, "development_retries": 0, "requests": 1}, "preview_counts": [1, 0], "remaining": 1, "unavailable": false}

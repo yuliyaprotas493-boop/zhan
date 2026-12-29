@@ -1,0 +1,5 @@
+issue test interruption opening the first journal
+created True size 0
+entries OperationalError no such table: grants
+reopen-original OperationalError no such table: grants
+reopen-other OperationalError no such table: grants

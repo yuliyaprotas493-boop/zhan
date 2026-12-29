@@ -1,0 +1,24 @@
+setup 说说我的想法
+setup 仅讨论
+setup 返回工作台
+setup 记一件事
+setup 仅讨论
+setup 修改想法
+setup 按新方向考虑
+setup 添加做法
+setup 加入比较
+setup 返回工作台
+setup 标签计数忽略空字符串，保留重复项，补一条测试。
+setup 查看讨论
+stale 交给受托工程
+stale 新建工程
+stale 核对授权范围
+modify 标签计数忽略空字符串，保留重复项，补一条测试。
+modify 查看讨论
+modify 修改想法
+modify 按新方向考虑
+stale 授权新建并交办
+restart 改稿云雀丁，计数时只保留不同的标签。
+restart 查看讨论
+restart 工程项目
+stale-new-01 True None None None None

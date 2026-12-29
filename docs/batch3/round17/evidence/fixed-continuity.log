@@ -1,0 +1,33 @@
+test_edited_manifest_or_binary_cannot_be_reloaded (stage_e.continuity.test_trial.TrustedTrial.test_edited_manifest_or_binary_cannot_be_reloaded) ... ok
+test_missing_git_is_not_release_authority (stage_e.continuity.test_trial.TrustedTrial.test_missing_git_is_not_release_authority) ... ok
+test_mutation_between_measurements (stage_e.continuity.test_trial.TrustedTrial.test_mutation_between_measurements) ... ok
+test_new_build_cannot_use_a_previous_verdict (stage_e.continuity.test_trial.TrustedTrial.test_new_build_cannot_use_a_previous_verdict) ... ok
+test_transient_file_still_invalidates_snapshot (stage_e.continuity.test_trial.TrustedTrial.test_transient_file_still_invalidates_snapshot) ... ok
+test_unlisted_files_directories_and_links (stage_e.continuity.test_trial.TrustedTrial.test_unlisted_files_directories_and_links) ... ok
+test_float_rejected (stage_e.continuity.test_continuity.TestCanonical.test_float_rejected) ... ok
+test_key_order_independent_and_stable (stage_e.continuity.test_continuity.TestCanonical.test_key_order_independent_and_stable) ... ok
+test_compaction_preserves_chain_and_decisions (stage_e.continuity.test_continuity.TestCompaction.test_compaction_preserves_chain_and_decisions) ... ok
+test_orphan_blob_pruned (stage_e.continuity.test_continuity.TestCompaction.test_orphan_blob_pruned) ... ok
+test_artifact_tamper_detected (stage_e.continuity.test_continuity.TestHandoff.test_artifact_tamper_detected) ... ok
+test_capsule_tamper_detected (stage_e.continuity.test_continuity.TestHandoff.test_capsule_tamper_detected) ... ok
+test_crash_mid_step_is_not_replayed (stage_e.continuity.test_continuity.TestHandoff.test_crash_mid_step_is_not_replayed) ... ok
+test_decision_diff_flags_silent_loss (stage_e.continuity.test_continuity.TestHandoff.test_decision_diff_flags_silent_loss) ... ok
+test_graceful_handoff_across_models_without_redo (stage_e.continuity.test_continuity.TestHandoff.test_graceful_handoff_across_models_without_redo) ... ok
+test_secret_refused (stage_e.continuity.test_continuity.TestHandoff.test_secret_refused) ... ok
+test_source_drift_reported (stage_e.continuity.test_continuity.TestHandoff.test_source_drift_reported) ... ok
+test_manual_reconcile_then_new_session_finishes_without_redo (stage_e.continuity.test_continuity.TestReconcile.test_manual_reconcile_then_new_session_finishes_without_redo) ... ok
+test_budget (stage_e.continuity.test_continuity.TestVerifier.test_budget) ... ok
+test_existing_dirty_protected_document_changes_again (stage_e.continuity.test_continuity.TestVerifier.test_existing_dirty_protected_document_changes_again) ... ok
+test_fail_first_report_on_crash (stage_e.continuity.test_continuity.TestVerifier.test_fail_first_report_on_crash) ... ok
+test_missing_repo_or_root_fails_closed (stage_e.continuity.test_continuity.TestVerifier.test_missing_repo_or_root_fails_closed) ... ok
+test_move_records_original_and_literal_destination (stage_e.continuity.test_continuity.TestVerifier.test_move_records_original_and_literal_destination) ... ok
+test_verifier_blocks_boundary_violations (stage_e.continuity.test_continuity.TestVerifier.test_verifier_blocks_boundary_violations) ... ok
+test_verifier_blocks_protected_branch (stage_e.continuity.test_continuity.TestVerifier.test_verifier_blocks_protected_branch) ... ok
+test_verifier_catches_wrong_result (stage_e.continuity.test_continuity.TestVerifier.test_verifier_catches_wrong_result) ... ok
+test_verifier_real_run_passes_and_measures (stage_e.continuity.test_continuity.TestVerifier.test_verifier_real_run_passes_and_measures) ... ok
+test_verifier_resource_limit (stage_e.continuity.test_continuity.TestVerifier.test_verifier_resource_limit) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 2.595s
+
+OK

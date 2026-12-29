@@ -1,0 +1,6 @@
+#!/bin/bash
+set -eu
+cd /workspace/scratch/zm16-inbox-qa/supplement
+umask 077
+export HOME=$PWD/home TMPDIR=$PWD/tmp PYTHONDONTWRITEBYTECODE=1
+exec python -B /opt/zhan-history/site-09/childwatch.py python -IBu "$1" /opt/zhan-history/site-10/zhan-project-2abf4460/zhan-project "${@:2}"

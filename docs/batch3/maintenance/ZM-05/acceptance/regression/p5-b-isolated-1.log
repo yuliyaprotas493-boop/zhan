@@ -1,0 +1,8 @@
+test_distinct_requests_race_for_one_order (stage_e.test_costs_blackbox.CostComparisonBlackBox.test_distinct_requests_race_for_one_order) ... ok
+test_simultaneous_replay_and_second_claim (stage_e.test_costs_blackbox.CostComparisonBlackBox.test_simultaneous_replay_and_second_claim) ... ok
+test_editor_sees_the_bound_collection_and_its_source (stage_e.test_scene_route.Connected.test_editor_sees_the_bound_collection_and_its_source) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 10.600s
+
+OK

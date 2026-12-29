@@ -1,0 +1,48 @@
+.mv9-app .task-navigator {
+  width:min(100%,760px); min-width:0; margin-inline:auto;
+  font-size:14px; color:var(--text-primary); overflow-wrap:anywhere;
+}
+.mv9-app .task-navigator p {margin:5px 0; color:var(--text-secondary); font-size:13px; line-height:1.65;}
+.mv9-app .task-navigator button {min-height:42px; color:var(--org-link); font-size:14px;}
+.mv9-app .tn-modes {display:flex; align-items:center; gap:clamp(8px,4vw,24px); margin-inline:3px;}
+.mv9-app .tn-modes button {color:var(--text-secondary); min-width:40px; border-bottom:2px solid transparent;}
+.mv9-app .tn-modes [aria-pressed=true] {color:var(--text-primary); border-color:currentColor; font-weight:600;}
+.mv9-app .tn-modes button:last-child {margin-inline-start:auto; color:var(--org-link); font-size:13px;}
+.mv9-app .tn-filters {padding-top:10px;}
+.mv9-app .tn-filters>div, .mv9-app .tn-focus>div:first-child, .mv9-app .tn-empty {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+}
+.mv9-app .tn-filters input {
+  display:block; width:100%; min-width:0; border:none; border-radius:var(--radius-pill);
+  padding:10px 14px; color:var(--text-primary); background:var(--bg-card); font-size:16px;
+}
+.mv9-app .tn-filters select {
+  flex:1; min-width:0; min-height:42px; padding:0; cursor:pointer;
+  background:transparent; border:0; color:var(--text-primary); font:14px var(--font);
+  text-overflow:ellipsis;
+}
+.mv9-app .tn-filters option {background:var(--bg-card); color:var(--text-primary);}
+.mv9-app .task-navigator .mv9-task-section {display:block; margin-top:18px;}
+.mv9-app .task-navigator .mv9-section-label {margin:0 3px 6px; color:var(--text-secondary); font-weight:500;}
+.mv9-app .tn-entry + .tn-entry, .mv9-app .tn-steps li + li {border-top:1px solid var(--border-hairline);}
+.mv9-app .tn-entry .tn-line {
+  display:flex; min-height:48px; width:100%; align-items:center; text-align:start;
+  padding:9px 3px; font-size:16px; line-height:1.55; color:var(--text-primary); font-weight:540;
+}
+.mv9-app .tn-line[aria-expanded=false] bdi, .mv9-app .tn-step[aria-expanded=false] span {
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.mv9-app .tn-line[aria-expanded=true] {font-weight:650; padding-bottom:3px;}
+.mv9-app .tn-focus {padding:0 3px 9px;}
+.mv9-app .tn-focus>div:first-child button {margin-inline-start:auto; flex:none; font-size:13px;}
+.mv9-app .tn-steps ol {list-style:none; padding:0 0 0 10px; margin:8px 0; border-inline-start:2px solid var(--border-strong);}
+.mv9-app .tn-steps .tn-step {
+  display:flex; align-items:center; justify-content:space-between; gap:8px; text-align:start;
+  width:100%; color:var(--text-primary); line-height:1.6;
+}
+.mv9-app .tn-step small {flex:none; color:var(--text-secondary); font-size:12px;}
+.mv9-app .tn-step[aria-expanded=true] {font-weight:610;}
+.mv9-app .tn-related {margin-bottom:7px; padding-inline-start:12px;}
+.mv9-app .tn-links {display:flex; flex-direction:column; padding-top:6px; font-size:12px; color:var(--text-secondary);}
+.mv9-app .tn-links button {text-align:start; line-height:1.65; padding-block:7px;}
+.mv9-app[data-density=compact] .tn-entry .tn-line {min-height:42px; padding-block:6px;}

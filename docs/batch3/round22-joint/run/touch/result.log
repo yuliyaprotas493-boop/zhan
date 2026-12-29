@@ -1,0 +1,37 @@
+{'width': 320, 'height': 640} 156.0.8078.79
+Selected 深色
+Selected 紧凑
+Return x y w h hit color [63, 578, 44, 44, 9, 'rgb(243, 244, 246)']
+Return x y w h hit color [63, 578, 44, 44, 9, 'rgb(243, 244, 246)']
+Selected 浅色
+Selected 舒展
+Return x y w h hit color [63, 578, 44, 44, 9, 'rgb(0, 0, 0)']
+Return tap, draft intact []
+Selected 深色
+Selected 舒展
+Return x y w h hit color [63, 578, 44, 44, 9, 'rgb(243, 244, 246)']
+Escape, draft intact []
+- region "对话空间":
+  - button "创作"
+  - button "对话"
+  - button "脉络"
+  - button "历史": ≡
+  - text: Muse
+  - button "新对话": +
+  - button "添加附件": +
+  - button "返回上一页": 返回
+  - textbox "问 Muse 点消息…": 别发送这句🙂 未写完
+  - button "发送": ↑
+- region "对话空间":
+  - button "创作"
+  - button "对话"
+  - button "脉络"
+  - button "历史": ≡
+  - text: Muse
+  - button "新对话": +
+  - button "添加附件": +
+  - button "返回上一页": 返回
+  - textbox "问 Muse 点消息…": 别发送这句🙂 未写完
+  - button "发送": ↑
+Return x y w h hit color [63, 578, 44, 44, 9, 'rgb(243, 244, 246)']
+Zero writes

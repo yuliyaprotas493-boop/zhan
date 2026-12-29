@@ -1,0 +1,29 @@
+{
+  "goal": "g-5b0d3da368",
+  "trial": "27a80d780a39cea0e9ff5d0dfe6cc034b5d8962df2b7b6ad12ae07bd9c40591e",
+  "round": 1,
+  "original": "我的电脑到晚上会自己换成深色，早上又变亮。没自己挑过主题时，能让绽开着也跟着变吗？要是我自己挑了暖纸，就别跟着变了。",
+  "files": [
+    {
+      "path": "src/stage-e-genui/v9/ShellChrome.tsx",
+      "before": "af7478ed47b230ed3b49f6e3ca443db7866f9a6655006fe2c63955c97bbeda62",
+      "after": "a43fc5b42f4439627d876ae8ff5d2ba16946036c3a4a4a9998ddd68fe074a500"
+    },
+    {
+      "path": "src/stage-e-genui/v9/storage.ts",
+      "before": "676762c94fda3c421bc976828a17b5a5311ddd8f404c8590b84bb4e410984782",
+      "after": "af407b41ee14888dcc32e767f6020b4f6f34755d76b9b74c2cee7787423cd151"
+    },
+    {
+      "path": "src/stage-e-genui/v9/useMuseV9State.ts",
+      "before": "762d5252a43e2c8ea5b6261f5a8da8c35bd5fd71e83157b1adf4134b9437d9f2",
+      "after": "1b64982ba72878faf1fecd41b1170bf877b96cfe2c8b968a707a28a8e3f9e4dc"
+    }
+  ],
+  "reviewSignatures": 7,
+  "historyWaves": 2,
+  "manifest": "d7106cf343d1018ffe46ffb482de0a8d199c8b64b6a6c7f13759f34c124411c2",
+  "evidence": "0bf30f2bae12d2517ef97f523c8de9502f217674209fcdeb22550f3dfd2527a8",
+  "package": "c51dbf7c2fea7a24ec6c24b99926cd9b96e7132af69394c46385d471f13c1052"
+}
+已核对离线记录和交付字节。当前权限、实时账本与本人签收仍须在原工作台核实。

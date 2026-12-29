@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-@script_digest@'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>绽 · 文件交接验收册</title>
+<style>@style@</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor"><path id="leaf" d="M19 20Q7 7 20 1Q33 7 21 20Z"/><use href="#leaf" transform="rotate(72 20 20)"/><use href="#leaf" transform="rotate(144 20 20)"/><use href="#leaf" transform="rotate(216 20 20)"/><use href="#leaf" transform="rotate(288 20 20)"/><circle cx="20" cy="20" r="4" fill="#f6bf68"/></svg>
+    绽<span>交付验收册</span>
+  </div>
+  <span>离线演练记录</span>
+</header>
+<p id="alert" role="alert">载入本册需要浏览器支持脚本和本机校验。未核对前，请勿采信。</p>
+<main id="reader" hidden>
+  <article>
+    <section id="delivery">
+      <div class="eyebrow">第十四轮 · 文件交接<span>已交付，未签收</span></div>
+      <h1>5 份文件，<em>2 组重复</em></h1>
+      <blockquote id="quote"></blockquote>
+      <p>关页时有 0 份回执，交付时有 6 份。独立审查员共签署 11 次。原件全部保留，展开可读。</p>
+      <div id="groups"></div>
+      <div class="actions">
+        <a download="HANDOVER.json" class="button primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v13m-6-6 6 6 6-6M4 15v5h16v-5"/></svg>下载完整交接报告</a>
+        <button id="verify"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v6q1 6 9 10 8-4 9-10V6ZM8 12l3 3 5-6"/></svg>本机验签</button>
+      </div>
+      <div id="status" role="status">签署记录尚未在此浏览器复验。验签不会替你签收。</div>
+      <div class="separate">分项下载<a download="DUPLICATES.json">查重报告</a><a download="SHA256SUMS">校验清单</a></div>
+      <details id="compare">
+        <summary>核对刚下载的文件</summary>
+        <p>仅选从本册下载的完整报告、查重报告或校验清单。只在浏览器内比对内容，不上传、不保存，也不检查你的其他文件。</p>
+        <button id="choose">选择一个下载文件</button>
+        <input type="file" id="file" hidden>
+        <p id="match" role="status"></p>
+      </details>
+    </section>
+    <section id="story">
+      <a href="#gallery" class="jump">看交接、讨论和成员截图 ↓</a>
+      <h2>6 份回执，为什么签了 11 次？</h2>
+      <ol>
+        <li><strong>关掉浏览器时，回执是 0 份</strong><p>当时本机服务继续运行，逐份核对了 5 个文件，另做了 1 次汇总。每一步都只执行一次。</p></li>
+        <li><strong>5 次文件初审，1 次汇总审查</strong><p>独立审查员核对后分别签署。汇总人加入后，参与历史变了，原先 5 份文件的签署只覆盖当时的记录。</p></li>
+        <li><strong>补核参与历史，再签 5 次</strong><p>第 7 次签署后，系统因漏收补核请求暂停。修复并重启后，6 份回执和已有签名都保留了。审查员补完余下 4 次，系统才交付。</p></li>
+      </ol>
+      <p>这 11 次签署来自同一位独立 AI 审查员。审查和开发用的 AI 属于同一模型家族。最终签收由本人决定。本册只回放当时的演练，不连接工作区，也不能授权或启动任务。</p>
+      <details>
+        <summary>本机验签能确认什么？</summary>
+        <p>浏览器用册内公钥核验 11 份签名，并从样例重算报告，逐一对照回执和参与历史的校验值。截图只核对是否与打包时一致，不在签署范围内。</p>
+        <p>若整本被替换，册内自检无法证明来源。请从可信渠道另行核对整份 HTML 的 SHA-256 值。</p>
+        <small>审查公钥指纹 · SHA-256</small>
+        <code id="fingerprint">fbd99bbe5028111c8b2822b643fc4eebeda3db53aa1dfa6479121de4204988c8</code>
+      </details>
+    </section>
+  </article>
+  <aside id="gallery" aria-label="往期演练截图">
+    <h2>当时的画面</h2>
+    <nav aria-label="选择一轮演练">
+      <button data-round="14">交接</button><button data-round="13">讨论</button><button data-round="11">成员</button>
+    </nav>
+    <div class="frame"><button id="zoom" aria-label="放大当前截图"><img id="photo" width="390" height="844" alt=""></button></div>
+    <div class="pager"><button id="prev" aria-label="上一张">←</button><span id="caption" aria-live="polite"></span><button id="next" aria-label="下一张">→</button></div>
+    <p id="scope"></p>
+    <small>点图放大。图中按钮仅为当时的画面。</small>
+  </aside>
+</main>
+<dialog aria-label="放大演练截图">
+  <button id="close">关闭大图</button>
+  <img id="full" width="390" height="844" alt="">
+</dialog>
+<script type="application/json" id="data">@data@</script>
+<script>@script@</script>
+</body>
+</html>

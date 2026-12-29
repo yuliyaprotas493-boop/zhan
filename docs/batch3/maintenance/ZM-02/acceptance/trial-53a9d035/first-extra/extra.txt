@@ -1,0 +1,48 @@
+revision 39940691094d2838c5a2c5b16289a14afe55d377 manifest 2e640a70b743ad7ab54236955b6be69f8ab8fc91ef32dbbaf029dfbb7a1fd3a6
+Chromium 156.0.8078.79 320 568
+讨论保存 [200, 200] 其他写入 ['launch']
+Traceback (most recent call last):
+  File "/run/docs/batch3/maintenance/ZM-02/acceptance/extra.py", line 134, in <module>
+    main()
+  File "/run/docs/batch3/maintenance/ZM-02/acceptance/extra.py", line 123, in main
+    exercise(page, out, width, result)
+  File "/run/docs/batch3/maintenance/ZM-02/acceptance/extra.py", line 101, in exercise
+    heading(title)
+  File "/run/docs/batch3/maintenance/ZM-02/acceptance/extra.py", line 23, in heading
+    expect(page.get_by_role("heading", name=label, exact=True)).to_be_visible()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/sync_api/_generated.py", line 23332, in to_be_visible
+    self._sync(
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_sync_base.py", line 115, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_assertions.py", line 852, in to_be_visible
+    await self._expect_impl(
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_assertions.py", line 128, in _expect_impl
+    _record_soft_or_raise(
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_assertions.py", line 60, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to be visible
+Actual value: None
+Error: element(s) not found
+Call log:
+  - Expect "to_be_visible" with timeout 5000ms
+  - waiting for get_by_role("heading", name="雨天想看木版画", exact=True)
+
+Aria snapshot:
+- banner:
+  - heading "全部想法" [level=1]
+  - text: 2 条
+- button "打开快捷轮盘":
+  - img
+- button "记一件事":
+  - img
+  - text: 记一件事…
+- button "菜单与对话":
+  - img
+- main:
+  - search "想法":
+    - searchbox "搜索想法标题或已选做法"
+    - status
+  - heading "还在考虑（2）" [level=2]
+  - button "该去修蓝色雨伞了"
+  - button "雨天想看木版画 双击查看原话和后续记录。" [expanded]

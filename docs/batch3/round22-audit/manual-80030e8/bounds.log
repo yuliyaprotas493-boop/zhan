@@ -1,0 +1,14 @@
+Revision 80030e8d4582352c81447d828b53b6a563400ffa manifest SHA256 a410b62e67b306a136b06fda7f5e1fab7565302ec7ee1d073f73d4c7416c9d4f
+Chromium 156.0.8078.79 viewport 390 844
+Prompt [{'x': 33, 'y': 744.265625, 'width': 324, 'height': 23.09375, 'top': 744.265625, 'right': 357, 'bottom': 767.359375, 'left': 33}] 390 '小公园' ['这个做法已加入比较，请换个做法。'] enabled False bounds {'x': 186, 'y': 775.359375, 'width': 171, 'height': 40} scrollWidth 390
+Prompt [{'x': 33, 'y': 744.265625, 'width': 324, 'height': 23.09375, 'top': 744.265625, 'right': 357, 'bottom': 767.359375, 'left': 33}] 390 '  小公园  ' ['这个做法已加入比较，请换个做法。'] enabled False bounds {'x': 186, 'y': 775.359375, 'width': 171, 'height': 40} scrollWidth 390
+Prompt [{'x': 33, 'y': 737.265625, 'width': 324, 'height': 0, 'top': 737.265625, 'right': 357, 'bottom': 737.265625, 'left': 33}] 390 '小公园。' [''] enabled True bounds {'x': 186, 'y': 745.265625, 'width': 171, 'height': 40} scrollWidth 390
+Prompt [{'x': 33, 'y': 737.265625, 'width': 324, 'height': 0, 'top': 737.265625, 'right': 357, 'bottom': 737.265625, 'left': 33}] 390 '嗯' [''] enabled True bounds {'x': 186, 'y': 745.265625, 'width': 171, 'height': 40} scrollWidth 390
+Revise with existing option text unaffected 390 ['按新方向考虑', '', '新方向将重新比较。已有选择、材料和结果保留在历史记录里。', '', '取消', '按新方向考虑'] []
+Revision 80030e8d4582352c81447d828b53b6a563400ffa manifest SHA256 a410b62e67b306a136b06fda7f5e1fab7565302ec7ee1d073f73d4c7416c9d4f
+Chromium 156.0.8078.79 viewport 1366 844
+Prompt [{'x': 501, 'y': 744.03125, 'width': 364, 'height': 23.09375, 'top': 744.03125, 'right': 865, 'bottom': 767.125, 'left': 501}] 1366 '小公园' ['这个做法已加入比较，请换个做法。'] enabled False bounds {'x': 674, 'y': 775.125, 'width': 191, 'height': 40} scrollWidth 1366
+Prompt [{'x': 501, 'y': 744.03125, 'width': 364, 'height': 23.09375, 'top': 744.03125, 'right': 865, 'bottom': 767.125, 'left': 501}] 1366 '  小公园  ' ['这个做法已加入比较，请换个做法。'] enabled False bounds {'x': 674, 'y': 775.125, 'width': 191, 'height': 40} scrollWidth 1366
+Prompt [{'x': 501, 'y': 737.03125, 'width': 364, 'height': 0, 'top': 737.03125, 'right': 865, 'bottom': 737.03125, 'left': 501}] 1366 '小公园。' [''] enabled True bounds {'x': 674, 'y': 745.03125, 'width': 191, 'height': 40} scrollWidth 1366
+Prompt [{'x': 501, 'y': 737.03125, 'width': 364, 'height': 0, 'top': 737.03125, 'right': 865, 'bottom': 737.03125, 'left': 501}] 1366 '嗯' [''] enabled True bounds {'x': 674, 'y': 745.03125, 'width': 191, 'height': 40} scrollWidth 1366
+Revise with existing option text unaffected 1366 ['按新方向考虑', '', '新方向将重新比较。已有选择、材料和结果保留在历史记录里。', '', '取消', '按新方向考虑'] []

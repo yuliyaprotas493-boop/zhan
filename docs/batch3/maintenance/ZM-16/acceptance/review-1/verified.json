@@ -1,0 +1,33 @@
+{
+  "goal": "g-282d0831e8",
+  "round": 1,
+  "revision": "f8aff785b73ae9bdb9d6e6f9e7421ada5cb565ff",
+  "candidate": "2abf4460caca1088297203e62bcee0c49f9887f8",
+  "signedMeterVerified": true,
+  "meter": {
+    "calls": 1,
+    "counts": {
+      "completion": 127,
+      "prompt": 2462,
+      "total": 2589
+    },
+    "elapsedMs": 973094,
+    "basisLength": 121,
+    "counterexampleLength": 58
+  },
+  "sha256": {
+    "trial.json": "0301324a60614be3b7d22b5b632c9c3bf37a868b09d986d2026ca1a8eaca86b5",
+    "trial.nonconforming": "653221fa9df7ec9fd7d4a3430e8c264869a06122381c10a95eeb07767e7ea477",
+    "trial.assigned": "aec7b92d10b80a8249fa190223130fa6486fc99f6a3e4792cf3b6c96e6c205a4",
+    "review-input.json": "7da44cb62257ea13ee02015a0bad366874e5cbf30352f5831595858c5ffb1e27",
+    "1.json": "70ca5229a1026c628a27a4b157f6391b8958a584ecf0a88394f8f6ac82062099",
+    "plan.json": "a94b4bc7da598c89e88a8d69ff638379e013852be3df2607024e6a73c75c1fba",
+    "checks.txt": "72a886d0ebc233d3f2b60a352e99cd9639514f6b9ebcc72c071f5ca5eb6b0701",
+    "compare.log": "286229a8c5eb92fb861671819aa037c40f5f1c598607d9227cad1720473fcee9",
+    "criteria.txt": "825f42ea0350055dd8d6cf043c05a10f56049723219324a4b03de80b592f403d",
+    "qa.log": "35edef963d4cb8a0acc1d02325c866eaca2369d21cffe2227d87b8a7ac783f75",
+    "result.log": "bcf94b5b20ff885caff7fa99ba86a25fe0ef8841c4c8dedf07b03d62e126e5ae",
+    "QA SHA256SUMS": "4746c1860537230772dcfa598e20f2894a3894f1bbefb3f4af57f20f5ec1ff73",
+    "Wishes.tsx": "9573d4f6ee451320c907c2977c556cb40fc2554bb82385dfe5d3ff0ea6e3c65c"
+  }
+}

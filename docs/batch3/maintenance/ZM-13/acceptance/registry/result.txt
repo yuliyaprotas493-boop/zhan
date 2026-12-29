@@ -1,0 +1,14 @@
+wait.issue=      None; follow=waiting; simulation elapsed=0s
+wait.issue=   missing; follow=attention; simulation elapsed=902s
+wait.issue=  mismatch; follow=attention; simulation elapsed=902s
+wait.issue=   invalid; follow=attention; simulation elapsed=902s
+wait.issue= receiving; follow=attention; simulation elapsed=902s
+personal progress scan during exclusive command={'items': [], 'blocked': 1}; after release={'items': [{'title': 'sample'}], 'blocked': 0}
+final signature wait relinquishes worker
+mixed paused batch preview 2 -> 1 unchanged token True
+same-project hold + idle → waiting ; changed sibling selected by original Queue.scan [('g-a1b2c3d4e6', True)]
+same-project missing + idle → attention at 902 ; still pending (0, 2)
+same-project progress read, sibling busy → {'items': [], 'blocked': 1} ; after release 2
+parked change=desk revoke scheduled after 10 checks: 0
+parked change=incoming file scheduled after 1 checks: 1
+parked change=project revoke scheduled after 1 checks: 1

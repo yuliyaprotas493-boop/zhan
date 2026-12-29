@@ -1,0 +1,15 @@
+test_browser_copy_and_offline_reconstruction_do_not_apply_or_accept (stage_e.test_trial_copy.TrialCopy.test_browser_copy_and_offline_reconstruction_do_not_apply_or_accept) ... ok
+test_unmodified_files_and_independent_identity_are_mandatory (stage_e.test_trial_copy.TrialCopy.test_unmodified_files_and_independent_identity_are_mandatory) ... ok
+test_cli_byte_for_byte_and_isolation (verification.test_delivery_packet.TestPacket.test_cli_byte_for_byte_and_isolation) ... ok
+test_invalid_inputs_and_untrusted_archive (verification.test_delivery_packet.TestPacket.test_invalid_inputs_and_untrusted_archive) ... ok
+test_missing_swapped_or_changed_materials (verification.test_delivery_packet.TestPacket.test_missing_swapped_or_changed_materials) ... ok
+test_stale_or_unfinished_order (verification.test_delivery_packet.TestPacket.test_stale_or_unfinished_order) ... ok
+test_archive_may_wait_but_other_commands_still_fail_fast (stage_e.test_change_download.Download.test_archive_may_wait_but_other_commands_still_fail_fast) ... ok
+test_collection_uses_the_actual_artifact_and_authorized_original (stage_e.test_change_download.Download.test_collection_uses_the_actual_artifact_and_authorized_original) ... ok
+test_no_download_before_review_or_after_revocation (stage_e.test_change_download.Download.test_no_download_before_review_or_after_revocation) ... ok
+test_revocation_while_a_download_waits_is_effective (stage_e.test_change_download.Download.test_revocation_while_a_download_waits_is_effective) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 76.276s
+
+OK

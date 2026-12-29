@@ -1,0 +1,8 @@
+Signed review 2e12ae564be35691193532bd4656bd96dbe0750b0d3a0a14d8fb534b4c3b68a1 43dbfc112c1b9ac17878343654e1854e58baa6b97e99ff7bc04b136fe2ec82ff work/g-b3f7b4706a/candidate/src/stage-e-genui/v9/useMuseV9State.ts ca96d692f7f959fde92dfdcb6cb21acbece43985d3af79f800ce784ef804d1a9
+Signed review 4fd85ea5e7e8970948a14d174b077ed258cb3d588ac6f509c875fbde80ba48b2 2a6ed8d42fe5f7b38941085f575416ee703b502da6cf5c8fc90c5fcc3a283417 work/g-b3f7b4706a/manifest.json c268b67256e29a56b5c9caf29e9dcdcb6c67394576ffd0882011480db0272120
+Signed review 7073dcbd8cc315c077ef92b5dbc37ef97719af2001e5ca6274068a899a0c0673 6582806c2c82bf6f519c9e4406d1afaf5afd732bfddac660556b783282e9a0cb work/g-b3f7b4706a/candidate/src/stage-e-genui/v9/ShellChrome.tsx 6a74c33c29991f090f61653fa34599e97b01c73cea542a6335d497b6b80e583d
+Signed review 82c542ff2e53442e7248a6a0891ea634bc838fb3f169d12b229518c5f40233a0 386fceaae91a20b33de715db2cc6278ea1a91b3061b9d4acff82cd3d4939b5b4 work/g-b3f7b4706a/candidate/src/stage-e-genui/v9/ShellChrome.tsx 6a74c33c29991f090f61653fa34599e97b01c73cea542a6335d497b6b80e583d
+Signed review ed0f0d0b932d46d4f382f20eb72c23bdfe3057f520752596f6e20cd6734d7548 a596ff0617e8b81b0db307559b3486e16e07d19f5449d56cf1fb60d9520eeeb2 work/g-b3f7b4706a/candidate/src/stage-e-genui/v9/useMuseV9State.ts ca96d692f7f959fde92dfdcb6cb21acbece43985d3af79f800ce784ef804d1a9
+[('proposal', 225, 'settled', 'settled', 0, None), ('execution', 0, 'settled', 'settled', 0, None), ('execution', 0, 'settled', 'settled', 0, None), ('execution', 0, 'settled', 'settled', 0, None)]
+Report 14ef9feb938237691c03553c2a1b857ad8aa802276eefec85ad69ccbe954ee92 PASS True True 425f4b7fe2d307bfa5857b123e27afcb7eb64c1270b201dc3c51fa00bec6a0df
+Status completed owner acceptance file present: False

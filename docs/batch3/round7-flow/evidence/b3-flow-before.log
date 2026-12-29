@@ -1,0 +1,32 @@
+test_busy_workspace (stage_e.test_auto_flow.AutoFlowTests.test_busy_workspace) ... ok
+test_completed_fixture_is_verified_without_owner_action (stage_e.test_auto_flow.AutoFlowTests.test_completed_fixture_is_verified_without_owner_action) ... ok
+test_no_trusted_reviewer (stage_e.test_auto_flow.AutoFlowTests.test_no_trusted_reviewer) ... ok
+test_paused (stage_e.test_auto_flow.AutoFlowTests.test_paused) ... ok
+test_restart_after_verify_before_marking_report_origin (stage_e.test_auto_flow.AutoFlowTests.test_restart_after_verify_before_marking_report_origin) ... FAIL
+test_restart_no_signatures (stage_e.test_auto_flow.AutoFlowTests.test_restart_no_signatures) ... ok
+test_revoked (stage_e.test_auto_flow.AutoFlowTests.test_revoked) ... WARNING:root:Delivery paused for g-2a57d3e440 (Refusal)
+FAIL
+test_unrelated_truncated_and_invalid_signature_files (stage_e.test_auto_flow.AutoFlowTests.test_unrelated_truncated_and_invalid_signature_files) ... ok
+
+======================================================================
+FAIL: test_restart_after_verify_before_marking_report_origin (stage_e.test_auto_flow.AutoFlowTests.test_restart_after_verify_before_marking_report_origin)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-05/backend/stage_e/test_auto_flow.py", line 152, in test_restart_after_verify_before_marking_report_origin
+    check.assert_called_once()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py", line 928, in assert_called_once
+    raise AssertionError(msg)
+AssertionError: Expected 'independent_verify' to have been called once. Called 0 times.
+
+======================================================================
+FAIL: test_revoked (stage_e.test_auto_flow.AutoFlowTests.test_revoked)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-05/backend/stage_e/test_auto_flow.py", line 99, in test_revoked
+    self.assertNotIn(self.gid, json.dumps(self.events))
+AssertionError: 'g-2a57d3e440' unexpectedly found in '[{"goalId": "g-2a57d3e440"}]'
+
+----------------------------------------------------------------------
+Ran 8 tests in 4.134s
+
+FAILED (failures=2)

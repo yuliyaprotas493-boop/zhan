@@ -1,0 +1,397 @@
+{
+  "revision": "5e6f8ae6e54ce959a4ae97f2dbac5de119d4a513",
+  "package": "989741295bdd14400b78342f028ff1e94523b31752ca1fa7b951cfaeea0c819a",
+  "chromium": "156.0.8078.79",
+  "criteria": "a865ccf0b7b45207624e2f4f1385c556b36a1571433a51c674d476c0e187ef9e",
+  "app": {
+    "readyMs": 4677,
+    "posts": [
+      [
+        "/api/stage-e/launch",
+        200
+      ],
+      [
+        "/api/stage-e/deliberations",
+        200
+      ],
+      [
+        "/api/stage-e/deliberations/events",
+        200
+      ],
+      [
+        "/api/stage-e/project-shelf/preview",
+        200
+      ],
+      [
+        "/api/stage-e/project-shelf/create",
+        200
+      ],
+      [
+        "/api/stage-e/launch",
+        200
+      ],
+      [
+        "/api/stage-e/personal-intake/selected",
+        200
+      ],
+      [
+        "/api/stage-e/project-shelf/continue",
+        200
+      ],
+      [
+        "/api/stage-e/launch",
+        200
+      ],
+      [
+        "/api/stage-e/project-shelf/reopen",
+        200
+      ],
+      [
+        "/api/stage-e/launch",
+        200
+      ],
+      [
+        "/api/stage-e/workspaces/g-1198af4bba/trial-copy",
+        200
+      ],
+      [
+        "/api/stage-e/workspaces/g-1198af4bba/archive",
+        200
+      ],
+      [
+        "/api/stage-e/workspaces/g-1198af4bba/proof",
+        200
+      ]
+    ],
+    "exit": 0
+  },
+  "author": {
+    "card": [
+      "把订单状态里“已返还”改成“已退款”。 中英文状态编号和金额示例保持不变，帮助里也用新说法。",
+      "订单状态与帮助　第 1 轮 · 已允许接收回件。等待工程作者交回，你暂时无需操作。"
+    ],
+    "follow": [
+      {
+        "status": 200,
+        "blocked": 0,
+        "items": [
+          "working"
+        ]
+      },
+      {
+        "status": 200,
+        "blocked": 0,
+        "items": [
+          "working"
+        ]
+      }
+    ],
+    "details": [
+      "已交办　订单状态与帮助",
+      "",
+      "第 1 轮 · 已允许接收回件。等待工程作者交回，你暂时无需操作。",
+      "",
+      "核对原工程"
+    ],
+    "status": "第 1 轮 · 已允许接收回件。等待工程作者交回，你暂时无需操作。",
+    "phase": "working",
+    "step": "author",
+    "fields": [
+      "changed",
+      "id",
+      "link",
+      "phase",
+      "progress",
+      "revision",
+      "title",
+      "topicId"
+    ]
+  },
+  "review": {
+    "follow": [
+      {
+        "status": 200,
+        "blocked": 0,
+        "items": [
+          "working"
+        ]
+      },
+      {
+        "status": 200,
+        "blocked": 0,
+        "items": [
+          "working"
+        ]
+      },
+      {
+        "status": 200,
+        "blocked": 0,
+        "items": [
+          "queued"
+        ]
+      }
+    ],
+    "details": [
+      "已交办　订单状态与帮助",
+      "",
+      "第 1 轮 · 已允许接收回件。修改已送审，等待独审员审查。你暂时无需操作。",
+      "",
+      "核对原工程"
+    ],
+    "status": "第 1 轮 · 已允许接收回件。修改已送审，等待独审员审查。你暂时无需操作。",
+    "phase": "queued",
+    "step": "review",
+    "fields": [
+      "changed",
+      "id",
+      "link",
+      "phase",
+      "progress",
+      "revision",
+      "title",
+      "topicId"
+    ]
+  },
+  "delivered": {
+    "follow": [
+      {
+        "status": 200,
+        "blocked": 0,
+        "items": [
+          "working"
+        ]
+      },
+      {
+        "status": 200,
+        "blocked": 0,
+        "items": [
+          "working"
+        ]
+      },
+      {
+        "status": 200,
+        "blocked": 0,
+        "items": [
+          "queued"
+        ]
+      },
+      {
+        "status": 200,
+        "blocked": 1,
+        "items": []
+      },
+      {
+        "status": 200,
+        "blocked": 1,
+        "items": []
+      },
+      {
+        "status": 200,
+        "blocked": 1,
+        "items": []
+      },
+      {
+        "status": 200,
+        "blocked": 0,
+        "items": [
+          "returned"
+        ]
+      }
+    ],
+    "details": [
+      "已交办　订单状态与帮助",
+      "",
+      "有回件，请打开原单核对",
+      "",
+      "核对原工程"
+    ],
+    "status": "有回件，请打开原单核对",
+    "phase": "returned",
+    "fields": [
+      "changed",
+      "id",
+      "link",
+      "phase",
+      "revision",
+      "title",
+      "topicId"
+    ]
+  },
+  "changes": [
+    [
+      "已交办　订单状态与帮助",
+      "",
+      "第 1 轮 · 已允许接收回件。等待工程作者交回，你暂时无需操作。",
+      "",
+      "核对原工程"
+    ],
+    [
+      "已交办　订单状态与帮助",
+      "",
+      "第 1 轮 · 已允许接收回件。修改已送审，等待独审员审查。你暂时无需操作。",
+      "",
+      "核对原工程"
+    ]
+  ],
+  "title": "订单状态与帮助",
+  "wish": "把订单状态里“已返还”改成“已退款”。\n中英文状态编号和金额示例保持不变，帮助里也用新说法。",
+  "initial": {
+    "limit": 1,
+    "goals": []
+  },
+  "goal": "g-1198af4bba",
+  "order": "51dcfb3addce9b41627ac1c222f155dda8cf68323f8f19107527718609764ea2",
+  "returnScreen": [
+    "任务",
+    "1 项",
+    "已向受托工程作者发出工单，等待签署的修改。",
+    "交付进度 20%",
+    "查看分工与进度",
+    "未完成",
+    "把订单状态里“已返还”改成“已退款”。 中英文状态编号和金额示例保持不变，帮助里也用新说法。",
+    "返回个人空间",
+    "订单状态与帮助",
+    "默认停止工程并返回",
+    "",
+    "返回后当前工程会停止运行。已交办的工作会保留，重新打开工程时可能继续。",
+    "",
+    "在个人空间的「工程项目」里可以再次打开。返回不会取消授权或签收交付。",
+    "",
+    "取消",
+    "确认返回个人空间",
+    "只接收本批工单的回件",
+    "",
+    "已交办 1 张工单，还有 1 张未收尾。只续办这一批，不新增工单，不替你签收。",
+    "",
+    "工程作者和独审方仍须各自交回。仅在本机应用运行、原授权有效时，应用才会自动接收回件，按原单核对。作者交回后，应用会为独审生成试件。",
+    "",
+    "独审要求修订时沿用原单。接收回件不调用模型，不代替独审。",
+    "",
+    "退出应用会停。下次启动同一版本时会按本次许可继续。可在个人空间的「工程项目」里停止续办。",
+    "",
+    "返回并接收回件"
+  ],
+  "handoffFields": [
+    "preview",
+    "relay",
+    "session"
+  ],
+  "relay": true,
+  "grantedCount": 1,
+  "candidate": {
+    "round": 1,
+    "originalMatches": true,
+    "received": {
+      "i18n/zh-CN.json": "7e5dcb62e3826dddde8480ebf850076bd548a62d8401348e20ff3803d7e4221f",
+      "help.md": "75c8a15ac5765f50b86f49aa43f21b24abbcb40421bc2246340623a0904e561a",
+      "i18n/en.json": "e01e42a4f374fd8fb1bc592fe89d7add4f71318d9580d27bb097c75433bad709"
+    },
+    "submitted": {
+      "help.md": "c882617a9f65eb0c40e90fbca2f87c99da8b8a6fb2a9fc15b01a4ae97b97f56e",
+      "i18n/en.json": "e01e42a4f374fd8fb1bc592fe89d7add4f71318d9580d27bb097c75433bad709",
+      "i18n/zh-CN.json": "4bb3c4d2f144160f40467c6c1d821bdac866b496261aba8712ae3ef364770522"
+    }
+  },
+  "trialMsFromCheckout": 11724,
+  "trial": "0117e1d3cc9fc2d5e8336af2c40fcc6c194ceb7236c892707f4366c1574ac8b0",
+  "fixture": {
+    "testOnly": true,
+    "log": "f9bb60cd796a81c5d0b93211aae5db17eebf77baa8895eb0e0eece07404f01d1",
+    "receipts": 5,
+    "userAccepted": false
+  },
+  "deliveryMsFromDecision": 8493,
+  "automatic": {
+    "verdict": "PASS",
+    "task_passed": true,
+    "integrity_passed": true,
+    "automaticDeliveryCheck": true
+  },
+  "untilDelivery": [
+    [
+      "/api/stage-e/launch",
+      200
+    ],
+    [
+      "/api/stage-e/deliberations",
+      200
+    ],
+    [
+      "/api/stage-e/deliberations/events",
+      200
+    ],
+    [
+      "/api/stage-e/project-shelf/preview",
+      200
+    ],
+    [
+      "/api/stage-e/project-shelf/create",
+      200
+    ],
+    [
+      "/api/stage-e/launch",
+      200
+    ],
+    [
+      "/api/stage-e/personal-intake/selected",
+      200
+    ],
+    [
+      "/api/stage-e/project-shelf/continue",
+      200
+    ],
+    [
+      "/api/stage-e/launch",
+      200
+    ]
+  ],
+  "beforeOpen": {
+    "limit": 1,
+    "goals": [
+      {
+        "goal": "g-1198af4bba",
+        "stage": "completed"
+      }
+    ]
+  },
+  "beforeDownloads": {
+    "order-1.json": "51dcfb3addce9b41627ac1c222f155dda8cf68323f8f19107527718609764ea2",
+    "trial-1.json": "0117e1d3cc9fc2d5e8336af2c40fcc6c194ceb7236c892707f4366c1574ac8b0",
+    "decision-1.json": "df26be555062a51cb7618080bc65eb1a078166a2fe816b4c4bdd5432449ccd1e",
+    "verification-report.json": "3b48d6aefcd08ccfef40cc7e684b2b366a86e1d761804149aa2e6e3c1b973c1e",
+    "meta.json": "c7e0a573ccfb30f8dd6e53f164d3d6176c864de67edcd4780e3c4f773f6cc7f5"
+  },
+  "opened": {
+    "focusGoal": "g-1198af4bba",
+    "calls": 0,
+    "remaining": 0
+  },
+  "downloads": {
+    "trial.zip": "e12f6d4ab01ea86bf6873220c221a658731686a35b69a4c67111ee3648c16fb0",
+    "changes.zip": "3aa67b6faf2854039b1fdb0aa59798555c917fcadc912dc34655298a956ca073",
+    "proof.zip": "a49547980a2ac03d731ca231f23425d843b0517dea9a54c1c6ba42f9fc55e7ad"
+  },
+  "end": {
+    "limit": 1,
+    "goals": [
+      {
+        "goal": "g-1198af4bba",
+        "stage": "completed"
+      }
+    ]
+  },
+  "offline": {
+    "files": {
+      "help.md": "c882617a9f65eb0c40e90fbca2f87c99da8b8a6fb2a9fc15b01a4ae97b97f56e",
+      "i18n/en.json": "e01e42a4f374fd8fb1bc592fe89d7add4f71318d9580d27bb097c75433bad709",
+      "i18n/zh-CN.json": "4bb3c4d2f144160f40467c6c1d821bdac866b496261aba8712ae3ef364770522"
+    },
+    "receipts": 5,
+    "verified": true,
+    "changedCount": 2
+  },
+  "sourcesIntact": true,
+  "ownerAccepted": false,
+  "modelReview": false,
+  "fixtureOnly": true
+}

@@ -62,6 +62,7 @@ class DAuthorityConstrainsE(unittest.TestCase):
             env["STAGE_E_MODEL_ROUTE_FILE"] = str(route_file)
         proc = subprocess.Popen([sys.executable, str(ORCA / "goal_web.py"), str(self.file), "--port", str(port)],
                                 cwd=str(REPO), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env)
+        self.addCleanup(proc.stdout.close)
         self.addCleanup(lambda: (proc.terminate(), proc.wait(timeout=10)))
         import urllib.request
         for _ in range(100):

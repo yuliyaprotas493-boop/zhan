@@ -1,0 +1,46 @@
+.mv9-app .room-image {
+  display:flex;
+  flex:1;
+  flex-direction:column;
+  width:min(100%,860px);
+  height:100%;
+  min-width:0;
+  min-height:0;
+  padding:0 var(--pad,16px) max(12px,env(safe-area-inset-bottom));
+  margin-inline:auto;
+  overflow:auto;
+  color:var(--text-primary);
+}
+.mv9-app .room-image h2 {margin:8px 0 3px; font-size:18px; font-weight:610;}
+.mv9-app .room-image p {margin:6px 0; color:var(--text-secondary); font-size:13px; line-height:1.6; overflow-wrap:anywhere;}
+.mv9-app .room-image p[role=status] {color:var(--text-primary);}
+.mv9-app .ri-start {flex:1; padding-top:clamp(10px,12vh,125px); text-align:center;}
+.mv9-app .ri-start h2 {font-size:20px; margin-bottom:14px;}
+.mv9-app .ri-start p:first-of-type {font-size:15px; line-height:1.75;}
+.mv9-app .ri-tools {
+  display:flex; flex-wrap:wrap; align-items:center; flex:none; justify-content:space-between;
+  gap:3px; margin:1px 0 8px;
+}
+.mv9-app .ri-tools button, .mv9-app .ri-tools .ri-picker {font-size:14px; min-height:42px; min-width:40px; color:var(--org-link);}
+.mv9-app .ri-tools .ri-picker {justify-content:center;}
+.mv9-app .ri-tools button[aria-pressed=true] {font-weight:640;}
+.mv9-app .ri-tools button:disabled {opacity:.42; cursor:default;}
+.mv9-app .ri-tools button:is([aria-label=放大],[aria-label=缩小]) {font-size:22px;}
+.mv9-app .ri-bottom {margin:4px 0 0;}
+.mv9-app .ri-start .ri-picker, .mv9-app .ri-bottom .ri-download {
+  min-height:43px; padding-inline:16px; border-radius:var(--radius-pill);
+  font-weight:560; background:var(--text-primary); color:var(--bg-card); font-size:14px;
+}
+.mv9-app .ri-start .ri-picker {margin:18px 0 12px; padding-inline:24px;}
+.mv9-app .ri-frame {
+  display:flex; flex:1; min-height:140px; min-width:0;
+  overflow:auto; overscroll-behavior:contain; scrollbar-width:none;
+  background:var(--bg-subtle); touch-action:none; user-select:none;
+  -webkit-user-select:none; -webkit-touch-callout:none;
+}
+.mv9-app .ri-frame::-webkit-scrollbar {display:none;}
+.mv9-app .ri-paper {position:relative; flex:none; margin:auto; cursor:crosshair; touch-action:none;}
+.mv9-app .ri-pan {cursor:grab;}
+.mv9-app .ri-pan:active {cursor:grabbing;}
+.mv9-app .ri-raster, .mv9-app .ri-raster canvas {display:block; width:100%; height:100%; max-width:none; max-height:none;}
+.mv9-app .ri-paper>span {position:absolute; background:#000; pointer-events:none;}

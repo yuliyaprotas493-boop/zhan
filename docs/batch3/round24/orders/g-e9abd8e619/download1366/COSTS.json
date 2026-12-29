@@ -1,0 +1,78 @@
+{
+  "bands": [
+    {
+      "best": [
+        "租架"
+      ],
+      "from": 1,
+      "through": 3
+    },
+    {
+      "best": [
+        "租架",
+        "购架"
+      ],
+      "from": 4,
+      "through": 4
+    },
+    {
+      "best": [
+        "购架"
+      ],
+      "from": 5,
+      "through": 8
+    },
+    {
+      "best": [],
+      "from": 9,
+      "through": 10
+    }
+  ],
+  "budgetFen": 5000,
+  "currency": "CNY",
+  "maxMonths": 10,
+  "minMonths": 1,
+  "options": [
+    {
+      "exitFen": 0,
+      "firstFen": 5025,
+      "lastFen": 5250,
+      "monthlyFen": 25,
+      "name": "折叠架",
+      "source": "展架虚构演练折叠架",
+      "upfrontFen": 5000,
+      "withinThrough": null
+    },
+    {
+      "exitFen": 500,
+      "firstFen": 3125,
+      "lastFen": 8750,
+      "monthlyFen": 625,
+      "name": "搭建",
+      "source": "展架虚构演练搭建",
+      "upfrontFen": 2000,
+      "withinThrough": 4
+    },
+    {
+      "exitFen": 50,
+      "firstFen": 1125,
+      "lastFen": 10350,
+      "monthlyFen": 1025,
+      "name": "租架",
+      "source": "展架虚构演练租架",
+      "upfrontFen": 50,
+      "withinThrough": 4
+    },
+    {
+      "exitFen": 375,
+      "firstFen": 3600,
+      "lastFen": 5400,
+      "monthlyFen": 200,
+      "name": "购架",
+      "source": "展架虚构演练购架",
+      "upfrontFen": 3025,
+      "withinThrough": 8
+    }
+  ],
+  "schema": "zhan.cost-comparison.v1"
+}

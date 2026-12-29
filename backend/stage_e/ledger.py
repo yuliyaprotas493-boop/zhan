@@ -107,13 +107,13 @@ def record_model_call(route: dict, kind: str, goal_id: str, res: dict | None, la
         return {"ledgerError": type(e).__name__ + ": " + str(e)[:200]}
 
 
-def sync_goal(m: dict, declaration_origin: str | None = None) -> dict:
+def sync_goal(m: dict, declaration_origin: str | None = None, *, host=None) -> dict:
     prov = m.get("provenance") or {}
     calls = m.get("modelCalls") or []
     prompt = sum(c.get("promptTokens") or 0 for c in calls) if calls and all(c.get("usageKnown") for c in calls) else None
     completion = sum(c.get("completionTokens") or 0 for c in calls) if calls and all(c.get("usageKnown") for c in calls) else None
     from .handoff import cost_facts
-    cost = cost_facts(m)
+    cost = cost_facts(m, host=host)
     deliv_path = m.get("deliverable") or ""
     arts = [a for r in (m.get("receipts") or {}).values() for a in (r.get("artifacts") or [])]
     deliv_sha = next((a.get("sha256") for a in arts if a.get("path") == deliv_path), None)

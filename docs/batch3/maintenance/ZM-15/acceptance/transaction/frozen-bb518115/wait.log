@@ -1,0 +1,17 @@
+test_seal_wait (__main__.Contract.test_seal_wait) ... 工程数据目录　/workspace/scratch/zm15-integrity/tmp/tmp5xt28nko/zhan-projects-2d7c2fdef53076344065696b836e460e3d0960f4858ac81aa09001202ec76213/6833f66ee668301c5bb309663ec43b024a27477c830e893df0713b4be9c62fc1/project
+FAIL
+test_revoke_while_wait (__main__.Contract.test_revoke_while_wait) ... 工程数据目录　/workspace/scratch/zm15-integrity/tmp/tmp7ku6o7ef/zhan-projects-ffebdd705f8f52aeab2c06d230b503e28102110fd8b664b0bb89cb5fc007b612/609acf9253e8c9d0f3dc34a184d07a328511d96eab4502d0f709b543362cbb9a/project
+ok
+
+======================================================================
+FAIL: test_seal_wait (__main__.Contract.test_seal_wait)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/zm15-integrity/intake.py", line 174, in test_seal_wait
+    self.assertEqual(snap['development_orders'],0)
+AssertionError: 1 != 0
+
+----------------------------------------------------------------------
+Ran 2 tests in 25.482s
+
+FAILED (failures=1)

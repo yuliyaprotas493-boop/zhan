@@ -1,0 +1,11 @@
+trial 53a9d035b48eb5527c91aec8510cfeec48f44d73a995b652a6a0fcb2a45bf3a3 round 1 wish matched
+archive 24f9fc391e8ec0e8e70b1a459df42c98e4830853 a50dc1b746508e42dd57d9841ccaf8e64c42e8b94a0159fc7d36d2676f765900 44 exact files
+archive 39940691094d2838c5a2c5b16289a14afe55d377 ca11034c6b8ccf7b4799f907a5ac38f0691693cfe854bb7daac6a056af62beb4 44 exact files
+src/stage-e-genui/v9/SpaceViews.tsx 285735913fe065ec3a182cbcc24e81d38fe17b0dc9f6b60142778e92b976a8af -> d957638ad460aea8b9e7123c84aa6456cef7408db60f48c3999228e9829672d9
+git diff --full-index 17e8eaacb2e77096d93b4bfe2620fd507035827e9f0187de820e97fd26369648 forward / reverse matched
+release 24f9fc391e8ec0e8e70b1a459df42c98e4830853 manifest 36fdff6a01816ad2a1347d46a108ea3cdc5e9ce33453a481a097d52fc72bd76d 237 files + manifest
+rebuilt {"assets/stage-e-genui-D7SQlBZ0.js": "a63b0aa22ff932ee124570e6c4f6e6cd51cc2fcb9182c5608ed306c9e8d382f9", "assets/stage-e-genui-DNF1kcGb.css": "8088820eebad7a3c47d8bfddf30999fbc52c050df273df4595b5482457a39116", "stage-e-genui.html": "f4db4793b4506db9467d82324e7c555e9083c48d9fc2e5c8ccd50291e6edba5e"}
+release 39940691094d2838c5a2c5b16289a14afe55d377 manifest 2e640a70b743ad7ab54236955b6be69f8ab8fc91ef32dbbaf029dfbb7a1fd3a6 237 files + manifest
+rebuilt {"assets/stage-e-genui-DNF1kcGb.css": "8088820eebad7a3c47d8bfddf30999fbc52c050df273df4595b5482457a39116", "assets/stage-e-genui-iSxbpAu-.js": "ec17a02c2748023310995aaa5b8c57a82842ccd0deba2fae074ff8349b97e685", "stage-e-genui.html": "c229eec7e042e9bae53bfb5e358c24f13892e8ce1cd7d94668237bdcb5b75fbe"}
+234 files outside dist (excluding manifest) byte-identical
+rollback screenshots + FAIL matched baseline

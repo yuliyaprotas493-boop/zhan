@@ -1,0 +1,21 @@
+RERUN of prior terminal-only checks; expected commit f8aff785b73ae9bdb9d6e6f9e7421ada5cb565ff
+$ git rev-parse HEAD
+f8aff785b73ae9bdb9d6e6f9e7421ada5cb565ff
+exit status: 0
+$ TMPDIR=/workspace/scratch/zm16-reason-qa/tmp PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=backend python3 -m unittest stage_e.test_inference_stop_reasons verification.test_review_materials verification.test_engineering_judgement verification.test_complete_context -q
+----------------------------------------------------------------------
+Ran 35 tests in 22.720s
+
+OK
+test exit status: 0
+$ cmp backend/stage_e/offline_inference.py /opt/zhan-history/site-10/zhan-project-f8aff785/zhan-project/backend/stage_e/offline_inference.py
+cmp exit status: 0
+$ cmp backend/verification/engineering_judgement.py /opt/zhan-history/site-10/zhan-project-f8aff785/zhan-project/backend/verification/engineering_judgement.py
+cmp exit status: 0
+$ cmp backend/verification/project_review.py /opt/zhan-history/site-10/zhan-project-f8aff785/zhan-project/backend/verification/project_review.py
+cmp exit status: 0
+$ cmp backend/verification/review_addendum_session.py /opt/zhan-history/site-10/zhan-project-f8aff785/zhan-project/backend/verification/review_addendum_session.py
+cmp exit status: 0
+$ cmp scripts/zhan_project.py /opt/zhan-history/site-10/zhan-project-f8aff785/zhan-project/start.py
+cmp exit status: 0
+rerun script exit status: 0

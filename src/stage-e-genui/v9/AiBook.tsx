@@ -1,12 +1,31 @@
 import { useRef } from "react";
 import type { MuseV9Model } from "./shellModel";
 import type { V9ChatThread } from "./types";
+import "./styles/bookActions.css";
 
 export function AiBook({ m }: { m: MuseV9Model }) {
   const gestureRef = useRef<{ x: number; y: number; left: number } | null>(null);
   const closeBook = () => {
     m.setMode("idle");
     m.setSpace(m.returnOrigin.space);
+  };
+  const canTransfer = Boolean(m.discussions && (m.personalSpace || m.onIntent));
+  const transfer = () => {
+    if (!canTransfer) return;
+    if (m.pendingQuotes.length || m.replyTarget) {
+      m.showToast("只能带文字，请先移除引用或取消回复。");
+      return;
+    }
+    if (!m.chatInput.trim()) {
+      m.showToast("先写下想带到工作台的内容。");
+      return;
+    }
+    if (m.quickText && m.quickText !== m.chatInput) {
+      m.showToast("工作台已有草稿，请先到「记一件事」处理。");
+      return;
+    }
+    if (!m.quickText) m.setQuickText(m.chatInput);
+    m.setMode("input");
   };
   const point = (e: React.TouchEvent) => e.changedTouches[0] ?? e.touches[0];
   return (
@@ -32,11 +51,12 @@ export function AiBook({ m }: { m: MuseV9Model }) {
               if (dy > 70 && dy > Math.abs(dx)) closeBook();
             }}
           >
-            <div className="seg-control book-seg">
+            {m.personalSpace ? <span className="card-compact-metric">本机对话</span> : <div className="seg-control book-seg">
               {([[0, "创作"], [1, "对话"], [2, "脉络"]] as [number, string][]).map(([pIdx, lbl]) => (
                 <button
                   key={pIdx}
                   type="button"
+                  aria-pressed={m.bookPage === pIdx}
                   className={`seg-btn${m.bookPage === pIdx ? " is-active" : ""}`}
                   onClick={() => {
                     m.bookUserSwipedRef.current = true;
@@ -46,7 +66,7 @@ export function AiBook({ m }: { m: MuseV9Model }) {
                   {lbl}
                 </button>
               ))}
-            </div>
+            </div>}
           </div>
 
           <div
@@ -75,9 +95,7 @@ export function AiBook({ m }: { m: MuseV9Model }) {
             }}
           >
             {/* Page 0: 创作 */}
-            <div className="book-page" style={{ padding: 20 }}>
-
-            </div>
+            {!m.personalSpace && <div className="book-page" style={{ padding: 20 }} />}
 
             {/* Page 1: 对话 (Dot-caliber serene chat, text-only Muse header) */}
             <div className="book-page">
@@ -93,7 +111,10 @@ export function AiBook({ m }: { m: MuseV9Model }) {
                 >
                   ≡
                 </button>
-                <span className="chat-avatar-name">Muse</span>
+                <div className="book-record">
+                  <span className="chat-avatar-name">Muse</span>
+                  <span id="book-local">发送只保存在本机，机器人不会回复。</span>
+                </div>
                 <button
                   type="button"
                   className="chat-util-btn"
@@ -152,8 +173,12 @@ export function AiBook({ m }: { m: MuseV9Model }) {
                   })}
               </div>
 
-              {m.pendingQuotes.length > 0 ? (
+              {m.pendingQuotes.length > 0 || m.replyTarget ? (
                 <div className="chat-attach-strip">
+                  {m.replyTarget && <span className="chat-quote-pill">
+                    <span>回复「{m.replyTarget.text.slice(0, 16)}」</span>
+                    <button type="button" aria-label="取消回复" onClick={() => m.setReplyTarget(null)}>×</button>
+                  </span>}
                   {m.pendingQuotes.map((q, idx) => (
                     <span key={q.title} className="chat-quote-pill">
                       <span className={`card-compact-dot is-${q.kind}`} aria-hidden="true" />
@@ -171,29 +196,35 @@ export function AiBook({ m }: { m: MuseV9Model }) {
               ) : null}
 
               <div className="chat-composer-wrap">
+              <button type="button" className="btn-ghost book-return" aria-label="返回上一页" onClick={closeBook}>返回</button>
               <div className="chat-composer-pill">
-                <button type="button" className="chat-plus-btn" aria-label="添加附件">+</button>
                 <textarea
                   className="chat-input-area"
-                  rows={1}
+                  aria-label="对话草稿"
+                  aria-describedby="book-local"
+                  rows={m.chatInput.split("\n", 4).length}
                   placeholder={
                     m.replyTarget
                       ? "回复"
                       : m.pendingQuotes.length > 0
                         ? `聊聊「${m.pendingQuotes[0].title}」…`
-                        : "问 Muse 点消息…"
+                        : "写点什么…"
                   }
                   value={m.chatInput}
                   onChange={(e) => m.setChatInput(e.currentTarget.value)}
                   onKeyDown={(e) => {
-                    if (e.key === "Enter" && !e.shiftKey) {
+                    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && e.keyCode !== 229) {
                       e.preventDefault();
                       m.sendChatMessage();
                     }
                   }}
                 />
+                {canTransfer && <button type="button" className="book-transfer" onClick={transfer}>
+                  带到工作台
+                </button>}
                 <button
                   type="button"
+                  aria-describedby="book-local"
                   className="chat-action-btn is-send"
                   aria-label="发送"
                   onClick={() => m.sendChatMessage()}
@@ -205,7 +236,7 @@ export function AiBook({ m }: { m: MuseV9Model }) {
             </div>
 
             {/* Page 2: 脉络 */}
-            <div className="book-page" style={{ padding: 20 }}>
+            {!m.personalSpace && <div className="book-page" style={{ padding: 20 }}>
               <div className="view-panel is-active">
                 {m.deliverables.map((d) => (
                   <article key={d.id} className="card is-collapsed">
@@ -215,7 +246,7 @@ export function AiBook({ m }: { m: MuseV9Model }) {
                   </article>
                 ))}
               </div>
-            </div>
+            </div>}
           </div>
         </section>
       ) : null}

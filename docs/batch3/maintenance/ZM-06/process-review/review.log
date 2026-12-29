@@ -1,0 +1,92 @@
+test_download_paths_fit (stage_e.test_text_commission_qa.Admission.test_download_paths_fit) ...
+  test_download_paths_fit (stage_e.test_text_commission_qa.Admission.test_download_paths_fit) (length=213) ... FAIL
+  test_download_paths_fit (stage_e.test_text_commission_qa.Admission.test_download_paths_fit) (length=230) ... FAIL
+test_resume_until_receipts (stage_e.test_text_commission_qa.Commission.test_resume_until_receipts) ...
+  test_resume_until_receipts (stage_e.test_text_commission_qa.Commission.test_resume_until_receipts) [a second request containing a newline must also be rejected] ... FAIL
+WARNING:root:Local program held g-d650fc3db1 (Mismatch)
+test_unedited_page_break (stage_e.test_text_commission_qa.Commission.test_unedited_page_break) ... WARNING:root:Local program held g-d2d4e64097 (Mismatch)
+FAIL
+test_escape_lookalike (stage_e.test_text_commission_qa.JsonRules.test_escape_lookalike) ... FAIL
+test_encoded_edits_fit_before_debit (stage_e.test_text_commission_qa.Packet.test_encoded_edits_fit_before_debit)
+Check a pair exactly at both byte caps, with no large files on disk. ... FAIL
+test_idle_and_restart_before_and_after_submission (stage_e.test_work_order.Issued.test_idle_and_restart_before_and_after_submission) ... ok
+
+======================================================================
+FAIL: test_download_paths_fit (stage_e.test_text_commission_qa.Admission.test_download_paths_fit) (length=213)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-07/backend/stage_e/test_text_commission_qa.py", line 198, in test_download_paths_fit
+    safe_path(artifact)
+  File "/opt/zhan-history/site-07/backend/stage_e/project_sources.py", line 17, in safe_path
+    raise Refusal("INVALID_PATH")
+batch2_protocol.Refusal: INVALID_PATH
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-07/backend/stage_e/test_text_commission_qa.py", line 200, in test_download_paths_fit
+    self.fail(f"admitted {n} chars, download {len(artifact)} chars: {error}")
+AssertionError: admitted 213 chars, download 241 chars: INVALID_PATH
+
+======================================================================
+FAIL: test_download_paths_fit (stage_e.test_text_commission_qa.Admission.test_download_paths_fit) (length=230)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-07/backend/stage_e/test_text_commission_qa.py", line 198, in test_download_paths_fit
+    safe_path(artifact)
+  File "/opt/zhan-history/site-07/backend/stage_e/project_sources.py", line 17, in safe_path
+    raise Refusal("INVALID_PATH")
+batch2_protocol.Refusal: INVALID_PATH
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-07/backend/stage_e/test_text_commission_qa.py", line 200, in test_download_paths_fit
+    self.fail(f"admitted {n} chars, download {len(artifact)} chars: {error}")
+AssertionError: admitted 230 chars, download 258 chars: INVALID_PATH
+
+======================================================================
+FAIL: test_resume_until_receipts (stage_e.test_text_commission_qa.Commission.test_resume_until_receipts) [a second request containing a newline must also be rejected]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-07/backend/stage_e/test_text_commission_qa.py", line 128, in test_resume_until_receipts
+    self.assertEqual((code, view.get("textScope")), (409, True))
+AssertionError: Tuples differ: (200, None) != (409, True)
+
+First differing element 0:
+200
+409
+
+- (200, None)
++ (409, True)
+
+======================================================================
+FAIL: test_unedited_page_break (stage_e.test_text_commission_qa.Commission.test_unedited_page_break)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-07/backend/stage_e/test_text_commission_qa.py", line 99, in test_unedited_page_break
+    self.assertTrue(list((self.inbox/"engineering-requests").glob("*.candidate")),
+AssertionError: [] is not true : remaining=0 failures=1
+
+======================================================================
+FAIL: test_escape_lookalike (stage_e.test_text_commission_qa.JsonRules.test_escape_lookalike)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-07/backend/stage_e/test_text_commission_qa.py", line 213, in test_escape_lookalike
+    with self.assertRaises(text_scope.NotApplicable):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: NotApplicable not raised
+
+======================================================================
+FAIL: test_encoded_edits_fit_before_debit (stage_e.test_text_commission_qa.Packet.test_encoded_edits_fit_before_debit)
+Check a pair exactly at both byte caps, with no large files on disk.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-07/backend/stage_e/test_text_commission_qa.py", line 232, in test_encoded_edits_fit_before_debit
+    self.assertLess(size, work_order.LIMIT)
+AssertionError: 16777276 not less than 16777216
+
+----------------------------------------------------------------------
+Ran 6 tests in 202.772s
+
+FAILED (failures=6)

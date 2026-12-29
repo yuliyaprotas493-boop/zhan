@@ -1,0 +1,4 @@
+{"event": "kit", "liveDispatch": false, "productionMatches": 5, "revision": "f2b2b03e5c0493195a7198929e069bdb9d0665dd", "seal": "44d4a18adc7068cfa234367fcd120c111dcbcc505ddd889f262603839d5c549d"}
+{"approved": true, "development_orders": 1, "development_pending": 0, "development_retries": 0, "event": "ordinary_creation_and_legacy_text_order", "goals": ["g-80fe7feef9"], "liveDispatch": false, "localOnly": true, "registered": true, "remaining": 1, "requests": 1, "workerStarted": false}
+{"development_orders": 1, "development_pending": 0, "development_retries": 0, "event": "reappointed_fresh_preview", "goals": ["g-713e9a0f38"], "liveDispatch": false, "newTermMatched": true, "oldTokenRejected": true, "remaining": 1, "requests": 1}
+{"development_orders": 0, "development_pending": 0, "development_retries": 0, "event": "note_changed_after_approval", "goals": [], "liveDispatch": false, "remaining": 2, "requests": 0}

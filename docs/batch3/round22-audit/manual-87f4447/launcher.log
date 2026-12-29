@@ -1,0 +1,6 @@
+[pid=485503][err] [485503:485503:1226/160017.323799:FATAL:chrome/browser/process_singleton_posix.cc:315] Socket path too long: /opt/zhan-history/site-03/docs/batch3/round22-audit/manual-87f4447/tmp7fsxm5gp/org.chromium.Chromium.LCu8yl/SingletonSocket.
+[pid=485410][err] [485410:485410:1226/160013.721989:FATAL:chrome/browser/process_singleton_posix.cc:315] Socket path too long: /opt/zhan-history/site-03/docs/batch3/round22-audit/manual-87f4447/tmprn8iycbd/org.chromium.Chromium.tTPjHv/SingletonSocket.
+[pid=485458][err] [485458:485458:1226/160015.399019:FATAL:chrome/browser/process_singleton_posix.cc:315] Socket path too long: /opt/zhan-history/site-03/docs/batch3/round22-audit/manual-87f4447/tmpr3myr5db/org.chromium.Chromium.dULpvY/SingletonSocket.
+playwright._impl._errors.Error: Locator.inner_text: Error: strict mode violation: get_by_role("status") resolved to 2 elements:
+playwright._impl._errors.Error: Locator.inner_text: Error: strict mode violation: get_by_role("status") resolved to 2 elements:
+playwright._impl._errors.Error: Locator.inner_text: Error: strict mode violation: get_by_role("status") resolved to 2 elements:

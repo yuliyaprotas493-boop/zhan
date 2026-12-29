@@ -1,0 +1,16 @@
+test_keeps_request_separate_through_restart_and_revision (stage_e.test_unmatched_wish.UnmatchedWish.test_keeps_request_separate_through_restart_and_revision) ... ok
+test_rejects_wrong_routes_without_changing_a_normal_note (stage_e.test_unmatched_wish.UnmatchedWish.test_rejects_wrong_routes_without_changing_a_normal_note) ... ok
+test_confirmation_binds_original_intent_and_project (stage_e.test_intent_preview.IntentPreview.test_confirmation_binds_original_intent_and_project) ... ok
+test_preview_has_no_execution_and_confirmed_order_replays_once (stage_e.test_intent_preview.IntentPreview.test_preview_has_no_execution_and_confirmed_order_replays_once) ... ok
+test_revoked_between_preview_and_submission (stage_e.test_intent_preview.IntentPreview.test_revoked_between_preview_and_submission) ... ok
+test_scope_expansion_and_unapproved_fields (stage_e.test_intent_preview.IntentPreview.test_scope_expansion_and_unapproved_fields) ... ok
+test_cost_assumptions_and_choice_unchanged (stage_e.test_discussion_visibility.Visibility.test_cost_assumptions_and_choice_unchanged) ... ok
+test_explicit_visibility_replay_restart_and_revocation (stage_e.test_discussion_visibility.Visibility.test_explicit_visibility_replay_restart_and_revocation) ... ok
+test_hidden_feedback_cannot_match_another_discussion (stage_e.test_discussion_visibility.Visibility.test_hidden_feedback_cannot_match_another_discussion) ... ok
+test_old_format_strict_boolean_and_terminal_states (stage_e.test_discussion_visibility.Visibility.test_old_format_strict_boolean_and_terminal_states) ... ok
+test_requested_privacy_is_sticky_until_explicit_restore (stage_e.test_discussion_visibility.Visibility.test_requested_privacy_is_sticky_until_explicit_restore) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 10.227s
+
+OK

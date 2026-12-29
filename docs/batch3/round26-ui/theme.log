@@ -1,0 +1,14 @@
+2caac5f72b34bbeb56d12eb0b92aa93cd349ca11 eb065d4cb2eafcd45f0099b4e393ad40f411cbf4ce202695d7acc95bf2aafe9e 223 files and manifest matched
+3f44a5f43d927a519e400240c518dd72523f984c 3fee44d52f1207bbc3d3d1c83219864fa1d24bb584eeea2afa533c0dae0c0c02 223 files and manifest matched
+clean system dark theme dark saved None main (26, 28, 32)
+density system light theme light saved None main (255, 255, 255)
+restart auto system dark theme dark saved None main (26, 28, 32)
+manual dark system light theme dark saved dark main (26, 28, 32)
+restart dark system light theme dark saved dark main (26, 28, 32)
+paper system dark theme paper saved paper main (255, 253, 250)
+restart paper system dark theme paper saved paper main (255, 253, 250)
+manual light system dark theme light saved light main (255, 255, 255)
+restart light system dark theme light saved light main (255, 255, 255)
+untouched old system light theme light saved light main (255, 255, 255)
+same-origin upgrade without prior user choice system dark theme light saved light main (255, 255, 255)
+Observed retained legacy light preference. No post-connection writes.

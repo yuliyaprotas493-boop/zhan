@@ -133,7 +133,8 @@ gen-runtime resources
 
 ## 6. 8GB 单机资源水位、监控与熔断
 
-- **接纳水位**（默认，可调）：`MemAvailable < 768MB` 拒绝；宿主进程数 `> 4096` 拒绝；同一 state-dir 并发执行 `>= 4` 拒绝（`running/` 标记，持有进程已死则自动回收）。拒绝不落回执、无副作用，条件恢复后同一 invocationId 可再执行。
+- **接纳水位**。默认在 `MemAvailable < 768MB`、宿主进程超过 4096 或同一 state-dir 并发执行至少 4 个时拒绝。并发按 `running/` 标记判断，持有进程已死则自动回收。拒绝不落回执，条件恢复后同一 invocationId 可再执行。
+- **进程与 PID 分开检查**。自 9ea27e9 起，已知 PID 余量少于 16 直接拒绝。只在使用默认进程水位，且能核实用户、宿主和 cgroup 各级可用任务槽均至少 4096 时，才从进程负载中扣除已退出但尚未回收的进程。显式设置进程上限、余量不明或不足时仍按全部进程计数。无可用进程样本也拒绝。见 [capacity.rs](../../backend/runtime-rust/src/runtime/capacity.rs) 和[实测](../batch3/round22/regression/runtime24-test.log)。
 - **执行中监控**：每 10ms 采样执行树（根进程后代 ∪ 同进程组，覆盖 bwrap 新会话）的 `VmRSS` 之和，记录峰值 `peakTreeRssKb`；超过 `memoryMb` → 杀整棵树，`memory_exceeded`。用 RSS 监控而非 `RLIMIT_AS`，因为 Python/Node 会预留大量虚拟地址空间。
 - **超时**：超过有效超时 → 杀整棵树（含孙进程），`timed_out`。
 - **输出上限**：stdout/stderr 各默认最多保留 256KB，超出截断并标记。

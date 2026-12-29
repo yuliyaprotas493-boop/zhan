@@ -1,6 +1,8 @@
 """Only local test accounts. All restores use an isolated SQLite backup."""
 from contextlib import closing
+import os
 from pathlib import Path
+import stat
 import sqlite3
 import unittest
 from unittest.mock import patch
@@ -16,6 +18,53 @@ class History(unittest.TestCase):
     prompts = shared.Limits.prompts
     run_job = shared.Limits.run_job
     reserve = shared.Limits.reserve
+
+    @unittest.skipUnless(hasattr(os, "O_PATH") and Path("/proc/self/fdinfo").is_dir(), "Linux fdinfo")
+    def test_split_device_overlay_requires_one_verified_mount(self):
+        # Simulate overlayfs device reporting only. SQLite I/O, mount IDs,
+        # directory sync and inode verification are real.
+        original_stat, original_fstat = Path.stat, os.fstat
+
+        def split(info):
+            if stat.S_ISDIR(info.st_mode):
+                values = list(info)
+                values[stat.ST_DEV] = 2**31
+                return os.stat_result(values)
+            return info
+
+        def path_stat(path, *args, **kwargs):
+            return split(original_stat(path, *args, **kwargs))
+
+        with patch.object(Path, "stat", path_stat), patch.object(os, "fstat", lambda fd: split(original_fstat(fd))):
+            self.configure()
+            self.assertEqual(account.status(self.root)["heldMicros"], 0)
+            with patch.object(account.history, "_mount_id", side_effect=OSError("no fdinfo")):
+                with self.assertRaises(account.BudgetError):
+                    account.status(self.root)
+        self.assertEqual(account.status(self.root)["heldMicros"], 0)
+
+    def test_other_filesystem_rejected(self):
+        other = Path("/dev/shm")
+        if not other.is_dir() or self.root.stat().st_dev == other.stat().st_dev:
+            self.skipTest("requires a second filesystem")
+        with self.assertRaises(account.BudgetError):
+            account.history.require_local((self.root, self.root.stat()), (other, other.stat()))
+
+    def test_witness_must_still_be_private_single_link_regular_file(self):
+        self.configure()
+        witness = self.root / account.history.FILE
+        witness.chmod(0o644)
+        with self.assertRaises(account.BudgetError):
+            account.status(self.root)
+        witness.chmod(0o600)
+        alias = self.root / "other"
+        alias.hardlink_to(witness)
+        with self.assertRaises(account.BudgetError):
+            account.status(self.root)
+        witness.unlink()
+        witness.symlink_to(alias)
+        with self.assertRaises(account.BudgetError):
+            account.status(self.root)
 
     def snapshot(self):
         snap = self.enterContext(closing(sqlite3.connect(":memory:")))

@@ -1,0 +1,26 @@
+{
+  "goal": "g-af8b578604",
+  "trial": "ba89bfdca86281548b4d930d5a5335c5b508cfa4d4c360e85ca980c0e0b288bd",
+  "unchanged": 33,
+  "results": [
+    {
+      "width": 390,
+      "status": 200,
+      "sha256": "2779cb7633ebb3c61efc2d026ed9bba338df32eb49c7761847d9b7ddfced943e",
+      "elapsedMs": 4668,
+      "browser": "156.0.8078.79",
+      "posts": 1,
+      "outside": 0
+    },
+    {
+      "width": 1366,
+      "status": 200,
+      "sha256": "2779cb7633ebb3c61efc2d026ed9bba338df32eb49c7761847d9b7ddfced943e",
+      "elapsedMs": 2154,
+      "browser": "156.0.8078.79",
+      "posts": 1,
+      "outside": 0
+    }
+  ],
+  "accepted": false
+}

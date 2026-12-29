@@ -1,0 +1,27 @@
+fold33 g-9f760dc12c authorized, seven seats, 36 files, no acceptance
+Settled proposal-1-1 decision 227 012b58727956f59ca3cf1fb10656e6a6af9b4ac1b016cc378e6d58f2a03c25e3
+[('settled', 227, 0, None, 'settled')]
+No decision, no delivery.
+show33 g-161efef27a authorized, seven seats, 36 files, no acceptance
+Settled proposal-1-1 decision 218 2e14dc56e77b6b8931861dee45a6f415bef03859d6158cc2159153c0a3fff403
+[('settled', 218, 0, None, 'settled')]
+No decision, no delivery.
+ctrl33 g-89bfb0c688 authorized, seven seats, 36 files, no acceptance
+Settled proposal-1-1 decision 219 537bff23771959c05ce2d502e4be0d10a18b25147625f6dfd8358c1ba6ebef78
+[('settled', 219, 0, None, 'settled')]
+No decision, no delivery.
+fold34 g-08cf67d7c7 authorized, seven seats, 36 files, no acceptance
+Settled proposal-1-1 decision 227 d3c5838896d659e67f15b91ccdf58bd0f9b4df188bef804cbb2ff07802120df4
+Verified signed trial 440e523ff0ee68ca679e1d9e57173cc6759348c4babb7efb66046d8536b9b8e6 pass d540840a1ff2f94e21275b53aea8fbb655ec7ba558191a7d1cdcc9d9716a7b33
+[('settled', 227, 0, None, 'settled'), ('settled', 0, 0, None, 'settled')]
+Completed candidate/src/stage-e-genui/v9/MemberDirectory.tsx c15d725952ea80cbf875e07320657fc0def8e0cb25179a0aa01059b7453fdd3d
+show34 g-19b664e809 authorized, seven seats, 36 files, no acceptance
+Settled proposal-1-1 decision 218 39503f8814820b95b47b4c53b12c7e50fd759cb3ef0b60041324c174ac4d5fe8
+Verified signed trial ea64976f2ce5d7e98696b7f6f51d39e6ed7e512eb16f291ecb648a5a8cadfcf3 pass 633b439d5dd5d00d5f4c4fdd9180d726f006037e12aabcfb32fc9228efaf34e3
+[('settled', 218, 0, None, 'settled'), ('settled', 0, 0, None, 'settled')]
+Completed candidate/src/stage-e-genui/v9/Wishes.tsx 2dbe11c30362acd472914a8a1ce08586092d2515c48a606942ad923acda9114b
+ctrl34 g-d36f493ef6 authorized, seven seats, 36 files, no acceptance
+Settled proposal-1-1 decision 219 271f55fea3cb4336a0d861374716331d564a032dfe8d726e62be84404979334c
+Verified signed trial 7b9633f164438bd690ddadef1381d2dfa13cda76e8e5a60c9f7a983734503553 pass c90494ed106689a00934c2e7f24b64e725b178d856c3f3a1159e93aaf093ca7b
+[('settled', 219, 0, None, 'settled'), ('settled', 0, 0, None, 'settled')]
+Completed candidate/src/stage-e-genui/v9/Wishes.tsx a426cf412242defdca801d17cc5a598b49d1bba6dec74ec7fb089b83ababa7ab

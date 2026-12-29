@@ -1,0 +1,90 @@
+{
+  "revision": "80030e8d4582352c81447d828b53b6a563400ffa",
+  "manifestSha256": "a410b62e67b306a136b06fda7f5e1fab7565302ec7ee1d073f73d4c7416c9d4f",
+  "width": 390,
+  "connections": 4,
+  "posts": [
+    [
+      "deliberations",
+      "events",
+      "events",
+      "events",
+      "events",
+      "events"
+    ],
+    [
+      "deliberations",
+      "deliberations",
+      "events",
+      "events",
+      "deliberations"
+    ],
+    [
+      "events",
+      "events"
+    ],
+    [
+      "deliberations"
+    ]
+  ],
+  "clicksAfterConnection": [
+    [
+      "记一件事",
+      "仅讨论",
+      "添加做法",
+      "加入比较",
+      "添加做法",
+      "加入比较",
+      "考虑这个",
+      "记下这次选择",
+      "返回",
+      "菜单与对话",
+      "想法\n我把周末去河畔读书的安排记在这里，下次怎么找回这份读书计划？",
+      "记录实际结果",
+      "保存结果",
+      "下次提醒我",
+      "保存提醒"
+    ],
+    [
+      "记一件事",
+      "仅讨论",
+      "返回",
+      "记一件事",
+      "仅讨论",
+      "回看原讨论",
+      "添加做法",
+      "加入比较",
+      "停用提醒",
+      "回到刚才的想法",
+      "返回",
+      "记一件事",
+      "仅讨论"
+    ],
+    [
+      "菜单与对话",
+      "想法\n我把周末去河畔读书的安排记在这里，下次怎么找回这份读书计划？",
+      "下次提醒我",
+      "保存提醒",
+      "撤回讨论",
+      "确认撤回讨论"
+    ],
+    [
+      "查看全部想法",
+      "我把周末去河畔读书的安排记在这里，下次怎么找回这份读书计划？",
+      "已撤回，只保留以往记录。",
+      "已撤回，只保留以往记录。",
+      "回看最初的愿望与 10 条记录",
+      "返回",
+      "记一件事",
+      "仅讨论"
+    ]
+  ],
+  "chromium": "156.0.8078.79",
+  "triggerDefaultedToChoice": true,
+  "recallWithoutTrigger": false,
+  "continuedInOriginal": true,
+  "stopped": true,
+  "openedAfterOneClick": false,
+  "titleVisibleAfterOneClick": false,
+  "absentAfterWithdrawalAndRestart": true
+}

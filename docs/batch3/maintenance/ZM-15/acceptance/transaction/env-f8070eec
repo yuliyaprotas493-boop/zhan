@@ -1,0 +1,4 @@
+source ./env
+export REVISION=f8070eecd3d51787dd9a4d7c20129a51d132658d
+export ZHAN_QA_PACKAGE=/opt/zhan-history/site-10/zhan-project-f8070eec/zhan-project
+export CONSOLE_CORE_BIN=$ZHAN_QA_PACKAGE/backend/core-rust/target/release/console-core

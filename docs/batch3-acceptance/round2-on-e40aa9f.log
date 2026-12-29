@@ -1,0 +1,79 @@
+test_01_six_ports_constructed_with_live_dispatch_off (test_batch3_frozen.Batch3FrozenAcceptance.test_01_six_ports_constructed_with_live_dispatch_off)
+[REAL] Assembly constructs all 6 ports; missing authority refuses dispatch. ... ok
+test_02_missing_authority_blocks_dispatch (test_batch3_frozen.Batch3FrozenAcceptance.test_02_missing_authority_blocks_dispatch)
+[REAL] Unauthorized host refuses LocalUnit.run with zero artifact written. ... ok
+test_03_unsupported_output_path_rejected (test_batch3_frozen.Batch3FrozenAcceptance.test_03_unsupported_output_path_rejected)
+[REAL] LocalUnit refuses contracts targeting paths outside result.txt. ... ok
+test_04_b_mark_sending_atomic_single_grant (test_batch3_frozen.Batch3FrozenAcceptance.test_04_b_mark_sending_atomic_single_grant)
+[REAL] Two concurrent threads requesting send eligibility on 1 reservation yield exactly 1 grant. ... ok
+test_05_d_verification_strict_gates (test_batch3_frozen.Batch3FrozenAcceptance.test_05_d_verification_strict_gates)
+[REAL] D evaluate() rejects missing identity, empty workers, wrong goal_version, and empty evidence ref. ... ok
+test_06_f_memory_cross_project_denied (test_batch3_frozen.Batch3FrozenAcceptance.test_06_f_memory_cross_project_denied)
+[REAL] Foreign project material is never compiled into another project's context. ... ok
+test_07_f_memory_revocation_blocks_context (test_batch3_frozen.Batch3FrozenAcceptance.test_07_f_memory_revocation_blocks_context)
+[REAL] Revoked material ref cannot be compiled into execution context. ... ok
+test_08_c_stale_owner_after_handoff_blocked (test_batch3_frozen.Batch3FrozenAcceptance.test_08_c_stale_owner_after_handoff_blocked)
+[REAL] After handoff, old generation lease cannot pass check or mutate state. ... ok
+test_09_batch3_delegated_host_binding (test_batch3_frozen.Batch3FrozenAcceptance.test_09_batch3_delegated_host_binding)
+[PENDING] Verify Workbench(delegation=...) binds ticket/path/contract without falling back to legacy run_unit. ... skipped '尚未接通: dev/batch3-core (0ea752a) 当前仅交付 docs/batch3/CORE.md 设计边界，尚未合入 delegated -> LocalUnit 的代码实现。'
+test_10_default_http_not_silently_claiming_live_dispatch (test_batch3_frozen.Batch3FrozenAcceptance.test_10_default_http_not_silently_claiming_live_dispatch)
+[REAL] Default integration preflight reports liveDispatch=false until explicitly enabled and approved. ... ok
+test_11_orca_spend_history_container_overlayfs (test_batch3_frozen.Batch3FrozenAcceptance.test_11_orca_spend_history_container_overlayfs)
+[REAL] orca.spend_account.configure must succeed on the local filesystem (including overlayfs). ... ERROR
+test_12_perf_hardware_probe_graceful_without_cgroup (test_batch3_frozen.Batch3FrozenAcceptance.test_12_perf_hardware_probe_graceful_without_cgroup)
+[REAL] performance.measure.hardware() must not crash when /sys/fs/cgroup/cpu.max is absent. ... ERROR
+test_01_multi_file_contract_explicitly_refused_until_supported (test_batch3_round2_frozen.Batch3Round2FrozenSamples.test_01_multi_file_contract_explicitly_refused_until_supported)
+[REAL] LocalUnit currently supports only result.txt; multi-file contracts must be explicitly refused. ... ok
+test_02_swarm_leader_cannot_review_own_swarm (test_batch3_round2_frozen.Batch3Round2FrozenSamples.test_02_swarm_leader_cannot_review_own_swarm)
+[REAL] A swarm leader listed in workers is blocked from approving the swarm candidate. ... ok
+test_03_rework_partial_invalidation_keeps_unaffected_clause (test_batch3_round2_frozen.Batch3Round2FrozenSamples.test_03_rework_partial_invalidation_keeps_unaffected_clause)
+[REAL] Revising clause c2 invalidates c2 review while preserving c1 clause hash validity. ... ok
+test_04_cross_project_member_assignment_rejected (test_batch3_round2_frozen.Batch3Round2FrozenSamples.test_04_cross_project_member_assignment_rejected)
+[REAL] MemberPort must deny acquire when assignment_ref project_id mismatches request key. ... ok
+test_05_v9_http_entrypoint_live_dispatch_remains_false (test_batch3_round2_frozen.Batch3Round2FrozenSamples.test_05_v9_http_entrypoint_live_dispatch_remains_false)
+[REAL] stage_e.routes GET /api/stage-e/integration reports liveDispatch=false when unconfigured. ... ok
+test_06_multi_file_swarm_end_to_end_pending (test_batch3_round2_frozen.Batch3Round2FrozenSamples.test_06_multi_file_swarm_end_to_end_pending)
+[PENDING] Awaits Batch 3 multi-file capability + real cross-family reviewer + V9 wiring. ... skipped '尚未接通: 当前 batch3_core (e40aa9f) 仅支持单文件 result.txt 确定性文本写入，尚未扩展为多文件施工与默认 V9 HTTP 派发。'
+
+======================================================================
+ERROR: test_11_orca_spend_history_container_overlayfs (test_batch3_frozen.Batch3FrozenAcceptance.test_11_orca_spend_history_container_overlayfs)
+[REAL] orca.spend_account.configure must succeed on the local filesystem (including overlayfs).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/zhan-b3r2/wt-core/tests/batch3_acceptance/test_batch3_frozen.py", line 362, in test_11_orca_spend_history_container_overlayfs
+    spend_account.configure(orca_root, policy, expected_revision=0)
+  File "/tmp/zhan-b3r2/wt-core/backend/orca/spend_account.py", line 149, in configure
+    with _connection(root, write=True, create=create) as db:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/pyenv/versions/3.12.16/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/tmp/zhan-b3r2/wt-core/backend/orca/spend_account.py", line 108, in _connection
+    history.attach(db, directory, MARKER, mode)
+  File "/tmp/zhan-b3r2/wt-core/backend/orca/spend_history.py", line 56, in attach
+    raise BudgetError("private account witness required")
+spend_limits.BudgetError: private account witness required
+
+======================================================================
+ERROR: test_12_perf_hardware_probe_graceful_without_cgroup (test_batch3_frozen.Batch3FrozenAcceptance.test_12_perf_hardware_probe_graceful_without_cgroup)
+[REAL] performance.measure.hardware() must not crash when /sys/fs/cgroup/cpu.max is absent.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/zhan-b3r2/wt-core/tests/batch3_acceptance/test_batch3_frozen.py", line 372, in test_12_perf_hardware_probe_graceful_without_cgroup
+    info = measure.hardware()
+           ^^^^^^^^^^^^^^^^^^
+  File "/tmp/zhan-b3r2/wt-core/backend/performance/measure.py", line 62, in hardware
+    quota=(cg / "cpu.max").read_text().strip(), memory=(cg / "memory.max").read_text().strip(),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/pyenv/versions/3.12.16/lib/python3.12/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/pyenv/versions/3.12.16/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'
+
+----------------------------------------------------------------------
+Ran 18 tests in 1.090s
+
+FAILED (errors=2, skipped=2)

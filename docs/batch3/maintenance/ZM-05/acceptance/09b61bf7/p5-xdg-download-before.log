@@ -1,0 +1,17 @@
+test_operator_and_independent_review_use_the_sealed_copy (stage_e.test_sealed_samples.SealedSamples.test_operator_and_independent_review_use_the_sealed_copy) ... FAIL
+
+======================================================================
+FAIL: test_operator_and_independent_review_use_the_sealed_copy (stage_e.test_sealed_samples.SealedSamples.test_operator_and_independent_review_use_the_sealed_copy)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "backend/stage_e/test_sealed_samples.py", line 37, in test_operator_and_independent_review_use_the_sealed_copy
+    with ZipFile(BytesIO(f.post("trial-copy",request))) as archive:
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "backend/stage_e/test_engineering_acceptance.py", line 80, in post
+    self.assertEqual(code, status, value.get("error"))
+AssertionError: 409 != 200 : invalid or conflicting project request
+
+----------------------------------------------------------------------
+Ran 1 test in 42.308s
+
+FAILED (failures=1)

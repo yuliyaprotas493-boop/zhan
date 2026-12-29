@@ -1,0 +1,23 @@
+test_no_exception_for_arbitrary_originals_or_hidden_materials (stage_e.test_sealed_samples.SealedSamples.test_no_exception_for_arbitrary_originals_or_hidden_materials) ... ok
+test_operator_and_independent_review_use_the_sealed_copy (stage_e.test_sealed_samples.SealedSamples.test_operator_and_independent_review_use_the_sealed_copy) ... ok
+test_private_directory_and_existing_metadata_required (stage_e.test_sealed_samples.SealedSamples.test_private_directory_and_existing_metadata_required) ... ok
+test_default_xdg_hidden_parent_keeps_original_name_limits (stage_e.test_project_shelf.ProjectShelf.test_default_xdg_hidden_parent_keeps_original_name_limits) ... ok
+test_exact_limits_and_second_publication_leave_first_unchanged (stage_e.test_project_shelf.ProjectShelf.test_exact_limits_and_second_publication_leave_first_unchanged) ... ok
+test_foreign_marker_links_drift_and_incomplete_data (stage_e.test_project_shelf.ProjectShelf.test_foreign_marker_links_drift_and_incomplete_data) ... ok
+test_metadata_only_validates_limits_path_tree_and_independent_grants (stage_e.test_project_shelf.ProjectShelf.test_metadata_only_validates_limits_path_tree_and_independent_grants) ... ok
+test_no_writes_on_stale_expired_or_mismatched_confirmation (stage_e.test_project_shelf.ProjectShelf.test_no_writes_on_stale_expired_or_mismatched_confirmation) ... ok
+test_parallel_confirmation_has_one_durable_registration (stage_e.test_project_shelf.ProjectShelf.test_parallel_confirmation_has_one_durable_registration) ... ok
+test_preview_registration_and_restart_are_read_only_until_confirmed (stage_e.test_project_shelf.ProjectShelf.test_preview_registration_and_restart_are_read_only_until_confirmed) ... ok
+test_real_ledger_survives_reopen_and_cannot_reset_on_partial_loss (stage_e.test_project_shelf.ProjectShelf.test_real_ledger_survives_reopen_and_cannot_reset_on_partial_loss) ... ok
+test_revocation_and_interruption_before_publication (stage_e.test_project_shelf.ProjectShelf.test_revocation_and_interruption_before_publication) ... ok
+test_contended_registered_project_returns_to_personal_with_no_new_order (stage_e.test_workspace_switch.WorkspaceSwitch.test_contended_registered_project_returns_to_personal_with_no_new_order) ... ok
+test_local_shelf_requires_active_launcher_and_current_personal_grant (stage_e.test_workspace_switch.WorkspaceSwitch.test_local_shelf_requires_active_launcher_and_current_personal_grant) ... ok
+test_only_explicit_order_spends_quota_and_survives_cold_restart (stage_e.test_workspace_switch.WorkspaceSwitch.test_only_explicit_order_spends_quota_and_survives_cold_restart) ... ok
+test_pending_shelf_access_cannot_outlive_shutdown (stage_e.test_workspace_switch.WorkspaceSwitch.test_pending_shelf_access_cannot_outlive_shutdown) ... ok
+test_personal_grant_cannot_be_restored_by_returning (stage_e.test_workspace_switch.WorkspaceSwitch.test_personal_grant_cannot_be_restored_by_returning) ... ok
+test_switch_drains_readers_and_rejects_second_confirmation (stage_e.test_workspace_switch.WorkspaceSwitch.test_switch_drains_readers_and_rejects_second_confirmation) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 64.297s
+
+OK

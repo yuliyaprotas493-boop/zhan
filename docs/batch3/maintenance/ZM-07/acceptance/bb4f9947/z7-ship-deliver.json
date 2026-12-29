@@ -1,0 +1,553 @@
+{
+  "package": "e078cd78454cba6146a75ee7996b37d075796130e9f5592c81032c16a06ee776",
+  "manifest": "08195d706c2365b86dcb69bfcf699d8ce717a2fc337fc95a6fce327bf29581cd",
+  "materials": "05283c824faa2996c800c41b5ac3580a20fdda05377f662f663d1502bfc0d60f",
+  "path": "deliver",
+  "first": {
+    "readyMs": 3202,
+    "exit": 0
+  },
+  "revision": "bb4f994760df511bb99ff1564de39aa31df6c3c8",
+  "browser": "156.0.8078.79",
+  "continued": {
+    "choices": [
+      "返回个人空间",
+      "首次启动说明中的链接用语",
+      "默认停止工程并返回",
+      "",
+      "返回后当前工程会停止运行。已交办的工作会保留，重新打开工程时可能继续。",
+      "",
+      "在个人空间的「工程项目」里可以再次打开。返回不会取消授权或签收交付。",
+      "",
+      "取消",
+      "确认返回个人空间",
+      "让本机文字修订继续",
+      "",
+      "已交办 1 张工单，还有 1 张未收尾。只续办这一批，不新增工单，不替你签收。",
+      "",
+      "退出应用会停。下次启动同一版本时会按本次许可继续。可在个人空间的「工程项目」里停止续办。",
+      "",
+      "返回并继续办理"
+    ],
+    "before": {
+      "records": {
+        "mandate.json": "8c0b621c34487c7d1c11f6e5fabd19631052c710ed87e71ad648887fac7325ea",
+        "order-1.json": "0933d07c12eb451f8caa5d8999090876b1499a2f3bb09c7ac5f92245197f606b",
+        "requested-1.json": "f99bbb2c61ee796ab4c7c7646b1dd5bd823befe1de00b81403b912b1c3cb6765"
+      },
+      "userPaused": false
+    },
+    "choice": "返回并继续办理",
+    "returned": {
+      "records": {
+        "mandate.json": "8c0b621c34487c7d1c11f6e5fabd19631052c710ed87e71ad648887fac7325ea",
+        "order-1.json": "0933d07c12eb451f8caa5d8999090876b1499a2f3bb09c7ac5f92245197f606b",
+        "requested-1.json": "f99bbb2c61ee796ab4c7c7646b1dd5bd823befe1de00b81403b912b1c3cb6765"
+      },
+      "userPaused": false
+    },
+    "personal": [
+      "全部想法",
+      "1 条",
+      "记一件事…",
+      "",
+      "记录想法只供讨论，不会派工。先前授权续办的工单可在「工程项目」中查看。",
+      "",
+      "工程项目",
+      "有续办记录，打开查看进展",
+      "还在考虑（1）",
+      "把「一次性连接」统一改成「一次性链接」。"
+    ],
+    "initial": [
+      "工程项目",
+      "",
+      "选择工程核对原授权。打开后，之前交办的工作可能继续。",
+      "",
+      "首次启动说明中的链接用语",
+      "查看工程",
+      "",
+      "办理中",
+      "",
+      "已交办 1 张，已有 0 张回件。",
+      "",
+      "只停止后台续办，正在进行的步骤会安全收尾。原工单保留，主动打开工程时可能继续。",
+      "",
+      "停止续办",
+      "返回",
+      "新建工程"
+    ],
+    "observations": [
+      {
+        "elapsedMs": 10,
+        "status": "办理中",
+        "files": [
+          "mandate.json",
+          "order-1.json",
+          "requested-1.json"
+        ]
+      },
+      {
+        "elapsedMs": 10308,
+        "status": "办理中",
+        "files": [
+          "mandate.json",
+          "order-1.json",
+          "proposal-1.json",
+          "requested-1.json",
+          "trial-1.json"
+        ]
+      },
+      {
+        "elapsedMs": 15823,
+        "status": "办理中",
+        "files": [
+          "approved-plan.json",
+          "decision-1.json",
+          "kernel-plan.json",
+          "kernel-request.json",
+          "mandate.json",
+          "meta.json",
+          "order-1.json",
+          "proposal-1.json",
+          "requested-1.json",
+          "trial-1.json"
+        ]
+      },
+      {
+        "elapsedMs": 18005,
+        "status": "办理中",
+        "files": [
+          "approved-plan.json",
+          "decision-1.json",
+          "kernel-plan.json",
+          "kernel-request.json",
+          "kernel-state.json",
+          "mandate.json",
+          "meta.json",
+          "order-1.json",
+          "proposal-1.json",
+          "requested-1.json",
+          "trial-1.json"
+        ]
+      },
+      {
+        "elapsedMs": 45219,
+        "status": "办理中",
+        "files": [
+          "approved-plan.json",
+          "decision-1.json",
+          "kernel-plan.json",
+          "kernel-request.json",
+          "kernel-state.json",
+          "mandate.json",
+          "meta.json",
+          "order-1.json",
+          "proposal-1.json",
+          "requested-1.json",
+          "trial-1.json",
+          "verification-report.json"
+        ]
+      },
+      {
+        "elapsedMs": 52391,
+        "status": "有回件，请打开工程核对",
+        "files": [
+          "approved-plan.json",
+          "decision-1.json",
+          "kernel-plan.json",
+          "kernel-request.json",
+          "kernel-state.json",
+          "mandate.json",
+          "meta.json",
+          "order-1.json",
+          "proposal-1.json",
+          "requested-1.json",
+          "trial-1.json",
+          "verification-report.json"
+        ]
+      }
+    ],
+    "final": [
+      "工程项目",
+      "",
+      "选择工程核对原授权。打开后，之前交办的工作可能继续。",
+      "",
+      "首次启动说明中的链接用语",
+      "查看工程",
+      "",
+      "有回件，请打开工程核对",
+      "",
+      "已交办 1 张，已有 1 张回件。",
+      "",
+      "返回",
+      "新建工程"
+    ],
+    "polls": [
+      [
+        "working",
+        0
+      ],
+      [
+        "working",
+        0
+      ],
+      [
+        "working",
+        0
+      ],
+      [
+        "working",
+        0
+      ],
+      [
+        "working",
+        0
+      ],
+      [
+        "working",
+        0
+      ],
+      [
+        "working",
+        0
+      ],
+      [
+        "working",
+        0
+      ],
+      [
+        "working",
+        0
+      ],
+      [
+        "working",
+        0
+      ],
+      [
+        "returned",
+        1
+      ]
+    ],
+    "beforeOpening": {
+      "records": {
+        "approved-plan.json": "45857a9b518204e05ee2d6c02b1cda2bcef1e9f1803fccdcf57c25156c7fdebe",
+        "decision-1.json": "041ab016d6432ed09ab955568e8ff97155002627582404ff4516972eff515def",
+        "kernel-plan.json": "b173a2ba62f40ffa1c4221ad2f4a783ab21f1203f342606dcd4ff6a95a6004d4",
+        "kernel-request.json": "6ea8b669fbbe4a6531ec7310eeeef4374edce444cca6e6a1c5b64e799a272095",
+        "kernel-state.json": "e66a3a2d3e7ed46789ddc9012b20e7e8083c02e3fa2cb2ee5b587b2c285a419a",
+        "mandate.json": "8c0b621c34487c7d1c11f6e5fabd19631052c710ed87e71ad648887fac7325ea",
+        "meta.json": "87578d3dd7ad5f1bb6a8c321024af63e75901daad9ea84f2e57a2b54fe1ea2dd",
+        "order-1.json": "0933d07c12eb451f8caa5d8999090876b1499a2f3bb09c7ac5f92245197f606b",
+        "proposal-1.json": "46daaac16e4183ffd4fcea13e2426e2e04e91d62e28946608bfb05396fea155b",
+        "requested-1.json": "f99bbb2c61ee796ab4c7c7646b1dd5bd823befe1de00b81403b912b1c3cb6765",
+        "trial-1.json": "2a5c135e4dbef95ac2ead589d28c88eddb282c44dfe637031d50180acf18e3a8",
+        "verification-report.json": "c2031336b93eba3ed13166d80b76ac6c47dd7c00569b5bf3303709d2059b9a67"
+      },
+      "userPaused": false
+    }
+  },
+  "scope": [
+    "全部想法",
+    "新建工程",
+    "交办方式",
+    "普通受托工程",
+    "本机文字修订",
+    "",
+    "只做逐字替换，例如「把“旧称”全部改成“新称”」。每单从初始副本开始，最多改 4 份，共替换 1 至 4096 处。",
+    "",
+    "交办后，只要应用还在运行此工程，关掉网页也会自动处理。退出应用会暂停。原件只读，不联网、不调用模型、不扣费。",
+    "",
+    "项目名称",
+    "工单上限",
+    "",
+    "请指定整个项目允许交办的总数，1 至 64 张。重新打开不会补充额度。",
+    "",
+    "可以改哪些文件？",
+    "",
+    "仅限 .txt、.md、.markdown、.rst 和 .json。JSON 只改字符串值，不能改字段名。",
+    "",
+    "只选你有权交给工程的文件。请移除密钥、私人资料、隐藏文件和构建产物。",
+    "",
+    "可选 1 至 99 份 UTF-8 文本，每份最多 2 MiB，共 4 MiB 以内。重新选择会替换上一批。",
+    "",
+    "选择文本文件",
+    "选文件",
+    "未选择",
+    "选择文本目录",
+    "选目录",
+    "未选择",
+    "",
+    "多层目录请直接选文件夹，保留子目录结构。",
+    "",
+    "两个本机程序分开工作",
+    "",
+    "施工程序只改副本。独立复核程序逐字比对全部文件，只检查是否按原话替换、有无其他改动。",
+    "",
+    "两者各有长期身份和公钥，下一步可核对，无需上传。复核不含人工、模型或代码语义审查。签收和允许复用仍由你决定。",
+    "",
+    "下一步会在本机启用或核对两端的长期程序身份，列出文件名、大小和摘要。确认授权后才保存文件副本。",
+    "",
+    "取消",
+    "核对授权范围"
+  ],
+  "viewport": {
+    "scope": {
+      "width": 1280,
+      "contentWidth": 1280
+    },
+    "authorization": {
+      "width": 1280,
+      "contentWidth": 1280
+    }
+  },
+  "selected": [
+    [
+      "README.md",
+      23217
+    ],
+    [
+      "maintenance/README.md",
+      1859
+    ],
+    [
+      "maintenance/ZM-03/README.md",
+      5630
+    ]
+  ],
+  "authorization": [
+    "全部想法",
+    "核对授权范围",
+    "首次启动说明中的链接用语",
+    "",
+    "确认后把以下副本保存到本机工程。原文件不会改变。",
+    "",
+    "工单上限 1 张，剩余 1 张。每版最多改 3 份副本。",
+    "",
+    "本机文字修订只按原话逐字替换。每单从初始副本开始，原件只读。交办后，应用运行此工程时会自动施工和复核。",
+    "",
+    "只检查替换是否准确、其余内容是否保留，不含人工、模型或代码语义审查。全程不联网、不调用模型、不扣费。",
+    "",
+    "文字修订范围 · 3 份",
+    "查看文件摘要",
+    "README.md",
+    "23,217 字节",
+    "maintenance/README.md",
+    "1,859 字节",
+    "maintenance/ZM-03/README.md",
+    "5,630 字节",
+    "",
+    "请核对两个程序各自的长期公开身份和完整公钥。签收和允许复用仍由你决定。",
+    "",
+    "施工程序　local-text-editor",
+    "",
+    "家族　rust-text-edit-v1",
+    "",
+    "身份编号　engineer-87241eba0bc4f9e9e5c376e8fe45dacb",
+    "",
+    "公钥　47dbedf100b254a09982d9a92a81a146e2637500df0cb03eb7c4ad6b2ec11588",
+    "",
+    "独立复核程序　local-text-auditor",
+    "",
+    "家族　python-text-check-v1",
+    "",
+    "身份编号　reviewer-7711ad0aca0940cc2180736027549e86",
+    "",
+    "公钥　c6574d04998ff21847f845a22cd28935d38904212dae186fd3c21148136cacf6",
+    "",
+    "打开工程不会转交讨论或新增工单。要交办一句原话，打开后点「＋」里的「从个人空间选择」。",
+    "",
+    "取消",
+    "授权并新建工程"
+  ],
+  "before": {
+    "limit": 1,
+    "goals": []
+  },
+  "confirmation": [
+    "确认交办的原话",
+    "",
+    "把「一次性连接」统一改成「一次性链接」。",
+    "",
+    "只交办上面这句话。其他想法、讨论记录和提醒都留在个人空间。输入框里的草稿不会提交。",
+    "",
+    "工程项目　首次启动说明中的链接用语 · p-cbaf6768029bf0c6e61d401a",
+    "",
+    "把“一次性连接”改成“一次性链接”",
+    "",
+    "README.md　2 处",
+    "",
+    "maintenance/ZM-03/README.md　2 处",
+    "",
+    "施工程序　local-text-editor",
+    "",
+    "复核程序　local-text-auditor",
+    "",
+    "共 3 份文件，每版最多改 3 份副本。原件不变。",
+    "",
+    "查看授权文件",
+    "",
+    "工单额度 1 张，剩余 1 张。本次占用 1 张。",
+    "",
+    "本机 Rust 程序施工，独立程序逐字复核。没有模型调用或外部费用。",
+    "",
+    "返回",
+    "重新选择",
+    "交办这句话"
+  ],
+  "textPlan": {
+    "before": "一次性连接",
+    "after": "一次性链接",
+    "matches": {
+      "README.md": 2,
+      "maintenance/ZM-03/README.md": 2
+    }
+  },
+  "goal": "g-658d90de85",
+  "task": [
+    "任务",
+    "1 项",
+    "本机 Rust 文字程序正在按原话修订副本。原件保持不变。",
+    "交付进度 20%",
+    "查看分工与进度",
+    "未完成",
+    "把「一次性连接」统一改成「一次性链接」。",
+    "返回",
+    "任务详情",
+    "把「一次性连接」统一改成「一次性链接」。",
+    "交付进度 20%　1/5 项",
+    "",
+    "本机 Rust 文字程序正在按原话修订副本。原件保持不变。",
+    "",
+    "第 1 版　本机文字修订，只改副本，不判断语义或程序行为。",
+    "",
+    "本项目授权上限为 1 张工单。共有 3 份文件，每版最多改 3 份副本。",
+    "",
+    "本机 Rust 程序施工，独立程序逐字复核。没有模型调用或外部费用。",
+    "",
+    "分工与施工记录",
+    "暂停派工",
+    "本机文字修订",
+    "",
+    "尚未交付，暂不能下载或签收。"
+  ],
+  "remaining": 0,
+  "scopeOnReopen": {
+    "calls": 0,
+    "orders": 1,
+    "sources": 3,
+    "localText": true
+  },
+  "downloadScreen": {
+    "delivery": [
+      "任务",
+      "1 项",
+      "已交付，可下载对照，等待你本人签收。",
+      "交付进度 100%",
+      "查看交付",
+      "交付核对",
+      "把「一次性连接」统一改成「一次性链接」。",
+      "",
+      "已交付，可下载对照，等待你本人签收。",
+      "",
+      "返回",
+      "任务详情",
+      "把「一次性连接」统一改成「一次性链接」。",
+      "交付进度 100%　5/5 项",
+      "",
+      "交付已核验，可查看修改与回退文件。",
+      "",
+      "第 1 版　本机文字修订，只改副本，不判断语义或程序行为。本版回件涉及 2 份文件。",
+      "",
+      "本项目授权上限为 1 张工单。共有 3 份文件，每版最多改 3 份副本。",
+      "",
+      "本机 Rust 程序施工，独立程序逐字复核。没有模型调用或外部费用。",
+      "",
+      "分工与施工记录",
+      "交付核对",
+      "",
+      "交付核验通过，等待你本人签收。",
+      "",
+      "副本中修改了 2 份文件。下载不会改动原项目，也不会替你签收。",
+      "",
+      "完整试用副本包含本次交办的全部 3 份文件，已放入核验过的修改。请解压到新目录，核对内容、语义和版式。",
+      "",
+      "下载完整试用副本",
+      "下载修改前后文件",
+      "查看独审依据",
+      "",
+      "本版目标　按本次要求，在 2 份开项原件的副本中逐字修订 4 处。",
+      "",
+      "第 1 版逐字复核结论　独立程序核对通过。只证明按指定规则逐字修订，未判断语义、版式或程序行为。",
+      "",
+      "本机文字修订的核对项",
+      "",
+      "独立程序核对每个字节。文字的含义、版式和实际使用效果仍需你判断。",
+      "",
+      "从本人本次原话重新定位全部匹配，独立核对改动。",
+      "其余字节、行尾、路径和未涉及的文件与开项时一致。",
+      "",
+      "修改前后文件包只含改过的文件和《如何试用.txt》，不含完整应用。",
+      "",
+      "在副本里把你原来想做的事试一遍，看看结果是否符合预期，再决定是否签收。",
+      "",
+      "撤回　用“修改前”里的文件按原目录覆盖回去。若副本又改过，请先备份并核对差异。",
+      "",
+      "对照原文看修改",
+      "使用 Git 补丁",
+      "签收本次交付",
+      "退回修改",
+      "",
+      "已提交回执的成员共 3 人，点名字查看分工。",
+      "",
+      "项目汇总负责人 · 1 份",
+      "文件核验员 1 · 1 份",
+      "文件核验员 2 · 1 份"
+    ],
+    "viewport": {
+      "delivery": {
+        "width": 1280,
+        "contentWidth": 1280
+      }
+    }
+  },
+  "downloads": {
+    "trial.zip": "9fe39978d98b791899c9f0c6235e8069b36c0af2967c964005e24aaa8a3a2f44",
+    "changes.zip": "02e74fcab616465ed6cde5ffaca699722c67b911c6a69f511cbe608cfddbfa94",
+    "proof.zip": "527207f0b95b2907c426a32874afaa336d68723471f99aaac6b6aade0dc95715"
+  },
+  "receiptCount": 5,
+  "evidenceSha256": "0c407b8f4c6b8ae87f2cf36a888747898954b235ae4e1f0b520b21aa41da11f3",
+  "report": {
+    "matches": {
+      "README.md": 2,
+      "maintenance/ZM-03/README.md": 2
+    },
+    "original": "056946d5ad8f417cea918fb79281202bc04537f539825a542bd31e81e2ecc0e1",
+    "protocol": "zhan.text-check.v1",
+    "results": {
+      "README.md": "c0657bcb2ef88b177253ddb6adc317c8d8b2b262b2342700e87ad1eb101a2012",
+      "maintenance/README.md": "08a4d28c5c8ee7d4cd11e4c07511ec3275d66154a61e588023e79a9a53cba6bc",
+      "maintenance/ZM-03/README.md": "f8c5435e1b4f107cfe0f08024372824b743b9ce1c4098bc781e6421d44458946"
+    },
+    "sources": {
+      "README.md": "81950b8258197c155c3e2ee64f9f47536e3c6b73dfd4daa0d131bd2005724a2c",
+      "maintenance/README.md": "08a4d28c5c8ee7d4cd11e4c07511ec3275d66154a61e588023e79a9a53cba6bc",
+      "maintenance/ZM-03/README.md": "6b30e456bc41dafbd739bdddcad981535b17cda54180e145925aec2e3371cafa"
+    }
+  },
+  "audit": "独立程序核对通过。只证明按指定规则逐字修订，未判断语义、版式或程序行为。",
+  "trialEqual": true,
+  "trial": "faecc80b32e540a28dc1c149bfe33373df615630e0f45d0b2796d8516bbc4299",
+  "end": {
+    "limit": 1,
+    "goals": [
+      {
+        "goal": "g-658d90de85",
+        "stage": "completed"
+      }
+    ]
+  },
+  "ownerAccepted": false,
+  "sourcesIntact": true,
+  "orderSha256": "0933d07c12eb451f8caa5d8999090876b1499a2f3bb09c7ac5f92245197f606b"
+}

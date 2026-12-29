@@ -1,0 +1,69 @@
+.mv9-app .material-compare {
+  display:flex;
+  flex-direction:column;
+  flex:1;
+  width:min(100%,760px);
+  height:100%;
+  min-height:0;
+  min-width:0;
+  margin-inline:auto;
+  padding:0 var(--pad,16px) max(12px,env(safe-area-inset-bottom));
+  font-size:14px;
+  color:var(--text-primary);
+  overflow-wrap:anywhere;
+}
+.mv9-app .mc-scroll {min-height:0; flex:1; overflow:auto; overscroll-behavior-y:contain; scrollbar-width:thin;}
+.mv9-app .material-compare h2 {font-size:20px; line-height:1.4; margin:14px 0; letter-spacing:-.02em;}
+.mv9-app .material-compare p {margin:6px 0; color:var(--text-secondary); font-size:13px; line-height:1.65;}
+.mv9-app .material-compare p[role=alert] {color:var(--accent-amber); max-height:5em; overflow:auto;}
+.mv9-app .material-compare summary {cursor:pointer; width:fit-content; color:var(--org-link); font-size:13px; line-height:38px;}
+.mv9-app .mc-start {text-align:center; padding-top:clamp(10px,12vh,125px);}
+.mv9-app .mc-start p:first-of-type {font-size:15px; line-height:1.8;}
+.mv9-app .mc-picker {display:inline-flex; align-items:center; min-height:42px; color:var(--org-link);}
+.mv9-app .mc-start .mc-picker, .mv9-app .mc-actions .mc-take {
+  background:var(--text-primary); color:var(--bg-card);
+  padding-inline:16px; border-radius:var(--radius-pill); font-weight:560;
+}
+.mv9-app .mc-start .mc-picker {padding-inline:24px; margin:19px 0 12px;}
+.mv9-app .mc-versions {padding-bottom:6px; border-bottom:1px solid var(--border-hairline);}
+.mv9-app .mc-versions label {display:flex; align-items:center; gap:15px; color:var(--text-secondary); font-size:13px;}
+.mv9-app .mc-versions select {
+  flex:1; min-width:0; min-height:42px; text-overflow:ellipsis; cursor:pointer;
+  padding:0; border:0; color:var(--text-primary); background:transparent; font:500 16px var(--font);
+}
+.mv9-app .mc-versions option {color:var(--text-primary); background:var(--bg-card);}
+.mv9-app .mc-difference {
+  display:grid; grid-template-columns:46px minmax(0,1fr); gap:6px;
+  border-top:1px solid var(--border-hairline); padding:5px 0 9px;
+}
+.mv9-app .mc-difference>label {
+  display:flex; flex-direction:column; align-items:center; gap:6px;
+  padding-top:10px; font-size:12px; cursor:pointer;
+}
+.mv9-app .mc-difference input {width:19px; height:19px; margin:0; accent-color:var(--text-primary);}
+.mv9-app .mc-difference [data-kind=新增] {color:var(--accent-green);}
+.mv9-app .mc-difference [data-kind=删除] {color:var(--accent-red);}
+.mv9-app .mc-difference [data-kind=变更] {color:var(--accent-amber);}
+.mv9-app .mc-passage {
+  display:block; width:100%; min-height:44px; padding:7px 0;
+  text-align:start; font-size:15px; line-height:1.6; overflow-wrap:anywhere;
+}
+.mv9-app .mc-passage small {color:var(--text-secondary); font-size:12px; font-variant-numeric:tabular-nums;}
+.mv9-app .mc-passage>span {display:flex; gap:7px; color:var(--text-secondary); white-space:break-spaces; tab-size:4;}
+.mv9-app .mc-passage>span>small {min-width:3ch; padding-top:3px;}
+.mv9-app .mc-passage em {font-style:normal; color:var(--text-secondary); font-size:13px;}
+.mv9-app .mc-passage .mc-focus {color:var(--text-primary);}
+.mv9-app .mc-passage[aria-expanded=true] .mc-focus {background:var(--accent-blue-soft);}
+.mv9-app .mc-actions {display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px;}
+.mv9-app .mc-actions button {font-size:14px; min-height:42px; min-width:42px;}
+.mv9-app .mc-actions button:disabled {opacity:.4; cursor:default;}
+.mv9-app .mc-tools {border-top:1px solid var(--border-hairline); color:var(--org-link); margin-bottom:3px;}
+.mv9-app .mc-tools, .mv9-app .mc-tools button {font-size:13px;}
+.mv9-app .material-compare .mc-search {
+  display:block; width:100%; min-width:0; padding:10px 13px; margin:12px 0 8px;
+  border:0; border-radius:var(--radius-pill); font-size:16px;
+  color:var(--text-primary); background:var(--bg-card);
+}
+.mv9-app .mc-passage>span>span {min-width:0;}
+.mv9-app .mc-passage mark {color:inherit; background:var(--accent-amber-soft);}
+.mv9-app .material-compare .mc-scope {margin:0 0 6px;}

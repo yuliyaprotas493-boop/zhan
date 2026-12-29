@@ -1,0 +1,53 @@
+test_distinct_actions_and_no_unrelated_matches (stage_e.test_action_map.ActionMap.test_distinct_actions_and_no_unrelated_matches) ... ok
+test_inline_component_callback_and_linked_keyboard (stage_e.test_action_map.ActionMap.test_inline_component_callback_and_linked_keyboard) ... ok
+test_limits_and_missing_tool (stage_e.test_action_map.ActionMap.test_limits_and_missing_tool) ... ok
+test_named_and_default_imports_hook_aliases_and_spread (stage_e.test_action_map.ActionMap.test_named_and_default_imports_hook_aliases_and_spread) ... ok
+test_ordinary_link_nested_label_boolean_and_switch (stage_e.test_action_map.ActionMap.test_ordinary_link_nested_label_boolean_and_switch) ... ok
+test_overridden_member_does_not_inherit_state_link (stage_e.test_action_map.ActionMap.test_overridden_member_does_not_inherit_state_link) ... ok
+test_bound_return_reuses_trigger_not_generated_names (stage_e.test_action_author.ActionProposal.test_bound_return_reuses_trigger_not_generated_names) ... ok
+test_legacy_branch_does_not_consult_action_graph (stage_e.test_action_author.ActionProposal.test_legacy_branch_does_not_consult_action_graph) ... ok
+test_line_edits_are_tied_to_actual_action (stage_e.test_action_author.ActionProposal.test_line_edits_are_tied_to_actual_action) ... ok
+test_local_uses_existing_hotkey_and_state (stage_e.test_action_author.ActionProposal.test_local_uses_existing_hotkey_and_state) ... ok
+test_namespace_and_crlf (stage_e.test_action_author.ActionProposal.test_namespace_and_crlf) ... ok
+test_other_action_cannot_edit_unseen_import (stage_e.test_action_author.ActionProposal.test_other_action_cannot_edit_unseen_import) ... ok
+test_ref_or_ambiguous_button_never_silently_replaced (stage_e.test_action_author.ActionProposal.test_ref_or_ambiguous_button_never_silently_replaced) ... ok
+test_short_choice_codes_are_checked_at_every_transition (stage_e.test_action_author.ActionProposal.test_short_choice_codes_are_checked_at_every_transition) ... ok
+test_strict_source_cardinality_is_independent_of_prompt_budget (stage_e.test_action_author.ActionProposal.test_strict_source_cardinality_is_independent_of_prompt_budget) ... ok
+test_unchanged_result_or_unrelated_origin_is_refused (stage_e.test_action_author.ActionProposal.test_unchanged_result_or_unrelated_origin_is_refused) ... ok
+test_unquoted_full_not_partial_and_inspection_cache (stage_e.test_action_author.ActionProposal.test_unquoted_full_not_partial_and_inspection_cache) ... ok
+test_visible_options_and_typed_location (stage_e.test_action_author.ActionProposal.test_visible_options_and_typed_location) ... ok
+test_no_guess_from_bad_inputs (stage_e.test_surface_map.SurfaceTests.test_no_guess_from_bad_inputs) ... ok
+test_partial_captions_and_imported_handler (stage_e.test_surface_map.SurfaceTests.test_partial_captions_and_imported_handler) ... ok
+test_public_snapshots (stage_e.test_surface_map.SurfaceTests.test_public_snapshots) ... ok
+test_repeated_action_does_not_imply_a_unique_target (stage_e.test_surface_map.SurfaceTests.test_repeated_action_does_not_imply_a_unique_target) ... ok
+test_cache_lifetime_and_no_paths (stage_e.test_scope_guard.LexicalTests.test_cache_lifetime_and_no_paths) ... ok
+test_duplicate_explicit_props_only (stage_e.test_scope_guard.LexicalTests.test_duplicate_explicit_props_only) ... ok
+test_local_value_import_dom_and_event_bindings (stage_e.test_scope_guard.LexicalTests.test_local_value_import_dom_and_event_bindings) ... ok
+test_missing_values_at_use_site (stage_e.test_scope_guard.LexicalTests.test_missing_values_at_use_site) ... ok
+test_prior_unresolved_values_are_file_local (stage_e.test_scope_guard.LexicalTests.test_prior_unresolved_values_are_file_local) ... ok
+test_reject_malformed_inputs_or_missing_tool (stage_e.test_scope_guard.LexicalTests.test_reject_malformed_inputs_or_missing_tool) ... ok
+test_declined_or_subject_not_grounded (stage_e.test_intent_route.IntentRouting.test_declined_or_subject_not_grounded) ... ok
+test_multiple_source_attributes_and_visible_binding (stage_e.test_intent_route.IntentRouting.test_multiple_source_attributes_and_visible_binding) ... ok
+test_no_control_or_indistinguishable (stage_e.test_intent_route.IntentRouting.test_no_control_or_indistinguishable) ... ok
+test_no_retry_or_out_of_scope_selection (stage_e.test_intent_route.IntentRouting.test_no_retry_or_out_of_scope_selection) ... ok
+test_same_noun_distinct_actions (stage_e.test_intent_route.IntentRouting.test_same_noun_distinct_actions) ... ok
+test_each_source_supplies_its_own_limit_and_expression (stage_e.test_guided_author.VisibleActions.test_each_source_supplies_its_own_limit_and_expression) ... ok
+test_list_computation_and_consumer_are_paired_only_with_evidence (stage_e.test_guided_author.VisibleActions.test_list_computation_and_consumer_are_paired_only_with_evidence) ... ok
+test_location_echo_must_match_exact_source (stage_e.test_guided_author.VisibleActions.test_location_echo_must_match_exact_source) ... ok
+test_multiple_alerts_have_no_implied_target (stage_e.test_guided_author.VisibleActions.test_multiple_alerts_have_no_implied_target) ... ok
+test_no_edit_outside_anchor_or_overlapping_edits (stage_e.test_guided_author.VisibleActions.test_no_edit_outside_anchor_or_overlapping_edits) ... ok
+test_non_javascript_does_not_claim_preflight (stage_e.test_guided_author.VisibleActions.test_non_javascript_does_not_claim_preflight) ... ok
+test_adjacent_unique_fragments_and_multi_file (stage_e.test_local_author.LocalProposalTests.test_adjacent_unique_fragments_and_multi_file) ... ok
+test_invalid_selection_never_gets_source (stage_e.test_local_author.LocalProposalTests.test_invalid_selection_never_gets_source) ... ok
+test_material_and_feedback_bound_to_one_call (stage_e.test_local_author.LocalProposalTests.test_material_and_feedback_bound_to_one_call) ... ok
+test_model_errors_are_terminal (stage_e.test_local_author.LocalProposalTests.test_model_errors_are_terminal) ... ok
+test_no_guessing_ambiguous_or_unbounded_text (stage_e.test_local_author.LocalProposalTests.test_no_guessing_ambiguous_or_unbounded_text) ... ok
+test_only_visible_lines_usable (stage_e.test_local_author.LocalProposalTests.test_only_visible_lines_usable) ... ok
+test_refuses_invalid_inputs_before_inference (stage_e.test_local_author.LocalProposalTests.test_refuses_invalid_inputs_before_inference) ... ok
+test_reject_non_unique_old_overlap_unknown_or_unchanged (stage_e.test_local_author.LocalProposalTests.test_reject_non_unique_old_overlap_unknown_or_unchanged) ... ok
+test_three_calls_select_file_location_and_local_change (stage_e.test_local_author.LocalProposalTests.test_three_calls_select_file_location_and_local_change) ... ok
+
+----------------------------------------------------------------------
+Ran 48 tests in 36.989s
+
+OK

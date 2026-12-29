@@ -1,0 +1,27 @@
+- dialog "快捷导航轮盘":
+  - button "裁决":
+    - img
+    - text: 裁决
+  - button "任务":
+    - img
+    - text: 任务
+  - button "成果":
+    - img
+    - text: 成果
+  - button "全局":
+    - img
+    - text: 全局
+打开后 ''
+背景标题 ['任务']
+ArrowRight ''
+背景标题 ['任务']
+ArrowRight ''
+背景标题 ['任务']
+ArrowLeft ''
+背景标题 ['任务']
+ArrowRight ''
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-09/field17/check.py", line 28, in <module>
+    assert all(x in choices for x in keys) and keys[0]!=keys[1] and keys[:2]==keys[2:],"左右没有来回选中轮盘项目"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 左右没有来回选中轮盘项目

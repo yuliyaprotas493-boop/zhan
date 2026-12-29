@@ -1,0 +1,8 @@
+PASS TypeScript V9 + workbook
+PASS deterministic ZIP, UTF-8, flat filenames, exact contents and invalid materials
+PASS resume 2/32 quotes, 651 single-byte changes and 5 framing errors refused
+PASS 9 Ed25519 approvals, 5 settled receipts, 75 rejections
+PASS local estimates, ties, budget limits, exact fen, source files, Unicode, invalid rows
+PASS 512 ZIPs: exact bytes, names, UTF-8, CRC, stored data, backend parse and totals
+PASS one-byte alteration rejected by zipfile CRC
+structural-gate: PASS (3 files, 0 violations, 13.86ms)

@@ -1,0 +1,6 @@
+Validated signed meter zhan.review.nonconforming.v1
+Signed meter SHA-256 31681f9b75b187f593eb7ca3287d03848da8c0108e8b2ce093e4119dcdb72056
+One prior receipt, unchanged 5b63b72753485eda4c98d081c0ce24985d87fe149c1ebc3bcc5696d3c95b0080
+Unchanged pinned checks, methods, logs 8
+No complete, trial.decision or trial.evidence
+Accounting only, decision unknown, remaining calls 0

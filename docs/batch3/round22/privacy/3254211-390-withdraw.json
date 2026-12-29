@@ -1,0 +1,15 @@
+{
+  "revision": "325421135ca91f8dfd5b435af5510ed6809f6ff2",
+  "manifestSha256": "9930259d0356c624f44ee9bc19412cd1ac99e796998430fe494190ec6a3e82ab",
+  "chromium": "156.0.8078.79",
+  "width": 390,
+  "action": "withdraw",
+  "before": {"owner": {"markers": ["title", "saved", "control", "query"], "readOnly": false, "editing": true}, "recent": {"markers": ["title", "control", "query"]}, "detail": {"markers": ["title", "saved", "control", "query"], "readOnly": false, "editing": true}, "editing": {"markers": ["title", "saved", "draft", "control", "query"], "readOnly": false, "editing": true}, "menu": {"markers": ["title", "control", "query"], "matches": true}, "goal": {"markers": ["title", "control", "query"], "stillOpen": true}},
+  "at0.6": {"owner": {"markers": ["title", "control", "query"], "readOnly": true, "editing": false}, "recent": {"markers": ["title", "control", "query"]}, "detail": {"markers": ["title", "saved", "control", "query"], "readOnly": false, "editing": true}, "editing": {"markers": ["title", "saved", "draft", "control", "query"], "readOnly": false, "editing": true}, "menu": {"markers": ["title", "control", "query"], "matches": true}, "goal": {"markers": ["title", "control", "query"], "stillOpen": true}},
+  "at3.5": {"owner": {"markers": ["title", "control", "query"], "readOnly": true, "editing": false}, "recent": {"markers": ["title", "control", "query"]}, "detail": {"markers": ["title", "saved", "control", "query"], "readOnly": false, "editing": true}, "editing": {"markers": ["title", "saved", "draft", "control", "query"], "readOnly": false, "editing": true}, "menu": {"markers": ["control", "query"], "matches": false}, "goal": {"markers": ["title", "control", "query"], "stillOpen": true}},
+  "at6.5": {"owner": {"markers": ["title", "control", "query"], "readOnly": true, "editing": false}, "recent": {"markers": ["title", "control", "query"]}, "detail": {"markers": ["title", "saved", "control", "query"], "readOnly": false, "editing": true}, "editing": {"markers": ["title", "saved", "draft", "control", "query"], "readOnly": false, "editing": true}, "menu": {"markers": ["control", "query"], "matches": false}, "goal": {"markers": ["title", "control", "query"], "stillOpen": true}},
+  "oldForm": {"clicked": true, "responses": [409], "after": {"markers": ["title", "draft", "control", "query"], "readOnly": true, "editing": false}},
+  "newSearchMatches": false,
+  "historyReadOnly": true,
+  "failed": ["recent ideas", "detail not read-only", "editing not read-only", "stale submit control"]
+}

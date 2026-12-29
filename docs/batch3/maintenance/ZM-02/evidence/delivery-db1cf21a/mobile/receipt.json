@@ -1,0 +1,51 @@
+{
+  "revision": "08ad4d7e36e621b046f1fd787311f444cc8cb726",
+  "phase": "deliver",
+  "goal": "g-2b33e44271",
+  "width": 390,
+  "ownerAccepted": false,
+  "startMs": 3187,
+  "liveDispatch": false,
+  "chromium": "156.0.8078.79",
+  "posts": [
+    "launch",
+    "trial-copy",
+    "archive",
+    "proof"
+  ],
+  "uiSHA": "6d959611d726df5f3dd8c7ffd5f50f6a16334fd2b88ec38280e2518bc4ce2e80",
+  "overflow": 0,
+  "restored": {
+    "goal": "g-2b33e44271",
+    "trial": "53a9d035b48eb5527c91aec8510cfeec48f44d73a995b652a6a0fcb2a45bf3a3",
+    "sourceCount": 44,
+    "changedCount": 1,
+    "trialArchiveSha256": "d1f9016a12e0ce4acd843d8bb7a101e9cbecf63a9f669cb224ec59352338f90b"
+  },
+  "proof": {
+    "goal": "g-2b33e44271",
+    "trial": "53a9d035b48eb5527c91aec8510cfeec48f44d73a995b652a6a0fcb2a45bf3a3",
+    "round": 1,
+    "original": "我刚记了个想法，点进“成果”才知道只讨论过的要去菜单搜。可我哪记得原话呀？希望在没有成果的那页直接有个“查看全部想法”按钮，点一下就能看到之前记的那些想法。",
+    "files": [
+      {
+        "path": "src/stage-e-genui/v9/SpaceViews.tsx",
+        "before": "285735913fe065ec3a182cbcc24e81d38fe17b0dc9f6b60142778e92b976a8af",
+        "after": "d957638ad460aea8b9e7123c84aa6456cef7408db60f48c3999228e9829672d9"
+      }
+    ],
+    "reviewSignatures": 1,
+    "historyWaves": 1,
+    "manifest": null,
+    "evidence": "39ad0714f8417c3a6be00d4439a6d17f856d3c308d8de54cd6aa4140075839ca",
+    "package": "359be921721e002128ac0c4e74e95158d255046d650bec7f643087322841de20"
+  },
+  "files": {
+    "proof.zip": "d41553c4313b89cb8d5a360f2455c7ba11be33f3b230641885d7c1bd00510a8e",
+    "trial.zip": "d1f9016a12e0ce4acd843d8bb7a101e9cbecf63a9f669cb224ec59352338f90b",
+    "forward.patch": "f8ad772bc985682a35e1dd09e5dcd66d462e64d230dd2ba93424eb64405654b3",
+    "changes.zip": "359be921721e002128ac0c4e74e95158d255046d650bec7f643087322841de20",
+    "reverse.patch": "36311f76830a0ea94aa7c8f2dc96824b22b3513a6908d5cf415f41a721fc0a94"
+  },
+  "totalGoals": 1
+}

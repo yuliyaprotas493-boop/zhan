@@ -9,7 +9,6 @@ const VALID_LAYOUTS = new Set<V9Layout>(["flow", "bento", "compact"]);
 
 export function defaultV9Prefs(): V9Prefs {
   return {
-    theme: "light",
     density: "comfortable",
     layout: {
       decisions: "flow",
@@ -134,10 +133,14 @@ export async function safeCopyText(text: string): Promise<boolean> {
     ta.style.opacity = "0";
     ta.style.pointerEvents = "none";
     document.body.appendChild(ta);
-    ta.select();
-    const ok = document.execCommand("copy");
-    ta.remove();
-    return ok;
+    const previous = document.activeElement;
+    try {
+      ta.select();
+      return document.execCommand("copy");
+    } finally {
+      ta.remove();
+      if (previous instanceof HTMLElement && previous.isConnected) previous.focus({preventScroll:true});
+    }
   } catch {
     return false;
   }

@@ -1,0 +1,80 @@
+Initial parallel runtime suite
+     Running unittests src/lib.rs (backend/runtime-rust/target/debug/build/gen-runtime/10cc4ea271c2fe6b/out/gen_runtime-10cc4ea271c2fe6b)
+
+running 3 tests
+test runtime::timing::tests::completion_belongs_to_finish_even_without_execution ... ok
+test runtime::timing::tests::incomplete_or_backwards_samples_are_omitted ... ok
+test runtime::timing::tests::scope_requires_a_valid_boot_and_unambiguous_namespaces ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (backend/runtime-rust/target/debug/build/gen-runtime/377212f5415cc423/out/gen_runtime-377212f5415cc423)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (backend/runtime-rust/target/debug/build/gen-runtime/81054a43a0ebac0c/out/integration-81054a43a0ebac0c)
+
+running 14 tests
+test catalog_reports_tiers_honestly ... ok
+test concurrency_limit ... ok
+test container_and_vm_are_honestly_unavailable ... ok
+test admission_watermarks_and_authorization ... ok
+test idempotency_and_unknown_not_replayed ... ok
+test function_tier_real_and_confined ... ok
+test module_tier_real_process_in_bwrap ... FAILED
+test output_is_capped ... ok
+test circuit_breaker_opens_after_consecutive_failures ... ok
+test memory_limit_kills ... ok
+test parallel_invocations_do_not_corrupt_state ... ok
+test command_tier_sandbox_boundaries ... ok
+test service_tier_real_http_and_recycled ... ok
+test timeout_kills_whole_tree ... ok
+
+failures:
+
+---- module_tier_real_process_in_bwrap stdout ----
+
+thread 'module_tier_real_process_in_bwrap' (141101) panicked at tests/integration.rs:128:5:
+assertion failed: j.get("peakTreeRssKb").unwrap().as_u64().unwrap() > 1000
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    module_tier_real_process_in_bwrap
+
+test result: FAILED. 13 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.97s
+
+error: test failed, to rerun pass `--test integration`
+Second run --test-threads=1
+running 3 tests
+test runtime::timing::tests::completion_belongs_to_finish_even_without_execution ... ok
+test runtime::timing::tests::incomplete_or_backwards_samples_are_omitted ... ok
+test runtime::timing::tests::scope_requires_a_valid_boot_and_unambiguous_namespaces ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 14 tests
+test admission_watermarks_and_authorization ... ok
+test catalog_reports_tiers_honestly ... ok
+test circuit_breaker_opens_after_consecutive_failures ... ok
+test command_tier_sandbox_boundaries ... ok
+test concurrency_limit ... ok
+test container_and_vm_are_honestly_unavailable ... ok
+test function_tier_real_and_confined ... ok
+test idempotency_and_unknown_not_replayed ... ok
+test memory_limit_kills ... ok
+test module_tier_real_process_in_bwrap ... ok
+test output_is_capped ... ok
+test parallel_invocations_do_not_corrupt_state ... ok
+test service_tier_real_http_and_recycled ... ok
+test timeout_kills_whole_tree ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.45s
+running 3 tests
+test original_timing_is_not_rewritten_on_replay ... ok
+test preflight_and_unresolved_attempts_have_no_execution_span ... ok
+test returned_builtin_attempts_share_the_same_monotonic_epoch ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

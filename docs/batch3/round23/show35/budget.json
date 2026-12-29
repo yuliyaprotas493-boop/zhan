@@ -1,0 +1,27 @@
+{
+  "goal": "g-cb63799490",
+  "rows": [
+    {
+      "pool": "proposal",
+      "phase": "attempt",
+      "charged": 218,
+      "status": "settled",
+      "pending": 0,
+      "conflict": null
+    },
+    {
+      "pool": "execution",
+      "phase": "attempt",
+      "charged": 0,
+      "status": "settled",
+      "pending": 0,
+      "conflict": null
+    }
+  ],
+  "totals": {
+    "spent": 218,
+    "unknown_usage": 0,
+    "settled": 2
+  },
+  "ownerAcceptance": false
+}

@@ -1,0 +1,19 @@
+{
+  "goal": "g-f6b11d5edf",
+  "trial": "981ee2474925bc894131c1a5a1bd85afaca9e0bcc888f7e9962002d6a5216bc1",
+  "round": 1,
+  "original": "裁决页的想法一多就不好找，能不能在列表上方加个搜索框，输入几个字就只显示标题里含这些字的想法，删光又能看到全部？",
+  "files": [
+    {
+      "path": "src/stage-e-genui/v9/Wishes.tsx",
+      "before": "066edc3da1bdf49e6c14027f6fd2a1390f7299a33eebe95e6911771c80e96470",
+      "after": "d5434f4178d56ccef3bfad89bbcce1322921dc34ee9f15308c3167f646295f43"
+    }
+  ],
+  "reviewSignatures": 1,
+  "historyWaves": 1,
+  "manifest": null,
+  "evidence": "b6880931de577f6f0e46c19da9a339e1aa127c672bc1a05d995aca89db323b18",
+  "package": "fda4b2b50964219e8d5a769e4a7e15004cd7c1b41376ef6c944a460990d9a14e"
+}
+已核对离线记录和交付字节。当前权限、实时账本与本人签收仍须在原工作台核实。

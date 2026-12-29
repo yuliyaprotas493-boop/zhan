@@ -1,0 +1,14 @@
+test_historical_single_and_multi_file (__main__.ReviewProtocol.test_historical_single_and_multi_file) ... ok
+test_public_pack_failures (__main__.ReviewProtocol.test_public_pack_failures) ... ok
+test_ambiguous_decision (__main__.SignedProtocolV2.test_ambiguous_decision) ... ok
+test_content_errors_independent_of_signature (__main__.SignedProtocolV2.test_content_errors_independent_of_signature) ... ok
+test_missing_or_byte_changed_original (__main__.SignedProtocolV2.test_missing_or_byte_changed_original) ... ok
+test_other_identity_or_public_key (__main__.SignedProtocolV2.test_other_identity_or_public_key) ... ok
+test_request_and_decision_cannot_be_swapped (__main__.SignedProtocolV2.test_request_and_decision_cannot_be_swapped) ... ok
+test_same_originals (__main__.SignedProtocolV2.test_same_originals) ... ok
+test_signature_covers_evidence_digest (__main__.SignedProtocolV2.test_signature_covers_evidence_digest) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.165s
+
+OK

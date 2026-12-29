@@ -1,0 +1,36 @@
+test_ambiguous_hidden_unlinked_and_denied (stage_e.test_source_map.LinkedCaptions.test_ambiguous_hidden_unlinked_and_denied) ... ok
+test_import_alias_and_local_state (stage_e.test_source_map.LinkedCaptions.test_import_alias_and_local_state) ... ok
+test_cross_file_labels_and_binding (stage_e.test_source_map.SourceMapTests.test_cross_file_labels_and_binding) ... ok
+test_large_project_under_budget (stage_e.test_source_map.SourceMapTests.test_large_project_under_budget) ... ok
+test_repeated_names_and_relative_imports (stage_e.test_source_map.SourceMapTests.test_repeated_names_and_relative_imports) ... ok
+test_small_budgets_and_unicode (stage_e.test_source_map.SourceMapTests.test_small_budgets_and_unicode) ... ok
+test_editor_sees_the_bound_collection_and_its_source (stage_e.test_scene_route.Connected.test_editor_sees_the_bound_collection_and_its_source) ... ok
+test_end_to_end_literal_controller_and_historical_replay (stage_e.test_scene_route.Connected.test_end_to_end_literal_controller_and_historical_replay) ... ok
+test_new_protocol_never_infers_when_unknown (stage_e.test_scene_route.Connected.test_new_protocol_never_infers_when_unknown) ... ok
+test_only_literal_nondenied_titles_can_fill_a_code (stage_e.test_scene_route.Connected.test_only_literal_nondenied_titles_can_fill_a_code) ... ok
+test_astral_characters_and_multiple_edits_one_line (stage_e.test_edit_spans.EditSpans.test_astral_characters_and_multiple_edits_one_line) ... ok
+test_guard_branches_and_exact_source_preserved (stage_e.test_edit_spans.EditSpans.test_guard_branches_and_exact_source_preserved) ... ok
+test_insert_adjacent_child_and_reject_echo (stage_e.test_edit_spans.EditSpans.test_insert_adjacent_child_and_reject_echo) ... ok
+test_invalid_parser_offsets_fail_closed (stage_e.test_edit_spans.EditSpans.test_invalid_parser_offsets_fail_closed) ... ok
+test_no_silent_boundary_escape_or_syntax_bypass (stage_e.test_edit_spans.EditSpans.test_no_silent_boundary_escape_or_syntax_bypass) ... ok
+test_protocol_version_and_unchanged_historical_replay (stage_e.test_edit_spans.EditSpans.test_protocol_version_and_unchanged_historical_replay) ... ok
+test_reject_unknown_overlapping_and_multiline_answers (stage_e.test_edit_spans.EditSpans.test_reject_unknown_overlapping_and_multiline_answers) ... ok
+test_uncertain_dispatch_not_retried (stage_e.test_edit_spans.EditSpans.test_uncertain_dispatch_not_retried) ... ok
+test_bounded_sibling_table (stage_e.test_ui_program.Program.test_bounded_sibling_table) ... ok
+test_choose_opposite_directions_and_decline (stage_e.test_ui_program.Program.test_choose_opposite_directions_and_decline) ... ok
+test_focus_accepts_only_literal_safe_keys (stage_e.test_ui_program.Program.test_focus_accepts_only_literal_safe_keys) ... ok
+test_height_changes_stay_on_the_evidenced_field_and_do_not_rewrite_older_recipes (stage_e.test_ui_program.Program.test_height_changes_stay_on_the_evidenced_field_and_do_not_rewrite_older_recipes) ... ok
+test_height_upper_limit_refuses_ambiguous_and_invalid_values (stage_e.test_ui_program.Program.test_height_upper_limit_refuses_ambiguous_and_invalid_values) ... ok
+test_no_key_inference_or_chords (stage_e.test_ui_program.Program.test_no_key_inference_or_chords) ... ok
+test_old_protocol_and_unrelated_text (stage_e.test_ui_program.Program.test_old_protocol_and_unrelated_text) ... ok
+test_stale_and_duplicate_bindings_cannot_be_selected (stage_e.test_ui_program.Program.test_stale_and_duplicate_bindings_cannot_be_selected) ... ok
+test_ambiguous_surface_not_resolved_by_sort_order (stage_e.test_surface_author.SurfaceAuthor.test_ambiguous_surface_not_resolved_by_sort_order) ... ok
+test_closed_scope_and_one_checkable_correction (stage_e.test_surface_author.SurfaceAuthor.test_closed_scope_and_one_checkable_correction) ... ok
+test_exact_action_also_uses_guarded_editor (stage_e.test_surface_author.SurfaceAuthor.test_exact_action_also_uses_guarded_editor) ... ok
+test_no_retry_on_indeterminate_dispatch_or_repeated_action (stage_e.test_surface_author.SurfaceAuthor.test_no_retry_on_indeterminate_dispatch_or_repeated_action) ... ok
+test_visible_heading_selected_even_with_other_inputs (stage_e.test_surface_author.SurfaceAuthor.test_visible_heading_selected_even_with_other_inputs) ... ok
+
+----------------------------------------------------------------------
+Ran 31 tests in 87.804s
+
+OK

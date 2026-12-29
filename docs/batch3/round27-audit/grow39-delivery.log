@@ -1,0 +1,14 @@
+d904ce11baf9c2b0a06557251cc980b9183cb48a 94432d08b05f3064f11ed99bb9daaff51e0a1531d32e6487ee0c82b57f8f3ccf 227 files and manifest matched
+Settled proposal-1-1 decision 280 2db3c587d849de83f065498276d69d1f5119464c3546db80ff445e52e8b04820
+Verified signed trial 051b5ec196bebe4ce8e1207f1cb95d9e4d188b6912ba24ccb3685b4d1bd0416e pass 9719953d345c85e43e90b6976d209abadcb53c0711d5af3fd6274fdba41a88a9
+Verified written unit file-1 c959d56aa4e0b72723fe689548d7a596bf01ba49352dcb2d4638c6196e307ee0 dbbfacd91df4e6d12c2f2e56587a4977512f83f63d07e73d2a8bf5b41c17a832
+Reconstructed request ac5a8f34631a272b815b30a03e79f1ce8b22356c225b5fcb4db1d315562fea7c No signature or acceptance issued.
+d904ce11baf9c2b0a06557251cc980b9183cb48a 94432d08b05f3064f11ed99bb9daaff51e0a1531d32e6487ee0c82b57f8f3ccf 227 files and manifest matched
+Authority grow39 g-b12ab2eac8 36 originals, seven seats, mandate f86f0da321ae27618f4e365e73029d16ac87dd9a5b3ccf1c8988c4ebe77869d4
+Settled proposal-1-1 decision 280 2db3c587d849de83f065498276d69d1f5119464c3546db80ff445e52e8b04820
+Verified signed trial 051b5ec196bebe4ce8e1207f1cb95d9e4d188b6912ba24ccb3685b4d1bd0416e pass 9719953d345c85e43e90b6976d209abadcb53c0711d5af3fd6274fdba41a88a9
+Usage proposal-1-1 prompt 229 completion 51
+Ledger {'spent': 280, 'unknown_usage': 0, 'settled': 2} limits 12 49152
+[('proposal', 280, 'settled', 'settled', 0, None), ('execution', 0, 'settled', 'settled', 0, None)]
+grow39 ac5a8f34631a272b815b30a03e79f1ce8b22356c225b5fcb4db1d315562fea7c ['work/g-b12ab2eac8/candidate/src/stage-e-genui/v9/AiBook.tsx']
+Exact tested output candidate/src/stage-e-genui/v9/AiBook.tsx dbbfacd91df4e6d12c2f2e56587a4977512f83f63d07e73d2a8bf5b41c17a832

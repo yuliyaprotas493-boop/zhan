@@ -1,0 +1,325 @@
+{
+  "freeze": "43716c6fc3df04478fa2d03e338b56dfcf860bedd14b4f7431249fc7efb70550",
+  "runs": [
+    {
+      "event": "run",
+      "revision": "f8aff785b73ae9bdb9d6e6f9e7421ada5cb565ff",
+      "manifest": "ca3d57d28e7afe286dbc7e1b82edb3be5762ebcaf2d806272603a8243b507d06",
+      "script": "86fad061e4f9424627b5465cb99218132974cc21df48abfdcce1dad6c709c070",
+      "browser": "156.0.8078.79"
+    },
+    {
+      "event": "run",
+      "revision": "f8aff785b73ae9bdb9d6e6f9e7421ada5cb565ff",
+      "manifest": "ca3d57d28e7afe286dbc7e1b82edb3be5762ebcaf2d806272603a8243b507d06",
+      "script": "3da4de42bca04b6e773188c5722f6ff9a71d930ef435c45e338177ef5ddedbed",
+      "browser": "156.0.8078.79"
+    },
+    {
+      "event": "run",
+      "revision": "f8aff785b73ae9bdb9d6e6f9e7421ada5cb565ff",
+      "manifest": "ca3d57d28e7afe286dbc7e1b82edb3be5762ebcaf2d806272603a8243b507d06",
+      "script": "acc0bb05374e1528e22ce7552c79ae285ce3225bc53265d0bb9ada901d9e9d7d",
+      "browser": "156.0.8078.79"
+    },
+    {
+      "event": "run",
+      "revision": "f8aff785b73ae9bdb9d6e6f9e7421ada5cb565ff",
+      "manifest": "ca3d57d28e7afe286dbc7e1b82edb3be5762ebcaf2d806272603a8243b507d06",
+      "script": "ac3eef470e4ae531853537447e0640092d9e2303932560e8c9ecd70cc364eb75",
+      "browser": "156.0.8078.79"
+    },
+    {
+      "event": "run",
+      "revision": "f8aff785b73ae9bdb9d6e6f9e7421ada5cb565ff",
+      "manifest": "ca3d57d28e7afe286dbc7e1b82edb3be5762ebcaf2d806272603a8243b507d06",
+      "script": "033a51d029172a9c3af4a2849833d76c6713f8f3a651b0c6df8bed72874adb43",
+      "browser": "156.0.8078.79"
+    }
+  ],
+  "samples": [
+    {
+      "goal": "g-25e8df50a4",
+      "name": "独验甲一",
+      "wish": "把“海棠甲”改成“红海棠”",
+      "source": "faf032064c6288a23baac035ff55dd91546dbd363633995010e49bf8d9b0e9b3"
+    },
+    {
+      "goal": "g-e9db127a98",
+      "name": "独验甲二",
+      "wish": "把“海棠甲”改成“红海棠”",
+      "source": "8ec667ab04fcc1f470bc7804fc216dc1249ba91c16d80db62d8e12997ea52dc3"
+    },
+    {
+      "goal": "g-dcc20dac66",
+      "name": "独验乙一",
+      "wish": "把“白玉兰乙”改成“玉兰花”",
+      "source": "ecd43112db6bda9bbe011f0bf793f13f264e90bd5da4a1429c9c0d499d1d8d03"
+    }
+  ],
+  "opened": [
+    {
+      "event": "original",
+      "goal": "g-25e8df50a4",
+      "focusGoal": "g-25e8df50a4",
+      "text": "把“海棠甲”改成“红海棠”",
+      "name": "独验甲一",
+      "remaining": 0,
+      "calls": 0
+    },
+    {
+      "event": "original",
+      "goal": "g-e9db127a98",
+      "focusGoal": "g-e9db127a98",
+      "text": "把“海棠甲”改成“红海棠”",
+      "name": "独验甲二",
+      "remaining": 0,
+      "calls": 0
+    },
+    {
+      "event": "original",
+      "goal": "g-25e8df50a4",
+      "focusGoal": "g-25e8df50a4",
+      "text": "把“海棠甲”改成“红海棠”",
+      "name": "独验甲一",
+      "remaining": 0,
+      "calls": 0
+    },
+    {
+      "event": "original",
+      "goal": "g-e9db127a98",
+      "focusGoal": "g-e9db127a98",
+      "text": "把“海棠甲”改成“红海棠”",
+      "name": "独验甲二",
+      "remaining": 0,
+      "calls": 0
+    }
+  ],
+  "verifiedCopies": [
+    {
+      "event": "checked-copy",
+      "goal": "g-25e8df50a4",
+      "trialSha256": "d6ef84ae5b487425b50b623647067ef098d18e9c9c2e2dbcd7621af27586ebcb",
+      "proofSha256": "64816092b7cf555611d6c0ce9efe8a66489e343caf67e43dfe3903b7000b383f",
+      "offlineVerified": true
+    },
+    {
+      "event": "checked-copy",
+      "goal": "g-e9db127a98",
+      "trialSha256": "e8f3f090640c6073973126330c315751a439c560ea474dbd0573400ae92698ba",
+      "proofSha256": "63028265d14616e71243f07ad888dc3137d81af553c27a2853247ed73c0d3803",
+      "offlineVerified": true
+    }
+  ],
+  "before": [
+    {
+      "name": "独验甲一",
+      "goal": "g-25e8df50a4",
+      "accepted": false,
+      "ledger": {
+        "development_orders": 1,
+        "development_returns": 0,
+        "development_reuse": 0
+      },
+      "files": {
+        "order-1.json": "dff49d961d32bf9c9eff744c67aaae33a882ec4d6783d35d8a3ca89e68474ce1",
+        "verification-report.json": "a8e3961022852a3ffe764a3b8fe77a6a6d8090e25667190ee35c19a0ec238477",
+        "trial-1.json": "c5eb81c99950ade87ee8acb2d767b559648dfcc09c48543cfd446a2bd0eb316d",
+        "decision-1.json": "590ddac66cf1a6faea35dd9c1ca1c2dec77ab27721309bb326f4c38d63be6b42",
+        "mandate.json": "1ba698a446dab6628f648a7a7b7602951250957efaf5e4973b70822fc8fda10d"
+      }
+    },
+    {
+      "name": "独验甲二",
+      "goal": "g-e9db127a98",
+      "accepted": false,
+      "ledger": {
+        "development_orders": 1,
+        "development_returns": 0,
+        "development_reuse": 0
+      },
+      "files": {
+        "order-1.json": "eaafc97b56d092b0f801c5db52418d0509331b7a3307483a72313b498df43cab",
+        "verification-report.json": "44e135ca3593a4e7611cd4d24f96e263775757da88f7e6274e3cd860932e27a9",
+        "trial-1.json": "0085d396d04366b2bb61fb56179dd0a82da1ee5b042efa547873c05968e44dcd",
+        "decision-1.json": "395110e2427926c9988304441651db3a47d363d47bd6595a9de6b4b8393a13e0",
+        "mandate.json": "ad307d82761587074f2d23c0a27c163e8f829937d3c6f9f3b3ad36e3a896303b"
+      }
+    },
+    {
+      "name": "独验乙一",
+      "goal": "g-dcc20dac66",
+      "accepted": false,
+      "ledger": {
+        "development_orders": 1,
+        "development_returns": 0,
+        "development_reuse": 0
+      },
+      "files": {
+        "order-1.json": "9b23b6b351d29f61e37d0f547dd56521a4755f2b373e95cddffc459ee743e282",
+        "verification-report.json": "cdefcbca29489f95a99bee048ce4c7ec9e8e237a7be4276fe8ff67ca3e6a242c",
+        "trial-1.json": "97a5eedf1eba4fe64f260b674c7166cf0903aa74af525d3063b13ad59e247d01",
+        "decision-1.json": "dd541c5047c1051d7f2a288e666eacddd53fb603573f37b30bec5da44606d8f1",
+        "mandate.json": "e4c3910c2c963e8dfb79baeeb97f60d8a2d48e860f43b921f24062f9d9a0bce6"
+      }
+    }
+  ],
+  "checks": {
+    "browse": {
+      "posts": [
+        "launch"
+      ],
+      "ledgerUnchanged": true,
+      "orderTrialAndDecisionUnchanged": true,
+      "verificationReportUnchanged": true
+    },
+    "browsemobile": {
+      "posts": [
+        "launch"
+      ],
+      "ledgerUnchanged": true,
+      "orderTrialAndDecisionUnchanged": true,
+      "verificationReportUnchanged": true
+    },
+    "partial": {
+      "posts": [
+        "launch"
+      ],
+      "ledgerUnchanged": true,
+      "orderTrialAndDecisionUnchanged": true,
+      "verificationReportUnchanged": true
+    },
+    "open0": {
+      "posts": [
+        "launch",
+        "reopen",
+        "launch"
+      ],
+      "ledgerUnchanged": true,
+      "orderTrialAndDecisionUnchanged": true,
+      "verificationReportUnchanged": true
+    },
+    "openmobile1": {
+      "posts": [
+        "launch",
+        "reopen",
+        "launch"
+      ],
+      "ledgerUnchanged": true,
+      "orderTrialAndDecisionUnchanged": true,
+      "verificationReportUnchanged": true
+    },
+    "recent": {
+      "posts": [
+        "launch"
+      ],
+      "ledgerUnchanged": true,
+      "orderTrialAndDecisionUnchanged": true,
+      "verificationReportUnchanged": true
+    },
+    "privacy": {
+      "posts": [
+        "launch",
+        "events",
+        "events",
+        "events",
+        "events"
+      ],
+      "ledgerUnchanged": true,
+      "orderTrialAndDecisionUnchanged": true,
+      "verificationReportUnchanged": true
+    },
+    "mixed": {
+      "posts": [
+        "launch"
+      ],
+      "ledgerUnchanged": true,
+      "orderTrialAndDecisionUnchanged": true,
+      "verificationReportUnchanged": true
+    },
+    "return1": {
+      "posts": [
+        "launch",
+        "reopen",
+        "launch",
+        "trial-copy",
+        "proof",
+        "return"
+      ],
+      "ledgerUnchanged": false,
+      "orderTrialAndDecisionUnchanged": true,
+      "verificationReportUnchanged": false
+    },
+    "last": {
+      "posts": [
+        "launch"
+      ],
+      "ledgerUnchanged": true,
+      "orderTrialAndDecisionUnchanged": true,
+      "verificationReportUnchanged": true
+    },
+    "withdraw": {
+      "posts": [
+        "launch",
+        "events"
+      ],
+      "ledgerUnchanged": true,
+      "orderTrialAndDecisionUnchanged": true,
+      "verificationReportUnchanged": true
+    }
+  },
+  "after": [
+    {
+      "name": "独验甲一",
+      "goal": "g-25e8df50a4",
+      "accepted": true,
+      "ledger": {
+        "development_orders": 1,
+        "development_returns": 0,
+        "development_reuse": 0
+      },
+      "files": {
+        "order-1.json": "dff49d961d32bf9c9eff744c67aaae33a882ec4d6783d35d8a3ca89e68474ce1",
+        "verification-report.json": "0689c78725172c13cc56841863e84ed83e8a533d6cdb4c876692885442fe2c8e",
+        "trial-1.json": "c5eb81c99950ade87ee8acb2d767b559648dfcc09c48543cfd446a2bd0eb316d",
+        "decision-1.json": "590ddac66cf1a6faea35dd9c1ca1c2dec77ab27721309bb326f4c38d63be6b42",
+        "mandate.json": "1ba698a446dab6628f648a7a7b7602951250957efaf5e4973b70822fc8fda10d"
+      }
+    },
+    {
+      "name": "独验甲二",
+      "goal": "g-e9db127a98",
+      "accepted": false,
+      "ledger": {
+        "development_orders": 1,
+        "development_returns": 1,
+        "development_reuse": 0
+      },
+      "files": {
+        "order-1.json": "eaafc97b56d092b0f801c5db52418d0509331b7a3307483a72313b498df43cab",
+        "verification-report.json": "92189f4704c06ccc97517a1d052fc324d19b119ca402afdebd2626202ecf439c",
+        "trial-1.json": "0085d396d04366b2bb61fb56179dd0a82da1ee5b042efa547873c05968e44dcd",
+        "decision-1.json": "395110e2427926c9988304441651db3a47d363d47bd6595a9de6b4b8393a13e0",
+        "mandate.json": "ad307d82761587074f2d23c0a27c163e8f829937d3c6f9f3b3ad36e3a896303b"
+      }
+    },
+    {
+      "name": "独验乙一",
+      "goal": "g-dcc20dac66",
+      "accepted": false,
+      "ledger": {
+        "development_orders": 1,
+        "development_returns": 0,
+        "development_reuse": 0
+      },
+      "files": {
+        "order-1.json": "9b23b6b351d29f61e37d0f547dd56521a4755f2b373e95cddffc459ee743e282",
+        "verification-report.json": "cdefcbca29489f95a99bee048ce4c7ec9e8e237a7be4276fe8ff67ca3e6a242c",
+        "trial-1.json": "97a5eedf1eba4fe64f260b674c7166cf0903aa74af525d3063b13ad59e247d01",
+        "decision-1.json": "dd541c5047c1051d7f2a288e666eacddd53fb603573f37b30bec5da44606d8f1",
+        "mandate.json": "e4c3910c2c963e8dfb79baeeb97f60d8a2d48e860f43b921f24062f9d9a0bce6"
+      }
+    }
+  ],
+  "events": "9039b97dccb5b3cde0f6bb557728d99b8dfaa84674ccba6493c669f790faeaf3"
+}

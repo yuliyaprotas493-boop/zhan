@@ -1,0 +1,32 @@
+structural-gate: PASS (2 files, 0 violations, 21.38ms)
+ZIP SHA-256 a264a6a6a384f74041870c0a926d2934a5704ae4cce667a922fd88b3f058a3ed
+test_changed_plan_not_accepted_on_reopen (__main__.CostKit.test_changed_plan_not_accepted_on_reopen) ... ok
+test_custom_bom_and_disconnected_originals (__main__.CostKit.test_custom_bom_and_disconnected_originals) ... ok
+test_default_quotes_and_restart (__main__.CostKit.test_default_quotes_and_restart) ... ok
+test_file_mode_never_gains_cost_authority (__main__.CostKit.test_file_mode_never_gains_cost_authority) ... ok
+test_invalid_inputs_stop_before_writes (__main__.CostKit.test_invalid_inputs_stop_before_writes) ... ok
+test_maximum_ordinary_quotes (__main__.CostKit.test_maximum_ordinary_quotes) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 7.439s
+
+OK
+ZIP SHA-256 a264a6a6a384f74041870c0a926d2934a5704ae4cce667a922fd88b3f058a3ed
+test_default_and_separate_reviewer (__main__.TrialInputs.test_default_and_separate_reviewer) ... ok
+test_invalid_trees_never_fall_back (__main__.TrialInputs.test_invalid_trees_never_fall_back) ... ok
+test_prior_permissions_survive_restart (__main__.TrialInputs.test_prior_permissions_survive_restart) ... ok
+test_private_copy_and_cold_restart (__main__.TrialInputs.test_private_copy_and_cold_restart) ... ok
+test_size_and_count_limits (__main__.TrialInputs.test_size_and_count_limits) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 7.841s
+
+OK
+b66a2dc78d464ab56f352deb14a60372cced3d53 a264a6a6a384f74041870c0a926d2934a5704ae4cce667a922fd88b3f058a3ed 2202614 bytes 135 entries
+Chromium 156.0.8078.79
+生成项目文件校验清单 等待独审
+查找内容相同的文件 等待独审
+只读独审复算通过，1 组重复，没有签署。
+交互终端一次性链接已连接，地址片段已清除。
+重开保留两单，6 份 Rust 回执未变化，未签收，无模型调用。
+拒绝多余审查字段、变更样例和多余静态文件。

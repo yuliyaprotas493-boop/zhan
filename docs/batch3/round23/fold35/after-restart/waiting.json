@@ -1,0 +1,16 @@
+{
+  "goal": "g-5a7e4ef8c8",
+  "trial": "2af914ecc5860468c37a27fdcee39849da233eae544baf5a4ac10a917c445e74",
+  "decision": "74f2ece113b00446a99297151593903573e188b089e7f3e6ede286d7155cff90",
+  "proposal": "4abc53f300ac083157a2bc84e98721df78da7d9af19830b31ab4d83415cb12e0",
+  "leases": 1,
+  "settled": 1,
+  "tokens": 227,
+  "written": false,
+  "accepted": false,
+  "width": 1366,
+  "chromium": "156.0.8078.79",
+  "posts": [],
+  "outside": 0,
+  "note": "已收到独审结论，正在等原始验证记录。收齐后自动继续，无需重新提交。"
+}

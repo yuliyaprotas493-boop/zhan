@@ -1,0 +1,1 @@
+vite.config.ts(1,33): error TS2307: Cannot find module './scripts/web-distribution.mjs' or its corresponding type declarations.

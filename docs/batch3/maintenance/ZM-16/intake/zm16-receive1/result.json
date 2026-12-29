@@ -1,0 +1,57 @@
+{
+  "mode": "receive",
+  "release": "f8aff785b73ae9bdb9d6e6f9e7421ada5cb565ff",
+  "manifest": "ca3d57d28e7afe286dbc7e1b82edb3be5762ebcaf2d806272603a8243b507d06",
+  "goal": "g-282d0831e8",
+  "order": "af83681cd8cd28d759e8050456b119e00da09cbb9872456ed09295ff018176b1",
+  "desktop": {
+    "readyMs": 3111,
+    "exit": 0
+  },
+  "ordersBefore": {
+    "limit": 1,
+    "goals": [
+      {
+        "goal": "g-282d0831e8",
+        "stage": "等待工程作者 · 第 1 轮"
+      }
+    ]
+  },
+  "browser": "156.0.8078.79",
+  "viewport": [
+    390,
+    844
+  ],
+  "personal": {
+    "phase": "recorded",
+    "label": [
+      "已交办　绽 · 找到等我核对的回件",
+      "",
+      "第 1 轮 · 等待工程作者交回，你暂时无需操作。",
+      "",
+      "核对原工程"
+    ]
+  },
+  "remaining": 0,
+  "originals": 55,
+  "focusGoal": "g-282d0831e8",
+  "hostCalls": 0,
+  "liveDispatch": false,
+  "relay": true,
+  "allowedOrders": 1,
+  "personalAfter": [
+    "个人空间的「全部想法」里，能不能只看有回件等我核对的想法？我想知道有几条，能再按字搜索，点进原话核对原工程。已经签收、退回、停止或还在等独审的别单独算进去。没有查全时告诉我，别让我以为全办完了。只帮我找，别替我做决定。",
+    "绽 · 找到等我核对的回件　第 1 轮 · 已允许接收回件。等待工程作者交回，你暂时无需操作。"
+  ],
+  "ordersAfter": {
+    "limit": 1,
+    "goals": [
+      {
+        "goal": "g-282d0831e8",
+        "stage": "等待工程作者 · 第 1 轮"
+      }
+    ]
+  },
+  "sourcesIntact": true,
+  "ownerAccepted": false
+}

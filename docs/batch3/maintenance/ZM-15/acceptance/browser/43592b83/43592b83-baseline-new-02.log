@@ -1,0 +1,23 @@
+setup 说说我的想法
+setup 仅讨论
+setup 返回工作台
+setup 记一件事
+setup 仅讨论
+setup 修改想法
+setup 按新方向考虑
+setup 添加做法
+setup 加入比较
+setup 返回工作台
+setup 标签计数忽略空字符串，保留重复项，补一条测试。
+setup 查看讨论
+dispatch 工程项目
+dispatch 新建工程
+dispatch 核对授权范围
+dispatch 授权并新建工程
+dispatch 从个人空间选择
+dispatch 标签计数忽略空字符串，保留重复项，补一条测试。
+dispatch 交办这句话
+restart 工程项目
+restart 标签计数工具
+restart 确认打开工程
+43592b83-baseline-new-02 True None None None {'clicks': 7, 'confirmations': 2, 'reselected': 1, 'fields': 5}

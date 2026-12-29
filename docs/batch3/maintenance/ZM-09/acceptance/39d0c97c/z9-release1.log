@@ -1,0 +1,16 @@
+create 8322 ms，旧端口已关闭，新工作区已连接。
+下载请求 trial-copy 200
+下载请求 archive 200
+下载请求 proof 200
+Verified g-2979218df4 {'original': False, 'first': True, 'independent': False, 'cumulative': False}
+下载请求 accept 200
+Isolated fixture only, first version accepted
+versions/create 15067 ms，旧端口已关闭，新工作区已连接。
+Version opened with the original trial and two original public identities
+下载请求 trial-copy 200
+下载请求 archive 200
+下载请求 proof 200
+Verified g-b63ff30cc4 {'original': False, 'first': False, 'independent': False, 'cumulative': True}
+reopen 8696 ms，旧端口已关闭，新工作区已连接。
+After restart: both projects, original order and separate limits
+Same approved bytes and unchanged check files, one isolated first receipt, no second acceptance.

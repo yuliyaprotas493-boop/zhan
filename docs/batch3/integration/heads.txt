@@ -1,0 +1,16 @@
+3cc5397e0f0d657de72d9217aa23f04587aa3169	refs/heads/dev/batch2-a-execution
+ed1af0f58c24eaf0a042836ffff7f7df8ffafd89	refs/heads/dev/batch2-b-budget
+b4ef738beaa965935e6201687f36592adfd0e81a	refs/heads/dev/batch2-c-members
+1a450875a144c0dd8f225d3023f328fb985c3bbb	refs/heads/dev/batch2-d-verification
+681fda3b9ceb6d6975ada88373ab175fcbc3ef17	refs/heads/dev/batch2-e-performance
+6e5315df6955a5a5ee240171a0a8aded3ea20ed1	refs/heads/dev/batch2-g-acceptance
+41969aa1ae86ae33150b9e3ac5b5d185ec273025	refs/heads/dev/batch3-core
+11a2c3a6e7c65e32f7f4afdc55da60671df90cc2	refs/heads/dev/batch3-independent-acceptance
+bedae9a8cab7dbacd7eba5839b76a7e9bf3334cf	refs/heads/dev/batch3-performance
+0f057e5533f7ca0a09e28d92e3fa2f5d429059e6	refs/heads/dev/zhan-unified-batch1-e12c078
+5a0d99baa54d4cdd25427edbe4214f9c17f89975	refs/heads/docs/batch2-contract-v1
+e12c078b413933845f2184e72abe654e821a6a87	refs/heads/docs/zhan-organization-walkthrough
+25429370a455fc7f1d9177128e66470ca02c3ed6	refs/heads/integration/batch2-v1
+1a0728771f46de5d018a4857434a89e110aed86e	refs/heads/stage-e/v9-muse-integration
+e4143ddc97e0a0437b599aa6a29ffb1c7b8ca127	refs/heads/stage-f/real-project
+be0972c847a7c678fa2f414e15b2590ed96d7629	refs/heads/stage-g/real-genorg

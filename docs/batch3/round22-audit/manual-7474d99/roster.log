@@ -1,0 +1,13 @@
+14 restored in original order. Other sets unchanged.
+- complementary "工具抽屉":
+  - text: 成员档案
+  - region "成员档案":
+    - heading "项目汇总负责人" [level=2]
+    - paragraph: 汇总已复核的文件结果
+    - text: 已启用
+    - heading "本项目贡献" [level=3]
+    - paragraph: 尚无本项目的执行记录。
+    - paragraph: 候选经验 0 条，已确认 0 条。
+    - button "刷新档案"
+  - button "返回成员名册"
+No writes

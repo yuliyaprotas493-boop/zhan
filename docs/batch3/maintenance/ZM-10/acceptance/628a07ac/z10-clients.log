@@ -1,0 +1,12 @@
+src/stage-e-genui/testPersonalIntake.ts
+PASS 选择器授权、隐私、单次交办、撤销和迟到响应
+src/stage-e-genui/testProjectContinuation.ts
+续办预览、交还、状态校验和停止仅使用本次核对的授权。
+src/stage-e-genui/testProjectFollowUps.ts
+PASS 同条想法多工程、原单定位、旧关联作废、只读与单次重开。
+src/stage-e-genui/testProjectShelf.ts
+工程清单、公开身份、内容复核、授权变化与一次性切换检查通过
+src/stage-e-genui/testProjectVersions.ts
+PASS 续修只接受已核对的来源与新工程名，拒绝改包、跨会话和重复确认。
+src/stage-e-genui/testLocalTextShelf.ts
+本机文字修订的选择、身份核对、取消、创建与重开检查通过

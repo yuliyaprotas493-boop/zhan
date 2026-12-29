@@ -1,0 +1,26 @@
+zip 6c5095960f3ec1e5c2dd12b43e634846657aaff9 3574a1418eb7937a79fb865ce20cdbf6e5d669e4a23354d55123aaf13f8751ae
+old created 3
+zip 07ab2d004831578d71e1e8d96b809ed0b071a7f4 73b6524d1e27a2e0717895f8dc560f107998447237ce8d2c0821c5dadf061b59
+old created 3
+launcher d9f3337
+legacy 12 deliberations False handover False
+legacy 13 deliberations True handover False
+'\n' rejected
+'\x7f' accepted
+'\x85' accepted
+'\u2028' accepted
+'\u2029' accepted
+launcher 202b377
+legacy 12 deliberations False handover False
+legacy 13 deliberations True handover False
+'\n' rejected
+'\x7f' rejected
+'\x85' rejected
+'\u2028' rejected
+'\u2029' rejected
+99 0 512 accepted 99
+100 0 1 rejected 最多 99 份样例，每份不超过 24 MiB。 False
+1 0 513 rejected 样例目录过多，请简化层级。 False
+1 25165825 1 rejected 最多 99 份样例，每份不超过 24 MiB。 False
+5 20971520 1 rejected 样例总量不得超过 96 MiB。 False
+4 25165824 1 accepted 4

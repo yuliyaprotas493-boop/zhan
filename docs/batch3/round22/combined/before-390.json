@@ -1,0 +1,27 @@
+{
+  "goal": "g-e73f1e7a4d",
+  "width": 390,
+  "version": "156.0.8078.79",
+  "mode": "before",
+  "original": "我只记得上次说过的几个字，想找回那条想法继续办，别让我从头再说。",
+  "capsule": "8aee8a274769fc14c909f34e09f50b18d563f4df048c8493a6e4b111ebbafada",
+  "changed": [
+    "src/stage-e-genui/v9/ShellChrome.tsx",
+    "src/stage-e-genui/v9/useMuseV9State.ts"
+  ],
+  "originals": 32,
+  "restored": true,
+  "files": {
+    "forward.patch": "c0b42322af80ecabcaeb7c013402b564d104fdfaa6f6e0936979ccdc34c9b48a",
+    "reverse.patch": "7a6a5daa8ceef9e16b1c1f7cc13c4fdf9247082521b64970d357d64fcc20f692",
+    "changes.zip": "7ce38af3b931708de148f4d2ee5151e5d78cf37ee1365862579c2630500dec45"
+  },
+  "outside": 0,
+  "requests": [
+    [
+      "/api/stage-e/workspaces/g-e73f1e7a4d/archive",
+      200
+    ]
+  ],
+  "confirmed": 0
+}

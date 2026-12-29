@@ -1,0 +1,2 @@
+# Offline approvals are raw Ed25519 signatures. Preserve every byte on checkout.
+*.sig binary

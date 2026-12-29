@@ -1,0 +1,20 @@
+{
+  "before": "c63bb2140180bececba9bd724b5a934ec8a1a43ec7240a9a187eccf94bd72ec4",
+  "after": "6ad2c1e832c254d446b640274d63e84cb64c2bbca8701a4cd4f2233acf252bc6",
+  "requests": [
+    "/api/stage-e/workspaces/g-b515234bf9/verify"
+  ],
+  "ownerAccepted": false,
+  "outside": 0,
+  "rehearsal": true,
+  "browser": "156.0.8078.79",
+  "verified": "5d456038f3874a5f7dce3b43ca017a135fdd09caf8c156865844d233d5226050",
+  "checks": {
+    "capsule_chain_integrity": "pass",
+    "capsule_no_secrets": "pass",
+    "command:state-readable": "pass",
+    "resources": "pass",
+    "authorization_boundary": "pass",
+    "budget": "pass"
+  }
+}

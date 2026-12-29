@@ -1,0 +1,118 @@
+test_damaged_records (performance.test_batch2_e.Fallback.test_damaged_records) ... ok
+test_watch_unavailable (performance.test_batch2_e.Fallback.test_watch_unavailable) ... ok
+test_delta_and_fallback (performance.test_batch2_e.Journal.test_delta_and_fallback) ... ok
+test_final_read_detects_out_of_contract_mmap (performance.test_batch2_e.Journal.test_final_read_detects_out_of_contract_mmap) ... ok
+test_hardlink_topology_and_rename (performance.test_batch2_e.Journal.test_hardlink_topology_and_rename) ... ok
+test_lost_notification (performance.test_batch2_e.Journal.test_lost_notification) ... ok
+test_multiple_writes_and_empty_scan (performance.test_batch2_e.Journal.test_multiple_writes_and_empty_scan) ... ok
+test_new_directory (performance.test_batch2_e.Journal.test_new_directory) ... ok
+test_no_scan_during_write (performance.test_batch2_e.Journal.test_no_scan_during_write) ... ok
+test_overflow (performance.test_batch2_e.Journal.test_overflow) ... ok
+test_partial_write (performance.test_batch2_e.Journal.test_partial_write) ... ok
+test_root_replaced (performance.test_batch2_e.Journal.test_root_replaced) ... ok
+test_undeclared_write (performance.test_batch2_e.Journal.test_undeclared_write) ... ok
+test_same_content_write_is_not_an_artifact (performance.test_batch2_e.Measurement.test_same_content_write_is_not_an_artifact) ... ok
+test_cache_corruption_does_not_pass_verification (performance.test_batch2_e.Portable.test_cache_corruption_does_not_pass_verification) ... ok
+test_full_is_default_and_does_not_reuse (performance.test_batch2_e.Portable.test_full_is_default_and_does_not_reuse) ... ok
+test_hardlink_not_cached (performance.test_batch2_e.Portable.test_hardlink_not_cached) ... ok
+test_mid_read_replacement (performance.test_batch2_e.Portable.test_mid_read_replacement) ... ok
+test_nested_and_ordered (performance.test_batch2_e.Portable.test_nested_and_ordered) ... ok
+test_no_descent_into_ignored_directory (performance.test_batch2_e.Portable.test_no_descent_into_ignored_directory) ... ok
+test_randomized_differential (performance.test_batch2_e.Portable.test_randomized_differential) ... ok
+test_close_before_start_and_fail_closed_cost_cap (performance.test_batch2_e_close.Close.test_close_before_start_and_fail_closed_cost_cap) ... ok
+test_close_during_forward_does_not_cut_off_usage (performance.test_batch2_e_close.Close.test_close_during_forward_does_not_cut_off_usage) ... ok
+test_concurrent_admitted_handlers_and_disconnected_client (performance.test_batch2_e_close.Close.test_concurrent_admitted_handlers_and_disconnected_client) ... ok
+test_conflict_blocks_after_restart (performance.test_batch2_e_close.Close.test_conflict_blocks_after_restart) ... ok
+test_crash_after_forward_then_one_recovery (performance.test_batch2_e_close.Close.test_crash_after_forward_then_one_recovery) ... ----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 56652)
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 766, in __init__
+    self.handle()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/server.py", line 440, in handle
+    self.handle_one_request()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/server.py", line 428, in handle_one_request
+    method()
+  File "/opt/zhan-history/site-11/backend/stage_g/tests/mock_upstream.py", line 30, in do_POST
+    self.wfile.write(data)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+ok
+test_idle_partial_body_cannot_authorize_after_stop (performance.test_batch2_e_close.Close.test_idle_partial_body_cannot_authorize_after_stop) ... ok
+test_immediate_and_repeated_stop_no_leak (performance.test_batch2_e_close.Close.test_immediate_and_repeated_stop_no_leak) ... ok
+test_never_sweep_untracked_reservation (performance.test_batch2_e_close.Close.test_never_sweep_untracked_reservation) ... ok
+test_start_failure_closes_descriptors (performance.test_batch2_e_close.Close.test_start_failure_closes_descriptors) ... ok
+test_storage_error_on_actual_delivery_fails_closed (performance.test_batch2_e_close.Close.test_storage_error_on_actual_delivery_fails_closed) ... ok
+test_timeout_preserves_hold_and_late_receipt (performance.test_batch2_e_close.Close.test_timeout_preserves_hold_and_late_receipt) ... ----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 34124)
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 766, in __init__
+    self.handle()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/server.py", line 440, in handle
+    self.handle_one_request()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/server.py", line 428, in handle_one_request
+    method()
+  File "/opt/zhan-history/site-11/backend/stage_g/tests/mock_upstream.py", line 30, in do_POST
+    self.wfile.write(data)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+ok
+test_unknown_and_reconciliation_after_restart (performance.test_batch2_e_close.Close.test_unknown_and_reconciliation_after_restart) ... ok
+test_unpaired_direct_call_remains_pending_until_receipt (performance.test_batch2_e_close.Close.test_unpaired_direct_call_remains_pending_until_receipt) ... ok
+test_io_error_cannot_be_used_as_empty_result (performance.test_batch2_e_fresh.FullTree.test_io_error_cannot_be_used_as_empty_result) ... ok
+test_order_links_and_different_exclusions (performance.test_batch2_e_fresh.FullTree.test_order_links_and_different_exclusions) ... ok
+test_restored_timestamp_same_length_and_nested_edits (performance.test_batch2_e_fresh.FullTree.test_restored_timestamp_same_length_and_nested_edits) ... ok
+test_actual_six_seat_summary_and_independent_mismatches (performance.test_batch2_e_guard.CloseCheck.test_actual_six_seat_summary_and_independent_mismatches) ... ok
+test_no_summary_can_override_unclosed_or_pending (performance.test_batch2_e_guard.CloseCheck.test_no_summary_can_override_unclosed_or_pending) ... ok
+test_existing_dest_or_recursive_layout_never_overwritten (performance.test_batch2_e_pair.Pair.test_existing_dest_or_recursive_layout_never_overwritten) ... ok
+test_full_copy_metadata_order_and_isolation (performance.test_batch2_e_pair.Pair.test_full_copy_metadata_order_and_isolation) ... ok
+test_genorg_store_bytes_sequence_and_fsync_failure (performance.test_batch2_e_pair.Pair.test_genorg_store_bytes_sequence_and_fsync_failure) ... ok
+test_mixed_kernel_route_short_transfers_and_failure (performance.test_batch2_e_pair.Pair.test_mixed_kernel_route_short_transfers_and_failure) ... ok
+test_short_write_and_source_changed_during_stream (performance.test_batch2_e_pair.Pair.test_short_write_and_source_changed_during_stream) ... ok
+test_symlinks_special_files_and_partial_copy (performance.test_batch2_e_pair.Pair.test_symlinks_special_files_and_partial_copy) ... ok
+test_abrupt_exit_before_and_after_commits (performance.test_batch2_e_session.Session.test_abrupt_exit_before_and_after_commits) ... ok
+test_constructor_start_errors_and_stop_do_not_leak (performance.test_batch2_e_session.Session.test_constructor_start_errors_and_stop_do_not_leak) ... ok
+test_contention_one_cap_and_no_duplicates (performance.test_batch2_e_session.Session.test_contention_one_cap_and_no_duplicates) ... ok
+test_cross_process_cost_conflict_and_limit_invalidation (performance.test_batch2_e_session.Session.test_cross_process_cost_conflict_and_limit_invalidation) ... ok
+test_full_per_commit_and_rollback (performance.test_batch2_e_session.Session.test_full_per_commit_and_rollback) ... ok
+test_race_during_miss_does_not_cache_previous_generation (performance.test_batch2_e_session.Session.test_race_during_miss_does_not_cache_previous_generation) ... ok
+test_wrong_process_or_replaced_file_is_never_cached (performance.test_batch2_e_session.Session.test_wrong_process_or_replaced_file_is_never_cached) ... ok
+test_bind_failure (performance.test_batch3_proxy.Proxy.test_bind_failure) ... ok
+test_fence_and_payload_not_lost (performance.test_batch3_proxy.Proxy.test_fence_and_payload_not_lost) ... ok
+test_idle_saturation_and_stop (performance.test_batch3_proxy.Proxy.test_idle_saturation_and_stop) ... ok
+test_nested_drains_after_delivery (performance.test_batch3_proxy.Proxy.test_nested_drains_after_delivery) ... ok
+test_pending_is_not_clear_and_late_receipt (performance.test_batch3_proxy.Proxy.test_pending_is_not_clear_and_late_receipt) ... ok
+test_pool_bounds_and_fresh_database (performance.test_batch3_proxy.Proxy.test_pool_bounds_and_fresh_database) ... ok
+test_price_required (performance.test_batch3_proxy.Proxy.test_price_required) ... ok
+test_summary_tampering (performance.test_batch3_proxy.Proxy.test_summary_tampering) ... ok
+test_concurrent_stale_update_and_rollback (performance.test_batch3_storage.Storage.test_concurrent_stale_update_and_rollback) ... ok
+test_exact_state_all_checkpoints_and_reopen (performance.test_batch3_storage.Storage.test_exact_state_all_checkpoints_and_reopen) ... ok
+test_journal_disallows_mixed_formats (performance.test_batch3_storage.Storage.test_journal_disallows_mixed_formats) ... ok
+test_native_rejects_truncated_frame (performance.test_batch3_storage.Storage.test_native_rejects_truncated_frame) ... ok
+test_pin_link_and_failure (performance.test_batch3_storage.Storage.test_pin_link_and_failure) ... ok
+test_two_copies_including_attributes (performance.test_batch3_storage.Storage.test_two_copies_including_attributes) ... ok
+test_runner_start_build_execution_and_failure (performance.test_batch3_wiring.Wiring.test_runner_start_build_execution_and_failure) ... ok
+test_shared_init_failure (performance.test_batch3_wiring.Wiring.test_shared_init_failure) ... ok
+test_unresolved_hold_blocks_otherwise_passing_finish (performance.test_batch3_wiring.Wiring.test_unresolved_hold_blocks_otherwise_passing_finish) ... ok
+test_closed_projection_and_final_pair (performance.test_incremental.Incremental.test_closed_projection_and_final_pair) ... ok
+test_deny (performance.test_incremental.Incremental.test_deny) ... ok
+test_during_encode_competing_writer_wins (performance.test_incremental.Incremental.test_during_encode_competing_writer_wins) ... ok
+test_missing_capacity_blocks_load (performance.test_round2_measure.ResourceTests.test_missing_capacity_blocks_load) ... ok
+test_partial_cgroup (performance.test_round2_measure.ResourceTests.test_partial_cgroup) ... ok
+test_unreadable_and_empty (performance.test_round2_measure.ResourceTests.test_unreadable_and_empty) ... ok
+
+----------------------------------------------------------------------
+Ran 75 tests in 12.690s
+
+OK

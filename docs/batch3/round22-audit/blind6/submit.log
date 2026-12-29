@@ -1,0 +1,61 @@
+- banner:
+  - heading "任务" [level=1]
+  - text: 0 项
+- button "打开快捷轮盘":
+  - img
+- button "记一件事":
+  - img
+  - text: 记一件事…
+- button "菜单与对话":
+  - img
+- main:
+  - article:
+    - heading "你想办成什么？" [level=3]
+    - paragraph: 说说你使用这个项目时遇到的问题，或希望多一个什么功能。绽会在本机副本中试改，独审后交给你决定。
+    - paragraph: 双击任务看进度。独立审查和核验通过后，从左下角轮盘打开“成果”查看。
+    - button "说说我的想法"
+- text: 你想办成什么？
+- button "清空"
+- status: 还剩 968 字
+- textbox "你想办成什么？":
+  - /placeholder: 现在用起来哪里不方便？你希望它怎样做？
+  - text: 裁决页的想法一多就不好找，能不能在列表上方加个搜索框，输入几个字就只显示标题里含这些字的想法，删光又能看到全部？
+- paragraph: 可在本机查看 32 份源码，一次最多修改 4 份副本。原件不会改变，提交后可关闭页面。
+- button "取消"
+- button "仅讨论"
+- button "交给绽"
+点击交给绽 1
+POST /api/stage-e/goals 原话 True
+HTTP 200 /api/stage-e/goals
+- banner:
+  - heading "任务" [level=1]
+  - text: 1 项
+- button "打开快捷轮盘":
+  - img
+- button "记一件事":
+  - img
+  - text: 记一件事…
+- button "菜单与对话":
+  - img
+- main:
+  - status: 正在排队等待本机算力，尚未发出新的调用。空闲后会自动继续。
+  - button "查看分工与进度"
+  - heading "未完成" [level=2]
+  - article: 裁决页的想法一多就不好找，能不能在列表上方加个搜索框，输入几个字就只显示标题里含这些字的想法，删光又能看到全部？
+- status: 已交给工作台
+- banner:
+  - heading "任务" [level=1]
+  - text: 1 项
+- button "打开快捷轮盘":
+  - img
+- button "记一件事":
+  - img
+  - text: 记一件事…
+- button "菜单与对话":
+  - img
+- main:
+  - status: 正在排队等待本机算力，尚未发出新的调用。空闲后会自动继续。
+  - button "查看分工与进度"
+  - heading "未完成" [level=2]
+  - article: 裁决页的想法一多就不好找，能不能在列表上方加个搜索框，输入几个字就只显示标题里含这些字的想法，删光又能看到全部？
+含原话 POST 数 1

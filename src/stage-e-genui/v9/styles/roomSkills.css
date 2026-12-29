@@ -1,0 +1,9 @@
+.mv9-app .room-skills .rs-list {overflow:auto;overscroll-behavior:contain;min-height:0;flex:1;padding:0 var(--pad) 16px;overflow-wrap:anywhere;}
+.mv9-app .room-skills h3 {font-size:19px;margin:12px 0;}
+.mv9-app .room-skills h4 {font-weight:550;font-size:13px;margin:21px 0 7px;color:var(--text-secondary);}
+.mv9-app .room-skills p {margin:8px 0 14px;line-height:1.7;}
+.mv9-app .room-skills small {color:var(--text-secondary);font-size:13px;}
+.mv9-app .room-skills .rs-filter {display:flex;gap:12px;align-items:center;justify-content:space-between;}
+.mv9-app .room-skills .rs-filter select {min-width:88px;max-width:68%;min-height:44px;border:none;background:var(--bg-card);padding:0 6px;color:var(--text-primary);}
+.mv9-app .room-skills .org-forward {padding-inline:0;}
+.mv9-app .room-skills .room-actions {flex-wrap:wrap;}

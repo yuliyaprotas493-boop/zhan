@@ -37,6 +37,35 @@ def identity(root, marker_name, account_name):
     return value
 
 
+def _mount_id(path, expected):
+    # Linux O_PATH avoids opening a second data handle whose close could
+    # release this process's SQLite record locks.
+    fd = os.open(path, os.O_PATH | os.O_NOFOLLOW)
+    try:
+        if not os.path.samestat(os.fstat(fd), expected):
+            raise BudgetError("account path changed")
+        info = Path(f"/proc/self/fdinfo/{fd}").read_text(encoding="ascii")
+        match = re.search(r"^mnt_id:[ \t]+([0-9]+)$", info, re.MULTILINE)
+        if not match:
+            raise BudgetError("account mount unavailable")
+        return int(match[1])
+    finally:
+        os.close(fd)
+
+
+def require_local(*entries):
+    # OverlayFS can report distinct devices for directories and regular
+    # files. In that case require affirmative proof of one kernel mount.
+    if len({meta.st_dev for _, meta in entries}) == 1:
+        return
+    try:
+        if hasattr(os, "O_PATH") and len({_mount_id(*entry) for entry in entries}) == 1:
+            return
+    except OSError as exc:
+        raise BudgetError("account mount unavailable") from exc
+    raise BudgetError("one local filesystem required")
+
+
 def attach(db, directory, marker, mode):
     root = directory.parent
     modern = (root / marker).read_text(encoding="ascii").startswith(PREFIX)
@@ -52,8 +81,11 @@ def attach(db, directory, marker, mode):
         sync_directory(root)
     meta = path.lstat()
     if (not stat.S_ISREG(meta.st_mode) or meta.st_uid != os.getuid() or meta.st_nlink != 1
-            or meta.st_mode & 0o077 or meta.st_dev != directory.stat().st_dev):
+            or meta.st_mode & 0o077):
         raise BudgetError("private account witness required")
+    ledger = directory / "account.sqlite3"
+    require_local((directory, directory.stat()), (root, root.stat()),
+                  (ledger, ledger.lstat()), (path, meta))
     db.execute("ATTACH DATABASE ? AS witness", (path.as_uri() + "?mode=" + mode,))
     for schema in ("main", "witness"):
         if db.execute(f"PRAGMA {schema}.journal_mode").fetchone()[0] != "delete":

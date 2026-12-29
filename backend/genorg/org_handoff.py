@@ -123,20 +123,14 @@ class HandoffMixin:
     def reap(self, force_dead=False):
         """显式回收。force_dead=True 时，已退出且未报告的进程立即判为结果不明
         （宿主已确认不会再补交结果，例如驱动收取结果之后）。"""
-        self._grace = 0 if force_dead else None
-        try:
-            return self._reap_tx()
-        finally:
-            self._grace = None
-
-    def _reap_tx(self):
         def op(doc, events, now):
-            return {"ok": True, "reaped": events and [e for e in events if e["kind"].startswith("station_")] or []}
-        return self._tx(op)
+            return {"ok": True, "reaped": [e for e in events if e["kind"].startswith("station_")]}
+        return self._tx(op, force_dead=force_dead)
 
-    def _reap(self, doc, events, now):
+    def _reap(self, doc, events, now, *, force_dead=False):
+        changed = False
         ttl = doc["limits"]["leaseTtlSec"]
-        grace = doc["limits"].get("reportGraceSec", 30) if self._grace is None else self._grace
+        grace = 0 if force_dead else doc["limits"].get("reportGraceSec", 30)
         for s in doc["stations"].values():
             if s["state"] not in ("active",):
                 continue
@@ -144,6 +138,7 @@ class HandoffMixin:
                 # 进程已退出但没有 complete/fail。宿主可能正在收取结果，先记
                 # 退出时刻；超过宽限仍无报告才判结果不明，不重放、锁保留待核对。
                 if s.get("exitedSeenAt") is None:
+                    changed = True
                     s["exitedSeenAt"] = now
                     if grace > 0:
                         continue
@@ -160,6 +155,8 @@ class HandoffMixin:
         win = doc["limits"]["boardWindow"]
         if len(doc["board"]) > win:
             doc["board"] = doc["board"][-win:]
+            changed = True
+        return changed or bool(events)
 
     # ---- projection for frontend / continuity (只读)
     def snapshot(self, goal_id=None):

@@ -1,0 +1,24 @@
+wish.txt: OK
+criteria.md: OK
+check.py: OK
+localui.py: OK
+evidence/FAIL.txt: OK
+evidence/day.png: OK
+evidence/failure.png: OK
+evidence/manual-night.png: OK
+evidence/manual.png: OK
+evidence/morning.png: OK
+evidence/night.png: OK
+wish.txt: OK
+criteria.md: OK
+check.py: OK
+localui.py: OK
+evidence/FAIL.txt: OK
+evidence/failure.png: OK
+evidence/global.png: OK
+87f44477a7b50bc913c79439b01b572b52e7801b all 36 authorized originals match, frozen tests intact
+55ed0670d89d79e217a052e70d0c3f4dc22379f0 24e885b7ac7a2b3ea2979f9bee0fc7a121adefeb86a922e020df7e98a387ebc7 229 files and manifest matched
+191 backend/scripts source files matched commit
+core-rust/target/release/console-core 08550268cb3af154f1b84e8a6477167cca2e048c4fcf3acdb1cd5dd61e061bfd
+genkernel-rust/target/release/genkernel 2a8fc9ec38ca586bad282b2b6bf328eaad64056eab24f02f9b3314bcdc2564b9
+runtime-rust/target/release/gen-runtime 6338b1ed867274040ab7392ad09623ebbe735e8d55515c7293450faa53d6ae23

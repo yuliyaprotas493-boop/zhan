@@ -1,0 +1,17 @@
+{
+  "action": "submit",
+  "title": "交接前查重并生成校验清单",
+  "width": 390,
+  "posts": [
+    "/api/stage-e/intent-preview",
+    "/api/stage-e/goals"
+  ],
+  "chromium": "156.0.8078.79",
+  "clickNs": 1798378761493029416,
+  "goal": "g-99ec726491",
+  "status": "running",
+  "firstMs": 216,
+  "closedNs": 1798378761797879988,
+  "dialogs": [],
+  "external": 0
+}

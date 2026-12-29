@@ -1,0 +1,57 @@
+Chromium 156.0.8078.79 {'width': 1280, 'height': 844}
+普通换行通过 '想练习画画\n每天半小时'
+Ctrl+Enter - text: 你想办成什么？
+- button "清空"
+- status: 还剩 1013 字
+- textbox "你想办成什么？":
+  - /placeholder: 哪怕只有一个模糊的想法，也可以从这里开始。
+  - text: 想练习画画 每天半小时
+- paragraph: 选“仅讨论”可以比较做法。选“交给绽”能核对这批文件。其他想法只在本项目保存和讨论，不会执行。
+- paragraph: 本次演练没有独立签署人。核对后会停在待审。
+- button "取消"
+- button "仅讨论"
+- button "交给绽"
+快捷方式未生效，改用仅讨论按钮对照
+- dialog "详情":
+  - text: 我的想法
+  - article:
+    - heading "想练习画画 每天半小时" [level=3]
+    - paragraph: 仅在本项目讨论，未开始执行。
+    - button "修改想法"
+  - article:
+    - heading "先想清楚这一点" [level=3]
+    - paragraph: 谈到「想练习画画」，先把维持现状和只改变一件小事放在一起看。
+    - paragraph: 看到什么具体变化，你才会觉得值得继续？
+    - paragraph: 如果短期改善难以持续，或中途退出的代价太高，就把维持现状也放回来比较。
+    - paragraph: 本机按你的原话和材料梳理，未做外部调查。
+  - article:
+    - heading "有哪些做法？" [level=3]
+    - paragraph: 可以先写一个可能的方向，也可以把维持现状放进来比较。
+    - button "添加做法"
+  - group: 回看最初的愿望与 1 条记录
+  - button "暂时放下"
+  - button "撤回讨论"
+  - button "返回"
+- banner:
+  - heading "全部想法" [level=1]
+  - text: 1 条
+- button "打开快捷轮盘":
+  - img
+- button "记一件事":
+  - img
+  - text: 记一件事…
+- button "菜单与对话":
+  - img
+- main:
+  - search "想法":
+    - searchbox "搜索想法标题"
+    - status
+  - heading "还在考虑" [level=2]
+  - button "想练习画画 每天半小时"
+Traceback (most recent call last):
+  File "/tmp/accept35/baseline-ctrl/check.py", line 34, in <module>
+    check(p)
+  File "/tmp/accept35/baseline-ctrl/check.py", line 30, in check
+    assert shortcut,"需要额外鼠标点击才能进入仅讨论"
+           ^^^^^^^^
+AssertionError: 需要额外鼠标点击才能进入仅讨论

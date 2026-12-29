@@ -1,0 +1,27 @@
+Chromium 156.0.8078.79 {'width': 390, 'height': 844} [('POST', '/api/stage-e/intent-preview'), ('POST', '/api/stage-e/goals')]
+- banner:
+  - heading "任务" [level=1]
+  - text: 1 项
+- button "打开快捷轮盘":
+  - img
+- button "记一件事":
+  - img
+  - text: 记一件事…
+- button "菜单与对话":
+  - img
+- main:
+  - text: 双击任务查看独审进度与交付
+  - status: 有结果不明的步骤，需核对
+  - button "查看办理进度"
+  - heading "未完成" [level=2]
+  - article: 交接前查重并生成校验清单
+- dialog "详情":
+  - text: 任务详情
+  - article:
+    - heading "交接前查重并生成校验清单" [level=3]
+    - paragraph: 已核对材料 0/3 份
+    - paragraph: 仍有执行或结算记录待核对
+    - group: 查看执行记录与费用
+  - article:
+    - heading "有结果不明的步骤，需核对" [level=3]
+    - paragraph: 本地演练，仅在本工作区记录。

@@ -1,0 +1,90 @@
+{
+  "revision": "d78ab53b9a005d25c0c72e4e2ddca8876ea0b9fc",
+  "manifestSha256": "1b949abf81bd6121bbf2eadfaff2d1d95a35013747cb9edd2068656289644652",
+  "width": 390,
+  "connections": 4,
+  "posts": [
+    [
+      "deliberations",
+      "events",
+      "events",
+      "events",
+      "events",
+      "events"
+    ],
+    [
+      "deliberations",
+      "deliberations",
+      "events",
+      "events",
+      "deliberations"
+    ],
+    [
+      "events",
+      "events"
+    ],
+    [
+      "deliberations"
+    ]
+  ],
+  "clicksAfterConnection": [
+    [
+      "记一件事",
+      "仅讨论",
+      "添加做法",
+      "加入比较",
+      "添加做法",
+      "加入比较",
+      "考虑这个",
+      "记下这次选择",
+      "返回",
+      "菜单与对话",
+      "想法\n我把周末去河畔读书的安排记在这里，下次怎么找回这份读书计划？",
+      "记录实际结果",
+      "保存结果",
+      "下次提醒我",
+      "保存提醒"
+    ],
+    [
+      "记一件事",
+      "仅讨论",
+      "返回",
+      "记一件事",
+      "仅讨论",
+      "回看原讨论",
+      "添加做法",
+      "加入比较",
+      "停用提醒",
+      "回到刚才的想法",
+      "返回",
+      "记一件事",
+      "仅讨论"
+    ],
+    [
+      "菜单与对话",
+      "想法\n我把周末去河畔读书的安排记在这里，下次怎么找回这份读书计划？",
+      "下次提醒我",
+      "保存提醒",
+      "撤回讨论",
+      "确认撤回讨论"
+    ],
+    [
+      "查看全部想法",
+      "我把周末去河畔读书的安排记在这里，下次怎么找回这份读书计划？",
+      "我把周末去河畔读书的安排记在这里，下次怎么找回这份读书计划？\n双击可回看记录，已撤回的讨论不能修改。",
+      "我把周末去河畔读书的安排记在这里，下次怎么找回这份读书计划？\n双击可回看记录，已撤回的讨论不能修改。",
+      "回看最初的愿望与 10 条记录",
+      "返回",
+      "记一件事",
+      "仅讨论"
+    ]
+  ],
+  "chromium": "156.0.8078.79",
+  "triggerDefaultedToChoice": true,
+  "recallWithoutTrigger": false,
+  "continuedInOriginal": true,
+  "stopped": true,
+  "openedAfterOneClick": false,
+  "titleVisibleAfterOneClick": true,
+  "absentAfterWithdrawalAndRestart": true
+}

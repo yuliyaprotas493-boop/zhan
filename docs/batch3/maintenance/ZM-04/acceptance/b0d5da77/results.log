@@ -1,0 +1,19 @@
+revision b0d5da7740106c55fe41f04a774bc1c34819a65f
+Chromium 156.0.8078.79
+个人空间：3 条，2 条可见，1 条隐藏。目标已改写，另存一条做法。POST ['launch', 'deliberations', 'deliberations', 'deliberations', 'events', 'events']
+创建授权测试工程，尚未连接个人空间
+GET 个人选择 [] POST ['launch'] 阻断或页面错误 []
+明确连接，先取消和返回编辑
+返回保留草稿，可编辑，取消未下单
+预览原话、两人和额度吻合，列明相对文件名 True
+明确提交一次
+进入任务详情，已存在第一轮工单
+GET 个人选择 ['list', 'preview', 'list', 'preview', 'list', 'preview'] POST ['launch', 'issue'] 阻断或页面错误 []
+冷开，核对是否同一单
+GET 个人选择 ['list', 'preview'] POST ['launch'] 阻断或页面错误 []
+断开个人空间，原单保留
+GET 个人选择 [] POST ['launch'] 阻断或页面错误 []
+另开个人空间改写，确认原单不变
+GET 个人选择 [] POST ['launch', 'revise'] 阻断或页面错误 []
+GET 个人选择 ['list'] POST ['launch'] 阻断或页面错误 []
+AssertionError [('verify_intake.py', 244), ('verify_intake.py', 234), ('verify_intake.py', 196), ('verify_intake.py', 93)]

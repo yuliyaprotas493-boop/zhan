@@ -1,0 +1,20 @@
+Source 7a7c58555911d8bf430623c8a3c6c801defdecef check browser
+Public extracts g-f7f1a26f2f revise revise both reports and request hashes matched
+Public extracts g-af8b578604 revise pass both reports and request hashes matched
+Chromium 156.0.8078.79
+320 unclosed, closed, one correct callback, paused and refreshed
+320 ['revise', 'revise'] two exact reasons, token sums (982, 1419)
+320 Legacy latest reason labelled 独审退回意见
+320 second version in preparation, only first reason
+320 ['revise', 'pass'] two exact reasons, token sums (727, 1171)
+390 unclosed, closed, one correct callback, paused and refreshed
+390 ['revise', 'revise'] two exact reasons, token sums (982, 1419)
+390 Legacy latest reason labelled 独审退回意见
+390 second version in preparation, only first reason
+390 ['revise', 'pass'] two exact reasons, token sums (727, 1171)
+1366 unclosed, closed, one correct callback, paused and refreshed
+1366 ['revise', 'revise'] two exact reasons, token sums (982, 1419)
+1366 Legacy latest reason labelled 独审退回意见
+1366 second version in preparation, only first reason
+1366 ['revise', 'pass'] two exact reasons, token sums (727, 1171)
+No page errors, console errors or network requests

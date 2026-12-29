@@ -1,0 +1,80 @@
+[
+  {
+    "attempt": "f2b2b03e-candidate-existing-01",
+    "passed": false,
+    "stage": "safe() 拒绝导出报告",
+    "rawLogSha256": "c1ba8d15738def48a0208a8bfddfe8365331e02b94884fd47c85db7944b0ac41",
+    "matchingScreenshotNames": [
+      "f2b2b03e-candidate-existing-01-authorization.png",
+      "f2b2b03e-candidate-existing-01-authorization-end.png"
+    ],
+    "actions": [
+      "register 工程项目",
+      "register 新建工程",
+      "register 核对授权范围",
+      "register 授权并新建工程",
+      "register 菜单与对话",
+      "register 返回个人空间",
+      "register 确认返回个人空间",
+      "setup 说说我的想法",
+      "setup 仅讨论",
+      "setup 返回工作台",
+      "setup 记一件事",
+      "setup 仅讨论",
+      "setup 修改想法",
+      "setup 按新方向考虑",
+      "setup 添加做法",
+      "setup 加入比较",
+      "setup 返回工作台",
+      "setup 标签计数忽略空字符串，保留重复项，补一条测试。",
+      "setup 查看讨论",
+      "cancel 交给受托工程",
+      "cancel 标签计数工具",
+      "cancel 查看文件摘要",
+      "cancel 取消",
+      "dispatch 交给受托工程",
+      "dispatch 标签计数工具",
+      "dispatch 打开并交办",
+      "restart 工程项目",
+      "restart 标签计数工具",
+      "restart 确认打开工程"
+    ]
+  },
+  {
+    "attempt": "f2b2b03e-candidate-new-01",
+    "passed": false,
+    "stage": "safe() 拒绝导出报告",
+    "rawLogSha256": "1408e41ea37bc85805d102a475f0839647eef406f43c87657b9cdaecd8f354c7",
+    "matchingScreenshotNames": [
+      "f2b2b03e-candidate-new-01-authorization-end.png"
+    ],
+    "actions": [
+      "setup 说说我的想法",
+      "setup 仅讨论",
+      "setup 返回工作台",
+      "setup 记一件事",
+      "setup 仅讨论",
+      "setup 修改想法",
+      "setup 按新方向考虑",
+      "setup 添加做法",
+      "setup 加入比较",
+      "setup 返回工作台",
+      "setup 标签计数忽略空字符串，保留重复项，补一条测试。",
+      "setup 查看讨论",
+      "cancel 交给受托工程",
+      "cancel 新建工程",
+      "cancel 核对授权范围",
+      "cancel 核对授权范围",
+      "cancel 核对授权范围",
+      "cancel 查看文件摘要",
+      "cancel 取消",
+      "dispatch 交给受托工程",
+      "dispatch 新建工程",
+      "dispatch 核对授权范围",
+      "dispatch 授权新建并交办",
+      "restart 工程项目",
+      "restart 标签计数工具",
+      "restart 确认打开工程"
+    ]
+  }
+]

@@ -1,0 +1,13 @@
+create 12880 ms，旧端口已关闭，新工作区已连接。
+已关闭浏览器页面。未打开外部终端。
+ordered 1212
+candidate 5803
+approved 11582
+writing 11886
+checking 44018
+delivery 47074 {'verdict': 'PASS', 'task_passed': True, 'integrity_passed': True, 'automaticDeliveryCheck': True}
+reopen 9089 ms，旧端口已关闭，新工作区已连接。
+下载请求 trial-copy 200
+下载请求 archive 200
+下载请求 proof 200
+PASS 两份修改、一份未改。交付、回退、独审和试用副本均已复核。未代签收。

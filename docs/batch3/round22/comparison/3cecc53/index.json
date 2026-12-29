@@ -1,0 +1,14 @@
+{
+  "width": 390,
+  "height": 844,
+  "version": "156.0.8078.79",
+  "outside": 0,
+  "inputLength": 26,
+  "expectedRemaining": 998,
+  "images": {
+    "count": "52e2e1df65b093ce6d4f881bc1181693c0671ede5313c212917faaa849dd1e8f",
+    "menu": "bc55c7711e3c60c6cd639411de530052ccdc88d20463e8341eb7b900b9291833"
+  },
+  "revision": "3cecc539c684d882f378c0bf266947f8179d2ba0",
+  "archive": "387c4d1450dfc5dd188f8ee89d19f151a4bee5f50b1c48f5a1143aebe57161b3"
+}

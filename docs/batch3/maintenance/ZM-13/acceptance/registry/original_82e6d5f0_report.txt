@@ -1,0 +1,9 @@
+工单 ZM-13　原候选独立流程复核
+范围为 399c0a9a 至 82e6d5f0 的生产差异。保留当时使用的 checks.py、check_switch.py、result.txt、switch_result.txt。
+
+一、缺件时占用工位。development_queue.py 第 277–285 行和 continued_worker.py 第 123–135 行。普通等待立即释放，missing、mismatch、invalid、receiving 经过模拟 902 秒才转 attention。双单组合也整体转 attention，此时仍有两张单未收尾。单纯 .context 暂挂未影响同工程另单来件。
+二、进度锁隐藏整项工程。project_follow_up.py 第 136–141 行在遇到正常排他写锁时会将 BlockingIOError 传至 project_shelf.py 第 288–295 行，整项计入 blocked。原夹具以相同锁与 Shelf.scan 单独复算，双单只锁其一得到 0 条可见和 1 个受阻项目。IdeaOrders.tsx 第 85–110 行在没有其他可见待办单时不再安排刷新。
+三、切换工程会让未变化的等待任务重复启动。workspace_switch.py 第 114、133、145、163 行与 continued_projects.py 第 38、46–53、73 行。以启动计数替身模拟个人页、工程 B、个人页、工程 A，等待中的 A 累计得到 1、2、3、3 次调用。
+附带观察。个人桌面 DELIBERATIONS_REVOKED 在停驻状态连续模拟 10 次扫描未唤醒，工程撤权则会在第一次扫描唤醒重新核对。未见越权执行。等待实际写入独审回执时，个人页仅提示本机继续处理。
+
+此项复核提取原提交中的指定程序定义，用临时数据、模拟时钟与启动计数替身复算。未使用真实工单、成员资料、角色密钥或签写，未运行安装包、浏览器、推理、网络或部署操作。

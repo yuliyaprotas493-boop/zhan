@@ -1,0 +1,21 @@
+test_seal_wait (expanded.Expanded.test_seal_wait) ... 工程数据目录　/workspace/scratch/zm15-integrity/tmp/tmpjvf3grhm/zhan-projects-0a56d4074b8fd240657079b85e145caa39167eb5dde18edf6f258458f1130e96/34800cd8a59d6943e82452476684c2ce786b2f712bd84eb6169dd8bb225a4704/project
+ok
+test_seal_before_publish (expanded.Expanded.test_seal_before_publish) ... ok
+test_seal_existing (expanded.Expanded.test_seal_existing) ... 工程数据目录　/workspace/scratch/zm15-integrity/tmp/tmpfakudbnp/zhan-projects-db0980a4bd45463a163ece67c18467c599db58af1d203762198c39ea58cebaaf/098bf7c400ea9c006f1f1ff595f7e1d449179ce753d9d1817d3ad1643bf96d3a/project
+工程数据目录　/workspace/scratch/zm15-integrity/tmp/tmpfakudbnp/zhan-projects-db0980a4bd45463a163ece67c18467c599db58af1d203762198c39ea58cebaaf/098bf7c400ea9c006f1f1ff595f7e1d449179ce753d9d1817d3ad1643bf96d3a/project
+ok
+test_revoke_while_wait (expanded.Expanded.test_revoke_while_wait) ... 工程数据目录　/workspace/scratch/zm15-integrity/tmp/tmpcuw4hhw2/zhan-projects-3b9a81f3421161de572fecc21e0ab2bcbac657d8c8b766696f3fab6d4d0e0874/5bb60ac9681f29900a8c8e4c5190be05d162c7863263dd9b24222587939f0e49/project
+ok
+test_existing_grant_and_materials (expanded.Expanded.test_existing_grant_and_materials) ... 工程数据目录　/workspace/scratch/zm15-integrity/tmp/tmpaxpg1jvb/zhan-projects-6a014df0a9d3846debdbf0037e712664c09c5587b5108ba7284c20e9a7ee6b79/508b691f9c169122f516b2fbee23622890f6eb6a50e641be6c0fb14536778976/project
+工程数据目录　/workspace/scratch/zm15-integrity/tmp/tmpaxpg1jvb/zhan-projects-6a014df0a9d3846debdbf0037e712664c09c5587b5108ba7284c20e9a7ee6b79/508b691f9c169122f516b2fbee23622890f6eb6a50e641be6c0fb14536778976/project
+ok
+test_disconnect_recover_and_rewrite (expanded.Expanded.test_disconnect_recover_and_rewrite) ... 工程数据目录　/workspace/scratch/zm15-integrity/tmp/tmpwtyaomvc/zhan-projects-7bb840d53528003d9972318caadeb3ad1eccbdc270e4c8e4f852936bc8193067/1d6d4b8b9ad422e82a5e29115a7d1fed6da39c409e5e356150dfdac8952a1568/project
+工程数据目录　/workspace/scratch/zm15-integrity/tmp/tmpwtyaomvc/zhan-projects-7bb840d53528003d9972318caadeb3ad1eccbdc270e4c8e4f852936bc8193067/1d6d4b8b9ad422e82a5e29115a7d1fed6da39c409e5e356150dfdac8952a1568/project
+ok
+test_read_scope_and_eligibility (expanded.Expanded.test_read_scope_and_eligibility) ... 工程数据目录　/workspace/scratch/zm15-integrity/tmp/tmpvzh9c1uj/zhan-projects-52870fbb07f5aab815e09162f11d1ce4e12646c9ad29cc053b6b49aae6c07f00/6f7d982ce6868eaa71105b93fc14d355ef5dba7fff99f64563578efb5e4d1bb3/project
+ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 137.938s
+
+OK

@@ -1,0 +1,43 @@
+Candidate 177b80cb1f135de70c5184186152f9e36e895195
+Tue Dec 29 03:07:25 UTC 2026
+Python 3.12.14
+3f7d3e98329cf82215a90bc7d9b087cb1a684227d1d52b7b49311f6dd275f1ea  CRITERIA.md
+9896c9afb802eb19d36ffde4962a19392289dfe788eb9a2615ae0a96313464d3  independent.py
+0b283251991719392c7eed2cd30fb054690878c0f32b552175a5334134307db6  extension.py
+test_01_active_then_terminated_replay_once (__main__.Independent.test_01_active_then_terminated_replay_once) ... ok
+test_02_exact_confirmation_hashes_engine_and_lock (__main__.Independent.test_02_exact_confirmation_hashes_engine_and_lock) ... ok
+test_03_claims_and_materials (__main__.Independent.test_03_claims_and_materials) ... ok
+test_04_revocations_and_advanced (__main__.Independent.test_04_revocations_and_advanced) ... ok
+test_05_journal_and_both_sides_conflicts (__main__.Independent.test_05_journal_and_both_sides_conflicts) ... ok
+test_06_single_segment_disallowed (__main__.Independent.test_06_single_segment_disallowed) ... ok
+test_07_crash_after_local_then_resume_once (__main__.Independent.test_07_crash_after_local_then_resume_once) ... ok
+test_08_revocation_before_publication (__main__.Independent.test_08_revocation_before_publication) ... ok
+test_09_new_result_before_publication (__main__.Independent.test_09_new_result_before_publication) ... ok
+test_10_changed_log_before_publication (__main__.Independent.test_10_changed_log_before_publication) ... ok
+test_11_no_judgement_accounting_or_addendum (__main__.Independent.test_11_no_judgement_accounting_or_addendum) ... ok
+test_12_only_one_notice_survives_recovery (__main__.Independent.test_12_only_one_notice_survives_recovery) ... ok
+test_13_owner_and_orders (__main__.Independent.test_13_owner_and_orders) ... owner running 独审结果未知 trial 独审结果未知。原独审方已确认本次审阅中断，未取得原始答复。结论与实际用量未知。工单额度仍占用，系统不会重复派发或交付。
+orders 独审结果未知，实际用量未知，不会重派或交付 · 第 1 轮 step reviewUnresolved
+ok
+test_14_invalid_notice_not_trusted (__main__.Independent.test_14_invalid_notice_not_trusted) ... ok
+test_15_cli_required_flags_and_dispatch (__main__.Independent.test_15_cli_required_flags_and_dispatch) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 126.473s
+
+OK
+test_16_queue_announces_without_dispatch (__main__.Supplemental.test_16_queue_announces_without_dispatch) ... ok
+test_17_another_disposable_reviewer (__main__.Supplemental.test_17_another_disposable_reviewer) ... ok
+test_18_changed_assignment_after_local_save (__main__.Supplemental.test_18_changed_assignment_after_local_save) ... ok
+test_19_changed_notice_after_local_save (__main__.Supplemental.test_19_changed_notice_after_local_save) ... ok
+test_20_unacknowledged_remote_publish (__main__.Supplemental.test_20_unacknowledged_remote_publish) ... ok
+test_21_journal_must_be_complete_plan (__main__.Supplemental.test_21_journal_must_be_complete_plan) ... ok
+test_22_replay_rechecks_all_data (__main__.Supplemental.test_22_replay_rechecks_all_data) ... ok
+test_23_missing_claim_and_input (__main__.Supplemental.test_23_missing_claim_and_input) ... ok
+test_24_original_enginedir_replaced_while_verifying (__main__.Supplemental.test_24_original_enginedir_replaced_while_verifying) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 67.755s
+
+OK
+Tue Dec 29 03:10:46 UTC 2026

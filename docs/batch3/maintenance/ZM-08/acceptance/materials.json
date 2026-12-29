@@ -1,0 +1,31 @@
+{
+  "revision": "de129cf7ba9bac90fdca977dfc5f80b0c3ad94db",
+  "title": "启动时找回我的个人数据",
+  "wish": "把「冷重开需沿用相同路径。」改成「下次启动时，请指定同一个个人数据目录。」。",
+  "before": "冷重开需沿用相同路径。",
+  "after": "下次启动时，请指定同一个个人数据目录。",
+  "files": {
+    "README.md": {
+      "path": "docs/batch3/maintenance/README-project.md",
+      "size": 23217,
+      "original": "81950b8258197c155c3e2ee64f9f47536e3c6b73dfd4daa0d131bd2005724a2c",
+      "offsets": [
+        1369
+      ],
+      "lines": [
+        15
+      ],
+      "expected": "18824e5a05d45ff2279c730784d411e10b3b1554456a66335f5a3091490b7e2c",
+      "sizeAfter": 23241
+    },
+    "maintenance/README.md": {
+      "path": "docs/batch3/maintenance/README.md",
+      "size": 1859,
+      "original": "08a4d28c5c8ee7d4cd11e4c07511ec3275d66154a61e588023e79a9a53cba6bc",
+      "offsets": [],
+      "lines": [],
+      "expected": "08a4d28c5c8ee7d4cd11e4c07511ec3275d66154a61e588023e79a9a53cba6bc",
+      "sizeAfter": 1859
+    }
+  }
+}

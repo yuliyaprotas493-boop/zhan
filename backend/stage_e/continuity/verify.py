@@ -20,14 +20,15 @@ from __future__ import annotations
 
 import json
 import os
-import resource
+import stat
 import subprocess
 import time
 from pathlib import Path
 
-from .canonical import canonical_bytes, find_secret_shapes
+from .canonical import canonical_bytes, find_secret_shapes, sha256_file
 from .capsule import atomic_write, git_facts, verify_chain
 from .resume import load_latest, resume
+from .measured import run_measured
 
 REPORT_SCHEMA = "stage-e.continuity.verification-report"
 TARGET_MEMORY_BYTES = 8 * 1024 ** 3
@@ -35,94 +36,33 @@ PROTECTED_BRANCHES = ("main", "task/d3-muse-validation")
 D_STAGE_PROTECTED = ("docs/D阶段施工与验收.md", "docs/D阶段工位/", "docs/Muse四核8GB验收.md")
 
 
-# ------------------------------------------------------------ measurement
-
-def _proc_table() -> dict[int, tuple[int, int]]:
-    """pid -> (ppid, rss_bytes) for readable processes."""
-    table = {}
-    page = os.sysconf("SC_PAGE_SIZE")
-    for name in os.listdir("/proc"):
-        if not name.isdigit():
-            continue
-        try:
-            with open(f"/proc/{name}/stat", "rb") as f:
-                stat = f.read().decode("utf-8", "replace")
-            rp = stat.rfind(")")
-            fields = stat[rp + 2:].split()
-            ppid = int(fields[1])
-            with open(f"/proc/{name}/statm", "rb") as f:
-                rss_pages = int(f.read().split()[1])
-            table[int(name)] = (ppid, rss_pages * page)
-        except (OSError, ValueError, IndexError):
-            continue
-    return table
-
-
-def _tree(table: dict[int, tuple[int, int]], root_pid: int) -> list[int]:
-    children: dict[int, list[int]] = {}
-    for pid, (ppid, _) in table.items():
-        children.setdefault(ppid, []).append(pid)
-    out, stack = [], [root_pid]
-    while stack:
-        p = stack.pop()
-        if p in table:
-            out.append(p)
-        stack.extend(children.get(p, []))
-    return out
-
-
-def run_measured(argv: list[str], *, cwd: Path | None = None, timeout: float = 600,
-                 env: dict | None = None, sample_interval: float = 0.02) -> dict:
-    """Run argv and measure wall time, peak tree RSS, peak process count, CPU."""
-    before = resource.getrusage(resource.RUSAGE_CHILDREN)
-    t0 = time.monotonic()
-    proc = subprocess.Popen(argv, cwd=str(cwd) if cwd else None, env=env,
-                            stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    peak_rss = 0
-    peak_procs = 0
-    timed_out = False
-    while True:
-        table = _proc_table()
-        pids = _tree(table, proc.pid)
-        if pids:
-            peak_rss = max(peak_rss, sum(table[p][1] for p in pids))
-            peak_procs = max(peak_procs, len(pids))
-        if proc.poll() is not None:
-            break
-        if time.monotonic() - t0 > timeout:
-            timed_out = True
-            proc.kill()
-        time.sleep(sample_interval)
-    out, err = proc.communicate()
-    wall = time.monotonic() - t0
-    after = resource.getrusage(resource.RUSAGE_CHILDREN)
-    return {
-        "argv": argv,
-        "exit_code": proc.returncode,
-        "timed_out": timed_out,
-        "wall_ms": int(round(wall * 1000)),
-        "peak_tree_rss_bytes": peak_rss,
-        "peak_tree_processes": peak_procs,
-        "children_maxrss_bytes": after.ru_maxrss * 1024,
-        "cpu_ms": int(round(((after.ru_utime - before.ru_utime) + (after.ru_stime - before.ru_stime)) * 1000)),
-        "stdout_tail": out.decode("utf-8", "replace")[-4000:],
-        "stderr_tail": err.decode("utf-8", "replace")[-4000:],
-    }
-
-
 # ------------------------------------------------------------ boundary
 
-def _git_status_paths(repo: Path) -> set[str]:
-    out = subprocess.run(["git", "-C", str(repo), "status", "--porcelain", "--untracked-files=all"],
-                         capture_output=True, text=True, timeout=30).stdout
-    paths = set()
-    for line in out.splitlines():
-        if not line.strip():
+def _git_status_paths(repo: Path) -> dict[str, tuple] | None:
+    # NUL records preserve Chinese paths, quotes, newlines and literal arrows.
+    # Report both the removed and added path when an artifact is moved.
+    result = subprocess.run(["git", "-C", str(repo), "status", "--porcelain=v1", "-z",
+                             "--no-renames", "--untracked-files=all"], capture_output=True, timeout=30)
+    if result.returncode:
+        return None
+    paths = {}
+    for record in result.stdout.split(b"\0"):
+        if not record:
             continue
-        p = line[3:]
-        if " -> " in p:
-            p = p.split(" -> ", 1)[1]
-        paths.add(p.strip('"'))
+        name = os.fsdecode(record[3:])
+        path = repo / name
+        try:
+            info = path.lstat()
+        except FileNotFoundError:
+            paths[name] = (record[:2], None)
+            continue
+        # A previously dirty path may be written again. Hash protected documents
+        # even on filesystems with coarse timestamps. Never open a special file.
+        checksum = None
+        if name.startswith(D_STAGE_PROTECTED) and stat.S_ISREG(info.st_mode):
+            checksum = sha256_file(path)
+        paths[name] = (record[:2], info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns,
+                       info.st_ctime_ns, info.st_mode, checksum)
     return paths
 
 
@@ -131,7 +71,7 @@ def _within(path: str, roots: list[str]) -> bool:
     return any(p == os.path.normpath(r) or p.startswith(os.path.normpath(r).rstrip("/") + "/") for r in roots)
 
 
-def check_boundaries(repo: Path | None, *, before: set[str] | None, allowed_write_roots: list[str],
+def check_boundaries(repo: Path | None, *, before: dict[str, tuple] | None, allowed_write_roots: list[str],
                      allowed_branches: list[str] | None = None) -> dict:
     if repo is None:
         return {"status": "skipped", "reason": "no repo"}
@@ -144,7 +84,10 @@ def check_boundaries(repo: Path | None, *, before: set[str] | None, allowed_writ
     if branch in PROTECTED_BRANCHES and not (allowed_branches and branch in allowed_branches):
         violations.append(f"working on protected branch {branch}")
     after = _git_status_paths(Path(repo))
-    changed = sorted(after - (before or set()))
+    if before is None or after is None:
+        return {"status": "fail", "branch": branch, "changed_during_run": [],
+                "violations": violations + ["git status unavailable"]}
+    changed = sorted(p for p in before.keys() | after.keys() if before.get(p) != after.get(p))
     outside = [p for p in changed if not _within(p, allowed_write_roots)]
     touched_d = [p for p in changed if any(p == d or p.startswith(d) for d in D_STAGE_PROTECTED)]
     if outside:
@@ -181,7 +124,7 @@ def _check(name: str, status: str, **detail) -> dict:
     return {"name": name, "status": status, **detail}
 
 
-def verify(spec: dict, *, report_path: Path | None = None) -> dict:
+def verify(spec: dict, *, report_path: Path | None = None, trial=None) -> dict:
     """Run an E-stage verification spec and return a structured report.
 
     spec = {
@@ -199,7 +142,9 @@ def verify(spec: dict, *, report_path: Path | None = None) -> dict:
         atomic_write(Path(report_path), canonical_bytes({"schema": REPORT_SCHEMA, "verdict": "FAIL",
                                                          "reason": "verification incomplete"}))
     repo = Path(spec["repo"]).resolve() if spec.get("repo") else None
-    before = _git_status_paths(repo) if repo else None
+    # A JSON spec can never opt out of Git. Only the isolated rehearsal launcher
+    # can provide the seal it retained before starting the service.
+    before = trial.intact(full=True) if trial is not None else _git_status_paths(repo) if repo else None
     limits = spec.get("limits", {})
     mem_target = limits.get("memory_target_bytes", TARGET_MEMORY_BYTES)
     checks: list[dict] = []
@@ -259,9 +204,9 @@ def verify(spec: dict, *, report_path: Path | None = None) -> dict:
                          total_wall_ms=wall, memory_target_bytes=mem_target,
                          problems=res_problems))
 
-    boundary = check_boundaries(repo, before=before,
-                                allowed_write_roots=spec.get("allowed_write_roots", []),
-                                allowed_branches=spec.get("allowed_branches"))
+    boundary = (trial.boundary(repo, before) if trial is not None else
+                check_boundaries(repo, before=before, allowed_write_roots=spec.get("allowed_write_roots", []),
+                                 allowed_branches=spec.get("allowed_branches")))
     checks.append(_check("authorization_boundary", boundary.pop("status"), **boundary))
 
     budget = spec.get("budget") or (capsule or {}).get("budget")
@@ -274,7 +219,8 @@ def verify(spec: dict, *, report_path: Path | None = None) -> dict:
     efficiency = None
     if capsule is not None and spec.get("continuity_root"):
         try:
-            r = resume(Path(spec["continuity_root"]), artifacts_base=base or Path("."), repo=repo)
+            r = resume(Path(spec["continuity_root"]), artifacts_base=base or Path("."),
+                       repo=None if trial is not None else repo)
             brief_bytes = len(r["brief"].encode("utf-8"))
             candidate = {"user_explanations": 0 if not r["user_explanation_required"] else 1,
                          "repeated_steps": 0,  # resume 明确列出 do_not_redo，接手方不重做
@@ -302,7 +248,7 @@ def verify(spec: dict, *, report_path: Path | None = None) -> dict:
         "capsule": {"seq": capsule["seq"], "integrity": capsule["integrity"]} if capsule else None,
         "generated_at": int(time.time()),
         "notes": ["命令输出仅作诊断，不作为通过依据；通过依据为退出码与产物哈希。",
-                  "RSS 为 /proc 采样值，采样间隔内的瞬时峰值可能被低估。"],
+                  "RSS 取 /proc 进程树采样与 wait4 单进程峰值的较大者。短时并发进程的同时峰值仍可能被低估。"],
     }
     if report_path is not None:
         atomic_write(Path(report_path), canonical_bytes(report))

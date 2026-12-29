@@ -1,0 +1,45 @@
+390 156.0.8078.79
+Menu focus restored twice
+3 份材料已校验，尚未生成交接清单和查重报告。演练未连接独审员，停在待审。
+交付进度 40%
+First frame 任务详情
+交接前查重并生成校验清单
+交付进度 40%　2/5 项
+
+已核对材料　3/3 份
+
+通过材料独审后，才能生成交接清单和查重报告
+
+待独审材料　3 份
+
+查看执行记录与费用
+等待独立审核
+
+本地演练，仅在本工作区记录。
+
+本次演练没有独立签署人，不能交付。审查材料已保留。要完成独审，请新开演练并指定独立审查员。任命常设席位不会授予本单签署权。
+
+已提交回执的成员共 3 人，点名字查看分工。
+
+文件核验员 1 · 1 份
+文件核验员 2 · 1 份
+文件核验员 3 · 1 份
+- dialog "详情":
+  - text: 任务详情
+  - article:
+    - heading "交接前查重并生成校验清单" [level=3]
+    - group: 交付进度 40% 2/5 项
+    - paragraph: 已核对材料 3/3 份
+    - paragraph: 通过材料独审后，才能生成交接清单和查重报告
+    - paragraph: 待独审材料 3 份
+    - group: 查看执行记录与费用
+  - article:
+    - heading "等待独立审核" [level=3]
+    - paragraph: 本地演练，仅在本工作区记录。
+    - paragraph: 本次演练没有独立签署人，不能交付。审查材料已保留。要完成独审，请新开演练并指定独立审查员。任命常设席位不会授予本单签署权。
+    - paragraph: 已提交回执的成员共 3 人，点名字查看分工。
+    - button "文件核验员 1 · 1 份"
+    - button "文件核验员 2 · 1 份"
+    - button "文件核验员 3 · 1 份"
+Pending, no acceptance, writes [('POST', '/api/stage-e/intent-preview'), ('POST', '/api/stage-e/goals')]
+Still pending after reconnect

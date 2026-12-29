@@ -1,0 +1,32 @@
+✔ different modules, identifiers, option labels, aliases, CRLF and prop forwarding (128.544725ms)
+✔ no proposal with missing, unrelated, ambiguous or unverified facts (324.640937ms)
+✔ before and after, live changes, unrelated preference, remount, same-color click and cleanup (280.151363ms)
+✔ existing explicit values win, malformed or unrecognized values do not lock automatic mode (84.761197ms)
+✔ partial updates preserve explicit selection, only full reset restores live following (31.342034ms)
+✔ controlled mounted textarea and state-gated search retain existing keys and line endings (198.234811ms)
+✔ sibling hook, unique parent and exact ref and state writes support a conditional field (98.994229ms)
+✔ do not infer opening authority from names, partial paths, or an unchecked handler (303.048613ms)
+✔ reject unsupported targets and conflicts, including targets outside this component (197.03599ms)
+✔ reject mutation of a proven prop and hidden local actions (29.683399ms)
+✔ a plain key opens once and focuses only the next eligible commit (19.864892ms)
+✔ global key ownership is conservative, existing field-level handlers remain untouched (21.930468ms)
+✔ a guarded region with a scoped jump keeps the original controls, focus and visibility (89.96801ms)
+✔ native overflow is sufficient, unrelated scroll effects and ambiguous sites are not (93.045047ms)
+✔ only the existing overflow branch receives the UTF-16 tail selection (23.227946ms)
+✔ code point lengths, direct comparisons, complements and alternate visible text (117.39117ms)
+✔ never cross render guards, choose conflicting bindings or add a second operation (98.999835ms)
+✔ one reversible change preserves every other byte, including bindings and keyboard actions (70.734231ms)
+✔ the isolated generated expression counts logical lines, preserving blanks and limiting allocation (29.257263ms)
+✔ named callbacks, conditional renders, alternate React imports, and labels (18.668602ms)
+✔ strict TSX props still type-check without an ambient runtime helper (62.453354ms)
+✔ use only a uniquely associated visible heading or region as a fallback (9.151005ms)
+✔ trace a plain record to sibling hook state, keep display fragments out of the expression (54.394525ms)
+✔ decline ambiguous, malformed, hidden, dynamic or uncontrolled fields (81.875251ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1832.226433

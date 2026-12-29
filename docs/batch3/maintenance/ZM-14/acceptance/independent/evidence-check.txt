@@ -1,0 +1,9 @@
+Unchanged criteria and test script hashes. Initial 23/24, corrected 24/24.
+KeyError 'status'
+malformed meta CLI 操作未完成。请核对项目权限、原件和所选工单的状态。
+01 projection accepted pre,registered,resumed
+Mismatch 任务已暂停或无法继续。
+malformed meta CLI 操作未完成。任务已暂停或无法继续。
+02 projection accepted pre,registered,paused,resumed,blocked
+Verified both runs and projections.
+Order cap preserved before, after, and after reopening.

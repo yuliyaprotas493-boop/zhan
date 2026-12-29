@@ -1,0 +1,9 @@
+1b18aec5afaf41960350f77ab02b9a68ae9dabed304fc5f8c4b73b9890568310  -
+test_addendum (__main__.Personal.test_addendum) ... ok
+test_stopped (__main__.Personal.test_stopped) ... ok
+test_valid_unknown (__main__.Personal.test_valid_unknown) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 44.916s
+
+OK

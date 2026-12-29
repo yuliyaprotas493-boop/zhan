@@ -1,0 +1,5 @@
+byte groups [(['交接/方向-副本.md', '研发/方向.md'], 141), (['交接/访谈.csv', '研发/访谈表.csv'], 69)]
+byte groups [(['交接/方向-副本.md', '研发/方向.md'], 141), (['交接/访谈.csv', '研发/访谈表.csv'], 69)]
+return and supplemental proof valid
+completed {'file-1': 1, 'file-2': 1, 'file-3': 1, 'file-4': 1, 'file-5': 1, 'index': 1} {} [(1, 0, 0, 0, 0, 6, 0)]
+12 decisions verified None []

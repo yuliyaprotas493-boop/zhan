@@ -1,0 +1,7 @@
+Enter wheel True background ['任务'] focused BUTTON highlight ['任务']
+ArrowRight wheel True background ['任务'] focused BUTTON highlight ['任务']
+ArrowRight wheel True background ['任务'] focused BUTTON highlight ['任务']
+ArrowLeft wheel True background ['任务'] focused BUTTON highlight ['任务']
+ArrowRight wheel True background ['任务'] focused BUTTON highlight ['任务']
+Enter wheel False background ['任务'] focused BUTTON highlight []
+Clicked 成果, arrived at ['成果']

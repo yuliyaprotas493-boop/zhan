@@ -1,0 +1,32 @@
+{
+  "revision": "de129cf7ba9bac90fdca977dfc5f80b0c3ad94db",
+  "case": "withdraw",
+  "goal": "g-0546d0cb8d",
+  "orderSha256": "d60da7b1ee2fa9347fb93dd60ac43c6c5c24e60a1fca9bfe7e2a8557c55fc7a2",
+  "sessions": [
+    {
+      "readyMs": 5060,
+      "exit": 0
+    },
+    {
+      "readyMs": 2389,
+      "exit": 0
+    },
+    {
+      "readyMs": 2654,
+      "exit": 0
+    }
+  ],
+  "chromium": "156.0.8078.79",
+  "first": "granted",
+  "last": "stopped",
+  "quotaSpent": 1,
+  "liveDispatch": false,
+  "userAccepted": false,
+  "outputs": {},
+  "pausedFiles": [
+    "mandate.json",
+    "order-1.json",
+    "requested-1.json"
+  ]
+}

@@ -1,0 +1,1469 @@
+{
+  "revision": "9ea2f2665c4bcb43d04f003e8775f49b590926c9",
+  "package": "ffe97495d1d8d5eaeb97fb98ec5a0567b73ea69bc377203dd084615920ce526f",
+  "wish": "b67019e602f21c79598bd22d0a82d03d96db00a231fd3e87d26e7ced91b43dd1",
+  "criteria": "540611687e1e2d38c0f242448a32966920d183495585f7b2d609b460fa42b446",
+  "sessions": [
+    {
+      "width": 1280,
+      "height": 844,
+      "touch": false,
+      "readyMs": 4377,
+      "writes": [
+        "/api/stage-e/launch"
+      ],
+      "errors": [],
+      "queries": [
+        {
+          "kind": "name",
+          "text": "",
+          "actual": {
+            "seats": [
+              "个人决策大脑",
+              "总架构师",
+              "执行总管",
+              "首席工程师",
+              "资源总管",
+              "知识总管",
+              "独立审查官"
+            ],
+            "bots": [
+              "Muse（总指挥）",
+              "太子（用户沟通）",
+              "中书一席（中书省一席）",
+              "中书二席（中书省二席）",
+              "门下（门下省）",
+              "尚书（尚书省）",
+              "吏部",
+              "户部",
+              "礼部",
+              "兵部一席",
+              "兵部二席",
+              "刑部",
+              "工部一席（界面）",
+              "工部二席（工程）"
+            ],
+            "operators": [
+              "项目汇总负责人",
+              "文件核验员 1",
+              "文件核验员 2",
+              "文件核验员 3",
+              "文件核验员 4"
+            ]
+          },
+          "composition": false,
+          "duringFilter": []
+        },
+        {
+          "kind": "name",
+          "text": "一席",
+          "actual": {
+            "seats": [],
+            "bots": [
+              "中书一席（中书省一席）",
+              "兵部一席",
+              "工部一席（界面）"
+            ],
+            "operators": []
+          },
+          "composition": false,
+          "duringFilter": []
+        },
+        {
+          "kind": "name",
+          "text": "核验员",
+          "actual": {
+            "seats": [],
+            "bots": [],
+            "operators": [
+              "文件核验员 1",
+              "文件核验员 2",
+              "文件核验员 3",
+              "文件核验员 4"
+            ]
+          },
+          "composition": true,
+          "duringFilter": []
+        },
+        {
+          "kind": "name",
+          "text": "总",
+          "actual": {
+            "seats": [
+              "总架构师",
+              "执行总管",
+              "资源总管",
+              "知识总管"
+            ],
+            "bots": [
+              "Muse（总指挥）"
+            ],
+            "operators": [
+              "项目汇总负责人"
+            ]
+          },
+          "composition": false,
+          "duringFilter": []
+        },
+        {
+          "kind": "name",
+          "text": "椰林降雪",
+          "actual": {
+            "seats": [],
+            "bots": [],
+            "operators": []
+          },
+          "composition": false,
+          "status": "没有匹配的成员，换几个字试试。",
+          "duringFilter": []
+        },
+        {
+          "kind": "name",
+          "text": "",
+          "actual": {
+            "seats": [
+              "个人决策大脑",
+              "总架构师",
+              "执行总管",
+              "首席工程师",
+              "资源总管",
+              "知识总管",
+              "独立审查官"
+            ],
+            "bots": [
+              "Muse（总指挥）",
+              "太子（用户沟通）",
+              "中书一席（中书省一席）",
+              "中书二席（中书省二席）",
+              "门下（门下省）",
+              "尚书（尚书省）",
+              "吏部",
+              "户部",
+              "礼部",
+              "兵部一席",
+              "兵部二席",
+              "刑部",
+              "工部一席（界面）",
+              "工部二席（工程）"
+            ],
+            "operators": [
+              "项目汇总负责人",
+              "文件核验员 1",
+              "文件核验员 2",
+              "文件核验员 3",
+              "文件核验员 4"
+            ]
+          },
+          "composition": false,
+          "duringFilter": []
+        },
+        {
+          "kind": "purpose",
+          "text": "预算",
+          "actual": {
+            "seats": [
+              "资源总管"
+            ],
+            "bots": [],
+            "operators": []
+          },
+          "composition": false,
+          "duringFilter": []
+        },
+        {
+          "kind": "purpose",
+          "text": "统一架构",
+          "actual": {
+            "seats": [
+              "总架构师"
+            ],
+            "bots": [],
+            "operators": []
+          },
+          "composition": false,
+          "duringFilter": []
+        },
+        {
+          "kind": "purpose",
+          "text": "履历",
+          "actual": {
+            "seats": [],
+            "bots": [
+              "吏部"
+            ],
+            "operators": []
+          },
+          "composition": false,
+          "duringFilter": []
+        },
+        {
+          "kind": "purpose",
+          "text": "验收",
+          "actual": {
+            "seats": [
+              "独立审查官"
+            ],
+            "bots": [
+              "Muse（总指挥）"
+            ],
+            "operators": []
+          },
+          "composition": false,
+          "duringFilter": []
+        },
+        {
+          "kind": "purpose",
+          "text": "复核",
+          "actual": {
+            "seats": [],
+            "bots": [
+              "兵部二席"
+            ],
+            "operators": [
+              "项目汇总负责人"
+            ]
+          },
+          "composition": true,
+          "duringFilter": []
+        },
+        {
+          "kind": "purpose",
+          "text": "授权项目",
+          "actual": {
+            "seats": [],
+            "bots": [],
+            "operators": [
+              "文件核验员 1",
+              "文件核验员 2",
+              "文件核验员 3",
+              "文件核验员 4"
+            ]
+          },
+          "composition": false,
+          "duringFilter": []
+        },
+        {
+          "kind": "purpose",
+          "text": "椰林降雪",
+          "actual": {
+            "seats": [],
+            "bots": [],
+            "operators": []
+          },
+          "composition": false,
+          "status": "没有匹配的成员，换几个字试试。",
+          "duringFilter": []
+        },
+        {
+          "kind": "purpose",
+          "text": "",
+          "actual": {
+            "seats": [
+              "个人决策大脑",
+              "总架构师",
+              "执行总管",
+              "首席工程师",
+              "资源总管",
+              "知识总管",
+              "独立审查官"
+            ],
+            "bots": [
+              "Muse（总指挥）",
+              "太子（用户沟通）",
+              "中书一席（中书省一席）",
+              "中书二席（中书省二席）",
+              "门下（门下省）",
+              "尚书（尚书省）",
+              "吏部",
+              "户部",
+              "礼部",
+              "兵部一席",
+              "兵部二席",
+              "刑部",
+              "工部一席（界面）",
+              "工部二席（工程）"
+            ],
+            "operators": [
+              "项目汇总负责人",
+              "文件核验员 1",
+              "文件核验员 2",
+              "文件核验员 3",
+              "文件核验员 4"
+            ]
+          },
+          "composition": false,
+          "duringFilter": []
+        }
+      ],
+      "profiles": [
+        {
+          "name": "总架构师",
+          "query": "总",
+          "group": "seats",
+          "identitySource": "founder",
+          "profileMatched": true,
+          "kind": "name",
+          "purpose": "确定技术方向、统一架构、规划长期演进",
+          "focusAndRowsRestored": true
+        },
+        {
+          "name": "Muse（总指挥）",
+          "query": "总",
+          "group": "bots",
+          "identitySource": "id",
+          "profileMatched": true,
+          "kind": "name",
+          "purpose": "全局决策、统筹验收",
+          "focusAndRowsRestored": true
+        },
+        {
+          "name": "项目汇总负责人",
+          "query": "总",
+          "group": "operators",
+          "identitySource": "id",
+          "profileMatched": true,
+          "kind": "name",
+          "purpose": "汇总已复核的文件结果",
+          "focusAndRowsRestored": true
+        },
+        {
+          "name": "总架构师",
+          "query": "统一架构",
+          "group": "seats",
+          "identitySource": "founder",
+          "profileMatched": true,
+          "kind": "purpose",
+          "purpose": "确定技术方向、统一架构、规划长期演进",
+          "focusAndRowsRestored": true
+        },
+        {
+          "name": "独立审查官",
+          "query": "验收",
+          "group": "seats",
+          "identitySource": "founder",
+          "profileMatched": true,
+          "kind": "purpose",
+          "purpose": "独立验收、纠偏、封驳和追责",
+          "focusAndRowsRestored": true
+        },
+        {
+          "name": "Muse（总指挥）",
+          "query": "验收",
+          "group": "bots",
+          "identitySource": "id",
+          "profileMatched": true,
+          "kind": "purpose",
+          "purpose": "全局决策、统筹验收",
+          "focusAndRowsRestored": true
+        },
+        {
+          "name": "兵部二席",
+          "query": "复核",
+          "group": "bots",
+          "identitySource": "id",
+          "profileMatched": true,
+          "kind": "purpose",
+          "purpose": "前沿调研与复核实验（智囊团）",
+          "focusAndRowsRestored": true
+        },
+        {
+          "name": "项目汇总负责人",
+          "query": "复核",
+          "group": "operators",
+          "identitySource": "id",
+          "profileMatched": true,
+          "kind": "purpose",
+          "purpose": "汇总已复核的文件结果",
+          "focusAndRowsRestored": true
+        },
+        {
+          "name": "文件核验员 1",
+          "query": "授权项目",
+          "group": "operators",
+          "identitySource": "id",
+          "profileMatched": true,
+          "kind": "purpose",
+          "purpose": "核验授权项目文件",
+          "focusAndRowsRestored": true
+        },
+        {
+          "name": "文件核验员 2",
+          "query": "授权项目",
+          "group": "operators",
+          "identitySource": "id",
+          "profileMatched": true,
+          "kind": "purpose",
+          "purpose": "核验授权项目文件",
+          "focusAndRowsRestored": true
+        },
+        {
+          "name": "文件核验员 3",
+          "query": "授权项目",
+          "group": "operators",
+          "identitySource": "id",
+          "profileMatched": true,
+          "kind": "purpose",
+          "purpose": "核验授权项目文件",
+          "focusAndRowsRestored": true
+        },
+        {
+          "name": "文件核验员 4",
+          "query": "授权项目",
+          "group": "operators",
+          "identitySource": "id",
+          "profileMatched": true,
+          "kind": "purpose",
+          "purpose": "核验授权项目文件",
+          "focusAndRowsRestored": true
+        }
+      ],
+      "defects": [],
+      "before": {
+        "limit": 0,
+        "goals": [],
+        "personalSpace": "discussion-only"
+      },
+      "source": {
+        "seats": [
+          {
+            "name": "个人决策大脑",
+            "purpose": "理解用户、独立判断、权衡利益",
+            "status": "candidate"
+          },
+          {
+            "name": "总架构师",
+            "purpose": "确定技术方向、统一架构、规划长期演进",
+            "status": "candidate"
+          },
+          {
+            "name": "执行总管",
+            "purpose": "分解任务、组建团队、跟踪进度",
+            "status": "candidate"
+          },
+          {
+            "name": "首席工程师",
+            "purpose": "负责核心研发、技术攻关和工程质量",
+            "status": "candidate"
+          },
+          {
+            "name": "资源总管",
+            "purpose": "调度算力、预算、模型和设备",
+            "status": "candidate"
+          },
+          {
+            "name": "知识总管",
+            "purpose": "管理组织记忆、沉淀经验、推动持续学习",
+            "status": "candidate"
+          },
+          {
+            "name": "独立审查官",
+            "purpose": "独立验收、纠偏、封驳和追责",
+            "status": "candidate"
+          }
+        ],
+        "bots": [
+          {
+            "name": "Muse（总指挥）",
+            "purpose": "全局决策、统筹验收",
+            "status": "candidate"
+          },
+          {
+            "name": "太子（用户沟通）",
+            "purpose": "用户沟通与日常事务代理",
+            "status": "candidate"
+          },
+          {
+            "name": "中书一席（中书省一席）",
+            "purpose": "战略规划与大方向研判（智囊团）",
+            "status": "candidate"
+          },
+          {
+            "name": "中书二席（中书省二席）",
+            "purpose": "任务拆解与编排（智囊团）",
+            "status": "candidate"
+          },
+          {
+            "name": "门下（门下省）",
+            "purpose": "独立审查，可封驳",
+            "status": "candidate"
+          },
+          {
+            "name": "尚书（尚书省）",
+            "purpose": "派活、催活、巡检与额度分配",
+            "status": "candidate"
+          },
+          {
+            "name": "吏部",
+            "purpose": "人才名册、能力名片与履历维护",
+            "status": "candidate"
+          },
+          {
+            "name": "户部",
+            "purpose": "财政、额度与账本",
+            "status": "candidate"
+          },
+          {
+            "name": "礼部",
+            "purpose": "知识研判、文案与制度落文（智囊团）",
+            "status": "candidate"
+          },
+          {
+            "name": "兵部一席",
+            "purpose": "前沿调研与核心攻坚（智囊团）",
+            "status": "candidate"
+          },
+          {
+            "name": "兵部二席",
+            "purpose": "前沿调研与复核实验（智囊团）",
+            "status": "candidate"
+          },
+          {
+            "name": "刑部",
+            "purpose": "审查与司法，封驳给改法",
+            "status": "candidate"
+          },
+          {
+            "name": "工部一席（界面）",
+            "purpose": "前端与界面施工",
+            "status": "candidate"
+          },
+          {
+            "name": "工部二席（工程）",
+            "purpose": "工程建设、集成与部署",
+            "status": "candidate"
+          }
+        ],
+        "operators": [
+          {
+            "name": "项目汇总负责人",
+            "purpose": "汇总已复核的文件结果",
+            "status": "active"
+          },
+          {
+            "name": "文件核验员 1",
+            "purpose": "核验授权项目文件",
+            "status": "active"
+          },
+          {
+            "name": "文件核验员 2",
+            "purpose": "核验授权项目文件",
+            "status": "active"
+          },
+          {
+            "name": "文件核验员 3",
+            "purpose": "核验授权项目文件",
+            "status": "active"
+          },
+          {
+            "name": "文件核验员 4",
+            "purpose": "核验授权项目文件",
+            "status": "active"
+          }
+        ]
+      },
+      "frozenNameCheck": {
+        "digest": "78fd01f8eb1035fa6f2e54f6a1d1de3daa8e3a8bde5e55d53fdcc7c53cae8e06",
+        "thirdIdentity": true
+      },
+      "directoryReadsOnReturn": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "input": "- searchbox \"按姓名筛选成员\"",
+      "roster": {
+        "seats": [
+          {
+            "name": "个人决策大脑",
+            "text": "个人决策大脑\n理解用户、独立判断、权衡利益\n待任命 · 查看创始成员\n›",
+            "overflow": false
+          },
+          {
+            "name": "总架构师",
+            "text": "总架构师\n确定技术方向、统一架构、规划长期演进\n待任命 · 查看创始成员\n›",
+            "overflow": false
+          },
+          {
+            "name": "执行总管",
+            "text": "执行总管\n分解任务、组建团队、跟踪进度\n待任命 · 查看创始成员\n›",
+            "overflow": false
+          },
+          {
+            "name": "首席工程师",
+            "text": "首席工程师\n负责核心研发、技术攻关和工程质量\n待任命 · 查看创始成员\n›",
+            "overflow": false
+          },
+          {
+            "name": "资源总管",
+            "text": "资源总管\n调度算力、预算、模型和设备\n待任命 · 查看创始成员\n›",
+            "overflow": false
+          },
+          {
+            "name": "知识总管",
+            "text": "知识总管\n管理组织记忆、沉淀经验、推动持续学习\n待任命 · 查看创始成员\n›",
+            "overflow": false
+          },
+          {
+            "name": "独立审查官",
+            "text": "独立审查官\n独立验收、纠偏、封驳和追责\n待任命 · 查看创始成员\n›",
+            "overflow": false
+          }
+        ],
+        "bots": [
+          {
+            "name": "Muse（总指挥）",
+            "text": "Muse（总指挥）\n全局决策、统筹验收\n候选 · 未上岗\n›",
+            "overflow": false
+          },
+          {
+            "name": "太子（用户沟通）",
+            "text": "太子（用户沟通）\n用户沟通与日常事务代理\n候选 · 未上岗\n›",
+            "overflow": false
+          },
+          {
+            "name": "中书一席（中书省一席）",
+            "text": "中书一席（中书省一席）\n战略规划与大方向研判（智囊团）\n候选 · 未上岗\n›",
+            "overflow": false
+          },
+          {
+            "name": "中书二席（中书省二席）",
+            "text": "中书二席（中书省二席）\n任务拆解与编排（智囊团）\n候选 · 未上岗\n›",
+            "overflow": false
+          },
+          {
+            "name": "门下（门下省）",
+            "text": "门下（门下省）\n独立审查，可封驳\n候选 · 未上岗\n›",
+            "overflow": false
+          },
+          {
+            "name": "尚书（尚书省）",
+            "text": "尚书（尚书省）\n派活、催活、巡检与额度分配\n候选 · 未上岗\n›",
+            "overflow": false
+          },
+          {
+            "name": "吏部",
+            "text": "吏部\n人才名册、能力名片与履历维护\n候选 · 未上岗\n›",
+            "overflow": false
+          },
+          {
+            "name": "户部",
+            "text": "户部\n财政、额度与账本\n候选 · 未上岗\n›",
+            "overflow": false
+          },
+          {
+            "name": "礼部",
+            "text": "礼部\n知识研判、文案与制度落文（智囊团）\n候选 · 未上岗\n›",
+            "overflow": false
+          },
+          {
+            "name": "兵部一席",
+            "text": "兵部一席\n前沿调研与核心攻坚（智囊团）\n候选 · 未上岗\n›",
+            "overflow": false
+          },
+          {
+            "name": "兵部二席",
+            "text": "兵部二席\n前沿调研与复核实验（智囊团）\n候选 · 未上岗\n›",
+            "overflow": false
+          },
+          {
+            "name": "刑部",
+            "text": "刑部\n审查与司法，封驳给改法\n候选 · 未上岗\n›",
+            "overflow": false
+          },
+          {
+            "name": "工部一席（界面）",
+            "text": "工部一席（界面）\n前端与界面施工\n候选 · 未上岗\n›",
+            "overflow": false
+          },
+          {
+            "name": "工部二席（工程）",
+            "text": "工部二席（工程）\n工程建设、集成与部署\n候选 · 未上岗\n›",
+            "overflow": false
+          }
+        ],
+        "operators": [
+          {
+            "name": "项目汇总负责人",
+            "text": "项目汇总负责人\n汇总已复核的文件结果\n已启用 · 本项目 0 份回执\n›",
+            "overflow": false
+          },
+          {
+            "name": "文件核验员 1",
+            "text": "文件核验员 1\n核验授权项目文件\n已启用 · 本项目 0 份回执\n›",
+            "overflow": false
+          },
+          {
+            "name": "文件核验员 2",
+            "text": "文件核验员 2\n核验授权项目文件\n已启用 · 本项目 0 份回执\n›",
+            "overflow": false
+          },
+          {
+            "name": "文件核验员 3",
+            "text": "文件核验员 3\n核验授权项目文件\n已启用 · 本项目 0 份回执\n›",
+            "overflow": false
+          },
+          {
+            "name": "文件核验员 4",
+            "text": "文件核验员 4\n核验授权项目文件\n已启用 · 本项目 0 份回执\n›",
+            "overflow": false
+          }
+        ]
+      },
+      "mode": "- button \"按职责\"",
+      "responsibilityInput": "- searchbox \"按职责筛选成员\"",
+      "reads": {
+        "directory": 15,
+        "profile": 13
+      },
+      "operatorReceipts": 0,
+      "exit": 0,
+      "after": {
+        "limit": 0,
+        "goals": [],
+        "personalSpace": "discussion-only"
+      }
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "touch": true,
+      "readyMs": 3927,
+      "writes": [
+        "/api/stage-e/launch"
+      ],
+      "errors": [],
+      "queries": [
+        {
+          "kind": "name",
+          "text": "",
+          "actual": {
+            "seats": [
+              "个人决策大脑",
+              "总架构师",
+              "执行总管",
+              "首席工程师",
+              "资源总管",
+              "知识总管",
+              "独立审查官"
+            ],
+            "bots": [
+              "Muse（总指挥）",
+              "太子（用户沟通）",
+              "中书一席（中书省一席）",
+              "中书二席（中书省二席）",
+              "门下（门下省）",
+              "尚书（尚书省）",
+              "吏部",
+              "户部",
+              "礼部",
+              "兵部一席",
+              "兵部二席",
+              "刑部",
+              "工部一席（界面）",
+              "工部二席（工程）"
+            ],
+            "operators": [
+              "项目汇总负责人",
+              "文件核验员 1",
+              "文件核验员 2",
+              "文件核验员 3",
+              "文件核验员 4"
+            ]
+          },
+          "composition": false,
+          "duringFilter": []
+        },
+        {
+          "kind": "name",
+          "text": "一席",
+          "actual": {
+            "seats": [],
+            "bots": [
+              "中书一席（中书省一席）",
+              "兵部一席",
+              "工部一席（界面）"
+            ],
+            "operators": []
+          },
+          "composition": false,
+          "duringFilter": []
+        },
+        {
+          "kind": "name",
+          "text": "核验员",
+          "actual": {
+            "seats": [],
+            "bots": [],
+            "operators": [
+              "文件核验员 1",
+              "文件核验员 2",
+              "文件核验员 3",
+              "文件核验员 4"
+            ]
+          },
+          "composition": true,
+          "duringFilter": []
+        },
+        {
+          "kind": "name",
+          "text": "总",
+          "actual": {
+            "seats": [
+              "总架构师",
+              "执行总管",
+              "资源总管",
+              "知识总管"
+            ],
+            "bots": [
+              "Muse（总指挥）"
+            ],
+            "operators": [
+              "项目汇总负责人"
+            ]
+          },
+          "composition": false,
+          "duringFilter": []
+        },
+        {
+          "kind": "name",
+          "text": "椰林降雪",
+          "actual": {
+            "seats": [],
+            "bots": [],
+            "operators": []
+          },
+          "composition": false,
+          "status": "没有匹配的成员，换几个字试试。",
+          "duringFilter": []
+        },
+        {
+          "kind": "name",
+          "text": "",
+          "actual": {
+            "seats": [
+              "个人决策大脑",
+              "总架构师",
+              "执行总管",
+              "首席工程师",
+              "资源总管",
+              "知识总管",
+              "独立审查官"
+            ],
+            "bots": [
+              "Muse（总指挥）",
+              "太子（用户沟通）",
+              "中书一席（中书省一席）",
+              "中书二席（中书省二席）",
+              "门下（门下省）",
+              "尚书（尚书省）",
+              "吏部",
+              "户部",
+              "礼部",
+              "兵部一席",
+              "兵部二席",
+              "刑部",
+              "工部一席（界面）",
+              "工部二席（工程）"
+            ],
+            "operators": [
+              "项目汇总负责人",
+              "文件核验员 1",
+              "文件核验员 2",
+              "文件核验员 3",
+              "文件核验员 4"
+            ]
+          },
+          "composition": false,
+          "duringFilter": []
+        },
+        {
+          "kind": "purpose",
+          "text": "预算",
+          "actual": {
+            "seats": [
+              "资源总管"
+            ],
+            "bots": [],
+            "operators": []
+          },
+          "composition": false,
+          "duringFilter": []
+        },
+        {
+          "kind": "purpose",
+          "text": "统一架构",
+          "actual": {
+            "seats": [
+              "总架构师"
+            ],
+            "bots": [],
+            "operators": []
+          },
+          "composition": false,
+          "duringFilter": []
+        },
+        {
+          "kind": "purpose",
+          "text": "履历",
+          "actual": {
+            "seats": [],
+            "bots": [
+              "吏部"
+            ],
+            "operators": []
+          },
+          "composition": false,
+          "duringFilter": []
+        },
+        {
+          "kind": "purpose",
+          "text": "验收",
+          "actual": {
+            "seats": [
+              "独立审查官"
+            ],
+            "bots": [
+              "Muse（总指挥）"
+            ],
+            "operators": []
+          },
+          "composition": false,
+          "duringFilter": []
+        },
+        {
+          "kind": "purpose",
+          "text": "复核",
+          "actual": {
+            "seats": [],
+            "bots": [
+              "兵部二席"
+            ],
+            "operators": [
+              "项目汇总负责人"
+            ]
+          },
+          "composition": true,
+          "duringFilter": []
+        },
+        {
+          "kind": "purpose",
+          "text": "授权项目",
+          "actual": {
+            "seats": [],
+            "bots": [],
+            "operators": [
+              "文件核验员 1",
+              "文件核验员 2",
+              "文件核验员 3",
+              "文件核验员 4"
+            ]
+          },
+          "composition": false,
+          "duringFilter": []
+        },
+        {
+          "kind": "purpose",
+          "text": "椰林降雪",
+          "actual": {
+            "seats": [],
+            "bots": [],
+            "operators": []
+          },
+          "composition": false,
+          "status": "没有匹配的成员，换几个字试试。",
+          "duringFilter": []
+        },
+        {
+          "kind": "purpose",
+          "text": "",
+          "actual": {
+            "seats": [
+              "个人决策大脑",
+              "总架构师",
+              "执行总管",
+              "首席工程师",
+              "资源总管",
+              "知识总管",
+              "独立审查官"
+            ],
+            "bots": [
+              "Muse（总指挥）",
+              "太子（用户沟通）",
+              "中书一席（中书省一席）",
+              "中书二席（中书省二席）",
+              "门下（门下省）",
+              "尚书（尚书省）",
+              "吏部",
+              "户部",
+              "礼部",
+              "兵部一席",
+              "兵部二席",
+              "刑部",
+              "工部一席（界面）",
+              "工部二席（工程）"
+            ],
+            "operators": [
+              "项目汇总负责人",
+              "文件核验员 1",
+              "文件核验员 2",
+              "文件核验员 3",
+              "文件核验员 4"
+            ]
+          },
+          "composition": false,
+          "duringFilter": []
+        }
+      ],
+      "profiles": [
+        {
+          "name": "总架构师",
+          "query": "总",
+          "group": "seats",
+          "identitySource": "founder",
+          "profileMatched": true,
+          "kind": "name",
+          "purpose": "确定技术方向、统一架构、规划长期演进",
+          "focusAndRowsRestored": true
+        },
+        {
+          "name": "Muse（总指挥）",
+          "query": "总",
+          "group": "bots",
+          "identitySource": "id",
+          "profileMatched": true,
+          "kind": "name",
+          "purpose": "全局决策、统筹验收",
+          "focusAndRowsRestored": true
+        },
+        {
+          "name": "项目汇总负责人",
+          "query": "总",
+          "group": "operators",
+          "identitySource": "id",
+          "profileMatched": true,
+          "kind": "name",
+          "purpose": "汇总已复核的文件结果",
+          "focusAndRowsRestored": true
+        },
+        {
+          "name": "总架构师",
+          "query": "统一架构",
+          "group": "seats",
+          "identitySource": "founder",
+          "profileMatched": true,
+          "kind": "purpose",
+          "purpose": "确定技术方向、统一架构、规划长期演进",
+          "focusAndRowsRestored": true
+        },
+        {
+          "name": "独立审查官",
+          "query": "验收",
+          "group": "seats",
+          "identitySource": "founder",
+          "profileMatched": true,
+          "kind": "purpose",
+          "purpose": "独立验收、纠偏、封驳和追责",
+          "focusAndRowsRestored": true
+        },
+        {
+          "name": "Muse（总指挥）",
+          "query": "验收",
+          "group": "bots",
+          "identitySource": "id",
+          "profileMatched": true,
+          "kind": "purpose",
+          "purpose": "全局决策、统筹验收",
+          "focusAndRowsRestored": true
+        },
+        {
+          "name": "兵部二席",
+          "query": "复核",
+          "group": "bots",
+          "identitySource": "id",
+          "profileMatched": true,
+          "kind": "purpose",
+          "purpose": "前沿调研与复核实验（智囊团）",
+          "focusAndRowsRestored": true
+        },
+        {
+          "name": "项目汇总负责人",
+          "query": "复核",
+          "group": "operators",
+          "identitySource": "id",
+          "profileMatched": true,
+          "kind": "purpose",
+          "purpose": "汇总已复核的文件结果",
+          "focusAndRowsRestored": true
+        },
+        {
+          "name": "文件核验员 1",
+          "query": "授权项目",
+          "group": "operators",
+          "identitySource": "id",
+          "profileMatched": true,
+          "kind": "purpose",
+          "purpose": "核验授权项目文件",
+          "focusAndRowsRestored": true
+        },
+        {
+          "name": "文件核验员 2",
+          "query": "授权项目",
+          "group": "operators",
+          "identitySource": "id",
+          "profileMatched": true,
+          "kind": "purpose",
+          "purpose": "核验授权项目文件",
+          "focusAndRowsRestored": true
+        },
+        {
+          "name": "文件核验员 3",
+          "query": "授权项目",
+          "group": "operators",
+          "identitySource": "id",
+          "profileMatched": true,
+          "kind": "purpose",
+          "purpose": "核验授权项目文件",
+          "focusAndRowsRestored": true
+        },
+        {
+          "name": "文件核验员 4",
+          "query": "授权项目",
+          "group": "operators",
+          "identitySource": "id",
+          "profileMatched": true,
+          "kind": "purpose",
+          "purpose": "核验授权项目文件",
+          "focusAndRowsRestored": true
+        }
+      ],
+      "defects": [],
+      "before": {
+        "limit": 0,
+        "goals": [],
+        "personalSpace": "discussion-only"
+      },
+      "source": {
+        "seats": [
+          {
+            "name": "个人决策大脑",
+            "purpose": "理解用户、独立判断、权衡利益",
+            "status": "candidate"
+          },
+          {
+            "name": "总架构师",
+            "purpose": "确定技术方向、统一架构、规划长期演进",
+            "status": "candidate"
+          },
+          {
+            "name": "执行总管",
+            "purpose": "分解任务、组建团队、跟踪进度",
+            "status": "candidate"
+          },
+          {
+            "name": "首席工程师",
+            "purpose": "负责核心研发、技术攻关和工程质量",
+            "status": "candidate"
+          },
+          {
+            "name": "资源总管",
+            "purpose": "调度算力、预算、模型和设备",
+            "status": "candidate"
+          },
+          {
+            "name": "知识总管",
+            "purpose": "管理组织记忆、沉淀经验、推动持续学习",
+            "status": "candidate"
+          },
+          {
+            "name": "独立审查官",
+            "purpose": "独立验收、纠偏、封驳和追责",
+            "status": "candidate"
+          }
+        ],
+        "bots": [
+          {
+            "name": "Muse（总指挥）",
+            "purpose": "全局决策、统筹验收",
+            "status": "candidate"
+          },
+          {
+            "name": "太子（用户沟通）",
+            "purpose": "用户沟通与日常事务代理",
+            "status": "candidate"
+          },
+          {
+            "name": "中书一席（中书省一席）",
+            "purpose": "战略规划与大方向研判（智囊团）",
+            "status": "candidate"
+          },
+          {
+            "name": "中书二席（中书省二席）",
+            "purpose": "任务拆解与编排（智囊团）",
+            "status": "candidate"
+          },
+          {
+            "name": "门下（门下省）",
+            "purpose": "独立审查，可封驳",
+            "status": "candidate"
+          },
+          {
+            "name": "尚书（尚书省）",
+            "purpose": "派活、催活、巡检与额度分配",
+            "status": "candidate"
+          },
+          {
+            "name": "吏部",
+            "purpose": "人才名册、能力名片与履历维护",
+            "status": "candidate"
+          },
+          {
+            "name": "户部",
+            "purpose": "财政、额度与账本",
+            "status": "candidate"
+          },
+          {
+            "name": "礼部",
+            "purpose": "知识研判、文案与制度落文（智囊团）",
+            "status": "candidate"
+          },
+          {
+            "name": "兵部一席",
+            "purpose": "前沿调研与核心攻坚（智囊团）",
+            "status": "candidate"
+          },
+          {
+            "name": "兵部二席",
+            "purpose": "前沿调研与复核实验（智囊团）",
+            "status": "candidate"
+          },
+          {
+            "name": "刑部",
+            "purpose": "审查与司法，封驳给改法",
+            "status": "candidate"
+          },
+          {
+            "name": "工部一席（界面）",
+            "purpose": "前端与界面施工",
+            "status": "candidate"
+          },
+          {
+            "name": "工部二席（工程）",
+            "purpose": "工程建设、集成与部署",
+            "status": "candidate"
+          }
+        ],
+        "operators": [
+          {
+            "name": "项目汇总负责人",
+            "purpose": "汇总已复核的文件结果",
+            "status": "active"
+          },
+          {
+            "name": "文件核验员 1",
+            "purpose": "核验授权项目文件",
+            "status": "active"
+          },
+          {
+            "name": "文件核验员 2",
+            "purpose": "核验授权项目文件",
+            "status": "active"
+          },
+          {
+            "name": "文件核验员 3",
+            "purpose": "核验授权项目文件",
+            "status": "active"
+          },
+          {
+            "name": "文件核验员 4",
+            "purpose": "核验授权项目文件",
+            "status": "active"
+          }
+        ]
+      },
+      "frozenNameCheck": {
+        "digest": "78fd01f8eb1035fa6f2e54f6a1d1de3daa8e3a8bde5e55d53fdcc7c53cae8e06",
+        "thirdIdentity": true
+      },
+      "directoryReadsOnReturn": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "input": "- searchbox \"按姓名筛选成员\"",
+      "roster": {
+        "seats": [
+          {
+            "name": "个人决策大脑",
+            "text": "个人决策大脑\n理解用户、独立判断、权衡利益\n待任命 · 查看创始成员\n›",
+            "overflow": false
+          },
+          {
+            "name": "总架构师",
+            "text": "总架构师\n确定技术方向、统一架构、规划长期演进\n待任命 · 查看创始成员\n›",
+            "overflow": false
+          },
+          {
+            "name": "执行总管",
+            "text": "执行总管\n分解任务、组建团队、跟踪进度\n待任命 · 查看创始成员\n›",
+            "overflow": false
+          },
+          {
+            "name": "首席工程师",
+            "text": "首席工程师\n负责核心研发、技术攻关和工程质量\n待任命 · 查看创始成员\n›",
+            "overflow": false
+          },
+          {
+            "name": "资源总管",
+            "text": "资源总管\n调度算力、预算、模型和设备\n待任命 · 查看创始成员\n›",
+            "overflow": false
+          },
+          {
+            "name": "知识总管",
+            "text": "知识总管\n管理组织记忆、沉淀经验、推动持续学习\n待任命 · 查看创始成员\n›",
+            "overflow": false
+          },
+          {
+            "name": "独立审查官",
+            "text": "独立审查官\n独立验收、纠偏、封驳和追责\n待任命 · 查看创始成员\n›",
+            "overflow": false
+          }
+        ],
+        "bots": [
+          {
+            "name": "Muse（总指挥）",
+            "text": "Muse（总指挥）\n全局决策、统筹验收\n候选 · 未上岗\n›",
+            "overflow": false
+          },
+          {
+            "name": "太子（用户沟通）",
+            "text": "太子（用户沟通）\n用户沟通与日常事务代理\n候选 · 未上岗\n›",
+            "overflow": false
+          },
+          {
+            "name": "中书一席（中书省一席）",
+            "text": "中书一席（中书省一席）\n战略规划与大方向研判（智囊团）\n候选 · 未上岗\n›",
+            "overflow": false
+          },
+          {
+            "name": "中书二席（中书省二席）",
+            "text": "中书二席（中书省二席）\n任务拆解与编排（智囊团）\n候选 · 未上岗\n›",
+            "overflow": false
+          },
+          {
+            "name": "门下（门下省）",
+            "text": "门下（门下省）\n独立审查，可封驳\n候选 · 未上岗\n›",
+            "overflow": false
+          },
+          {
+            "name": "尚书（尚书省）",
+            "text": "尚书（尚书省）\n派活、催活、巡检与额度分配\n候选 · 未上岗\n›",
+            "overflow": false
+          },
+          {
+            "name": "吏部",
+            "text": "吏部\n人才名册、能力名片与履历维护\n候选 · 未上岗\n›",
+            "overflow": false
+          },
+          {
+            "name": "户部",
+            "text": "户部\n财政、额度与账本\n候选 · 未上岗\n›",
+            "overflow": false
+          },
+          {
+            "name": "礼部",
+            "text": "礼部\n知识研判、文案与制度落文（智囊团）\n候选 · 未上岗\n›",
+            "overflow": false
+          },
+          {
+            "name": "兵部一席",
+            "text": "兵部一席\n前沿调研与核心攻坚（智囊团）\n候选 · 未上岗\n›",
+            "overflow": false
+          },
+          {
+            "name": "兵部二席",
+            "text": "兵部二席\n前沿调研与复核实验（智囊团）\n候选 · 未上岗\n›",
+            "overflow": false
+          },
+          {
+            "name": "刑部",
+            "text": "刑部\n审查与司法，封驳给改法\n候选 · 未上岗\n›",
+            "overflow": false
+          },
+          {
+            "name": "工部一席（界面）",
+            "text": "工部一席（界面）\n前端与界面施工\n候选 · 未上岗\n›",
+            "overflow": false
+          },
+          {
+            "name": "工部二席（工程）",
+            "text": "工部二席（工程）\n工程建设、集成与部署\n候选 · 未上岗\n›",
+            "overflow": false
+          }
+        ],
+        "operators": [
+          {
+            "name": "项目汇总负责人",
+            "text": "项目汇总负责人\n汇总已复核的文件结果\n已启用 · 本项目 0 份回执\n›",
+            "overflow": false
+          },
+          {
+            "name": "文件核验员 1",
+            "text": "文件核验员 1\n核验授权项目文件\n已启用 · 本项目 0 份回执\n›",
+            "overflow": false
+          },
+          {
+            "name": "文件核验员 2",
+            "text": "文件核验员 2\n核验授权项目文件\n已启用 · 本项目 0 份回执\n›",
+            "overflow": false
+          },
+          {
+            "name": "文件核验员 3",
+            "text": "文件核验员 3\n核验授权项目文件\n已启用 · 本项目 0 份回执\n›",
+            "overflow": false
+          },
+          {
+            "name": "文件核验员 4",
+            "text": "文件核验员 4\n核验授权项目文件\n已启用 · 本项目 0 份回执\n›",
+            "overflow": false
+          }
+        ]
+      },
+      "mode": "- button \"按职责\"",
+      "responsibilityInput": "- searchbox \"按职责筛选成员\"",
+      "reads": {
+        "directory": 15,
+        "profile": 13
+      },
+      "operatorReceipts": 0,
+      "exit": 0,
+      "after": {
+        "limit": 0,
+        "goals": [],
+        "personalSpace": "discussion-only"
+      }
+    }
+  ],
+  "chromium": "156.0.8078.79"
+}

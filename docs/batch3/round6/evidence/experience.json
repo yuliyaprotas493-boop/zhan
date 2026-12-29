@@ -1,0 +1,44 @@
+[
+  {
+    "experience_id": "exp_eb67e4c0cd4d4701bd857fb04da356d1",
+    "member_id": "mem_local_inventory_0",
+    "method": "hash 操作中按获准来源顺序构建隔离候选，再次独立核对输出摘要。",
+    "status": "candidate",
+    "model_scope": "rust",
+    "evidence": [
+      {
+        "kind": "task_receipt",
+        "ref": "stage-e://g-f10c933102/runtime/receipts/i-ab6a5952543845438e16733096de0ae7",
+        "sha256": "12c454fea8245f4cf360578da975513edc32acfa4aa89b2483db3a1db66dc9ce"
+      }
+    ]
+  },
+  {
+    "experience_id": "exp_c6b3013d5ce9493abcfbf0df90776b57",
+    "member_id": "mem_local_inventory_1",
+    "method": "hash 操作中按获准来源顺序构建隔离候选，再次独立核对输出摘要。",
+    "status": "candidate",
+    "model_scope": "rust",
+    "evidence": [
+      {
+        "kind": "task_receipt",
+        "ref": "stage-e://g-f10c933102/runtime/receipts/i-cdd5832eb71d45a59b22232be91cb359",
+        "sha256": "a3d4f44d4beea4d1d053f8ba604a86eb815b80b31aaae326650bea2e7d6a378f"
+      }
+    ]
+  },
+  {
+    "experience_id": "exp_d65a438f11324224ac9a2d16f40e5b72",
+    "member_id": "mem_local_inventory_lead",
+    "method": "index 操作中按获准来源顺序构建隔离候选，再次独立核对输出摘要。",
+    "status": "candidate",
+    "model_scope": "rust",
+    "evidence": [
+      {
+        "kind": "task_receipt",
+        "ref": "stage-e://g-f10c933102/runtime/receipts/i-f0a759e153094cafbfe091e4d17c62e2",
+        "sha256": "e45e804ee28e371dbb3e921e38a298c659cc912011a3470db6c1d0caf607ef98"
+      }
+    ]
+  }
+]

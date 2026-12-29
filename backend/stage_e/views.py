@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from .orchestrator import Workbench, read_json, write_json
 
-STATUS_LABEL = {"running": "执行中", "awaiting_decision": "等待你决定", "paused": "已暂停", "completed": "已完成",
+STATUS_LABEL = {"awaiting_review": "等待独立审核", "running": "执行中", "awaiting_decision": "等待你决定", "paused": "已暂停", "completed": "已完成",
                 "blocked": "已停止（被拒绝或失败）", "rejected": "方案未通过内核准入",
                 "needs_reconcile": "有结果不明的步骤，需核对",
                 "paused_by_authority": "已被 D 阶段权威入口暂停/撤销，停止后续派发"}
@@ -38,7 +38,17 @@ def _assign(node, prefix="root"):
     return node
 
 
-def build_view(wb: Workbench, gid: str) -> dict:
+def _readonly_org_snapshot(org_root, gid):
+    doc = read_json(org_root / "organization-state.json", None) or {}
+    stations = [st for st in (doc.get("stations") or {}).values() if st.get("goalId") == gid]
+    keys = ("id", "goalId", "key", "responsibility", "authoritySeat", "actions", "owns", "state", "resource",
+            "pid", "generation", "waitingFor", "successor", "inheritedFrom", "staleIntent", "artifacts", "deliverable")
+    return {"stations": [{k: st.get(k) for k in keys} for st in stations],
+            "relations": [r for r in doc.get("relations") or [] if r.get("goalId") == gid],
+            "board": [b for b in doc.get("board") or [] if b.get("goalId") == gid][-200:]}
+
+
+def build_view(wb: Workbench, gid: str, persist: bool = True) -> dict:
     m = wb.meta(gid)
     plan = m.get("kernelPlan") or {}
     status = wb.kstatus(m) if plan.get("execution") else {}
@@ -56,7 +66,7 @@ def build_view(wb: Workbench, gid: str) -> dict:
                       "peakTreeRssKb": r.get("peakTreeRssKb") or 0, "durationMs": r.get("durationMs") or 0,
                       "exitCode": r.get("exitCode") if r.get("exitCode") is not None else -1,
                       "artifactsLabel": "；".join(f"{a['path']} ({a['sha256'][:12]})" for a in r.get("artifacts", []))})
-    snap = wb.org(gid).snapshot(gid) if (wb.gdir(gid) / "org").exists() else {"stations": [], "board": [], "relations": []}
+    snap = (wb.org(gid).snapshot(gid) if persist else _readonly_org_snapshot(wb.gdir(gid) / "org", gid)) if (wb.gdir(gid) / "org").exists() else {"stations": [], "board": [], "relations": []}
     stations = [{"id": s["id"], "key": s["key"], "state": s["state"], "authoritySeat": s["authoritySeat"],
                  "ownsLabel": "、".join(s["owns"]) or "无", "resource": (s.get("resource") or {}).get("id", "") if isinstance(s.get("resource"), dict) else str(s.get("resource") or ""),
                  "artifacts": len(s.get("artifacts") or [])} for s in snap["stations"]]
@@ -79,7 +89,13 @@ def build_view(wb: Workbench, gid: str) -> dict:
                 artifacts.append({"path": f"work/{gid}/{d}", "sha256": sha256_file(f), "bytes": f.stat().st_size, "unitId": "env-commit"})
     deliver = wb.gdir(gid) / "files" / m.get("deliverable", "")
     deliver_text = deliver.read_text("utf-8")[:4000] if m.get("deliverable") and deliver.is_file() else ""
-    review = read_json(wb.gdir(gid) / "files" / "work" / gid / "review.json")
+    project = hasattr(wb, "project_host")
+    # An admission decision is retained in the sealed unit history. It is
+    # never an execution receipt and must not inflate the member's output.
+    from .execution import recorded
+    receipts = recorded(m)
+    # A project can legitimately produce a file named review.json. It has no review authority.
+    review = None if project else read_json(wb.gdir(gid) / "files" / "work" / gid / "review.json")
     last = m["handoffs"][-1] if m["handoffs"] else None
     waves = plan.get("execution", {}).get("waves", [])
     view = {
@@ -95,9 +111,9 @@ def build_view(wb: Workbench, gid: str) -> dict:
                    "relations": plan.get("structure", {}).get("relations", [])},
         "organization": {"contract": snap.get("contract", ""), "stations": stations, "stationCount": len(stations),
                          "board": board, "relations": snap.get("relations", [])},
-        "runtime": {"receipts": list(m["receipts"].values()), "receiptCount": len(m["receipts"]),
-                    "maxPeakTreeRssKb": max([r.get("peakTreeRssKb") or 0 for r in m["receipts"].values()] or [0]),
-                    "sandboxes": "、".join(sorted({str(r.get("sandbox")) for r in m["receipts"].values()})) or "尚无"},
+        "runtime": {"receipts": receipts, "receiptCount": len(receipts),
+                    "maxPeakTreeRssKb": max([r.get("peakTreeRssKb") or 0 for r in receipts] or [0]),
+                    "sandboxes": "、".join(sorted({str(r.get("sandbox")) for r in receipts})) or "尚无"},
         "decisions": decisions, "pendingDecisionCount": sum(1 for d in decisions if d["pending"]),
         "artifacts": artifacts,
         "deliverable": {"path": m.get("deliverable", ""), "text": deliver_text, "present": bool(deliver_text),
@@ -113,11 +129,23 @@ def build_view(wb: Workbench, gid: str) -> dict:
                             for u in units if u["state"] == "unknown"]
     view["reconciliations"] = m.get("reconciliations", [])
     from .handoff import cost_facts
-    view["cost"] = cost_facts(m)
+    view["cost"] = cost_facts(m, host=getattr(wb,"project_host",None))
     view["costLabel"] = ("0（仅本机零费用能力）" if view["cost"]["known"] else "unknown（费用未知，不按 0 计）")
+    if project:
+        if not view["cost"]["known"]:
+            view["costLabel"] = "费用未知，不按零元计"
+        elif (view["cost"]["spentMicros"] == 0 and not m.get("modelCalls")
+              and (m.get("provenance") or {}).get("origin") not in ("model", "protocol_test_harness")):
+            view["costLabel"] = "本机执行，零费用"
     from .handoff import split_verdicts
     from .handoff import integrity_report
-    sv = split_verdicts(wb, m, integrity_report(wb, m))
+    sv = split_verdicts(wb, m, integrity_report(wb, m, persist=persist))
+    if project:
+        view["projectOrder"] = True
+        if (not hasattr(wb.project_host, "changes") and sv["task_passed"]
+                and (not hasattr(wb, "trial") or sv["integrity_passed"])):
+            from .project_verification import delivery
+            view["deliverable"] = delivery(wb, m)
     view["task_passed"] = sv["task_passed"]
     view["taskVerdict"] = sv["taskVerdict"]
     view["taskVerdictLabel"] = ("真实任务通过" if sv["task_passed"] else "真实任务未通过：" + "；".join(sv["taskVerdict"]["reasons"]))
@@ -128,6 +156,14 @@ def build_view(wb: Workbench, gid: str) -> dict:
     view["overall"] = sv["overall"]
     view["verdictLabel"] = (("真实任务通过" if sv["task_passed"] else "真实任务未通过")
                             + " · " + ("现场完整性通过" if sv["integrity_passed"] else "现场完整性未通过/未核验"))
+    if project and m["status"] == "running":
+        view["taskVerdictLabel"] = "任务执行中"
+        view["verdictLabel"] = "正在办理，尚未交付"
+    if project and m["status"] == "awaiting_review":
+        view["taskVerdictLabel"] = "任务等待独立审核"
+        view["verdictLabel"] = "等待独立审核，尚未交付"
+    if project and m["status"] == "completed" and not sv["task_passed"]:
+        view["statusLabel"] = "交付依据需重新核验"
     view["authority"] = ({"dGoalId": m["authority"].get("dGoalId"),
                           "revisions": [{k: r.get(k) for k in ("planRevision", "digest", "evidence", "appliedToPendingUnits")}
                                         for r in m["authority"].get("revisions", [])],
@@ -151,12 +187,25 @@ def build_view(wb: Workbench, gid: str) -> dict:
     view["declaration"] = declare(view)
     view["provenance"] = {"planning": m.get("provenance") or {"origin": "local_deterministic"}}
     from .model_select import declaration_for
-    view["declaration"], view["provenance"]["declaration"] = declaration_for(wb, gid, view, view["declaration"], action_ids(view))
+    view["declaration"], view["provenance"]["declaration"] = declaration_for(wb, gid, view, view["declaration"], action_ids(view), persist=persist)
     view["planner"] = m["planner"] + " · 规划来源 " + origin_text(view["provenance"]["planning"]) \
         + " · 界面声明来源 " + origin_text(view["provenance"]["declaration"])
-    write_json(wb.gdir(gid) / "presentation.json", view["declaration"])
-    from .ledger import sync_goal
-    sync_goal(wb.meta(gid), view["provenance"]["declaration"].get("origin"))
+    from .request_identity import facts
+    view["executionFacts"] = facts(m, view)
+    if project:
+        from .project_acceptance import delivery_progress, project_state
+        project_state(wb, m, view)
+        delivery_progress(view)
+        if hasattr(wb.project_host, "changes") and view["projectDelivery"]["verified"]:
+            from .project_verification import delivery
+            view["deliverable"] = delivery(wb, m)
+            if view["projectDelivery"]["accepted"]:
+                view["deliverable"]["review"] = view["executionFacts"]["acceptance"]
+    if persist:
+        write_json(wb.gdir(gid) / "presentation.json", view["declaration"])
+        from .ledger import sync_goal
+        sync_goal(wb.meta(gid), view["provenance"]["declaration"].get("origin"),
+                  host=getattr(wb,"project_host",None))
     return view
 
 
@@ -254,7 +303,8 @@ def declare(v: dict) -> dict:
             controls.append(_n("Button", {"label": "恢复执行", "tone": "primary"}, action={"$action": "goal.resume"}))
         else:
             controls.append(_n("Button", {"label": "暂停", "tone": "secondary"}, action={"$action": "goal.pause"}))
-        controls.append(_n("Button", {"label": "按当前目标重新规划", "tone": "ghost"}, action={"$action": "goal.replan"}))
+        if not v.get("projectOrder"):
+            controls.append(_n("Button", {"label": "按当前目标重新规划", "tone": "ghost"}, action={"$action": "goal.replan"}))
     if controls:
         kids.append(_n("Row", {"gap": 2}, children=controls))
     return {"protocol": PROTOCOL, "basedOn": "server", "origin": "state-projection", "title": v["text"][:60],
@@ -266,7 +316,8 @@ def action_ids(view: dict) -> list[str]:
     ids = ["workspace.refresh", "goal.submit", "goal.close", "workspace.handoff", "workspace.verify"]
     if view["status"] not in ("completed", "blocked", "rejected"):
         ids.append("goal.resume" if view["paused"] else "goal.pause")
-        ids.append("goal.replan")
+        if not view.get("projectOrder"):
+            ids.append("goal.replan")
     for u in view.get("unknownUnits", []):
         ids += ["unit.reconcile.done:" + u["id"], "unit.reconcile.failed:" + u["id"]]
     for d in view["decisions"]:

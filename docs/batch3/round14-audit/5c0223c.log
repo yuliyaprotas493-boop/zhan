@@ -1,0 +1,12 @@
+test_concurrent_orders_do_not_duplicate_dispatch (test_handover_blackbox.HandoverBlackBox.test_concurrent_orders_do_not_duplicate_dispatch) ... ok
+test_disconnected_unsigned_replay_restart_and_revocation (test_handover_blackbox.HandoverBlackBox.test_disconnected_unsigned_replay_restart_and_revocation) ... ok
+test_either_single_plan_precludes_handover (test_handover_blackbox.HandoverBlackBox.test_either_single_plan_precludes_handover) ... ok
+test_handover_first_excludes_both_single_plans (test_handover_blackbox.HandoverBlackBox.test_handover_first_excludes_both_single_plans) ... ok
+test_new_workspace_and_both_default_grants_required (test_handover_blackbox.HandoverBlackBox.test_new_workspace_and_both_default_grants_required) ... ok
+test_preview_is_read_only_and_exact (test_handover_blackbox.HandoverBlackBox.test_preview_is_read_only_and_exact) ... ok
+test_simultaneous_replay_and_rephrased_request (test_handover_blackbox.HandoverBlackBox.test_simultaneous_replay_and_rephrased_request) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 10.951s
+
+OK

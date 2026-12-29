@@ -1,0 +1,8 @@
+src/stage-e-genui/v9/useMuseV9State.ts:34-34
+src/stage-e-genui/v9/useMuseV9State.ts:63-63
+src/stage-e-genui/v9/useMuseV9State.ts:379-382
+src/stage-e-genui/v9/MuseV9Shell.tsx:17-31
+src/stage-e-genui/v9/SpaceViews.tsx:31-47
+src/stage-e-genui/v9/SpaceViews.tsx:212-216
+src/stage-e-genui/v9/Wishes.tsx:184-202
+src/stage-e-genui/v9/Wishes.tsx:211-214

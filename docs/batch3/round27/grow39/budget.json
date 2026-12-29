@@ -1,0 +1,27 @@
+{
+  "goal": "g-b12ab2eac8",
+  "rows": [
+    {
+      "pool": "proposal",
+      "phase": "attempt",
+      "charged": 280,
+      "status": "settled",
+      "pending": 0,
+      "conflict": null
+    },
+    {
+      "pool": "execution",
+      "phase": "attempt",
+      "charged": 0,
+      "status": "settled",
+      "pending": 0,
+      "conflict": null
+    }
+  ],
+  "totals": {
+    "spent": 280,
+    "unknown_usage": 0,
+    "settled": 2
+  },
+  "ownerAcceptance": false
+}

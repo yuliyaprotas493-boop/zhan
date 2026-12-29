@@ -1,0 +1,9 @@
+{
+  "record": {
+    "decision": "pass",
+    "evidence": "633b439d5dd5d00d5f4c4fdd9180d726f006037e12aabcfb32fc9228efaf34e3",
+    "reason": "本机独审，核对原题13、授权、36件来源、七席及一次真实决策。改动仅在全部想法的有了选择折叠行复用已有提示。独立打包后 Chromium 390 视口逐行看图，已选坐公交、植物园都与相应标题相邻，没有混入未选项，详情吻合。另两组反向选择也正确。周一怎么上班标题显示省略号，提示措辞是上次考虑了，存在体验局限。已隔离首轮测试环境导入冲突并重测。非用户签收。",
+    "request": "ea64976f2ce5d7e98696b7f6f51d39e6ed7e512eb16f291ecb648a5a8cadfcf3"
+  },
+  "signature": "43f5da0e5a2c7c7e18fdad7f1fe1fb1bac3047e5fccb7dfc267ed685c3a638180469860ba8f1e5e6d77862dd2aa5112fa140a11ff600dbca78e5320f4aae530e"
+}

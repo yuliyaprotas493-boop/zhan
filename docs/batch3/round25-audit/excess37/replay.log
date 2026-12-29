@@ -1,0 +1,6 @@
+3f44a5f43d927a519e400240c518dd72523f984c 3fee44d52f1207bbc3d3d1c83219864fa1d24bb584eeea2afa533c0dae0c0c02 223 files and manifest matched
+Authority excess37 g-a377443bcb 36 originals, seven seats, mandate b86c98c2be2a2c35c78d145386cf5eebcf5f91ec519fd019602c34989e837066
+Settled proposal-1-1 decision 290 fd690ac722397561f7061f0ad8a4acc857fa46f4c2bc9da873506d9f43899fb3
+Ledger {'spent': 290, 'unknown_usage': 0, 'settled': 1} limits 12 49152
+[('proposal', 290, 'settled', 'settled', 0, None)]
+excess37 g-a377443bcb 4ddd21958525838709a8b040019c28399b3d4f33c5f0a87fa1418f2464cfc2b6 ['candidate/src/stage-e-genui/v9/Wishes.tsx']

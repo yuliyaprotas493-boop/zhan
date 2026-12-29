@@ -1,0 +1,52 @@
+test_download_paths_fit (stage_e.test_text_commission_qa.Admission.test_download_paths_fit) ... ok
+test_resume_until_receipts (stage_e.test_text_commission_qa.Commission.test_resume_until_receipts) ... WARNING:root:Local program held g-4ba1c83dc0 (Mismatch)
+ok
+test_unedited_page_break (stage_e.test_text_commission_qa.Commission.test_unedited_page_break) ... ok
+test_escape_lookalike (stage_e.test_text_commission_qa.JsonRules.test_escape_lookalike) ... ok
+test_encoded_edits_fit_before_debit (stage_e.test_text_commission_qa.Packet.test_encoded_edits_fit_before_debit)
+Check a pair exactly at both byte caps, with no large files on disk. ... ok
+test_admitted_report_is_independently_reproducible (stage_e.test_text_scope.TextScope.test_admitted_report_is_independently_reproducible) ... ok
+test_ambiguous_json_is_never_partially_accepted (stage_e.test_text_scope.TextScope.test_ambiguous_json_is_never_partially_accepted) ... ok
+test_complete_artifact_path_and_all_unmodified_materials (stage_e.test_text_scope.TextScope.test_complete_artifact_path_and_all_unmodified_materials) ... ok
+test_encoded_receipt_budget_before_registration (stage_e.test_text_scope.TextScope.test_encoded_receipt_budget_before_registration) ... ok
+test_escape_spelling_is_not_an_editable_character (stage_e.test_text_scope.TextScope.test_escape_spelling_is_not_an_editable_character) ... ok
+test_matches_and_after_return (stage_e.test_text_scope.TextScope.test_matches_and_after_return) ... ok
+test_only_enrolled_role_can_read_private_key (stage_e.test_text_scope.TextScope.test_only_enrolled_role_can_read_private_key) ... ok
+test_only_limited_batch (stage_e.test_text_scope.TextScope.test_only_limited_batch) ... ok
+test_preserve_original_utterance (stage_e.test_text_scope.TextScope.test_preserve_original_utterance) ... ok
+    Finished `release` profile [optimized] target(s) in 0.21s
+test_bad_batch_never_launched (stage_e.test_text_editor.EditorTests.test_bad_batch_never_launched) ... ok
+test_bytes_before_and_after (stage_e.test_text_editor.EditorTests.test_bytes_before_and_after) ... ok
+test_file_and_match_limits (stage_e.test_text_editor.EditorTests.test_file_and_match_limits) ... ok
+test_metacharacters_are_data (stage_e.test_text_editor.EditorTests.test_metacharacters_are_data) ... ok
+test_no_fallback_on_failure (stage_e.test_text_editor.EditorTests.test_no_fallback_on_failure) ... ok
+test_single_process_full_copy (stage_e.test_text_editor.EditorTests.test_single_process_full_copy) ... ok
+test_term_limits (stage_e.test_text_editor.EditorTests.test_term_limits) ... ok
+test_ambiguous_orders_and_disallowed_characters (verification.test_text_audit.TextAudit.test_ambiguous_orders_and_disallowed_characters) ... ok
+test_counts (verification.test_text_audit.TextAudit.test_counts) ... ok
+test_each_tree_has_both_byte_limits (verification.test_text_audit.TextAudit.test_each_tree_has_both_byte_limits) ... ok
+test_every_byte_including_unmodified_files (verification.test_text_audit.TextAudit.test_every_byte_including_unmodified_files) ... ok
+test_exact_report_and_binding (verification.test_text_audit.TextAudit.test_exact_report_and_binding) ... ok
+test_grammar (verification.test_text_audit.TextAudit.test_grammar) ... ok
+test_identical_sources_must_have_the_same_outcome (verification.test_text_audit.TextAudit.test_identical_sources_must_have_the_same_outcome) ... ok
+test_invalid_even_on_unchanged_files (verification.test_text_audit.TextAudit.test_invalid_even_on_unchanged_files) ... ok
+test_json_forbidden_spans (verification.test_text_audit.TextAudit.test_json_forbidden_spans) ... ok
+test_json_offsets_and_escaped_quotes (verification.test_text_audit.TextAudit.test_json_offsets_and_escaped_quotes) ... ok
+test_json_unrelated_edits (verification.test_text_audit.TextAudit.test_json_unrelated_edits) ... ok
+test_literals_and_code_points (verification.test_text_audit.TextAudit.test_literals_and_code_points) ... ok
+test_offline_binding_checks_the_bundle_too (verification.test_text_audit.TextAudit.test_offline_binding_checks_the_bundle_too) ... ok
+test_offline_binding_exact_fields_and_types (verification.test_text_audit.TextAudit.test_offline_binding_exact_fields_and_types) ... ok
+test_path_scope_and_conflicts (verification.test_text_audit.TextAudit.test_path_scope_and_conflicts) ... ok
+test_committed_handoff_survives_loss_of_the_pointer_write (stage_e.test_personal_projection.PersonalProjection.test_committed_handoff_survives_loss_of_the_pointer_write) ... ok
+test_exact_paths_and_explicit_scope (stage_e.test_personal_projection.PersonalProjection.test_exact_paths_and_explicit_scope) ... ok
+test_queued_before_revocation_reads_no_notes (stage_e.test_personal_projection.PersonalProjection.test_queued_before_revocation_reads_no_notes) ... ok
+test_owner_only_current_verified_version_and_one_choice (stage_e.test_owner_return.OwnerReturn.test_owner_only_current_verified_version_and_one_choice) ... ok
+test_rework_restarts_with_original_and_feedback_not_approval (stage_e.test_owner_return.OwnerReturn.test_rework_restarts_with_original_and_feedback_not_approval) ... ok
+test_only_current_approved_links_withdraw_live_and_do_not_backfill (stage_e.test_engineering_reuse.EngineeringReuse.test_only_current_approved_links_withdraw_live_and_do_not_backfill) ... ok
+test_reject_excludes_new_orders (stage_e.test_engineering_reuse.EngineeringReuse.test_reject_excludes_new_orders) ... ok
+test_single_file_never_offers_links (stage_e.test_engineering_reuse.EngineeringReuse.test_single_file_never_offers_links) ... ok
+
+----------------------------------------------------------------------
+Ran 44 tests in 384.976s
+
+OK

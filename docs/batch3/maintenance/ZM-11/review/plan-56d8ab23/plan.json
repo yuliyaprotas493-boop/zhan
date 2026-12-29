@@ -1,0 +1,21 @@
+{
+  "protocol": "zhan.engineering.judgement.v2",
+  "trial": "56d8ab23a120bd7640a617c2fabe6e3d28964644c9f99f068ce9e9c9e09da16c",
+  "checks": "c11010b272dd5fdfe9124ccf5d927ac7a5121003830b51bbc5fc274a4f034610",
+  "engine": "225794cf9ed2f24457896638ef6d3f7ba450aba760e6326dced9e5be26a05eb3",
+  "coverage": [
+    {
+      "first": 1,
+      "last": 69,
+      "files": [
+        "src/stage-e-genui/v9/MemberDirectory.tsx",
+        "src/stage-e-genui/v9/membersClient.ts",
+        "src/stage-e-genui/v9/styles/members.css"
+      ]
+    }
+  ],
+  "calls": 1,
+  "maxTotal": 12288,
+  "maxOutput": 256,
+  "paidLimit": 0
+}

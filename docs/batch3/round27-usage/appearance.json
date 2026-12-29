@@ -1,0 +1,353 @@
+{
+  "revision": "d904ce11baf9c2b0a06557251cc980b9183cb48a",
+  "sha256": "94432d08b05f3064f11ed99bb9daaff51e0a1531d32e6487ee0c82b57f8f3ccf",
+  "previous": "3f44a5f43d927a519e400240c518dd72523f984c",
+  "previousSha256": "3fee44d52f1207bbc3d3d1c83219864fa1d24bb584eeea2afa533c0dae0c0c02",
+  "rows": [
+    {
+      "step": "legacy",
+      "script": "./assets/stage-e-genui-e-AjPyC6.js",
+      "system": "light",
+      "menu": null,
+      "theme": "light",
+      "stored": "light",
+      "central": [
+        255,
+        255,
+        255
+      ],
+      "left": [
+        246,
+        242,
+        234
+      ],
+      "right": [
+        246,
+        242,
+        234
+      ]
+    },
+    {
+      "step": "legacy-paper",
+      "script": "./assets/stage-e-genui-e-AjPyC6.js",
+      "system": "dark",
+      "menu": null,
+      "theme": "paper",
+      "stored": "paper",
+      "central": [
+        255,
+        253,
+        250
+      ],
+      "left": [
+        246,
+        242,
+        234
+      ],
+      "right": [
+        246,
+        242,
+        234
+      ]
+    },
+    {
+      "step": "new-night",
+      "script": "./assets/stage-e-genui-B-tVdV26.js",
+      "system": "dark",
+      "menu": "跟随系统",
+      "theme": "dark",
+      "stored": null,
+      "central": [
+        26,
+        28,
+        32
+      ],
+      "left": [
+        11,
+        12,
+        14
+      ],
+      "right": [
+        11,
+        12,
+        14
+      ]
+    },
+    {
+      "step": "new-day",
+      "script": "./assets/stage-e-genui-B-tVdV26.js",
+      "system": "light",
+      "menu": "跟随系统",
+      "theme": "light",
+      "stored": null,
+      "central": [
+        255,
+        255,
+        255
+      ],
+      "left": [
+        246,
+        242,
+        234
+      ],
+      "right": [
+        246,
+        242,
+        234
+      ]
+    },
+    {
+      "step": "manual-night",
+      "script": "./assets/stage-e-genui-B-tVdV26.js",
+      "system": "light",
+      "menu": "深色",
+      "theme": "dark",
+      "stored": "dark",
+      "central": [
+        26,
+        28,
+        32
+      ],
+      "left": [
+        11,
+        12,
+        14
+      ],
+      "right": [
+        11,
+        12,
+        14
+      ]
+    },
+    {
+      "step": "pinned",
+      "script": "./assets/stage-e-genui-B-tVdV26.js",
+      "system": "light",
+      "menu": "深色",
+      "theme": "dark",
+      "stored": "dark",
+      "central": [
+        26,
+        28,
+        32
+      ],
+      "left": [
+        11,
+        12,
+        14
+      ],
+      "right": [
+        11,
+        12,
+        14
+      ]
+    },
+    {
+      "step": "manual-day",
+      "script": "./assets/stage-e-genui-B-tVdV26.js",
+      "system": "dark",
+      "menu": "浅色",
+      "theme": "light",
+      "stored": "light",
+      "central": [
+        255,
+        255,
+        255
+      ],
+      "left": [
+        246,
+        242,
+        234
+      ],
+      "right": [
+        246,
+        242,
+        234
+      ]
+    },
+    {
+      "step": "reset",
+      "script": "./assets/stage-e-genui-B-tVdV26.js",
+      "system": "dark",
+      "menu": "跟随系统",
+      "theme": "dark",
+      "stored": null,
+      "central": [
+        26,
+        28,
+        32
+      ],
+      "left": [
+        11,
+        12,
+        14
+      ],
+      "right": [
+        11,
+        12,
+        14
+      ]
+    },
+    {
+      "step": "follow",
+      "script": "./assets/stage-e-genui-B-tVdV26.js",
+      "system": "light",
+      "menu": "跟随系统",
+      "theme": "light",
+      "stored": null,
+      "central": [
+        255,
+        255,
+        255
+      ],
+      "left": [
+        246,
+        242,
+        234
+      ],
+      "right": [
+        246,
+        242,
+        234
+      ]
+    },
+    {
+      "step": "upgraded",
+      "script": "./assets/stage-e-genui-B-tVdV26.js",
+      "system": "dark",
+      "menu": "浅色",
+      "theme": "light",
+      "stored": "light",
+      "central": [
+        255,
+        255,
+        255
+      ],
+      "left": [
+        246,
+        242,
+        234
+      ],
+      "right": [
+        246,
+        242,
+        234
+      ]
+    },
+    {
+      "step": "restore",
+      "script": "./assets/stage-e-genui-B-tVdV26.js",
+      "system": "dark",
+      "menu": "跟随系统",
+      "theme": "dark",
+      "stored": null,
+      "central": [
+        26,
+        28,
+        32
+      ],
+      "left": [
+        11,
+        12,
+        14
+      ],
+      "right": [
+        11,
+        12,
+        14
+      ]
+    },
+    {
+      "step": "restart",
+      "script": "./assets/stage-e-genui-B-tVdV26.js",
+      "system": "light",
+      "menu": "跟随系统",
+      "theme": "light",
+      "stored": null,
+      "central": [
+        255,
+        255,
+        255
+      ],
+      "left": [
+        246,
+        242,
+        234
+      ],
+      "right": [
+        246,
+        242,
+        234
+      ]
+    },
+    {
+      "step": "restart-night",
+      "script": "./assets/stage-e-genui-B-tVdV26.js",
+      "system": "dark",
+      "menu": "跟随系统",
+      "theme": "dark",
+      "stored": null,
+      "central": [
+        26,
+        28,
+        32
+      ],
+      "left": [
+        11,
+        12,
+        14
+      ],
+      "right": [
+        11,
+        12,
+        14
+      ]
+    },
+    {
+      "step": "retained",
+      "script": "./assets/stage-e-genui-B-tVdV26.js",
+      "system": "light",
+      "menu": "暖纸",
+      "theme": "paper",
+      "stored": "paper",
+      "central": [
+        255,
+        253,
+        250
+      ],
+      "left": [
+        246,
+        242,
+        234
+      ],
+      "right": [
+        246,
+        242,
+        234
+      ]
+    },
+    {
+      "step": "retained-night",
+      "script": "./assets/stage-e-genui-B-tVdV26.js",
+      "system": "dark",
+      "menu": "暖纸",
+      "theme": "paper",
+      "stored": "paper",
+      "central": [
+        255,
+        253,
+        250
+      ],
+      "left": [
+        246,
+        242,
+        234
+      ],
+      "right": [
+        246,
+        242,
+        234
+      ]
+    }
+  ]
+}

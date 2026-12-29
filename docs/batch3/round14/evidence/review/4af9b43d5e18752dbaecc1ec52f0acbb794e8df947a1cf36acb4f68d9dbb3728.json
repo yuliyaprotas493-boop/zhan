@@ -1,0 +1,57 @@
+{
+  "check": {
+    "bundle": {
+      "artifact_digest": "d04f0816cb1762c2624a896bf9554a93647057961724cbafabc717136b663e00",
+      "candidate_ref": "3807c1b4ff737539107b89108389dd2fc6d1d6d2cd8cc350836cd93a5d7becdb",
+      "contract_ref": "4b0f36215f4772d23e4d13b1ff2a5180c88cfc845b2a50ea45a430d1677b0108",
+      "evidence_refs": [
+        "7554907456713062c00bc31a65fcfc98bb6b6b7940865199f686ec4ad4cb9950"
+      ],
+      "history_ref": "77c0e803c132d1cfef0d9871bbdb8ce933bb1f2923dc53ff55bbed7b0fda310b",
+      "manifest_ref": "b3038b1105e575f7f3fe116ebf0c0ef2babb89873fb1a09f595bb9cee285995e"
+    },
+    "inputs": [
+      {
+        "ref": "66c184252da5f165702cdefb638105dee41ef78df6ee8421f23e620277e951d5",
+        "sha256": "c830c4afa531e470949832549f8d6ebcd4fb908e9db5378abfc70482e4bd36a6",
+        "size": 69
+      }
+    ],
+    "key": {
+      "attempt_id": "g-d2243b9c90.file-4.a1",
+      "goal_id": "g-d2243b9c90",
+      "invocation_id": "i-eee94ab5ba53479d97d2c0a18b73a3db",
+      "org_id": "org_8fc5ec56887f46c89d2a9d47b34fccd0",
+      "project_id": "p-e532c9c52e03e8fe43acaae3",
+      "revision": 1,
+      "unit_id": "file-4"
+    },
+    "method": "inventory.python-hashlib.v1",
+    "output_sha256": "686e27966df64b9a5485cc9f044f40d38147f9260c0f74d880c34553766daa37",
+    "receipt_sha256": "7a38519b18df400fcc71e708ecbd4d6b4ab18b0ad6d66b7e9a30b52264288c5f"
+  },
+  "check_ref": "1e3bd1cecdb84346668eb0e7fc9641c529a575fc802572449b7bc39c86b6126a",
+  "clauses": {
+    "content": {
+      "constraints": [],
+      "text": "核验指定文件及授权操作的输出摘要"
+    }
+  },
+  "output": [
+    "work/g-d2243b9c90/results/4.json"
+  ],
+  "plan_ref": "119f20e6d67fec6057bff25c2da2ce390bce8d5f725783afe8566f08f156056a",
+  "protocol": "zhan.inventory.approval.v1",
+  "public_key": "f8e5e7b2a3352c5960cf06e6e4ca96ab098e45da103edfaae4dfaf70ae5a9d88",
+  "reviewer": {
+    "family": "gpt-6",
+    "instance": "r14-independent-01",
+    "member": "mem_r14_independent"
+  },
+  "scope": {
+    "org_id": "org_8fc5ec56887f46c89d2a9d47b34fccd0",
+    "project_id": "p-e532c9c52e03e8fe43acaae3",
+    "project_root_digest": "da84f5c77120004f65633ba40cc13cca3f3fd1b67f8e44e086e0293db496903d"
+  },
+  "signing_means": "I independently verified this exact inventory candidate and approve it. This does not constitute user acceptance."
+}

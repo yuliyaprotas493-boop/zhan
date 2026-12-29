@@ -1,0 +1,24 @@
+123f760faf09404509f0e2b843f7e6d89d044388b33730dabf216c792e355fb4  /opt/zhan-history/site-11/docs/batch3/round22/archive_pair.py
+85f6e82b44a628bd0d0eb0869d21b4a27d557c5149b52b7ed7de97aa971d42e7  /opt/zhan-history/site-09/label/download-frozen.sha256
+goals/g-af8b578604/decision-1.json: OK
+goals/g-af8b578604/decision-2.json: OK
+goals/g-af8b578604/proposal-1.json: OK
+goals/g-af8b578604/proposal-2.json: OK
+goals/g-af8b578604/requested-1.json: OK
+goals/g-af8b578604/requested-2.json: OK
+goals/g-af8b578604/trial-1.json: OK
+goals/g-af8b578604/trial-2.json: OK
+goals/g-af8b578604/approved-plan.json: OK
+goals/g-af8b578604/verification-report.json: OK
+goals/g-af8b578604/meta.json: OK
+private/trial-requests/ba89bfdca86281548b4d930d5a5335c5b508cfa4d4c360e85ca980c0e0b288bd.decision: OK
+private/trial-requests/ba89bfdca86281548b4d930d5a5335c5b508cfa4d4c360e85ca980c0e0b288bd.json: OK
+private/trial-requests/ef19d082c6854a1bdf5f006375a374922393d7cc1a142b19a9bb47f9a2472118.decision: OK
+private/trial-requests/ef19d082c6854a1bdf5f006375a374922393d7cc1a142b19a9bb47f9a2472118.json: OK
+private/review-requests/5486faf1e839cd15bc44134ecc6dd34e16688c5aa687b7247426fa767950dc42.json: OK
+private/review-requests/5486faf1e839cd15bc44134ecc6dd34e16688c5aa687b7247426fa767950dc42.sig: OK
+Original ZIP and raw reviewed output matched 2779cb7633ebb3c61efc2d026ed9bba338df32eb49c7761847d9b7ddfced943e b41827292804d2b3576bdfb86dd5d14df5991bd077e24ba342ca870fdef525da
+parallel-before 0dbc29996c62c5f6668d24faf04072d6651dcd2d2f48afab24410d026e431f0d {'goal': 'g-af8b578604', 'trial': 'ba89bfdca86281548b4d930d5a5335c5b508cfa4d4c360e85ca980c0e0b288bd', 'unchanged': 33, 'results': [{'width': 390, 'status': 200, 'sha256': '2779cb7633ebb3c61efc2d026ed9bba338df32eb49c7761847d9b7ddfced943e', 'elapsedMs': 3429, 'browser': '156.0.8078.79', 'posts': 1, 'outside': 0}, {'width': 1366, 'status': 409, 'sha256': None, 'elapsedMs': 88, 'browser': '156.0.8078.79', 'posts': 1, 'outside': 0}], 'accepted': False}
+parallel-queue 6f7614cc8c840a8bb2f328de0bf1adec56b6d02ac0f8adf07b0d5133f3a4e2f6 {'goal': 'g-af8b578604', 'trial': 'ba89bfdca86281548b4d930d5a5335c5b508cfa4d4c360e85ca980c0e0b288bd', 'unchanged': 33, 'results': [{'width': 390, 'status': 200, 'sha256': '2779cb7633ebb3c61efc2d026ed9bba338df32eb49c7761847d9b7ddfced943e', 'elapsedMs': 4668, 'browser': '156.0.8078.79', 'posts': 1, 'outside': 0}, {'width': 1366, 'status': 200, 'sha256': '2779cb7633ebb3c61efc2d026ed9bba338df32eb49c7761847d9b7ddfced943e', 'elapsedMs': 2154, 'browser': '156.0.8078.79', 'posts': 1, 'outside': 0}], 'accepted': False}
+audit-pair-02e8855 bdfc7adca856b1c125312baecdba729df6924eb1f509d4caca65e56d1520d999 {'goal': 'g-af8b578604', 'trial': 'ba89bfdca86281548b4d930d5a5335c5b508cfa4d4c360e85ca980c0e0b288bd', 'unchanged': 33, 'results': [{'width': 390, 'status': 200, 'sha256': '2779cb7633ebb3c61efc2d026ed9bba338df32eb49c7761847d9b7ddfced943e', 'elapsedMs': 2452, 'browser': '156.0.8078.79', 'posts': 1, 'outside': 0}, {'width': 1366, 'status': 200, 'sha256': '2779cb7633ebb3c61efc2d026ed9bba338df32eb49c7761847d9b7ddfced943e', 'elapsedMs': 4823, 'browser': '156.0.8078.79', 'posts': 1, 'outside': 0}], 'accepted': False}
+Independent manual release contents 02e8855a14efec80698fdcbc00f31b2d0416d3c9 056fe075c01d6d3bd1709e0510778f7c523873eae8e4cd0ac6b23d12dd4e068a 178

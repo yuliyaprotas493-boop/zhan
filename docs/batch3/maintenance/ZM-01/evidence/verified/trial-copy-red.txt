@@ -1,0 +1,16 @@
+test_browser_copy_and_offline_reconstruction_do_not_apply_or_accept (stage_e.test_trial_copy.TrialCopy.test_browser_copy_and_offline_reconstruction_do_not_apply_or_accept) ... FAIL
+
+======================================================================
+FAIL: test_browser_copy_and_offline_reconstruction_do_not_apply_or_accept (stage_e.test_trial_copy.TrialCopy.test_browser_copy_and_offline_reconstruction_do_not_apply_or_accept)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-11/backend/stage_e/test_trial_copy.py", line 22, in test_browser_copy_and_offline_reconstruction_do_not_apply_or_accept
+    f.post("trial-copy",self.body,status=403)
+  File "/opt/zhan-history/site-11/backend/stage_e/test_engineering_acceptance.py", line 80, in post
+    self.assertEqual(code, status, value.get("error"))
+AssertionError: 404 != 403 : unsupported project operation
+
+----------------------------------------------------------------------
+Ran 1 test in 6.272s
+
+FAILED (failures=1)

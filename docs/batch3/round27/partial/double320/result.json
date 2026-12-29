@@ -1,0 +1,26 @@
+{
+  "chromium": "156.0.8078.79",
+  "width": 320,
+  "case": "double",
+  "archiveSha256": "0f4543b9e309df5af4e18e5c56cd42f2b495c455bdbe403b7aea5687d9daa8cb",
+  "posts": [
+    "intent-preview",
+    "deliberations",
+    "orders"
+  ],
+  "dialogs": [],
+  "errors": [],
+  "goal": "g-8aab0df292",
+  "objective": "查找内容相同的文件",
+  "receipts": 3,
+  "status": "awaiting_review",
+  "modelCalls": 0,
+  "ownerAcceptance": false,
+  "droppedReplies": 0,
+  "unchangedReceipts": {
+    "private/units/68164047fa0a1feed6f6a09d711443dd970d2375a087843b1735da3a11268e23/runtime/receipts/i-a8431e010a024481a1b9259275e02346.json": "abe23a43f1e95019254a1a08d144f4aa22dcb9a3484c39347a5f9b7aaa964b29",
+    "private/units/6b7cfa0b1efbd0f53f8e6dc8d5dfa97b17afeeb8b55530c4ab51cbdd980de0ad/runtime/receipts/i-6e365e51a2b3476686a99a912f137477.json": "4076f3253ccfe20d9e89850a16db1b4a6514c7540695d86b8afb55ffb6b1b362",
+    "private/units/c83c8d893bc15a4f93e875a66d6537249781c997cb206e1c3a063d5283c0bacd/runtime/receipts/i-6367e93fbe2d4593ab4777915b216bee.json": "21122d4052c208dcd26fdd5832c9fa4e3a4b7f39d861205cb7390ac5710f6f7b"
+  },
+  "externalRequests": 0
+}

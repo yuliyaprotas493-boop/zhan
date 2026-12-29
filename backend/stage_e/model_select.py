@@ -37,7 +37,7 @@ def plan_goal(wb, text: str, gid: str) -> tuple[dict, str, dict]:
                                                      "fallbackReason": type(e).__name__ + ": " + str(e)[:200]}
 
 
-def declaration_for(wb, gid: str, view: dict, fallback: dict, actions: list[str]) -> tuple[dict, dict]:
+def declaration_for(wb, gid: str, view: dict, fallback: dict, actions: list[str], persist: bool = True) -> tuple[dict, dict]:
     """界面声明优先来自同一份工作语义里的 ui 意图（零额外模型调用）。
 
     只有出现新信息时才追加模型调用：ui 意图未通过同源校验（校验错误回传纠错），或执行出现失败/阻断/
@@ -48,13 +48,17 @@ def declaration_for(wb, gid: str, view: dict, fallback: dict, actions: list[str]
     if route is None:
         intent = m.get("uiIntent")
         if intent:
-            got = _use_intent(wb, gid, m, view, intent, actions, None)
+            got = _use_intent(wb, gid, m, view, intent, actions, None, persist=persist)
             if got:
                 return got
         return fallback, {"origin": "local_deterministic", "fallbackReason": diag["reason"]}
     cache = wb.gdir(gid) / "model-declaration.json"
+    if not persist:  # GET: only reuse what is already saved; never call a model or write cache/meta
+        return _read_only_declaration(wb, gid, m, view, fallback, actions, route, cache)
     from .model_bridge import missing_required_actions
     trigger = _new_information(m)
+    if trigger == "execution_blocked" and any(r.get("repairSkipped") == "sandbox_unavailable" for r in m.get("log", [])):
+        return fallback, {"origin": "local_deterministic", "fallbackReason": "sandbox_unavailable"}
     try:
         cached = json.loads(cache.read_text("utf-8"))
         if cached.get("route") == route["id"] and cached.get("trigger") == trigger                 and not missing_required_actions(cached["declaration"], actions):
@@ -111,7 +115,7 @@ def _new_information(m: dict) -> str | None:
     return None
 
 
-def _use_intent(wb, gid, m, view, intent, actions, route):
+def _use_intent(wb, gid, m, view, intent, actions, route, persist: bool = True):
     from .model_bridge import missing_required_actions, origin_label, validate_declaration
     from .work_semantics import attach_host_controls
     decl = json.loads(json.dumps(intent, ensure_ascii=False))
@@ -123,12 +127,13 @@ def _use_intent(wb, gid, m, view, intent, actions, route):
     decl, fixed = normalize_repeat_item_refs(decl)
     verdict = validate_declaration(decl, actions, view)
     if not verdict.get("ok") or missing:
-        try:
-            mm = wb.meta(gid)
-            mm.setdefault("log", []).append({"uiIntentRejected": (verdict.get("issues") or missing)[:4]})
-            wb.save(mm)
-        except (KeyError, OSError):
-            pass
+        if persist:
+            try:
+                mm = wb.meta(gid)
+                mm.setdefault("log", []).append({"uiIntentRejected": (verdict.get("issues") or missing)[:4]})
+                wb.save(mm)
+            except (KeyError, OSError):
+                pass
         return None
     origin = origin_label(route) if route else (m.get("provenance") or {}).get("origin", "model")
     prov = {"origin": origin, "source": "same_work_semantics", "extraModelCalls": 0,
@@ -146,3 +151,23 @@ def _note_calls(wb, gid: str, calls: list) -> None:
         wb.save(m)
     except (KeyError, OSError):
         pass
+
+
+def _read_only_declaration(wb, gid, m, view, fallback, actions, route, cache):
+    """Read-only declaration choice for GET views: saved model declaration or saved ui intent if still valid,
+    otherwise the deterministic fallback computed in memory. No model calls, no writes."""
+    from .model_bridge import missing_required_actions
+    trigger = _new_information(m)
+    if route is not None:
+        try:
+            cached = json.loads(cache.read_text("utf-8"))
+            if cached.get("route") == route["id"] and cached.get("trigger") == trigger                     and not missing_required_actions(cached["declaration"], actions):
+                return cached["declaration"], dict(cached["provenance"], cached=True)
+        except (OSError, ValueError, KeyError):
+            pass
+    intent = m.get("uiIntent")
+    if intent and (route is None or trigger is None or trigger in ("repaired_after_failure", "goal_revised")):
+        got = _use_intent(wb, gid, m, view, intent, actions, route, persist=False)
+        if got:
+            return got
+    return fallback, {"origin": "local_deterministic", "fallbackReason": "read_only_view_no_saved_declaration"}

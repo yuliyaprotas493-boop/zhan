@@ -1,0 +1,7 @@
+2caac5f72b34bbeb56d12eb0b92aa93cd349ca11 eb065d4cb2eafcd45f0099b4e393ad40f411cbf4ce202695d7acc95bf2aafe9e 223 files and manifest matched
+3f44a5f43d927a519e400240c518dd72523f984c 3fee44d52f1207bbc3d3d1c83219864fa1d24bb584eeea2afa533c0dae0c0c02 223 files and manifest matched
+Before upgrade ./assets/stage-e-genui-e-AjPyC6.js
+untouched old system light theme light saved light main (255, 255, 255)
+After upgrade ./assets/stage-e-genui-izwH0a-2.js
+same-origin upgrade without prior user choice system dark theme light saved light main (255, 255, 255)
+Observed retained legacy light preference. No post-connection writes.

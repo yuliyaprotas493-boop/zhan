@@ -1,0 +1,17 @@
+{
+  "goal": "g-c8155ce4f6",
+  "capsule": "51f5d32c9a5e3fab62b794895d717e98f9180d7c3f84a6b725db9814e27ac346",
+  "before": "available",
+  "after": "waiting",
+  "posts": [
+    {
+      "capsuleSha256": "51f5d32c9a5e3fab62b794895d717e98f9180d7c3f84a6b725db9814e27ac346",
+      "revision": "9412dc5f498981fed82983195b808186a36154dc550340498974118b74cc3311",
+      "action": "allow"
+    }
+  ],
+  "outside": 0,
+  "errors": [],
+  "browser": "156.0.8078.79",
+  "width": 390
+}

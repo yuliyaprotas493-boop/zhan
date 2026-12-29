@@ -1,0 +1,21 @@
+{
+  "width": 1280,
+  "height": 844,
+  "interaction": "keyboard",
+  "saved": [
+    "雨天想看木版画",
+    "该去修蓝色雨伞了"
+  ],
+  "filter": "木版画",
+  "empty": true,
+  "entries": 1,
+  "bounds": {
+    "x": 462,
+    "y": 155.34375,
+    "width": 356,
+    "height": 36
+  },
+  "unfiltered": true,
+  "openedBoth": true,
+  "backToTasks": true
+}

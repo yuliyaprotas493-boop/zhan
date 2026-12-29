@@ -1,0 +1,179 @@
+{
+  "control": {
+    "goal": "g-33c5729877",
+    "original": "我在写愿望时，能不能实时看到还剩多少字？超过限制后告诉我多了几个字，🙂也算一个字。",
+    "version": 18,
+    "trial": "701e1f21d629272f8740046c0cd5f86172dedc63b36a5bdb2992b9f6e86fbeda",
+    "inputs": "9ca4cebc49069825eeba894dec72a7823b5e70afeb8f4b932cbb4bb38aa366e0",
+    "patch": "fdacf2c5ddeed6788e3023821bc9a1a648891287ac751c4a0c80ef5bc5ceca58",
+    "outputs": {
+      "candidate/src/stage-e-genui/v9/Wishes.tsx": "a53c0d01963429bfec62c76b82442a8abcd79888b262c2f50e7d85117f2d31d6"
+    },
+    "used": null,
+    "calls": [
+      {
+        "unit": "proposal-1-1",
+        "role": "decision",
+        "request": "65783edd342733973c3acb4ccb3358a5c6c62d4836b2bb15d18e9b8a4963c393",
+        "response": "1dff6e580adb1e3db15e5fca6d5f9b82f164006de11f1a42d2714e9825a1a722",
+        "receipt": "e90197a471ed5b371e13bc6cbc3dca5a391ea30a8015e53cd4268d24b350e482",
+        "ms": 16532,
+        "completion": 45,
+        "prompt": 175,
+        "total": 220
+      },
+      {
+        "unit": "proposal-1-2",
+        "role": "decision",
+        "request": "85acbd8a49b410a01a9b79bb22c921a6ef15139f2d8bae11480629a9985ebdfd",
+        "response": "ed3ea30d636e7edb85b557ec7843db3309d6673bfa17713177cc8bb1eb68bd48",
+        "receipt": "d9a96eca92e31b919079f69766b0c7ad2be6512fe5f2eaed511da4879455f94f",
+        "ms": 69782,
+        "completion": 68,
+        "prompt": 603,
+        "total": 671
+      },
+      {
+        "unit": "proposal-1-3",
+        "role": "architecture",
+        "request": "c39d7bd62b193f9a99f3937ae973df99d29b1228c688ae1e6104d05b4f3ec75b",
+        "response": "929ff71dd0a801ce562d4114bc502699745f90669325f1a48a607885901d35e7",
+        "receipt": "ea2088a0a572810768f9bae03f48a3fc8de150f446627e0221bb312d5d191284",
+        "ms": 48702,
+        "completion": 94,
+        "prompt": 438,
+        "total": 532
+      },
+      {
+        "unit": "proposal-1-4",
+        "role": "engineering",
+        "request": "03af62ed497b520f956e426025840e6524976922bddf404f84b4993bed9c8413",
+        "response": "2e65899a3578d1dd0bef961e153b1414012111d2a6ece45f9d518674886b9bd8",
+        "receipt": "baf9cbf1897c2b9070d285eab6695d291cd469683899f12ea939c6734f7913e4",
+        "ms": 34957,
+        "completion": 52,
+        "prompt": 398,
+        "total": 450
+      }
+    ],
+    "tokens": 1873,
+    "processMs": 169973,
+    "elapsedSecondsApprox": 248,
+    "proofSHA256": "11a1c12cdc642809d1c15eb3768872f89a1363f856fdc7da232c51194566bc98"
+  },
+  "permitted": {
+    "goal": "g-170d279036",
+    "original": "我在写愿望时，能不能实时看到还剩多少字？超过限制后告诉我多了几个字，🙂也算一个字。",
+    "version": 18,
+    "trial": "6b23957f5a1f1ecc62ba0e1bde8eac399133a3f235ffee498be18131734f6212",
+    "inputs": "9ca4cebc49069825eeba894dec72a7823b5e70afeb8f4b932cbb4bb38aa366e0",
+    "patch": "fdacf2c5ddeed6788e3023821bc9a1a648891287ac751c4a0c80ef5bc5ceca58",
+    "outputs": {
+      "candidate/src/stage-e-genui/v9/Wishes.tsx": "a53c0d01963429bfec62c76b82442a8abcd79888b262c2f50e7d85117f2d31d6"
+    },
+    "used": "51932db46c067ad214f787aa193137e3874c9056613cfd3ecea5a0f2eff0a018",
+    "calls": [
+      {
+        "unit": "proposal-1-1",
+        "role": "decision",
+        "request": "65783edd342733973c3acb4ccb3358a5c6c62d4836b2bb15d18e9b8a4963c393",
+        "response": "1dff6e580adb1e3db15e5fca6d5f9b82f164006de11f1a42d2714e9825a1a722",
+        "receipt": "206e7f59d206175daa67ec7a2ed35a9d4b91a16b1e0c94c9b56ffb6dfc6bac09",
+        "ms": 29753,
+        "completion": 45,
+        "prompt": 175,
+        "total": 220
+      },
+      {
+        "unit": "proposal-1-2",
+        "role": "architecture",
+        "request": "c39d7bd62b193f9a99f3937ae973df99d29b1228c688ae1e6104d05b4f3ec75b",
+        "response": "929ff71dd0a801ce562d4114bc502699745f90669325f1a48a607885901d35e7",
+        "receipt": "5873c8bfedf45ddb31dd59556fbfe8febe3a2f4e2bc801e3e7e7255fa90aad49",
+        "ms": 35598,
+        "completion": 94,
+        "prompt": 438,
+        "total": 532
+      },
+      {
+        "unit": "proposal-1-3",
+        "role": "engineering",
+        "request": "03af62ed497b520f956e426025840e6524976922bddf404f84b4993bed9c8413",
+        "response": "2e65899a3578d1dd0bef961e153b1414012111d2a6ece45f9d518674886b9bd8",
+        "receipt": "eace529ec30b7591d220518f6eebec350dbd7f0ada1a46e383c3dff46202d7a5",
+        "ms": 24610,
+        "completion": 52,
+        "prompt": 398,
+        "total": 450
+      }
+    ],
+    "tokens": 1202,
+    "processMs": 89961,
+    "elapsedSecondsApprox": 170,
+    "proofSHA256": "ff193363e128b5a57a4aeb2eb19e038b13c42eb52dfd9f1508489ed3cacbeba1"
+  },
+  "afterStop": {
+    "goal": "g-b515234bf9",
+    "original": "我写愿望的时候，想随时看到还剩多少字。超过限制时请告诉我超了几字，像🙂这样的表情算一个字。",
+    "version": 18,
+    "trial": "738f516935d5384a4bf608495b8b62a57ec3f9479cde5e56e8b922ebeff131b7",
+    "inputs": "9ca4cebc49069825eeba894dec72a7823b5e70afeb8f4b932cbb4bb38aa366e0",
+    "patch": "fdacf2c5ddeed6788e3023821bc9a1a648891287ac751c4a0c80ef5bc5ceca58",
+    "outputs": {
+      "candidate/src/stage-e-genui/v9/Wishes.tsx": "a53c0d01963429bfec62c76b82442a8abcd79888b262c2f50e7d85117f2d31d6"
+    },
+    "used": null,
+    "calls": [
+      {
+        "unit": "proposal-1-1",
+        "role": "decision",
+        "request": "cfa6a37c5e99e2eaddb1d268a6fb8d89304be427adb8f96eb544d76d28891b70",
+        "response": "d1c7df474db4ddc7cc23416c2e6068460dd5a2335234be64ab13da22b084eedf",
+        "receipt": "7355c074e882b320d2d9e0625cbf1fb147ea7a8b3245fbf59d836d07ebf2ce7b",
+        "ms": 30220,
+        "completion": 58,
+        "prompt": 178,
+        "total": 236
+      },
+      {
+        "unit": "proposal-1-2",
+        "role": "decision",
+        "request": "0f6f4824f50cd465b753c3bee0a00a1016a8c588bdf6c532e4c04dcb28202f0a",
+        "response": "716ced8c6b7af76558b1e3b85e4782095a16a3fa7de7ba0350f05cd8b060dbb2",
+        "receipt": "140c757212ff8497892af1fd38d9aea38b1db8e7d22024cb10948fac0a3a3b93",
+        "ms": 94062,
+        "completion": 66,
+        "prompt": 606,
+        "total": 672
+      },
+      {
+        "unit": "proposal-1-3",
+        "role": "architecture",
+        "request": "f800ef28384947e4f34cc0c9f55d63527b5b6a072f20d6f7af3586d3c470889a",
+        "response": "c4723fc835987dcff3debe50cdf19f8aa33ccdd6caae1225e7880009f57a2397",
+        "receipt": "7d84bade76f23bb2f15225774eaa33ccd559bced60c8c5ac1f0e4dc8bd67ba07",
+        "ms": 43518,
+        "completion": 90,
+        "prompt": 441,
+        "total": 531
+      },
+      {
+        "unit": "proposal-1-4",
+        "role": "engineering",
+        "request": "2ba902b50f63b634eb5cc4f69cc23aeb4bd374e279cd9ffefcc040a3eca77e27",
+        "response": "2e65899a3578d1dd0bef961e153b1414012111d2a6ece45f9d518674886b9bd8",
+        "receipt": "8bc3360e0f66872439d913489b7d354c60e611ff28c236f8bbd8fa3d38750ace",
+        "ms": 26098,
+        "completion": 52,
+        "prompt": 390,
+        "total": 442
+      }
+    ],
+    "tokens": 1881,
+    "processMs": 193898,
+    "elapsedSecondsApprox": 322,
+    "proofSHA256": "fdfc0cc472de1b970b59987c07e3f1941c74716162493c775f3bdddbbaea4c1a"
+  },
+  "tokensSaved": 671,
+  "tokensSavedPct": 35.8
+}

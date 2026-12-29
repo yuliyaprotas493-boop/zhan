@@ -1,0 +1,39 @@
+round 1
+test_concurrent_orders_do_not_duplicate_dispatch (test_handover_blackbox.HandoverBlackBox.test_concurrent_orders_do_not_duplicate_dispatch) ... ok
+test_simultaneous_replay_and_rephrased_request (test_handover_blackbox.HandoverBlackBox.test_simultaneous_replay_and_rephrased_request) ... FAIL
+
+======================================================================
+FAIL: test_simultaneous_replay_and_rephrased_request (test_handover_blackbox.HandoverBlackBox.test_simultaneous_replay_and_rephrased_request)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-03/backend/stage_e/test_handover_blackbox.py", line 292, in test_simultaneous_replay_and_rephrased_request
+    results = self.race(api, [order, order])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-03/backend/stage_e/test_handover_blackbox.py", line 275, in race
+    return list(pool.map(send, orders))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-03/backend/stage_e/test_handover_blackbox.py", line 272, in send
+    return api("/goals", command, (200,) + DENIED, status=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-03/backend/stage_e/test_handover_blackbox.py", line 105, in request
+    self.assertIn(response.status, expected, (path, response.status, result.get("error")))
+AssertionError: 503 not found in (200, 400, 403, 409) : ('/goals', 503, 'project state requires reconciliation')
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.077s
+
+FAILED (failures=1)

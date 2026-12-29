@@ -1,0 +1,53 @@
+{
+  "revision": "a9728f328f08e3d5706c47f3bfda72c31ccbd7c2",
+  "sha256": "b17b16342a82c458c61cf14e4ad86063a303050f8e7e2bffdb58fe0cae1bae05",
+  "chromium": "156.0.8078.79",
+  "rows": [
+    {
+      "step": "night",
+      "script": "./assets/stage-e-genui-egIGTZGR.js",
+      "system": "dark",
+      "menu": "跟随系统",
+      "theme": "dark",
+      "stored": null,
+      "central": [
+        26,
+        28,
+        32
+      ],
+      "left": [
+        11,
+        12,
+        14
+      ],
+      "right": [
+        11,
+        12,
+        14
+      ]
+    },
+    {
+      "step": "forced-light",
+      "script": "./assets/stage-e-genui-egIGTZGR.js",
+      "system": "dark",
+      "menu": "浅色",
+      "theme": "light",
+      "stored": "light",
+      "central": [
+        255,
+        255,
+        255
+      ],
+      "left": [
+        246,
+        242,
+        234
+      ],
+      "right": [
+        246,
+        242,
+        234
+      ]
+    }
+  ]
+}

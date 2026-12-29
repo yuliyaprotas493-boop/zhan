@@ -1,0 +1,11 @@
+GET stage-e-genui.html 200
+GET stage-e-genui-CiiUifrA.css 200
+GET stage-e-genui-DV23Qj4L.js 200
+GET health 200
+GET workspaces 403
+GET workspaces 200
+POST session 200
+GET workspaces 200
+GET events 200
+GET g-ff8a06aff9 200
+156.0.8078.79 return PASS

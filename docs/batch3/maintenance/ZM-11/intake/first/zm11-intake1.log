@@ -1,0 +1,8 @@
+中断时的操作 ['launch', 'deliberations'] 拦截 []
+Traceback (most recent call last):
+  File "zm11-intake.py", line 156, in <module>
+    issue(browser)
+  File "zm11-intake.py", line 60, in issue
+    assert w.posts==["launch","deliberations"] and not w.reads
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

@@ -1,0 +1,27 @@
+Chromium 156.0.8078.79 旧版建档 e2aab1b
+试用原话 给小区读书会选一个方便的时间 比较 ['周三晚上', '周六上午'] 出处 演练场地表 依据 周六阅览室有空位。
+选择 周六上午 理由 周末不用赶下班高峰。 初次反馈 第一次有四人准时参加。
+未决任务 生成项目文件校验清单 启动前 /proc 数字目录数 4215
+讨论 6 历史 ['create', 'option', 'option', 'evidence', 'choose', 'outcome']
+任务 needs_reconcile 待核 3 回执读数 3 费用 费用未知，不按零元计 签收 False
+原授权 {'trialNoSigner': True, 'deliberations': True, 'approvedObjective': '生成项目文件校验清单', 'inventorySize': 3, 'duplicateObjective': '查找内容相同的文件', 'handoverObjective': '交接前查重并生成校验清单', 'remainingObjectives': ['查找内容相同的文件']} 成员 19
+实际运行回执文件 0
+停机备份 51 个文件，逐文件核对一致。
+新版拒绝给旧工作区增加成本比较，预检未改数据。
+原路径换用 d80b34c
+讨论 6 历史 ['create', 'option', 'option', 'evidence', 'choose', 'outcome']
+任务 needs_reconcile 待核 3 回执读数 0 费用 费用未知，不按零元计 签收 False
+讨论 7 历史 ['create', 'option', 'option', 'evidence', 'choose', 'outcome', 'outcome']
+任务 needs_reconcile 待核 3 回执读数 0 费用 费用未知，不按零元计 签收 False
+升级追加 第二次有五人到场。 新增写请求 1
+讨论 7 历史 ['create', 'option', 'option', 'evidence', 'choose', 'outcome', 'outcome']
+任务 needs_reconcile 待核 3 回执读数 0 费用 费用未知，不按零元计 签收 False
+新版冷重开仍保留新增反馈，原任务元数据、用户、权限、组织、材料及回执文件集合均一致。
+讨论 6 历史 ['create', 'option', 'option', 'evidence', 'choose', 'outcome']
+任务 needs_reconcile 待核 3 回执读数 3 费用 费用未知，不按零元计 签收 False
+原路径恢复旧版冷备份，旧版读取原始记录。
+讨论 6 历史 ['create', 'option', 'option', 'evidence', 'choose', 'outcome']
+任务 needs_reconcile 待核 3 回执读数 0 费用 费用未知，不按零元计 签收 False
+再次原路径恢复同一备份，新版直接读取原始记录。
+独立撤权副本，两个版本均关闭讨论并拒绝读取原内容（403）。
+独立的旧版空目录升级后只新建一单，3 份真实执行回执，重开仍为 awaiting_review，未签收。

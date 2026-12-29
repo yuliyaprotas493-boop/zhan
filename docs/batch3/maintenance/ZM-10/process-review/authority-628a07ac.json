@@ -1,0 +1,65 @@
+{
+  "revision": "628a07ac24ac2558d1f4a119271c91c53af350e4",
+  "package": "bfe76dc10b0a4296d933712ff88000e8e7618a3e6014214d5f073bddbb3060ce",
+  "application": {
+    "readyMs": 4122,
+    "exit": 0
+  },
+  "restart": {
+    "readyMs": 3481,
+    "exit": 0
+  },
+  "refusals": {
+    "ordinary": 409,
+    "invalid": 409,
+    "noHit": 409,
+    "hidden": 403,
+    "revise": 409,
+    "pause": 403,
+    "withdraw": 403,
+    "visibility": 403,
+    "sameTextWrongSource": 409,
+    "clientQuota": 409,
+    "clientText": 409,
+    "wrongProject": 409,
+    "DEVELOPMENT_REVOKED": 409,
+    "GOVERNANCE_REVOKED": 409,
+    "priorTermAndDesk": 409,
+    "alreadyAssigned": 409,
+    "spent": 409
+  },
+  "eligibleBefore": {
+    "id": "86957016bfbdde57410bc25d1ca413e9fa6a65dbc61a1aabe2071078a8f1aab1",
+    "title": "首次使用 · 找到成员名册",
+    "sources": 2,
+    "orders": 1,
+    "remaining": 1,
+    "assigned": false
+  },
+  "beforeOpen": {
+    "development_orders": 0,
+    "development_returns": 0,
+    "development_reuse": 0
+  },
+  "openStatuses": [
+    200,
+    409
+  ],
+  "successfulBodyConsumed": false,
+  "eligibleAfter": {
+    "id": "86957016bfbdde57410bc25d1ca413e9fa6a65dbc61a1aabe2071078a8f1aab1",
+    "title": "首次使用 · 找到成员名册",
+    "sources": 2,
+    "orders": 1,
+    "remaining": 0,
+    "assigned": true
+  },
+  "goal": "g-b2ce76090f",
+  "recovered": true,
+  "afterReopen": {
+    "development_orders": 1,
+    "development_returns": 0,
+    "development_reuse": 0
+  },
+  "accepted": false
+}

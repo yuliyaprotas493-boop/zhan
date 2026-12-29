@@ -1,0 +1,26 @@
+87f44477a7b50bc913c79439b01b572b52e7801b
+Version 5.9.3
+TypeScript PASS
+rolldown-vite v7.3.1 building client environment for production...
+[2Ktransforming...✓ 68 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-stage-e-genui/stage-e-genui.html                   0.49 kB │ gzip:   0.35 kB
+dist-stage-e-genui/assets/stage-e-genui-B-yVsOcI.css  120.43 kB │ gzip:  20.27 kB
+dist-stage-e-genui/assets/stage-e-genui-CPmfrWbO.js   424.29 kB │ gzip: 133.01 kB
+✓ built in 242ms
+Traceback (most recent call last):
+  File "/tmp/sealed25/base/scripts/zhan_local_kit.py", line 233, in <module>
+    print(build(args.root, args.output), args.output)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/sealed25/base/scripts/zhan_local_kit.py", line 203, in build
+    files.update(notices(root, read))
+                 ^^^^^^^^^^^^^^^^^^^
+  File "/tmp/sealed25/base/scripts/zhan_local_kit.py", line 173, in notices
+    package = json.loads(regular(root, prefix + "/package.json"))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/sealed25/base/scripts/zhan_local_kit.py", line 63, in regular
+    require(path.resolve(strict=True) == path and path.is_file(), f"需要普通文件 {name}")
+  File "/tmp/sealed25/base/scripts/zhan_local_kit.py", line 54, in require
+    raise ValueError(message)
+ValueError: 需要普通文件 node_modules/react/package.json

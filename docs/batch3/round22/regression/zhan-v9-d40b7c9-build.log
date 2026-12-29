@@ -1,0 +1,61 @@
+rolldown-vite v7.3.1 building client environment for production...
+[2Ktransforming...✓ 74 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-stage-e-genui/stage-e-genui.html                   0.49 kB │ gzip:   0.34 kB
+dist-stage-e-genui/assets/stage-e-genui-C1J7CH8o.css  123.92 kB │ gzip:  20.94 kB
+dist-stage-e-genui/assets/stage-e-genui-CwdAHMJe.js   449.97 kB │ gzip: 141.99 kB
+✓ built in 722ms
+1110c3ac0daf03f3a2ccf9a9f1ed666a4b6a6f1c1fcc947cb1fb8ba137755681 /opt/zhan-history/site-09/zhan-v9-d40b7c9/zhan-v9-d40b7c9.zip
+d40b7c91e32c25124cc2160c33cec92aea9d0569 1110c3ac0daf03f3a2ccf9a9f1ed666a4b6a6f1c1fcc947cb1fb8ba137755681 4174582 bytes 221 entries
+引擎准备工具与两份许可已核对。离线查看帮助和缺件拒绝均未联网，包内改动会阻止启动。
+独立解包的研发模块与语法预检已核对，缺少 Node 或编译器变动均未报告通过。
+Chromium 156.0.8078.79
+默认目录空态可见，仅讨论未派工。
+生成项目文件校验清单 等待独审
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-09/users28kit/scripts/test_zhan_local_kit.py", line 407, in <module>
+    check(parser.parse_args())
+  File "/opt/zhan-history/site-09/users28kit/scripts/test_zhan_local_kit.py", line 222, in check
+    exercise(browser, folder, args.python)
+  File "/opt/zhan-history/site-09/users28kit/scripts/test_zhan_local_kit.py", line 148, in exercise
+    expect(page.get_by_text("3 份材料已校验，" + pending + "。演练未连接独审员，停在待审。", exact=True)).to_be_visible()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/sync_api/_generated.py", line 23332, in to_be_visible
+    self._sync(
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_sync_base.py", line 115, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_assertions.py", line 852, in to_be_visible
+    await self._expect_impl(
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_assertions.py", line 128, in _expect_impl
+    _record_soft_or_raise(
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_assertions.py", line 60, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to be visible
+Actual value: None
+Error: element(s) not found 
+Call log:
+  - Expect "to_be_visible" with timeout 5000ms
+  - waiting for get_by_text("3 份材料已校验，尚未汇总重复项。演练未连接独审员，停在待审。", exact=True)
+
+Aria snapshot:
+- banner:
+  - heading "任务" [level=1]
+  - text: 2 项
+- button "打开快捷轮盘":
+  - img
+- button "记一件事":
+  - img
+  - text: 记一件事…
+- button "菜单与对话":
+  - img
+- main:
+  - text: 双击任务查看独审进度与交付
+  - paragraph: 这批材料已安排。换材料或重新办理，请用新的数据目录另开演练。
+  - status:
+    - text: 当前查看 生成项目文件校验清单 3 份材料已校验，尚未生成校验清单。演练未连接独审员，停在待审。
+    - strong: 交付进度 40%
+  - button "查看办理进度"
+  - heading "未完成" [level=2]
+  - article: 查找内容相同的文件
+  - article: 生成项目文件校验清单

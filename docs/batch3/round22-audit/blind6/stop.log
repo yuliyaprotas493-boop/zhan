@@ -1,0 +1,16 @@
+Mandate b3869b158a5bb7bb3c093ba4e599f4289da0b6a4324420d58938b3bacbf2e57c baseline 91b426b02f4e8e679a1e7387a2147a60b68ce3eeb3494daaa93bd64d6aa95837 original dc795f09242bf7715b09626c575c5485d1cfa797277c49d82c1cf1abafd41b7a
+Authorized project samples files 32 seats 7
+Stopped {'reason': 'proposal'}
+History count 2
+Settled proposal-1-1 decision 253 8a52a655eb1adf5fe81a62236c1c22e7721ee711df430c1423a9c1571f1e85c3
+proposal-1-1 {'operation': '按线索检索已有内容', 'subject': '裁决页的想法', 'understanding': '用户希望在裁决页的想法列表上方添加搜索框，以便通过输入关键词快速查找包含这些关键词的想法，并且在删除所有想法后能够重新查看所有内容。'}
+Settled proposal-1-2 architecture 1545 87eeff243653c20bba252b3dabe5e29a9883938fffa52077c85dda16eba2ff56
+proposal-1-2 {'locations': '没有足够依据', 'rationale': '10:187-10:192显示了搜索框的实现，但未说明如何将搜索结果与列表结合。32:314-32:323显示了搜索逻辑，但未说明如何将搜索结果与列表结合。10:216-10:223显示了搜索结果的展示方式，但未说明如何将搜索结果与列表结合。', 'acceptance': ['在列表上方添加搜索框后，输入几个字能显示标题中包含这些字的想法，且删除搜索内容后能恢复显示全部想法。', '在列表上方添加搜索框后，输入几个字能显示标题中包含这些字的想法，且删除搜索内容后能恢复显示全部想法。']}
+Replay stopped ValueError 本机提案不完整或无法核对。
+stop.py 23 <module>
+local_author.py 244 propose
+guided_author.py 211 plan
+local_author.py 50 _require
+No submitted proposal, trial, decision, delivery or acceptance
+[('proposal', 253, 'settled', 'settled', 0, None), ('proposal', 1545, 'settled', 'settled', 0, None)]
+No trial or delivery requests, original 32 blobs intact

@@ -1,0 +1,81 @@
+{
+  "acceptance": [
+    "在空闲页面按 / 聚焦输入框「搜索工作台」，不把快捷键写入内容。",
+    "直接打字进入该输入框，编辑时按同一个键仍能正常输入。"
+  ],
+  "baseline": "b5c4e57dc6ca1736a59d7513759702c03dac35c4bbd6ade8edf1bcb76725977e",
+  "check": {
+    "authorship": {
+      "calls": [
+        {
+          "context": "f962bf57cf5220c3345d77cf30a05fdaf8f734babd46aac2bc30482a47651651",
+          "fact": "fact_4b53f2cc627e4aed8ed6d05786e1cb1c",
+          "order": "bfcb3f35c35d4c11d18b12e713c1208bf82ed5f1c8761a019f032191eed83d42",
+          "receipt": "64ae5efd24fca2c27867d40499842c8fbfed621f47bd5514dbdd32c4ae2cb871",
+          "sha256": "81c4a6810de9d0f9ce219ac35369fbc3aff4e9067902e7f6d38759e64fef2998",
+          "tokens": 235,
+          "unit": "proposal-1-1"
+        }
+      ],
+      "decision": "3eff6e97f2c6a0d8e18a7fded357c077dd62e80ffca069fe393a7a416f8e5b37",
+      "independentEvidence": "34ef2e62e11e58bbe846de2d107ed1a57e75efd604a5d70e54b173cbbd9ed9b5",
+      "mandate": "d41d9bb87c66663f7936bc7833b43100059060ebabec9eb9581b4d83209271e7",
+      "trial": "a6968f4932f95c4b32e16e25c545d48f716c8b7c1925645a5504bf603c4b4d79"
+    },
+    "bundle": {
+      "artifact_digest": "7d791ebb05e71cec8a2e923063e46e1c5cacedfbfc1a0c5a2818a6ac822ac54a",
+      "candidate_ref": "7f67e4e2e947083c4f6217a769152f5f15e7b2309d789bcd9ae68f696029418d",
+      "contract_ref": "93013a76d249041ae0a15d8de4152ba539a2f32dd69c628e0759171e7ab1583e",
+      "evidence_refs": [
+        "fff156e1a994becde6f489a5cda7893b9cf1562befc64637aa39b20cb4722256"
+      ],
+      "history_ref": "b3346ffb69717527b859fa257494891735eb90c1aadf61e3e0f77991398c133e",
+      "manifest_ref": "dc75f86998565265f518e27ba9a30cfb922d5e638b70e768355156d8b6c60c88"
+    },
+    "inputs": [
+      {
+        "ref": "f42e6fb6baf91450617a921b50170e65ac6ca377b86d16f18d03bea1d7b45937",
+        "sha256": "af7478ed47b230ed3b49f6e3ca443db7866f9a6655006fe2c63955c97bbeda62",
+        "size": 17270
+      }
+    ],
+    "key": {
+      "attempt_id": "g-5e38a4e429.file-1.a1",
+      "goal_id": "g-5e38a4e429",
+      "invocation_id": "i-a0f386ca9cf64989961b103ff68a109c",
+      "org_id": "org_e33e5197047746809f0a48c2767e82a3",
+      "project_id": "p-dbbc65c3eacf308845c772be",
+      "revision": 1,
+      "unit_id": "file-1"
+    },
+    "method": "changes.python-literal-splice.v1",
+    "output_sha256": "0abdb3188bc884fbee669553009bb28156787a20636a570f3e18be716ec08f13",
+    "receipt_sha256": "d85c931f5e36ed0740710b9d243ad1feb5ea9fdcbdb7c35315e4c374d311fe1c"
+  },
+  "check_ref": "267c64e52f43761c32b11059164334c4286568f3fd410509413a9707af14d204",
+  "clauses": {
+    "content": {
+      "constraints": [],
+      "text": "核验指定文件及授权操作的输出摘要"
+    }
+  },
+  "original": "我在电脑的任务页经常要搜工作台，能不能按一下 / 就直接开始输入搜索词？在框里打字的时候，斜杠还得能照常打。",
+  "output": [
+    "work/g-5e38a4e429/candidate/src/stage-e-genui/v9/ShellChrome.tsx"
+  ],
+  "plan_ref": "3c6e03f2da5f505248c8935465bce7a4ab196d93ef0c8f70f78c0a8ca12a79e4",
+  "protocol": "zhan.development.approval.v1",
+  "public_key": "e7308b7d1697873be7b912571075bf6b2d3062c0d9843eb259c5b7698c729c65",
+  "reviewer": {
+    "family": "gpt-6",
+    "instance": "r25-independent-audit-search37",
+    "member": "mem_r25_audit_search37"
+  },
+  "scope": {
+    "org_id": "org_e33e5197047746809f0a48c2767e82a3",
+    "project_id": "p-dbbc65c3eacf308845c772be",
+    "project_root_digest": "3c69d99fb4863a270a63c0a0d55038aa21c2c2f97a64a47778a2368ce492413d"
+  },
+  "signing_means": "I independently checked the trial, its evidence and the exact written change against this goal. This is not user acceptance.",
+  "trial": "a6968f4932f95c4b32e16e25c545d48f716c8b7c1925645a5504bf603c4b4d79"
+}

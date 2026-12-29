@@ -1,0 +1,20 @@
+✔ controlled mounted textarea and state-gated search retain existing keys and line endings (147.764108ms)
+✔ sibling hook, unique parent and exact ref and state writes support a conditional field (27.999234ms)
+✔ do not infer opening authority from names, partial paths, or an unchecked handler (221.53809ms)
+✔ reject unsupported targets and conflicts, including targets outside this component (79.163179ms)
+✔ reject mutation of a proven prop and hidden local actions (22.392856ms)
+✔ a plain key opens once and focuses only the next eligible commit (11.292834ms)
+✔ global key ownership is conservative, existing field-level handlers remain untouched (14.460863ms)
+✔ a guarded region with a scoped jump keeps the original controls, focus and visibility (68.360645ms)
+✔ native overflow is sufficient, unrelated scroll effects and ambiguous sites are not (78.148546ms)
+✔ only the existing overflow branch receives the UTF-16 tail selection (21.471505ms)
+✔ code point lengths, direct comparisons, complements and alternate visible text (57.912272ms)
+✔ never cross render guards, choose conflicting bindings or add a second operation (82.39651ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1014.462843

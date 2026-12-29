@@ -1,0 +1,43 @@
+.mv9-app .book-record {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+}
+.mv9-app .chat-composer-pill .book-transfer {
+  flex: none;
+  min-height: 36px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: color-mix(in srgb, var(--accent-blue) 60%, var(--text-primary));
+  font: 600 13px var(--font);
+  cursor: pointer;
+}
+/* Keep the message actions above the open book, including on touch screens. */
+.mv9-app[data-mode="ai_book"] .card-ctx-overlay.is-open {
+  z-index: calc(var(--z-sheet) + 1);
+}
+.mv9-app .book-page > .chat-attach-strip .chat-quote-pill {
+  display: flex;
+  align-items: center;
+}
+.mv9-app .book-page > .chat-attach-strip .chat-quote-pill span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mv9-app .book-page > .chat-attach-strip .chat-quote-pill button {
+  flex: none;
+  min-width: 32px;
+  min-height: 32px;
+}
+.mv9-app[data-mode="ai_book"] .toast.is-open {
+  z-index: calc(var(--z-sheet) + 1);
+  bottom: calc(126px + env(safe-area-inset-bottom) + var(--kb-offset));
+  width: max-content;
+  white-space: normal;
+  padding-block: 8px;
+}

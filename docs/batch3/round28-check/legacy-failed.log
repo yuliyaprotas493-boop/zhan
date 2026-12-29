@@ -1,0 +1,16 @@
+Source 0fe23e062126853a447a2eca28929a3e595ea8fc check browser
+Public extracts g-f7f1a26f2f revise revise both reports and request hashes matched
+Public extracts g-af8b578604 revise pass both reports and request hashes matched
+Chromium 156.0.8078.79
+320 unclosed, closed, one correct callback, paused and refreshed
+320 ['revise', 'revise'] two exact reasons, token sums (982, 1419)
+320 Legacy latest reason labelled 第 1 版退回意见
+Traceback (most recent call last):
+  File "/workspace/check28/docs/batch3/round28-check/browser.py", line 171, in <module>
+    main()
+  File "/workspace/check28/docs/batch3/round28-check/browser.py", line 162, in main
+    check_versions(page, width, reports)
+  File "/workspace/check28/docs/batch3/round28-check/browser.py", line 129, in check_versions
+    assert "第 1 版退回意见" not in feedback
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

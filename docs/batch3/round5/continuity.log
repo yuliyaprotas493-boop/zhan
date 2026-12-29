@@ -1,0 +1,31 @@
+test_float_rejected (stage_e.continuity.test_continuity.TestCanonical.test_float_rejected) ... ok
+test_key_order_independent_and_stable (stage_e.continuity.test_continuity.TestCanonical.test_key_order_independent_and_stable) ... ok
+test_compaction_preserves_chain_and_decisions (stage_e.continuity.test_continuity.TestCompaction.test_compaction_preserves_chain_and_decisions) ... ok
+test_orphan_blob_pruned (stage_e.continuity.test_continuity.TestCompaction.test_orphan_blob_pruned) ... ok
+test_artifact_tamper_detected (stage_e.continuity.test_continuity.TestHandoff.test_artifact_tamper_detected) ... ok
+test_capsule_tamper_detected (stage_e.continuity.test_continuity.TestHandoff.test_capsule_tamper_detected) ... ok
+test_crash_mid_step_is_not_replayed (stage_e.continuity.test_continuity.TestHandoff.test_crash_mid_step_is_not_replayed) ... ok
+test_decision_diff_flags_silent_loss (stage_e.continuity.test_continuity.TestHandoff.test_decision_diff_flags_silent_loss) ... ok
+test_graceful_handoff_across_models_without_redo (stage_e.continuity.test_continuity.TestHandoff.test_graceful_handoff_across_models_without_redo) ... ok
+test_secret_refused (stage_e.continuity.test_continuity.TestHandoff.test_secret_refused) ... ok
+test_source_drift_reported (stage_e.continuity.test_continuity.TestHandoff.test_source_drift_reported) ... ok
+test_manual_reconcile_then_new_session_finishes_without_redo (stage_e.continuity.test_continuity.TestReconcile.test_manual_reconcile_then_new_session_finishes_without_redo) ... ok
+test_budget (stage_e.continuity.test_continuity.TestVerifier.test_budget) ... ok
+test_existing_dirty_protected_document_changes_again (stage_e.continuity.test_continuity.TestVerifier.test_existing_dirty_protected_document_changes_again) ... ok
+test_fail_first_report_on_crash (stage_e.continuity.test_continuity.TestVerifier.test_fail_first_report_on_crash) ... ok
+test_missing_repo_or_root_fails_closed (stage_e.continuity.test_continuity.TestVerifier.test_missing_repo_or_root_fails_closed) ... ok
+test_move_records_original_and_literal_destination (stage_e.continuity.test_continuity.TestVerifier.test_move_records_original_and_literal_destination) ... ok
+test_verifier_blocks_boundary_violations (stage_e.continuity.test_continuity.TestVerifier.test_verifier_blocks_boundary_violations) ... ok
+test_verifier_blocks_protected_branch (stage_e.continuity.test_continuity.TestVerifier.test_verifier_blocks_protected_branch) ... ok
+test_verifier_catches_wrong_result (stage_e.continuity.test_continuity.TestVerifier.test_verifier_catches_wrong_result) ... ok
+test_verifier_real_run_passes_and_measures (stage_e.continuity.test_continuity.TestVerifier.test_verifier_real_run_passes_and_measures) ... ok
+test_verifier_resource_limit (stage_e.continuity.test_continuity.TestVerifier.test_verifier_resource_limit) ... ok
+test_sigterm_restart_unknown_reconcile_and_continue (stage_e.test_cold_restart.ColdRestart.test_sigterm_restart_unknown_reconcile_and_continue) ... ok
+test_d_pause_stops_e_before_next_unit (stage_e.test_d_authority_constrains_e.DAuthorityConstrainsE.test_d_pause_stops_e_before_next_unit) ... ok
+test_d_revision_changes_e_pending_execution (stage_e.test_d_authority_constrains_e.DAuthorityConstrainsE.test_d_revision_changes_e_pending_execution) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 27.063s
+
+OK
+{"pidA": 47494, "sigtermExit": -15, "pidB": 47636, "doneBeforeKill": ["baseline", "intake"], "slowUnit": "check", "slowOutputsProduced": true, "reconciledAs": "done", "statusAfterReconcile": "completed", "finalStates": {"intake": "done", "baseline": "done", "check": "done", "deliver": "done", "review": "done"}, "attemptsBefore": {"intake": 1, "baseline": 1, "check": 1}, "attemptsAfter": {"intake": 1, "baseline": 1, "check": 1, "deliver": 1, "review": 1}, "verifyVerdict": "PASS", "sessions": [{"session": "b75f5c3e", "event": "created", "at": 1798272538}, {"session": "53d467e7", "event": "restart-recovery", "at": 1798272539}]}

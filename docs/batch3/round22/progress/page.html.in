@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>绽 · 今天能帮我做什么</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#152f32;background:#f4f5f0;font:16px/1.7 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+main{max-width:1100px;margin:0 auto;padding:0 5% 60px}header,footer,.cap,nav,li{display:flex;align-items:center;justify-content:space-between;gap:1em}
+header,footer{border-bottom:1px solid #c9d3ce;padding:20px 0;flex-wrap:wrap}header b{font-size:19px;letter-spacing:.08em}
+header span,small,.sub,caption,figcaption,li p{color:#4d6262;font-size:14px}header span{font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ul,figure{margin:0}h1{font-size:clamp(31px,5vw,52px);line-height:1.22;letter-spacing:-.03em;font-weight:750}
+h2{font-size:clamp(24px,3vw,31px);line-height:1.35;margin-bottom:16px}h3{font-size:19px;margin-bottom:6px;line-height:1.5}
+section{padding:34px 0;border-bottom:1px solid #c9d3ce}a{color:#006652;text-decoration-thickness:1px;text-underline-offset:.22em}
+nav{justify-content:flex-start;gap:10px 22px;flex-wrap:wrap;margin-top:22px;font-size:15px}
+.lead{font-size:18px;max-width:40em;margin:16px 0 20px} .kicker{font-size:13px;color:#006652;letter-spacing:.12em;font-weight:700;margin-bottom:10px}
+.scores,.pair,.compare{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.scores>article{border:1px solid #d7deda;border-radius:15px;background:white;padding:20px}.scores>article:first-child{background:#133d3b;border-color:#133d3b;color:#fff}
+.scores p{font-size:14px;color:#4f6261;margin-top:7px}.scores>article:first-child p{color:#daefeb}
+strong.number{display:block;font-size:clamp(36px,4.4vw,48px);line-height:1.3;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.scores b{font-size:15px}.scores i{font-style:normal;font-size:14px;font-weight:500;letter-spacing:0;padding-left:.6em}
+.note{padding:16px 20px;border-left:4px solid #c57527;background:#fff7e9;margin-top:18px;color:#5e411e}
+.pair,.compare{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.pair>article{padding-top:12px}
+.compare{background:#e8ede9;border-radius:18px;padding:22px;margin-top:18px;gap:16px}.compare img{width:100%;height:auto;display:block;border:1px solid #d1dbd9;border-radius:12px;margin:10px auto 0;max-width:342px}
+figure{min-width:0}figcaption{text-align:center;color:#24423c;font-weight:600}
+details{border-top:1px solid #cdd8d0;margin-top:18px}summary{color:#00584f;font-weight:650;padding:15px 0 2px;cursor:pointer}
+summary:hover{text-decoration:underline}summary:focus-visible,a:focus-visible{outline:3px solid #0b766a;outline-offset:5px}
+ul{list-style:none;padding:6px 0}li{padding:13px 0;border-bottom:1px solid #d8dedb}li>span{flex-shrink:0;color:#006652;font-size:14px;font-weight:650}.missing>span{color:#9d4b0b}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.6;margin-top:14px;table-layout:fixed}
+th,td{border-bottom:1px solid #cdd8d0;text-align:left;padding:10px 7px;vertical-align:top}thead{background:#e8ede9}thead th:first-child{width:29%}thead th:nth-child(2){width:21%}
+meter{display:block;width:100%;height:18px;accent-color:#418871;margin:12px 0 0;background:#e1e8e4;border:none;border-radius:6px}
+meter::-webkit-meter-bar{border:none;background:#e1e8e4}meter::-webkit-meter-optimum-value{background:#418871}
+code{font:14px/1.6 ui-monospace,monospace;overflow-wrap:anywhere}footer{font-size:14px;color:#4d6262;align-items:flex-start}
+h3+p+p,details>p,p+p,table+p{margin-top:10px}#now .pair{margin-bottom:20px}
+@media(max-width:660px){main{padding:0 5% 24px}header{gap:3px 14px;padding:14px 0}section{padding:24px 0}.scores,.pair{grid-template-columns:1fr;gap:10px}
+.scores>article{padding:15px}.scores strong{font-size:32px}.compare{padding:12px;gap:10px;grid-template-columns:1fr}.note{padding:12px 15px}
+table,figcaption,li p{font-size:13px}th,td{padding:10px 4px}thead th:nth-child(2){width:23%}h3{font-size:18px}.lead{font-size:16px}li{align-items:flex-start}}
+@media print{section{break-inside:avoid}details[open] img{max-height:15cm;object-fit:contain}nav{display:none}}
+</style>
+<main id="top">
+<header><b>绽　/　V9 试用进度</b><span>[[update]]　·　[[release]]</span></header>
+<section>
+<div class="kicker">从一个人的愿望，到能核对的结果</div>
+<h1>现在能交给它多少事？</h1>
+<p class="lead">[[current]]</p>
+<div class="scores">
+<article><b>四种限定任务，关掉网页后交付</b><strong class="number">4 / 4<i>逐项实测</i></strong>
+<p>交接、清单、查重、成本比较。每单 5 份演练材料，各有一位事先授权的独立审查员。</p></article>
+<article><b>陌生软件需求，第一次就交付</b><strong class="number">[[passed]] / [[count]]<i>[[rate]]</i></strong>
+<p>独立出题，每题只首次提交一次。允许系统自己返工。看过题再改产品，重测成功也不补分。</p></article>
+<article><b>受测软件交付流程覆盖率</b><strong class="number">[[done]] / 10<i>[[pct]]</i></strong>
+<p>在不同版本、多个案例上逐项验证。不能据此预测下一单能否完成。</p></article>
+</div>
+<nav><a href="#orders">一次交办实拍</a><a href="#now">能试什么</a><a href="#people">与三省六部的区别</a><a href="#then">新旧实拍</a><a href="#cases">逐题结果</a><a href="#when">还要多久</a></nav>
+</section>
+<section id="orders"><div class="kicker">本轮实测　·　d8ae45b</div><h2>「交接前查重并生成校验清单」</h2>
+<p>在手机宽度的浏览器上点了一次「开始办理」，随即关闭浏览器。约 5.45 秒后，工作台写出核验通过的报告。再打开时，5 份材料里有 2 份内容相同，原文件都在。查重报告和校验清单可以下载，签收由你决定。</p>
+<details open><summary>从原话到交付，期间没有再点确认</summary>
+<div class="compare"><figure><figcaption>交办前 · 授权范围已限定</figcaption>[[order]]</figure><figure><figcaption>回来后 · 下载两份报告</figcaption>[[approved]]</figure></div>
+<p class="sub">独审员提前核对材料，使用单独进程持有临时私钥。工作台仅持公钥。独审端依次复算 5 份文件、1 份汇总，以及汇总人加入后的 5 份履历更新。两端属于同一个可信本机账户。未验证跨设备隔离。</p></details>
+<details><summary>初版卡在 60% 的原因和四单用时</summary>
+<p>初版 d40b7c9 的独审端等更新履历，工作台等汇总签名，双方都没法继续。保留原单和 5 份初审签名。修订后用相同五份文件、新工作区和新任期重做，汇总字节完全相同。</p>
+<div class="compare"><figure><figcaption>初版 · 没有下载入口</figcaption>[[stalled]]</figure><figure><figcaption>修订版 · 待本人签收</figcaption>[[ready]]</figure></div>
+<table><thead><tr><th>演练任务</th><th>收到受理</th><th>核验报告写入</th></tr></thead><tbody>[[timings]]</tbody></table>
+<p class="sub">均从点击开始计，两列不相加。每种一次，后三单时间段有重叠。每单 6 笔执行结算，11 份签名，未调用模型。390 和 1366 像素宽度共下载 10 份文件，全部核对相符。样本不支持推算平均速度。</p></details></section>
+<section id="now"><div class="kicker">01　今天就能上手</div><h2>同一张表，用多久会改变答案</h2>
+<p>点「记一件事」→「用表格试算费用」→「用虚构示例试算」。拖动月份，看每种做法要花多少钱。点开方案能查单价和出处，也可以下载明细。这里只比较报价，未向商家核实。</p>
+<details open><summary>三个月共享单车更省，十二个月买车更省</summary>
+<div class="compare"><figure><figcaption>3 个月 · 共享单车 ¥180</figcaption>[[short_term]]</figure><figure><figcaption>12 个月 · 买车 ¥360</figcaption>[[long_term]]</figure></div>
+<p class="sub">f0451a3 默认包。虚构报价，预算 900 元。原先同类材料要逐个转换成 JSON，送独审后才能看正式报告。现在可以粘贴表格或打开 CSV 做本机试算。</p></details>
+<details><summary>不知道想看什么，能不能先说说感受？</summary>
+<p>选「仅讨论」，可以直接回答页面上的问题。两个地方都能按你选过的做法找回原话。想法和反馈不授予执行权限。日常追问使用本机规则，还会误解复杂的否定或改变主意。</p>
+<div class="compare"><figure><figcaption>f0451a3 中回答「我想安静」，保留原问答</figcaption>[[reply]]</figure><figure><figcaption>刷新后搜「去读书」，找到当时那句话</figcaption>[[retrieve]]</figure></div></details>
+<div class="pair"><article><h3>解压就能试</h3><p>在兼容的 Linux 电脑上打开 V9。讨论、搜索、接着想，核对你提供的演练文件，比较符合格式的报价。默认讨论用本机规则整理你给的材料。文件检查做到待独审会停下。</p></article>
+<article><h3>需要另配资源</h3><p>想让组织改软件，需要你授权的源码副本、本地模型和独立审查端。可以查看分工、回执、退回意见，下载修改前后文件。模型、审查人和签署权限都没有打进默认包。</p></article></div>
+<details><summary>打开试用包需要什么</summary>
+<p>Linux x86_64，glibc 2.39 或更新，Python 3.11 或更新。在解压后的 <code>zhan-local</code> 目录先运行 <code>python3 start.py --check</code>，再运行 <code>python3 start.py --browser</code>。先用默认演练材料。</p>
+<p>试用包 <code>[[release]]</code> 的 SHA-256 为 <code>[[sha]]</code>。本页为离线记录，图片里的按钮不会发出请求。首页默认预览原话，可在写入前或打开详情后隐藏。隐藏预览不能加密原文，请先用虚构资料。</p></details>
+</section>
+<section id="people"><div class="kicker">02　与三省六部的区别</div><h2>谁长期负责，谁实际做了这单？</h2>
+<p>三省六部早就有固定 BOT、临时调人、预算控制和独立封驳。新版把岗位、本人、任期和本次权限分开记。换岗能结束原任期，留住个人履历。长期职责也不随单次任务结束而消失。</p>
+<div class="pair"><article><h3>原版已有</h3><p>中书规划、尚书调度、户部管额度，门下和刑部独审。原有 14 套 BOT 档案仍在，不能按档案数计算开工人数。</p></article>
+<article><h3>现在能看见</h3><p>七项常设职责都有创始人选，默认演练仍待任命。用三份文件办两件事，可以查到三名核验员各出两份回执，还有谁参与、哪单等审。回看三次，建单数仍为两笔。</p></article></div>
+<details><summary>打开成员名册与一名核验员的履历</summary>
+<div class="compare"><figure><figcaption>回执来自三个人，另两个人尚无回执</figcaption>[[operators]]</figure><figure><figcaption>同一个人，两项任务，分别可回看</figcaption>[[operator]]</figure></div>
+<p class="sub">f0451a3 样例。两单都在等待独审，尚未产生可签收的结果。这些文件核验由本机程序完成。</p></details>
+<details><summary>点了「交给绽」，真的有人接吗？</summary>
+<p>同一句社区活动安排，在默认项目超出了文件核对范围。旧版只说未开始。新版直接说明没有派工，再点一次可以查看可办的事。两次都没有创建任务。</p>
+<div class="compare"><figure><figcaption>163f867　与主动讨论相同</figcaption>[[unmatched_old]]</figure><figure><figcaption>09a7439　重开后仍能查明当时的处理</figcaption>[[unmatched]]</figure></div></details>
+<div class="note"><strong>还有多远？</strong><p>你期待的是只说「我想做家庭机器人」，它自己选方向、组队研究、核对结果、遇到问题换路线。目前的系统还没有独立完成过这样一项长期目标。</p></div>
+</section>
+<section id="then"><div class="kicker">03　同样的输入，真实的画面</div><h2>我只记得上次说过「木棉」</h2>
+<p>在两版中分别保存同一条想法，再从菜单搜索。新版点开后能沿用已有讨论，重开浏览器仍能看到两条路线。</p>
+<div class="compare"><figure><figcaption>旧版 · 菜单中找不到这条想法</figcaption>[[old_menu]]</figure><figure><figcaption>新版 · 可以点回原讨论</figcaption>[[current_menu]]</figure></div>
+<p class="sub">旧版 3cecc53　·　新版 ffdac9f　·　Chromium 156，390 像素宽</p>
+<details><summary>边写边看剩余字数，表情也算一个字</summary><p>同一段话，26 个字符，还能写 998 个。</p>
+<div class="compare"><figure><figcaption>旧版 · 没有剩余字数</figcaption>[[old_count]]</figure><figure><figcaption>新版 · 写的时候就知道</figcaption>[[current_count]]</figure></div></details>
+<details><summary>重开后还能继续，结果不明时不会重复派工</summary>
+<div class="compare"><figure><figcaption>重开讨论 · 两种做法都还在</figcaption>[[current_continue]]</figure><figure><figcaption>另一张单 · 等待核对，保留预算</figcaption>[[lost]]</figure></div>
+<p class="sub">右侧示例为 5bf0d43 的真实详情组件。五种拒绝和未知结果各重开一次，均未重复派工。</p></details></section>
+<section id="cases"><div class="kicker">04　说一句，能不能自己办完</div><h2>第一次交给它，结果如何？</h2>
+<details><summary>六处已修好的日常操作，逐项看图</summary>
+<p>研发人员直接修进了 d8ae45b，再按六道原题逐项操作。下方的首次交付统计仍保留当时的失败。</p>
+<div class="compare"><figure><figcaption>单独复制自己的原话</figcaption>[[idea]]</figure><figure><figcaption>刷新后继续写普通草稿</figcaption>[[draft]]</figure>
+<figure><figcaption>方向键预选，回车进入</figcaption>[[wheel]]</figure><figure><figcaption>按 / 直接输入搜索词</figcaption>[[search]]</figure>
+<figure><figcaption>从名册底部回到开头</figcaption>[[top]]</figure><figure><figcaption>点字数提示，只选中超出部分</figcaption>[[excess]]</figure></div></details>
+<p>每道题都由未参与开发的人提前写下原话与验收方法。只有实际收到合格改动、独立审查通过并可下载，才算交付。你仍保留最后签收权。</p>
+<table><thead><tr><th>要办的事</th><th>第一次</th><th>后续核实</th></tr></thead><tbody>[[details]]</tbody></table>
+<p class="sub">这是按时间记录的连续首试，题目、版本和运行条件会变化。样本很少，不能拿它估计任意软件需求的成功概率。</p>
+<details><summary>展开看流程的 [[done]] 个已验证环节和未完成项</summary><ul>[[checks]]</ul></details>
+<details><summary>看两份公开复测的交付记录</summary>
+<p>键盘任务改了两份文件，复核 5 份文件审核签名。防误取消改了一份，复核 1 份签名。应用并回退后分别核对全部 32 份、36 份原件。两单各经一次模型判断，再由已有规则生成修改，未替用户签收。</p>
+<div class="compare"><figure><figcaption>键盘操作 · 交付待签收</figcaption>[[keyboard]]</figure><figure><figcaption>防误取消 · 交付待签收</figcaption>[[discard]]</figure></div>
+<p class="sub">图中的 100% 只表示该单的五步交付核验走完。</p></details>
+<details><summary>独审结论先到，原始证据迟到，会不会误交付？</summary>
+<div class="compare"><figure><figcaption>先保留改动，等待材料</figcaption>[[waiting]]</figure><figure><figcaption>重启后收到原件，原单完成</figcaption>[[fold]]</figure></div>
+<p>同一份名册改动，等待前后都是 1 次本地推理，227 个词元。重开后没有重复派工，也没有让用户重提。</p></details>
+<details><summary>另外四份公开复测的交付实物</summary>
+<div class="compare"><figure><figcaption>列表显示已选做法</figcaption>[[show]]</figure><figure><figcaption>快捷键仅发起讨论</figcaption>[[ctrl]]</figure>
+<figure><figcaption>复制本人原话</figcaption>[[copy]]</figure><figure><figcaption>方向键操作轮盘</figcaption>[[arrow]]</figure></div>
+<p>连同名册折叠，共 5 道公开题。每题 1 次本地模型判断，合计 1,103 个词元。每单均核对独审、双宽下载、修改和回退后的 36 份原件。样例中的签收按钮没有点击。</p></details>
+<details><summary>能否用上次经验少花一点</summary>
+<p>同一条剩余字数需求，经过授权，只复用之前核对过的输入位置。结果文件和回退补丁逐字节相同。</p>
+<div class="pair"><article><h3>未复用　1,873 tokens</h3><meter min="0" max="1873" value="1873">1873</meter><p>4 次模型调用</p></article>
+<article><h3>复用后　1,202 tokens</h3><meter min="0" max="1873" value="1202">1202</meter><p>3 次模型调用，减少 35.8% 的词元</p></article></div>
+<p class="sub">这是一组本机同题对照。停用后重启，换措辞的新单重新用了 4 次。没有扣除建立经验的开销，也没有把它折算为整套系统的节省。</p></details>
+</section>
+<section id="when"><div class="kicker">05　还要多久</div><h2>试用版今天可用，稳定代办仍待验证</h2>
+<p>终局标志完整验证了 0 / 5 项。跨模型接手、长时自主运行、长期成长、实体设备安全和独立维护自身，都还有缺口。这些目标尚无可靠的完成日期。</p>
+<p>现在可以用小事检验它值不值得用。先追求不必教它按钮、代码和流程，也能拿到能试、能撤回的成果。实体设备与多年自主运转需要独立、长期验证。</p>
+<div class="note"><strong>下一次该看什么</strong><p>[[next]]</p></div></section>
+<footer><span>本页无脚本、无外部资源。展开各项可看原始演练截图。</span><a href="#top">回到页首 ↑</a></footer>
+</main></html>

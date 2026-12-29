@@ -1,0 +1,51 @@
+{
+  "goal": "g-5b0d3da368",
+  "rows": [
+    {
+      "pool": "proposal",
+      "phase": "attempt",
+      "charged": 246,
+      "status": "settled",
+      "pending": 0,
+      "conflict": null
+    },
+    {
+      "pool": "execution",
+      "phase": "attempt",
+      "charged": 0,
+      "status": "settled",
+      "pending": 0,
+      "conflict": null
+    },
+    {
+      "pool": "execution",
+      "phase": "attempt",
+      "charged": 0,
+      "status": "settled",
+      "pending": 0,
+      "conflict": null
+    },
+    {
+      "pool": "execution",
+      "phase": "attempt",
+      "charged": 0,
+      "status": "settled",
+      "pending": 0,
+      "conflict": null
+    },
+    {
+      "pool": "execution",
+      "phase": "attempt",
+      "charged": 0,
+      "status": "settled",
+      "pending": 0,
+      "conflict": null
+    }
+  ],
+  "totals": {
+    "spent": 246,
+    "unknown_usage": 0,
+    "settled": 5
+  },
+  "ownerAcceptance": false
+}

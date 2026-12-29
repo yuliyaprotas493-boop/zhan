@@ -1,0 +1,25 @@
+d904ce11baf9c2b0a06557251cc980b9183cb48a 94432d08b05f3064f11ed99bb9daaff51e0a1531d32e6487ee0c82b57f8f3ccf 227 files and manifest matched
+Authority blank38 g-6c6c40a183 36 originals, seven seats, mandate eb4f39cb0c683b7988b350c8d0ec7751151d65204bce247a6306e510c512aed9
+Settled proposal-1-1 decision 225 7b291a30d2052490b9269a7c622b3e5cbd7e905637b83491e0f67e7b5ebc2b3b
+proposal-1-1 request 769120a947545fbeea68b447c460d44c1902a84e0463ae5debcd67666ee1f114 response a570db965e4adc396fcb58ff6b25c166efae2ef93ddc25b05d86b105ab361cc4
+Settled proposal-1-2 architecture 931 e2e62d630d520622be8eec4342f75339c772362f4bfbfcece15c97254034e122
+proposal-1-2 request 71b2c1f291441022f191c2483eb91e4bfd3ad307c66cb18d256ffdac52ae747b response 165f0ff7d3b3ec3bb2ba5bb546c4c31f6c83248375d45d374e5e0dbe518b15dc
+Settled proposal-1-3 engineering 1042 c34923c1b65603c74428b8d9a3d8c8be0ae762efafb5b7512686d486752d18a6
+proposal-1-3 request 7dcd3508546f0c483f1278a39f4cd2bb978eca32733e0ccd4cdc07f4c6f851a6 response 026b3d166394be808c1e516d3e188a447d931d69021e55f11164df5413140e96
+Settled proposal-1-4 engineering 1139 04e973b3cc2e227126b58cc8127ae999dc6947082887dd2f499c3a24942cf5f8
+proposal-1-4 request 6e097be3488e8d0cb1b01970a2c1ec831bf691f63032cdd948b1a634e740a754 response 8f6dd013f3713a62912636507da0a58d4580b42812a101d0c0406970a067f224
+Stopped ValueError 仅预检 1/1 份文件的语法和声明。
+src/stage-e-genui/v9/SpaceViews.tsx:205:18 TS17008 缺少对应的结束标签。
+local_author.py 264 propose
+action_author.py 171 plan
+surface_author.py 155 plan
+surface_author.py 108 _implement
+guided_author.py 142 _validate
+local_author.py 56 _require
+Usage proposal-1-1 prompt 185 completion 40
+Usage proposal-1-2 prompt 782 completion 149
+Usage proposal-1-3 prompt 964 completion 78
+Usage proposal-1-4 prompt 1059 completion 80
+Ledger {'spent': 3337, 'unknown_usage': 0, 'settled': 4} limits 12 49152
+[('proposal', 225, 'settled', 'settled', 0, None), ('proposal', 931, 'settled', 'settled', 0, None), ('proposal', 1042, 'settled', 'settled', 0, None), ('proposal', 1139, 'settled', 'settled', 0, None)]
+No trial, review, file, approval or acceptance.

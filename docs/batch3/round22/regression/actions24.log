@@ -1,0 +1,34 @@
+test_legacy_branch_does_not_consult_action_graph (stage_e.test_action_author.ActionProposal.test_legacy_branch_does_not_consult_action_graph) ... ok
+test_line_edits_are_tied_to_actual_action (stage_e.test_action_author.ActionProposal.test_line_edits_are_tied_to_actual_action) ... ok
+test_local_uses_existing_hotkey_and_state (stage_e.test_action_author.ActionProposal.test_local_uses_existing_hotkey_and_state) ... ok
+test_namespace_and_crlf (stage_e.test_action_author.ActionProposal.test_namespace_and_crlf) ... ok
+test_other_action_cannot_edit_unseen_import (stage_e.test_action_author.ActionProposal.test_other_action_cannot_edit_unseen_import) ... ok
+test_ref_or_ambiguous_button_never_silently_replaced (stage_e.test_action_author.ActionProposal.test_ref_or_ambiguous_button_never_silently_replaced) ... ok
+test_unchanged_result_or_unrelated_origin_is_refused (stage_e.test_action_author.ActionProposal.test_unchanged_result_or_unrelated_origin_is_refused) ... ok
+test_unquoted_full_not_partial_and_inspection_cache (stage_e.test_action_author.ActionProposal.test_unquoted_full_not_partial_and_inspection_cache) ... ok
+test_distinct_actions_and_no_unrelated_matches (stage_e.test_action_map.ActionMap.test_distinct_actions_and_no_unrelated_matches) ... ok
+test_inline_component_callback_and_linked_keyboard (stage_e.test_action_map.ActionMap.test_inline_component_callback_and_linked_keyboard) ... ok
+test_limits_and_missing_tool (stage_e.test_action_map.ActionMap.test_limits_and_missing_tool) ... ok
+test_named_and_default_imports_hook_aliases_and_spread (stage_e.test_action_map.ActionMap.test_named_and_default_imports_hook_aliases_and_spread) ... ok
+test_ordinary_link_nested_label_boolean_and_switch (stage_e.test_action_map.ActionMap.test_ordinary_link_nested_label_boolean_and_switch) ... ok
+test_overridden_member_does_not_inherit_state_link (stage_e.test_action_map.ActionMap.test_overridden_member_does_not_inherit_state_link) ... ok
+test_fresh_tool_identity_and_failed_probe (stage_e.test_inspection_scope.InspectionTests.test_fresh_tool_identity_and_failed_probe) ... ok
+test_scoped_reuse_never_retains_sources_or_authorizes (stage_e.test_inspection_scope.InspectionTests.test_scoped_reuse_never_retains_sources_or_authorizes) ... ok
+test_linked_editor_and_earlier_protocol (stage_e.test_entry_author.OpenEditor.test_linked_editor_and_earlier_protocol) ... ok
+test_missing_evidence_or_disagreement_does_not_generate_code (stage_e.test_entry_author.OpenEditor.test_missing_evidence_or_disagreement_does_not_generate_code) ... ok
+test_observed_typing_must_preserve_what_the_design_promises (stage_e.test_entry_author.OpenEditor.test_observed_typing_must_preserve_what_the_design_promises) ... ok
+test_source_binding_and_plain_jsx (stage_e.test_entry_author.OpenEditor.test_source_binding_and_plain_jsx) ... ok
+test_ambiguous_or_unverified_location_does_not_pick_the_first (stage_e.test_list_author.ListEdits.test_ambiguous_or_unverified_location_does_not_pick_the_first) ... ok
+test_count_and_filter_preserve_short_view_and_order (stage_e.test_list_author.ListEdits.test_count_and_filter_preserve_short_view_and_order) ... ok
+test_one_list_uses_only_the_visible_title (stage_e.test_list_author.ListEdits.test_one_list_uses_only_the_visible_title) ... ok
+test_same_function_with_a_different_label_cannot_go_back_to_review (stage_e.test_list_author.ListEdits.test_same_function_with_a_different_label_cannot_go_back_to_review) ... ok
+test_frozen_opener_factory_and_shared_field (stage_e.test_edit_transition.TransitionTests.test_frozen_opener_factory_and_shared_field) ... ok
+test_namespace_import_scalar_mode_and_static_label (stage_e.test_edit_transition.TransitionTests.test_namespace_import_scalar_mode_and_static_label) ... ok
+test_reject_uncertain_or_noneditable_targets (stage_e.test_edit_transition.TransitionTests.test_reject_uncertain_or_noneditable_targets) ... ok
+test_renamed_bindings_crlf_and_code_points (stage_e.test_edit_transition.TransitionTests.test_renamed_bindings_crlf_and_code_points) ... ok
+test_unavailable_and_invalid_inputs (stage_e.test_edit_transition.TransitionTests.test_unavailable_and_invalid_inputs) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 40.930s
+
+OK

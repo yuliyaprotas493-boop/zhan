@@ -1,0 +1,11 @@
+g-0af0aeec7b author 等待工程作者 · 第 1 轮 trial False 第 1 轮 · 等待工程作者交回，你暂时无需操作。
+g-0af0aeec7b submitted 工程回件待核对 · 第 1 轮 trial False 第 1 轮 · 工程作者已交回，请打开原单继续核对。
+g-0af0aeec7b restored 工程回件待核对 · 第 1 轮 trial False 第 1 轮 · 工程作者已交回，请打开原单继续核对。
+g-0af0aeec7b review 等待独审 · 第 1 轮 trial True 第 1 轮 · 修改已送审，等待独审员审查。你暂时无需操作。
+author 等待工程作者 · 第 1 轮 第 1 轮 · 等待工程作者交回，你暂时无需操作。
+submitted 工程回件待核对 · 第 1 轮 第 1 轮 · 工程作者已交回，请打开原单继续核对。
+restored 工程回件待核对 · 第 1 轮 第 1 轮 · 工程作者已交回，请打开原单继续核对。
+review 等待独审 · 第 1 轮 第 1 轮 · 修改已送审，等待独审员审查。你暂时无需操作。
+pause 请在 V9 核对委托状态 需进工程查看
+changed 请在 V9 核对委托状态 需进工程查看
+One goal, no continuation, three distinct states, disconnect, pause, changed wording, revocation

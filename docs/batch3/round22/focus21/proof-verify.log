@@ -1,0 +1,19 @@
+{
+  "goal": "g-35499403e6",
+  "trial": "17bc4312a2cca1fffe3cdc619f64d8e2735b4f297ecc12bc8186ed968d713d57",
+  "round": 1,
+  "original": "我在讨论里点了“修改想法”就接着打字，结果一个字也没写进去，能不能让我点完就直接在原话后面接着写？",
+  "files": [
+    {
+      "path": "src/stage-e-genui/v9/DiscussionSheet.tsx",
+      "before": "056e3f075961dab2d0c22adb94a4e2d9c86bc72496df06e0537e66ac4d058644",
+      "after": "f8401c9db90e840a1c2c17c1c3527b285b2190d29adc6086f97485541a13a4af"
+    }
+  ],
+  "reviewSignatures": 1,
+  "historyWaves": 1,
+  "manifest": null,
+  "evidence": "1c833c4d8eda24c448dd7810072adaf04d2c7a17728a25658c39dd00239d0321",
+  "package": "5d66bdf5dae817869f79b75d2a18c2096dee32cecf5a1578a21fde2974846a14"
+}
+已核对离线记录和交付字节。当前权限、实时账本与本人签收仍须在原工作台核实。

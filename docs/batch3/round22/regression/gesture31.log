@@ -1,0 +1,9 @@
+test_callback_is_reused_by_identity (stage_e.test_interface_actions.Gestures.test_callback_is_reused_by_identity) ... ok
+test_decision_is_mandatory_and_cannot_grant_new_scope (stage_e.test_interface_actions.Gestures.test_decision_is_mandatory_and_cannot_grant_new_scope) ... ok
+test_public_fixtures_have_a_single_bound_action (stage_e.test_interface_actions.Gestures.test_public_fixtures_have_a_single_bound_action) ... ok
+test_stops_on_uncertain_binding_or_action (stage_e.test_interface_actions.Gestures.test_stops_on_uncertain_binding_or_action) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 13.569s
+
+OK

@@ -1,0 +1,81 @@
+{
+  "acceptance": [
+    "无需打开详情，各条记录就能看到自己的摘要。",
+    "原来的展开和打开方式仍可用，其他分组不变。"
+  ],
+  "baseline": "ff4322d6c0bfde20dd7014e5bf0414c97d843a89b98c9fe0aac423fd3d53f3f8",
+  "check": {
+    "authorship": {
+      "calls": [
+        {
+          "context": "6470cc09ac1b25be8c996409294a1aa93cd094171c6ff8de06fa1024b2e65c1e",
+          "fact": "fact_a522f968eb7549a2b254998f0535a4dd",
+          "order": "39f498d486b58f55f34a434cc61d4e9381b53fb5a8c8edb39a7ef9850b52550f",
+          "receipt": "55a51af31fc31ebf13881b0a6ba3ab98286e8ef63b07401d821d011ad6463c4b",
+          "sha256": "39503f8814820b95b47b4c53b12c7e50fd759cb3ef0b60041324c174ac4d5fe8",
+          "tokens": 218,
+          "unit": "proposal-1-1"
+        }
+      ],
+      "decision": "58ba658cc8faf1faac37d38ebbbb6b40dff9c7965494529858dba72ab555ddbd",
+      "independentEvidence": "633b439d5dd5d00d5f4c4fdd9180d726f006037e12aabcfb32fc9228efaf34e3",
+      "mandate": "07b7678af1035882c65f1671788f760cf57108d969c4707e211525860ea3ad94",
+      "trial": "ea64976f2ce5d7e98696b7f6f51d39e6ed7e512eb16f291ecb648a5a8cadfcf3"
+    },
+    "bundle": {
+      "artifact_digest": "97e8fa0cedbd3b13c72070505e37f04176272fa1da4821b1e2b9d2854fce6b80",
+      "candidate_ref": "69848ce6a9aa84ef30a171dc35721587be281933a8a59df2b6197e13200eafe4",
+      "contract_ref": "51acf9d158366e0be872c76d514f4c06ec0d4f178827154ce284108b0a2927fa",
+      "evidence_refs": [
+        "7276dce8dac4d506816b2b39ab33991ffc7e6a9a3b5b89b87bb7f4138b1ec2eb"
+      ],
+      "history_ref": "5e7f3169913d57312d2a4a55c00aac8fcf4e70c3876df45eb5d7e3d2c56836a9",
+      "manifest_ref": "2283f1c209010fe0cb3e720d36e896bf8a8378a969e1c509db4644ce4eceac15"
+    },
+    "inputs": [
+      {
+        "ref": "aeb5a91cf2faaa441c3595946929be6da9f022dc045893a47ecfca292081387c",
+        "sha256": "e5c06c99d4d1695ef2b9250edabba7e1a250b54a3662d77e0041ba09f6758919",
+        "size": 10081
+      }
+    ],
+    "key": {
+      "attempt_id": "g-19b664e809.file-1.a1",
+      "goal_id": "g-19b664e809",
+      "invocation_id": "i-0ee0942c8b4a4c1987eabae7b13f1e76",
+      "org_id": "org_04b3ef125d1f437d9f73a02bb9d7903d",
+      "project_id": "p-3441055837b4bb1117ad7b1e",
+      "revision": 1,
+      "unit_id": "file-1"
+    },
+    "method": "changes.python-literal-splice.v1",
+    "output_sha256": "2dbe11c30362acd472914a8a1ce08586092d2515c48a606942ad923acda9114b",
+    "receipt_sha256": "9505142f2c9c881a2064026beb68e14bf338aeed8812b214fb44c2f24fcac4cb"
+  },
+  "check_ref": "85da0ac6bd80267e97b610146d905a435b117f130f158264438272fbfd2f4fb0",
+  "clauses": {
+    "content": {
+      "constraints": [],
+      "text": "核验指定文件及授权操作的输出摘要"
+    }
+  },
+  "original": "我翻全部想法时总得点进去才知道当初选了什么，能不能在有了选择的每条想法旁边直接看到我选的做法？",
+  "output": [
+    "work/g-19b664e809/candidate/src/stage-e-genui/v9/Wishes.tsx"
+  ],
+  "plan_ref": "7ec3841634944de382ee9b4d733dba7290708a86c777aacef7ad4060630af625",
+  "protocol": "zhan.development.approval.v1",
+  "public_key": "20e046131ba7be036a232d38b66fa4664012a976a6ec3d58d6a4e8a689e47c99",
+  "reviewer": {
+    "family": "gpt-6",
+    "instance": "r22-independent-audit-show34",
+    "member": "mem_r22_audit_show34"
+  },
+  "scope": {
+    "org_id": "org_04b3ef125d1f437d9f73a02bb9d7903d",
+    "project_id": "p-3441055837b4bb1117ad7b1e",
+    "project_root_digest": "41de923e640cc7d68b2ccd0faefa4cc7ed205d16b3a87f85140e14f6e6402b7d"
+  },
+  "signing_means": "I independently checked the trial, its evidence and the exact written change against this goal. This is not user acceptance.",
+  "trial": "ea64976f2ce5d7e98696b7f6f51d39e6ed7e512eb16f291ecb648a5a8cadfcf3"
+}

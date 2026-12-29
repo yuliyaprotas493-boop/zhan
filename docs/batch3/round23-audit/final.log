@@ -1,0 +1,15 @@
+fold35 g-5a7e4ef8c8 authorized, seven seats, 36 files, no acceptance
+Settled proposal-1-1 decision 227 b6fd2811ebb66a4c681b65ddc358af66acc2417f7e6d5d1ad6a651d1c07826e7
+Verified signed trial 2af914ecc5860468c37a27fdcee39849da233eae544baf5a4ac10a917c445e74 pass 0b57c04a36208ccc3ae30cb0c168d17256a523bc9bc80d1ac082113009419e1c
+[('settled', 227, 0, None, 'settled'), ('settled', 0, 0, None, 'settled')]
+Completed candidate/src/stage-e-genui/v9/MemberDirectory.tsx c15d725952ea80cbf875e07320657fc0def8e0cb25179a0aa01059b7453fdd3d
+show35 g-cb63799490 authorized, seven seats, 36 files, no acceptance
+Settled proposal-1-1 decision 218 4b867e2794df99e666b28822127c1f9b7b9950674c5002d89f0445af2ed0c412
+Verified signed trial dcbf107db280d3f2766eefdebeb8a1a9e79edfa93c0515fc0f263a1438761607 pass 0bb2eba730e852009e68f653ae19ea5988c681577fefdc76853e7f83cf73774d
+[('settled', 218, 0, None, 'settled'), ('settled', 0, 0, None, 'settled')]
+Completed candidate/src/stage-e-genui/v9/Wishes.tsx 2dbe11c30362acd472914a8a1ce08586092d2515c48a606942ad923acda9114b
+ctrl35 g-4f3d3a114c authorized, seven seats, 36 files, no acceptance
+Settled proposal-1-1 decision 219 ef5ae0468eb6ee3e8275366e15496bc2d34ba9b15abfee67053b4d1dc1f20086
+Verified signed trial 58c9a0a7b9ec11a9854b3aaa8bb8e8ad0e1df1a0dc9ca9e05a64535d66298366 pass da12ee18167531d0a107f16a93ff0a4c89a877636879ce33c1b294f05d755439
+[('settled', 219, 0, None, 'settled'), ('settled', 0, 0, None, 'settled')]
+Completed candidate/src/stage-e-genui/v9/Wishes.tsx a426cf412242defdca801d17cc5a598b49d1bba6dec74ec7fb089b83ababa7ab

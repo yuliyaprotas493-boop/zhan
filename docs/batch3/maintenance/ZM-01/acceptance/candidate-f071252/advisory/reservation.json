@@ -1,0 +1,12 @@
+{
+  "engine": "5cb44080f1c8ff4203cf5ee28001121884a475778a9c9b6fd6074042db1b21d7",
+  "model": "Qwen2.5-Coder-7B-Instruct-Q4_K_M",
+  "base": "ac31bf4d9c38f37b1b25c25167989ae9ff93ceb6",
+  "candidate": "f071252ce24d13dbf1a81683ed34e041c99f2ce3",
+  "localOnly": true,
+  "paidLimit": 0,
+  "calls": 1,
+  "maxTotal": 4096,
+  "maxOutput": 550,
+  "request": "a8bb364412ceb1cdfd08ca1030c10e1800d988826bea1204c848b78c821e4f0c"
+}

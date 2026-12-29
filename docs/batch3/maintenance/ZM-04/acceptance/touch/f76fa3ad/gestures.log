@@ -1,0 +1,18 @@
+f76fa3ad030c9d151d8f86ce5f2834b2914c6809
+Chromium 156.0.8078.79
+开始 390
+390 1 touch ms 2230.3 可直接看到按钮中心 True 打开正确
+390 2 touch ms 1482.8 可直接看到按钮中心 True 打开正确
+390 3 touch ms 2026.4 可直接看到按钮中心 True 打开正确
+390 单击可收起，鼠标双击间隔 ms 45.1
+POST ['launch', 'deliberations', 'deliberations', 'deliberations'] 阻断或页面错误 []
+开始 320
+320 1 touch ms 2310.3 可直接看到按钮中心 True 打开正确
+320 2 touch ms 1561.3 可直接看到按钮中心 True 打开正确
+320 3 touch ms 3327.8 可直接看到按钮中心 True 打开正确
+320 单击可收起，鼠标双击间隔 ms 23.5
+POST ['launch'] 阻断或页面错误 []
+开始 1280
+1280 1 Enter 详情正确，键盘返回，焦点回标题 True
+1280 2 Space 详情正确，键盘返回，焦点回标题 True
+POST ['launch'] 阻断或页面错误 []

@@ -1,0 +1,9 @@
+ShellChrome.tsx 89e3bcca0fbaafbf1575d36510ffc3fa49f5e9f7b81f3fc70ebf9b2ae01e0cc6
+line 70 was <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16" /><path d="M4 12h12" /><path d="M4 17h16" /></svg>
+line 64 was onClick={() => { m.setMemberFocus(null); m.setMode("drawer"); }}
+useMuseV9State.ts 316bbbb0e41b99bb3bf23f73cbedbb6ea8c7f96a84be0bffd03fb0d13f236820
+line 158 was if (e.key !== "Escape") return;
+No menu-dialog-button identifier in 32 original sources
+ShellChrome.tsx(73,50): error TS1005: '}' expected.
+ShellChrome.tsx(74,5): error TS1381: Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+

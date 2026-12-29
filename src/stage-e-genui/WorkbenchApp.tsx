@@ -14,8 +14,18 @@ import type { ConnectionState } from "./facts";
 import type { ResolvedNode } from "./resolve";
 import type { Surface } from "./protocol";
 import { MuseV9Shell, type V9IntentResult } from "./v9";
-import { endStageESession, issueStageESession, probeStageESession, stageEEventsUrl, stageERequest, type StageEBody as Body, type StageERes as Res } from "./stageEClient";
+import { clearWishDraft } from "./v9/useWishDraft";
+import { endStageESession, issueStageESession, probeStageESession, stageERequest, type StageEBody as Body } from "./stageEClient";
+import { onWorkbenchEvent } from "./workbenchEvents";
+import { commissionedCost, developmentScope, matchesDevelopment } from "./development";
 import { StructuredReadPanel } from "./StructuredReadPanel";
+import { membersClient } from "./v9/membersClient";
+import { discussionClient } from "./v9/discussions";
+import { intakeSession, type PersonalIntake } from "./personalIntake";
+import { shelfSession, type ProjectShelf } from "./projectShelf";
+import { costScope, type CostScope } from "./costs";
+import { PendingGoals } from "./pendingGoals";
+import { useWorkbenchIntent } from "./useWorkbenchIntent";
 import "./genui.css";
 
 const req = stageERequest;
@@ -36,58 +46,226 @@ export function StageEEntry({ embedded = false }: { embedded?: boolean } = {}) {
 
 export function WorkbenchApp() {
   const token = useRef("");
+  // 只在本次连接中保留未确认的提交，确认后同文再提交也是新目标。
+  const [pendingGoals] = useState(() => new PendingGoals());
+  const reading = useRef(0);
+  const inFlight = useRef<{ changed: boolean } | null>(null);
+  const refreshTarget = useRef<string | null>(null);
+  const [generation, setGeneration] = useState(0);
+  const bookIdentity = useRef<{session:string; granted:boolean}|undefined>(undefined);
+  const [canDiscuss, setCanDiscuss] = useState(false);
+  const [personalSpace, setPersonalSpace] = useState(false);
+  const [bindIntake] = useState(() => intakeSession(() => token.current));
+  const [personalIntake, setPersonalIntake] = useState<PersonalIntake>();
+  const [probing, setProbing] = useState(true);
+  const [retired, setRetired] = useState(false);
+  const [switching, setSwitching] = useState(false);
+  const moving = useRef(false);
+  const [bindShelf] = useState(() => shelfSession(() => token.current, stageERequest, undefined, active => {
+    if (active) ++reading.current;
+    moving.current = active;
+    setSwitching(active);
+  }));
+  const [projectShelf, setProjectShelf] = useState<ProjectShelf>();
+  const discussions = useMemo(() => discussionClient(() => token.current, pendingGoals), [pendingGoals]);
   const [connection, setConnection] = useState<ConnectionState>("disconnected");
   const [note, setNote] = useState("");
   const [keyDraft, setKeyDraft] = useState("");
   const [workspaces, setWorkspaces] = useState<WorkbenchFacts["workspaces"]>([]);
-  const [goalId, setGoalId] = useState<string | null>(null);
   const [view, setView] = useState<WorkbenchView | null>(null);
+  const goalId = view?.id ?? null;
   const [readAt, setReadAt] = useState<number | null>(null);
   const [sse, setSse] = useState({ state: "未订阅", updates: 0 });
-  const [outcome, setOutcome] = useState<{ state: string; message: string } | null>(null);
-  const [busy, setBusy] = useState<string | null>(null);
-  const [verifyText, setVerifyText] = useState("");
   const [local, setLocal] = useLocalState();
   const [useV9, setUseV9] = useState(() => new URLSearchParams(location.search).get("ui") !== "standard");
+  const [development, setDevelopment] = useState<import("./v9/shellProps").MuseV9ShellProps["development"]>();
+  const [inventorySize, setInventorySize] = useState(0);
+  const [budget, setBudget] = useState<CostScope | undefined>();
+  const [trialNoSigner, setTrialNoSigner] = useState(false);
+  const [reviewObjective, setReviewObjective] = useState("");
+  const [reviewQuestions, setReviewQuestions] = useState(false);
+  const [handoverObjective, setHandoverObjective] = useState("");
+  const [remainingObjectives, setRemaining] = useState<string[] | undefined>();
+  const [duplicateObjective, setDuplicateObjective] = useState("");
+  const members = useMemo(() => membersClient(() => token.current), []);
+  const [approved, setApproved] = useState("");
   const previous = useRef<ResolvedNode | null>(null);
   const goalRef = useRef<string | null>(null);
   goalRef.current = goalId;
+  const applyListing = useCallback((body: Body | null) => {
+    const validPersonal = body?.personalSpace === undefined ||
+      (body.personalSpace === "discussion-only" && typeof body.deliberations === "boolean" &&
+       Array.isArray(body.workspaces) && body.workspaces.length === 0 &&
+       Object.keys(body).every(k => ["personalSpace", "workspaces", "session", "deliberations", "projectShelf"].includes(k)));
+    const scope = validPersonal ? developmentScope(body?.development) : null;
+    if (scope === null) {
+      setView(null);
+      refreshTarget.current = null;
+      setConnection("rejected");
+      setNote("无法核对本项目的研发授权，请重新连接。");
+      body = null;
+    }
+    if (body && typeof body.session === "string") {
+      const granted = body.deliberations === true;
+      const previousBook = bookIdentity.current;
+      if (previousBook && (body.session !== previousBook.session || (previousBook.granted && !granted))) {
+        clearWishDraft();
+        setGeneration(n => n+1);
+      }
+      bookIdentity.current = {session:body.session,granted};
+    }
+    setWorkspaces(body?.workspaces ?? []);
+    setApproved(String(body?.approvedObjective ?? ""));
+    setDuplicateObjective(String(body?.duplicateObjective ?? ""));
+    setReviewObjective(String(body?.reviewObjective ?? ""));
+    setReviewQuestions(body?.reviewQuestions === true && !!body.reviewObjective &&
+                       body.reviewObjective === body.duplicateObjective);
+    setHandoverObjective(String(body?.handoverObjective ?? ""));
+    setRemaining(Array.isArray(body?.remainingObjectives)
+      ? body.remainingObjectives.filter((name): name is string => typeof name === "string") : undefined);
+    setBudget(body?.costComparison === true ? costScope(body.costScope) : undefined);
+    setTrialNoSigner(body?.trialNoSigner === true);
+    setCanDiscuss(body?.deliberations === true);
+    setPersonalSpace(body?.personalSpace === "discussion-only");
+    setPersonalIntake(bindIntake(body?.personalIntake, scope));
+    setProjectShelf(bindShelf(body?.projectShelf, body?.personalSpace === "discussion-only" && body.deliberations === true, scope));
+    setDevelopment(scope ?? undefined);
+    setInventorySize(Number(body?.inventorySize ?? 0));
+    return scope;
+  }, [bindIntake, bindShelf]);
 
-  const refresh = useCallback(async (id: string | null = goalRef.current): Promise<V9IntentResult> => {
+  const readWorkspace = useCallback(async (request: number, id: string | null): Promise<V9IntentResult> => {
+    const outdated = { status: "failed" as const, message: "页面已切换，本次读取已停止。" };
     // 密钥只在内存；刷新后可用同源会话 cookie 继续只读（请求不带 Authorization）。
     const l = await req("/api/stage-e/workspaces", token.current);
+    if (request !== reading.current) return outdated;
     if (l.status !== 200) {
+      setView(null); applyListing(null);
+      refreshTarget.current = null;
+      if (l.body?.grantStopped) {
+        clearWishDraft();
+        token.current = "";
+        setGeneration(n => n+1);
+      }
       setConnection(l.status === null ? "unreachable" : "rejected");
-      setNote(l.status === null ? "请确认 Stage E 工作台服务正在运行。" : "连接密钥不匹配或来源不被接受。");
+      setNote(l.status === null ? "请确认 Stage E 工作台服务正在运行。" :
+        l.body?.grantStopped ? "本次研发授权已停止，已关闭项目内容。" : "连接密钥不匹配或来源不被接受。");
       return l.status === null
         ? { status: "unknown", message: "服务没有回应，结果未知。" }
         : { status: "failed", message: "连接被拒绝。" };
     }
-    setConnection("connected"); setNote(""); setWorkspaces(l.body?.workspaces ?? []);
+    const scope = applyListing(l.body);
+    if (scope === null) return { status: "failed", message: "无法核对本项目的研发授权。" };
+    setConnection("connected"); setNote("");
     if (id) {
       const d = await req("/api/stage-e/workspaces/" + encodeURIComponent(id), token.current);
+      if (request !== reading.current) return outdated;
+      if (d.status === 403 || d.status === 404 || (d.status === 200 && (d.body?.id !== id ||
+          !matchesDevelopment(scope, d.body as WorkbenchView)))) {
+        refreshTarget.current = null;
+        setView(null);
+        return { status: "failed", message: "无法读取当前任务，请返回列表重新选择。" };
+      }
       if (d.status !== 200) {
+        setView(null);
         return d.status === null
           ? { status: "unknown", message: "打开现场时连接中断。" }
           : { status: "failed", message: "这个现场没打开：" + (d.body?.error ?? d.status) };
       }
-      setView(d.body as unknown as WorkbenchView);
+      const detail = d.body as WorkbenchView;
+      setView(scope?.commissioned ? { ...detail, costLabel: commissionedCost } : detail);
     } else setView(null);
     setReadAt(Date.now());
     return { status: "confirmed", message: id ? "现场已打开。" : "已刷新。" };
-  }, []);
+  }, [applyListing]);
+
+  // 目标在发起读取时即确定。React 提交可能晚于推送，不能让上一帧的目标覆盖本次选择。
+  const refresh = useCallback(async function refresh(id = refreshTarget.current): Promise<V9IntentResult> {
+    const request = ++reading.current;
+    // 在任务间切换时保留标有原任务名的进度，避免第一击后列表跳动、第二击落空。
+    if (id === null) setView(null);
+    refreshTarget.current = id;
+    const active = { changed: false };
+    inFlight.current = active;
+    try {
+      const result = await readWorkspace(request, id);
+      // 同一轮读取期间的多次推送只补读一次。切换、关闭及授权变化会抢占旧读取。
+      if (request === reading.current && active.changed &&
+          (result.status === "confirmed" || (id && refreshTarget.current === id))) void refresh(id);
+      return result;
+    } finally {
+      if (inFlight.current === active) inFlight.current = null;
+    }
+  }, [readWorkspace]);
 
   useEffect(() => {
-    if (connection !== "connected") return;
-    const es = new EventSource(stageEEventsUrl(token.current));
-    es.addEventListener("hello", () => setSse((s) => ({ ...s, state: "已订阅实时推送" })));
-    es.addEventListener("change", (e) => {
-      setSse((s) => ({ state: "已订阅实时推送", updates: s.updates + 1 }));
-      try { const rec = JSON.parse((e as MessageEvent).data); if (!goalRef.current || rec.goalId === goalRef.current) void refresh(); } catch { void refresh(); }
+    if (connection !== "connected" || retired) return;
+    const sync = () => {
+      if (moving.current) return;
+      if (inFlight.current) inFlight.current.changed = true;
+      else void refresh();
+    };
+    let connectedOnce = false;
+    let timer: number | undefined;
+    const leave = onWorkbenchEvent(signal => {
+      switch (signal) {
+        case "retired":
+          ++reading.current;
+          window.clearTimeout(timer);
+          setRetired(true);
+          break;
+        case "authorization":
+          clearWishDraft();
+          setGeneration(n => n+1);
+          setCanDiscuss(false);
+          void refresh(null);
+          break;
+        case "discussions":
+          // An explicit permission transition may be followed immediately by a
+          // regrant. A later listing alone can miss the withdrawal in between.
+          if (bookIdentity.current?.granted) {
+            clearWishDraft();
+            bookIdentity.current = {...bookIdentity.current,granted:false};
+            setGeneration(n => n+1);
+          }
+          setCanDiscuss(false);
+          void refresh();
+          break;
+        case "notes":
+          discussions.invalidate("notes");
+          break;
+        case "hello":
+          setSse(s => ({ ...s, state: "已订阅实时推送" }));
+          if (connectedOnce) { discussions.invalidate(); sync(); }
+          connectedOnce = true;
+          break;
+        case "change":
+          setSse(s => ({ state: "已订阅实时推送", updates: s.updates + 1 }));
+          if (timer === undefined) timer = window.setTimeout(() => { timer = undefined; sync(); }, 300);
+          break;
+        default:
+          setCanDiscuss(false);
+          connectedOnce = true;
+          setSse(s => ({ ...s, state: signal === "closed"
+            ? "未能订阅实时消息，请刷新查看" : "实时推送中断，正在重连" }));
+      }
     });
-    es.onerror = () => setSse((s) => ({ ...s, state: "实时推送中断，正在重连" }));
-    return () => es.close();
-  }, [connection, refresh]);
+    return () => { leave(); window.clearTimeout(timer); };
+  }, [connection, refresh, discussions, retired]);
+
+  useEffect(() => {
+    if (!retired || switching) return;
+    // The old tab receives no credentials for the next workspace. Clear local
+    // projections without issuing a logout against an already retired server.
+    clearWishDraft();
+    setGeneration(n => n+1);
+    token.current = "";
+    pendingGoals.clear();
+    refreshTarget.current = null;
+    setView(null);
+    setConnection("disconnected");
+    applyListing(null);
+  }, [retired, switching, pendingGoals, applyListing]);
 
   const facts = useMemo(() => projectWorkbenchFacts({ connection, note, workspaces, view, goalId, readAt, sse }), [connection, note, workspaces, view, goalId, readAt, sse]);
 
@@ -111,118 +289,66 @@ export function WorkbenchApp() {
     return { ...fb, declReason: "", declAccepted: false };
   }, [facts, view, local]);
 
-  const onIntent = useCallback(async (actionId: string, submitted?: string): Promise<V9IntentResult> => {
-    const targeted = /^(goal\.(?:pause|resume|replan)|decision\.(?:approve|reject|answer)):/.exec(actionId);
-    const a = facts.actions.find((x) => x.id === actionId)
-      ?? (actionId.startsWith("goal.open:") ? { id: actionId, enabled: true, kind: "read" as const, label: "打开", effect: "查看这个目标的工作现场。" } : undefined)
-      ?? (actionId === "goal.submit" ? { id: actionId, enabled: true, kind: "goal-intent" as const, label: "交给工作台", effect: "提交目标。" } : undefined)
-      ?? (targeted ? { id: actionId, enabled: true, kind: "owner-command" as const, label: "操作", effect: "向后端提交这项操作。" } : undefined);
-    if (!a) { setOutcome({ state: "refused", message: "当前工作状态没有这个可执行动作。" }); return { status: "failed", message: "当前工作状态没有这个可执行动作。" }; }
-    if (!a.enabled) { setOutcome({ state: "refused", message: a.reason ?? "当前不可用" }); return { status: "failed", message: a.reason ?? "当前不可用" }; }
-    if (a.confirm && !window.confirm(a.confirm)) { setOutcome({ state: "refused", message: "你取消了，未执行。" }); return { status: "failed", message: "你取消了，未执行。" }; }
-    if (a.kind === "local") { setGoalId(null); setView(null); void refresh(null); return { status: "confirmed", message: "已返回。" }; }
-    if (actionId === "workspace.verify" && goalRef.current) {
-      const r = await req("/api/stage-e/workspaces/" + goalRef.current + "/verify", token.current);
-      const b = (r.body ?? {}) as Record<string, unknown>;
-      setVerifyText(JSON.stringify({ task_passed: b.task_passed, integrity_passed: b.integrity_passed, overall: b.overall,
-        taskVerdict: b.taskVerdict, integrityVerdict: b.integrityVerdict, verdict: b.verdict, failing: b.failing, workbench: b.workbench }, null, 1));
-      return r.status === 200 ? { status: "confirmed", message: "核验已返回。" } : r.status === null ? { status: "unknown", message: "核验时连接中断。" } : { status: "failed", message: "核验没跑通。" };
-    }
-    if (a.kind === "read") {
-      if (actionId.startsWith("goal.open:")) {
-        const id = actionId.slice(10);
-        const r = await refresh(id);
-        if (r.status === "confirmed") setGoalId(id);
-        return r;
-      }
-      return refresh();
-    }
-    const body = (a.request ?? {}) as Record<string, unknown>;
-    setBusy(actionId);
-    try {
-      let r: Res;
-      if (actionId === "goal.submit") {
-        const text = String(submitted ?? local["draft.goal"] ?? "").trim();
-        if (!text) { setOutcome({ state: "refused", message: "先写下目标再提交。" }); return { status: "failed", message: "先写下目标再提交。" }; }
-        r = await req("/api/stage-e/goals", token.current, { text });
-        if (r.status === 200 && r.body?.id) { setGoalId(r.body.id); setLocal("draft.goal", ""); }
-      } else if (body.op === "reconcile") {
-        const evidence = String(local["reconcile.evidence:" + String(body.unitId)] ?? "").trim();
-        if (!evidence) { setOutcome({ state: "refused", message: "请先写明核对依据再提交。" }); return { status: "failed", message: "请先写明核对依据再提交。" }; }
-        r = await req("/api/stage-e/workspaces/" + goalRef.current + "/reconcile", token.current, { unitId: body.unitId, outcome: body.outcome, evidence });
-      } else if (targeted && actionId.startsWith("goal.") && !facts.actions.some((x) => x.id === actionId)) {
-        const [verb, goal] = actionId.split(":");
-        const action = verb.slice("goal.".length);
-        r = await req("/api/stage-e/workspaces/" + encodeURIComponent(goal) + "/action", token.current, { action });
-      } else if (targeted && actionId.startsWith("decision.") && !facts.actions.some((x) => x.id === actionId)) {
-        const [verb, decisionId] = actionId.split(":");
-        const action = verb.slice("decision.".length);
-        const payload: Record<string, unknown> = { action, decisionId };
-        if (action === "answer") {
-          const ans = String(submitted ?? "").trim();
-          if (!ans) { setOutcome({ state: "refused", message: "先填写回复再提交。" }); return { status: "failed", message: "先填写回复再提交。" }; }
-          payload.text = ans;
-        }
-        if (!goalRef.current) return { status: "failed", message: "还没有打开现场。" };
-        r = await req("/api/stage-e/workspaces/" + goalRef.current + "/action", token.current, payload);
-      } else if (body.op === "handoff") {
-        r = await req("/api/stage-e/workspaces/" + goalRef.current + "/handoff", token.current, {});
-      } else {
-        const payload: Record<string, unknown> = { action: body.action, decisionId: body.decisionId };
-        if (body.action === "answer") {
-          const ans = String(submitted ?? local["answer:" + body.decisionId] ?? "").trim();
-          if (!ans) { setOutcome({ state: "refused", message: "先填写回复再提交。" }); return { status: "failed", message: "先填写回复再提交。" }; }
-          payload.text = ans;
-        }
-        r = await req("/api/stage-e/workspaces/" + goalRef.current + "/action", token.current, payload);
-      }
-      if (r.status === 200) setOutcome({ state: "confirmed", message: "「" + a.label + "」已由服务端确认。" + (body.op === "handoff" && r.body?.continuity?.lastHandoffLabel ? r.body.continuity.lastHandoffLabel : "") });
-      else if (r.status === null) setOutcome({ state: "unknown", message: "「" + a.label + "」结果未知：连接中断。请刷新核对。" });
-      else setOutcome({ state: "refused", message: "「" + a.label + "」没有执行：" + (r.body?.error ?? r.status) });
-      await refresh(r.body?.id ?? goalRef.current);
-      if (r.status === 200) return { status: "confirmed", message: "服务端已确认。" };
-      if (r.status === null) return { status: "unknown", message: "连接中断，服务端是否收到未知。" };
-      return { status: "failed", message: String(r.body?.error ?? r.status) };
-    } finally { setBusy(null); }
-  }, [facts, local, refresh, setLocal]);
+  const { onIntent, busy, outcome, verifyText, setVerifyText } = useWorkbenchIntent({
+    facts, view, local, setLocal, refresh, token, reading, refreshTarget, goalRef, connection,
+    pendingGoals, development, personalSpace, approved, duplicateObjective, handoverObjective, budget, remainingObjectives,
+  });
 
   // 连接成功后用密钥换取同源会话 cookie；之后刷新页面可免再次输入密钥。会话签发失败不影响本次 Bearer 连接。
   const disconnectSession = async () => {
+    ++reading.current;
+    clearWishDraft();
+    setGeneration(n => n+1);
     token.current = "";
-    await endStageESession();
+    pendingGoals.clear();
     setConnection("disconnected");
     setNote("");
-    setWorkspaces([]);
-    setGoalId(null);
+    applyListing(null);
+    refreshTarget.current = null;
     setView(null);
+    await endStageESession();
   };
   const connectWithKey = async (key: string) => {
+    ++reading.current;
+    setPersonalIntake(bindIntake());
+    setProjectShelf(bindShelf());
     token.current = key;
-    const r = await refresh(null);
-    if (r.status === "confirmed" && key) void issueStageESession(key);
+    if (key) await issueStageESession(key);
+    if (token.current === key) await refresh(null);
   };
   const connect = async () => { const key = keyDraft.trim(); setKeyDraft(""); await connectWithKey(key); };
   // 只读联调入口：地址栏带 goal=<id> 时，连接成功后打开该现场。不改变 V9 界面。
+  const restored = useRef(false);
   const wantedGoal = useRef(new URLSearchParams(location.search).get("goal"));
   useEffect(() => {
-    const id = wantedGoal.current;
-    if (!id || connection !== "connected" || goalRef.current) return;
+    if (connection !== "connected") { restored.current = false; return; }
+    if (restored.current || goalRef.current) return;
+    restored.current = true;
+    const focus = projectShelf?.mode === "project" ? projectShelf.focusGoal : undefined;
+    const id = focus || wantedGoal.current || ((inventorySize || development) && workspaces.length === 1 ? workspaces[0].id : null);
+    if (!id) return;
     wantedGoal.current = null;
     void onIntent("goal.open:" + id);
-  }, [connection, onIntent]);
+  }, [connection, onIntent, inventorySize, development, workspaces, projectShelf]);
 
   // 同源会话复用：内存里没有密钥时，先尝试用浏览器已有的同源会话 cookie 读取（不带 Authorization）。
   useEffect(() => {
     let alive = true;
     void probeStageESession().then((r) => {
-      if (!alive || token.current || r.status !== 200) return;
-      setConnection("connected"); setNote(""); setWorkspaces(r.body?.workspaces ?? []); setReadAt(Date.now());
+      if (!alive) return;
+      setProbing(false);
+      if (token.current || r.status !== 200) return;
+      setConnection("connected"); setNote(""); applyListing(r.body); setReadAt(Date.now());
     });
     return () => { alive = false; };
-  }, []);
+  }, [applyListing]);
 
-  if (useV9) {
-    return <MuseV9Shell facts={facts} view={view} onIntent={onIntent} onConnect={connectWithKey} onDisconnect={disconnectSession} onExitV9={() => { setUseV9(false); const u = new URL(location.href); u.searchParams.set("ui", "standard"); history.replaceState(null, "", u); }} />;
+  if (retired || probing) return <main className="genui-workspace"><p role="status">
+    {probing ? "正在连接本机工作台…" : switching ? "正在打开工作区…" :
+      "此工作区已关闭。请回到发起切换的窗口，或在本机终端重新打开应用。"}
+  </p></main>;
+  if (useV9 || personalSpace) {
+    return <MuseV9Shell key={generation} projectShelf={connection === "connected" ? projectShelf : undefined} personalIntake={connection === "connected" ? personalIntake : undefined} personalSpace={personalSpace} development={development} discussions={canDiscuss && connection === "connected" ? discussions : undefined} members={inventorySize || development || personalSpace ? members : undefined} costScope={budget} trialNoSigner={trialNoSigner} handoverObjective={handoverObjective} reviewObjective={reviewObjective} reviewQuestions={reviewQuestions} remainingObjectives={remainingObjectives} duplicateObjective={duplicateObjective} inventorySize={inventorySize} approved={approved} facts={facts} view={view} onIntent={onIntent} onConnect={connectWithKey} onDisconnect={disconnectSession} onExitV9={personalSpace ? undefined : () => { setUseV9(false); const u = new URL(location.href); u.searchParams.set("ui", "standard"); history.replaceState(null, "", u); }} />;
 
   }
 

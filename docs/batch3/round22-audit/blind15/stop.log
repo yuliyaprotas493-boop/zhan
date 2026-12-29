@@ -1,0 +1,50 @@
+Authorized g-18cbd74b72 source 1d0ab7a3057589e4884d69b9a8152c94fb4298e12a013114325b740b2cd44330 wish cce74e0463da1e540599aef534a2d1534543fa3fab93693a9ae960d2d29ce9ea mandate 8f9ac061bc6384dc27549248bd8d70d70691550ab8a8328096911e4a1f995a2d seats 7
+Verified 36 files 87f44477a7b50bc913c79439b01b572b52e7801b
+Settled proposal-1-1 decision 347 153191f53a00a8be04739e3d15d2776d5e011e479aeb7805d06ba190c8c7bc9f
+proposal-1-1 7f8751540f280011138ea9760ca75c342e05496ae989a72c8904e8f10a15b2a0
+用户原话 我想把讨论里自己写的想法发给家人，能让我一下就复制这段话吗？别把绽的建议也带上。
+A　多行撰写
+B　拖动调整
+C　单行填写
+D　从选项中选择
+E　按线索检索已有内容
+F　调整「可以先聊想法，再比较不同做法。选择只在这次讨论里有效。」这处文字或附近的显示
+G　调整「这些是根据原话拟的建议。实际验证了什么，请看独审结论。」这处文字或附近的显示
+H　调整「只讨论过的想法，可以在右下角菜单按原话搜索。」这处文字或附近的显示
+X　依据不足
+proposal-1-1 {'understanding': '用户希望复制讨论中自己写的想法并发送给家人，但不想包含绽的建议。', 'subject': '用户', 'operation': 'A'}
+Settled proposal-1-2 decision 661 5cf158da138eb79e74c1627b24b1b35cd6d9dc71615851f50e6312d32f51e6c1
+proposal-1-2 d702171fd9e3ce18a2410e4f86b9d1508c150d057ca821289c95d1708f98be31
+用户原话 我想把讨论里自己写的想法发给家人，能让我一下就复制这段话吗？别把绽的建议也带上。
+提示中也出现了 想法（#15）
+操作与提示（括号内为组件、绑定和校验）
+多行撰写·回复 #1（AiBook chatInput）
+拖动调整·使用月数 #2（CostReport term）
+多行撰写·写下你的回复 #3（DecisionBody reply）
+单行填写·text #4（同一表单可取消、保存中 Editor maxLength=96）
+从选项中选择·与预期相比 #5（同一表单可取消、保存中 Editor impact）
+从选项中选择·对应做法 #6（同一表单可取消、保存中 Editor option）
+从选项中选择·这份材料的作用 #7（同一表单可取消、保存中 Editor position）
+单行填写·材料出处／出处，如访谈记录或观察日期 #8（同一表单可取消、保存中 Editor source maxLength=180）
+多行撰写·text #9（同一表单可取消、保存中 Editor）
+单行填写·新名字／输入新名字 #10（同一表单可正在核对、确认、取消 Mandate name maxLength=24）
+从选项中选择·任职席位 #11（同一表单可正在核对、确认、取消 Mandate seat）
+单行填写·例如：明天下午 复核合同 #12（同一表单可取消、开始办理、记下 ShellChrome quickText）
+按线索检索已有内容·搜索工作台 #13（ShellChrome drawerQuery）
+多行撰写·你想办成什么？／现在用起来哪里不方便？你希望它… #14（同一表单可取消、仅讨论、核对中、查看任务、开始办理、交给绽 WishComposer quickText）
+按线索检索已有内容·搜索想法标题 #15（WishList filter）
+proposal-1-2 {'understanding': '用户希望复制讨论中自己写的想法，但不希望包含绽的建议。', 'subject': '想法', 'entry': '多行撰写·回复 #1'}
+Settled proposal-1-3 architecture 924 0bfaf5bb5097ab5ab64fc367e5875edb28fc52f32489ee7e703fad3e61dc01ba
+proposal-1-3 c1e0ca3c4efa1c87a136286debc4586717c4cbf2b1a80a06866cb296672be56d
+用户原话 我想把讨论里自己写的想法发给家人，能让我一下就复制这段话吗？别把绽的建议也带上。
+相关入口 textarea 回复
+参考 15 Wishes.tsx
+参考 36 useMuseV9State.ts
+可修改 1 AiBook.tsx
+可用修改方式
+proposal-1-3 {'locations': '没有足够依据', 'rationale': '无法确定具体数据来源、字段和已有行为', 'acceptance': ['用户可以复制讨论中自己写的想法并发送给家人', '用户可以避免将绽的建议包含在复制的内容中']}
+Stopped ValueError 本机提案不完整或无法核对。
+local_author.py 265 propose
+guided_author.py 241 plan
+local_author.py 56 _require
+Settled 3 calls 1932 tokens, zero pending. No trial, review, file, approval or acceptance.

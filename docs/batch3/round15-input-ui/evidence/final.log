@@ -1,0 +1,10 @@
+ZIP 2f8ad70e338c06d4412cc7e89ad70765e71c7e619c8387b4af7bb4c3f4e4f406 revision 0c0d1b63049a0fd98ba34bca59c972c9e77483e6
+Chromium 156.0.8078.79 390x844
+start [('launch', 200), ('intent-preview', 200), ('goals', 200)] PASS
+page closed running receipts 0
+6 originals moved after service stopped
+Chromium 156.0.8078.79 390x844
+No shortcuts left. Manually typed combined and both single objectives still enabled. No resubmission.
+reopen [('launch', 200)] PASS
+page closed awaiting_review receipts 6
+PASS moved originals, sealed copies, one goal, 6 receipts and requests unchanged, 6 settled, no signatures, delivery or acceptance

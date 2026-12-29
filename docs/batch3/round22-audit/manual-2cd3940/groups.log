@@ -1,0 +1,10 @@
+'' ['还在考虑（2）', '暂时放下（2）'] [0, 1, 2, 3] writes 6
+'山里' ['还在考虑（1）', '暂时放下（1）'] [0, 1] writes 6
+'摄影' [] [1] writes 6
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-03/docs/batch3/round22-audit/manual-2cd3940/groups.py", line 29, in <module>
+    show("摄影",[1],0,1)
+  File "/opt/zhan-history/site-03/docs/batch3/round22-audit/manual-2cd3940/groups.py", line 25, in show
+    assert [v.replace(' ','') for v in labels]==[f"{t}（{n}）" for t,n in [("还在考虑",a),("暂时放下",z)] if n],labels
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: []

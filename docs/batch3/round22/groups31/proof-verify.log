@@ -1,0 +1,19 @@
+{
+  "goal": "g-9e6979e476",
+  "trial": "f9578010a26c3a1c7130fed1ab0b3a4ad2d64d44f3260f8af10dc28564ae5428",
+  "round": 1,
+  "original": "全部想法里我每次都得自己数还有几件在考虑，能不能在每组的名字旁边显示这一组有几条？",
+  "files": [
+    {
+      "path": "src/stage-e-genui/v9/Wishes.tsx",
+      "before": "e5c06c99d4d1695ef2b9250edabba7e1a250b54a3662d77e0041ba09f6758919",
+      "after": "d25626e48f9ddf4897b65c2e8664ae73a3800793a9d885bdfb90cb2e67a31582"
+    }
+  ],
+  "reviewSignatures": 1,
+  "historyWaves": 1,
+  "manifest": null,
+  "evidence": "f68d293b8b55954e2bc9f568f1d9b30541d88f0191c19e19dfe5106e9d9da747",
+  "package": "6f64b51ab84da46b2d9da2532344ece7bf522d509f167b906a7563715df9fb16"
+}
+已核对离线记录和交付字节。当前权限、实时账本与本人签收仍须在原工作台核实。

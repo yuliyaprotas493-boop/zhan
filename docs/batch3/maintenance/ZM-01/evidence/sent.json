@@ -1,0 +1,26 @@
+{
+  "order": "zm01",
+  "text": "成员名册好长，找一个人要从头往下翻。想一打开名册就有个框，打名字里的几个字，只留下名字里有这几个字的人。删掉这几个字就能再看全名单，筛出来的人也能照常点开档案。",
+  "wishSHA": "96a7ba953bb5bb79a26c5fa29f7987c1b0859f00e078bbbd5d1cbf1a644d6b9b",
+  "issuedBy": "Chromium",
+  "release": "439364dcc2ce73cae4386e3419f648adc5972526",
+  "endpoint": "loopback",
+  "rehearsal": false,
+  "startMs": 2306,
+  "chromium": "156.0.8078.79",
+  "width": 390,
+  "height": 844,
+  "liveDispatch": false,
+  "goal": "g-1d84e83a85",
+  "submitThroughResponseMs": 902,
+  "posts": [
+    "launch",
+    "goals"
+  ],
+  "ticket": "1af64508748b0ca1aecb2df07ef61ab1647967350a9328124addd623bad74acd",
+  "files": 42,
+  "engineer": "author-gpt-v9",
+  "reviewer": "audit-qwen3-v9",
+  "ownerAccepted": false,
+  "createdGoals": 1
+}

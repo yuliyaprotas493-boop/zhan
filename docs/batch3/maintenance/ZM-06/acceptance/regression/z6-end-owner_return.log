@@ -1,0 +1,9 @@
+已核对 ZIP、解压内容和本机项目包版本 f43a604e3300f5685e9badfa049ad6195ccf3464
+本机抛弃式测试夹具 Chromium 156.0.8078.79
+checkout 退出状态 0
+submit 退出状态 0
+inspect 退出状态 0
+decide 退出状态 0
+成功写入、对应签署、CLI 签署统计 3 5 5
+独立试用、自动交付核验 PASS，本次新增成功写入回执 3
+隔离验收失败 AssertionError [('test_zhan_owner_return.py', '<module>', 320), ('test_zhan_owner_return.py', 'exercise', 254), ('test_zhan_project_kit.py', 'connected', 138)]

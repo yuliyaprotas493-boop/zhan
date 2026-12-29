@@ -1,0 +1,74 @@
+test_actual_contention_marks_only_waiting_goal_and_pause_clears_it (stage_e.test_development_wait.DevelopmentWait.test_actual_contention_marks_only_waiting_goal_and_pause_clears_it) ... WARNING:root:Development work stopped for g-977b77474d (Refusal)
+ok
+test_wait_keeps_prior_feedback_and_settled_calls_below_live_and_blocked_status (stage_e.test_development_wait.DevelopmentWait.test_wait_keeps_prior_feedback_and_settled_calls_below_live_and_blocked_status) ... ok
+test_absent_request_is_not_reissued_under_changed_authority (stage_e.test_development_wait.TrialInbox.test_absent_request_is_not_reissued_under_changed_authority) ... ok
+test_changed_pointer_never_publishes_another_request (stage_e.test_development_wait.TrialInbox.test_changed_pointer_never_publishes_another_request) ... ok
+test_completed_reply_cannot_bypass_pause (stage_e.test_development_wait.TrialInbox.test_completed_reply_cannot_bypass_pause) ... ok
+test_disappears_while_opening_then_reappears (stage_e.test_development_wait.TrialInbox.test_disappears_while_opening_then_reappears) ... ok
+test_every_prefix_waits_without_rescanning_but_complete_unsigned_stops (stage_e.test_development_wait.TrialInbox.test_every_prefix_waits_without_rescanning_but_complete_unsigned_stops) ... ok
+test_lost_request_is_restored_once_without_a_new_call (stage_e.test_development_wait.TrialInbox.test_lost_request_is_restored_once_without_a_new_call) ... ok
+test_lost_request_respects_pause_until_resume (stage_e.test_development_wait.TrialInbox.test_lost_request_respects_pause_until_resume) ... ok
+test_missing_reply_after_recorded_result_is_terminal_on_restart (stage_e.test_development_wait.TrialInbox.test_missing_reply_after_recorded_result_is_terminal_on_restart) ... ok
+test_only_regular_truncated_objects_wait (stage_e.test_development_wait.TrialInbox.test_only_regular_truncated_objects_wait) ... ok
+test_previously_recorded_reply_cannot_be_downgraded_to_waiting (stage_e.test_development_wait.TrialInbox.test_previously_recorded_reply_cannot_be_downgraded_to_waiting) ... ok
+test_replacement_during_open_stops_and_restart_does_not_reopen (stage_e.test_development_wait.TrialInbox.test_replacement_during_open_stops_and_restart_does_not_reopen) ... ok
+test_wrong_request_not_overwritten_or_accepted (stage_e.test_development_wait.TrialInbox.test_wrong_request_not_overwritten_or_accepted) ... ok
+test_cold_start_second_revision_stops_without_third_call (stage_e.test_development_queue.ReviewQueue.test_cold_start_second_revision_stops_without_third_call) ... WARNING:root:Development work stopped for g-0756684454 (Refusal)
+ok
+test_cold_start_simulated_pass_reaches_submit_once (stage_e.test_development_queue.ReviewQueue.test_cold_start_simulated_pass_reaches_submit_once) ... WARNING:root:Development work stopped for g-3ef989320c (Refusal)
+ok
+test_evidence_rechecks_current_authority_before_recording (stage_e.test_development_queue.ReviewQueue.test_evidence_rechecks_current_authority_before_recording) ... WARNING:root:Development work stopped for g-bb470504bd (Refusal)
+ok
+test_existing_unknown_stop_blocks_even_with_decision_on_disk (stage_e.test_development_queue.ReviewQueue.test_existing_unknown_stop_blocks_even_with_decision_on_disk) ... WARNING:root:Development work stopped for g-fdfedaecb7 (Refusal)
+ok
+test_indirect_evidence_and_duplicated_decision_are_rejected (stage_e.test_development_queue.ReviewQueue.test_indirect_evidence_and_duplicated_decision_are_rejected) ... WARNING:root:Development work stopped for g-67a8e3c669 (Refusal)
+WARNING:root:Development work stopped for g-90af44e0c2 (Refusal)
+ok
+test_invalid_evidence_does_not_approve_or_spend_on_revision (stage_e.test_development_queue.ReviewQueue.test_invalid_evidence_does_not_approve_or_spend_on_revision) ... WARNING:root:Development work stopped for g-2fdf51f0fa (Refusal)
+ok
+test_invalid_signature_is_rejected_while_worker_busy (stage_e.test_development_queue.ReviewQueue.test_invalid_signature_is_rejected_while_worker_busy) ... WARNING:root:Development work stopped for g-af8931d752 (Refusal)
+WARNING:root:Development work stopped for g-c8d113b017 (Refusal)
+ok
+test_legacy_replay_does_not_change_request_bytes (stage_e.test_development_queue.ReviewQueue.test_legacy_replay_does_not_change_request_bytes) ... WARNING:root:Development work stopped for g-bdb20fa0b5 (Refusal)
+ok
+test_missing_evidence_survives_restart_and_resumes_once (stage_e.test_development_queue.ReviewQueue.test_missing_evidence_survives_restart_and_resumes_once) ... ok
+test_missing_proposal_cannot_trigger_another_call (stage_e.test_development_queue.ReviewQueue.test_missing_proposal_cannot_trigger_another_call) ... WARNING:root:Development work stopped for g-150f60e209 (Refusal)
+WARNING:root:Development work stopped for g-a830fc716a (Refusal)
+ok
+test_pause_during_signature_check_defers_publication (stage_e.test_development_queue.ReviewQueue.test_pause_during_signature_check_defers_publication) ... WARNING:root:Development work stopped for g-e9150477f9 (Refusal)
+ok
+test_pause_resume_and_revocation (stage_e.test_development_queue.ReviewQueue.test_pause_resume_and_revocation) ... WARNING:root:Development work stopped for g-21b55acd38 (Refusal)
+WARNING:root:Development work stopped for g-1a537e4abd (Refusal)
+ok
+test_revision_still_requires_model_budget (stage_e.test_development_queue.ReviewQueue.test_revision_still_requires_model_budget) ... WARNING:root:Development work stopped for g-75d8e8b67b (Refusal)
+ok
+test_second_attempt_cannot_use_a_draft_without_actual_initial_receipts (stage_e.test_development_queue.ReviewQueue.test_second_attempt_cannot_use_a_draft_without_actual_initial_receipts) ... WARNING:root:Development work stopped for g-024521e82a (Refusal)
+ok
+test_simulated_revision_is_visible_then_drafted_only_once (stage_e.test_development_queue.ReviewQueue.test_simulated_revision_is_visible_then_drafted_only_once) ... WARNING:root:Development work stopped for g-7dcdcf75ca (Refusal)
+ok
+test_changed_input_and_malformed_intent_cannot_advance (stage_e.test_development.DevelopmentAdmission.test_changed_input_and_malformed_intent_cannot_advance) ... ok
+test_direct_plan_and_client_overrides_denied (stage_e.test_development.DevelopmentAdmission.test_direct_plan_and_client_overrides_denied) ... ok
+test_discussion_is_not_an_order (stage_e.test_development.DevelopmentAdmission.test_discussion_is_not_an_order) ... ok
+test_new_tab_same_goal_keeps_unknown_result_fenced (stage_e.test_development.DevelopmentAdmission.test_new_tab_same_goal_keeps_unknown_result_fenced) ... WARNING:root:Development work stopped for g-bf70792f4a (Refusal)
+ok
+test_no_change_to_bound_budget (stage_e.test_development.DevelopmentAdmission.test_no_change_to_bound_budget) ... ok
+test_no_model_call_from_intake_read_or_replay (stage_e.test_development.DevelopmentAdmission.test_no_model_call_from_intake_read_or_replay) ... ok
+test_restart_after_commit_recovers_bound_goal_without_new_order (stage_e.test_development.DevelopmentAdmission.test_restart_after_commit_recovers_bound_goal_without_new_order) ... ok
+test_resume_same_term_but_reappointment_does_not_inherit_old_work (stage_e.test_development.DevelopmentAdmission.test_resume_same_term_but_reappointment_does_not_inherit_old_work) ... ok
+test_revoke_and_pause (stage_e.test_development.DevelopmentAdmission.test_revoke_and_pause) ... ok
+test_role_vacancy_prevents_any_dispatch (stage_e.test_development.DevelopmentAdmission.test_role_vacancy_prevents_any_dispatch) ... ok
+test_unlinked_checkpoint_cannot_resend (stage_e.test_development.DevelopmentAdmission.test_unlinked_checkpoint_cannot_resend) ... ok
+test_exact_object_and_generation_limits (stage_e.test_development.InferenceFormat.test_exact_object_and_generation_limits) ... ok
+test_invalid_accounting_is_never_zero (stage_e.test_development.InferenceFormat.test_invalid_accounting_is_never_zero) ... ok
+test_template_is_pinned_to_engine (stage_e.test_development.InferenceFormat.test_template_is_pinned_to_engine) ... ok
+test_bind_external_identity_and_current_trial (stage_e.test_change_proof.SignedTests.test_bind_external_identity_and_current_trial) ... ok
+test_preflight_and_all_written_reviews (stage_e.test_change_proof.SignedTests.test_preflight_and_all_written_reviews) ... ok
+test_reject_damaged_decision_and_review (stage_e.test_change_proof.SignedTests.test_reject_damaged_decision_and_review) ... ok
+test_all_outputs_have_the_same_final_history (stage_e.test_change_proof.StructuralTests.test_all_outputs_have_the_same_final_history) ... ok
+test_single_file_bytes_and_repackaging (stage_e.test_change_proof.StructuralTests.test_single_file_bytes_and_repackaging) ... ok
+test_untrusted_incomplete_inputs (stage_e.test_change_proof.StructuralTests.test_untrusted_incomplete_inputs) ... ok
+
+----------------------------------------------------------------------
+Ran 49 tests in 18.926s
+
+OK

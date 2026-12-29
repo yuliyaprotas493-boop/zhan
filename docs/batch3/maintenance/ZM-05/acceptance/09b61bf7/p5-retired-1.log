@@ -1,0 +1,19 @@
+test_contended_registered_project_returns_to_personal_with_no_new_order (stage_e.test_workspace_switch.WorkspaceSwitch.test_contended_registered_project_returns_to_personal_with_no_new_order) ... ok
+test_local_shelf_requires_active_launcher_and_current_personal_grant (stage_e.test_workspace_switch.WorkspaceSwitch.test_local_shelf_requires_active_launcher_and_current_personal_grant) ... ok
+test_only_explicit_order_spends_quota_and_survives_cold_restart (stage_e.test_workspace_switch.WorkspaceSwitch.test_only_explicit_order_spends_quota_and_survives_cold_restart) ... ok
+test_pending_shelf_access_cannot_outlive_shutdown (stage_e.test_workspace_switch.WorkspaceSwitch.test_pending_shelf_access_cannot_outlive_shutdown) ... ok
+test_personal_grant_cannot_be_restored_by_returning (stage_e.test_workspace_switch.WorkspaceSwitch.test_personal_grant_cannot_be_restored_by_returning) ... ok
+test_switch_drains_readers_and_rejects_second_confirmation (stage_e.test_workspace_switch.WorkspaceSwitch.test_switch_drains_readers_and_rejects_second_confirmation) ... ok
+test_reopening_cannot_restore_resources (stage_e.test_project_mount.ProjectMount.test_reopening_cannot_restore_resources) ... ok
+test_retry_after_project_directory_changed (stage_e.test_project_mount.ProjectMount.test_retry_after_project_directory_changed) ... ok
+test_v9_text (stage_e.test_project_mount.ProjectMount.test_v9_text) ... ok
+test_exact_origin_and_one_use (stage_e.test_browser_launch.LocalLaunch.test_exact_origin_and_one_use) ... ok
+test_late_terminal_fallback_cannot_extend_an_expired_ticket (stage_e.test_browser_launch.LocalLaunch.test_late_terminal_fallback_cannot_extend_an_expired_ticket) ... ok
+test_link_private_terminal_only (stage_e.test_browser_launch.LocalLaunch.test_link_private_terminal_only) ... ok
+test_offer_keeps_one_ticket_and_never_writes_to_redirected_output (stage_e.test_browser_launch.LocalLaunch.test_offer_keeps_one_ticket_and_never_writes_to_redirected_output) ... ok
+test_revoked_wrong_mode_or_expired (stage_e.test_browser_launch.LocalLaunch.test_revoked_wrong_mode_or_expired) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 83.613s
+
+OK

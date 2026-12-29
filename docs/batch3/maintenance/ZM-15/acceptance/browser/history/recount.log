@@ -1,0 +1,4 @@
+["43592b83/baseline-controls-01.json", "new", "双标签改稿、缺失与重复身份控制有效"]
+["43592b83/baseline-drop-01.json", "new", "双击与切换断线控制有效"]
+["43592b83/baseline-existing-01.json", "existing", {"clicks": 6, "confirmations": 2, "reselected": 1, "fields": 0}]
+["43592b83/baseline-new-01.json", "new", {"clicks": 7, "confirmations": 2, "reselected": 1, "fields": 5}]

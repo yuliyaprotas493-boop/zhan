@@ -1,0 +1,21 @@
+rolldown-vite v7.3.1 building client environment for production...
+[2Ktransforming...✓ 74 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-stage-e-genui/stage-e-genui.html                   0.49 kB │ gzip:   0.35 kB
+dist-stage-e-genui/assets/stage-e-genui-C1J7CH8o.css  123.92 kB │ gzip:  20.94 kB
+dist-stage-e-genui/assets/stage-e-genui-BfY3yiSR.js   450.00 kB │ gzip: 142.00 kB
+✓ built in 576ms
+6f32d1708e92b131c2106ab7451117e0eefa5904a23420b05b7f48494542b8bd /opt/zhan-history/site-09/zhan-v9-be72957/zhan-v9-be72957.zip
+be729576a5c2523f0bbdf1764130b56adf3533ef 6f32d1708e92b131c2106ab7451117e0eefa5904a23420b05b7f48494542b8bd 4151674 bytes 216 entries
+引擎准备工具与两份许可已核对。离线查看帮助和缺件拒绝均未联网，包内改动会阻止启动。
+独立解包的研发模块与语法预检已核对，缺少 Node 或编译器变动均未报告通过。
+Chromium 156.0.8078.79
+默认目录空态可见，仅讨论未派工。
+生成项目文件校验清单 等待独审
+查找内容相同的文件 等待独审
+只读独审复算通过，1 组重复，没有签署。
+交互终端一次性链接已连接，地址片段已清除。
+重开保留两单，6 份 Rust 回执未变化，未签收，无模型调用。
+正式研发模块可离线导入，未授权或冲突的研发启动均遭拒绝。
+拒绝多余审查字段、变更样例和多余静态文件。

@@ -1,0 +1,20 @@
+test_concurrent_replay_and_competing_forget (stage_e.test_reminder_blackbox.ReminderBlackBox.test_concurrent_replay_and_competing_forget) ... FAIL
+test_current_text_substring_and_exact_option_normalization (stage_e.test_reminder_blackbox.ReminderBlackBox.test_current_text_substring_and_exact_option_normalization) ... FAIL
+test_forget_and_old_retry_after_restart (stage_e.test_reminder_blackbox.ReminderBlackBox.test_forget_and_old_retry_after_restart) ... FAIL
+test_global_revocation (stage_e.test_reminder_blackbox.ReminderBlackBox.test_global_revocation) ... FAIL
+test_opt_in_projection_does_not_change_choices_or_advice (stage_e.test_reminder_blackbox.ReminderBlackBox.test_opt_in_projection_does_not_change_choices_or_advice) ... ERROR
+test_owner_authority_and_separate_projects (stage_e.test_reminder_blackbox.ReminderBlackBox.test_owner_authority_and_separate_projects) ... ERROR
+test_revision_and_trigger_contract (stage_e.test_reminder_blackbox.ReminderBlackBox.test_revision_and_trigger_contract) ... FAIL
+test_source_lifecycle_and_old_feedback_cannot_be_saved_after_revision (stage_e.test_reminder_blackbox.ReminderBlackBox.test_source_lifecycle_and_old_feedback_cannot_be_saved_after_revision) ... FAIL
+test_target_lifecycle (stage_e.test_reminder_blackbox.ReminderBlackBox.test_target_lifecycle) ... FAIL
+KeyError: 'pins'
+KeyError: 'reminderMatches'
+AssertionError: Lists differ: [409, 409] != [200, 200]
+AssertionError: 409 not found in (200,) : ('/deliberations/d-480ada7db5b086fea2df4df4/events', 409, 'invalid or conflicting project request')
+AssertionError: 409 not found in (200,) : ('/deliberations/d-7162a79dd65a0c053d26df52/events', 409, 'invalid or conflicting project request')
+AssertionError: 409 not found in (200,) : ('/deliberations/d-890839f63062c82c01a7aea1/events', 409, 'invalid or conflicting project request')
+AssertionError: 409 not found in (200,) : ('/deliberations/d-7a4e5cae2a1e63251e0da3e4/events', 409, 'invalid or conflicting project request')
+AssertionError: 409 not found in (200,) : ('/deliberations/d-c13562f5f10d8f9707ebbd2a/events', 409, 'invalid or conflicting project request')
+AssertionError: 409 not found in (200,) : ('/deliberations/d-f6de3bb151725b888aafe16b/events', 409, 'invalid or conflicting project request')
+Ran 9 tests in 4.645s
+FAILED (failures=7, errors=2)

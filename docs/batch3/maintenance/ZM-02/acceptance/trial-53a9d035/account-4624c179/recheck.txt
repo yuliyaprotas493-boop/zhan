@@ -1,0 +1,3 @@
+trial and input hash unchanged, original receipt 5b63b72753485eda4c98d081c0ce24985d87fe149c1ebc3bcc5696d3c95b0080
+original trial folder ['review-input.json', 'trial.assigned', 'trial.json']
+no signed accounting record, no sealed decision

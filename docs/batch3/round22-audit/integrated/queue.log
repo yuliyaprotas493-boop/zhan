@@ -1,0 +1,11 @@
+Trial 6eea0b2046f33affe08307b41975a5aa8f0de54e manifest SHA256 7d5cd8daca6b22514fcc203e1be5697616ee099dd9689a2bf5242ab7b11fb97b
+Chromium 156.0.8078.79 local only, engine directory shared lock held
+Two prepared owner pages 1366/390, same mandate ['g-23b38dc0ff']
+Pause synchronized, still paused on reconnect, resume synchronized
+New term, original task: ['原任期已暂停或结束，任务已停止派工。恢复原任期可以继续，换任后需重新交办。', '查看分工与进度', '已结束', '请把页面上的新建按钮改成新建便签，避免和别的操作混淆。']
+Explicit new submission after appointment: ['g-f582507b2d']
+original 6.5s after revocation, wish visible: False ['裁决', '0 项待定', '记一件事…', '想办件事，还没想好怎么做？', '', '本次研发授权已停止，已关闭项目内容。', '', '连接本机工作台']
+second 6.5s after revocation, wish visible: False ['裁决', '0 项待定', '记一件事…', '想办件事，还没想好怎么做？', '', '本次研发授权已停止，已关闭项目内容。', '', '连接本机工作台']
+opened 6.5s after revocation, wish visible: False ['裁决', '0 项待定', '记一件事…', '想办件事，还没想好怎么做？', '', '本次研发授权已停止，已关闭项目内容。', '', '连接本机工作台']
+6.5s after revocation, old control still visible: False
+No proposal or trial request, source unchanged

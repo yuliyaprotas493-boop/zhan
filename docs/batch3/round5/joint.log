@@ -1,0 +1,194 @@
+test_ambiguous_patch (stage_e.test_project_host.Project.test_ambiguous_patch) ... ok
+test_appointment_interrupted (stage_e.test_project_host.Project.test_appointment_interrupted) ... ok
+test_authorized_width (stage_e.test_project_host.Project.test_authorized_width) ... ok
+test_changed_source (stage_e.test_project_host.Project.test_changed_source) ... ok
+test_denied_station_releases_worker (stage_e.test_project_host.Project.test_denied_station_releases_worker) ... ok
+test_duplicate_material_cannot_attest_two_paths (stage_e.test_project_host.Project.test_duplicate_material_cannot_attest_two_paths) ... ok
+test_invalid_writes (stage_e.test_project_host.Project.test_invalid_writes) ... ok
+test_inventory_and_late_review (stage_e.test_project_host.Project.test_inventory_and_late_review) ... ok
+test_limit (stage_e.test_project_host.Project.test_limit) ... ok
+test_mixed (stage_e.test_project_host.Project.test_mixed) ... ok
+test_no_project_read_before_grant (stage_e.test_project_host.Project.test_no_project_read_before_grant) ... ok
+test_no_rework_grant (stage_e.test_project_host.Project.test_no_rework_grant) ... ok
+test_plan_revoked_during_review (stage_e.test_project_host.Project.test_plan_revoked_during_review) ... ok
+test_reviewed_experience_avoids_repeat_failure (stage_e.test_project_host.Project.test_reviewed_experience_avoids_repeat_failure) ... ok
+test_rework_revoked_before_second_attempt (stage_e.test_project_host.Project.test_rework_revoked_before_second_attempt) ... ok
+test_symlink (stage_e.test_project_host.Project.test_symlink) ... ok
+test_worker_history_refresh_requires_new_review (stage_e.test_project_host.Project.test_worker_history_refresh_requires_new_review) ... ok
+test_reopening_cannot_restore_resources (stage_e.test_project_mount.ProjectMount.test_reopening_cannot_restore_resources) ... ok
+test_retry_after_project_directory_changed (stage_e.test_project_mount.ProjectMount.test_retry_after_project_directory_changed) ... ok
+test_v9_text (stage_e.test_project_mount.ProjectMount.test_v9_text) ... ok
+test_lost_recheck_invalidates_both_views (stage_e.test_project_controls.ProjectControls.test_lost_recheck_invalidates_both_views) ... ok
+test_pause_resume_and_revoke (stage_e.test_project_controls.ProjectControls.test_pause_resume_and_revoke) ... ok
+test_reviewed_index_and_withdrawal (stage_e.test_project_controls.ProjectControls.test_reviewed_index_and_withdrawal) ... ok
+test_withdrawal_during_submission_hides_result (stage_e.test_project_controls.ProjectControls.test_withdrawal_during_submission_hides_result) ... ok
+test_busy_or_revoked_host_cannot_recover (stage_e.test_project_restart.ProjectRestart.test_busy_or_revoked_host_cannot_recover) ... ok
+test_interrupted_after_rust_receipt (stage_e.test_project_restart.ProjectRestart.test_interrupted_after_rust_receipt) ... ok
+test_pending_review_before_settlement_confirmation (stage_e.test_project_restart.ProjectRestart.test_pending_review_before_settlement_confirmation) ... ok
+test_received_but_unpublished (stage_e.test_project_restart.ProjectRestart.test_received_but_unpublished) ... ok
+test_settled_pending_review_preserved (stage_e.test_project_restart.ProjectRestart.test_settled_pending_review_preserved) ... ok
+test_mount (stage_e.test_project_events.Events.test_mount) ... ok
+test_ordinary (stage_e.test_project_events.Events.test_ordinary) ... ok
+test_real_submission (stage_e.test_project_events.Events.test_real_submission) ... ok
+test_revoked_session (stage_e.test_project_events.Events.test_revoked_session) ... ok
+test_standalone (stage_e.test_project_events.Events.test_standalone) ... ok
+test_budget_denied (stage_e.test_batch3_core.Flow.test_budget_denied) ... ok
+test_cold_handoff_and_scope_fence (stage_e.test_batch3_core.Flow.test_cold_handoff_and_scope_fence) ... ok
+test_concurrent_effect_boundaries (stage_e.test_batch3_core.Flow.test_concurrent_effect_boundaries) ... ok
+test_connections_bounded_across_callers (stage_e.test_batch3_core.Flow.test_connections_bounded_across_callers) ... ok
+test_fixture_fan_in (stage_e.test_batch3_core.Flow.test_fixture_fan_in) ... ok
+test_fixture_review_gate_and_learning (stage_e.test_batch3_core.Flow.test_fixture_review_gate_and_learning) ... ok
+test_invalid_integrity_cache_never_promotes (stage_e.test_batch3_core.Flow.test_invalid_integrity_cache_never_promotes) ... ok
+test_lost_reply (stage_e.test_batch3_core.Flow.test_lost_reply) ... ok
+test_pending_restart (stage_e.test_batch3_core.Flow.test_pending_restart) ... ok
+test_raw_drift (stage_e.test_batch3_core.Flow.test_raw_drift) ... ok
+test_revoke_at_compile (stage_e.test_batch3_core.Flow.test_revoke_at_compile) ... ok
+test_subswarm (stage_e.test_batch3_core.Flow.test_subswarm) ... ok
+test_team_lead_cannot_sign_own_group (stage_e.test_batch3_core.Flow.test_team_lead_cannot_sign_own_group) ... ok
+test_wrong_grant_cannot_resolve_source (stage_e.test_batch3_core.Flow.test_wrong_grant_cannot_resolve_source) ... ok
+test_different_goals_generate_different_structures (stage_e.test_e2e_workbench.FullChain.test_different_goals_generate_different_structures) ... ok
+test_full_chain_with_decision_pause_and_cold_handoff (stage_e.test_e2e_workbench.FullChain.test_full_chain_with_decision_pause_and_cold_handoff) ... FAIL
+test_kernel_rejects_tampered_or_cyclic_external_proposal (stage_e.test_e2e_workbench.FullChain.test_kernel_rejects_tampered_or_cyclic_external_proposal) ... ok
+test_question_answer_reject_and_replan_keep_completed (stage_e.test_e2e_workbench.FullChain.test_question_answer_reject_and_replan_keep_completed) ... ok
+test_unknown_outcome_is_not_replayed (stage_e.test_e2e_workbench.FullChain.test_unknown_outcome_is_not_replayed) ... ok
+test_http_flow_auth_sse_and_handoff (stage_e.test_e2e_workbench.HttpSse.test_http_flow_auth_sse_and_handoff) ... ok
+test_foreign_project_before_fetch (stage_e.test_batch2_joint.Joint.test_foreign_project_before_fetch) ... ok
+test_full_local (stage_e.test_batch2_joint.Joint.test_full_local) ... ok
+test_missing_outcome (stage_e.test_batch2_joint.Joint.test_missing_outcome) ... ok
+test_multi_budget (stage_e.test_batch2_joint.Joint.test_multi_budget) ... ok
+test_no_empty_proof (stage_e.test_batch2_joint.Joint.test_no_empty_proof) ... ok
+test_policy (stage_e.test_batch2_joint.Joint.test_policy) ... ok
+test_pool_floor_and_rollback (stage_e.test_batch2_joint.Joint.test_pool_floor_and_rollback) ... ok
+test_revoke_and_cache (stage_e.test_batch2_joint.Joint.test_revoke_and_cache) ... ok
+test_unauthenticated_review (stage_e.test_batch2_joint.Joint.test_unauthenticated_review) ... ok
+test_unknown_charge_holds_whole_vector (stage_e.test_batch2_joint.Joint.test_unknown_charge_holds_whole_vector) ... ok
+test_admission_denied_zero_worker_calls (stage_e.test_batch2_a_execution.Execution.test_admission_denied_zero_worker_calls) ... ok
+test_cancel_after_private_write (stage_e.test_batch2_a_execution.Execution.test_cancel_after_private_write) ... ok
+test_changed_output_while_review_pending (stage_e.test_batch2_a_execution.Execution.test_changed_output_while_review_pending) ... ok
+test_completion_refused (stage_e.test_batch2_a_execution.Execution.test_completion_refused) ... ok
+test_crash_after_real_external_effect (stage_e.test_batch2_a_execution.Execution.test_crash_after_real_external_effect) ...
+[sse] change events: 17
+ok
+test_denied_and_missing_bindings (stage_e.test_batch2_a_execution.Execution.test_denied_and_missing_bindings) ... ok
+test_direct_idempotent_submit_and_projection (stage_e.test_batch2_a_execution.Execution.test_direct_idempotent_submit_and_projection) ... ok
+test_duplicate_lease_rejected (stage_e.test_batch2_a_execution.Execution.test_duplicate_lease_rejected) ... ok
+test_explicit_missing_ports_never_uses_legacy (stage_e.test_batch2_a_execution.Execution.test_explicit_missing_ports_never_uses_legacy) ... ok
+test_file_overlap_no_dispatch (stage_e.test_batch2_a_execution.Execution.test_file_overlap_no_dispatch) ... ok
+test_group_without_lead (stage_e.test_batch2_a_execution.Execution.test_group_without_lead) ... ok
+test_independent_can_advance_while_other_review_is_pending (stage_e.test_batch2_a_execution.Execution.test_independent_can_advance_while_other_review_is_pending) ... ok
+test_legacy_read_and_resume (stage_e.test_batch2_a_execution.Execution.test_legacy_read_and_resume) ... ok
+test_local_compare_splits_experiments_only (stage_e.test_batch2_a_execution.Execution.test_local_compare_splits_experiments_only) ... ok
+test_lost_ack_is_not_reworked (stage_e.test_batch2_a_execution.Execution.test_lost_ack_is_not_reworked) ... ok
+test_lost_settlement_stops_next_wave (stage_e.test_batch2_a_execution.Execution.test_lost_settlement_stops_next_wave) ... ok
+test_pending_review_rechecked_without_reexecution (stage_e.test_batch2_a_execution.Execution.test_pending_review_rechecked_without_reexecution) ... ok
+test_reservation_response_lost (stage_e.test_batch2_a_execution.Execution.test_reservation_response_lost) ... ok
+test_retry_only_with_no_effect_and_hard_ceiling (stage_e.test_batch2_a_execution.Execution.test_retry_only_with_no_effect_and_hard_ceiling) ... ok
+test_revoked_after_reservation (stage_e.test_batch2_a_execution.Execution.test_revoked_after_reservation) ... ok
+test_rework_known_failure_then_success (stage_e.test_batch2_a_execution.Execution.test_rework_known_failure_then_success) ... ok
+test_same_member_serialized (stage_e.test_batch2_a_execution.Execution.test_same_member_serialized) ... ok
+test_same_reviewer_not_allowed (stage_e.test_batch2_a_execution.Execution.test_same_reviewer_not_allowed) ... ok
+test_single_rust_write_reconnect_and_cold_handoff (stage_e.test_batch2_a_execution.Execution.test_single_rust_write_reconnect_and_cold_handoff) ... ok
+test_stale_verdict_blocks_join (stage_e.test_batch2_a_execution.Execution.test_stale_verdict_blocks_join) ... ok
+test_tampered_receipt_never_retried (stage_e.test_batch2_a_execution.Execution.test_tampered_receipt_never_retried) ... ok
+test_two_simultaneous_private_writes_then_join (stage_e.test_batch2_a_execution.Execution.test_two_simultaneous_private_writes_then_join) ... ok
+test_undeclared_file_discard_blocks_consumer (stage_e.test_batch2_a_execution.Execution.test_undeclared_file_discard_blocks_consumer) ... ok
+test_unwired_delegated_mode (stage_e.test_batch2_a_execution.Execution.test_unwired_delegated_mode) ... ok
+test_waiting_is_not_acceptance (stage_e.test_batch2_a_execution.Execution.test_waiting_is_not_acceptance) ... ok
+test_authenticated_read_only (stage_e.test_batch2_host.HostTests.test_authenticated_read_only) ... ok
+test_authority_and_wrong_key (stage_e.test_batch2_host.HostTests.test_authority_and_wrong_key) ... ok
+test_budget_hold_and_duplicate_pool (stage_e.test_batch2_host.HostTests.test_budget_hold_and_duplicate_pool) ... ok
+test_dependency_injection (stage_e.test_batch2_host.HostTests.test_dependency_injection) ... ok
+test_frozen_samples_and_missing_fields (stage_e.test_batch2_host.HostTests.test_frozen_samples_and_missing_fields) ... ok
+test_inconsistent_success (stage_e.test_batch2_host.HostTests.test_inconsistent_success) ... ok
+test_missing_module_prevents_dispatch (stage_e.test_batch2_host.HostTests.test_missing_module_prevents_dispatch) ... ok
+test_negative_facts_stay_negative (stage_e.test_batch2_host.HostTests.test_negative_facts_stay_negative) ... ok
+test_unknown_no_retry (stage_e.test_batch2_host.HostTests.test_unknown_no_retry) ... ok
+test_wrong_receipt_identity (stage_e.test_batch2_host.HostTests.test_wrong_receipt_identity) ... ok
+test_reconnect_transfer_verify_and_read_only_refresh (stage_e.test_batch1_flow.Flow.test_reconnect_transfer_verify_and_read_only_refresh) ... ok
+test_current_artifact (stage_e.test_batch1_independent.Independent.test_current_artifact) ... ok
+test_lost_ack_before_first_seal (stage_e.test_batch1_independent.Independent.test_lost_ack_before_first_seal) ... ok
+test_replay_prior_receipt (stage_e.test_batch1_independent.Independent.test_replay_prior_receipt) ... ok
+test_second_server_during_first_dispatch (stage_e.test_batch1_independent.Independent.test_second_server_during_first_dispatch) ... ok
+test_late_result_does_not_advance (stage_e.test_member_binding.BoundFlow.test_late_result_does_not_advance) ... ok
+test_missing_control_never_sends (stage_e.test_member_binding.BoundFlow.test_missing_control_never_sends) ... ok
+test_real_receipt_and_retry (stage_e.test_member_binding.BoundFlow.test_real_receipt_and_retry) ... ok
+test_handoff_fences_old_runtime_and_late_result_keeps_original_attribution (members.test_batch2_c_members.Batch2CMembersTests.test_handoff_fences_old_runtime_and_late_result_keeps_original_attribution) ... ok
+test_identity_survives_process_model_and_task_change_then_retirement (members.test_batch2_c_members.Batch2CMembersTests.test_identity_survives_process_model_and_task_change_then_retirement) ... ok
+test_independent_processes_contend_for_exactly_one_control_lease (members.test_batch2_c_members.Batch2CMembersTests.test_independent_processes_contend_for_exactly_one_control_lease) ... ok
+test_project_and_model_scoping_and_experience_review_retraction_correction (members.test_batch2_c_members.Batch2CMembersTests.test_project_and_model_scoping_and_experience_review_retraction_correction) ... ok
+test_reviewer_author_relationship_is_queryable_for_independent_audit (members.test_batch2_c_members.Batch2CMembersTests.test_reviewer_author_relationship_is_queryable_for_independent_audit) ... ok
+test_temporary_member_reclamation_scrubs_ephemeral_profile_but_keeps_accountability (members.test_batch2_c_members.Batch2CMembersTests.test_temporary_member_reclamation_scrubs_ephemeral_profile_but_keeps_accountability) ... ok
+test_orca_and_stage_e_bridges_require_explicit_assignment_and_real_receipts (members.test_batch2_c_continuity.ContinuityTests.test_orca_and_stage_e_bridges_require_explicit_assignment_and_real_receipts) ... ok
+test_pause_and_seat_change_revoke_old_control (members.test_batch2_c_continuity.ContinuityTests.test_pause_and_seat_change_revoke_old_control) ... ok
+test_project_projection_prefers_active_and_paused_assignments_over_newer_ended (members.test_batch2_c_continuity.ContinuityTests.test_project_projection_prefers_active_and_paused_assignments_over_newer_ended) ... ok
+test_real_local_runtime_receipts_survive_restart_and_new_task (members.test_batch2_c_continuity.ContinuityTests.test_real_local_runtime_receipts_survive_restart_and_new_task) ... ok
+test_rejects_unverified_self_report_and_restricts_lease_replay (members.test_batch2_c_continuity.ContinuityTests.test_rejects_unverified_self_report_and_restricts_lease_replay) ... ok
+test_retiring_member_revokes_paused_assignment_and_preserves_history (members.test_batch2_c_continuity.ContinuityTests.test_retiring_member_revokes_paused_assignment_and_preserves_history) ... ok
+test_stage_e_bridge_late_receipt_cannot_restore_old_control (members.test_batch2_c_continuity.ContinuityTests.test_stage_e_bridge_late_receipt_cannot_restore_old_control) ... ok
+test_store_reopens_with_persistent_identity_and_rejects_unversioned_schema (members.test_batch2_c_continuity.ContinuityTests.test_store_reopens_with_persistent_identity_and_rejects_unversioned_schema) ... ok
+test_handoff_and_history (members.test_batch2_c_port.PortTest.test_handoff_and_history) ... ok
+test_invalid (members.test_batch2_c_port.PortTest.test_invalid) ... ok
+test_race_and_reopen (members.test_batch2_c_port.PortTest.test_race_and_reopen) ... ok
+test_scope (members.test_batch2_c_port.PortTest.test_scope) ... ok
+test_bridge_loser_does_not_rewrite_orca_receipt (miniswe_adapter.test_batch2_b_send_once.Batch2BSendOnce.test_bridge_loser_does_not_rewrite_orca_receipt) ... ok
+test_many_rounds_high_contention_and_restart (miniswe_adapter.test_batch2_b_send_once.Batch2BSendOnce.test_many_rounds_high_contention_and_restart) ... ok
+test_port_duplicate_mark_sending (miniswe_adapter.test_batch2_b_send_once.Batch2BSendOnce.test_port_duplicate_mark_sending) ... {"portSendGrants": 1, "conflicts": 5}
+ok
+test_proxy_same_call_forwards_once (miniswe_adapter.test_batch2_b_send_once.Batch2BSendOnce.test_proxy_same_call_forwards_once) ... ok
+test_two_threads_one_grant (miniswe_adapter.test_batch2_b_send_once.Batch2BSendOnce.test_two_threads_one_grant) ... ok
+test_01_same_call_concurrent_reserve (miniswe_adapter.test_batch2_b_budget_acceptance.Batch2BBudgetAcceptance.test_01_same_call_concurrent_reserve) ... [BATCH2_B_ACCEPTANCE] 01_same_call_concurrent_reserve | balance=940 reserved=0 settled=60 pending_reconcile=0 mock_provider_calls=1
+ok
+test_02_crash_after_reserve (miniswe_adapter.test_batch2_b_budget_acceptance.Batch2BBudgetAcceptance.test_02_crash_after_reserve) ... [BATCH2_B_ACCEPTANCE] 02_crash_after_reserve | balance=380 reserved=0 settled=0 pending_reconcile=1 mock_provider_calls=0
+ok
+test_03_disconnect_after_send (miniswe_adapter.test_batch2_b_budget_acceptance.Batch2BBudgetAcceptance.test_03_disconnect_after_send) ... [BATCH2_B_ACCEPTANCE] 03_disconnect_after_send | balance=450 reserved=0 settled=0 pending_reconcile=1 mock_provider_calls=1
+ok
+test_04_receipt_received_crash_before_settle (miniswe_adapter.test_batch2_b_budget_acceptance.Batch2BBudgetAcceptance.test_04_receipt_received_crash_before_settle) ... [BATCH2_B_ACCEPTANCE] 04_receipt_received_crash_before_settle | balance=430 reserved=0 settled=70 pending_reconcile=0 mock_provider_calls=1
+ok
+test_05_duplicate_submit_after_settle (miniswe_adapter.test_batch2_b_budget_acceptance.Batch2BBudgetAcceptance.test_05_duplicate_submit_after_settle) ... [BATCH2_B_ACCEPTANCE] 05_duplicate_submit_after_settle | balance=710 reserved=0 settled=90 pending_reconcile=0 mock_provider_calls=1
+ok
+test_06_same_receipt_different_content (miniswe_adapter.test_batch2_b_budget_acceptance.Batch2BBudgetAcceptance.test_06_same_receipt_different_content) ... [BATCH2_B_ACCEPTANCE] 06_same_receipt_different_content | balance=370 reserved=0 settled=50 pending_reconcile=1 mock_provider_calls=2
+ok
+test_07_multi_member_contention (miniswe_adapter.test_batch2_b_budget_acceptance.Batch2BBudgetAcceptance.test_07_multi_member_contention) ... [BATCH2_B_ACCEPTANCE] 07_multi_member_contention | balance=300 reserved=0 settled=400 pending_reconcile=0 mock_provider_calls=4
+ok
+test_08_late_settlement (miniswe_adapter.test_batch2_b_budget_acceptance.Batch2BBudgetAcceptance.test_08_late_settlement) ... [BATCH2_B_ACCEPTANCE] 08_late_settlement | balance=455 reserved=0 settled=45 pending_reconcile=0 mock_provider_calls=1
+ok
+test_09_cancel_vs_settle_race (miniswe_adapter.test_batch2_b_budget_acceptance.Batch2BBudgetAcceptance.test_09_cancel_vs_settle_race) ... [BATCH2_B_ACCEPTANCE] 09_cancel_vs_settle_race | balance=400 reserved=0 settled=100 pending_reconcile=0 mock_provider_calls=0
+ok
+test_10_review_budget_protected_from_execution (miniswe_adapter.test_batch2_b_budget_acceptance.Batch2BBudgetAcceptance.test_10_review_budget_protected_from_execution) ... [BATCH2_B_ACCEPTANCE] 10_review_budget_protected_from_execution | balance=600 reserved=0 settled=400 pending_reconcile=0 mock_provider_calls=4
+ok
+test_11_unknown_price_never_zero (miniswe_adapter.test_batch2_b_budget_acceptance.Batch2BBudgetAcceptance.test_11_unknown_price_never_zero) ... [BATCH2_B_ACCEPTANCE] 11_unknown_price_never_zero | balance=425 reserved=0 settled=75 pending_reconcile=0 mock_provider_calls=1
+ok
+test_12_legacy_ledger_recovery (miniswe_adapter.test_batch2_b_budget_acceptance.Batch2BBudgetAcceptance.test_12_legacy_ledger_recovery) ... [BATCH2_B_ACCEPTANCE] 12_legacy_ledger_recovery | balance=300 reserved=0 settled=0 pending_reconcile=1 mock_provider_calls=0
+ok
+test_degrade_pause_reject_and_concurrency_slots (orca.test_batch2_b_budget_bridge.Batch2BBudgetBridgeTests.test_degrade_pause_reject_and_concurrency_slots) ... ok
+test_full_7_phase_lifecycle_accounting (orca.test_batch2_b_budget_bridge.Batch2BBudgetBridgeTests.test_full_7_phase_lifecycle_accounting) ... ok
+test_perf_benchmark_and_rust_kernel_evaluation (orca.test_batch2_b_budget_bridge.Batch2BBudgetBridgeTests.test_perf_benchmark_and_rust_kernel_evaluation) ... [BATCH2_B_PERF] sqlite_wal_pairs=100 elapsed_ms=93.53 avg_pair_ms=0.935 throughput_pairs_per_sec=1069.2 db_ops=204 | rust_spend_calls=10/10 rust_avg_ms=1.949
+ok
+test_single_authority_no_double_deduction_and_unsent_cancel (orca.test_batch2_b_budget_bridge.Batch2BBudgetBridgeTests.test_single_authority_no_double_deduction_and_unsent_cancel) ... ok
+test01_self_claim_no_artifact (verification.test_batch2_d_verification.Batch2D.test01_self_claim_no_artifact) ... ok
+test02_missing_test_evidence (verification.test_batch2_d_verification.Batch2D.test02_missing_test_evidence) ... ok
+test03_old_version_review (verification.test_batch2_d_verification.Batch2D.test03_old_version_review) ... ok
+test04_candidate_changed_after_review (verification.test_batch2_d_verification.Batch2D.test04_candidate_changed_after_review) ... ok
+test05_partial_revision_keeps_unaffected (verification.test_batch2_d_verification.Batch2D.test05_partial_revision_keeps_unaffected) ... ok
+test06_reviewer_participated_renamed (verification.test_batch2_d_verification.Batch2D.test06_reviewer_participated_renamed) ... ok
+test07_same_family_fake_cross (verification.test_batch2_d_verification.Batch2D.test07_same_family_fake_cross) ... ok
+test08_done_no_review (verification.test_batch2_d_verification.Batch2D.test08_done_no_review) ... ok
+test09_reviewed_no_user_sign (verification.test_batch2_d_verification.Batch2D.test09_reviewed_no_user_sign) ... ok
+test10_oversize_candidate (verification.test_batch2_d_verification.Batch2D.test10_oversize_candidate) ... ok
+test11_correct_candidate_released (verification.test_batch2_d_verification.Batch2D.test11_correct_candidate_released) ... ok
+test12_repeat_no_redeliver_and_substitute (verification.test_batch2_d_verification.Batch2D.test12_repeat_no_redeliver_and_substitute) ... ok
+
+======================================================================
+FAIL: test_full_chain_with_decision_pause_and_cold_handoff (stage_e.test_e2e_workbench.FullChain.test_full_chain_with_decision_pause_and_cold_handoff)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-11/backend/stage_e/test_e2e_workbench.py", line 101, in test_full_chain_with_decision_pause_and_cold_handoff
+    self.assertEqual(rep["workbench"]["remoteRefs"]["origin/task/d3-muse-validation"][:7], "7709819")
+AssertionError: '' != '7709819'
++ 7709819
+
+
+----------------------------------------------------------------------
+Ran 163 tests in 46.130s
+
+FAILED (failures=1)

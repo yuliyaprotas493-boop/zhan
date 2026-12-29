@@ -1,0 +1,22 @@
+打开快捷轮盘,buttons
+成果
+snap1,打开快捷轮盘,任务
+打开快捷轮盘,全局,buttons
+回到任务,说说我的想法,fill,buttons
+snap2,仅讨论,buttons
+snap3,返回,buttons
+菜单与对话,buttons
+打开对话 · 创作 · 脉络,buttons
+创作,buttons
+脉络,buttons
+返回上一页,stop
+打开快捷轮盘,成果,buttons
+snap4,打开快捷轮盘,任务,buttons
+snap5,请给软件增加深色模式，晚上打开不刺眼。
+查看全部想法,打开快捷轮盘,全局
+snap6,打开快捷轮盘,裁决
+菜单与对话,打开对话 · 创作 · 脉络,创作
+snap7,脉络
+snap8,返回上一页
+菜单与对话,打开对话 · 创作 · 脉络,脉络,对话
+snap9,返回上一页,stop

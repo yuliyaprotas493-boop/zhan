@@ -1,0 +1,18 @@
+ZIP e404414bc242c22d6db6e41b3eed4cc02d5ce74c364855ae17789da1f5c0d02d c724a3a848a08c8172357118b7f26dc04fe7273d g-3044c0582a
+Unsigned and foreign orders refused, pending status 404
+DELIBERATIONS_REVOKED 404
+REVOKED 404
+租用.json changed; import response 404
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-03/scripts/test_zhan_cost_discussion.py", line 194, in <module>
+    run(args.archive, args.sha256, args.case.resolve())
+  File "/opt/zhan-history/site-03/scripts/test_zhan_cost_discussion.py", line 182, in run
+    exercise(kit, data, goal, command)
+  File "/opt/zhan-history/site-03/scripts/test_zhan_cost_discussion.py", line 127, in exercise
+    negatives(api, data, cmd, path, goal)
+  File "/opt/zhan-history/site-03/scripts/test_zhan_cost_discussion.py", line 114, in negatives
+    verified(api, path)
+  File "/opt/zhan-history/site-03/scripts/test_zhan_boundary_kit.py", line 71, in verified
+    assert code == 200 and result["verdict"] == "PASS", (code, result.get("verdict"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (409, None)

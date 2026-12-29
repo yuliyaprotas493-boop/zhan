@@ -1,0 +1,42 @@
+test_do_not_omit_any_other_demands (stage_e.test_natural_order.NaturalOrder.test_do_not_omit_any_other_demands) ... ok
+test_only_the_whole_approved_batch (stage_e.test_natural_order.NaturalOrder.test_only_the_whole_approved_batch) ... ok
+test_route_checks_both_the_scope_and_actual_plan_and_replays_once (stage_e.test_natural_order.NaturalOrder.test_route_checks_both_the_scope_and_actual_plan_and_replays_once) ... ok
+test_changed_input_identity (stage_e.test_project_queue.Orders.test_changed_input_identity) ... ok
+test_checklist_requires_a_single_unambiguous_line_per_path (stage_e.test_project_queue.Orders.test_checklist_requires_a_single_unambiguous_line_per_path) ... ok
+test_cold_restart_and_retry (stage_e.test_project_queue.Orders.test_cold_restart_and_retry) ... ok
+test_full_claim_before_submit_and_no_authority_upgrade (stage_e.test_project_queue.Orders.test_full_claim_before_submit_and_no_authority_upgrade) ... ok
+test_lost_claim_does_not_grant_another_order (stage_e.test_project_queue.Orders.test_lost_claim_does_not_grant_another_order) ... ok
+test_lost_settlement_stops_subsequent_dispatch (stage_e.test_project_queue.Orders.test_lost_settlement_stops_subsequent_dispatch) ... ok
+test_missing_ledger_does_not_create_new_registration (stage_e.test_project_queue.Orders.test_missing_ledger_does_not_create_new_registration) ... ok
+test_missing_raw_evidence_stops_subsequent_dispatch (stage_e.test_project_queue.Orders.test_missing_raw_evidence_stops_subsequent_dispatch) ... ok
+test_pause_before_first_dispatch_and_revocation_before_resume (stage_e.test_project_queue.Orders.test_pause_before_first_dispatch_and_revocation_before_resume) ... ok
+test_replay_cannot_lock_empty_goal_directory_before_original_writer (stage_e.test_project_queue.Orders.test_replay_cannot_lock_empty_goal_directory_before_original_writer) ... ok
+test_resumes_only_missing_units_after_fully_settled_wave (stage_e.test_project_queue.Orders.test_resumes_only_missing_units_after_fully_settled_wave) ... ok
+test_unknown_state_stops_advance (stage_e.test_project_queue.Orders.test_unknown_state_stops_advance) ... ok
+test_confirmation_binds_original_intent_and_project (stage_e.test_intent_preview.IntentPreview.test_confirmation_binds_original_intent_and_project) ... ok
+test_preview_has_no_execution_and_confirmed_order_replays_once (stage_e.test_intent_preview.IntentPreview.test_preview_has_no_execution_and_confirmed_order_replays_once) ... ok
+test_revoked_between_preview_and_submission (stage_e.test_intent_preview.IntentPreview.test_revoked_between_preview_and_submission) ... ok
+test_scope_expansion_and_unapproved_fields (stage_e.test_intent_preview.IntentPreview.test_scope_expansion_and_unapproved_fields) ... ok
+test_keeps_request_separate_through_restart_and_revision (stage_e.test_unmatched_wish.UnmatchedWish.test_keeps_request_separate_through_restart_and_revision) ... ok
+test_rejects_wrong_routes_without_changing_a_normal_note (stage_e.test_unmatched_wish.UnmatchedWish.test_rejects_wrong_routes_without_changing_a_normal_note) ... ok
+test_exact_goal_and_receipts (verification.test_review_mandate.Mandate.test_exact_goal_and_receipts) ... ok
+test_first_wave_is_exact_and_unsigned (verification.test_review_mandate.Mandate.test_first_wave_is_exact_and_unsigned) ... ok
+test_limited_offer_cannot_consume_another_order (verification.test_review_mandate.Mandate.test_limited_offer_cannot_consume_another_order) ... ok
+test_links_and_hidden_materials (verification.test_review_mandate.Mandate.test_links_and_hidden_materials) ... ok
+test_target_role_scope_and_term (verification.test_review_mandate.Mandate.test_target_role_scope_and_term) ... ok
+test_unrecognized_public_declaration (verification.test_review_mandate.Mandate.test_unrecognized_public_declaration) ... ok
+test_wave_dependency_order (verification.test_review_mandate.Mandate.test_wave_dependency_order) ... ok
+test_handover_before_review_and_busy_or_paused_goal (verification.test_review_live.Live.test_handover_before_review_and_busy_or_paused_goal) ... ok
+test_ledger_commit_during_read (verification.test_review_live.Live.test_ledger_commit_during_read) ... ok
+test_live_wal_two_orders_shared_registry_and_offline_parity (verification.test_review_live.Live.test_live_wal_two_orders_shared_registry_and_offline_parity) ... ok
+test_material_change_before_and_during_read (verification.test_review_live.Live.test_material_change_before_and_during_read) ... ok
+test_missing_registration_or_unsafe_journal (verification.test_review_live.Live.test_missing_registration_or_unsafe_journal) ... ok
+test_quotes_original_receipts_and_withdrawal (verification.test_review_live.Live.test_quotes_original_receipts_and_withdrawal) ... ok
+test_settlement_and_bindings_are_checked_against_active_wal (verification.test_review_live.Live.test_settlement_and_bindings_are_checked_against_active_wal) ... ok
+test_unbound_member_and_missing_context_never_create_a_database (verification.test_review_live.Live.test_unbound_member_and_missing_context_never_create_a_database) ... ok
+test_unsupported_order_and_unresolved_meta (verification.test_review_live.Live.test_unsupported_order_and_unresolved_meta) ... ok
+
+----------------------------------------------------------------------
+Ran 37 tests in 67.652s
+
+OK

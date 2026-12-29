@@ -1,0 +1,19 @@
+{
+  "goal": "g-eb632de41c",
+  "trial": "57c76801e6b6ead75237a64083433a72af2b75f588fc192b2055d959b2ca6590",
+  "round": 1,
+  "original": "我想把讨论里自己写的想法发给家人，能让我一下就复制这段话吗？别把绽的建议也带上。",
+  "files": [
+    {
+      "path": "src/stage-e-genui/v9/DiscussionSheet.tsx",
+      "before": "44f5260f1358ee10321d1b50492ad528e3f5f3c602312a2a175c6614bbb0a7f8",
+      "after": "67f456b6a07e196c28cd4f9ca78df6ce7bc66a738e8c43132b9a8180d1edd455"
+    }
+  ],
+  "reviewSignatures": 1,
+  "historyWaves": 1,
+  "manifest": null,
+  "evidence": "097027986f31832ebdce018ac39de67a08c3db870ec1f2953194e4c3e4831352",
+  "package": "d3565fb8b55d48deb37fa0227a2c0a1ce5b3486013834c287d44bb1d817471cd"
+}
+已核对离线记录和交付字节。当前权限、实时账本与本人签收仍须在原工作台核实。

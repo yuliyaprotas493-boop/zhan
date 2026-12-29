@@ -1,0 +1,18 @@
+[
+  {
+    "revision": "43592b83a822a32333cc0d439b438cd15027587e",
+    "archive": "a9f45a77fe67c71293298d5a204b6e00103db61cf99f9a3b5f4b84214a15257f",
+    "archiveBytes": 4568774,
+    "manifest": "ea6f0714d9be77996a2fc030089f5a56a253848c872d03fd5bd319692a2452b7",
+    "verifiedFiles": 259,
+    "binaries": 4
+  },
+  {
+    "revision": "f2b2b03e5c0493195a7198929e069bdb9d0665dd",
+    "archive": "c9358718e4f95fa5904f84568500c247a352c3b091d1eea3ba49f73c9f312396",
+    "archiveBytes": 4572406,
+    "manifest": "44d4a18adc7068cfa234367fcd120c111dcbcc505ddd889f262603839d5c549d",
+    "verifiedFiles": 259,
+    "binaries": 4
+  }
+]

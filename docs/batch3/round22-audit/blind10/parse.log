@@ -1,0 +1,12 @@
+proposal-1-3 662af4fc8da7eb02417c73e2b7b66ad8adce01f8c26f3abd71aed9b80aafe0b2
+L01 254               <span className="v9-pref-label">主题</span>
+L08 201                   if (e.key === "ArrowDown") {
+5.9.3 7 [
+  [ { line: 205, character: 20 }, 1005 ],
+  [ { line: 205, character: 28 }, 1003 ],
+  [ { line: 206, character: 38 }, 1005 ]
+]
+proposal-1-4 2625a228dff8342c07aff5e9d67405d24df920f153d7e9059e3fb693a7f5907f
+L01 254               <span className="v9-pref-label">主题</span>
+L08 201                   if (e.key === "ArrowDown") {
+Rejected duplicate anchor L08 201

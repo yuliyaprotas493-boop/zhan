@@ -1,0 +1,472 @@
+{
+  "scenario": "baseline",
+  "mode": "new",
+  "width": 390,
+  "revision": "43592b83a822a32333cc0d439b438cd15027587e",
+  "sha256": "a9f45a77fe67c71293298d5a204b6e00103db61cf99f9a3b5f4b84214a15257f",
+  "criteria": "e5aa008d9c7fa7b5dbd27fb9431173d96b99e2fa4ae348fc53ec8c454c5ac7b2",
+  "program": {
+    "run.py": "fb9a9c7087d889a82cbf07ee5b8629c9188c134ece7a14a0f47a9c3948765046",
+    "exercise.py": "55cdd37bcd91848596e77c16cfa63ab688dc4d3e957af9ab0ea0502a77658b39"
+  },
+  "manifest": "ea6f0714d9be77996a2fc030089f5a56a253848c872d03fd5bd319692a2452b7",
+  "browser": "156.0.8078.79",
+  "assets": {
+    "labels.py": "274e1653c40943d6966b58b630b1b1d982d2279aab1e2abbe336e8fe1ca95ee0",
+    "tests/test_labels.py": "48f5e9253de916feb0cf325a285ea94eb12e3b6da7d00e74995798696900e338",
+    "README.md": "7bc68eb846c0f67edce68fd312457c83e86aed08b33238e04162f8aeac337744"
+  },
+  "actions": {
+    "setup": [
+      [
+        "click",
+        "说说我的想法"
+      ],
+      [
+        "click",
+        "仅讨论"
+      ],
+      [
+        "click",
+        "返回工作台"
+      ],
+      [
+        "click",
+        "记一件事"
+      ],
+      [
+        "click",
+        "仅讨论"
+      ],
+      [
+        "click",
+        "修改想法"
+      ],
+      [
+        "click",
+        "按新方向考虑"
+      ],
+      [
+        "click",
+        "添加做法"
+      ],
+      [
+        "click",
+        "加入比较"
+      ],
+      [
+        "click",
+        "返回工作台"
+      ],
+      [
+        "click",
+        "标签计数忽略空字符串，保留重复项，补一条测试。"
+      ],
+      [
+        "click",
+        "查看讨论"
+      ]
+    ],
+    "dispatch": [
+      [
+        "click",
+        "工程项目"
+      ],
+      [
+        "click",
+        "新建工程"
+      ],
+      [
+        "fill",
+        "项目名称"
+      ],
+      [
+        "fill",
+        "工单上限"
+      ],
+      [
+        "directory",
+        "选择源码目录"
+      ],
+      [
+        "public",
+        "工程作者公开身份"
+      ],
+      [
+        "public",
+        "独审员公开身份"
+      ],
+      [
+        "click",
+        "核对授权范围"
+      ],
+      [
+        "confirm",
+        "授权并新建工程"
+      ],
+      [
+        "click",
+        "从个人空间选择"
+      ],
+      [
+        "click",
+        "标签计数忽略空字符串，保留重复项，补一条测试。"
+      ],
+      [
+        "confirm",
+        "交办这句话"
+      ]
+    ],
+    "restart": [
+      [
+        "click",
+        "工程项目"
+      ],
+      [
+        "click",
+        "标签计数工具"
+      ],
+      [
+        "confirm",
+        "确认打开工程"
+      ]
+    ]
+  },
+  "network": [
+    [
+      "setup",
+      "POST",
+      "launch"
+    ],
+    [
+      "setup",
+      "response",
+      "launch",
+      200
+    ],
+    [
+      "setup",
+      "POST",
+      "deliberations"
+    ],
+    [
+      "setup",
+      "response",
+      "deliberations",
+      200
+    ],
+    [
+      "setup",
+      "GET",
+      "project-shelf/follow-ups"
+    ],
+    [
+      "setup",
+      "GET",
+      "project-shelf/follow-ups"
+    ],
+    [
+      "setup",
+      "POST",
+      "deliberations"
+    ],
+    [
+      "setup",
+      "response",
+      "deliberations",
+      200
+    ],
+    [
+      "setup",
+      "GET",
+      "project-shelf/follow-ups"
+    ],
+    [
+      "setup",
+      "POST",
+      "deliberations/events"
+    ],
+    [
+      "setup",
+      "response",
+      "deliberations/events",
+      200
+    ],
+    [
+      "setup",
+      "GET",
+      "project-shelf/follow-ups"
+    ],
+    [
+      "setup",
+      "POST",
+      "deliberations/events"
+    ],
+    [
+      "setup",
+      "response",
+      "deliberations/events",
+      200
+    ],
+    [
+      "setup",
+      "GET",
+      "project-shelf/follow-ups"
+    ],
+    [
+      "setup",
+      "GET",
+      "project-shelf/follow-ups"
+    ],
+    [
+      "setup",
+      "GET",
+      "project-shelf/follow-ups"
+    ],
+    [
+      "setup",
+      "GET",
+      "project-shelf/follow-ups"
+    ],
+    [
+      "setup",
+      "GET",
+      "project-shelf/follow-ups"
+    ],
+    [
+      "dispatch",
+      "GET",
+      "project-shelf"
+    ],
+    [
+      "dispatch",
+      "POST",
+      "project-shelf/preview"
+    ],
+    [
+      "dispatch",
+      "response",
+      "project-shelf/preview",
+      200
+    ],
+    [
+      "dispatch",
+      "POST",
+      "project-shelf/create"
+    ],
+    [
+      "dispatch",
+      "response",
+      "project-shelf/create",
+      200
+    ],
+    [
+      "dispatch",
+      "POST",
+      "launch"
+    ],
+    [
+      "dispatch",
+      "response",
+      "launch",
+      200
+    ],
+    [
+      "dispatch",
+      "GET",
+      "personal-intake"
+    ],
+    [
+      "dispatch",
+      "GET",
+      "personal-intake/selected"
+    ],
+    [
+      "dispatch",
+      "POST",
+      "personal-intake/selected"
+    ],
+    [
+      "dispatch",
+      "response",
+      "personal-intake/selected",
+      200
+    ],
+    [
+      "restart",
+      "POST",
+      "launch"
+    ],
+    [
+      "restart",
+      "response",
+      "launch",
+      200
+    ],
+    [
+      "restart",
+      "GET",
+      "project-shelf/follow-ups"
+    ],
+    [
+      "restart",
+      "GET",
+      "project-shelf"
+    ],
+    [
+      "restart",
+      "GET",
+      "project-shelf/id"
+    ],
+    [
+      "restart",
+      "POST",
+      "project-shelf/reopen"
+    ],
+    [
+      "restart",
+      "response",
+      "project-shelf/reopen",
+      200
+    ],
+    [
+      "restart",
+      "POST",
+      "launch"
+    ],
+    [
+      "restart",
+      "response",
+      "launch",
+      200
+    ]
+  ],
+  "sessions": [
+    {
+      "readyMs": 6741,
+      "liveDispatch": false,
+      "exit": 0
+    },
+    {
+      "readyMs": 1180,
+      "liveDispatch": false,
+      "exit": 0
+    }
+  ],
+  "publicIdentitySha256": {
+    "engineer": "4f325d166c0cc85d63f0fabab152f99520c7bb72caff8c69500d9d2e743e77ea",
+    "reviewer": "d7c643938d421359bee13590ff9615f5d3681388a8a130663080d08d22e59dd5"
+  },
+  "detailButtons": [
+    "修改想法",
+    "工程项目",
+    "复制我的想法",
+    "隐藏列表预览",
+    "回答这个问题",
+    "补材料",
+    "考虑这个",
+    "添加做法",
+    "暂时放下",
+    "撤回讨论",
+    "返回"
+  ],
+  "saved": {
+    "revised": true,
+    "discussion": true,
+    "other": true
+  },
+  "defaultLimit": 1,
+  "balanceAtDispatch": 2,
+  "panelAtDispatch": "核对授权范围\n标签计数工具\n\n确认后把以下副本保存到本机工程。原文件不会改变。\n\n工单上限 2 张，剩余 2 张。每版最多改 3 份副本。\n\n主工作台没有模型调用或付费额度。工程作者和独审方的外部费用未知。\n\n源码范围 · 3 份\n查看文件摘要\nREADME.md\n50 字节\nlabels.py\n49 字节\ntests/test_labels.py\n104 字节\n\n请对照双方各自提供的公开身份，核对成员、家族和完整公钥。\n\n工程作者　fixture-engineer\n\n家族　test-engineer\n\n身份编号　engineer-fabcee79c33e76ba599e8df5ccd8e805\n\n公钥　bdc29264220f2e1ef2e4f15e4a8cada4e289eeeda9e39fd72db598626bc299d0\n\n独审员　fixture-reviewer\n\n家族　test-reviewer\n\n身份编号　reviewer-83bbdb6541cc6bb767dfb6c4e0557c9f\n\n公钥　4443e1feae39985ee67c1fcb97ea76b2b0c463fe83e7029fd0350e187864da69\n\n打开工程不会转交讨论或新增工单。要交办一句原话，打开后点「＋」里的「从个人空间选择」。\n\n取消\n授权并新建工程",
+  "previewNoContents": true,
+  "suppliedExactSources": true,
+  "empty": {
+    "dispatch": {
+      "limit": 2,
+      "goals": []
+    }
+  },
+  "pickerChoices": 2,
+  "confirmation": "确认交办的原话\n\n标签计数忽略空字符串，保留重复项，补一条测试。\n\n这条想法改写过，只交办当前版本。其他想法、讨论记录和提醒都留在个人空间。输入框里的草稿不会提交。\n\n工程项目　标签计数工具 · p-6195e51acfc1ee5f83edd98e\n\n工程作者　fixture-engineer\n\n独审员　fixture-reviewer\n\n共 3 份源码，每版最多改 3 份副本。原件不变。\n\n查看授权文件\n\n工单额度 2 张，剩余 2 张。本次占用 1 张。\n\n主工作台没有模型调用或付费额度。工程作者和独审方的外部费用未知。\n\n返回\n重新选择\n交办这句话",
+  "visibleTask": true,
+  "commissioned": true,
+  "localText": false,
+  "calls": 0,
+  "liveDispatch": false,
+  "goal": "g-1f9fb60bd0",
+  "order": "7e903417c4c9b466fad36190a0f61809f9124564831ded429d7f96ac29b4275f",
+  "orders": [
+    {
+      "limit": 2,
+      "goals": [
+        {
+          "goal": "g-1f9fb60bd0",
+          "stage": "等待工程作者 · 第 1 轮"
+        }
+      ]
+    },
+    {
+      "limit": 2,
+      "goals": [
+        {
+          "goal": "g-1f9fb60bd0",
+          "stage": "等待工程作者 · 第 1 轮"
+        }
+      ]
+    },
+    {
+      "limit": 2,
+      "goals": [
+        {
+          "goal": "g-1f9fb60bd0",
+          "stage": "等待工程作者 · 第 1 轮"
+        }
+      ]
+    }
+  ],
+  "grants": 0,
+  "ownerAccepted": false,
+  "independentReview": false,
+  "sourcesIntact": true,
+  "checkedProjectFiles": 28,
+  "otherMarkersFound": false,
+  "balanceAtRestart": 1,
+  "panelAtRestart": "核对授权范围\n标签计数工具\n\n重新打开会沿用原授权，之前交办的工作可能继续。工单额度不会重置。\n\n工单上限 2 张，剩余 1 张。每版最多改 3 份副本。\n\n主工作台没有模型调用或付费额度。工程作者和独审方的外部费用未知。\n\n源码范围 · 3 份\n查看文件摘要\nREADME.md\n50 字节\nlabels.py\n49 字节\ntests/test_labels.py\n104 字节\n\n请对照双方各自提供的公开身份，核对成员、家族和完整公钥。\n\n工程作者　fixture-engineer\n\n家族　test-engineer\n\n身份编号　engineer-fabcee79c33e76ba599e8df5ccd8e805\n\n公钥　bdc29264220f2e1ef2e4f15e4a8cada4e289eeeda9e39fd72db598626bc299d0\n\n独审员　fixture-reviewer\n\n家族　test-reviewer\n\n身份编号　reviewer-83bbdb6541cc6bb767dfb6c4e0557c9f\n\n公钥　4443e1feae39985ee67c1fcb97ea76b2b0c463fe83e7029fd0350e187864da69\n\n打开工程不会转交讨论或新增工单。要交办一句原话，打开后点「＋」里的「从个人空间选择」。\n\n取消\n确认打开工程",
+  "stableAfterRestart": true,
+  "checkout": {
+    "order": "7e903417c4c9b466fad36190a0f61809f9124564831ded429d7f96ac29b4275f",
+    "round": 1,
+    "original": "标签计数忽略空字符串，保留重复项，补一条测试。",
+    "previous": null,
+    "files": 3,
+    "assets": {
+      "README.md": "7bc68eb846c0f67edce68fd312457c83e86aed08b33238e04162f8aeac337744",
+      "labels.py": "274e1653c40943d6966b58b630b1b1d982d2279aab1e2abbe336e8fe1ca95ee0",
+      "tests/test_labels.py": "48f5e9253de916feb0cf325a285ea94eb12e3b6da7d00e74995798696900e338"
+    },
+    "goal": "g-1f9fb60bd0",
+    "reviewerChecked": true,
+    "otherMarkersFound": false
+  },
+  "passed": true,
+  "counts": {
+    "setup": {
+      "clicks": 12,
+      "confirmations": 0,
+      "reselected": 1,
+      "fields": 0
+    },
+    "dispatch": {
+      "clicks": 7,
+      "confirmations": 2,
+      "reselected": 1,
+      "fields": 5
+    },
+    "restart": {
+      "clicks": 3,
+      "confirmations": 1,
+      "reselected": 0,
+      "fields": 0
+    }
+  }
+}

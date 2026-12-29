@@ -1,0 +1,19 @@
+{
+  "goal": "g-4f3d3a114c",
+  "trial": "58c9a0a7b9ec11a9854b3aaa8bb8e8ad0e1df1a0dc9ca9e05a64535d66298366",
+  "round": 1,
+  "original": "我在电脑上写完想法后，能不能按 Ctrl 加回车就直接进入仅讨论，不用再去点鼠标？",
+  "files": [
+    {
+      "path": "src/stage-e-genui/v9/Wishes.tsx",
+      "before": "e5c06c99d4d1695ef2b9250edabba7e1a250b54a3662d77e0041ba09f6758919",
+      "after": "a426cf412242defdca801d17cc5a598b49d1bba6dec74ec7fb089b83ababa7ab"
+    }
+  ],
+  "reviewSignatures": 1,
+  "historyWaves": 1,
+  "manifest": null,
+  "evidence": "da12ee18167531d0a107f16a93ff0a4c89a877636879ce33c1b294f05d755439",
+  "package": "3ae696161300816366a5f2f822ffe222b5b39dcd5c682e2f8c312579b368b3b6"
+}
+已核对离线记录和交付字节。当前权限、实时账本与本人签收仍须在原工作台核实。

@@ -1,0 +1,155 @@
+{
+  "start": "2026-12-29T04:21:42.519+00:00",
+  "case": "existing",
+  "width": 1280,
+  "height": 900,
+  "fixture": true,
+  "sessions": [
+    {
+      "readyMs": 7345,
+      "exit": 0
+    }
+  ],
+  "actions": [
+    {
+      "phase": "prepare",
+      "kind": "navigate",
+      "label": "工程项目",
+      "time": "2026-12-29T04:22:21.419+00:00"
+    },
+    {
+      "phase": "prepare",
+      "kind": "navigate",
+      "label": "新建工程",
+      "time": "2026-12-29T04:22:22.274+00:00"
+    },
+    {
+      "phase": "prepare",
+      "kind": "type",
+      "label": "项目名称",
+      "time": "2026-12-29T04:22:22.467+00:00"
+    },
+    {
+      "phase": "prepare",
+      "kind": "type",
+      "label": "工单上限",
+      "time": "2026-12-29T04:22:22.677+00:00"
+    },
+    {
+      "phase": "prepare",
+      "kind": "file",
+      "label": "选择源码目录",
+      "time": "2026-12-29T04:22:22.903+00:00"
+    },
+    {
+      "phase": "prepare",
+      "kind": "file",
+      "label": "工程作者公开身份",
+      "time": "2026-12-29T04:22:23.080+00:00"
+    },
+    {
+      "phase": "prepare",
+      "kind": "file",
+      "label": "独审员公开身份",
+      "time": "2026-12-29T04:22:23.199+00:00"
+    },
+    {
+      "phase": "prepare",
+      "kind": "navigate",
+      "label": "核对授权范围",
+      "time": "2026-12-29T04:22:23.960+00:00"
+    }
+  ],
+  "requests": [
+    {
+      "time": "2026-12-29T04:22:19.036+00:00",
+      "op": "launch",
+      "status": 200
+    }
+  ],
+  "screens": {
+    "00-interrupted": {
+      "time": "2026-12-29T04:22:41.117+00:00",
+      "documentOverflow": 0,
+      "text": [
+        "全部想法",
+        "工程项目",
+        "",
+        "未能核对文件或授权，已清除选择。请检查应用和授权后再试。",
+        "",
+        "返回"
+      ]
+    }
+  },
+  "blocked": [
+    "POST"
+  ],
+  "pageErrors": [],
+  "commands": [
+    {
+      "command": "check",
+      "exit": 0,
+      "time": "2026-12-29T04:21:46.011+00:00"
+    },
+    {
+      "command": "identity",
+      "exit": 0,
+      "time": "2026-12-29T04:21:50.156+00:00"
+    },
+    {
+      "command": "identity",
+      "exit": 0,
+      "time": "2026-12-29T04:21:52.369+00:00"
+    }
+  ],
+  "package": {
+    "mode": "linux-project-v1",
+    "revision": "f8aff785b73ae9bdb9d6e6f9e7421ada5cb565ff",
+    "manifestSha256": "ca3d57d28e7afe286dbc7e1b82edb3be5762ebcaf2d806272603a8243b507d06",
+    "files": 259
+  },
+  "archiveSha256": "44c747c7ec1054493516007c14f20ce3f408ffd05981c43c3779af1cdb31bfe7",
+  "sources": {
+    "README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+    "src/title.ts": "82976b728b3da73f92e36f02d9b81f163f4142ece92619036b070cd2594c6cf6"
+  },
+  "fixtureFiles": {
+    "src/title.ts": "export const label = '月报';\n",
+    "README.md": "Weekly report labels.\n"
+  },
+  "wish": "把报表标题中的「月报」改为「周报」，保留英文说明。",
+  "title": "晨间报表",
+  "testPublicKeys": {
+    "engineer": "2ff9b90d1264b6e86bdaa34651f4b1ea952bc576a5fb8c60f6815f0e3b4b9c85",
+    "reviewer": "35548626c180c080546cfd5874f16dc592a5fdc2b3a3f6808bb087b881f79e7b"
+  },
+  "counts": {
+    "prepare": {
+      "buttons": 3,
+      "navigation": 3,
+      "confirmations": 0,
+      "choices": 3,
+      "fields": 2
+    }
+  },
+  "buttonsFromHome": 0,
+  "buttonsFromSavedIdea": 0,
+  "time": "2026-12-29T04:22:43.273+00:00",
+  "browser": "156.0.8078.79",
+  "interrupted": {
+    "type": "TimeoutError",
+    "trace": [
+      "route.py:309:run",
+      "route.py:281:scenario",
+      "route.py:184:register",
+      "route.py:138:click",
+      "_generated.py:20539:wait_for",
+      "_sync_base.py:115:_sync",
+      "_locator.py:748:wait_for",
+      "_frame.py:394:wait_for_selector",
+      "_connection.py:76:send",
+      "_connection.py:632:wrap_api_call"
+    ],
+    "reason": "Locator.wait_for: Timeout 16000ms exceeded."
+  }
+}

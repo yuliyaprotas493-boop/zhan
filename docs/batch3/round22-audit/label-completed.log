@@ -1,0 +1,23 @@
+Settled proposal-1-1 decision 191 8c25a7d731a465cedd9e6f64c4b0177dddb46b6cef3c59ede839b85232b35934
+Settled proposal-1-2 architecture 339 e2c35d65fc1191dee820b000286a591c5ecc6e725b6e389e57194200280dbfee
+Settled proposal-1-3 engineering 197 0dd1e605b84e5e1243d2acd57ef70623e2afbd684ee42a28b02d255e07d6fb65
+Static source matched option label 95, original constraint 113, submit 148 加入比较
+Verified signed trial ef19d082c6854a1bdf5f006375a374922393d7cc1a142b19a9bb47f9a2472118 revise b7faf1002c0f2eb5739691af439c70ebb0432e9d6dc23de257d3a3240cbaee6e
+Settled proposal-2-1 decision 333 d178811b2a0e8adf76f6780e58293b80caa419479cc9c3f6b9ebfb6a2fcb8974
+Settled proposal-2-2 architecture 496 32b3e103409f0279a18c0468e2e509a5832827aca40181ea632a7466dc624dba
+Settled proposal-2-3 engineering 342 1f60c5ecf805997007f3e757655159e488ee5f7bd93f73df7090e0edbe463595
+Static source matched option label 95, original constraint 113, submit 148 加入比较
+Static source matched option label 95, original constraint 113, submit 148 加入比较
+Verified signed trial ba89bfdca86281548b4d930d5a5335c5b508cfa4d4c360e85ca980c0e0b288bd pass 7f2b6fa2c08726526a1b48d8695ab679b0c882f140e76077a72ea5c2b3176f6a
+Verified written unit file-1 d76f97bf1b5942af3fb08fa858825678b03d35190e9e857e9ae85f9165e3806f b41827292804d2b3576bdfb86dd5d14df5991bd077e24ba342ca870fdef525da
+Reconstructed request 5486faf1e839cd15bc44134ecc6dd34e16688c5aa687b7247426fa767950dc42 No signature or acceptance issued.
+5486faf1e839cd15bc44134ecc6dd34e16688c5aa687b7247426fa767950dc42  5486faf1e839cd15bc44134ecc6dd34e16688c5aa687b7247426fa767950dc42.json
+f69cb13fcc4c6fe10a3c2d79e4cdff553eef895650d4c557fa49cff3ba2c4360  5486faf1e839cd15bc44134ecc6dd34e16688c5aa687b7247426fa767950dc42.sig
+{"at": 1798297421, "goalId": "g-af8b578604", "kind": "delegated_reviewed", "session": "979d4311", "unitId": "file-1", "invocationId": "i-1332cf394e0745c19cfc8e07180ea758"}
+{"at": 1798297424, "goalId": "g-af8b578604", "kind": "goal_completed", "session": "979d4311"}
+{'verdict': 'PASS', 'task_passed': True, 'integrity_passed': True}
+report SHA256 301d958b0f860c351b7a7b865606efb7f7091a5aa6f89dbb3bf6ad9c38d91f5b
+5486faf1e839cd15bc44134ecc6dd34e16688c5aa687b7247426fa767950dc42 file-1 work/g-af8b578604/candidate/src/stage-e-genui/v9/DiscussionSheet.tsx b41827292804d2b3576bdfb86dd5d14df5991bd077e24ba342ca870fdef525da
+Verified 64 bytes f69cb13fcc4c6fe10a3c2d79e4cdff553eef895650d4c557fa49cff3ba2c4360
+history count 7
+[('proposal', 191, 'settled', 'settled', 0, None), ('proposal', 339, 'settled', 'settled', 0, None), ('proposal', 197, 'settled', 'settled', 0, None), ('proposal', 333, 'settled', 'settled', 0, None), ('proposal', 496, 'settled', 'settled', 0, None), ('proposal', 342, 'settled', 'settled', 0, None), ('execution', 0, 'settled', 'settled', 0, None)]

@@ -1,0 +1,20 @@
+Hand-authored release only. Independent Chromium using unchanged blind4/check.py. No generated trial involved.
+9c142de55f849aaa2452efb6b48a5c904446469d3d412d486198b5cb5ac1a4a5  zhan-v9-80030e8.zip
+Revision 80030e8d4582352c81447d828b53b6a563400ffa manifest SHA256 a410b62e67b306a136b06fda7f5e1fab7565302ec7ee1d073f73d4c7416c9d4f
+Chromium 156.0.8078.79 viewport 390 844
+Saved ['去楼下花园']
+'' ['加入比较', '取消', '加入比较'] hint False
+'去楼下花园' ['加入比较', '', '这个做法已加入比较，请换个做法。', '', '取消', '加入比较'] hint True
+'  去楼下花园 ' ['加入比较', '', '这个做法已加入比较，请换个做法。', '', '取消', '加入比较'] hint True
+'' ['加入比较', '取消', '加入比较'] hint False
+'去河边公园' ['加入比较', '取消', '加入比较'] hint False
+Saved ['去楼下花园', '去河边公园']
+Revision 80030e8d4582352c81447d828b53b6a563400ffa manifest SHA256 a410b62e67b306a136b06fda7f5e1fab7565302ec7ee1d073f73d4c7416c9d4f
+Chromium 156.0.8078.79 viewport 1366 844
+Saved ['去楼下花园']
+'' ['加入比较', '取消', '加入比较'] hint False
+'去楼下花园' ['加入比较', '', '这个做法已加入比较，请换个做法。', '', '取消', '加入比较'] hint True
+'  去楼下花园 ' ['加入比较', '', '这个做法已加入比较，请换个做法。', '', '取消', '加入比较'] hint True
+'' ['加入比较', '取消', '加入比较'] hint False
+'去河边公园' ['加入比较', '取消', '加入比较'] hint False
+Saved ['去楼下花园', '去河边公园']

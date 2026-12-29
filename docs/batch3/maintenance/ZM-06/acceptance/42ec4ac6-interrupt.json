@@ -1,0 +1,268 @@
+{
+  "package": "b80ecf338752dc2011a606de2e3a8ac2d10ed1834c41e488e5701e6442569334",
+  "manifest": "f3444aedb799b722c7341f3ef70cf433de7fb30df8c28d614b220aac9a6b3e19",
+  "case": "guide.json",
+  "first": {
+    "width": 390,
+    "readyMs": 9869,
+    "exit": 0
+  },
+  "restart": {
+    "width": 1280,
+    "readyMs": 3723,
+    "exit": 0
+  },
+  "revision": "42ec4ac60b4fa56c50605b5e6cdd63363b3fa0c0",
+  "browser": "156.0.8078.79",
+  "scope": [
+    "全部想法",
+    "新建工程",
+    "交办方式",
+    "普通受托工程",
+    "本机文字修订",
+    "",
+    "只做逐字替换，例如「把“旧称”全部改成“新称”」。每单从初始副本开始，最多改 4 份，共替换 1 至 4096 处。",
+    "",
+    "交办后，只要应用还在运行此工程，关掉网页也会自动处理。退出应用会暂停。原件只读，不联网、不调用模型、不扣费。",
+    "",
+    "项目名称",
+    "工单上限",
+    "",
+    "请指定整个项目允许交办的总数，1 至 64 张。重新打开不会补充额度。",
+    "",
+    "可以改哪些文件？",
+    "",
+    "仅限 .txt、.md、.markdown、.rst 和 .json。JSON 只改字符串值，不能改字段名。",
+    "",
+    "只选你有权交给工程的源码副本。请移除密钥、私人资料、隐藏文件和构建产物。",
+    "",
+    "可选 1 至 99 份 UTF-8 文本，每份最多 2 MiB，共 4 MiB 以内。重新选择会替换上一批。",
+    "",
+    "选择源码文件",
+    "选文件",
+    "未选择",
+    "选择源码目录",
+    "选目录",
+    "未选择",
+    "",
+    "多层目录请直接选文件夹，保留子目录结构。",
+    "",
+    "两个本机程序分开工作",
+    "",
+    "施工程序只改副本。独立复核程序逐字比对全部文件，只检查是否按原话替换、有无其他改动。",
+    "",
+    "两者各有长期身份和公钥，下一步可核对，无需上传。复核不含人工、模型或代码语义审查。签收和允许复用仍由你决定。",
+    "",
+    "下一步只向本机核对项目设置、公开身份、文件名、大小和摘要。确认授权后才传送源码副本。",
+    "",
+    "取消",
+    "核对授权范围"
+  ],
+  "selected": [
+    [
+      "README.md",
+      18899
+    ],
+    [
+      "maintenance/README.md",
+      1859
+    ],
+    [
+      "maintenance/ZM-05/README.md",
+      5478
+    ],
+    [
+      "maintenance/ZM-05/acceptance/README.md",
+      5184
+    ]
+  ],
+  "authorization": [
+    "全部想法",
+    "核对授权范围",
+    "绽的本机使用说明",
+    "",
+    "确认后把以下副本保存到本机工程。原文件不会改变。",
+    "",
+    "工单上限 1 张，剩余 1 张。每版最多改 4 份副本。",
+    "",
+    "本机文字修订只按原话逐字替换。每单从初始副本开始，原件只读。交办后，应用运行此工程时会自动施工和复核。",
+    "",
+    "只检查替换是否准确、其余内容是否保留，不含人工、模型或代码语义审查。全程不联网、不调用模型、不扣费。",
+    "",
+    "源码范围 · 4 份",
+    "README.md",
+    "18,899 字节",
+    "maintenance/README.md",
+    "1,859 字节",
+    "maintenance/ZM-05/README.md",
+    "5,478 字节",
+    "maintenance/ZM-05/acceptance/README.md",
+    "5,184 字节",
+    "",
+    "请核对两个程序各自的长期公开身份和完整公钥。签收和允许复用仍由你决定。",
+    "",
+    "施工程序　local-text-editor",
+    "",
+    "家族　rust-text-edit-v1",
+    "",
+    "身份编号　engineer-1a7eee92c45e6f726b63e9fa2d1330df",
+    "",
+    "公钥　0fdbedbb3275c0b454b2e7a04db060ae541a898c314292116f4b7ee235772050",
+    "",
+    "独立复核程序　local-text-auditor",
+    "",
+    "家族　python-text-check-v1",
+    "",
+    "身份编号　reviewer-0141b3c9ec2e053b007d13a4dcc7b473",
+    "",
+    "公钥　8551f3fdc6d1946e9b05b08f53af8c13fe1bcb5ed5a134aea40516ac4c2c4876",
+    "",
+    "打开工程不会转交讨论或新增工单。要交办一句原话，打开后点「＋」里的「从个人空间选择」。",
+    "",
+    "取消",
+    "授权并新建工程"
+  ],
+  "createMs": 54476,
+  "before": {
+    "limit": 1,
+    "goals": []
+  },
+  "confirmation": [
+    "确认交办的原话",
+    "",
+    "把「私有终端」统一改成「仅本人可见的终端」。",
+    "",
+    "只交办上面这句话。其他想法、讨论记录和提醒都留在个人空间。输入框里的草稿不会提交。",
+    "",
+    "工程项目　绽的本机使用说明 · p-0eb91bc3eac6f071245a11da",
+    "",
+    "工程作者　local-text-editor",
+    "",
+    "独审员　local-text-auditor",
+    "",
+    "共 4 份源码，每版最多改 4 份副本。原件不变。",
+    "",
+    "查看授权文件",
+    "",
+    "工单额度 1 张，剩余 1 张。本次占用 1 张。",
+    "",
+    "主工作台没有模型调用或付费额度。工程作者和独审方的外部费用未知。",
+    "",
+    "返回",
+    "重新选择",
+    "交办这句话"
+  ],
+  "issued": 1,
+  "beforeStop": [
+    "mandate.json",
+    "order-1.json",
+    "requested-1.json"
+  ],
+  "stopped": [
+    "mandate.json",
+    "order-1.json",
+    "requested-1.json"
+  ],
+  "beforeRestart": {
+    "limit": 1,
+    "goals": [
+      {
+        "goal": "g-8ad9ee49f0",
+        "stage": "等待工程作者 · 第 1 轮"
+      }
+    ]
+  },
+  "afterRestart": {
+    "limit": 1,
+    "goals": [
+      {
+        "goal": "g-8ad9ee49f0",
+        "stage": "等待工程作者 · 第 1 轮"
+      }
+    ]
+  },
+  "states": [
+    {
+      "elapsedMs": 0,
+      "added": [
+        "mandate.json",
+        "order-1.json",
+        "requested-1.json"
+      ]
+    },
+    {
+      "elapsedMs": 5035,
+      "added": [
+        "proposal-1.json",
+        "trial-1.json"
+      ]
+    },
+    {
+      "elapsedMs": 17101,
+      "added": [
+        "approved-plan.json",
+        "decision-1.json",
+        "kernel-plan.json",
+        "kernel-request.json"
+      ]
+    },
+    {
+      "elapsedMs": 18113,
+      "added": [
+        "meta.json"
+      ]
+    },
+    {
+      "elapsedMs": 21288,
+      "added": [
+        "kernel-state.json"
+      ]
+    },
+    {
+      "elapsedMs": 77971,
+      "added": [
+        "verification-report.json"
+      ]
+    }
+  ],
+  "verdict": "PASS",
+  "downloads": {
+    "proof.zip": "b298fd5362f88e3021f9e859b056833659f9864f0beb72d20e048841b4892dfe",
+    "changes.zip": "8b5a7c31ff7f37f2a2dee6c2b34e140e928a17f058256db4e82e5fe3a3f9061f",
+    "trial.zip": "5a44ecbf33b043324e7c78f7e53616729285b139e179577d5c9d3fa829166f3a"
+  },
+  "offline": {
+    "goal": "g-8ad9ee49f0",
+    "trial": "44a011dd56cd9ff1865232110f8922e4835446dc4724faefed9966a9f89a280f",
+    "sourceCount": 4,
+    "changedCount": 3,
+    "trialArchiveSha256": "5a44ecbf33b043324e7c78f7e53616729285b139e179577d5c9d3fa829166f3a"
+  },
+  "receiptCount": 7,
+  "evidenceSha256": "4cb357accd98b6d427383277b9ea70e26b43896232aa88c491e86ec12171b3e3",
+  "report": {
+    "matches": {
+      "README.md": 4,
+      "maintenance/ZM-05/README.md": 1,
+      "maintenance/ZM-05/acceptance/README.md": 2
+    },
+    "original": "ad1fc989cfd6f64fc57595d70f21617e17bdf4ce4bfd5d1a2e9648074bcccf94",
+    "protocol": "zhan.text-check.v1",
+    "results": {
+      "README.md": "6baca654faa59dec801bb71f11f30fe2c53cfe620d0414c2ddc820a0fb70c8dd",
+      "maintenance/README.md": "08a4d28c5c8ee7d4cd11e4c07511ec3275d66154a61e588023e79a9a53cba6bc",
+      "maintenance/ZM-05/README.md": "2cb6f9faf985435e228755551064207e3fc5e80b3d9163d3f264ec38892ffdb1",
+      "maintenance/ZM-05/acceptance/README.md": "4cecfcbd6b2a20d482be428621337374294cbd23f46910bba217b52bc0c1edbb"
+    },
+    "sources": {
+      "README.md": "05753a99bca967888946d6059d14d4b0fa8de1cee1e2fa3d42f3bfdcc959bae9",
+      "maintenance/README.md": "08a4d28c5c8ee7d4cd11e4c07511ec3275d66154a61e588023e79a9a53cba6bc",
+      "maintenance/ZM-05/README.md": "be56809f64bd3f159d513fcf538dc00850249b0d0b654564085d53be206d18ac",
+      "maintenance/ZM-05/acceptance/README.md": "4c5ecb7ae67692143eda437f631898939d81f6a33eb4a0369c18641c9449bd84"
+    }
+  },
+  "refusedUnrelatedSourceExit": 1,
+  "refusedDamagedProofExit": 1,
+  "ownerAccepted": false,
+  "sourceIntact": true
+}

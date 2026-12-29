@@ -1,0 +1,17 @@
+test_concurrent_orders_do_not_duplicate_dispatch (test_handover_blackbox.HandoverBlackBox.test_concurrent_orders_do_not_duplicate_dispatch) ... FAIL
+test_disconnected_unsigned_replay_restart_and_revocation (test_handover_blackbox.HandoverBlackBox.test_disconnected_unsigned_replay_restart_and_revocation) ... FAIL
+test_either_single_plan_precludes_handover (test_handover_blackbox.HandoverBlackBox.test_either_single_plan_precludes_handover) ...
+test_handover_first_excludes_both_single_plans (test_handover_blackbox.HandoverBlackBox.test_handover_first_excludes_both_single_plans) ... FAIL
+test_new_workspace_and_both_default_grants_required (test_handover_blackbox.HandoverBlackBox.test_new_workspace_and_both_default_grants_required) ... FAIL
+test_preview_is_read_only_and_exact (test_handover_blackbox.HandoverBlackBox.test_preview_is_read_only_and_exact) ... FAIL
+test_simultaneous_replay_and_rephrased_request (test_handover_blackbox.HandoverBlackBox.test_simultaneous_replay_and_rephrased_request) ... FAIL
+-c: error: unrecognized arguments: --handover-check
+-c: error: unrecognized arguments: --handover-check
+-c: error: unrecognized arguments: --handover-check
+-c: error: unrecognized arguments: --handover-check
+-c: error: unrecognized arguments: --handover-check
+-c: error: unrecognized arguments: --handover-check
+-c: error: unrecognized arguments: --handover-check
+-c: error: unrecognized arguments: --handover-check
+Ran 7 tests in 1.023s
+FAILED (failures=8)

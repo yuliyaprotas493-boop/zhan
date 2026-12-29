@@ -14,24 +14,28 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 // ---------------------------------------------------------------- /proc
 
 pub(crate) fn read_proc_table() -> Vec<(u32, u32, u32)> {
+    proc_snapshot().0
+}
+
+fn proc_snapshot() -> (Vec<(u32, u32, u32)>, u64) {
     // (pid, ppid, pgid)
     let mut out = Vec::new();
+    let mut zombies = 0;
     if let Ok(rd) = fs::read_dir("/proc") {
         for e in rd.flatten() {
             let name = e.file_name();
             let Some(pid) = name.to_str().and_then(|s| s.parse::<u32>().ok()) else { continue };
             let Ok(stat) = fs::read_to_string(format!("/proc/{pid}/stat")) else { continue };
             let Some(close) = stat.rfind(')') else { continue };
-            let f: Vec<&str> = stat[close + 1..].split_whitespace().collect();
-            if f.len() < 3 {
-                continue;
-            }
-            let ppid = f[1].parse().unwrap_or(0);
-            let pgid = f[2].parse().unwrap_or(0);
+            let mut f = stat[close + 1..].split_whitespace();
+            let (Some(state), Some(parent), Some(group)) = (f.next(), f.next(), f.next()) else { continue };
+            if state == "Z" { zombies += 1; }
+            let ppid = parent.parse().unwrap_or(0);
+            let pgid = group.parse().unwrap_or(0);
             out.push((pid, ppid, pgid));
         }
     }
-    out
+    (out, zombies)
 }
 
 pub(crate) fn rss_kb(pid: u32) -> u64 {
@@ -85,6 +89,8 @@ pub struct HostResources {
     pub mem_total_kb: u64,
     pub mem_available_kb: u64,
     pub process_count: u64,
+    pub zombie_count: u64,
+    pub pid_headroom: Option<u64>,
     pub load1: f64,
     pub self_rss_kb: u64,
 }
@@ -101,7 +107,10 @@ pub fn host_resources() -> HostResources {
             }
         }
     }
-    h.process_count = read_proc_table().len() as u64;
+    let (table, zombies) = proc_snapshot();
+    h.process_count = table.len() as u64;
+    h.zombie_count = zombies;
+    h.pid_headroom = super::capacity::pid_headroom(h.process_count);
     h.load1 = fs::read_to_string("/proc/loadavg").ok().and_then(|s| s.split_whitespace().next()?.parse().ok()).unwrap_or(0.0);
     h.self_rss_kb = rss_kb(unsafe { getpid() } as u32);
     h
@@ -113,6 +122,9 @@ impl HostResources {
         j.set("memTotalKb", Json::n(self.mem_total_kb as f64));
         j.set("memAvailableKb", Json::n(self.mem_available_kb as f64));
         j.set("processCount", Json::n(self.process_count as f64));
+        j.set("zombieCount", Json::n(self.zombie_count as f64));
+        j.set("liveProcessCount", Json::n(self.process_count.saturating_sub(self.zombie_count) as f64));
+        j.set("estimatedPidHeadroom", self.pid_headroom.map(|n| Json::n(n as f64)).unwrap_or(Json::Null));
         j.set("load1", Json::n((self.load1 * 100.0).round() / 100.0));
         j.set("runtimeRssKb", Json::n(self.self_rss_kb as f64));
         j

@@ -1,0 +1,11 @@
+PASS CLI admission, PID, clock, outer bounds, disk, replay, sequential calls
+PASS 680 integer interval combinations
+PASS 7 invalid time projections rejected
+test original_timing_is_not_rewritten_on_replay ... ok
+test preflight_and_unresolved_attempts_have_no_execution_span ... ok
+test returned_builtin_attempts_share_the_same_monotonic_epoch ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test runtime::timing::tests::completion_belongs_to_finish_even_without_execution ... ok
+test runtime::timing::tests::incomplete_or_backwards_samples_are_omitted ... ok
+test runtime::timing::tests::scope_requires_a_valid_boot_and_unambiguous_namespaces ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s

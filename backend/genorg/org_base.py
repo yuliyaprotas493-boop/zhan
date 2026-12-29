@@ -196,7 +196,7 @@ class _Store:
         doc["revision"] = int(doc.get("revision", 0)) + 1
         tmp = self.state.with_name(self.state.name + f".tmp{os.getpid()}")
         with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(doc, f, ensure_ascii=False, indent=1, sort_keys=True)
+            f.write(json.dumps(doc, ensure_ascii=False, indent=1, sort_keys=True))
             f.flush()
             os.fsync(f.fileno())
         os.replace(tmp, self.state)

@@ -1,0 +1,24 @@
+✔ one captured string and the same guarded local button, without reading adjacent content (202.423545ms)
+✔ direct JSX buttons preserve presentation, disabled state, outer guard and CRLF (55.690046ms)
+✔ unknown or hidden fields, extra targets and editor or ancestor handlers are not copied (230.649156ms)
+✔ unverified factories, altered permissions, stale or untrusted inputs are declined (29.507881ms)
+✔ one opted-in call, one copy of the list, original heading and other calls survive (198.810269ms)
+✔ independent section stays addressable and surrounding JSX stays byte-identical (25.891549ms)
+✔ literal bindings, trailing commas, block returns and a conditional render (15.48453ms)
+✔ ambiguous rendered labels remain separate for the caller (31.32365ms)
+✔ reject unbound, hidden, nested, escaped and non-rendered targets (205.603778ms)
+✔ a popup and its matching sibling opener, preserving the mapped buttons verbatim (178.586849ms)
+✔ permanent toolbars and navigation are scoped to the active button, without focus entry (234.059926ms)
+✔ unsupported, ambiguous or conflicting structures are skipped (175.787227ms)
+✔ an unrelated disclosure cannot receive the focus marker (7.193279ms)
+✔ one named action per modifier, preserving actual DOM state and click (75.414516ms)
+✔ JSX with a single-line editor and CRLF (7.216238ms)
+✔ unsafe or ambiguous forms have no suggestions (122.999549ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2482.071379

@@ -1,0 +1,178 @@
+{
+  "scenario": "drop_control",
+  "mode": "new",
+  "width": 390,
+  "revision": "43592b83a822a32333cc0d439b438cd15027587e",
+  "sha256": "a9f45a77fe67c71293298d5a204b6e00103db61cf99f9a3b5f4b84214a15257f",
+  "criteria": "e5aa008d9c7fa7b5dbd27fb9431173d96b99e2fa4ae348fc53ec8c454c5ac7b2",
+  "program": {
+    "run.py": "4a2c70c03ce2bfd8dbf7d14ad9ce59b5d707b2740b7fc3a43e64ea77b336fd2b",
+    "exercise.py": "55cdd37bcd91848596e77c16cfa63ab688dc4d3e957af9ab0ea0502a77658b39",
+    "direct.py": "50c862fdbcb82bb7f96db1e6b5778e3078cd7169c5bf0c3b7acd5bdac4d933d1"
+  },
+  "manifest": "ea6f0714d9be77996a2fc030089f5a56a253848c872d03fd5bd319692a2452b7",
+  "browser": "156.0.8078.79",
+  "assets": {
+    "labels.py": "274e1653c40943d6966b58b630b1b1d982d2279aab1e2abbe336e8fe1ca95ee0",
+    "tests/test_labels.py": "48f5e9253de916feb0cf325a285ea94eb12e3b6da7d00e74995798696900e338",
+    "README.md": "7bc68eb846c0f67edce68fd312457c83e86aed08b33238e04162f8aeac337744"
+  },
+  "actions": {
+    "testDoubleDisconnect": [
+      [
+        "click",
+        "工程项目"
+      ],
+      [
+        "click",
+        "新建工程"
+      ],
+      [
+        "fill",
+        "项目名称"
+      ],
+      [
+        "fill",
+        "工单上限"
+      ],
+      [
+        "directory",
+        "选择源码目录"
+      ],
+      [
+        "public",
+        "工程作者公开身份"
+      ],
+      [
+        "public",
+        "独审员公开身份"
+      ],
+      [
+        "click",
+        "核对授权范围"
+      ],
+      [
+        "double",
+        "授权并新建工程"
+      ]
+    ],
+    "restart": [
+      [
+        "click",
+        "工程项目"
+      ]
+    ]
+  },
+  "network": [
+    [
+      "setup",
+      "POST",
+      "launch"
+    ],
+    [
+      "setup",
+      "response",
+      "launch",
+      200
+    ],
+    [
+      "testDoubleDisconnect",
+      "GET",
+      "project-shelf"
+    ],
+    [
+      "testDoubleDisconnect",
+      "POST",
+      "project-shelf/preview"
+    ],
+    [
+      "testDoubleDisconnect",
+      "response",
+      "project-shelf/preview",
+      200
+    ],
+    [
+      "testDoubleDisconnect",
+      "POST",
+      "project-shelf/create"
+    ],
+    [
+      "testDoubleDisconnect",
+      "response",
+      "project-shelf/create",
+      200
+    ],
+    [
+      "restart",
+      "POST",
+      "launch"
+    ],
+    [
+      "restart",
+      "response",
+      "launch",
+      200
+    ],
+    [
+      "restart",
+      "GET",
+      "project-shelf"
+    ]
+  ],
+  "sessions": [
+    {
+      "readyMs": 5214,
+      "liveDispatch": false,
+      "exit": 0
+    },
+    {
+      "readyMs": 6549,
+      "liveDispatch": false,
+      "exit": 0
+    }
+  ],
+  "publicIdentitySha256": {
+    "engineer": "0c18ff5f4ddc2afe2d141963f91c977df951a606a0b520bcd421ec200b67853a",
+    "reviewer": "bcf3b5b24d5b7420729ee6e1fff5c2dbd586130b36dfbd0f72aa307c3f73ea99"
+  },
+  "defaultLimit": 1,
+  "balanceAtTestdoubledisconnect": 2,
+  "panelAtTestdoubledisconnect": "核对授权范围\n标签计数工具\n\n确认后把以下副本保存到本机工程。原文件不会改变。\n\n工单上限 2 张，剩余 2 张。每版最多改 3 份副本。\n\n主工作台没有模型调用或付费额度。工程作者和独审方的外部费用未知。\n\n源码范围 · 3 份\n查看文件摘要\nREADME.md\n50 字节\nlabels.py\n49 字节\ntests/test_labels.py\n104 字节\n\n请对照双方各自提供的公开身份，核对成员、家族和完整公钥。\n\n工程作者　fixture-engineer\n\n家族　test-engineer\n\n身份编号　engineer-e576cde098d1d44d829e663eea63e026\n\n公钥　20f12eabe5fd79d1cbb310916494d30896bee01032668d2db6218bb16a7c3877\n\n独审员　fixture-reviewer\n\n家族　test-reviewer\n\n身份编号　reviewer-95fd2afb464aa0e0b69e1e9701390df8\n\n公钥　9aa8e5f823ac28d98f0836f3405ba78cef8f4fd0c9ad20269e69fe1662c16064\n\n打开工程不会转交讨论或新增工单。要交办一句原话，打开后点「＋」里的「从个人空间选择」。\n\n取消\n授权并新建工程",
+  "navigationInterrupted": true,
+  "fields": {
+    "testDoubleDisconnectSubmission": [
+      "contents",
+      "form",
+      "preview"
+    ]
+  },
+  "suppliedExactSources": true,
+  "doubleClick": true,
+  "empty": {
+    "testDoubleDisconnect": {
+      "limit": 2,
+      "goals": []
+    },
+    "restart": {
+      "limit": 2,
+      "goals": []
+    }
+  },
+  "grants": 0,
+  "coldOneEmptyProject": true,
+  "passed": true,
+  "counts": {
+    "testDoubleDisconnect": {
+      "clicks": 3,
+      "confirmations": 0,
+      "reselected": 0,
+      "fields": 5
+    },
+    "restart": {
+      "clicks": 1,
+      "confirmations": 0,
+      "reselected": 0,
+      "fields": 0
+    }
+  }
+}

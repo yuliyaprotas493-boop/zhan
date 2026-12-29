@@ -1,0 +1,250 @@
+{
+  "zipSha256": "f5cfc02f48f48a432c0031fb762983386333adfa576d3c453656b35ffd3782c3",
+  "question": "请帮我比较这几种方案的总成本",
+  "before": {
+    "costScope": {
+      "minMonths": 2,
+      "maxMonths": 9,
+      "budgetFen": 320000
+    },
+    "inventorySize": 6,
+    "trialNoSigner": true
+  },
+  "submitted": {
+    "status": "running",
+    "statusLabel": "执行中",
+    "verdictLabel": "真实任务未通过 · 现场完整性未通过/未核验",
+    "task_passed": false,
+    "integrity_passed": false,
+    "costLabel": "0（仅本机零费用能力）",
+    "deliverable": false,
+    "executionFacts": {
+      "receiptCount": 0,
+      "handoffs": 0,
+      "pending": 0,
+      "review": "独审待核",
+      "acceptance": "尚无用户签收记录"
+    },
+    "projectDelivery": {
+      "verified": false,
+      "accepted": false,
+      "rehearsal": true,
+      "trialNoSigner": true,
+      "automatic": true,
+      "attention": false
+    },
+    "participants": [],
+    "units": [
+      {
+        "capability": "fn.sha256",
+        "state": "pending",
+        "receiptStatus": "",
+        "count": 6
+      },
+      {
+        "capability": "fn.fs.write",
+        "state": "pending",
+        "receiptStatus": "",
+        "count": 1
+      }
+    ]
+  },
+  "onClose": {
+    "status": "running",
+    "receipts": 0
+  },
+  "afterReopen": {
+    "status": "awaiting_review",
+    "statusLabel": "等待独立审核",
+    "verdictLabel": "等待独立审核，尚未交付",
+    "task_passed": false,
+    "integrity_passed": false,
+    "costLabel": "0（仅本机零费用能力）",
+    "deliverable": false,
+    "executionFacts": {
+      "receiptCount": 6,
+      "handoffs": 0,
+      "pending": 6,
+      "review": "独审待核",
+      "acceptance": "尚无用户签收记录"
+    },
+    "projectDelivery": {
+      "verified": false,
+      "accepted": false,
+      "rehearsal": true,
+      "trialNoSigner": true,
+      "automatic": true,
+      "attention": false
+    },
+    "participants": [
+      {
+        "name": "文件核验员 1",
+        "receipts": 2
+      },
+      {
+        "name": "文件核验员 2",
+        "receipts": 2
+      },
+      {
+        "name": "文件核验员 3",
+        "receipts": 1
+      },
+      {
+        "name": "文件核验员 4",
+        "receipts": 1
+      }
+    ],
+    "units": [
+      {
+        "capability": "fn.sha256",
+        "state": "done",
+        "receiptStatus": "succeeded",
+        "count": 6
+      },
+      {
+        "capability": "fn.fs.write",
+        "state": "pending",
+        "receiptStatus": "",
+        "count": 1
+      }
+    ]
+  },
+  "banner": "核对已完成。演练未连接独审员，已留在待审。",
+  "objectivesLeft": [],
+  "seats": [
+    {
+      "name": "个人决策大脑",
+      "occupied": false,
+      "status": "candidate",
+      "current": 0,
+      "history": 0
+    },
+    {
+      "name": "总架构师",
+      "occupied": false,
+      "status": "candidate",
+      "current": 0,
+      "history": 0
+    },
+    {
+      "name": "执行总管",
+      "occupied": false,
+      "status": "candidate",
+      "current": 0,
+      "history": 0
+    },
+    {
+      "name": "首席工程师",
+      "occupied": false,
+      "status": "candidate",
+      "current": 0,
+      "history": 0
+    },
+    {
+      "name": "资源总管",
+      "occupied": false,
+      "status": "candidate",
+      "current": 0,
+      "history": 0
+    },
+    {
+      "name": "知识总管",
+      "occupied": false,
+      "status": "candidate",
+      "current": 0,
+      "history": 0
+    },
+    {
+      "name": "独立审查官",
+      "occupied": false,
+      "status": "candidate",
+      "current": 0,
+      "history": 0
+    }
+  ],
+  "bots": 14,
+  "operators": [
+    {
+      "name": "项目汇总负责人",
+      "receipts": 0,
+      "steps": null,
+      "current": []
+    },
+    {
+      "name": "文件核验员 1",
+      "receipts": 2,
+      "steps": 2,
+      "current": [
+        {
+          "title": "生成项目文件校验清单",
+          "role": "核验文件",
+          "reason": "逐份计算文件摘要以生成校验清单",
+          "state": "等待独立审核",
+          "receipts": 2,
+          "errors": 0,
+          "steps": 2
+        }
+      ]
+    },
+    {
+      "name": "文件核验员 2",
+      "receipts": 2,
+      "steps": 2,
+      "current": [
+        {
+          "title": "生成项目文件校验清单",
+          "role": "核验文件",
+          "reason": "逐份计算文件摘要以生成校验清单",
+          "state": "等待独立审核",
+          "receipts": 2,
+          "errors": 0,
+          "steps": 2
+        }
+      ]
+    },
+    {
+      "name": "文件核验员 3",
+      "receipts": 1,
+      "steps": 1,
+      "current": [
+        {
+          "title": "生成项目文件校验清单",
+          "role": "核验文件",
+          "reason": "逐份计算文件摘要以生成校验清单",
+          "state": "等待独立审核",
+          "receipts": 1,
+          "errors": 0,
+          "steps": 1
+        }
+      ]
+    },
+    {
+      "name": "文件核验员 4",
+      "receipts": 1,
+      "steps": 1,
+      "current": [
+        {
+          "title": "生成项目文件校验清单",
+          "role": "核验文件",
+          "reason": "逐份计算文件摘要以生成校验清单",
+          "state": "等待独立审核",
+          "receipts": 1,
+          "errors": 0,
+          "steps": 1
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "verdict": "PENDING",
+    "reason": "explicit_verification_required"
+  },
+  "discussionCount": 0,
+  "postRoutes": [
+    "launch",
+    "intent-preview",
+    "goals"
+  ],
+  "revision": "2ae2e713586c6ae7bf8ac5273c32d7c23f60edc0",
+  "chromium": "156.0.8078.79"
+}

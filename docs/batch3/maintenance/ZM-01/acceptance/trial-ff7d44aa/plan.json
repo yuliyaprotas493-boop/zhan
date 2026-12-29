@@ -1,0 +1,41 @@
+{
+  "trial": "ff7d44aa0f682ce0300699523b8a57a2099673ae28767d598471bf2e368ead42",
+  "checks": "6b98ea981bc965e0249a8ff12c8e13b124209370f01aed7fac9190bacad79de5",
+  "engine": "225794cf9ed2f24457896638ef6d3f7ba450aba760e6326dced9e5be26a05eb3",
+  "coverage": [
+    {
+      "first": 1,
+      "last": 36,
+      "files": [
+        "src/stage-e-genui/v9/MemberDirectory.tsx"
+      ]
+    },
+    {
+      "first": 37,
+      "last": 60,
+      "files": [
+        "src/stage-e-genui/v9/MemberDirectory.tsx"
+      ]
+    },
+    {
+      "first": 61,
+      "last": 92,
+      "files": [
+        "src/stage-e-genui/v9/MemberDirectory.tsx",
+        "src/stage-e-genui/v9/membersClient.ts"
+      ]
+    },
+    {
+      "first": 93,
+      "last": 100,
+      "files": [
+        "src/stage-e-genui/v9/membersClient.ts",
+        "src/stage-e-genui/v9/styles/members.css"
+      ]
+    }
+  ],
+  "calls": 4,
+  "maxTotal": 16384,
+  "maxOutput": 256,
+  "paidLimit": 0
+}

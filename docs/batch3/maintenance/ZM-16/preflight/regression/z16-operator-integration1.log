@@ -1,0 +1,19 @@
+test_authority_denied (stage_e.test_inference_stop_reasons.InferenceStopReasons.test_authority_denied) ... ok
+test_engine_changed (stage_e.test_inference_stop_reasons.InferenceStopReasons.test_engine_changed) ... ok
+test_exit_during_cleanup_preserves_timeout (stage_e.test_inference_stop_reasons.InferenceStopReasons.test_exit_during_cleanup_preserves_timeout) ... ok
+test_failed_exit (stage_e.test_inference_stop_reasons.InferenceStopReasons.test_failed_exit) ... ok
+test_failed_live_check_still_cleans_up (stage_e.test_inference_stop_reasons.InferenceStopReasons.test_failed_live_check_still_cleans_up) ... ok
+test_launch_failed (stage_e.test_inference_stop_reasons.InferenceStopReasons.test_launch_failed) ... ok
+test_missing_meter (stage_e.test_inference_stop_reasons.InferenceStopReasons.test_missing_meter) ... ok
+test_over_budget_meter (stage_e.test_inference_stop_reasons.InferenceStopReasons.test_over_budget_meter) ... ok
+test_oversize_answer (stage_e.test_inference_stop_reasons.InferenceStopReasons.test_oversize_answer) ... ok
+test_raw_answer_preserved_for_later_validation (stage_e.test_inference_stop_reasons.InferenceStopReasons.test_raw_answer_preserved_for_later_validation) ... ok
+test_timeout_after_extended_window (stage_e.test_inference_stop_reasons.InferenceStopReasons.test_timeout_after_extended_window) ... ok
+test_deadlines_do_not_rewrite_the_plan (stage_e.test_inference_stop_reasons.ReviewCommand.test_deadlines_do_not_rewrite_the_plan) ... ok
+test_only_fixed_reasons_reach_operator (stage_e.test_inference_stop_reasons.ReviewCommand.test_only_fixed_reasons_reach_operator) ... ok
+test_real_child_reaped_and_claim_retained (stage_e.test_inference_stop_reasons.ReviewCommand.test_real_child_reaped_and_claim_retained) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 4.577s
+
+OK

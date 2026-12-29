@@ -1,0 +1,44 @@
+{
+  "protocol": "zhan.engineering.judgement.v3",
+  "trial": "53a9d035b48eb5527c91aec8510cfeec48f44d73a995b652a6a0fcb2a45bf3a3",
+  "engine": "225794cf9ed2f24457896638ef6d3f7ba450aba760e6326dced9e5be26a05eb3",
+  "calls": 1,
+  "maxTotal": 12288,
+  "paidLimit": 0,
+  "maxOutput": 256,
+  "coverage": [
+    {
+      "first": 1,
+      "last": 5,
+      "files": [
+        "src/stage-e-genui/v9/SpaceViews.tsx"
+      ]
+    }
+  ],
+  "grant": "3f2337f07b3ffe37d1b57e7ea3be87d7d1bcd3b2fd72621c6131f99c62b8d90c",
+  "priorUsage": {
+    "attempt": 1,
+    "calls": 1,
+    "engine": "qwen3-4b",
+    "elapsedMs": 780033,
+    "prompt": 766,
+    "completion": 110,
+    "total": 876
+  },
+  "citations": [
+    "src/stage-e-genui/v9/useMuseV9State.ts:34-34",
+    "src/stage-e-genui/v9/useMuseV9State.ts:63-63",
+    "src/stage-e-genui/v9/useMuseV9State.ts:379-382",
+    "src/stage-e-genui/v9/MuseV9Shell.tsx:17-31",
+    "src/stage-e-genui/v9/SpaceViews.tsx:31-47",
+    "src/stage-e-genui/v9/SpaceViews.tsx:212-216",
+    "src/stage-e-genui/v9/Wishes.tsx:184-202",
+    "src/stage-e-genui/v9/Wishes.tsx:211-214"
+  ],
+  "fullFilesInEvidence": {
+    "src/stage-e-genui/v9/useMuseV9State.ts": 16789,
+    "src/stage-e-genui/v9/MuseV9Shell.tsx": 1244,
+    "src/stage-e-genui/v9/SpaceViews.tsx": 16788,
+    "src/stage-e-genui/v9/Wishes.tsx": 14792
+  }
+}

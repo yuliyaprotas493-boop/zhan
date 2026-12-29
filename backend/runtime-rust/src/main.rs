@@ -95,6 +95,7 @@ fn main() {
             }
             if let Some(v) = opt("--max-processes").and_then(|v| v.parse().ok()) {
                 policy.max_host_processes = v;
+                policy.strict_process_count = true;
             }
             if let Some(v) = opt("--max-output-bytes").and_then(|v| v.parse().ok()) {
                 policy.max_output_bytes = v;

@@ -1,0 +1,26 @@
+只按所给报价核算成本，不核实报价、不购买、不外联。
+仅作本机演练，使用 4 份封存样例。
+在浏览器打开下方本机地址。下次可加 --browser 自动打开。按 Ctrl+C 停止。
+Chromium 156.0.8078.79
+390 6 months 0 revision 1 open ms 277.04 selected None
+390 6 months 1 revision 1 open ms 187.37 selected None
+PASS ['launch', 'from-costs', 'from-costs', 'events', 'events'] no confirmation, purchase, approval or acceptance
+只按所给报价核算成本，不核实报价、不购买、不外联。
+仅作本机演练，使用 4 份封存样例。
+在浏览器打开下方本机地址。下次可加 --browser 自动打开。按 Ctrl+C 停止。
+320 3 months 0 revision 1 open ms 178.15 selected None
+320 3 months 1 revision 1 open ms 149.82 selected None
+PASS ['launch', 'from-costs', 'from-costs'] no confirmation, purchase, approval or acceptance
+只按所给报价核算成本，不核实报价、不购买、不外联。
+仅作本机演练，使用 4 份封存样例。
+在浏览器打开下方本机地址。下次可加 --browser 自动打开。按 Ctrl+C 停止。
+1366 12 months 0 revision 1 open ms 150.71 selected None
+1366 12 months 1 revision 1 open ms 110.95 selected None
+PASS ['launch', 'from-costs', 'from-costs'] no confirmation, purchase, approval or acceptance
+只按所给报价核算成本，不核实报价、不购买、不外联。
+仅作本机演练，使用 4 份封存样例。
+在浏览器打开下方本机地址。下次可加 --browser 自动打开。按 Ctrl+C 停止。
+390 6 months 0 revision 3 open ms 103.28 selected 租用
+390 6 months 1 revision 3 open ms 98.6 selected 租用
+PASS ['launch', 'from-costs', 'from-costs'] no confirmation, purchase, approval or acceptance
+Original metadata, all five receipts and nine approval pairs unchanged.

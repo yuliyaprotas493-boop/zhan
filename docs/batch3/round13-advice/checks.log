@@ -1,0 +1,16 @@
+structural-gate: PASS (2 files, 0 violations, 9.99ms)
+test_declared_tradeoffs_change_question_and_reopen_condition (stage_e.test_deliberation_advice.LocalAdvice.test_declared_tradeoffs_change_question_and_reopen_condition) ... ok
+test_exploration_stays_in_the_owners_words (stage_e.test_deliberation_advice.LocalAdvice.test_exploration_stays_in_the_owners_words) ... ok
+test_missing_sources_do_not_silently_turn_into_votes (stage_e.test_deliberation_advice.LocalAdvice.test_missing_sources_do_not_silently_turn_into_votes) ... ok
+test_no_missing_information_is_invented (stage_e.test_deliberation_advice.LocalAdvice.test_no_missing_information_is_invented) ... ok
+test_notes_cannot_supply_commands_or_new_options (stage_e.test_deliberation_advice.LocalAdvice.test_notes_cannot_supply_commands_or_new_options) ... ok
+test_optional_proposals_are_exact_substrings_never_candidates (stage_e.test_deliberation_advice.LocalAdvice.test_optional_proposals_are_exact_substrings_never_candidates) ... ok
+test_real_gaps_and_shared_evidence (stage_e.test_deliberation_advice.LocalAdvice.test_real_gaps_and_shared_evidence) ... ok
+test_same_source_and_opposite_positions (stage_e.test_deliberation_advice.LocalAdvice.test_same_source_and_opposite_positions) ... ok
+test_selection_cannot_override_mixed_evidence_or_shift_counts (stage_e.test_deliberation_advice.LocalAdvice.test_selection_cannot_override_mixed_evidence_or_shift_counts) ... ok
+test_unclear_alternatives_abstain (stage_e.test_deliberation_advice.LocalAdvice.test_unclear_alternatives_abstain) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.005s
+
+OK

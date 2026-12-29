@@ -1,0 +1,20 @@
+Grant history [1, 0, 1, 0]
+Settled proposal-1-1 decision 200 2117be8241b6b6d5953730e22ad347eec902d5d068a5c80223751e35a72f81c9
+Settled proposal-1-2 decision 509 6cc69daca62ae7a7750cd817baa7884875eeddfb69552db7595c39968577bf38
+Settled proposal-1-3 architecture 391 43bb90abc13360ce2f9df1c969cc050f16cd940f21fc29764b6b5523f0089d91
+Settled proposal-1-4 engineering 444 6f7cd0da93d6a50263f40a456e261e1fcb60bfb710fa13ca2a27903314a42c27
+Verified signed trial d666bbd7915fee0026705d11ec952cc034dc4818780247de7a38e04f1436afb8 pass 480c45dc64eba1cf15f0e70a92f2311a8539c8059634487bf3285869b130fbcf
+Verified written unit file-1 86dbdbc18898c190ecb43dd72c6ab1300e9425e80a3c4ccc3fe41be5c58a6663 a53c0d01963429bfec62c76b82442a8abcd79888b262c2f50e7d85117f2d31d6
+Prior delivery signature verified af9e3dc16ccb93ce03ff1d577fe00c32e83c43a4f230f5cc7cad545d6cd8b4cb
+Coarse operation (not being approved) 从选项中选择
+Independent second choice 多行撰写·你想办成什么？／哪怕只有一个模糊的想法，也可以… #14 src/stage-e-genui/v9/Wishes.tsx cbefcc01fca9943f8075ffacbefa05d428441dbf45038aadd921b0450b4c6da4
+Candidate 511ac34bbd2a90433bed5ef428479dc8b5f2d3a45f2e99642b012c09a2eee187 先从使用者想完成的操作辨认已有入口，核对控件绑定，再决定在哪段流程处理。 限同一项目、模型与职责。候选方法仍须单独确认，新任务须另获授权。 入口、材料或验收条件改变时须重新核对。退回的提案不能当作成功依据。
+Grant history [1, 0, 1, 0]
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-03/docs/batch3/round22-audit/reuse_audit.py", line 151, in <module>
+    inspect_reuse(*map(Path,sys.argv[1:]))
+  File "/opt/zhan-history/site-03/docs/batch3/round22-audit/reuse_audit.py", line 145, in inspect_reuse
+    require(initial[0]==1,"owner stopped reuse")
+  File "/opt/zhan-history/site-03/docs/batch3/round22-audit/proposal_audit.py", line 21, in require
+    raise ValueError(label)
+ValueError: owner stopped reuse

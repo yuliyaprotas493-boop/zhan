@@ -1,0 +1,8 @@
+test_fail_closed (stage_e.test_ui_context.Neighborhood.test_fail_closed) ... ok
+test_local_bindings_and_bounds (stage_e.test_ui_context.Neighborhood.test_local_bindings_and_bounds) ... ok
+test_public_snapshot (stage_e.test_ui_context.Neighborhood.test_public_snapshot) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 4.507s
+
+OK

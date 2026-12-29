@@ -1,0 +1,17 @@
+Settled proposal-1-1 decision 242 22ebf3ef8476dd7022ec3917b8516f593da7e30b64c93fefc70116ff10059722
+Settled proposal-1-2 decision 682 1ddd6906ea3a91d96bab597a9e5c65fb2fd2a22e26251f422130b8518c48e269
+Settled proposal-1-3 architecture 548 6be67f28e8045a27a507abc8f95919885c5c92aa65a828958f3169bed225478e
+Settled proposal-1-4 engineering 296 159e6b70add235e637f0d710a80d3d29fd6604ea983b826d586eb713e7016574
+Verified signed trial 6dbe021cb8153d88819c621035911375800dde4b09ab46d9b36cba6d64e10ca4 revise 797ed41ba9c9b4f2c7ae3d430a0f085ce9764012fbe387d42f51d03cf478ecbf
+No candidate or trial at end of rework
+Settled proposal-2-1 decision 374 c87ed6b6b23fa4b1cb0b14ed8bc90ac8394d4a24b26f3139c318f787de59c4a8
+Reply fields ['operation', 'subject', 'understanding'] choice None None
+Settled proposal-2-2 decision 798 2a1a17fc4380ca4f35810bf0c6c178be5c96e185eb351e6640bb050e1e37f62a
+Reply fields ['understanding', 'subject', 'entry'] choice 多行撰写·你想办成什么？／哪怕只有一个模糊的想法，也可以… #14 None
+Settled proposal-2-3 architecture 689 b8f00cd017657392642b6229fb09a58660f19fe4c9a173086b27d15069fcdcfa
+Reply fields ['locations', 'rationale', 'acceptance'] choice None 新增只改当前输入值、不提交表单的操作按钮
+Settled proposal-2-4 engineering 510 8fb4542b3f47185a73c1afe20f4e9ce3efa280b9e35ad0cc625d412e7faa97ff
+Reply fields ['edits'] choice None None
+Requested operation {'value': 'm.quickText.trim()', 'label': '清空内容'}
+Round 2 stopped ValueError 与退回版没有差异。
+8 settled calls 4139 tokens

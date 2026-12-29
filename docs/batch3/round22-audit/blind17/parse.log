@@ -1,0 +1,12 @@
+proposal-1-3 L01 src/stage-e-genui/v9/ShellChrome.tsx 43 replace '            className="dock-item dock-left"'
+proposal-1-3 L11 src/stage-e-genui/v9/useMuseV9State.ts 181 before '    const onKey = (e: KeyboardEvent) => {'
+TypeScript 5.9.3
+src/stage-e-genui/v9/ShellChrome.tsx 43 11 TS1003 Identifier expected.
+src/stage-e-genui/v9/ShellChrome.tsx 53 11 TS1382 Unexpected token. Did you mean `{'>'}` or `&gt;`?
+src/stage-e-genui/v9/useMuseV9State.ts 181 11 TS2451 Cannot redeclare block-scoped variable 'onKey'.
+src/stage-e-genui/v9/useMuseV9State.ts 206 11 TS2451 Cannot redeclare block-scoped variable 'onKey'.
+Syntax or block redeclaration diagnostics 4
+proposal-1-4 L01 src/stage-e-genui/v9/ShellChrome.tsx 43 replace '            className="dock-item dock-left"'
+proposal-1-4 L11 src/stage-e-genui/v9/useMuseV9State.ts 181 before '    const onKey = (e: KeyboardEvent) => {'
+proposal-1-4 L11 src/stage-e-genui/v9/useMuseV9State.ts 181 after '    const onKey = (e: KeyboardEvent) => {'
+Overlapping source line. No valid reconstruction or compilation.

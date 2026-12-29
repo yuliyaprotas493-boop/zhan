@@ -1,0 +1,47 @@
+{
+  "goal": "g-1d84e83a85",
+  "original": "ac31bf4d9c38f37b1b25c25167989ae9ff93ceb6",
+  "candidate": "f071252ce24d13dbf1a81683ed34e041c99f2ce3",
+  "integration": "dbe34d5c5f45a532c358020009ed9c86f3273ac5",
+  "application": "24f9fc391e8ec0e8e70b1a459df42c98e4830853",
+  "publicKeySha256": "d90c329e38413f839bc65cb95431308b684305df62b5244b2d85d120ef832589",
+  "unchanged": 39,
+  "changed": [
+    "src/stage-e-genui/v9/MemberDirectory.tsx",
+    "src/stage-e-genui/v9/membersClient.ts",
+    "src/stage-e-genui/v9/styles/members.css"
+  ],
+  "sources": 42,
+  "identicalDownloads": true,
+  "reversiblePatches": true,
+  "verified": {
+    "goal": "g-1d84e83a85",
+    "trial": "ff7d44aa0f682ce0300699523b8a57a2099673ae28767d598471bf2e368ead42",
+    "round": 1,
+    "original": "成员名册好长，找一个人要从头往下翻。想一打开名册就有个框，打名字里的几个字，只留下名字里有这几个字的人。删掉这几个字就能再看全名单，筛出来的人也能照常点开档案。",
+    "files": [
+      {
+        "path": "src/stage-e-genui/v9/MemberDirectory.tsx",
+        "before": "b2d90b54f26792adde31adbad036788ef1073d0a99c644743435b949a51e254b",
+        "after": "fd9d54357a2645e7cb50a71ca3c1b67ef021390dcebbdda88f5d5a263a7573a7"
+      },
+      {
+        "path": "src/stage-e-genui/v9/membersClient.ts",
+        "before": "30d750aa7a5bf47fe54692db6b25e7630b85dbf5e194e7186367f1b05566a2b5",
+        "after": "4f7bfc571f684ef9325d06d6af7d525a5ba327e7df0a94945b9b21f145aa11d4"
+      },
+      {
+        "path": "src/stage-e-genui/v9/styles/members.css",
+        "before": "c59e1b85c7ace66a75bbfa4ed3285c90a8fe3f521424421857c7fa907bded6ce",
+        "after": "bebc48b72e7900fb573f88452f2b87c3a287ba87fb5eb878566a86284eff9288"
+      }
+    ],
+    "reviewSignatures": 7,
+    "historyWaves": 2,
+    "manifest": "0ed17400184dacb4eea5ab4ba7564e5587913ebb43e359948f8e28434be22f4c",
+    "evidence": "e544b983318b55c16ed453e34101074398291670e8830c1866b582e59fe04a9a",
+    "package": "d8a618679a3a8bf5adffbcfe4cadc59e98b584bc9d2ef411cb88f6efda705fa7"
+  },
+  "ownerAccepted": false,
+  "liveDispatch": false
+}

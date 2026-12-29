@@ -96,24 +96,7 @@ class SchedulingMixin:
             return {"ok": False, "reason": "host-memory-low", "availableMb": avail}
         cands, rejected = [], []
         for r in doc["resources"]:
-            why = None
-            if r.get("status", "ready") != "ready":
-                why = "not-ready"
-            elif r.get("paid") is True and not (lim["allowPaid"] and env["allowPaid"]):
-                why = "paid-not-allowed"
-            elif r.get("paid") not in (True, False):
-                why = "unknown-cost"
-            elif env["allowedSources"] and r.get("sourceId") not in env["allowedSources"] \
-                    and r.get("kind") not in ("local-function", "local-process"):
-                why = "source-not-authorized"
-            elif r.get("quotaPool") and r["quotaPool"] in (doc.get("blockedPools") or []):
-                why = "quota-blocked"
-            elif r.get("quotaRemaining") is not None and r["quotaRemaining"] <= 0:
-                why = "quota-exhausted"
-            elif not set(s.get("capabilities", [])) <= set(r.get("capabilities", [])):
-                why = "capability-missing"
-            elif int(r.get("memoryMb", 0)) > s["memoryMb"] * 4 and r.get("kind") not in ("local-function",):
-                why = "resource-too-heavy"
+            why = self._resource_denial(doc, env, s, r)
             if why:
                 rejected.append({"id": r.get("id"), "reason": why})
             else:
@@ -132,6 +115,27 @@ class SchedulingMixin:
         why = ("local-deterministic" if best.get("kind") in local else "model-route") + \
               f"; candidates={len(cands)}; rejected={len(rejected)}"
         return {"ok": True, "resource": {k: best[k] for k in best if not k.startswith("_")}, "why": why}
+
+    @staticmethod
+    def _resource_denial(doc, env, s, r):
+        if r.get("status", "ready") != "ready":
+            return "not-ready"
+        if r.get("paid") is True and not (doc["limits"]["allowPaid"] and env["allowPaid"]):
+            return "paid-not-allowed"
+        if type(r.get("paid")) is not bool:
+            return "unknown-cost"
+        if env["allowedSources"] and r.get("sourceId") not in env["allowedSources"] \
+                and r.get("kind") not in ("local-function", "local-process"):
+            return "source-not-authorized"
+        if r.get("quotaPool") and r["quotaPool"] in (doc.get("blockedPools") or []):
+            return "quota-blocked"
+        if r.get("quotaRemaining") is not None and r["quotaRemaining"] <= 0:
+            return "quota-exhausted"
+        if not set(s.get("capabilities", [])) <= set(r.get("capabilities", [])):
+            return "capability-missing"
+        if int(r.get("memoryMb", 0)) > s["memoryMb"] * 4 and r.get("kind") not in ("local-function",):
+            return "resource-too-heavy"
+        return None
 
     # ---- process binding (真实本地执行者)
     def bind_process(self, sid, pid):
@@ -157,16 +161,43 @@ class SchedulingMixin:
         return self._tx(op)
 
     # ---- ownership check used by executors before writing
+    def _write_permission(self, doc, sid, path):
+        s = self._station(doc, sid)
+        p = _norm_path(path)
+        if s["state"] != "active":
+            return {"ok": False, "reason": "station-not-active", "state": s["state"]}
+        if not any(p == o or p.startswith(o + "/") for o in s["owns"]):
+            return {"ok": False, "reason": "not-owner", "path": p, "owns": s["owns"]}
+        return {"ok": True, "path": p}
+
     def check_write(self, sid, path):
-        def op(doc, events, now):
-            s = self._station(doc, sid)
-            p = _norm_path(path)
-            if s["state"] != "active":
-                return {"ok": False, "reason": "station-not-active", "state": s["state"]}
-            if not any(p == o or p.startswith(o + "/") for o in s["owns"]):
-                return {"ok": False, "reason": "not-owner", "path": p, "owns": s["owns"]}
-            return {"ok": True, "path": p}
-        return self._tx(op)
+        return self._tx(lambda doc, events, now: self._write_permission(doc, sid, path))
+
+    def check_station(self, goal_id, station_id, intent_generation, station_generation, paths):
+        """同一锁内先回收再复核。纯检查不写账本，不缓存授权。"""
+        with self.store.locked():
+            doc = self.store.load()
+            events = []
+            if self._reap(doc, events, self.clock()):
+                self.store.save(doc, events)
+            goal = doc["goals"].get(goal_id)
+            s = doc["stations"].get(station_id)
+            if not (goal and s and s["goalId"] == goal_id
+                    and type(intent_generation) is int and goal["intentGeneration"] == intent_generation
+                    and type(station_generation) is int and s["generation"] == station_generation
+                    and s["state"] == "active" and not s["staleIntent"] and s["resource"]
+                    and isinstance(paths, (tuple, list)) and paths):
+                return False
+            # 复核已绑定资源。撤销、替换或封池后不可自动改派。
+            resource = s["resource"]
+            matches = [r for r in doc["resources"] if r["id"] == resource["id"]]
+            if (len(matches) != 1 or {k: v for k, v in matches[0].items() if not k.startswith("_")} != resource
+                    or self._resource_denial(doc, goal["envelope"], s, resource)):
+                return False
+            try:
+                return all(self._write_permission(doc, station_id, p)["ok"] for p in paths)
+            except OrgError:
+                return False
 
     # ---- dynamic adjustment
     def adjust(self, sid, changes, reason=""):

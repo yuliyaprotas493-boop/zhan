@@ -1,0 +1,67 @@
+{
+  "revision": "3ff73619a0e72a65a18e27b6376b380f761f3e13",
+  "title": "隔离测试账户 · 第一次打开时的常见疑问",
+  "limit": 2,
+  "rules": [
+    {
+      "file": "README.md",
+      "originalLine": 5,
+      "originalOffset": 143,
+      "before": "如果解压工具没有保留运行权限，可用下方命令打开。",
+      "after": "如果终端提示没有执行权限，请在同一目录运行下面的命令。",
+      "wish": "把「如果解压工具没有保留运行权限，可用下方命令打开。」改成「如果终端提示没有执行权限，请在同一目录运行下面的命令。」。"
+    },
+    {
+      "file": "README.md",
+      "originalLine": 11,
+      "originalOffset": 362,
+      "before": "它在一分钟内有效，只能连接一次。",
+      "after": "这个链接只能用一次，请在一分钟内打开。",
+      "wish": "把「它在一分钟内有效，只能连接一次。」改成「这个链接只能用一次，请在一分钟内打开。」。"
+    }
+  ],
+  "files": {
+    "README.md": {
+      "path": "docs/batch3/maintenance/README-project.md",
+      "versions": {
+        "original": {
+          "size": 24247,
+          "sha256": "dc47ccf2a3e2bd4b8a1283313eb5c38d48189fbeb8040ab995df1c45ff8b0201"
+        },
+        "first": {
+          "size": 24256,
+          "sha256": "f9b28302b701e6a5570146a8d24710b35922d2f1f97f15743a45429befa62914"
+        },
+        "independent": {
+          "size": 24256,
+          "sha256": "d01d0aaaa77ed71cfd7e95436b5cee651f4cd9029cb6f230f271d25e16e95b57"
+        },
+        "cumulative": {
+          "size": 24265,
+          "sha256": "01b00186cdad0a8195cd6485ed3465ef75b61152cc7c860d35cd24f3eb323bf5"
+        }
+      }
+    },
+    "maintenance/README.md": {
+      "path": "docs/batch3/maintenance/README.md",
+      "versions": {
+        "original": {
+          "size": 1859,
+          "sha256": "08a4d28c5c8ee7d4cd11e4c07511ec3275d66154a61e588023e79a9a53cba6bc"
+        },
+        "first": {
+          "size": 1859,
+          "sha256": "08a4d28c5c8ee7d4cd11e4c07511ec3275d66154a61e588023e79a9a53cba6bc"
+        },
+        "independent": {
+          "size": 1859,
+          "sha256": "08a4d28c5c8ee7d4cd11e4c07511ec3275d66154a61e588023e79a9a53cba6bc"
+        },
+        "cumulative": {
+          "size": 1859,
+          "sha256": "08a4d28c5c8ee7d4cd11e4c07511ec3275d66154a61e588023e79a9a53cba6bc"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+create 11816 ms，旧端口已关闭，新工作区已连接。
+continue 2878 ms，旧端口已关闭，新工作区已连接。
+首次启动说明中的链接用语 g-67f6cda971 已交还
+create 9995 ms，旧端口已关闭，新工作区已连接。
+continue 5035 ms，旧端口已关闭，新工作区已连接。
+绽的工程使用说明 g-4ab01b0c66 已交还
+两单进展 [['working', 'queued'], ['returned', 'working'], ['returned', 'returned']]
+reopen 6157 ms，旧端口已关闭，新工作区已连接。
+下载请求 trial-copy 200
+下载请求 archive 200
+下载请求 proof 200
+return 2739 ms，旧端口已关闭，新工作区已连接。
+reopen 7002 ms，旧端口已关闭，新工作区已连接。
+下载请求 trial-copy 200
+下载请求 archive 200
+下载请求 proof 200
+PASS 两工程各一单，分开核对原件、额度、独审、交付、复原及回退。均未签收。

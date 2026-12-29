@@ -1,0 +1,42 @@
+{
+  "goal": "g-2b33e44271",
+  "original": "24f9fc391e8ec0e8e70b1a459df42c98e4830853",
+  "candidate": "39940691094d2838c5a2c5b16289a14afe55d377",
+  "integration": "db1cf21af89484707ace582fc721c70d55311c31",
+  "downloadHost": "08ad4d7e36e621b046f1fd787311f444cc8cb726",
+  "application": "db1cf21af89484707ace582fc721c70d55311c31",
+  "publicKeySha256": "4835663e368a57932346ef23745f845d9b1bc39ff3c59e15469ac863818719c5",
+  "integrationBase": "a530e70ff85d3548e0b5380ef1efdd1320efae31",
+  "integrationPatchExact": true,
+  "applicationSha256": "de16c62814c4dd5e55b2d0019f4d96b3f855be92a685f8e93c4ecbaac123d011",
+  "reviewedFilesAlsoHaveOtherChanges": [
+    "src/stage-e-genui/v9/SpaceViews.tsx"
+  ],
+  "unchanged": 43,
+  "changed": [
+    "src/stage-e-genui/v9/SpaceViews.tsx"
+  ],
+  "sources": 44,
+  "identicalDownloads": true,
+  "reversiblePatches": true,
+  "verified": {
+    "goal": "g-2b33e44271",
+    "trial": "53a9d035b48eb5527c91aec8510cfeec48f44d73a995b652a6a0fcb2a45bf3a3",
+    "round": 1,
+    "original": "我刚记了个想法，点进“成果”才知道只讨论过的要去菜单搜。可我哪记得原话呀？希望在没有成果的那页直接有个“查看全部想法”按钮，点一下就能看到之前记的那些想法。",
+    "files": [
+      {
+        "path": "src/stage-e-genui/v9/SpaceViews.tsx",
+        "before": "285735913fe065ec3a182cbcc24e81d38fe17b0dc9f6b60142778e92b976a8af",
+        "after": "d957638ad460aea8b9e7123c84aa6456cef7408db60f48c3999228e9829672d9"
+      }
+    ],
+    "reviewSignatures": 1,
+    "historyWaves": 1,
+    "manifest": null,
+    "evidence": "39ad0714f8417c3a6be00d4439a6d17f856d3c308d8de54cd6aa4140075839ca",
+    "package": "359be921721e002128ac0c4e74e95158d255046d650bec7f643087322841de20"
+  },
+  "ownerAccepted": false,
+  "liveDispatch": false
+}

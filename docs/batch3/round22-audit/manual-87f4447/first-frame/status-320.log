@@ -1,0 +1,11 @@
+320 156.0.8078.79
+Menu focus restored twice
+3 份材料已校验，尚未生成交接清单和查重报告。演练未连接独审员，停在待审。
+交付进度 40%
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-03/docs/batch3/round22-audit/manual-87f4447/status.py", line 69, in <module>
+    check(browser,url,key,int(sys.argv[2]),root/"demo/work")
+  File "/opt/zhan-history/site-03/docs/batch3/round22-audit/manual-87f4447/status.py", line 41, in check
+    assert "待独审材料 3 份" in panel.inner_text() and "不能交付" in panel.inner_text()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

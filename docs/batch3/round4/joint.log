@@ -1,0 +1,78 @@
+test_adjust_responsibility_and_ownership (genorg.test_organization.LifecycleTests.test_adjust_responsibility_and_ownership) ... ok
+test_proposal_is_generated_not_templated_and_authority_bounded (genorg.test_organization.LifecycleTests.test_proposal_is_generated_not_templated_and_authority_bounded) ... ok
+test_reviewer_independence (genorg.test_organization.LifecycleTests.test_reviewer_independence) ... ok
+test_context_is_minimal_scoped_and_secret_free (genorg.org_realrun_cases.RealRunTests.test_context_is_minimal_scoped_and_secret_free) ... ok
+test_handoff_relay_after_crash_then_resume_in_new_session (genorg.org_realrun_cases.RealRunTests.test_handoff_relay_after_crash_then_resume_in_new_session) ... ok
+test_intent_generation_change_marks_stale (genorg.org_realrun_cases.RealRunTests.test_intent_generation_change_marks_stale) ... ok
+test_lease_expiry_and_dissolve_leave_no_processes (genorg.org_realrun_cases.RealRunTests.test_lease_expiry_and_dissolve_leave_no_processes) ... ok
+test_multi_station_collaboration_real_processes (genorg.org_realrun_cases.RealRunTests.test_multi_station_collaboration_real_processes) ... ok
+test_quota_blocked_route_is_skipped (genorg.org_realrun_cases.RealRunTests.test_quota_blocked_route_is_skipped) ... ok
+test_resource_selection_respects_paid_quota_memory (genorg.org_realrun_cases.RealRunTests.test_resource_selection_respects_paid_quota_memory) ... ok
+test_revoke_kills_real_process_and_releases_locks (genorg.org_realrun_cases.RealRunTests.test_revoke_kills_real_process_and_releases_locks) ... ok
+test_scale_up_down_and_capacity (genorg.org_realrun_cases.RealRunTests.test_scale_up_down_and_capacity) ... ok
+test_state_survives_process_restart_and_events_append (genorg.org_realrun_cases.RealRunTests.test_state_survives_process_restart_and_events_append) ... ok
+test_write_outside_ownership_is_rejected_by_real_runner (genorg.org_realrun_cases.RealRunTests.test_write_outside_ownership_is_rejected_by_real_runner) ... ok
+test_grace_persists_once_and_reconciliation_blocks_writes (genorg.test_organization.StationCheckTests.test_grace_persists_once_and_reconciliation_blocks_writes) ... ok
+test_lease_expired_on_denied_check (genorg.test_organization.StationCheckTests.test_lease_expired_on_denied_check) ... ok
+test_one_read_no_revision_churn (genorg.test_organization.StationCheckTests.test_one_read_no_revision_churn) ... ok
+test_refresh_authority_each_time (genorg.test_organization.StationCheckTests.test_refresh_authority_each_time) ... ok
+test_denial_never_retries_an_older_authority (docs.batch3.test_station_proposal.Station.test_denial_never_retries_an_older_authority) ... ok
+test_expiry_survives_denial (docs.batch3.test_station_proposal.Station.test_expiry_survives_denial) ... ok
+test_read_only_and_denials (docs.batch3.test_station_proposal.Station.test_read_only_and_denials) ... ok
+test_silent_changes_survive_denial (docs.batch3.test_station_proposal.Station.test_silent_changes_survive_denial) ... ok
+test_degrade_pause_reject_and_concurrency_slots (orca.test_batch2_b_budget_bridge.Batch2BBudgetBridgeTests.test_degrade_pause_reject_and_concurrency_slots) ... ok
+test_full_7_phase_lifecycle_accounting (orca.test_batch2_b_budget_bridge.Batch2BBudgetBridgeTests.test_full_7_phase_lifecycle_accounting) ... ok
+test_perf_benchmark_and_rust_kernel_evaluation (orca.test_batch2_b_budget_bridge.Batch2BBudgetBridgeTests.test_perf_benchmark_and_rust_kernel_evaluation) ...
+[pipeline] peak children = 2 spawned = 4
+
+[scale] peak children under cap 2 = 2
+[BATCH2_B_PERF] sqlite_wal_pairs=100 elapsed_ms=144.43 avg_pair_ms=1.444 throughput_pairs_per_sec=692.4 db_ops=204 | rust_spend_calls=10/10 rust_avg_ms=1.861
+ok
+test_single_authority_no_double_deduction_and_unsent_cancel (orca.test_batch2_b_budget_bridge.Batch2BBudgetBridgeTests.test_single_authority_no_double_deduction_and_unsent_cancel) ... ok
+test_handler_fault (stage_g.tests.test_finish_recovery.FinishRecovery.test_handler_fault) ... ok
+test_summary_read_failed (stage_g.tests.test_finish_recovery.FinishRecovery.test_summary_read_failed) ... ok
+test_activation_requires_matching_active_station (stage_g.tests.test_admission.Admission.test_activation_requires_matching_active_station) ... ok
+test_advisory_legacy (stage_g.tests.test_admission.Admission.test_advisory_legacy) ... ok
+test_bad_receipt (stage_g.tests.test_admission.Admission.test_bad_receipt) ... ok
+test_bad_verdict (stage_g.tests.test_admission.Admission.test_bad_verdict) ... ok
+test_completion_failure_blocks_dependent (stage_g.tests.test_admission.Admission.test_completion_failure_blocks_dependent) ... ok
+test_current_independent_review (stage_g.tests.test_admission.Admission.test_current_independent_review) ... ok
+test_failed_review (stage_g.tests.test_admission.Admission.test_failed_review) ... ok
+test_failed_worker_blocks_dependent (stage_g.tests.test_admission.Admission.test_failed_worker_blocks_dependent) ... ok
+test_invalid_proposals (stage_g.tests.test_admission.Admission.test_invalid_proposals) ... ok
+test_missing_artifact (stage_g.tests.test_admission.Admission.test_missing_artifact) ... ok
+test_missing_dependency (stage_g.tests.test_admission.Admission.test_missing_dependency) ... ok
+test_missing_review (stage_g.tests.test_admission.Admission.test_missing_review) ... ok
+test_prior_review_cannot_pass_new_generation (stage_g.tests.test_admission.Admission.test_prior_review_cannot_pass_new_generation) ... ok
+test_review_exception (stage_g.tests.test_admission.Admission.test_review_exception) ... ok
+test_same_family (stage_g.tests.test_admission.Admission.test_same_family) ... ok
+test_stale_candidate (stage_g.tests.test_admission.Admission.test_stale_candidate) ... ok
+test_wrong_response_family (stage_g.tests.test_admission.Admission.test_wrong_response_family) ... ok
+test_incomplete_review (stage_g.tests.test_scan.Scans.test_incomplete_review) ... ok
+test_mismatch_stops_and_reverts (stage_g.tests.test_scan.Scans.test_mismatch_stops_and_reverts) ... ok
+test_undeclared_writes_and_renames (stage_g.tests.test_scan.Scans.test_undeclared_writes_and_renames) ... ok
+test_artifact_receipts_sha256 (stage_g.tests.test_stage_g.BudgetAndArtifacts.test_artifact_receipts_sha256) ... ok
+test_step_cap_blocks_host_calls (stage_g.tests.test_stage_g.BudgetAndArtifacts.test_step_cap_blocks_host_calls) ... ok
+test_unified_cap_blocks_before_forward_and_cost_null (stage_g.tests.test_stage_g.BudgetAndArtifacts.test_unified_cap_blocks_before_forward_and_cost_null) ... ok
+test_failed_acceptance_triggers_reorganization_preserving_artifacts (stage_g.tests.test_stage_g.OrgFlow.test_failed_acceptance_triggers_reorganization_preserving_artifacts) ... ok
+test_invalid_model_plan_is_rejected_without_execution (stage_g.tests.test_stage_g.OrgFlow.test_invalid_model_plan_is_rejected_without_execution) ... ok
+test_team_run_handoff_review_label_and_budget (stage_g.tests.test_stage_g.OrgFlow.test_team_run_handoff_review_label_and_budget) ... ok
+test_admission_rejects_authority_violations (stage_g.tests.test_stage_g.PlannerAdmission.test_admission_rejects_authority_violations) ... ok
+test_dynamic_team_and_solo_admitted (stage_g.tests.test_stage_g.PlannerAdmission.test_dynamic_team_and_solo_admitted) ... ok
+test_failed_probe_recorded_and_missing_key_unavailable (stage_g.tests.test_stage_g.RegistryHonesty.test_failed_probe_recorded_and_missing_key_unavailable) ... ok
+test_listed_is_unverified_and_cost_null (stage_g.tests.test_stage_g.RegistryHonesty.test_listed_is_unverified_and_cost_null) ... ok
+test_review_independence_labels (stage_g.tests.test_stage_g.RegistryHonesty.test_review_independence_labels) ... ok
+test_post_requires_same_origin_and_authorized_workspace (stage_g.tests.test_stage_g.SameOriginApi.test_post_requires_same_origin_and_authorized_workspace) ... ok
+test_reads_require_token_and_return_real_records (stage_g.tests.test_stage_g.SameOriginApi.test_reads_require_token_and_return_real_records) ... ok
+test_unknown_usage_reservation_is_included_in_ledger_totals (stage_g.tests.test_stage_g.SameOriginApi.test_unknown_usage_reservation_is_included_in_ledger_totals)
+A forwarded non-200 call with unknown usage must be counted in spent tokens and unknown calls. ... ok
+test_empty_data_dir_and_get_is_read_only (stage_g.tests.test_stage_g_api.StageGApiStability.test_empty_data_dir_and_get_is_read_only) ... ok
+test_list_order_is_deterministic_and_concurrent_reads_agree (stage_g.tests.test_stage_g_api.StageGApiStability.test_list_order_is_deterministic_and_concurrent_reads_agree) ... ok
+test_malformed_org_id_is_clean_json (stage_g.tests.test_stage_g_api.StageGApiStability.test_malformed_org_id_is_clean_json) ... ok
+test_post_rejects_invalid_json_oversized_and_missing_fields (stage_g.tests.test_stage_g_api.StageGApiStability.test_post_rejects_invalid_json_oversized_and_missing_fields) ... ok
+test_session_cookie_path_covers_stage_g_reads (stage_g.tests.test_stage_g_api.StageGSessionCookiePath.test_session_cookie_path_covers_stage_g_reads) ... ok
+
+----------------------------------------------------------------------
+Ran 67 tests in 40.602s
+
+OK

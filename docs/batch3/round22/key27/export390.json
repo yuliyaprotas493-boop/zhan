@@ -1,0 +1,26 @@
+{
+  "width": 390,
+  "chromium": "156.0.8078.79",
+  "trial": "7c99a46c57941010c766e00d89e2e586fea0a3bd2ffbc3ddac2280c0868ed140",
+  "post": [
+    [
+      "POST",
+      "archive",
+      200
+    ]
+  ],
+  "ownerAccepted": false,
+  "rehearsal": true,
+  "outside": 0,
+  "changed": [
+    "src/stage-e-genui/v9/ShellChrome.tsx",
+    "src/stage-e-genui/v9/useMuseV9State.ts"
+  ],
+  "originals": 32,
+  "restored": true,
+  "files": {
+    "forward.patch": "de00935ea8aba7c26af47e4c949a3341bdd79925cab9119b82fa3e65cb7c3661",
+    "reverse.patch": "7a3f469d8e150d14b6fc6effd75125db118af2e8f2fda79db05266215dcfa54d",
+    "changes.zip": "a46b5d1f4283ca4bdd351b8d842940e8feba125344c9c0faf6644325e02cbecd"
+  }
+}

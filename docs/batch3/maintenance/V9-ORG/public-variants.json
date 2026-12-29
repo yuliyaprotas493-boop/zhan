@@ -1,0 +1,1649 @@
+{
+  "application": "0bba42d6ce0a18ebf41da1d11f28815da27478b3",
+  "files": {
+    "scripts/zhan_organization_cases.py": {
+      "before": "e6545db47076359c6b9226dfa81196fa3d8480aa65a1755d343de4cc06700046",
+      "published": "3857ff72d191b87cf32a8a2142d049de1f84460d0dd36ea45086c0c84420d7ba",
+      "purpose": "为隔离测试里的隐藏句子改用描述用途的变量名。测试文本和断言保持不变。"
+    },
+    "scripts/zhan_organization_cases_tools.py": {
+      "before": "ed53d3941357202fea296b0ba3ff04ab83f668111b42b626b973c7a98cf1a817",
+      "published": "4dc470aa665ff8071f96da28459484827acd20e2c6a925a2ffe8e7eb2a179c31",
+      "purpose": "为隔离测试里的隐藏句子改用描述用途的变量名。测试文本和断言保持不变。"
+    },
+    "docs/batch3/maintenance/ZM-04/acceptance/baseline.py": {
+      "before": "173b0b4f099fcfd6958d509dbfe28a5b87dd537a701c23fc5472bd65db2cb64a",
+      "published": "ac650c12018a764ac36b065fc9d069b7e578b97610f8d2c22ae7a53e77ba5181",
+      "purpose": "为隔离测试里的隐藏句子改用描述用途的变量名。测试文本和断言保持不变。"
+    },
+    "docs/batch3/maintenance/ZM-20/acceptance/baseline/baseline.py": {
+      "before": "b03b34be2906273b4ffd4754208cc254e058b0b047dc026ce1fb1aee1a964f0e",
+      "published": "6199c4358c4849a57bce062a983ede3e0069d7faab3f8566bd399c2dc773183c",
+      "purpose": "用标准 PEM 标题格式声明检查标记。与本地冻结脚本对比，两个禁用标记的字节值完全相同。 另按下述归档规则处理。"
+    },
+    "docs/batch3/maintenance/ZM-20/acceptance/baseline/baseline1.py": {
+      "before": "38b868bc02fdf1f543fa2ee0ed41e06ff264e12e51750a1897f3dff2d232cca8",
+      "published": "fd0bbce0182d337af7c1338464f9337854fd78c11f624f411fabd646d77f177d",
+      "purpose": "用标准 PEM 标题格式声明检查标记。与本地冻结脚本对比，两个禁用标记的字节值完全相同。 另按下述归档规则处理。"
+    },
+    "docs/batch3/maintenance/ZM-20/acceptance/baseline/repeat.py": {
+      "before": "62164ea7dba06bf741e27dca0ee00499797a92d20c62137b448f8742c3f24ba2",
+      "published": "e71e979633015540f1d43f39a002df3a6bcd1afd86cb83552c5e89334f67eaaa",
+      "purpose": "用标准 PEM 标题格式声明检查标记。与本地冻结脚本对比，两个禁用标记的字节值完全相同。 另按下述归档规则处理。"
+    },
+    "docs/batch3/maintenance/ZM-20/acceptance/baseline/tutorial.py": {
+      "before": "ad8f782bda440211773537eca0cae443c8ae2a47dd05346b3cca2c966ce4bbde",
+      "published": "611b13f92d1e3e0921afdbdbfa47e46a7baef2d138e7c99c7a9b05fb89d554d0",
+      "purpose": "用标准 PEM 标题格式声明检查标记。与本地冻结脚本对比，两个禁用标记的字节值完全相同。 另按下述归档规则处理。"
+    },
+    "docs/batch3/maintenance/ZM-20/acceptance/baseline/SHA256SUMS": {
+      "before": "3be90afa573d4e02b50a448ef008e90e2fab1d4343888d8da0fbb6f5f1435575",
+      "published": "5b0d3b00e3aedc25d11ab4a4ccd8e3a59608b68f9b0e96d92425f6f7f8c4868b",
+      "purpose": "记录四个公开副本的新摘要。冻结版的摘要保存在此表，测试输出没有改动。 另按下述归档规则处理。"
+    },
+    "backend/stage_e/test_dialogue_totals.py": {
+      "before": "0bc6223eba65e401bf6e21d281d033c05ec06f4f1f3ba47c4a767808cbe4d42a",
+      "published": "2b711db240ee3bde50cb7dc31e2693be9347dda4dd5a9192fda9ae7e0942174c",
+      "purpose": "将小数金额边界用例扩展成三种预算表达，覆盖原输入和逐项相加的结果。"
+    }
+  },
+  "historicalCopies": {
+    "description": "仅对历史验收文件中的本机工作目录使用匿名目录代号，并更新精确对应的外部校验清单。每项依次是研发原件、公开副本的 SHA-256。归档命令和旧报告中的原始摘要对应当时的环境，不用作本版验收依据。",
+    "paths": 312,
+    "sidecars": 53,
+    "files": {
+      "backend/performance/evidence/batch3/regression.log": [
+        "0c2492ee6d1edf2b1d85b4aae91a9393fb00b47e5f2f9708010d82c0e601a513",
+        "345dde253e5815e26e46453f1e4a5c0a669ba133ad8a50675702870198fb91d0"
+      ],
+      "docs/batch3/integration/README.md": [
+        "9cc8fe9ba96855d691a58fc81bdfac3d012f447081528f0b37691a002d406fa4",
+        "1c96c637de4e3a5ec08fae1127fbdabdba407a58e5e8ad97ac24eacbb1985973"
+      ],
+      "docs/batch3/integration/check.log": [
+        "fe51a61bdeb9e25fa0ca668d89ff888fff8de24d0bb69ca626e41a070ec50bbe",
+        "27f58d500b2f81988f0c430b92b92c2dc00198a2d77e64e07344a05a14fe3014"
+      ],
+      "docs/batch3/integration/replay-before.log": [
+        "0e03eec8bc2e76d31df6521f6899b2ebc8593877651ff08b5779ae6569aee98f",
+        "84035ab9e2ca72fba929ff4111d1e2b679030299ca1d4153ce2429277a1a2740"
+      ],
+      "docs/batch3/integration/rust.log": [
+        "406ea30165ddfe06f2989f9366770cdd9aa8513b9ffeba15d5f107c26b381867",
+        "865518abe0d311db5b0139b2c5478a31c56afe54c11640b6229fd5facfb71428"
+      ],
+      "docs/batch3/maintenance/ZM-01/acceptance/README.md": [
+        "aab3ac0b2ebadda1153f2c46a051598e5df2484a738b705ddcd253a5dd9984eb",
+        "22a8f49d32e0134327de2177b22656d85eda1fea31a70d38799af558a79024d1"
+      ],
+      "docs/batch3/maintenance/ZM-01/acceptance/advisory.py": [
+        "9e29595d987afa940f766633e5fe019712458df238af98037f3e1423634c8db7",
+        "b083bcafea72cef9304fb3a4a9c1223263794a71bfbe11591b1d5793ea92c5bf"
+      ],
+      "docs/batch3/maintenance/ZM-01/acceptance/candidate-f071252/advisory/README.md": [
+        "0cc4abe50bcc2e6872c29a1f060b8b1c1abe8747f2fab5dabe3d60670a0105e8",
+        "492b3ae3b7571389e2c78b57150b91c7caea31ff06399130feac30960b83b3fe"
+      ],
+      "docs/batch3/maintenance/ZM-01/acceptance/candidate-f071252/advisory/timeout.txt": [
+        "8e0465e04729c1b319e93fbb56ba94b8357b8e6b8032b992ce63638753a7f8e0",
+        "b537e3e9150e6191a7e6c90ddbfd2ddbadfe807086acecbdebd5614bd7e0a544"
+      ],
+      "docs/batch3/maintenance/ZM-01/acceptance/owner-return.md": [
+        "8e412e89875f14af3ccdaaa7bb9b5e31f0e1afe344d8585187ab203726bb40ff",
+        "575b3f4a9d3578ce5bb5542fcc7dac09244f4c597353d10d6d532d84578b0d9c"
+      ],
+      "docs/batch3/maintenance/ZM-01/acceptance/rebuild.py": [
+        "298982f3742fae34e6d9cb6c478cb9b3af2630d9a44ad2891c798caa7b8fcef7",
+        "70e43a62b71f3a96e8265279157f7cc44a65b02fb5acff3ebaf54ce4b8690678"
+      ],
+      "docs/batch3/maintenance/ZM-01/acceptance/reuse-browser.md": [
+        "16b3abc1c77ab8b913ed39b2de1b42a294c6b068ab425c7e6f5a41367d9b9a71",
+        "0f8e12d9f88f1c6321138a31e5162edfa0eca65fab0aa011f35e81d820ca4a55"
+      ],
+      "docs/batch3/maintenance/ZM-01/acceptance/signature-replay.md": [
+        "7107b5a2c35ef05cdfb3da4d23d7af9040d7e11e3a149f6f22471eefb092c394",
+        "11f20ca49f6bee1df03f3fda662b252b912b51bbcdd3075d1b3c5c20ffc68b33"
+      ],
+      "docs/batch3/maintenance/ZM-01/evidence/verified/owner-first-red.txt": [
+        "3ae011f40e5d2f291c8edae141c0b9523e6cd8d8aabcfbe6675d5f0e9ca4ee66",
+        "a50eb85cee6f22e4659fa121b8a349adc8beb063b3deb17baddb027c6873f54d"
+      ],
+      "docs/batch3/maintenance/ZM-01/evidence/verified/owner-revise-frozen.txt": [
+        "0f9851d865bd75b23d39b5d42b13f0eb1b7ff1efd3120c69931c7a4787b58ebd",
+        "333682a3e90f09910f192d81a20db0d1a5a13e4a9959d2dc6c3c9aa6e6399b4e"
+      ],
+      "docs/batch3/maintenance/ZM-01/evidence/verified/queue-lock-red.txt": [
+        "7ff6883f7d10e52de7bb8eccf52ba872faa725871b6a9e8f4f3fde5c36c459a8",
+        "65fe2a119cfa59adebd7a06397cda3081c07b800c66c167bcc9e122602b90433"
+      ],
+      "docs/batch3/maintenance/ZM-01/evidence/verified/read-races-red.txt": [
+        "968664794f50d8ef3e0ae9098ed3a231689dd66cbc9f810854619da349385c6c",
+        "fae06064d70da4164b24b06ac5032de145099ceeaaa1fd5c5236c99e64e69f0f"
+      ],
+      "docs/batch3/maintenance/ZM-01/evidence/verified/trial-copy-red.txt": [
+        "48e301391d31ddc077de5457e1b0e75ce598a151fd9a6c69096253b045b050c1",
+        "b7822ae17c9af3bb1c2bf7d031cb60aea469d1887679191d7f07af6931ea3a6c"
+      ],
+      "docs/batch3/maintenance/ZM-01/evidence/verified/wal-pair-red.txt": [
+        "888e6a786eceebf837bf825c715eb35cf649536c6ae18c7f560cdef87deee854",
+        "21931c8d2d3aff73ea420a9ba1d4ba9cba5530e0ca5cc60c87fdbc5c71354278"
+      ],
+      "docs/batch3/maintenance/ZM-01/evidence/verified/wal-remains-red.txt": [
+        "f59fe090666b1beb08e85621142e2d2ca8a3ca627bfd30660c96c74881fd0e9c",
+        "e184903fca9dc8f730a7a591e57610c45b4936bf5680b96841e12399089f7289"
+      ],
+      "docs/batch3/maintenance/ZM-02/acceptance/README.md": [
+        "04722dc46afb4ce61784339bf7433c385dfa296e37e5eb81f2bd60209bcc7f8b",
+        "22cc4cd655f2fa90ed57f1a461360226b7c0ec75864a341a21c8063f7e4d3d4d"
+      ],
+      "docs/batch3/maintenance/ZM-05/acceptance/regression/SHA256SUMS": [
+        "99ae15a1047c5df3dca2be249073bffee42c98c6203d0e93f9c1aacba23340b8",
+        "fef26374d7e6d8e348d74e5a076cbd7e0968e14d666b9933190ec58a8b0923e5"
+      ],
+      "docs/batch3/maintenance/ZM-05/acceptance/regression/p5-final-full.log": [
+        "6729ab395e59d3977dc7ce79f1286984aafbf1dac0389e9a0f0aa9ef853a1e21",
+        "703bf3b6b67d25a420e56db1bca27c84627557144323f689ec7b5131736cdf39"
+      ],
+      "docs/batch3/maintenance/ZM-05/acceptance/regression/p5-full.log": [
+        "a0604c65a7dfb43bc0c2ff2a00b643a756b4ed0fcfdf3b78009e1c7a9ea88652",
+        "c63f2690ee308baac8be0c35ddfced29bc9d5657eff13e924e221e38aec637fe"
+      ],
+      "docs/batch3/maintenance/ZM-05/acceptance/regression/p5-race-watch-1.log": [
+        "bc1895fc1096b3d09078241ab8cc0f4792a64b41f66ec2bdc7b9afe599a9dde2",
+        "8203c6090d929e2cf8ca7df5a74356b112ae87594d2677d094ea248110aab437"
+      ],
+      "docs/batch3/maintenance/ZM-06/acceptance/README.md": [
+        "ec1dd3f2c35ba477dbae638f3d7e43ced9d7b1021f941ada4bfd27c1d11e8d37",
+        "771b75816edc33e61c2baaba8ab6f5b622391956cf6c24f2356bad192da0c4ad"
+      ],
+      "docs/batch3/maintenance/ZM-06/acceptance/f43a604e.md": [
+        "24c222aeb3d48f205248f97d5e906fc758f194e65d71e5275da5b1314767cede",
+        "d65435b383bbb88acf7df4e0a78bd94dca7c669ec1c0f9d44727546b21f7f406"
+      ],
+      "docs/batch3/maintenance/ZM-06/process-review/README.md": [
+        "2341d71bd3bd1e457b52edcf4263911325797b38a018404d1dde1f70d647ba4c",
+        "d8fa7d3cfa9025de8014a4327fa7bb949c6ffb2eed76b94965c1047a53865443"
+      ],
+      "docs/batch3/maintenance/ZM-06/process-review/review.log": [
+        "b8286961af83e1c4a2228bd7b7458b8aa6d66338a08dd49ea317740837503e8c",
+        "48fb5d5a855efaad941b10385daa675d99ebedae142595f0730176d1f4f479ce"
+      ],
+      "docs/batch3/maintenance/ZM-06/process-review/stop-f43a604e.md": [
+        "16f987715ab57eb31b2214189fe6533782f22e0c4caf21a231e4492c97833eb3",
+        "2809711b64582d716c3fc75f3a80407aecb7bb55c549c73f3dbeef0d625e215e"
+      ],
+      "docs/batch3/maintenance/ZM-07/acceptance/README.md": [
+        "0c4913f1c29d845414bbf73314db661cd0ac2c21fd1f8472fa8fe89ff409eeb2",
+        "d9695bbb9cb16db5c948c7e05db67eb70cbfe6ab071e89170f85dc307d18d3aa"
+      ],
+      "docs/batch3/maintenance/ZM-07/acceptance/recheck-a3c92d81.md": [
+        "8bbc8a31c654a1ed80e38e7426c1a3167753d98bbb1cc4c30f346bf2afc6e73c",
+        "72b47098ea0ac699445d293fa40469117cb3e67861b70f91ea16f5fc825e4a2a"
+      ],
+      "docs/batch3/maintenance/ZM-07/process-review/README.md": [
+        "86565bce8651543d0bde332eca459e6d987ed7aad03d97590ec704697ae78cd1",
+        "62618364324b5f406629d3dfdc6378bfe1f91bb071f30ac0396bc9c4818e82fc"
+      ],
+      "docs/batch3/maintenance/ZM-08/acceptance/543bb959/SHA256SUMS": [
+        "16452e7c379e30b3f47bb68f60387c392a6ee6cf4e950dfd7db43f33bcd7a832",
+        "e7fea682f5eeed6a8371c8f29e9eda5efe31c493a609d78ee89ea9583fdc7266"
+      ],
+      "docs/batch3/maintenance/ZM-08/acceptance/543bb959/z8-final1.log": [
+        "c6e155cb572f22073825fd7cd455e978e3a3166dcecf323919d0cc1ccfb9bcad",
+        "16c6917111be39065aad2013ec463e33fbda2af6cd6b4756292ef8dcdcb2255a"
+      ],
+      "docs/batch3/maintenance/ZM-08/acceptance/README.md": [
+        "f8014a08946cc5bd1770f37f92e33d338d6a8b0f0c4289068ccfaa2f594709aa",
+        "a25200e759286b77988d23fb42e6ade87e7e3165c106cfdca719193311bd9a98"
+      ],
+      "docs/batch3/maintenance/ZM-08/acceptance/candidate-3ff73619.md": [
+        "1a52f575844e52bb4bd31891997c5926caf6197146264af41216653aa6ce6cc7",
+        "2b570bdb702ecc734685825f6668110c4e23a210f4e512438d4d489b5c1698db"
+      ],
+      "docs/batch3/maintenance/ZM-08/process-review/README.md": [
+        "fca60b87c6a9a366f45f581ddcd0479c1541896c5e6b89aa397d303067d17c51",
+        "f22d1f380d74c50cec73d4fdf9ec1d169367d54c6a8834342a1f18bc38066a95"
+      ],
+      "docs/batch3/maintenance/ZM-08/process-review/z8-scope-red1.log": [
+        "a882b7e256c0d1423883e7b36fffc89a007fe280abe2ce147087fd9b91954bb2",
+        "34bb160e29a527bfa71b7df5a2e1dcddb3ca4e98fecb1ecf9344bf5393ed2315"
+      ],
+      "docs/batch3/maintenance/ZM-09/acceptance/39d0c97c/SHA256SUMS": [
+        "c2261ce61bcf9e28ad29ead3fc294a78b1abe7c91d458545604a55c0811a1423",
+        "3f924ec47ca44688320044f837255a4e14036ea39853e2ea0ac18dc953a8d57b"
+      ],
+      "docs/batch3/maintenance/ZM-09/acceptance/39d0c97c/z9-race-before.log": [
+        "2306815330aaa6257e5149ec332086896f0e28f99cc6814b3b662f381999ed88",
+        "255ae9f42b000a498f0b80bee8cd22ab1a27bdf7bc0c36c3cd11a5233c01c76d"
+      ],
+      "docs/batch3/maintenance/ZM-09/acceptance/39d0c97c/z9-stop-publish1.log": [
+        "2277c4b40cfd13dfef2455941bf23aceebdd8d3eb8bd5383b4acb06fc8b765f9",
+        "c2249c13c08f0a3e897e9924d15be44821a4e91b54ee539c8eaab449a0af2fb0"
+      ],
+      "docs/batch3/maintenance/ZM-09/acceptance/39d0c97c/z9-stop-publish2.log": [
+        "1baf33e5658f993cc78669d606cc4f4a086a717ec700ecaa889a8c5d0ecc86b5",
+        "026e17ce7818ce22601a91cab5012bca8824cb923a73d1d72916eed21cb0ef52"
+      ],
+      "docs/batch3/maintenance/ZM-09/acceptance/README.md": [
+        "1b556fbf339392fb90ffdf630afa1f4720e6baeb242d213f28a45cc10f84a87b",
+        "0ec5bdc766579660c655359edb50f0933b62cfe65e35d7699fc5d13e022eaa4f"
+      ],
+      "docs/batch3/maintenance/ZM-09/acceptance/candidate.md": [
+        "b2e0502a90e817f4d02c1acb573f48dce90276b3bcc1788e9593ba538ce93dc5",
+        "32036bb54dec7ce3da31bfb3ef5e6272fd1106d284a28cbc71590c9a8cacf3d4"
+      ],
+      "docs/batch3/maintenance/ZM-09/process-review/README.md": [
+        "44a3592046eb515cdbbb4af385a4e6eb20553c4e612569845ceb277f707857c2",
+        "e7e90fa222ad879c660d51b64de130c24a0444f2a71824d7b0ecd41aff935359"
+      ],
+      "docs/batch3/maintenance/ZM-09/process-review/details-39d0c97c.md": [
+        "9813bafef937f091d902d8b4a8173a9fbb9c66da3b932c5efaf873482cfff40b",
+        "74045a7e671d00c1081c1682ffbef0ea4dc74d66d1d5f7a7d1c9e33f09484ef0"
+      ],
+      "docs/batch3/maintenance/ZM-09/process-review/recovery.md": [
+        "9c6b53aac1c846d6be5e1820c2af57da34502ab78f1ad279541a1a6104d93cfd",
+        "3398a13b665f91682b4f27b11e6b0ed6c0b613021b2c23a9e0f5e979fee8b301"
+      ],
+      "docs/batch3/maintenance/ZM-10/acceptance/628a07ac/SHA256SUMS": [
+        "b24e9ac5d6a47d2580e00a96ac1378872cdcb98160058ffcf2a22ea9126eed1b",
+        "8149ec147090ac8a467bf4996d342dc20d86b4f2419a9b94e341aedfb4db0a94"
+      ],
+      "docs/batch3/maintenance/ZM-10/acceptance/628a07ac/z10-full-chain.log": [
+        "963cf8c533c96312a553076c5a558af4e9e6bbd6f908d1891520689cea67ab7c",
+        "ef7fca0eed4ab950c30a9afb3d83cdde231f79ff98f579725cbf8515099e4398"
+      ],
+      "docs/batch3/maintenance/ZM-10/acceptance/628a07ac/z10-scope-before.log": [
+        "2734d3b9556a223106d9df23d5a93e3529bd3f36420d3da23378bbc81ff4fa1c",
+        "cafc25a7f8715945dc1fae4d2f96dfe31d91ecca0f87c019576cd2a56a2c7d47"
+      ],
+      "docs/batch3/maintenance/ZM-10/acceptance/README.md": [
+        "17da6cc4e7405d58537cd07711c48a1a5089a7e20edb63e5bf6a1356edfeb252",
+        "dad6ef777e24488cf3e7eb863fd9548ed723882414ccb58a1756b09d021ab563"
+      ],
+      "docs/batch3/maintenance/ZM-10/acceptance/candidate-628a07ac.md": [
+        "ca67e1fc106e7393656fca49a3a2026ec48054bf049fee380eca12bc862fdb2f",
+        "2f8d4beada320f7802fb15489ae9a91b7e31913457b38cab0e51f95725dc1ff6"
+      ],
+      "docs/batch3/maintenance/ZM-10/acceptance/candidate-a0a81abd.md": [
+        "65ccc9d395f1c8d5c159dd2b7e749fd612cc18290877eded93ee104c5af03720",
+        "4b31ba3defb01c045e5c864589bc56d6bd70033bf62963fcb17315cd72b45891"
+      ],
+      "docs/batch3/maintenance/ZM-10/acceptance/candidate-a93db02d.md": [
+        "7ebbb1e87837439c12183175cf35feeecf04b0ab71daf663a258f76bb7809fb0",
+        "5f195d71d9b364ff0ad97b6a9308f88d056c4d547a6d32f856a46563f04c59b8"
+      ],
+      "docs/batch3/maintenance/ZM-10/process-review/README.md": [
+        "bcc461cae9e3dc565820b9afedeb4fd6e70d2fc826ebbb666b18b756184065ef",
+        "90e04bbabd15b77eb538689a870959509fcbd452c200b71f0f07f94559de886b"
+      ],
+      "docs/batch3/maintenance/ZM-10/process-review/recheck-628a07ac.md": [
+        "eaaca42535a3b78de1c82f4e9d7cc94f1dff52a9ea859cbda2946b6cc999e42d",
+        "07cd0fef67353317a5c414b0453cc40f5f0565c35d41d6e596d041903658064d"
+      ],
+      "docs/batch3/maintenance/ZM-10/process-review/recheck-a93db02d.md": [
+        "2565fd4ff135e9e7524cf4afd31093f1416e813ec8eca9c9ee0bba31f2d4c0ae",
+        "f79ba9538bf9aacfd3b5d5d173ef94f4ec0e206eeb3cd4e48dad5314d35447b2"
+      ],
+      "docs/batch3/maintenance/ZM-11/acceptance/README.md": [
+        "ce787e1c24ca9af02ef9822fb92b84e2eca42e32db6ecafbda4eb76986270d59",
+        "6f6d40511332ae3e47b9f9d591bb9be6a921d1856ad6a765b44ef5162a2f3e64"
+      ],
+      "docs/batch3/maintenance/ZM-11/acceptance/candidate-9ea2f266/README.md": [
+        "2ad67e1484ff3908ffa68b3e8345793360435e5417979820ae47d21017762c53",
+        "01f5a6521a5b259972dd9d36779b745490ade206cb320ef3dcfa8ad778131f3c"
+      ],
+      "docs/batch3/maintenance/ZM-12/acceptance/README.md": [
+        "8c5fdd1e94ca2a3bb1e0e6c22efaf01438d7c1d1376d599d87d31a88a4a44f03",
+        "654b42542e597ed5860dc5a92a9b680db8bd15e565d33c216475d3bf66840361"
+      ],
+      "docs/batch3/maintenance/ZM-12/acceptance/candidate-399c0a9a/README.md": [
+        "0c69ba5eecd69bbae80d7a40720c19bcdf5f84dcecc14d01f0d761b9e9cf4a82",
+        "f5a0d7b8a7615d149db23e5105984803e81c25933d8ed0725ff81bf2a5c0470d"
+      ],
+      "docs/batch3/maintenance/ZM-12/acceptance/candidate-399c0a9a/first-recompute.log": [
+        "172f9bbee3e19416477528a282f827ae390115f6b792a38d520b93720e38233b",
+        "3df4e2d9d44adac3546d5f8881397c9c1224809e71ad066c00f6387806ec1bbd"
+      ],
+      "docs/batch3/maintenance/ZM-12/acceptance/trial-diagnostic/browser.log": [
+        "1ad749c7b19308470dc49e070d55d12fda092118919c0715a88ab066ec4c5500",
+        "91b21069ef6a2b70e1290da22985b35fe5102208ae9a7024e79d91c8c74988c3"
+      ],
+      "docs/batch3/maintenance/ZM-12/installation/SHA256SUMS": [
+        "07e0f12f673b9a76fea867b4d849f50adbd0bba5182383780b86c2cb2c61df05",
+        "5cb9c6bc604d268cb6590afa2e71a7e9c0e42b9fbe1bb288fa3b2ac46b8e87f2"
+      ],
+      "docs/batch3/maintenance/ZM-12/installation/z12-pending1.log": [
+        "d7f7f7ab2ad30656a1d7639ae69e30b5f172f678bc96a5a406ee547e216f8dda",
+        "758ee8a8263868f2df3892de73463c54ba3d469578ad741aeee5fb2e6dafe468"
+      ],
+      "docs/batch3/maintenance/ZM-13/acceptance/SHA256SUMS": [
+        "e3c79322d16fd042f047908032a688475d5b71e0f92876e588882bb4ee39859e",
+        "4188dfddbdece270e23fea8c0583b64a9d23cd7c4c6476a4a281864e9483c1fd"
+      ],
+      "docs/batch3/maintenance/ZM-13/acceptance/candidate-3c5580cf/README.md": [
+        "63a1f3589c460085ce7e550c1e5fd4409e471244b82369cc8e260e823b05164d",
+        "6b5e7c7c9285f1abf79cec9bf9622b020792a53e0d9bffce44bab65a2683c09b"
+      ],
+      "docs/batch3/maintenance/ZM-13/acceptance/candidate-5e6f8ae6/README.md": [
+        "938058842af99412ab9273e32e1ff9d98058b98f91beab3ee0c558b71e067969",
+        "3d1463d5c03de374c0b4255a44f9ae082fd042a607b5c77a1c3c23f2d6374986"
+      ],
+      "docs/batch3/maintenance/ZM-13/acceptance/progress-5e6f8ae6/README.md": [
+        "76840d5496412392af863b1e54b0a029837ae199bde9cf908fcc59296f1204c4",
+        "98bcea0fcefa61eec53c9a89a0ead689166a000e106cecf164be56245ef96297"
+      ],
+      "docs/batch3/maintenance/ZM-13/acceptance/registry/checks.py": [
+        "d6f71b5ad15473c1089120a6a7c2118d763197771756d046d3310ea2b5f9ad22",
+        "d2c8d62a4c7c2eee025c62cba5b39fa02732cd00991aee4cc5d26c6e48870880"
+      ],
+      "docs/batch3/maintenance/ZM-13/acceptance/regression/build-3c5580cf.log": [
+        "40ed65ae917a023b6e0da924ff15811dc5bf3eafb5d2c2ab8b9defa58d1e4b29",
+        "258f2b9722ac8fc5e47be2f01c79e9d3185a46b7b9c1602a2ebbaef7f1e4090f"
+      ],
+      "docs/batch3/maintenance/ZM-13/acceptance/regression/z13-relay1.log": [
+        "2174899e89be9922d9af07ea9cd9505c1a1d459a76887ac87e6181ef1abdb34b",
+        "a7bcbe47b3a32bbcdc9bfc675ce7d04ba6217a74c85cd95a8d01071f974a5f7a"
+      ],
+      "docs/batch3/maintenance/ZM-13/acceptance/smoke-82e6d5f0/browser.log": [
+        "71ea1e17f536dfc4936fae2c37cb7c9a88b15a2800e017ba1035de2d3286019b",
+        "71f273ab524838d9eeacfbb979817454cbb4d4d107b0acf8f16dee1fd86eb28c"
+      ],
+      "docs/batch3/maintenance/ZM-13/acceptance/smoke-82e6d5f0-retry/browser.log": [
+        "6196aaeda2f3c953e45bf6620f2268aa2693f93d7cb525cff0e5f0b36347ad8d",
+        "1dcae74d332e73b63e0052c6467ce2dffece72118831a19ca66fcf82f73e0b90"
+      ],
+      "docs/batch3/maintenance/ZM-14/acceptance/SHA256SUMS": [
+        "aa85ef30053d199efb32b6b5fe7522e5b47f78aa1885590ed79ddaec568331b2",
+        "12d11fff9725e47a20dcc879ae5ce22651beb7a7b14612f1cb21010b8ea5734f"
+      ],
+      "docs/batch3/maintenance/ZM-14/acceptance/independent/SHA256SUMS": [
+        "b81a7928b2445ec025413caef0d2a799696ab6fc508f8c2ef7f88230d13cf007",
+        "89dd5140b5312f37f0659c96b3f6573a1f9d5c60ecfed9ff6db23214760ad202"
+      ],
+      "docs/batch3/maintenance/ZM-14/acceptance/independent/check-pause.py": [
+        "9a70aed31be4a0d5742a8337d8f95c33a4780723b4cf06ca66d0a2bbee9978b4",
+        "211a9fa1328d124ed795fb263bc6137af0f7539484f4d6674c6cd0bc61efd927"
+      ],
+      "docs/batch3/maintenance/ZM-14/acceptance/independent/independent.py": [
+        "9896c9afb802eb19d36ffde4962a19392289dfe788eb9a2615ae0a96313464d3",
+        "50dd7ded58d17a83f74347ede9d7a46619e1a71b61502b6f073b9fdc41cfc075"
+      ],
+      "docs/batch3/maintenance/ZM-14/acceptance/independent/run-checks.sh": [
+        "b768178f3ca83b3c0721b95b608f207d9f3d909d266a6b68c15dd193703fff78",
+        "540400e127dd43dafbdb5aa425ed96c7ce6bfe9a2a25385ee1b81839b21c80a1"
+      ],
+      "docs/batch3/maintenance/ZM-15/acceptance/SHA256SUMS": [
+        "5eb93e240ec114baa6cec122156cb3ca851d304ec721be6b04a3b38f2a7874bd",
+        "0670b4c90a0a44de7fdd5e6709a14dde5736eaae2f6f4962d49619356c3e4c38"
+      ],
+      "docs/batch3/maintenance/ZM-15/acceptance/replay/edges.log": [
+        "cb5e289c8742cf11c1d6ecd009387a4a0fc32e90d159dd1edf7cd77f39d23014",
+        "a362ea147c13527ddd4e873eec19d822f4b6a0168ea4c524427c12c9d7ee2eca"
+      ],
+      "docs/batch3/maintenance/ZM-15/acceptance/replay/oldpaths.log": [
+        "d62e030d9f34674fe209ae0f28a6af3890cd2dc89383dcb131da361eb8bd39e3",
+        "95209b1bd2be9a2dad0b71d205ac86353b1dbadcc64f7fc19c1adf35a0f6aee1"
+      ],
+      "docs/batch3/maintenance/ZM-15/acceptance/replay/replay.log": [
+        "ef97d4a43512be60417f67858c226db3eb8f47e7e4203c2cd138e776b0afae8a",
+        "3afe03928eb6c5e514f0aa5d55df5b3e875a9bd4b0470b7e32a4e2ae41cf3433"
+      ],
+      "docs/batch3/maintenance/ZM-15/acceptance/transaction/env": [
+        "007cfec4044684a1d6541a483e7d864ef404c058069d6f2a20d293bf781fd47e",
+        "e3e243b97a18fb0ea605a442bd7d5a5531788244f73558a3c97b97c1123f2c6d"
+      ],
+      "docs/batch3/maintenance/ZM-15/acceptance/transaction/env-f8070eec": [
+        "0f1e130442ba08a53acae02a82d1e029b442dd82f512f3becdfa79447f35e3ff",
+        "92c969b93c0b4712fd292850bc9fd4bd2ccb6badf2a6cc2fd442620fdfd0195f"
+      ],
+      "docs/batch3/maintenance/ZM-15/acceptance/transaction/evidence.sha256": [
+        "29234c4e1cf7559715180226385a59ec9001308fe2d03e1a802f0dc99fb7bee9",
+        "737c278cd7dad5eefb5737574b822c714a3c825b2706f2b32761fcfb1a736a96"
+      ],
+      "docs/batch3/maintenance/ZM-15/acceptance/transaction/frozen-bb518115/SHA256SUMS": [
+        "ce1d0caab67e988cd5c355e9e0973d5696332f477296749c21edaad5e1a675de",
+        "8842e7f400e564dd5d42633f82da0adcf4ba574ab93e0722e90717d91e25fc76"
+      ],
+      "docs/batch3/maintenance/ZM-15/acceptance/transaction/frozen-bb518115/env": [
+        "007cfec4044684a1d6541a483e7d864ef404c058069d6f2a20d293bf781fd47e",
+        "e3e243b97a18fb0ea605a442bd7d5a5531788244f73558a3c97b97c1123f2c6d"
+      ],
+      "docs/batch3/maintenance/ZM-15/acceptance/transaction/installed.py": [
+        "dd2b09181047c2e90fb0f027ae5b4751403a6cf75bcb09d64df0764d123177a1",
+        "9b8b05de9c3e361241dc2ca0bde388e5d58d32bdcc19f0a88360c430aeaa65ea"
+      ],
+      "docs/batch3/maintenance/ZM-15/acceptance/transaction/installed_edges.py": [
+        "27e670f4368e41b376bd6ea32cc876f74870e852f5057ed9fe84f95346f0c189",
+        "bf8c4b51e8a165ac46d9a47574fc10c05e0656b056f78f997fcc94eb7926b0b0"
+      ],
+      "docs/batch3/maintenance/ZM-15/acceptance/transaction/installed_legacy.py": [
+        "d4fb6923b267616948b8019af2048a7e33be5a85fb5966237e0ad3f63d1f5d77",
+        "6f864427eacea99be9beadbab185817d90b3ffe0c7608920aa35bae437c49f48"
+      ],
+      "docs/batch3/maintenance/ZM-15/acceptance/transaction/prior-expanded/SHA256SUMS": [
+        "4fa729863902092db21f3c22661d5c83e5c9da4755bdfc1b37335904cc6cd87a",
+        "0f852e36565593829c0ab0692384f993849e32ac902cff8bf3f0ea4f1fe08934"
+      ],
+      "docs/batch3/maintenance/ZM-15/acceptance/transaction/prior-expanded/installed.py": [
+        "dd2b09181047c2e90fb0f027ae5b4751403a6cf75bcb09d64df0764d123177a1",
+        "9b8b05de9c3e361241dc2ca0bde388e5d58d32bdcc19f0a88360c430aeaa65ea"
+      ],
+      "docs/batch3/maintenance/ZM-15/acceptance/transaction/revision-f8070eec.log": [
+        "025c748866b5e1eb81efb1a1856b264091395f4f56ed4b2bf71c527a953a6d27",
+        "e7afbc878b3abb6fed3d4690fe0d734677be4c13e7ab43ab33fdcb5a757a4081"
+      ],
+      "docs/batch3/maintenance/ZM-16/acceptance/browser/SHA256SUMS": [
+        "f2b1106ca1f73d44afb83347919ec29c12ab264dd71e485baa8f0f57f6842d13",
+        "3d677c000ded3152f5d497b1041dbbfdf43620b83c41c00c2a7bfefb3fa2320a"
+      ],
+      "docs/batch3/maintenance/ZM-16/acceptance/browser/scripts/baseline-round1.py": [
+        "acc0bb05374e1528e22ce7552c79ae285ce3225bc53265d0bb9ada901d9e9d7d",
+        "0d246132ad2bfeb194b459fc43556e45f828d5ac15dea53a8461a18a084e65de"
+      ],
+      "docs/batch3/maintenance/ZM-16/acceptance/browser/scripts/baseline-round2.py": [
+        "ac3eef470e4ae531853537447e0640092d9e2303932560e8c9ecd70cc364eb75",
+        "8bb01f72cd4be3a9e8f1cd29e9127feafe36450adecd3574b71d086bbc23c21e"
+      ],
+      "docs/batch3/maintenance/ZM-16/acceptance/browser/scripts/baseline-round3.py": [
+        "033a51d029172a9c3af4a2849833d76c6713f8f3a651b0c6df8bed72874adb43",
+        "c65cf9b387f15f9a7d10f4d6af07d81910beca1940c8c528204b2c3c3137e5a9"
+      ],
+      "docs/batch3/maintenance/ZM-16/acceptance/browser/scripts/candidate-round1.py": [
+        "4071206b803f40c228033ba5a7c5888c9e57e936cd6de13f53322cb38f9c8cad",
+        "780f8460cf844fdecfde08898ed12156c27e7eb27849058fd903e434cb4cb293"
+      ],
+      "docs/batch3/maintenance/ZM-16/acceptance/browser/scripts/candidate-round2.py": [
+        "2c6e83493b4e7e657145451f715aa861c835883f696c586c97692086429042f5",
+        "7d77e82c4f40f9ccfc2cabcd8c12ad1942d2528bede31b77238e1b3c206d6bc8"
+      ],
+      "docs/batch3/maintenance/ZM-16/acceptance/browser/scripts/run": [
+        "205fb3df18a693980270cdb693e761a223dba2f026e95a100198bc1ed7c947f0",
+        "3d6fa741478f421e08c44b820be7ccee3c2b3eee7d2b7456a54325ba6163a981"
+      ],
+      "docs/batch3/maintenance/ZM-16/acceptance/supplement/SHA256SUMS": [
+        "83cb6e73d28d69416a8203054d4951aa734aa6c77bca9913d5965287335793c6",
+        "fcc4837713047e34eb532d15190bee74bbf4d86e29cfe86d9da61b59266eaf9f"
+      ],
+      "docs/batch3/maintenance/ZM-16/acceptance/supplement/scripts/prep.py": [
+        "9bbf5a6f3cf05448b5513c66da65263a0bbebdfe45c67888900800b6c9c252cd",
+        "937e7ed19fda2fa5b4f7d5d1eb8661d45bf7215e96f5c47d9e168f7e9b8aaa20"
+      ],
+      "docs/batch3/maintenance/ZM-16/acceptance/supplement/scripts/run": [
+        "ba5a97c47b36258fd71688420f30867f92d0913663100d19a34cc1cab64a8d6b",
+        "2187e8cc05372e71dc5f926c6b1b4ad061e4ee940539f54a2c55f067cc30a800"
+      ],
+      "docs/batch3/maintenance/ZM-16/acceptance/supplement/scripts/waiting.py": [
+        "d643a499fe92cedf200e45cf1a06fb8399d13c6e0b51902537ec72b61ac6acdd",
+        "ed85dd1e79b992ca80ac6746d5c46bb2c1b225249ff5ff671f7c49f4df1d0caa"
+      ],
+      "docs/batch3/maintenance/ZM-16/intake/SHA256SUMS": [
+        "8c2143a643c114910b50f43eeb3985b03bacc44924292727431c6a9a9432d001",
+        "cc2da267f0753fd398012ad85e6431fd90aa79eead0ccde4504b79d70b88169a"
+      ],
+      "docs/batch3/maintenance/ZM-16/intake/zm16-bound.py": [
+        "d92f1b864a17e00f7aa0cc28312989220688205d341a453b07b9c612f09f9734",
+        "c3513fa99d07b6504a83d25cf99a960a0385fbe2fbe24f0d86e2323cac12c358"
+      ],
+      "docs/batch3/maintenance/ZM-16/intake/zm16-prepare.py": [
+        "f13bbe3f407e01f845a7e557acb6a783926e40253cb38715238e198c773d587b",
+        "b5c047a64c2f16ff95889581e612b17cebeeff5db6aedec0aa33cea739707e0c"
+      ],
+      "docs/batch3/maintenance/ZM-16/preflight/SHA256SUMS": [
+        "579c41796b7aa5c2d6f094a548bf7f050eed615fd7b32dd59a8da4920f28478a",
+        "c95f93b729c0b4dfed2074d4ac801452a99c04ddd1b64e6157287b69e728db29"
+      ],
+      "docs/batch3/maintenance/ZM-16/preflight/independent/base.jsonl": [
+        "7da42d388b17cd3cb918f40e0a0980ee80f763828a36e61b7827815d698be4bd",
+        "2787a98f0359d75f8f6a584daf2e7dd5408df7e32a6f10ad51022c913ae01845"
+      ],
+      "docs/batch3/maintenance/ZM-16/preflight/independent/candidate.sha256": [
+        "6a55057f341cab28d2f9e9ccade011e6ed02bc64816728ee8cca5446046b7b2c",
+        "e62a5f5b6c784dd11b710b335ce33bc8bc87087a8a17d507aea5151ea1edec08"
+      ],
+      "docs/batch3/maintenance/ZM-16/preflight/independent/extra-base.jsonl": [
+        "93b98ab54354f9cf45bdc6ba5cd111a3d85e0a1d3e41f3a34c8ad2e8ce8ca2da",
+        "6def69f2da35d5fa7db6f378b4b4f013c6cfa261cbf7454ec2b2b2ab35a016f5"
+      ],
+      "docs/batch3/maintenance/ZM-16/preflight/independent/frozen.sha256": [
+        "11f24b8e7d4cd05bf77e16527c2f8375812d0dfe59668a0ba21c7cb454e49427",
+        "37d2bdb8d68cf178a1765b7018cdd5091202960841a6a59ae5a752467b9f66dc"
+      ],
+      "docs/batch3/maintenance/ZM-16/preflight/operator/rerun.log": [
+        "b1822b89c08a68ec04f24782ade7fdea28daefc27f5c9138badbc70a654bfdba",
+        "8f62816349c214876b39325722bacd0aa11ab5cd700ef25806b940a27de01667"
+      ],
+      "docs/batch3/maintenance/ZM-16/preflight/operator/rerun.sh": [
+        "8c920eca1a9f092a3c8cccfe8f727afb5b90a9754a6718312489aab5fb1fc047",
+        "a019913d7ed1342376afdb3354d38c9d16455a71e9e05ad8f805b9b33534c0ed"
+      ],
+      "docs/batch3/maintenance/ZM-17/acceptance/baseline/SHA256SUMS": [
+        "18cadb4d8aec7661b58acedb15709261a433c48fb33fd0d89ba4c874534decb4",
+        "ab38099e97f749b5392facca8f985cc8a2a70d226238c6facbc8cebd6f3a66f4"
+      ],
+      "docs/batch3/maintenance/ZM-17/acceptance/baseline/baseline-existing-1280/route.py": [
+        "bc1bdd3faa807a0c7a61e08f4073322a049beaa72ecc640f9d13910be12cd688",
+        "e42714805e74876bd4a16ceebc9887064389741989972e75de050190ff287929"
+      ],
+      "docs/batch3/maintenance/ZM-17/acceptance/baseline/baseline-existing-390/route.py": [
+        "bc1bdd3faa807a0c7a61e08f4073322a049beaa72ecc640f9d13910be12cd688",
+        "e42714805e74876bd4a16ceebc9887064389741989972e75de050190ff287929"
+      ],
+      "docs/batch3/maintenance/ZM-17/acceptance/baseline/baseline-new-1280/route.py": [
+        "bc1bdd3faa807a0c7a61e08f4073322a049beaa72ecc640f9d13910be12cd688",
+        "e42714805e74876bd4a16ceebc9887064389741989972e75de050190ff287929"
+      ],
+      "docs/batch3/maintenance/ZM-17/acceptance/baseline/baseline-new-390/route.py": [
+        "bc1bdd3faa807a0c7a61e08f4073322a049beaa72ecc640f9d13910be12cd688",
+        "e42714805e74876bd4a16ceebc9887064389741989972e75de050190ff287929"
+      ],
+      "docs/batch3/maintenance/ZM-17/acceptance/baseline/baseline.sha256": [
+        "3bafb016a6a3fac76e6c2b637ef3aead73de6cfca18edf5831d821f6243dc364",
+        "b51254a6feb941b4e47419c1c042f43a7ad8891896991e5cd844f59aec3ab6b8"
+      ],
+      "docs/batch3/maintenance/ZM-17/acceptance/baseline/probe01/route.py": [
+        "70ad549cfe6ba6579ec74e3476284589fb332bcd42bee65e5cc6e80d90b40c1d",
+        "7197cb8d5d5ec290fd7e0f28d3ccc0c3edfb7cbec702cb551404afbfd4d8ff03"
+      ],
+      "docs/batch3/maintenance/ZM-17/acceptance/baseline/probe02/route.py": [
+        "70ad549cfe6ba6579ec74e3476284589fb332bcd42bee65e5cc6e80d90b40c1d",
+        "7197cb8d5d5ec290fd7e0f28d3ccc0c3edfb7cbec702cb551404afbfd4d8ff03"
+      ],
+      "docs/batch3/maintenance/ZM-17/acceptance/baseline/probe03/route.py": [
+        "b67b937c141de2bc9640ea10601e44a430ff6af528641ea8146c932527be067d",
+        "71167c77c9013cd9aea103493cee5a53028d450fd67d2b4ab383aff600f24d8f"
+      ],
+      "docs/batch3/maintenance/ZM-17/acceptance/baseline/route.py": [
+        "bc1bdd3faa807a0c7a61e08f4073322a049beaa72ecc640f9d13910be12cd688",
+        "e42714805e74876bd4a16ceebc9887064389741989972e75de050190ff287929"
+      ],
+      "docs/batch3/maintenance/ZM-17/acceptance/baseline/run.sh": [
+        "a8e3ebbb2c48535344dee02f3bee9a864fe286f59c26409b9fb250bc99bef26d",
+        "5f1275ba71123cda552dfd50505871e6fa7c391eaf76328f006c86396d263297"
+      ],
+      "docs/batch3/maintenance/ZM-19/acceptance/baseline/BASELINE.sha256": [
+        "a9afcbaefa91f99c1bec732d4f576deb74b1a9c2fedfea398ec22890d17e1f98",
+        "1efb718679c0ed7e2aa1277e17bab24751f6e328f84cbef7a79b784b665eaa50"
+      ],
+      "docs/batch3/maintenance/ZM-19/acceptance/baseline/SHA256SUMS": [
+        "96de10bb76645afbbd0a49fe5be8b5fc97cb2a56121c146c6014ff7d124acd82",
+        "d9431100f9ef0d3bd97c50f69f72c85366cfc5259967f2c986219b8a4f02c29d"
+      ],
+      "docs/batch3/maintenance/ZM-19/acceptance/baseline/run.sh": [
+        "20eccd151206ff63dce1f63e1de3fd55768898a42d3f7181912e6557ea135594",
+        "bc32f8519e1ac703d574837101494769bd0a93c69f06b2861b237458529969fb"
+      ],
+      "docs/batch3/maintenance/ZM-19/acceptance/exception-review/README.md": [
+        "9f61b3d550a1f05c44e982a7607673f9fad6394e222cc98a1f3d43a23832b37c",
+        "909ca02aaa7fc522409737f8e42cf037186da7e32e4cee312d0dc3e9c319cbf9"
+      ],
+      "docs/batch3/maintenance/ZM-19/acceptance/exception-review/SHA256SUMS": [
+        "16e5f3c2ca41869d845f8be19d5359c1cdcd670d186c7ae69eb48a1037ec4657",
+        "1587ab22356ae8f7cb8e53f83920f3b95d91230e63a099a32aa7195b91be5723"
+      ],
+      "docs/batch3/maintenance/ZM-19/acceptance/first-reviewer/SHA256SUMS": [
+        "258a6625f85a57d3a106104a94f6d72f9583c245d71aa3beb480fc9e1de3e160",
+        "3096f10be161de076bade13db5d164547be995e512210b96a95e3cb65796a925"
+      ],
+      "docs/batch3/maintenance/ZM-19/acceptance/first-reviewer/run.sh": [
+        "208d558b4b57d130c92fbdbc7689a0e228528dec3fad79fd1a3cec06aadc67c4",
+        "baba4e9ce88e511b0919754e7d1156d4de2b859a9ace9ad6141b23294832bda7"
+      ],
+      "docs/batch3/maintenance/ZM-19/acceptance/interruption-review/README.md": [
+        "2f28d08df0be515957964b9936cd211bf73bd8a522abe70646cdaa3ec24d411f",
+        "3301474464d9daf44a98740fde4a25ac263247cc29cb5e5b71b14a426c4bc6c8"
+      ],
+      "docs/batch3/maintenance/ZM-19/acceptance/interruption-review/SHA256SUMS": [
+        "52eea8204598331c265efc864821aae55629c3ec939968cf1364098c121908c8",
+        "f63b8daefd26e4bf3e78d2cc642db54f520b78a17fbb03ec060cac167ac1ebc3"
+      ],
+      "docs/batch3/maintenance/ZM-19/acceptance/recovery-reviewed/README.md": [
+        "6c07b987ede92d334225ee089530f2a6d7b5ac6471ac665026753f8f8d2286b4",
+        "a18764b1af389fb8776b6c32ba9d367fe12c5ed840015179f1b642c28aea4792"
+      ],
+      "docs/batch3/maintenance/ZM-19/acceptance/recovery-reviewed/SHA256SUMS": [
+        "233a0ddfdf8b37ced4e220e551996a136e1adb866f033ceca2a4ea71e3499836",
+        "525b026b53afa036739debec7d290e977097ed6b820435c87a60b27a1737cd2a"
+      ],
+      "docs/batch3/maintenance/ZM-20/acceptance/first-review/README.md": [
+        "4fb93b788ac9f26eb73852028175b5e3d00c4f07fca377d8d09b280397bfd18a",
+        "f635df36d870c3bc7bd2cf54fa9280e5c66e5847f838f89e78b10fc078882a1c"
+      ],
+      "docs/batch3/maintenance/ZM-20/acceptance/first-review/SHA256SUMS": [
+        "c6fb1a2a64e2d8c485f11f0b09b4dd54a6b397c8d43f8070178983624f73cbb3",
+        "5dbcb27f7ca2e86deee641f06f98a3fb426423cdba6c14eca7fb48db34814d25"
+      ],
+      "docs/batch3/maintenance/ZM-20/acceptance/first-review/check.py": [
+        "829bace4b1d69d3dca9f90e22c8afa879a1584d0943b6f8e30ca15c18be52846",
+        "4154ec78f545f8900c5f8fd657a1920e9dc3cd95943a902605ea6a39268781fa"
+      ],
+      "docs/batch3/round14-audit/ea43f86-race.log": [
+        "a2af415eaf9e0316322cfa10309793db24ca910be73c8f68b5f3cb450589855f",
+        "2dbd999e8213e13ec3463b7db1957bcfc6a89d778fd99b7cd3f0b4df0e956e31"
+      ],
+      "docs/batch3/round14-audit/f3560e1-race.log": [
+        "50d73bc4b02d7d015aabe02350c3e1bf19588109b05e4e6b2c6a2622cacc9f07",
+        "4ffd4c8dc86b9d5486b3b20ef91640cd1504669fab79f09563b8a9d6381e65fe"
+      ],
+      "docs/batch3/round17/evidence/first-continuity.log": [
+        "e053cec1b7e35d8c5245696a2c66127708d85ced50fc7a96964b57c34da5f056",
+        "9a7851311bdc9ab7265e6d1d59f2c48e335f7092057e6b010558b1c4f986de2e"
+      ],
+      "docs/batch3/round17-boundary/b2d7d5e.log": [
+        "6133717a2e35c779d177e1f227a5cdfbe2a90d6c7a93252be822789dbd68de23",
+        "6db78b81435f387fa6a7dcbcd0b8dc00edca7e2dbe2bcd0c40cf71d65ac31d44"
+      ],
+      "docs/batch3/round17-boundary/reopen.log": [
+        "8c0cbca426aa7a65088060f334551aed775cf3974b53b8f04879a02049930839",
+        "961745489f65ed79f1c9b6e4a4fe7a7929445863d5a25ec5abe5b46a66e0c7ff"
+      ],
+      "docs/batch3/round18-audit/baseline.log": [
+        "95f407afc87ceef4d8e26acfddfe285b6e24f34a47c5c1cd11e6c55140c370f6",
+        "8598b3a53207186eb4ecad7aa96ec60445ffdc41689895e4d77638990f44fa3f"
+      ],
+      "docs/batch3/round18-audit/old.log": [
+        "17545ff0ab04e041e9fa3592084d8b8e4e99d0ec4cad08f9f4c46fcd19254efd",
+        "e8fbb5f95980027c621f34fbcceb4122bc9eb0bd6dca5946988846722525ec57"
+      ],
+      "docs/batch3/round18-audit/strict.log": [
+        "bf18eca0ae527812d600dff04e61740a025764aa4a66ee319a3469b8497a7a32",
+        "b149fa9d19ddf0ec0f5edab9e9f00877c792ad2fd2e9ba54db2f92e86da42d8c"
+      ],
+      "docs/batch3/round18-audit/timed.log": [
+        "60b32960ddb1386d3b4af9b50855fedcedadfa5ecb46c846a32ec114e0421bc1",
+        "ba86c3e0171dcabbb4deb91091cb23096a58239d394733238f8462769d311f63"
+      ],
+      "docs/batch3/round19-audit/initial.log": [
+        "fc47cdbe1ea96edcfeade1108ae5a7358adc04e9b6cf4e3213d7e0f11e5b071d",
+        "1064e142cd790698d3b0b39de9b6715344f201bfaa07455dd05d4481ed22e926"
+      ],
+      "docs/batch3/round22/frozen/field15-17-precommit.log": [
+        "85a4a9990bac1c1a62d3ee0294773aeb68b998a55c7a55b6ac80015b6e30e265",
+        "09bc2b330c87d9ded14397f13e3f0a01ceeaff77125b9a1ce4d43009ba0629e3"
+      ],
+      "docs/batch3/round22/frozen/field18-20-precommit.log": [
+        "47360946ab8b231f056eb03a5b26932092de504e73145755f4ca90b3e8470e2b",
+        "0933656ed64b0706e458671afb3ff41c35265962aa3409b73b6912c34580afc9"
+      ],
+      "docs/batch3/round22/paired/stop/authorization-failed.json": [
+        "c63bb2140180bececba9bd724b5a934ec8a1a43ec7240a9a187eccf94bd72ec4",
+        "f8922a5a7225aa4562bf79e62388330041b73ef31f980ed9595f3ffc0c43259a"
+      ],
+      "docs/batch3/round22/paired/stop/rechecked.json": [
+        "6ad2c1e832c254d446b640274d63e84cb64c2bbca8701a4cd4f2233acf252bc6",
+        "5dba4bfbfd1c62aff5e4bdbe1e120f7facd82ceeb58dccf5924fef71834203d2"
+      ],
+      "docs/batch3/round22/regression/7d1b085-novice-1366.log": [
+        "70c331608540f37ad6f1a7af4ab08694373e41590a3f5c5c6a1edf23c10c2338",
+        "eb19f6e340c519ed096c82c56b4d6ac51b647510e8d3d98dcda86c66a62cbb59"
+      ],
+      "docs/batch3/round22/regression/7d1b085-novice-320.log": [
+        "ef9904cbce44a1d5d4d90edbada85bb24c0e96f3e764e6d9ac7d7b42ce21f2cd",
+        "6bd8272ebe2a132e0362f4c3e412c7ecc7fe72059d2f5f3bb13ebb8b7f10008c"
+      ],
+      "docs/batch3/round22/regression/7d1b085-novice-390.log": [
+        "b86c4f4a3bf653077cc8f307c6c45a86c33bbb93ac4b4b4969faa61e68fbbdf4",
+        "9b0b048b93207d33074473e92a65a242ce024873a102f6abec74fd022ae34639"
+      ],
+      "docs/batch3/round22/regression/zhan-v9-10225d2-build.log": [
+        "a78cdcbd77e2b9adaf4c629e2d624cbf3dc9185ba3cdcf3b42c9ccb671c6c4d6",
+        "00279e08357341e81d9cf3b2d40702c836ff3a5f6ceaa23d33e7c5eaf89b2602"
+      ],
+      "docs/batch3/round22/regression/zhan-v9-2caac5f-build.log": [
+        "a118ff3c962e6a2a212992925bd1ad3097be61730fde85b5b9b8283322cfd039",
+        "bf04c52c6a697a79cfb321e6480fa44930b643eada95105e5c91a36345908cf6"
+      ],
+      "docs/batch3/round22/regression/zhan-v9-3d415ac-build.log": [
+        "243e4d3e2d1b2b1e79796e7de1886199c32cf5e1e902a6a99cf24dc3237bdd77",
+        "0b74e7b7dca9fb2fc00c6542f37946277632f84b9b9f6c8760267b2086d543f5"
+      ],
+      "docs/batch3/round22/regression/zhan-v9-3f44a5f-build.log": [
+        "f563b1c2731f4f1731c68d25eed99278f32f498b7ddc3889191c7b03e98c70e2",
+        "501be36d9d21a43ea79a2576db1aa7b4a66e50b7cb31d05175571664f1c4007a"
+      ],
+      "docs/batch3/round22/regression/zhan-v9-55ed067-build.log": [
+        "71d8f9dce66f96f4d68f6ccdf3ccb7f0999f88983837124c9d9ebc566148cc41",
+        "4aadb7ebafc0cf13dd75fc44e99dd72a3d8b7dc632bf8aea3ea0d17042b33ef4"
+      ],
+      "docs/batch3/round22/regression/zhan-v9-850ff07-build.log": [
+        "75f76629a536f4fb448cc4db09a5d970c99e9a508ed456b114361ab2a334a21b",
+        "f17bde75273afe37cc353394a604cca5b0e3663028f51e4eb06e893236e8d393"
+      ],
+      "docs/batch3/round22/regression/zhan-v9-96aef4d-build.log": [
+        "f2d1ca30299063ab5f0eea2794ba7dc7f42a0ae52a2062905239d320aab9e9b0",
+        "d8dcd7c64ea4ca07b98ea26ea32c24b917a1f71531efdc5d15467d73bae09dc2"
+      ],
+      "docs/batch3/round22/regression/zhan-v9-a9728f3-build.log": [
+        "2eb4dc892b0cab192a84ae4f23e300d470e583ea98f8ebb4ef32fbe4f81c1a32",
+        "1f03548d8b8af367f10ebbb0134c9da086e2b224c557a023072306f8ea63c9ff"
+      ],
+      "docs/batch3/round22/regression/zhan-v9-be72957-build.log": [
+        "61b9cd2e67e6eb91c96c43aa34da14033981b31290ec9d2ae111ec4015b51785",
+        "d345a7f402bc30c2e1a1ddfa90f26bd81b157ebeab8f7b86ca9d36d1db94a993"
+      ],
+      "docs/batch3/round22/regression/zhan-v9-d40b7c9-build.log": [
+        "5a4b9412e8a5ff5436ce65322145cd32c54428adf48b95b110fa4722a1692b51",
+        "36357416613a38ef335a79d1d75df6c3dece16b6330ac3b7440d5465ce6cd8d0"
+      ],
+      "docs/batch3/round22/regression/zhan-v9-d8ae45b-build.log": [
+        "e8683bc53cf52128a7dcd0ba45a9443cfa89b61661734ef5b2955e315e56ee34",
+        "6eda7e17a029e4daecf008868fda72ab3f2e42e3d4084b4d0d77ab3524d52b98"
+      ],
+      "docs/batch3/round22/regression/zhan-v9-fb60e4e-build.log": [
+        "63df3ccb264c2912c91f01e7682474649d89c139b7d2234ed98c91e728c13bda",
+        "115f798dca90829d64cb059f27ddfc225ef18c31d316720a1c34db5399a2d084"
+      ],
+      "docs/batch3/round22-audit/baseline-1366.log": [
+        "da3af34b2eeadbc0370bc97801ef05d1053cc97e6ee46be87303bc5edd15b9c8",
+        "96c423e058fe0ff469e9c50117fddae4e7f461095c30579e0edbccabb3647dcc"
+      ],
+      "docs/batch3/round22-audit/baseline-390.log": [
+        "9045efa49f19d0ab79d5f4583f45a7bc9c50e2161b4e64dcc62d524188152ae9",
+        "f703dfc663517d8e003dfad2a647f99f83af0961fea81f5b78f7a12583155ca9"
+      ],
+      "docs/batch3/round22-audit/blind10/SHA256SUMS": [
+        "42ef8b9a3c69d42635e1e0cb6e81f9a206b7c6e1f35de70b092ec43ebea8ccdc",
+        "bdeff48c3e4459438306e928910bbf0ebb7b0a910e61500b77e617f9d0aeeba6"
+      ],
+      "docs/batch3/round22-audit/blind10/evidence/baseline.log": [
+        "2ab4c585721027a39535025fdc897d067143c537a629e4f3885c6ac1f01de9ba",
+        "deab17ace4600c9b844bb14c21a849d3236adc64e6dab2dd6950391aeeb871d8"
+      ],
+      "docs/batch3/round22-audit/blind10/isolated/independent.log": [
+        "63265e6dcbc01400731f04b4eebba7f1a18f3947aac5f34ff45d8731a253b855",
+        "22aaf2c53f0dc13691d053bb0a8932523bf17f282dafafcb994262858b7192d4"
+      ],
+      "docs/batch3/round22-audit/blind10/repeat/independent.log": [
+        "c46d0ceaa9d5707a7a109d89b3d3a5e964368f81dd08c7643148416bcb710188",
+        "cee2da92ccb87a66411433ec4d560713237e93b3124c08ff525af432fc97ec68"
+      ],
+      "docs/batch3/round22-audit/blind10/submit.py": [
+        "f5354d273687ae85ff6b0b88f4d8e6b354997f4054fed27fb1bbcf66b0e0db13",
+        "c0a50360b6ff36a617236f969b0f3e3018375fb5dc63d1ef47c8835c79562efd"
+      ],
+      "docs/batch3/round22-audit/blind11/SHA256SUMS": [
+        "533d5dc75c15d1f0024574c76f2bb047b6b4b0235a906c9ac2d07a08e04e1c39",
+        "8b9f9baf972b0ed668e6b609891511b0bc806dc5e447c2bd502d48cc2ddaa665"
+      ],
+      "docs/batch3/round22-audit/blind11/evidence/baseline.log": [
+        "cd5c1b6e31d697370a5f1fc00ce6bd298a76898bbcc7103a0bce4737c9f20c36",
+        "9898a040ca0dd2e5359676705959ab0b0e0cc04f66038a3a4675c3499b1c9f91"
+      ],
+      "docs/batch3/round22-audit/blind11/isolated/independent.log": [
+        "8229e9e0ca7fb5efb614258292f29fa07924bb725e7b17cba01581f64121cbd2",
+        "80f51b92acd0595f1f46dd463501b9de5e6768d63a47ac5153542eeb237a454f"
+      ],
+      "docs/batch3/round22-audit/blind11/repeat/independent.log": [
+        "3b05689311afca55806b2f6dc8abcfee81bc61ea610ee180be3439b6e6883ec2",
+        "def9aa13a17a9e01b25cf40e83befcb6525660d53c5352cd1dbddb7ba257fde5"
+      ],
+      "docs/batch3/round22-audit/blind11/submit.py": [
+        "653938e9ef76606bb59670da5ec556e4bcea2693a828c7ab3655c15e0fee55f8",
+        "0f8b64efb7110ee78b0f42a6d09d45fc69e663633a318ac989f7b22ed57dbdcc"
+      ],
+      "docs/batch3/round22-audit/blind12/SHA256SUMS": [
+        "3f16c56c7460a2e46a2598efc6035a82f002dfab108cd8919276803e8e1d0e51",
+        "9883367a946f889cc7732ca0f42a945b011603e9b1b4d7511a4db587ed2df76a"
+      ],
+      "docs/batch3/round22-audit/blind12/evidence/baseline.log": [
+        "02c5323079ede0a55cd2f96b4fc5d0040dbd532d090e2c299ed6fa956ef53bbd",
+        "0d10e465a34645da68809345baebe7bf5915c1d1f1cf29bd44b374195a51a71d"
+      ],
+      "docs/batch3/round22-audit/blind12/isolated/independent.log": [
+        "ecc0b278309c4ee639bb6c7068585ce989a82596b31d95d061e5a8e71e66b1e6",
+        "d372002161c17774704dc300c2b6f8da58fefc26b3605d30a6085993d04ca367"
+      ],
+      "docs/batch3/round22-audit/blind12/submit.py": [
+        "c7aa1bd44adb4b71ad404b17579ea61540234a9abf74d852499ae4b3c79a925c",
+        "451055827a5e6b18caf9eca964967cf523434ee81712a46b5c0472672b361508"
+      ],
+      "docs/batch3/round22-audit/blind13/SHA256SUMS": [
+        "b52dccba9af5af9b741bb4f9772738b4552d84282d3b04a015abc45222f5fff0",
+        "e2cb19fe42d9e1418cb1244045f2c14fb22115a503473dbc5e6d5fca9da81f81"
+      ],
+      "docs/batch3/round22-audit/blind13/evidence/baseline.log": [
+        "0c56da26393feec882be1c000df609845d521d8a68aa5ec2096ce0741a15798e",
+        "f867d771b557cbf57f52c89a8bac01b9dbbe24e6d9aa99c378a6d2e99e8af4f5"
+      ],
+      "docs/batch3/round22-audit/blind13/isolated/independent.log": [
+        "545a9217b2af29c20330e22718c64a6eba296c638f56b03e5ca2f36b154c1f6b",
+        "2b25b9ad014f53330f1ce304a337ad2116f299230c39c069ff94f975b62a98f5"
+      ],
+      "docs/batch3/round22-audit/blind13/submit.py": [
+        "735ecae45911fc3260f71e5bdcb31ba5bbb797a727ba2eef40de5f3b4045a1fb",
+        "3996c834596dc35e73d92cb6b5afd4f28555fe98a5974f9bc5b28b4fcc488cf8"
+      ],
+      "docs/batch3/round22-audit/blind14/SHA256SUMS": [
+        "2417a3bfa617e511649607f0451b61e0a842ab03ae6ef88e2588d761344ff5db",
+        "7c19f03ee5cd8b03a367de1d4bd9f03e00215647e4ae3086133348789811ea41"
+      ],
+      "docs/batch3/round22-audit/blind14/evidence/baseline.log": [
+        "004b63ef6931c49af78818129bfe2478f4581de3a1fbeee85f7e42af4075f889",
+        "96ba5851b97d25d1ce022e69f2c06d95aaa888d96e23c941488d861a4e1bc960"
+      ],
+      "docs/batch3/round22-audit/blind14/isolated/independent.log": [
+        "8c992cbcd573d23dade8b529658359ebbb978010fb97ac5b75f451bba5ddab4a",
+        "ca1eecbe90f34ce846fccc314d8675a9fdf5a2b7d902c959d461d96870f59eaf"
+      ],
+      "docs/batch3/round22-audit/blind14/submit.py": [
+        "f8eef7ffbf777a07ba30b95f07e84a508e0be220bfee63cd6acc62e63ec00916",
+        "c6ebfa068453d07898d7dfd65f7dceed49c15b4e4863257c7d92dc3d91c818dc"
+      ],
+      "docs/batch3/round22-audit/blind15/SHA256SUMS": [
+        "5085c979d9b66e32b3ae763f3804c019255700cac181353903760ec842b64e6b",
+        "24deaeee8bf7a0da93e5035b79b42fef3e435caf47e5dd2f276150169e199cd7"
+      ],
+      "docs/batch3/round22-audit/blind15/evidence/original.log": [
+        "3bd28c2bb99083f78afdfc6348b6d7daf9b65fc45c7091c7d0aff6f4433abffa",
+        "c56c6b33460513f1986909eb59de57a493b942a401e49de658841bcaf9b4b55c"
+      ],
+      "docs/batch3/round22-audit/blind15/submit.py": [
+        "8f0796b72ed7718cf59868cb4abe36b3a12dc1465832f8cfc428a4408667242a",
+        "ba6f1cf211110f64ae6f7f840fdfc1205962690ecc12cba0a81eec54086c6999"
+      ],
+      "docs/batch3/round22-audit/blind16/SHA256SUMS": [
+        "8aecdd4bec770276d88cf6999033c7ffce952c2222b0ee26ccfed0157bd8a6cd",
+        "28234adbcaaac13ec9440a3266879f23387bae6bed1ceed3bc59d4b8c97f314c"
+      ],
+      "docs/batch3/round22-audit/blind16/evidence/original.log": [
+        "e562ddb54de8938832628af191233f8270e344257afce8da0500a19b3281e228",
+        "04810c0c8ed07197ec5e757c86db50c4830c224e4b21f9f049a22d0e34039084"
+      ],
+      "docs/batch3/round22-audit/blind16/submit.py": [
+        "fdc9d3886f47d124df42e27535307d6b298bce021e586516beac8aad0cc1a566",
+        "1ee9bee39a950efdd8481ef1962992105a145ae413feee561424b15c41c64d4d"
+      ],
+      "docs/batch3/round22-audit/blind17/SHA256SUMS": [
+        "91411e2a3e1686b15af81487a443107aae63ccc2964569f25f455c1c6e9d2bb6",
+        "0307ed9e5037fa93367a559cc3ac4dc51803d80e6a6151879fddb0cfb684d6a0"
+      ],
+      "docs/batch3/round22-audit/blind17/evidence/original.log": [
+        "8f6570dc880faf41a8bbfbfc83e9772da72485ad936d096eeb1bc22669588250",
+        "803435f4b5954a847782f165d9c046b7d4bbbe5a5572bcda4ca87a49f84a0c24"
+      ],
+      "docs/batch3/round22-audit/blind17/submit.py": [
+        "9afde9724cf877b49f9281df24b44765453d89002acfdaae087211a8628939a0",
+        "76c80ee28a31f205d219df456314896052331ae372d280c4022e73392eac2e98"
+      ],
+      "docs/batch3/round22-audit/blind18/submit.py": [
+        "154e1bdc46d57f2df2a5034c18cfb9c5b3ea069a10be9c2fe8d7a32d9192a3a1",
+        "5123da40a19b5dcab954f530308c56b86be30a34351207b3c5007e1eb59b7e9f"
+      ],
+      "docs/batch3/round22-audit/blind19/submit.py": [
+        "154e1bdc46d57f2df2a5034c18cfb9c5b3ea069a10be9c2fe8d7a32d9192a3a1",
+        "5123da40a19b5dcab954f530308c56b86be30a34351207b3c5007e1eb59b7e9f"
+      ],
+      "docs/batch3/round22-audit/blind20/submit.py": [
+        "154e1bdc46d57f2df2a5034c18cfb9c5b3ea069a10be9c2fe8d7a32d9192a3a1",
+        "5123da40a19b5dcab954f530308c56b86be30a34351207b3c5007e1eb59b7e9f"
+      ],
+      "docs/batch3/round22-audit/blind4/SHA256SUMS": [
+        "dd684faf317667b9416fa2abdbcf91a046f1d27f89d06cee7f41e748ff693ed1",
+        "1e62fab71296818ff71bad7433e0cd45dc9b2dda154d12cfed2fcdf2427188df"
+      ],
+      "docs/batch3/round22-audit/blind4/original-1366.log": [
+        "2f5413718b0b65cd4543095be1928147ff9c50d44e8f5cfc1eb785119e053ea2",
+        "61d4443c1885ed6ca67a0f7e4d196607032687a8a5e561364bc36544af6c46e9"
+      ],
+      "docs/batch3/round22-audit/blind4/original-390.log": [
+        "2dfd6ff6c475c4f610f5e58b8d9bc29710832aa43b95975f8762dfcda0b24b08",
+        "5b68215345c17d63d14fc56c5b59d073524c9a0a49d53faa5ac8efc1e6440097"
+      ],
+      "docs/batch3/round22-audit/blind5/SHA256SUMS": [
+        "7f94e2b64f9111977caaebeea09c20a7cf0cb5be242b9fcb0b6c81d92e7336c2",
+        "5141ecad9be565af4465e5bb73bbc859a440f6720ed4f19ae2070b050825276b"
+      ],
+      "docs/batch3/round22-audit/blind5/baseline.log": [
+        "0aec9300a502eb2c68df1d0e69d1a38d42413492e790b0f05ebb45d662420769",
+        "5506d420cf6b4ebaea3f6f479f12300993789f9ddb5b11ec208981f2978eafc3"
+      ],
+      "docs/batch3/round22-audit/blind6/SHA256SUMS": [
+        "b31979d7a88451668db2b2750f292ad56201201d15b7dfbb21912f505504a6b5",
+        "efd2527e324fde3a804718c70b8a20ba14f29a39cf634be05effb1b9284286ed"
+      ],
+      "docs/batch3/round22-audit/blind6/baseline.log": [
+        "8b13701677c38170c70496e45fa3f32a8ced131521ba3738fe561b324ae55f98",
+        "592c36221be5f0f94d8a5f063783b963b2b3d090223e3a59abd28a04edfc0445"
+      ],
+      "docs/batch3/round22-audit/blind6/submit.py": [
+        "be70efa41e935dc7e873d39d0d4d65aef895b0105961b8b11eeb9398b6c94501",
+        "886843d0a7b2d5ec2e8c163cb83bdb784c090437c5caefe62998181c50e75b4b"
+      ],
+      "docs/batch3/round22-audit/blind7/SHA256SUMS": [
+        "9efd729251f324004f3408acd34b4cf3763ed51ab45e697940a8eddd32ef0dac",
+        "bc8c38d0643c6ac243fd59ec8c5c4644690c1c04954405c2df9c5c74b0af028b"
+      ],
+      "docs/batch3/round22-audit/blind7/baseline.log": [
+        "d3804ee4898c769bcbcf05771dda1c5c87cc3298adc12a3ee88deb5c648f9f3a",
+        "e25df6e8de01e83350fd41aad8a453eba42dab97e6324c4f6742449fdf56bd1a"
+      ],
+      "docs/batch3/round22-audit/blind7/independent.log": [
+        "c9ff0961e9321d5bd077df9d473e3c52166ba84ae66b2581a3fd27ab47ec60c7",
+        "3845b7bfb1263f90f0d689aedb5b7623a6499564b28d16b0df27e13cfd5d508c"
+      ],
+      "docs/batch3/round22-audit/blind7/submit.py": [
+        "5e6bf2e5b9e5ccdde86940296f5494b1ee1bc246fd89b23d4a16b6966393b39e",
+        "a20024f064d92602baad464921fa4c989158249977fae607804476ad34c225b7"
+      ],
+      "docs/batch3/round22-audit/blind8/SHA256SUMS": [
+        "fcf68d55cedc98d39639ba76f346bbcd4f09008f46ba5d88f45379b4e7ddd6c1",
+        "0b9f22a2d594432af40a1e25db298101f7111fcb520a0bcaa669170072ccb562"
+      ],
+      "docs/batch3/round22-audit/blind8/baseline.log": [
+        "72b6a5d983d4e59ed472c830117840b0d3d436abebcf9e1ace68dc998d97ba53",
+        "5c7851901a8f3ffb2c79e4fe5051394c025f0f3d83bb8415fc0b6e9700770cce"
+      ],
+      "docs/batch3/round22-audit/blind8/independent.log": [
+        "8d165b39b7f1f521f3cd3d5bec6d631ead7d4d3e5c4d74169e57c84fc9335ea6",
+        "62b56b417eef20212808e0ecdd0d271accfedce68e2bb2336971f603eb909cb0"
+      ],
+      "docs/batch3/round22-audit/blind8/submit.py": [
+        "81349893567f2b8c4d618eee2002386173a08405b42b32c8f50cfc404b6c99e0",
+        "6090c3b45e9b02c6ea667229876bcd67198b7d2818866e7ad2927731300445e5"
+      ],
+      "docs/batch3/round22-audit/blind9/SHA256SUMS": [
+        "fb67bb6d337d886b946817ae2eab1a0943b0c3bc8c62662de2d430218509aa0e",
+        "632fd1218b6cae6e1654ee6d2753820861cedda0f9f7945cdb1d9c283a5c22a0"
+      ],
+      "docs/batch3/round22-audit/blind9/evidence/baseline.log": [
+        "1a7fdef3a503ee4e1096938e7f9712ca5eb9469a067eb942fdc803cd55e3c618",
+        "5b3e855b0463342f52b783d3155d7725fb9350194dbd9c8f6903e23cfb494853"
+      ],
+      "docs/batch3/round22-audit/blind9/isolated/independent.log": [
+        "dc2121f21cf1d8e7b1a914022be2c9fe9b2a4a12539b512bd5ec700eefb77275",
+        "a145cab11c28a03f1dbc7eea844f8f6d5171759e2042a1fc9a5841317b82eb04"
+      ],
+      "docs/batch3/round22-audit/blind9/repeat/independent.log": [
+        "51a77d1999df059ca3b3291996d14d051e7d24639a6f8090dc52ecf15b1731bc",
+        "4ebec1f7ff6cf4a6d106fd510efa24b4caa80df870e5e57dfd2e32beb5c894bb"
+      ],
+      "docs/batch3/round22-audit/blind9/submit.py": [
+        "dc71425fc9d884bf9c0036e0e3ae72fefc3ae93e02b04fc470edc2d88572390d",
+        "49ffcd4a249f0b573866dc23dd9e6d319d8b122f82bbff377cb4c84aa71e80f2"
+      ],
+      "docs/batch3/round22-audit/controls33/init.sh": [
+        "cbc239dac8c86291f61a64401dce7459d141ecf35664745c4ea2907517248bfe",
+        "8f13daf0849e7e7cdcf16e2516bcb303e443a4e502ef5a575d872fd3383cfea0"
+      ],
+      "docs/batch3/round22-audit/controls33/pack-gap/reproduce.log": [
+        "4454ab3781559fe96ecced677190dcafa6093352762269a8ab974c6896c48f7f",
+        "f12c8120ff177820fa49f538afbf02ba68e7af695eac3d7ead534093c202197a"
+      ],
+      "docs/batch3/round22-audit/controls33/pack-gap/reproduce.py": [
+        "f62680860aa84d59a06c945bacb7fe693efb1826f32b3780eba4c71145b60cbf",
+        "735efcfdf90b519315e0ead5879bf1b502652badb4c20ba72d625c3c0f595c88"
+      ],
+      "docs/batch3/round22-audit/controls33/verify.py": [
+        "1e94eea8ddbe9483321ca672d3d1aa970b29806983e37735685789acc3998c9b",
+        "21f4816edba1d15ed5a5c6becf173e79f48484f58e005c861a42b138b4ac806a"
+      ],
+      "docs/batch3/round22-audit/count-baseline-1366.log": [
+        "818e3a2a17dca1e96b3e25717f26082eb899caf6d0ef49b4e28a9d5fb9503e54",
+        "6c52f1b06a340297d17b2484e11e4e012db7fd2a219fad10cac6d734e6815e5b"
+      ],
+      "docs/batch3/round22-audit/count-baseline-390.log": [
+        "01dfe913dbb93ac88b422bd2ca7a27a9198651a768a138f4564803c086569dad",
+        "1e5dd4537ec893d1894a4a7479b207f6451057048df296932d860a6de2e48a8d"
+      ],
+      "docs/batch3/round22-audit/field12-14-precommit.log": [
+        "fcf979db9d21d973d10682b9c39fe328d5c2e66765324179242c0b23cb7137b1",
+        "015ebd1ee60d6477e7f5926e71fb03fb7cccd640f22986d4e07bf94838c70288"
+      ],
+      "docs/batch3/round22-audit/filter-e3481fa.log": [
+        "20ee0abddb320e546c78f7db0524eb8d1fd89494610cc585ea36146021689e71",
+        "1255e79691db88a76be992d777baadcdcc3d0f0458dc53565c28a044e20fcae3"
+      ],
+      "docs/batch3/round22-audit/integrated/previous-label.log": [
+        "5cf9cb50e68165017b6462f3ce73fe8c7dc09cc935b7c148b6c85eb5eb576ded",
+        "73470f566260fff66c866320858ed871372abad74f635998c96ecd4ec7aa460f"
+      ],
+      "docs/batch3/round22-audit/list36-base/frozen.log": [
+        "73214f51289d8fe8f886008401c7fcdc81bb65a0ba22f2bd02cf28dfbec235f7",
+        "9b0d7c32480f89ae091527f1f8a7ea738102d955ead99dd00218992208527a6e"
+      ],
+      "docs/batch3/round22-audit/list36-base/package.log": [
+        "68f2d5936e931248017d386bd654c91e5366566eb04832e125c91eeba83f6ee2",
+        "e0f78e3530f099c7ad687ce06eb3733d684269149b24863336dc5a3368a0abb6"
+      ],
+      "docs/batch3/round22-audit/manual-02e8855/SHA256SUMS": [
+        "9e63077108fd59e792fc0095ddca5ce7ba41026691239a725f08be56f91dda2e",
+        "65013f33c57e3945079cb5e4110dd176fed5ffd99ec6ab523cce3e3e959bfb2a"
+      ],
+      "docs/batch3/round22-audit/manual-02e8855/archive.log": [
+        "31a3b7a0bda81bce35f692f42182c77a48e90dfc80527bfbf123642779f45dce",
+        "6cd50471b68591ac4a3f3d11b97a5ce230647fb6e51cef54cb7b0ed563310faa"
+      ],
+      "docs/batch3/round22-audit/manual-2cd3940/groups.log": [
+        "6145f42a46196825164ca076e7c99311b795daed11fe682cca435bfff054320f",
+        "43a337d96b6faef850d306d60952b2a1508e9aec9aae90733e62f8bf68afff03"
+      ],
+      "docs/batch3/round22-audit/manual-2cd3940/package.log": [
+        "934c5af747dda6b072a412b972ef597a7a9b40f14d7eb6609b72b16ebdd4b3f9",
+        "7fac6d0fe938214e58a4cb7eb12b1e8e2e7190e02a22b6b003067e4874ab8747"
+      ],
+      "docs/batch3/round22-audit/manual-2cd3940/touch-1280.log": [
+        "f5ef96f30cfc4cdb41f56ed0528a5c2bcda0f11a6e9848f9044ea3bbcb3e5e7c",
+        "a4cc375e05c59c1da5865ff9ca3cb12ac5a05f39c4301219a1e249113f9c5128"
+      ],
+      "docs/batch3/round22-audit/manual-52fface/SHA256SUMS": [
+        "3bd8fa821010f4a5b66856f3e796f5ccce4fd7adc629e92a3090caaddbd258d6",
+        "6ac7af885ce13ec581962ab54749c3d8f9361fd064b081fb6ba471dfbcc2b397"
+      ],
+      "docs/batch3/round22-audit/manual-52fface/sources.log": [
+        "9715a120a6a8546cb7b5b4acd031691f2e746b7cbd47a5cbb6e50b265d099ff8",
+        "ab483acd4eb38335406ee4a869d4f36c0a75b6b9517cbc4e272b7a5c43573a86"
+      ],
+      "docs/batch3/round22-audit/manual-7474d99/again/run.log": [
+        "1e93b50e815044b1b944e57d83ae984542fd15412ffbe9fdff264a88d3e0a9cd",
+        "bfa64007c6f180449a0bcb38255edaacec7d31e0523d81adde7d977c26f11313"
+      ],
+      "docs/batch3/round22-audit/manual-7474d99/package.log": [
+        "f375d30be4e8143da35ce6c1b7d16ec5259b53f8d7670529c8ecf97bb3a26322",
+        "479b5000a6d9507d45bdb3c510909781489995c46cd2347bd5a4833eb36f01e7"
+      ],
+      "docs/batch3/round22-audit/manual-7474d99/preview.log": [
+        "bb92d37d51b9b98ec0f377cc5b94b990020829ece7b6875b511c89cf9d3b4454",
+        "b237b34d55b467f769833fd1cbe7cacd49074318e9d5531f86a7071340cd046e"
+      ],
+      "docs/batch3/round22-audit/manual-7474d99/privacy/run.log": [
+        "5c31b4ec06a8c50e67b04b2a16c8a75c440f65e162c85b876584a7f295b5b126",
+        "15ec0563348048d0c0dc801799bfdc6559b13d801ec47a4d64799265ca2cc42f"
+      ],
+      "docs/batch3/round22-audit/manual-87f4447/SHA256SUMS": [
+        "c0565a88af7fb78fee4e4abfeb7717c1e80fe59252edada8a9a13b5035b026ec",
+        "01f24dd4309c6edb9842d428802e66c01bd6b4b8554e58f5ba43564449f5eaeb"
+      ],
+      "docs/batch3/round22-audit/manual-87f4447/constrained-1366.log": [
+        "ea565f4208ecb4f169952172112a47776bcac2aded13d0999505617507ad1788",
+        "beda59698a194860fdcafbdda5b14175e0887cca9e52fde6b4a16e51a05dfb2f"
+      ],
+      "docs/batch3/round22-audit/manual-87f4447/constrained-320.log": [
+        "cd715160ea9f2992dde3ed9058720dec8aa03093461224e8e03a8608a7d3fce0",
+        "1d962f58a789c6ca4886742ddfd69f28d049e35e7d217b283fd88eec34bc6d29"
+      ],
+      "docs/batch3/round22-audit/manual-87f4447/constrained-390.log": [
+        "9bb03db2001e9bd5648e8586a5e6e0951cc3b6057db17c1fc7d675ef7204b5bf",
+        "27ab045122398f0fc918b58f05bb248b385663d15ff237302492e9a75c12f67e"
+      ],
+      "docs/batch3/round22-audit/manual-87f4447/first-frame/status-1366.log": [
+        "7af0c239e2423b5f8f4b0da3492cbb4b8bcf395040a58d464576000814f4fce7",
+        "d7db233c640d1e79a0149bc75b7f7a8aa366ef19870ab263b2053c6f3dfac2c2"
+      ],
+      "docs/batch3/round22-audit/manual-87f4447/first-frame/status-320.log": [
+        "661a7f131f4fe0dd2111a86ce3dde906a6966d8952073a1b1f0294a2533e5840",
+        "b4478aba81a66bd2374e003559aa694b8ee6fcde8ebe1ebd479eb486161780df"
+      ],
+      "docs/batch3/round22-audit/manual-87f4447/first-frame/status-390.log": [
+        "1a581068b5bd1c832243cd495e06ee973b16b4ee834c0c93cafb9f34b5a79cb2",
+        "5a792d810fee3f8c055ebabaa52f700558a1c8e405e3bf7a3b4f5f791907afe0"
+      ],
+      "docs/batch3/round22-audit/manual-87f4447/launcher.log": [
+        "66abf488f684e7c139fb9c8f9ab95d4cdf17334dc887270b6600b9167f2658ec",
+        "2b424ee9ff82142d0266df4a6682e67039490666c7b8785358314012f4553b66"
+      ],
+      "docs/batch3/round22-audit/manual-87f4447/runtime-first.log": [
+        "bdcdd861e989cbcb643270acc88254c9e59b3105fe423df1072c14977165a451",
+        "106175ce9d90b48660d43ee001050fc6e4f8d839c5887f11b20f1cd0e3b32d24"
+      ],
+      "docs/batch3/round22-audit/manual-87f4447/runtime.log": [
+        "fce2239742a33b5f33daf1d327e0f6b51f240f4006b0c044722a169486aeca3e",
+        "573e2cbb0d9f0138c3b8668f79a9a1a1d5f8b2dbe0d5f5d72e1ac9dea096650d"
+      ],
+      "docs/batch3/round22-audit/manual-87f4447/status-1366.log": [
+        "ea565f4208ecb4f169952172112a47776bcac2aded13d0999505617507ad1788",
+        "beda59698a194860fdcafbdda5b14175e0887cca9e52fde6b4a16e51a05dfb2f"
+      ],
+      "docs/batch3/round22-audit/manual-87f4447/status-320.log": [
+        "4ed4798162f6d2f821788baecf91458a2bac9b1b121906badd988a50066bd6cf",
+        "8fc6f6b193fb522c4c0cc63cdc83a3836c25bab60bf2882000fb9d911f1d808c"
+      ],
+      "docs/batch3/round22-audit/manual-87f4447/status-390.log": [
+        "9bb03db2001e9bd5648e8586a5e6e0951cc3b6057db17c1fc7d675ef7204b5bf",
+        "27ab045122398f0fc918b58f05bb248b385663d15ff237302492e9a75c12f67e"
+      ],
+      "docs/batch3/round22-audit/manual-cab18fd/SHA256SUMS": [
+        "6b133c231c1178fe1d998d4d4a02bae7f835180589edceed31667a9e927eee30",
+        "79705c123c386fbc5ebc0155d54f452e366640dd25e89d7fc4c6e2cf149963bb"
+      ],
+      "docs/batch3/round22-audit/manual-cab18fd/kit.log": [
+        "f578634c9ea1d1e4d0183d7e4a5f3cefeaffd1db3e637e281f24358e79335921",
+        "76962642d873435e36b6cb060cf4997c16a7b65a0350a5b5fce233f2af44c4f1"
+      ],
+      "docs/batch3/round22-audit/manual-cab18fd/runtime.log": [
+        "cf538c5b7f9f3f3669b8d0b211fdd926fedf16d10c35e98679e0c99033036460",
+        "e32988eb55687b0c7cf56fb5083acf3bfb1a44d71edfa77719d9bb7564a487ed"
+      ],
+      "docs/batch3/round22-audit/mentor-after-stop-recheck.log": [
+        "663f47be732d6cdb4338e73617e223a870c302fe8ecbee7372f0661d22690034",
+        "cbc4587840e55f81dc325e4155147bf32d01e37fa736c69a706c0c094ab1e070"
+      ],
+      "docs/batch3/round22-audit/reuse-disabled.log": [
+        "640bd67d9fcaca44d1c8fb3bfaa0a363395460300f0978b71a846175921f17c3",
+        "91cd893cf209b89dead61081ce57e2c6ffe38984ab5d45d668ff71ebd7a183ce"
+      ],
+      "docs/batch3/round22-audit/trial-17bc4312a2cc.json": [
+        "1c833c4d8eda24c448dd7810072adaf04d2c7a17728a25658c39dd00239d0321",
+        "3297c5fcde3ea47215724275e4aeeaf5f401ac8e7ba3d415706c3dafc19eedbd"
+      ],
+      "docs/batch3/round22-audit/trial-2414e3d9eb27.json": [
+        "8c4dd189bccabab3438ab884925d330ab7727d597b9ed2fa7171bee89bc07703",
+        "87091a5b44ea610bb1603275db774e3f73a074ef85a1254bfe0d1c7eb62685a2"
+      ],
+      "docs/batch3/round22-audit/trial-3d9a96a2dab6.json": [
+        "079915972d833416f5b99bdb56b59c2baf5b4e7a5dbc2d2c5468c5fadd4c9a1d",
+        "047d413af19e7cd37cb3d4ab1b13a3034e61683a67f2b3a03a603f55b0cb0d24"
+      ],
+      "docs/batch3/round22-audit/trial-4461eaacc5e5.json": [
+        "e0eacb239c4afbcbb97154fadbd1f9a199f1e0dc7380b2596d5796395d0abb8c",
+        "46f554801c21f476359511091a8389fc4acd4394560dd909e156c24559a773a0"
+      ],
+      "docs/batch3/round22-audit/trial-4bcbd61f1a3f.json": [
+        "82a707328813462ad5a276fc3664d088d64b4caa5049031d52b5e065d5234ca6",
+        "4544ce8cf4a0486ac56deac75ba831f7180236d0a421e241d0143b016d3b53f4"
+      ],
+      "docs/batch3/round22-audit/trial-588f3c217948.json": [
+        "e8773faa85b115f56c946df07d668c143ca594b116330b6b77cb0f9b3cea1df8",
+        "14308f573e71ac5a56b4abbb9877d0f034dd927c7adc5700a569b0b5213b0b32"
+      ],
+      "docs/batch3/round22-audit/trial-5ba76ad20b26.json": [
+        "df50ae95d45ec21d4220bb8b17f62cda1bcbcc48b114be2db63db98602498c84",
+        "b9a56af811facb348c0bf8a8848b673a63ffbb5003171684382995edee419053"
+      ],
+      "docs/batch3/round22-audit/trial-6dbe021cb815.json": [
+        "797ed41ba9c9b4f2c7ae3d430a0f085ce9764012fbe387d42f51d03cf478ecbf",
+        "a8a64ac2b6131c2b1a0c94fc4b8e4bdfb7ec678968eddd0a74eb252138a22c44"
+      ],
+      "docs/batch3/round22-audit/trial-76b4fccb6cf3.json": [
+        "9bced76e50450926737f33f692e6366a39466d821619fb53de6e9774daa2cf7c",
+        "e5a406387736132cd340345cc2e8cc17236156ad860aeff60104c028a50068ad"
+      ],
+      "docs/batch3/round22-audit/trial-7c99a46c5794.json": [
+        "812557b2f6297797777e83199063ad37567cd7220daf49d9da0ce4c0dd76b829",
+        "b6920e37f0299dfaea0c8c2729c8348a796c007dd9f0385a1c04057b8a5c5e7a"
+      ],
+      "docs/batch3/round22-audit/trial-862b86313021.json": [
+        "6ac6069c07bab757cf4a4cefe5f571c75b3eb07d3e818d35f577e3961b519cbe",
+        "d4082a56d876063bce7e6e26bf2793c7653c33871defc6f4e72d6dc5a0439c85"
+      ],
+      "docs/batch3/round22-audit/trial-8c9a16d5c463.json": [
+        "0c2644de9028f65b1b550295da0891c95fe30a4a75fda50068a8f2030db83f6a",
+        "badffc7dc21f943751efa43172b973ab03af43348aed8f84ca3ea879eb0046b1"
+      ],
+      "docs/batch3/round22-audit/trial-9349668f4d8f.json": [
+        "aeb5ac358cd1e44cb03541277b1a1d3f72fbc0bdca5e7a09b056506f3c8923e7",
+        "1a4b84a098f4b5d83c9483a34c551d4c9697b2abf8b2947aeb35654ca2c8dc27"
+      ],
+      "docs/batch3/round22-audit/trial-981ee2474925.json": [
+        "b6880931de577f6f0e46c19da9a339e1aa127c672bc1a05d995aca89db323b18",
+        "73012827987c1c40caffb349236855f73b6f87d36635a8402f9f768edcbea71a"
+      ],
+      "docs/batch3/round22-audit/trial-a35cb95a9b38.json": [
+        "ea3fa2b998623857deee35de1c62e70bed75323b9e3bb10ea9aaa3e3414f2776",
+        "cd5226a07ac4d6534096ef67bd3299abec13834c4c15c2f3908987a786e96c07"
+      ],
+      "docs/batch3/round22-audit/trial-a876c257bbfb.json": [
+        "eadd589fcdd3e1d031e659681cffae295793b6d8605916db1c31a8951cd4fa38",
+        "c9313dab692388ef2fa3c8269be2ce19dbbae4464be8697ece64df802ecc317e"
+      ],
+      "docs/batch3/round22-audit/trial-acb8f45f7cea.json": [
+        "b7fb2c4cb70f95a4fcda5ee745a2736e4e7d6f131353772f3d1cc53fb61e8cd0",
+        "c7fe7be1e2340a55f4b2cb4ca1c2446b34cc2f8a24b0c10bba2bd745dfa125ff"
+      ],
+      "docs/batch3/round22-audit/trial-b40ad7401cd4.json": [
+        "c0a5bb735282a105b1c20f5c6fb11fc1622e5b89d73e8870e234c914c205e621",
+        "192713bc248f808d487ff92a7cb447a037aeef03afc6ff423027b7ce1b171add"
+      ],
+      "docs/batch3/round22-audit/trial-bfc3420fba6f.json": [
+        "ac2ce2b14ab99e0e6e5965643d855948119748b56eb7c828b634cc67594e60b3",
+        "980fe9008c50a3e580ac081d36e985e9aefb65ecbd1b25926d05cfb35c684a8f"
+      ],
+      "docs/batch3/round22-audit/trial-bfe7c0226945.json": [
+        "9967be431313f0de1eb194d0eaa031304cd90c01975904c56e71de7b4f92e193",
+        "f76c95fe46c4a1040a3201457b5debb7066da8b24566f00599dbc51e633047e5"
+      ],
+      "docs/batch3/round22-audit/trial-c04836f394a4.json": [
+        "09d9b1400657cb6878266d3648535a63c8038ee8ee182e58ebf4c576d223b755",
+        "dd3262b14870c3cbb87b7260e9e8edf9e02a4205c7f398ea6095c910c79a7ead"
+      ],
+      "docs/batch3/round22-audit/trial-eddaaa9ea0a3.json": [
+        "3f82ee723aac2e7d05310839100bee3af3fe29f6d68d26fa3995d5fd42165cd1",
+        "ffa61e3b43ed6570990683c260033a2d02960dd1eb6be7be1dc052bb6b1880b8"
+      ],
+      "docs/batch3/round22-audit/trial-f9578010a26c.json": [
+        "f68d293b8b55954e2bc9f568f1d9b30541d88f0191c19e19dfe5106e9d9da747",
+        "25d364bac1c5919088044a307a297bfd71adc5c5246c4da38e1712e92e869f58"
+      ],
+      "docs/batch3/round22-scope/README.md": [
+        "60352813fd056912d6641445c39aa4b4da07ed0d24dc6514b5b66cbf8636cb62",
+        "4b84f02b3f976870d7940c57a442ce5143e0f505ae69bcda789556e62232e830"
+      ],
+      "docs/batch3/round23/regression/zhan-v9-3e70c3a-build.log": [
+        "42a2655686f94537a89709642753eb220e0bfc88d7f04824bfad1d53ebb8e180",
+        "f3f0fa1bc80280eb6a999d46fd26ab91e4f088085c23dcc73b778901abfd8400"
+      ],
+      "docs/batch3/round23-audit/fold35/released.txt": [
+        "9aba476aa8c4cd5b6bf608e66f40e02bc87d115b12f7fa89bbd81ea77dfc5587",
+        "af3cd62165b8de96e61988d6180a36ee67e92142850775a8282eba58f8f3ad64"
+      ],
+      "docs/batch3/round23-audit/init.sh": [
+        "cbc239dac8c86291f61a64401dce7459d141ecf35664745c4ea2907517248bfe",
+        "8f13daf0849e7e7cdcf16e2516bcb303e443a4e502ef5a575d872fd3383cfea0"
+      ],
+      "docs/batch3/round23-audit/verify.py": [
+        "6d31a114f3e80ed949bc21dea3d66583ca1dc3edec7d791498957be66ff16b0e",
+        "30b4062e2b67f5aa3acb1ada8e1e562cb93d96d50d51437116e36423ab5cabe1"
+      ],
+      "docs/batch3/round23-blind/README.md": [
+        "cd4c8b43b9ac8d196a6a8df4f63c6c734f074e835de89664258cda9d50ac009c",
+        "3c0cde48b7ef160ce306a520eaa9bd7ec29eefda5de53a8d735a7593b3eb10f9"
+      ],
+      "docs/batch3/round23-blind/init.sh": [
+        "7fbe57454351642768f3246c2cb0f3be628e83793d681100c422300974141cf8",
+        "0c8b9c764ab97d1fb1ddfe184b9b629cbf19d3157f8c6a3fb7fb86be06b2fa2f"
+      ],
+      "docs/batch3/round23-blind/negative.py": [
+        "0a623f594886d30283d8f0dd9d363eab33ebbd8f0b7ab12a3122b68002b13e54",
+        "05f9e3f5fcea43308081b63e1b6645326eafaf0ebc895a07476541b54f8bc93a"
+      ],
+      "docs/batch3/round23-recheck/init.sh": [
+        "86a880189df6e3f28e26e9f145557fad1b25f5d1d24884ba65b0149a3e3589c3",
+        "4e6ab96a9422a5565602da4804be5dfd00ec701573099219bd75fd624ea0d753"
+      ],
+      "docs/batch3/round23-recheck/verify.py": [
+        "93b24d5310c9507db18c097433e7f08c03214ca2f4952d6c59421eb7e54c0e34",
+        "e2451c32079906074e1d582bf2c5e2449b274eda4cad3f89a2f2ef47cc5dd3be"
+      ],
+      "docs/batch3/round25-audit/baseline/build.log": [
+        "11f66b0254e54f292c7c4992e8753e92373c332ef8c12955871b18dbfb031e9b",
+        "02add1491fb4dfa9e2d12b42fe43e73bd496e7bec3a1a2d4f088e7378b08a6d2"
+      ],
+      "docs/batch3/round25-audit/baseline.py": [
+        "7f91b93de9b93778515f44b3e18a3e1471d6b3fcc856d819f86884507ff2480a",
+        "f11382c015a3963feac3731a7260a42d453442f50299981222d18d48a2455bf5"
+      ],
+      "docs/batch3/round25-audit/excess37/package.log": [
+        "a9a58e18bc73e57cf8aa90aba38ef3e830ff91d03a49f098438a6f800142ffa2",
+        "79bce80ba85ada02bb50647564ff75871ecd98ac830b36171cc6039486744fb9"
+      ],
+      "docs/batch3/round25-audit/init.sh": [
+        "4ae7ecc4bee488b3eebc13d77e769bf74c7594e40e5e2cb8c3266183b4a92aa1",
+        "c7cc6d05b91afe253e0691ee86f57d9f40605fdc4582eb2aa5e3ac15c478fee0"
+      ],
+      "docs/batch3/round25-audit/records.py": [
+        "4b8b81e182da37221d5a3b8692e4a25b09bba3b158cabf9a2eb8fc1a65f0ed44",
+        "8ed7abb256bf6059ace466792c204d44cb4f9fe8d399f0114bfd075607138226"
+      ],
+      "docs/batch3/round25-audit/search37/package.log": [
+        "508506c6e9591ccb05e65ff3f2091e7460c512565afa0374d3e4f968c99ea45a",
+        "ea257f0391ebe805d8b3fec9c8f3d9244f983d638fa8ba691fc9cb91b6617c36"
+      ],
+      "docs/batch3/round25-audit/top37/package.log": [
+        "cad372563bd0877f1d709e6403326efffa2cf007e53837583c615918286f6763",
+        "f3fdebb1ca3f45e1fc5ebe54bc39aaed22fe2dff0c07a1a368e7e8f4b19cfb34"
+      ],
+      "docs/batch3/round25-audit/trial-4ddd21958525.json": [
+        "ecf7c97e3dd6ce48f2c3eba765c15196bf264bfee5a1f300b103995097a2fe25",
+        "fad0425dd7aba587db315ac15245cff561a21bc216332c335d0a39d1af8e4517"
+      ],
+      "docs/batch3/round25-audit/trial-598210e74d9a.json": [
+        "0b4d59545f67fd86cf583d1158fd8caafe1f014884380d174ed49b17d38a417b",
+        "eb37d699f2437b86b836b36c73a23a80bb1cb1a48a2062d94e4a24cafd3aae37"
+      ],
+      "docs/batch3/round25-audit/trial-a6968f4932f9.json": [
+        "34ef2e62e11e58bbe846de2d107ed1a57e75efd604a5d70e54b173cbbd9ed9b5",
+        "0caa450fb3656d6694bda37009a802846929c92174643b6009676e74d0e2a921"
+      ],
+      "docs/batch3/round25-audit/verify.py": [
+        "d21d987ac914e5e87314a242d4636c5142640a307f5bbfe166fe70dd47e2eaf0",
+        "889c0db69ee2c8dba43ab5853f629b610781b0f793d01930717b359bc9c79c47"
+      ],
+      "docs/batch3/round25-blind/README.md": [
+        "37754c53ebaa2e6185f6385189192b94ee8f4291c4abf545e1e6c0ca66dc4f7f",
+        "86170f97d78603cb53abe3eab6ce094748ca56f6ac0ffd47d1043c56399d47b8"
+      ],
+      "docs/batch3/round25-blind/init.sh": [
+        "92e2018b3277f498cbf00a3346eb0e0c6bc3537cb6acfde5c46e52cc8931b91b",
+        "dedc4a00359716385ca2429e2a67ad98c3d423491b2ac419cb155f5ab4aaa1da"
+      ],
+      "docs/batch3/round25-blind/negative.py": [
+        "6bf8f75dcbcfb45f4498f7a8f664beeb058e1f95862c34511803a41404938f11",
+        "72158ad62f89eefce6492d5721cfccdeb9b3c4868ef3da90d500d5597c7e85e4"
+      ],
+      "docs/batch3/round27/regression/871289e-build.log": [
+        "fa9ab358549120758174f197393de8b6afb85ab0ba447720947f4666afcd3d6f",
+        "d084b446a15c888b7ff8acafdce6d80c661fb638e32acd7ee0d4c0894964f23a"
+      ],
+      "docs/batch3/round27/regression/d904ce1-build.log": [
+        "2ce6d048c571acc19774f3b9e0411109f32f9a6fa9e1196aef510fde3a792fec",
+        "89c9bc2e39bcea72802d232cbbf815edeb83d4b4ca1f599b22cdc008d4074e75"
+      ],
+      "docs/batch3/round27-audit/baseline/package.log": [
+        "9efb2f44b469a093607368426d8e140c4128e92a5f15926a00d673cd4b39b0b6",
+        "d7475d5c211eebe40e33b410fec8b8f4cb92622bbd3ca29bcacfd979f16f722f"
+      ],
+      "docs/batch3/round27-audit/baseline.py": [
+        "91a9d8cffa07d9d829617af87006cc0a542177ac845b5cf4fe5fb400c4566f2e",
+        "04216c9ad0737bbed28c1ac6bbbb0077f392df16c3590989e5060946526f7aec"
+      ],
+      "docs/batch3/round27-audit/grow39/package.log": [
+        "262f163ab3282b2269cd8739584fe53d0b5d0790c6928dd31d276c50381f9aae",
+        "bbde8bfed5ff8dd300a8b033a91f0a6bd5975ec44f7689e03934a545ad98db79"
+      ],
+      "docs/batch3/round27-audit/init.sh": [
+        "a1359ecb08a0cdbe6e2e877b8da0b8e519d02973754b4b193058227b6751e96e",
+        "520d35b748eadae81aec62c602ebe67308fccf4101d248bd2210ec4966b1c7e6"
+      ],
+      "docs/batch3/round27-audit/methods.md": [
+        "6c5c5c52e227ec0ec6d51659730839da30d99c3c54ff8466c4904b33e4219965",
+        "8f0606ebf0c1a975cd1229f35c7a1be679ac1f49f87891e5fbbcf2675dc078d9"
+      ],
+      "docs/batch3/round27-audit/pack.sh": [
+        "365dcde2b5cceda7fe73773948f4a7fd66b42790631468bf8477f9e19c81ea7c",
+        "1da91a8ad648755f41c758582464582891c91441a0ac0c3ec443bfbdd5aa87fc"
+      ],
+      "docs/batch3/round27-audit/trial-051b5ec196be.json": [
+        "9719953d345c85e43e90b6976d209abadcb53c0711d5af3fd6274fdba41a88a9",
+        "a3275c5bd85689266214b9787cb8d51191d50934d1850b196275e634c87a96dd"
+      ],
+      "docs/batch3/round27-audit/verify.py": [
+        "326129c3b446fd3686f5af77979197049d3bfced3bcad6a9ec2c59747b7fc9ba",
+        "a326564fa0929aa301c4c7cce04f4898d873b659de9e8c9b9e440362447ecbea"
+      ],
+      "docs/batch3/round27-usage/README.md": [
+        "f1dad58a012274a3b97eee1acfc86d798dca508dabff032634ad0579f1a7f26b",
+        "beebbe8b442f083894f623405e21979d80d5a6568d80995ea903b56435344b67"
+      ],
+      "docs/batch3/round27-usage/SHA256SUMS": [
+        "8aa1daa7c2e6bcb428570e4245edb2d0c2cb13012a9d235fcc721cf0c44c7bd1",
+        "69faa58b72afc90315a257222f7aefd8be9ddfedf53cc15be4864bff6e47a73f"
+      ],
+      "docs/batch3/round27-usage/visitor.py": [
+        "ec5e85c3f62558c77407e4eb8e034f9fac31a5e39afee2fd2d5188e23372b6db",
+        "e9574b1e42663621f3824051162c1893d5e2997124c80764a5a7f6af4718e56a"
+      ],
+      "docs/batch3/round28/regression/55ed067-suite.log": [
+        "53e58e10f7c7b357ea9f137092b0f001c4ac64881ebfee6afd394d73f7f5a57a",
+        "0f97918d8dddf1f1cf9813ee77ddba07d24f42576b591d4bd8a50aec30bf8099"
+      ],
+      "docs/batch3/round28/regression/localCheck39.log": [
+        "760176d5ec819ceeefb21bb9bc7eaf760a2f2e1b200a85c37f8789d14667519b",
+        "6dc517612667c89bfd3fc2740fd2122c9c9696f00881aa91c8a74760c5d71642"
+      ],
+      "docs/batch3/round28/regression/rounds28.log": [
+        "d702e6c8ad719e28805fbdfe3076de21f0e223a6729449b455457d8bf189bb45",
+        "baf436699f6752359eca8010c9114620a664ff315a5175f10b1c06c85cc4867d"
+      ],
+      "docs/batch3/round28-audit/baseline/package.log": [
+        "ad51c005878519179a76e64af8f8baf3ac3fbeee36abaf56e4e87e90168b1235",
+        "712bc18d93f5605596ed12b422df79accf71904f3ace5f215e64cfe124b946dd"
+      ],
+      "docs/batch3/round28-audit/baseline.py": [
+        "141754caf267702eae2efaf6ac0f72d2450da0abf92dd507b7e05629984c98bd",
+        "2a3a17aa80054be9056ca4884861313693a5ed0772f77100449a225f516472db"
+      ],
+      "docs/batch3/round28-audit/blank40/package.log": [
+        "856fe9b8d9e123fe90ae7904ab48547422cd2966c3c3254d16cd2461f57b8126",
+        "3d7a33b2d017b323410dd94b13f7efc85a65fb14051462e72ee8a4d62b9b6cde"
+      ],
+      "docs/batch3/round28-audit/init.sh": [
+        "f71408a14c011f6fa72b08a69e9c45ce847a9d5ca95e7074e5dc770ec4563955",
+        "435d8fd57b0d042bcbe798722e5374e6871d8bb16fc402156d9b52541cf6afa5"
+      ],
+      "docs/batch3/round28-audit/methods.md": [
+        "eb7fbb606d0e3ecdc5f13224a69de43a8874bd1135100243649afdeca929956f",
+        "c96c0162879ed2640f4e8dff80167a6279ac41e87c69a9c8a7390952652e2346"
+      ],
+      "docs/batch3/round28-audit/pack.sh": [
+        "966ed6ab1fcfd37f5b8b8a4e8cc36c125a6ea4ce2796b2a53dc3ff31b7f519ae",
+        "a902b28cc12515bd3b210ed194578d7ae14addf45a46272e823a2116b2c78af8"
+      ],
+      "docs/batch3/round28-audit/theme40/package.log": [
+        "66a4d9adf90b0d832949f982ff38e9951bc70c58aa20a33e40ff79f291a7d551",
+        "585fa136511b7cda9753bec60fe631bacca65e398ab506c83957e9296cee7b5d"
+      ],
+      "docs/batch3/round28-audit/trial-27a80d780a39.json": [
+        "0bf30f2bae12d2517ef97f523c8de9502f217674209fcdeb22550f3dfd2527a8",
+        "fb3d635726275a60e7eafb72b74834837dd3a4e98400edac33fe5691240e332f"
+      ],
+      "docs/batch3/round28-audit/trial-a0159ae7dd8b.json": [
+        "d8c76c8249c491788c6606a54fd6bc9d95c3fa920e250b20ff4055ad99e9444c",
+        "455033accae35841fb4eecd91919cc46964fac4f134fbc6eb38f6c7bf0ff4729"
+      ],
+      "docs/batch3/round28-audit/verify.py": [
+        "37cd4657cc0f0236b05e22ae6491a75eb9e440a79594f8dca1a71dd1bde3f39b",
+        "6fe925cd1aea5c12ee0b049fe92d892597faf05020292044ae170ddbe2b6d5f3"
+      ],
+      "docs/batch3/round28-blind/baseline.log": [
+        "d30dc656f240c28ce722afad6b5bdc5a65fad48fb5afb11e222b4d98ee807921",
+        "7ab4e30a4b886afaf8ae1418226b399b23bde3484cadd1632b5fa79bf805ae53"
+      ],
+      "docs/batch3/round28-blind/init.sh": [
+        "856d3e7b36bb87e6e2b20cf68ae0fc056c75d654a62613174728a92ab117b7a4",
+        "cce17be1d61605ae5f8fefdb60f8d6dea4275e417165d246ef80d3c679b632b9"
+      ],
+      "docs/batch3/round28-blind/pack.sh": [
+        "8c57890c73ae79155d5ab07bbcdeeaa6286ac641d783907d3e57806f153704a4",
+        "5cda105747488f0fb69fcc1f7a2c31807df9917dba002769c2fc5d64419d2923"
+      ],
+      "docs/batch3/round28-blind/package28.py": [
+        "b4972773de2dfca0f338fc0294b98303cf0f666d73a6e4a703f91ad855f3856e",
+        "d951876edbabb9d76704352d5fdce723e6d6d718abbef346f2c24902292839b8"
+      ],
+      "docs/batch3/round28-check/README.md": [
+        "a0385db7da6a2b57d010317989424d62a084a8d6648ce3dcbc43457be5b8aac7",
+        "714b6894d16302517486bd760130bbf20fddce4b145517116c5b8fcd5b412f83"
+      ],
+      "docs/batch3/round4/README.md": [
+        "6e52a7f09f32331ea2a386b46370a11fa89873a9fc1133c2288d5e1546e2f5a8",
+        "e21298b71e305ada0c091f1812e65801b65d9b0a5f71ac4126d7553cf7a3c270"
+      ],
+      "docs/batch3/round4/perf.log": [
+        "7b2e14be519a6a9ecd3b10a384b61be2d1317d0bea06840b64da946064d185c5",
+        "58ffaaeead340c4e257aef4725056d22b3fc7996a2b02b6d230aa3dbadceb362"
+      ],
+      "docs/batch3/round4/red.log": [
+        "319cdfa173b3400d6ce2ef4906e0806d6cd50e1b86bf6711de2df30d74f9366c",
+        "44ca4bbe3e36f95e84e83b263cc4905a49deee8b46abf005bafc348e753d939b"
+      ],
+      "docs/batch3/round5/cold-before.log": [
+        "6a77f7245350063ef2417563edb1db3363c934d86a6b8b7ac58542a7b258ca20",
+        "361db3c2367185d114a4d7276319ad2f63b058be8478cdaf8c746b2907a383b7"
+      ],
+      "docs/batch3/round5/joint.log": [
+        "70607a2364249aaac0f14119ba3689788dc95d6287dc99f157942ef03c4aa439",
+        "21567c4c0b704ee9acf81ae4889a0aa5ea0cb3454b6d6318e5239e551cab1c59"
+      ],
+      "docs/batch3/round5/restart-before.log": [
+        "6066707b991c3820fcadad5246dc55ded3970975dad3295281fa3326f8f29a3b",
+        "a4364af7a49684b3569ec9f44081fd1cfaa9686cda00b8fe6b87d3a069ec8c70"
+      ],
+      "docs/batch3/round6/evidence/r6reg.log": [
+        "6353a96509f266ddb9184b5e126f751f3b598b89f9e60cf449c4adc59660b390",
+        "6ca12b90d671da4f2604067e4baf74aedb622c4235440675a885de3465851dd7"
+      ],
+      "docs/batch3/round7-flow/evidence/b3-flow-before.log": [
+        "7be9a16402a910cc3feae7f16741017e9bf37b2a49aa613d55f067b25ce9cf3c",
+        "e766e8843c55cb66edaa18adcf8bf8635615dc8ba5dc6cf426707632c8c443ce"
+      ],
+      "docs/batch3/maintenance/ZM-13/acceptance/regression/build-5e6f8ae6.log.gz": [
+        "fecf98e8a6416768075e3086669e8d32bc190440980fc46901ebc125af16ba68",
+        "7b0ce9d0cfb01220ced4ed4e23dc1664e3291428718cfbf372dabe6d39889bf2"
+      ],
+      "docs/batch3/maintenance/ZM-13/acceptance/smoke-82e6d5f0-retry/browser.log.gz": [
+        "e0659d46db943210989e2b644ed35f71346f611ac6a4ea538198b17629d370c0",
+        "b5c397d5c27d9355157e4ed69a086c8167cd0e9a42401b9e6be4193926f69ec1"
+      ],
+      "docs/batch3/maintenance/ZM-14/acceptance/independent/run-01.txt.gz": [
+        "c9e2c128da2a2e68ab8d761555dd9bef63dac87e5d0e0749793a69f41420c946",
+        "d7a86f290d483d9aaab5fd9bf2748ccc246151e588acfd29d35cae4aa8102f3d"
+      ],
+      "docs/batch3/maintenance/ZM-14/acceptance/regression/build-177b80cb.log.gz": [
+        "c2d6298f9e4cdcf5d79a1328db7a8fed3f113ca8648afd5f01c7c2d087c6623f",
+        "e5113be143a66d8878590d8480a14b5c8f6f6ac95c394ccd673c90d4b3904a66"
+      ],
+      "docs/batch3/maintenance/ZM-14/acceptance/regression/build-43592b83.log.gz": [
+        "462f974760bbc3898a7b89b81e350a54d3eeeab73790e28000a593c7ca40a3cf",
+        "bf984a62175513080965b5f5c372415012a606435ee60c0b07b9c92d4dfe82bb"
+      ],
+      "docs/batch3/maintenance/ZM-14/acceptance/regression/build-6f411f17.log.gz": [
+        "2111f4a0c35048caedd2b46ded8694f629cf57a9afc9895575849b1c8091970f",
+        "33319a7b7245d000cc2d89d6735eab558c595a7ab5c61b276a9b5683110ba3bf"
+      ],
+      "docs/batch3/maintenance/ZM-14/acceptance/regression/z14-full-chain2.log.gz": [
+        "d7f8492cc8507a34b16f3e03dbfce1817cff3f22114ce0c9c18af549456690fc",
+        "c48b0fe4f6b1416ab11b8962ac39fa49697ba8201a82262494f4b20fc4727d59"
+      ],
+      "docs/batch3/maintenance/ZM-15/acceptance/regression/build-bb518115.log.gz": [
+        "1c5dbc985a471a45511754e0a326f72553383f236906746cb8647cf2a35185b6",
+        "b4dd09130c268dc16e60652b0855a9f82c2716915c75a470b4906e162f85f70d"
+      ],
+      "docs/batch3/maintenance/ZM-15/acceptance/regression/build-f2b2b03e.log.gz": [
+        "6f1e33ea285ce9edcc5440b7b82fa76c68285b4a419ef8482b65b47ae740882f",
+        "56552f288818c0ecb8ebad9e17c80f85476e5d782a177b09a08c57ba676ea04f"
+      ],
+      "docs/batch3/maintenance/ZM-15/acceptance/regression/build-f8070eec.log.gz": [
+        "764e9320527ef380912a9d433012046c860b755525d89dc9fbe655846c8b8ef0",
+        "adb05a805eb79eea04cd18a83ac9d96c4137c67bb6187b957fe78cd12489ef39"
+      ],
+      "docs/batch3/maintenance/ZM-15/acceptance/regression/z15-installed1.log.gz": [
+        "f977b65714c5ae6c5d0fb43916c3cc1f480260fa6e29c350b8ac10b5100ee2ae",
+        "54e0fe09c9d4889776cd80d7bef1cc73011174bbaab3b35236a82e483638ee72"
+      ],
+      "docs/batch3/maintenance/ZM-16/acceptance/held-progress/build-091478f5.log.gz": [
+        "67d7cbcc69e01acf44e114a2b801c1f362b6ff86109a61173c247b85d1822806",
+        "56db3b04d86976fe73749d1370b4050cc01d360a8f0904c78d0c380f9de4b45a"
+      ],
+      "docs/batch3/maintenance/ZM-16/acceptance/held-progress/zm16-insufficient1.log.gz": [
+        "d8453a8432ddda81deea1c27320baf5c3db2cc2a00bb6f05ba554d25c23b21b7",
+        "fa5aad756b372dc5cbcacdeee27201a65cba523ebf26cecf262f040dbbb51d5c"
+      ],
+      "docs/batch3/maintenance/ZM-16/acceptance/held-progress/zm16-status2-diagnosis.log.gz": [
+        "c2dab26ce917793decfde1828a66d7eefe993e9ebe9ece4a84e8dfc3f2b8a491",
+        "1e0ad97be3818a51b75fd02925b0f1cd7a57b7a71b8380e4e386d70724e48822"
+      ],
+      "docs/batch3/maintenance/ZM-16/acceptance/held-progress/zm16-status2.log.gz": [
+        "3ea1e4383e8a56b02136a6c5c3a31a9bddf4e55693e7c49f2c77f89cc466ffaf",
+        "21b70fae9e61d0922cb3a17c803532a8a3b5b4f326f89ef32af0fead7aaaabfc"
+      ],
+      "docs/batch3/maintenance/ZM-16/acceptance/held-progress/zm16-view-before.log.gz": [
+        "ca0932e546916ad4625b2e7b4e38508ffb3fb5abf52defdb7cddf9f7b85dc890",
+        "793d42b2cfd7273b60e15449e1125951e35efd0803efa262beddf705627153e6"
+      ],
+      "docs/batch3/maintenance/ZM-16/acceptance/held-progress/zm16-view-before2.log.gz": [
+        "2fb7525ad4c041044f8cdcf3d3f56bc43203adf80c151fc4f05bc3cbec1fdcfe",
+        "da7ace1faf9834558ae33d788c344b72b47f2aeb84dd9695be522045fd983873"
+      ],
+      "docs/batch3/maintenance/ZM-16/acceptance/held-progress/zm16-view-before3.log.gz": [
+        "8d671dc1bb53b384fb2086b44f8fd968fe32ec40c916c594e17ccefcb1be6bd3",
+        "69cd1d1fd906d99ed33320bfc46756e6134eaed4e3478c60ff0f60b135c23877"
+      ],
+      "docs/batch3/maintenance/ZM-16/acceptance/held-progress/zm16-view-before4.log.gz": [
+        "92225bdf33c8959cfba1d1061b9b188967194690311081d3dd6d19aa0c08c4a6",
+        "c739775b843844cb099a90a4c70733063007221374b26d0525c1bd24c7df1c82"
+      ],
+      "docs/batch3/maintenance/ZM-16/preflight/regression/build.log.gz": [
+        "1a92a04544b4173ce1840ba7a5e7290de602a01596de02b51a0f35a3f3d87442",
+        "6848503ca9b178fed21c21794b72d302990aa0c30109813dd58d24f58c4ec306"
+      ],
+      "docs/batch3/maintenance/ZM-17/acceptance/first-build/build-49352bed.log.gz": [
+        "257dbe38be961bb78cf0cfd6424b8094c8821fb009f5ea8ef6ec0021657a32ed",
+        "8f6e57f681a651f80230011410e6e07e100e7946e85b92256b6fb91355f2493e"
+      ],
+      "docs/batch3/maintenance/ZM-17/acceptance/second-build/build-d835f742.log.gz": [
+        "99adb8424912a18b1e3bf09065772eecfa8ecf8935201406a05bcb327a2a6013",
+        "c8837e5aca1105ee70d2d66d8f4f964d29b7c2ba54d408eaf56c0815fe14d142"
+      ],
+      "docs/batch3/maintenance/ZM-18/acceptance/regressions/build-01d740a0.log.gz": [
+        "c9d2c26d200e07037561acb7d97ee191a8810fd7246f7e937a5bd0c16231d72a",
+        "551f393db0d18cf31e170fac5f05963be707f3307acc51c7ed6af633ff575ba9"
+      ],
+      "docs/batch3/maintenance/ZM-18/acceptance/regressions/build-9bc89ff6.log.gz": [
+        "10a7e1f8f02f191aadb320261ef8cc34ea9304ebb20813dc7b1ccb809b57922b",
+        "488fa1b9907128feef6084c023ed8a9063644b76190f31d51947bcb3d15c9dde"
+      ],
+      "docs/batch3/maintenance/ZM-18/acceptance/regressions/zm18-client1.log.gz": [
+        "3d76087bab92f4dd655aa231b8fbf482a8681923fe0e54014910fa2f6f0c9835",
+        "b8b6cedcaaf8bd1e875c671c1122e4802c6d697deb8a46afb1d11f6903a494a1"
+      ],
+      "docs/batch3/maintenance/ZM-18/acceptance/regressions/zm18-deny2.log.gz": [
+        "ab84a168e3f6b2214188d8a6ec5cc729fcbfdbafbe6a639a0c7a8d1df0d3ad74",
+        "3726527744737b36cc307a2d82b5a541aafaaeffd6575592a1100c61abfa42ab"
+      ],
+      "docs/batch3/maintenance/ZM-18/acceptance/regressions/zm18-installed1.log.gz": [
+        "431af5ed6c73f4fa8a4232b933f039b3fd62b21f956c2dc8d5ddba9a06111cea",
+        "e7861d2268314a95677f0c743cdcaccee7f0440356a9d981793b9d8b1b4af6ec"
+      ],
+      "docs/batch3/maintenance/ZM-18/acceptance/regressions/zm18-read-before.log.gz": [
+        "b8897a4c310be21b66ee9e2cd3b74197ef3b7730da0b0221354c2fcfa0b6c223",
+        "c2a824a47ce1a6af97186d1e9f786437437e0c6d9371c2acf26c884ca89aebcd"
+      ],
+      "docs/batch3/maintenance/ZM-18/acceptance/third-build/build-8482c704.log.gz": [
+        "3d330535e17f382ce197bdb29a93d1cc9c51b9bac10b2ecce8257591036a6a03",
+        "e06cd430d00bdafc444fc776aa209ca8e4b79039e95916929bffc0403d7ff05e"
+      ],
+      "docs/batch3/maintenance/ZM-19/acceptance/interruption-builds/build-1398babe.log.gz": [
+        "7eec7a7f56a413aee588604610efb8e0bfa59a3cdb21b0c14c92c1bde5d41201",
+        "3d3879334edfeb2595ef2d7c61a89c40aaac6cb8bccccc2a0494a3bacde6fd68"
+      ],
+      "docs/batch3/maintenance/ZM-19/acceptance/interruption-builds/build-81fa78b6.log.gz": [
+        "f5e7035a7048802be437155a5f8db6cece83e0696a110904a10095fa9e7691df",
+        "70fda421ae9da780866d1cfbe9fa0118282e35f0539e3d5dede6c926c77351de"
+      ],
+      "docs/batch3/maintenance/ZM-19/acceptance/interruption-builds/build-f56acfd6.log.gz": [
+        "b0a1d971e4068a1993201c46ae46bb01fb8ce63e275970307565b8439a4a8d3f",
+        "d19c0913ffa7df4dcf0e81178da60e364b0d1f261a88e789300da7ff4c43071f"
+      ],
+      "docs/batch3/maintenance/ZM-19/acceptance/interruption-builds/zm19-preflight-interruption.log.gz": [
+        "0719b24402fbea3c583168a35f034c01bf3fb5abf4115dc471ea38229a0a257c",
+        "d6bf2553f442a3f060dbda332236baf94ccbc280e9da1c13509afc421e331bd4"
+      ],
+      "docs/batch3/maintenance/ZM-20/acceptance/first-build/build-1f52f537.log.gz": [
+        "67bea51f8a4237e47f8433f2fd6dd148e1777418d93c074a39ca04cb77fbd3f0",
+        "f3d24378897ba201cc02101a54541861d1326fcad20bf8030f9feb713e844b8d"
+      ],
+      "docs/batch3/maintenance/ZM-20/acceptance/first-build/zm20-wording1.log.gz": [
+        "24e94afd54a87ddee130e9976075c22e5725bfe25c59fec89a45ec1dd6135b53",
+        "270c2ae4fd29f8ee657c70c7aaa741b0e1ade6f104510cdb761fcad8cc361535"
+      ],
+      "docs/batch3/maintenance/ZM-16/acceptance/held-progress/SHA256SUMS": [
+        "633e82ac94fa47ca754e6b5a7bb8d17bd97d9e19a636b45718297a4f942045b4",
+        "892cc21c3b2a444507b0373dd75fce01ef4529ace89791546ef3a642fc2d70dc"
+      ],
+      "docs/batch3/maintenance/ZM-17/acceptance/first-build/SHA256SUMS": [
+        "10415e5c4991423b6c01921b75c3de87271ca49f390db5f75abff4f750b97741",
+        "a76d773725f3ea822f57542fc05e7e02470adde55fe45f606f6793105383ea59"
+      ],
+      "docs/batch3/maintenance/ZM-17/acceptance/second-build/SHA256SUMS": [
+        "5a50d5a485b3b104422d24d197039a6581e4108f14b0aadc4b6edc7c40a2e52f",
+        "92b8373b3324452d6226342952078acded83c42e55cfd4b653a280fe4769e5c9"
+      ],
+      "docs/batch3/maintenance/ZM-18/acceptance/regressions/SHA256SUMS": [
+        "0869bc15ff424728ac3b5b2242801abb3558924e3eeb08d3825b2a3a2a1d8bcd",
+        "b1850a08bd05ae6e22d938830ef5814806bc205fe69938ff9e89e81a7786ffc8"
+      ],
+      "docs/batch3/maintenance/ZM-18/acceptance/third-build/SHA256SUMS": [
+        "75accc3244e05d8b84b2b7eee5618747ea8d42728ea59cfacfbbe9a565252816",
+        "ff4767729bee64fcd443391552402dcc5d282b23f991cefdf0c32c120d06b12d"
+      ],
+      "docs/batch3/maintenance/ZM-19/acceptance/interruption-builds/SHA256SUMS": [
+        "b6ffd29098e1df5cedf98277a6be06236c8cbc8bbfd6a373050472fef33696f8",
+        "a2b67afeb8cc63bec9aeec77c412633c5f13ad98c39e6329a213b72229d1ec7d"
+      ],
+      "docs/batch3/maintenance/ZM-20/acceptance/first-build/SHA256SUMS": [
+        "7e590a2cf7ea2e2e469b4f8069ca55acbe9857d9310f7223531ec7fe2523c503",
+        "66c1f993a5f31e31839036ca538b7a6ce11a363e9e718f49c4dc3d37ea3d8501"
+      ]
+    },
+    "compressedLogs": 35
+  },
+  "retainedLocally": {
+    "description": "下面六个历史 proof.zip 内含本机工作目录并随附签名。保留于本机原始源码快照，公开目录只记录原始 SHA-256，不改写、不补签。",
+    "files": {
+      "docs/batch3/round25/excess37/proof.zip": "57d12a6d2d315203cb8a00fcb3c6d9e252cdd072e671a974854cd21755ce2f18",
+      "docs/batch3/round25/search37/proof.zip": "c59af8aedbba3557c76cf715a02266e05ec4803a288e71d6a69a91492a4532f4",
+      "docs/batch3/round25/top37/proof.zip": "64bc78dc3883947ee1d5f41df8ac91eb63224576adf16cd8461d1c92e52dd9b2",
+      "docs/batch3/round27/grow39/proof.zip": "097762f063e8e8a2f2a228d45ad21d17456ea92d33eeb67b11d09201bcdb37e6",
+      "docs/batch3/round28/blank40/proof.zip": "4aaef7e6ef9e5f5e2a8de4d262b0796fbb79caa99d5efb9b3e5dd90e70c77fe1",
+      "docs/batch3/round28/theme40/proof.zip": "173167db19ef7edaebbe62f97dbe33ff465b9f7c8c60d041ea865c4baa5ea3b6"
+    }
+  }
+}

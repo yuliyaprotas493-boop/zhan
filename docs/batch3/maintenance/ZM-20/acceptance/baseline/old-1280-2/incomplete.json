@@ -1,0 +1,108 @@
+{
+  "cpuCount": 5,
+  "niceness": 15,
+  "route": "baseline",
+  "width": 1280,
+  "revision": "81fa78b6fb5dcfa46258c802775362b256819b6a",
+  "zip": "9240701914e1d38ab384ce040b0e96ce6fd81d7b2f89be47069d04c03b85f76e",
+  "definitions": {
+    "PROTOCOL.md": "5f6117b2a00afa531d97bf67374e737ce5e38e4fddf6248901538af2a2d4cd7c",
+    "fixtures.json": "53aaa22d6100405387f70f6eddd94949030633fe25d641909b2ba1167c56b69c",
+    "baseline.py": "b03b34be2906273b4ffd4754208cc254e058b0b047dc026ce1fb1aee1a964f0e"
+  },
+  "status": "incomplete",
+  "manifest": "7d11943c873a42115e19709095a1b2b164362cfcf8a3b5f53de04e2846195e0f",
+  "checkedRevision": "81fa78b6fb5dcfa46258c802775362b256819b6a",
+  "sources": {
+    "README.md": "3ac0167c4b8db454abb225e7989c8cf9043873adf0692876e32e2e6c68f73546",
+    "BOT.md": "e6dd7779293a2d1696567add7fb3585ffe7dd6e80173c9f37dacc2e1779bd259"
+  },
+  "expected": {
+    "README.md": "4c7ec03e09402fb2aa5539d3525a7819c71bb0d2f52cba6777d3f4b0d33ea8ec",
+    "BOT.md": "e6dd7779293a2d1696567add7fb3585ffe7dd6e80173c9f37dacc2e1779bd259"
+  },
+  "title": "安装说明用语修订",
+  "original": "帮我把安装说明里拗口的叫法换掉，其他内容不动。",
+  "plan": {
+    "before": "只做规定文字的统一替换时",
+    "after": "想把几个文件里的同一段文字全部换成另一段时",
+    "matches": {
+      "README.md": 1
+    }
+  },
+  "limit": 1,
+  "viewport": [
+    1280,
+    844
+  ],
+  "touch": false,
+  "sessions": [
+    {
+      "readyMs": 14792,
+      "exit": 0
+    }
+  ],
+  "network": [
+    [
+      "first",
+      "POST",
+      "launch",
+      200
+    ]
+  ],
+  "blocked": [],
+  "actions": [
+    {
+      "group": "first",
+      "label": "说说我的想法",
+      "kind": "activate",
+      "method": "Enter",
+      "tabs": 4,
+      "authorization": false,
+      "reselect": false
+    }
+  ],
+  "controls": [],
+  "snapshots": [
+    {
+      "name": "01-home",
+      "text": [
+        "全部想法",
+        "正在读取",
+        "记一件事…",
+        "工程项目",
+        "修订文字或委托维护源码"
+      ]
+    }
+  ],
+  "chromium": "156.0.8078.79",
+  "diagnosticButtons": [
+    "用表格试算费用",
+    "取消",
+    "仅讨论"
+  ],
+  "activations": 1,
+  "tabs": 4,
+  "grants": 0,
+  "collectedChildren": 4,
+  "zipEqualBeforeAndAfter": true,
+  "interrupted": "TimeoutError",
+  "frames": [
+    [
+      "main",
+      434
+    ],
+    [
+      "run",
+      395
+    ],
+    [
+      "scenario",
+      360
+    ],
+    [
+      "picture",
+      233
+    ]
+  ]
+}

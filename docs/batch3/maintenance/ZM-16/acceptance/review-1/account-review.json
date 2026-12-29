@@ -1,0 +1,16 @@
+{
+  "status": "nonconforming",
+  "trial": "0301324a60614be3b7d22b5b632c9c3bf37a868b09d986d2026ca1a8eaca86b5",
+  "decision": "unknown",
+  "receipt": "70ca5229a1026c628a27a4b157f6391b8958a584ecf0a88394f8f6ac82062099",
+  "usage": {
+    "attempt": 1,
+    "calls": 1,
+    "engine": "qwen3-4b",
+    "elapsedMs": 973094,
+    "prompt": 2462,
+    "completion": 127,
+    "total": 2589
+  },
+  "remainingCalls": 0
+}

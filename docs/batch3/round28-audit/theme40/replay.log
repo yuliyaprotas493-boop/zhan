@@ -1,0 +1,7 @@
+fb60e4e4949e3fc656047329b2b349bec07783f9 52573a08bf90077dbd6e15312e62e5db899e64fef83a24973164eb0af04d391e 228 files and manifest matched
+Authority theme40 g-5b0d3da368 36 originals, seven seats, mandate 29a5d89b4590dbd7d614ea2a7680d30b815b361aad9dbc7ac4949397b611bcab
+Settled proposal-1-1 decision 246 1557f71641ec29ab523bcb89db1f57126594c84f0ff6634423152aa4e5f2f394
+Usage proposal-1-1 prompt 198 completion 48
+Ledger {'spent': 246, 'unknown_usage': 0, 'settled': 1} limits 12 49152
+[('proposal', 246, 'settled', 'settled', 0, None)]
+theme40 g-5b0d3da368 27a80d780a39cea0e9ff5d0dfe6cc034b5d8962df2b7b6ad12ae07bd9c40591e ['candidate/src/stage-e-genui/v9/ShellChrome.tsx', 'candidate/src/stage-e-genui/v9/storage.ts', 'candidate/src/stage-e-genui/v9/useMuseV9State.ts']

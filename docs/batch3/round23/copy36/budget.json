@@ -1,0 +1,27 @@
+{
+  "goal": "g-eb632de41c",
+  "rows": [
+    {
+      "pool": "proposal",
+      "phase": "attempt",
+      "charged": 215,
+      "status": "settled",
+      "pending": 0,
+      "conflict": null
+    },
+    {
+      "pool": "execution",
+      "phase": "attempt",
+      "charged": 0,
+      "status": "settled",
+      "pending": 0,
+      "conflict": null
+    }
+  ],
+  "totals": {
+    "spent": 215,
+    "unknown_usage": 0,
+    "settled": 2
+  },
+  "ownerAcceptance": false
+}

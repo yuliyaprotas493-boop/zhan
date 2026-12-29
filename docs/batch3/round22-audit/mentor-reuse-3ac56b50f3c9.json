@@ -1,0 +1,18 @@
+{
+  "acceptanceSHA256": "29218f4e38f8a69aee7af9a69ac9edb4c80cb2d8fa87f4cc259c7f34bdbe007a",
+  "action": "confirm",
+  "conclusion": "仅代表该项目绑定的独审席位，确认第二次决策调用在受权快照内从多个多行撰写入口中选中第 14 项。原文、任期、原始回执、成员、限定方法、独审、演练签收与另行许可均一致。原计数行为在两宽通过，模型另称展示已写总数，实际只显示余量或超出量。入口确认不为该附加说法背书。新任务另须授权，停用后不得再用于新单。本次不签用户签收。",
+  "controlHash": "cbefcc01fca9943f8075ffacbefa05d428441dbf45038aadd921b0450b4c6da4",
+  "decisionReceipt": "23f22c2b4acdb22d6ffc3361c9e59f6289378f0a5f7f3f25f8730b67d3c3501f",
+  "goal": "g-c8155ce4f6",
+  "methods": "40582f4 归档，独立分支 PYTHONPATH=<归档>/backend:docs/batch3/round22-audit python3 -B docs/batch3/round22-audit/reuse_audit.py <签署前请求> <mentor公钥>，两次只读复核权限、签章及字节。",
+  "replay": "Grant history [1]\nSettled proposal-1-1 decision 234 d535f65924b27f80016f1f80c0df4c906e56a2e3725c29c9a372ed0914006b4c\nSettled proposal-1-2 decision 676 23f22c2b4acdb22d6ffc3361c9e59f6289378f0a5f7f3f25f8730b67d3c3501f\nSettled proposal-1-3 architecture 549 16dd7636f5c288723504eb0e7bc064ef2c3cf0a049b009812513284c762c5590\nSettled proposal-1-4 engineering 455 42754f5fd011627a9f1abc15fe4c459850d757841601a47f065a820d9bd9d6f3\nVerified signed trial 5827061f6592b066d41e38e1b73fae6809794eb4f0516d7ba322774ccabf15fa pass f628fef7f963b294c0fc54e0d59c73ea78fcf445d1f0f583c793a22fa7afb065\nVerified written unit file-1 7ce9c10a98275500e3bc2c725e4a013ba03438393885e89ea9e9a04ead3ba951 a53c0d01963429bfec62c76b82442a8abcd79888b262c2f50e7d85117f2d31d6\nPrior delivery signature verified 2bd356bdbe7776248160a9f3d69a359f3d474ff24e7e3ce882353237e4650bd9\nCoarse operation (not being approved) 多行撰写\nIndependent second choice 多行撰写·你想办成什么？／哪怕只有一个模糊的想法，也可以… #14 src/stage-e-genui/v9/Wishes.tsx cbefcc01fca9943f8075ffacbefa05d428441dbf45038aadd921b0450b4c6da4\nCandidate 2b47c56025e7f7adc164db7cac209842a939a9983f18b74504694664621cddcc 先从使用者想完成的操作辨认已有入口，核对控件绑定，再决定在哪段流程处理。 限同一项目、模型与职责。候选方法仍须单独确认，新任务须另获授权。 入口、材料或验收条件改变时须重新核对。退回的提案不能当作成功依据。\nGrant history [1]\nActive request verified for a separate independent decision. No signing or user acceptance.\n",
+  "request": "3ac56b50f3c916914094f655981f0aa6e523f832fea2bcc74d4c210a1501917d",
+  "revision": "0b18b124d2c9b5e7c21a8ac6ba929c607194b6d7e71024abd2919605ce0a6dba",
+  "target": {
+    "candidate_ref": "experience://exp_2748f5de75a3470f8224776eff190b5c",
+    "candidate_sha256": "2b47c56025e7f7adc164db7cac209842a939a9983f18b74504694664621cddcc"
+  },
+  "term": "asgn_8a41c8cdd6b6482a9ef03d217126fc1c",
+  "trial": "5827061f6592b066d41e38e1b73fae6809794eb4f0516d7ba322774ccabf15fa"
+}

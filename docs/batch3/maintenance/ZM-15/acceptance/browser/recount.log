@@ -1,0 +1,7 @@
+["43592b83/43592b83-baseline-new-02.json", "new", {"clicks": 7, "confirmations": 2, "reselected": 1, "fields": 5, "navigation": 5, "textFields": 2, "fileChoices": 3}]
+["f2b2b03e/existing-02.json", "existing", {"clicks": 3, "confirmations": 1, "reselected": 0, "fields": 0, "navigation": 2, "textFields": 0, "fileChoices": 0}]
+["f2b2b03e/f2b2b03e-interrupted-new-01.json", "new", "双击、切换断线、重启、再改原话仍一单"]
+["f2b2b03e/new-02.json", "new", {"clicks": 4, "confirmations": 1, "reselected": 0, "fields": 5, "navigation": 3, "textFields": 2, "fileChoices": 3}]
+["f2b2b03e/resume-existing-01.json", "existing", "双击、切换断线、重启、再改原话仍一单"]
+["f2b2b03e/stale-existing-01.json", "existing", "旧预览撤下，未发单"]
+["f2b2b03e/stale-new-01.json", "new", "确认被拒，未发单"]

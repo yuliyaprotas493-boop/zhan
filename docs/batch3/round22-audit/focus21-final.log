@@ -1,0 +1,4 @@
+Signed review be13c81c195eaeeb822ff248890dc258a643bf8c04fe85e37e0a74ae7a080ef2 54082b4388db8eaf954e2adb9d8bbdc73b62d6b163e2e1a39173e07527f8f7f5 work/g-35499403e6/candidate/src/stage-e-genui/v9/DiscussionSheet.tsx f8401c9db90e840a1c2c17c1c3527b285b2190d29adc6086f97485541a13a4af
+[('proposal', 199, 'settled', 'settled', 0, None), ('proposal', 409, 'settled', 'settled', 0, None), ('proposal', 241, 'settled', 'settled', 0, None), ('execution', 0, 'settled', 'settled', 0, None)]
+Report 59db24e1dd0dcbca4fc0daff4c92745974464876da681d4c5563aced421c6a64 PASS True True 31d1f5d050cd22434ea650216bd8950ceceb7e74e8fa95c44cb7508e22fda927
+Status completed owner acceptance file present: False

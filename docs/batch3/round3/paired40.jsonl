@@ -1,0 +1,4 @@
+{"tree": "core-before", "files": 40, "workers": 8, "elapsed_s": 12.084501520999765, "receipts": 40, "review_queries": 40, "status": "awaiting_review", "load": 1191, "save": 585}
+{"tree": "core-fast", "files": 40, "workers": 8, "elapsed_s": 8.304578860999754, "receipts": 40, "review_queries": 40, "status": "awaiting_review", "load": 671, "save": 65}
+{"tree": "core-fast", "files": 40, "workers": 8, "elapsed_s": 8.898398222999276, "receipts": 40, "review_queries": 40, "status": "awaiting_review", "load": 671, "save": 65}
+{"tree": "core-before", "files": 40, "workers": 8, "elapsed_s": 12.753559071999916, "receipts": 40, "review_queries": 40, "status": "awaiting_review", "load": 1191, "save": 585}

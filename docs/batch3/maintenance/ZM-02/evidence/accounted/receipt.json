@@ -1,0 +1,16 @@
+{
+  "revision": "4624c179005c646f9dc40c2f07a8c31a6e8937a7",
+  "phase": "metered",
+  "goal": "g-2b33e44271",
+  "width": 390,
+  "ownerAccepted": false,
+  "startMs": 5914,
+  "liveDispatch": false,
+  "chromium": "156.0.8078.79",
+  "posts": [
+    "launch"
+  ],
+  "uiSHA": "c83c3aa8c868c650027ce9e3aca34604dbc75b4fa856ea90208c645685efdb37",
+  "overflow": 0,
+  "totalGoals": 1
+}

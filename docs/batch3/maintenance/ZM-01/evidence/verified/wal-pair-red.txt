@@ -1,0 +1,43 @@
+test_registry_opens_between_wal_and_shm_checks (stage_e.test_concurrent_reads.ConcurrentReads.test_registry_opens_between_wal_and_shm_checks) ... ERROR
+test_idle_registry_connection_holds_no_snapshot_or_checkpoint (stage_e.test_concurrent_reads.ConcurrentReads.test_idle_registry_connection_holds_no_snapshot_or_checkpoint) ... ERROR
+
+======================================================================
+ERROR: test_registry_opens_between_wal_and_shm_checks (stage_e.test_concurrent_reads.ConcurrentReads.test_registry_opens_between_wal_and_shm_checks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-11/backend/stage_e/test_concurrent_reads.py", line 109, in test_registry_opens_between_wal_and_shm_checks
+    site = work_site.Site(f.data,f.goal)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-11/backend/stage_e/work_site.py", line 146, in __init__
+    self.current()
+  File "/opt/zhan-history/site-11/backend/stage_e/decision_costs.py", line 91, in run
+    return read(*args,**kwargs)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-11/backend/stage_e/work_site.py", line 175, in current
+    with _reader(self.registry) as db:
+         ^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-11/backend/stage_e/decision_costs.py", line 130, in _reader
+    _check(set(sidecars) == {"-wal", "-shm"})
+  File "/opt/zhan-history/site-11/backend/stage_e/decision_costs.py", line 24, in _check
+    raise ValueError("成本比较证据不完整或已变化")
+ValueError: 成本比较证据不完整或已变化
+
+======================================================================
+ERROR: test_idle_registry_connection_holds_no_snapshot_or_checkpoint (stage_e.test_concurrent_reads.ConcurrentReads.test_idle_registry_connection_holds_no_snapshot_or_checkpoint)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-11/backend/stage_e/test_concurrent_reads.py", line 121, in test_idle_registry_connection_holds_no_snapshot_or_checkpoint
+    inode = [p.stat().st_ino for p in files]
+             ^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 840, in stat
+    return os.stat(self, follow_symlinks=follow_symlinks)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpo8zem8g6/data/organization/members/f64876b1b3fcdc3e12e9d9433825e0b6562633fd6db9014c3ec7a33339cb0f58/registry.sqlite3-wal'
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.755s
+
+FAILED (errors=2)

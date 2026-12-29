@@ -1,0 +1,160 @@
+round 1
+test_concurrent_orders_do_not_duplicate_dispatch (test_handover_blackbox.HandoverBlackBox.test_concurrent_orders_do_not_duplicate_dispatch) ... ok
+test_simultaneous_replay_and_rephrased_request (test_handover_blackbox.HandoverBlackBox.test_simultaneous_replay_and_rephrased_request) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 3.312s
+
+OK
+round 2
+test_concurrent_orders_do_not_duplicate_dispatch (test_handover_blackbox.HandoverBlackBox.test_concurrent_orders_do_not_duplicate_dispatch) ... ok
+test_simultaneous_replay_and_rephrased_request (test_handover_blackbox.HandoverBlackBox.test_simultaneous_replay_and_rephrased_request) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 3.209s
+
+OK
+round 3
+test_concurrent_orders_do_not_duplicate_dispatch (test_handover_blackbox.HandoverBlackBox.test_concurrent_orders_do_not_duplicate_dispatch) ... ok
+test_simultaneous_replay_and_rephrased_request (test_handover_blackbox.HandoverBlackBox.test_simultaneous_replay_and_rephrased_request) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.619s
+
+OK
+round 4
+test_concurrent_orders_do_not_duplicate_dispatch (test_handover_blackbox.HandoverBlackBox.test_concurrent_orders_do_not_duplicate_dispatch) ... ok
+test_simultaneous_replay_and_rephrased_request (test_handover_blackbox.HandoverBlackBox.test_simultaneous_replay_and_rephrased_request) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.619s
+
+OK
+round 5
+test_concurrent_orders_do_not_duplicate_dispatch (test_handover_blackbox.HandoverBlackBox.test_concurrent_orders_do_not_duplicate_dispatch) ... ok
+test_simultaneous_replay_and_rephrased_request (test_handover_blackbox.HandoverBlackBox.test_simultaneous_replay_and_rephrased_request) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.380s
+
+OK
+round 6
+test_concurrent_orders_do_not_duplicate_dispatch (test_handover_blackbox.HandoverBlackBox.test_concurrent_orders_do_not_duplicate_dispatch) ... ok
+test_simultaneous_replay_and_rephrased_request (test_handover_blackbox.HandoverBlackBox.test_simultaneous_replay_and_rephrased_request) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 3.849s
+
+OK
+round 7
+test_concurrent_orders_do_not_duplicate_dispatch (test_handover_blackbox.HandoverBlackBox.test_concurrent_orders_do_not_duplicate_dispatch) ... ok
+test_simultaneous_replay_and_rephrased_request (test_handover_blackbox.HandoverBlackBox.test_simultaneous_replay_and_rephrased_request) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 3.182s
+
+OK
+round 8
+test_concurrent_orders_do_not_duplicate_dispatch (test_handover_blackbox.HandoverBlackBox.test_concurrent_orders_do_not_duplicate_dispatch) ... ok
+test_simultaneous_replay_and_rephrased_request (test_handover_blackbox.HandoverBlackBox.test_simultaneous_replay_and_rephrased_request) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.611s
+
+OK
+round 9
+test_concurrent_orders_do_not_duplicate_dispatch (test_handover_blackbox.HandoverBlackBox.test_concurrent_orders_do_not_duplicate_dispatch) ... ok
+test_simultaneous_replay_and_rephrased_request (test_handover_blackbox.HandoverBlackBox.test_simultaneous_replay_and_rephrased_request) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 3.117s
+
+OK
+round 10
+test_concurrent_orders_do_not_duplicate_dispatch (test_handover_blackbox.HandoverBlackBox.test_concurrent_orders_do_not_duplicate_dispatch) ... ok
+test_simultaneous_replay_and_rephrased_request (test_handover_blackbox.HandoverBlackBox.test_simultaneous_replay_and_rephrased_request) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.485s
+
+OK
+round 11
+test_concurrent_orders_do_not_duplicate_dispatch (test_handover_blackbox.HandoverBlackBox.test_concurrent_orders_do_not_duplicate_dispatch) ... ok
+test_simultaneous_replay_and_rephrased_request (test_handover_blackbox.HandoverBlackBox.test_simultaneous_replay_and_rephrased_request) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.396s
+
+OK
+round 12
+test_concurrent_orders_do_not_duplicate_dispatch (test_handover_blackbox.HandoverBlackBox.test_concurrent_orders_do_not_duplicate_dispatch) ... ok
+test_simultaneous_replay_and_rephrased_request (test_handover_blackbox.HandoverBlackBox.test_simultaneous_replay_and_rephrased_request) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.603s
+
+OK
+round 13
+test_concurrent_orders_do_not_duplicate_dispatch (test_handover_blackbox.HandoverBlackBox.test_concurrent_orders_do_not_duplicate_dispatch) ... ok
+test_simultaneous_replay_and_rephrased_request (test_handover_blackbox.HandoverBlackBox.test_simultaneous_replay_and_rephrased_request) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 3.221s
+
+OK
+round 14
+test_concurrent_orders_do_not_duplicate_dispatch (test_handover_blackbox.HandoverBlackBox.test_concurrent_orders_do_not_duplicate_dispatch) ... ok
+test_simultaneous_replay_and_rephrased_request (test_handover_blackbox.HandoverBlackBox.test_simultaneous_replay_and_rephrased_request) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.637s
+
+OK
+round 15
+test_concurrent_orders_do_not_duplicate_dispatch (test_handover_blackbox.HandoverBlackBox.test_concurrent_orders_do_not_duplicate_dispatch) ... ok
+test_simultaneous_replay_and_rephrased_request (test_handover_blackbox.HandoverBlackBox.test_simultaneous_replay_and_rephrased_request) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.573s
+
+OK
+round 16
+test_concurrent_orders_do_not_duplicate_dispatch (test_handover_blackbox.HandoverBlackBox.test_concurrent_orders_do_not_duplicate_dispatch) ... ok
+test_simultaneous_replay_and_rephrased_request (test_handover_blackbox.HandoverBlackBox.test_simultaneous_replay_and_rephrased_request) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 3.203s
+
+OK
+round 17
+test_concurrent_orders_do_not_duplicate_dispatch (test_handover_blackbox.HandoverBlackBox.test_concurrent_orders_do_not_duplicate_dispatch) ... ok
+test_simultaneous_replay_and_rephrased_request (test_handover_blackbox.HandoverBlackBox.test_simultaneous_replay_and_rephrased_request) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 3.199s
+
+OK
+round 18
+test_concurrent_orders_do_not_duplicate_dispatch (test_handover_blackbox.HandoverBlackBox.test_concurrent_orders_do_not_duplicate_dispatch) ... ok
+test_simultaneous_replay_and_rephrased_request (test_handover_blackbox.HandoverBlackBox.test_simultaneous_replay_and_rephrased_request) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.458s
+
+OK
+round 19
+test_concurrent_orders_do_not_duplicate_dispatch (test_handover_blackbox.HandoverBlackBox.test_concurrent_orders_do_not_duplicate_dispatch) ... ok
+test_simultaneous_replay_and_rephrased_request (test_handover_blackbox.HandoverBlackBox.test_simultaneous_replay_and_rephrased_request) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.423s
+
+OK
+round 20
+test_concurrent_orders_do_not_duplicate_dispatch (test_handover_blackbox.HandoverBlackBox.test_concurrent_orders_do_not_duplicate_dispatch) ... ok
+test_simultaneous_replay_and_rephrased_request (test_handover_blackbox.HandoverBlackBox.test_simultaneous_replay_and_rephrased_request) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.599s
+
+OK

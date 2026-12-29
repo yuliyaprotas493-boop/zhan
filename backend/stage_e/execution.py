@@ -39,6 +39,10 @@ def invoke(invocation_id: str, run: dict, workspace: Path, state_dir: Path) -> d
     except json.JSONDecodeError:
         receipt = {"status": "unknown", "reason": (p.stderr or p.stdout)[:400]}
     receipt["_exit"] = p.returncode
+    if p.returncode == 5 and receipt.get("status") == "resource_rejected":
+        # Preserve the runtime's actual output for the trusted receiver. This
+        # is not a started invocation and has no durable execution receipt.
+        receipt["_refusal_stdout"] = p.stdout
     if run.get("saveOutput") and receipt.get("status") == "succeeded":
         out = workspace / run["saveOutput"]
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -58,6 +62,12 @@ def read_receipt(invocation_id: str, state_dir: Path) -> dict | None:
     if (state_dir / "started" / invocation_id).exists():
         return {"invocationId": invocation_id, "status": "unknown"}
     return None
+
+
+def recorded(meta: dict) -> list[dict]:
+    """Align displayed receipts with capsule calls. Keep the full journal for reconciliation."""
+    return [r for r in meta["receipts"].values()
+            if isinstance(r.get("invocationId"), str) and r["invocationId"].strip() and "refusalReceipt" not in r]
 
 
 def summarize(receipt: dict) -> dict:

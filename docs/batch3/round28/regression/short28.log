@@ -1,0 +1,37 @@
+test_answer_does_not_authorize_or_claim_an_order_executed_elsewhere (stage_e.test_discussion_order.DiscussionOrder.test_answer_does_not_authorize_or_claim_an_order_executed_elsewhere) ... ok
+test_combined_order_excludes_this_selection (stage_e.test_discussion_order.DiscussionOrder.test_combined_order_excludes_this_selection) ... ok
+test_earlier_independent_order_and_missing_claim (stage_e.test_discussion_order.DiscussionOrder.test_earlier_independent_order_and_missing_claim) ... ok
+test_interrupted_order_does_not_dispatch_on_retry (stage_e.test_discussion_order.DiscussionOrder.test_interrupted_order_does_not_dispatch_on_retry) ... ok
+test_later_events_never_reauthorize (stage_e.test_discussion_order.DiscussionOrder.test_later_events_never_reauthorize) ... ok
+test_owner_selection_cannot_move_or_expand (stage_e.test_discussion_order.DiscussionOrder.test_owner_selection_cannot_move_or_expand) ... ok
+test_parallel_confirmation_restart_and_privacy (stage_e.test_discussion_order.DiscussionOrder.test_parallel_confirmation_restart_and_privacy) ... ok
+test_shared_object_only_offers_read_and_unknown_clauses_stay_private (stage_e.test_discussion_order.DiscussionOrder.test_shared_object_only_offers_read_and_unknown_clauses_stay_private) ... ok
+test_stale_authority_inventory_or_members (stage_e.test_discussion_order.DiscussionOrder.test_stale_authority_inventory_or_members) ... ok
+test_do_not_omit_any_other_demands (stage_e.test_natural_order.NaturalOrder.test_do_not_omit_any_other_demands) ... ok
+test_only_the_whole_approved_batch (stage_e.test_natural_order.NaturalOrder.test_only_the_whole_approved_batch) ... ok
+test_route_checks_both_the_scope_and_actual_plan_and_replays_once (stage_e.test_natural_order.NaturalOrder.test_route_checks_both_the_scope_and_actual_plan_and_replays_once) ... ok
+test_changed_input_identity (stage_e.test_project_queue.Orders.test_changed_input_identity) ... ok
+test_checklist_requires_a_single_unambiguous_line_per_path (stage_e.test_project_queue.Orders.test_checklist_requires_a_single_unambiguous_line_per_path) ... ok
+test_cold_restart_and_retry (stage_e.test_project_queue.Orders.test_cold_restart_and_retry) ... ok
+test_full_claim_before_submit_and_no_authority_upgrade (stage_e.test_project_queue.Orders.test_full_claim_before_submit_and_no_authority_upgrade) ... ok
+test_lost_claim_does_not_grant_another_order (stage_e.test_project_queue.Orders.test_lost_claim_does_not_grant_another_order) ... ok
+test_lost_settlement_stops_subsequent_dispatch (stage_e.test_project_queue.Orders.test_lost_settlement_stops_subsequent_dispatch) ... ok
+test_missing_ledger_does_not_create_new_registration (stage_e.test_project_queue.Orders.test_missing_ledger_does_not_create_new_registration) ... ok
+test_missing_raw_evidence_stops_subsequent_dispatch (stage_e.test_project_queue.Orders.test_missing_raw_evidence_stops_subsequent_dispatch) ... ok
+test_pause_before_first_dispatch_and_revocation_before_resume (stage_e.test_project_queue.Orders.test_pause_before_first_dispatch_and_revocation_before_resume) ... ok
+test_replay_cannot_lock_empty_goal_directory_before_original_writer (stage_e.test_project_queue.Orders.test_replay_cannot_lock_empty_goal_directory_before_original_writer) ... ok
+test_resumes_only_missing_units_after_fully_settled_wave (stage_e.test_project_queue.Orders.test_resumes_only_missing_units_after_fully_settled_wave) ... ok
+test_revoking_a_queued_question_prevents_its_first_wave (stage_e.test_project_queue.Orders.test_revoking_a_queued_question_prevents_its_first_wave) ... ok
+test_two_multiwave_orders_share_capacity_without_mixing_claims (stage_e.test_project_queue.Orders.test_two_multiwave_orders_share_capacity_without_mixing_claims) ... ok
+test_unknown_state_stops_advance (stage_e.test_project_queue.Orders.test_unknown_state_stops_advance) ... ok
+test_confirmation_binds_original_intent_and_project (stage_e.test_intent_preview.IntentPreview.test_confirmation_binds_original_intent_and_project) ... ok
+test_preview_has_no_execution_and_confirmed_order_replays_once (stage_e.test_intent_preview.IntentPreview.test_preview_has_no_execution_and_confirmed_order_replays_once) ... ok
+test_revoked_between_preview_and_submission (stage_e.test_intent_preview.IntentPreview.test_revoked_between_preview_and_submission) ... ok
+test_scope_expansion_and_unapproved_fields (stage_e.test_intent_preview.IntentPreview.test_scope_expansion_and_unapproved_fields) ... ok
+test_exact_reviewer_does_not_inherit_the_new_rule (verification.test_review_questions.Questions.test_exact_reviewer_does_not_inherit_the_new_rule) ... ok
+test_independent_live_packet_accepts_only_a_whole_batch (verification.test_review_questions.Questions.test_independent_live_packet_accepts_only_a_whole_batch) ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 38.718s
+
+OK

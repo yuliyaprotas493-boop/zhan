@@ -1,0 +1,107 @@
+.mv9-app .project-shelf .sheet-bar { justify-content: center }
+.mv9-app .project-shelf .sheet-body {
+  overscroll-behavior: contain;
+  min-height: 0;
+  padding-bottom: calc(32px + env(safe-area-inset-bottom) + var(--kb-offset));
+}
+.mv9-app .project-shelf .sheet-body:focus { outline: none }
+.mv9-app .project-content, .mv9-app .project-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  flex: none;
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  font-size: 15px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.mv9-app .project-content p { margin: 0 }
+.mv9-app .project-content [role="alert"] { color: var(--accent-red) }
+.mv9-app .project-content :is(input, button) { min-height: 44px }
+.mv9-app .project-content :is(input, button):focus-visible { outline: 2px solid var(--accent-blue) }
+.mv9-app .project-form label { font-weight: 600 }
+.mv9-app .project-form :is(input, .project-file) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin-top: 6px;
+  padding: 9px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  color: var(--text-primary);
+  background: var(--bg-subtle);
+  font-size: 16px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.mv9-app .project-form .project-file {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 500;
+  font-size: 15px;
+  padding-inline: 14px;
+}
+.mv9-app .project-file > span { color: var(--accent-blue); flex: none }
+.mv9-app .project-file:focus-within { outline: 2px solid var(--accent-blue) }
+.mv9-app .project-file small { color: var(--text-secondary); min-width: 0; overflow-wrap: anywhere }
+.mv9-app .project-form .project-file input {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.mv9-app .project-content ul { list-style: none; padding: 0; margin: 0 }
+.mv9-app .project-file-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 10px;
+}
+.mv9-app .project-file-heading button { color: var(--accent-blue); font-size: 14px; padding: 0 }
+.mv9-app .project-content li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 10px;
+  border-top: 1px solid var(--border-hairline);
+  padding: 8px 0;
+}
+.mv9-app .project-content li small { color: var(--text-secondary) }
+.mv9-app .project-file-digest {
+  grid-column: 1 / -1;
+  font: 13px/1.5 ui-monospace, monospace;
+  overflow-wrap: anywhere;
+}
+.mv9-app .project-content bdi { white-space: pre-wrap; user-select: text; -webkit-user-select: text }
+.mv9-app .project-continue button, .mv9-app .project-watch button { min-height: 44px }
+.mv9-app .project-watch { gap: 8px }
+.mv9-app .project-watch-open {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.4;
+  text-align: start;
+}
+.mv9-app .project-watch-open span { flex: none; font-size: 14px; color: var(--accent-blue) }
+.mv9-app .project-watch .btn-ghost { align-self: flex-start; color: var(--text-primary) }
+.mv9-app .project-content .project-choice {
+  text-align: start;
+  align-items: flex-start;
+  min-width: 0;
+  white-space: normal;
+  font: inherit;
+}
+.mv9-app .project-choice:enabled .card-title { color: var(--accent-blue) }
+.mv9-app .project-choice:disabled { cursor: default }

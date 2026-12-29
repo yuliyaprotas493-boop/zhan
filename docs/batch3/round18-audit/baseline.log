@@ -1,0 +1,36 @@
+ZIP e404414bc242c22d6db6e41b3eed4cc02d5ce74c364855ae17789da1f5c0d02d c724a3a848a08c8172357118b7f26dc04fe7273d g-3044c0582a
+Unsigned and foreign orders refused, pending status 404
+DELIBERATIONS_REVOKED 404
+REVOKED 404
+租用.json changed; import response 404
+COSTS.json changed; import response 404
+No discussion created after invalid requests
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-03/scripts/test_zhan_cost_discussion.py", line 205, in <module>
+    run(args.archive, args.sha256, args.case.resolve())
+  File "/opt/zhan-history/site-03/scripts/test_zhan_cost_discussion.py", line 193, in run
+    exercise(kit, data, goal, command)
+  File "/opt/zhan-history/site-03/scripts/test_zhan_cost_discussion.py", line 146, in exercise
+    first, second = pool.map(submit, range(2))
+    ^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-03/scripts/test_zhan_cost_discussion.py", line 143, in submit
+    return ok(api, FROM, cmd)
+           ^^^^^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-03/scripts/test_zhan_cost_discussion.py", line 35, in ok
+    assert code == 200, (path, code, result.get("error"))
+           ^^^^^^^^^^^
+AssertionError: ('/deliberations/from-costs', 404, 'unsupported discussion operation')

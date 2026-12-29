@@ -1,0 +1,60 @@
+{
+  "revision": "f43a604e3300f5685e9badfa049ad6195ccf3464",
+  "sourceRevision": "09b61bf7e4e8425b067b0b855321beb1bdca6f79",
+  "protocol": "zhan.text-check.v1",
+  "goal": "g-4354a7b7c8",
+  "scope": {
+    "README-project.md": "05753a99bca967888946d6059d14d4b0fa8de1cee1e2fa3d42f3bfdcc959bae9",
+    "ZM-05/README.md": "be56809f64bd3f159d513fcf538dc00850249b0d0b654564085d53be206d18ac",
+    "README.md": "08a4d28c5c8ee7d4cd11e4c07511ec3275d66154a61e588023e79a9a53cba6bc"
+  },
+  "chromium": "156.0.8078.79",
+  "sessions": [
+    {
+      "readyMs": 3759,
+      "exit": 0
+    },
+    {
+      "readyMs": 5087,
+      "exit": 0
+    }
+  ],
+  "timesMs": {
+    "ordered": 1854,
+    "candidate": 11822,
+    "approved": 20060,
+    "writing": 20676,
+    "checking": 69480,
+    "delivery": 72906
+  },
+  "changed": {
+    "README-project.md": 4,
+    "ZM-05/README.md": 1
+  },
+  "reviewSignatures": 5,
+  "trial": {
+    "goal": "g-4354a7b7c8",
+    "trial": "54021e450a5c2cb3a6abb0c8798d5c1211d5e80bbf05c2f3be5177cb910ab3c3",
+    "sourceCount": 3,
+    "changedCount": 2,
+    "trialArchiveSha256": "ab4139605f6003ed4f65d2b8382e3683eb5d65fe78d9e6b359b0e2d1edce3ac5"
+  },
+  "ownerAccepted": false,
+  "liveDispatch": false,
+  "gitApplyRoundTrip": true,
+  "proofKeySha256": "925d7cff39da518983e7d04921bac132edf37d785344c4cb5149f851ce60aed0",
+  "programs": {
+    "engineer": {
+      "family": "rust-text-edit-v1",
+      "instance": "engineer-f2e64a64a2706209f2dcb961a522adca",
+      "member": "local-text-editor",
+      "public_key": "042a3725afae8e34db76480c5fa99a297daefcb196b13bc9ab7d84fa7a107301"
+    },
+    "reviewer": {
+      "family": "python-text-check-v1",
+      "instance": "reviewer-f7a125a2fac64ef02aa7e11f4e1902bd",
+      "member": "local-text-auditor",
+      "public_key": "dfc24ab729278d0da1ba15e739f7de21dd7320c3f862c6e4fd358ac740f1ed3b"
+    }
+  }
+}

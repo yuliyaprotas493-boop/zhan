@@ -1,0 +1,208 @@
+[
+  {
+    "case": "process_limit",
+    "status": "blocked",
+    "records": [
+      {
+        "result": "failed",
+        "events": [
+          "delegated_planned",
+          "delegated_assigned",
+          "delegated_admitted",
+          "delegated_dispatching",
+          "delegated_failed"
+        ],
+        "budget": "settled",
+        "steps": 0,
+        "memberReceipts": 0,
+        "memberSteps": 0
+      }
+    ],
+    "runtimeFiles": 0,
+    "capsuleCalls": 0,
+    "detailCount": 0,
+    "detail": "任务详情 交接前查重并生成校验清单 已核对材料 0/1 份 查看执行记录与费用 状态 本机资源不足，已停止 负责人 执行者待核 执行费用 本机施工未开工，执行用量 0 步 回执 0 交接 0 待处理 0 审查 执行未通过，不能交付 验收 尚无用户签收记录 本机资源不足，已停止 本机资源不足。被拒的步骤没有开工，未计执行步。此前的用量保留，本单不会自动重试。",
+    "redispatched": 0,
+    "chromium": "156.0.8078.79",
+    "layouts": [
+      {
+        "viewport": 320,
+        "width": 320,
+        "maxHorizontalExcess": 0
+      },
+      {
+        "viewport": 1280,
+        "width": 430,
+        "maxHorizontalExcess": 0
+      }
+    ]
+  },
+  {
+    "case": "concurrency_limit",
+    "status": "blocked",
+    "records": [
+      {
+        "result": "failed",
+        "events": [
+          "delegated_planned",
+          "delegated_assigned",
+          "delegated_admitted",
+          "delegated_dispatching",
+          "delegated_failed"
+        ],
+        "budget": "settled",
+        "steps": 0,
+        "memberReceipts": 0,
+        "memberSteps": 0
+      }
+    ],
+    "runtimeFiles": 0,
+    "capsuleCalls": 0,
+    "detailCount": 0,
+    "detail": "任务详情 交接前查重并生成校验清单 已核对材料 0/1 份 查看执行记录与费用 状态 本机资源不足，已停止 负责人 执行者待核 执行费用 本机施工未开工，执行用量 0 步 回执 0 交接 0 待处理 0 审查 执行未通过，不能交付 验收 尚无用户签收记录 本机资源不足，已停止 本机资源不足。被拒的步骤没有开工，未计执行步。此前的用量保留，本单不会自动重试。",
+    "redispatched": 0,
+    "chromium": "156.0.8078.79",
+    "layouts": [
+      {
+        "viewport": 320,
+        "width": 320,
+        "maxHorizontalExcess": 0
+      },
+      {
+        "viewport": 1280,
+        "width": 430,
+        "maxHorizontalExcess": 0
+      }
+    ]
+  },
+  {
+    "case": "mixed",
+    "status": "blocked",
+    "records": [
+      {
+        "result": "failed",
+        "events": [
+          "delegated_planned",
+          "delegated_assigned",
+          "delegated_admitted",
+          "delegated_dispatching",
+          "delegated_failed"
+        ],
+        "budget": "settled",
+        "steps": 0,
+        "memberReceipts": 0,
+        "memberSteps": 0
+      },
+      {
+        "result": "succeeded",
+        "events": [
+          "delegated_planned",
+          "delegated_assigned",
+          "delegated_admitted",
+          "delegated_dispatching",
+          "delegated_started",
+          "delegated_executed",
+          "delegated_awaiting_review"
+        ],
+        "budget": "settled",
+        "steps": 1,
+        "memberReceipts": 1,
+        "memberSteps": 1
+      }
+    ],
+    "runtimeFiles": 1,
+    "capsuleCalls": 1,
+    "detailCount": 1,
+    "detail": "任务详情 交接前查重并生成校验清单 已核对材料 1/2 份 查看执行记录与费用 状态 本机资源不足，已停止 负责人 文件核验组 首个动作 计算文件校验值 执行费用 本机执行，零费用 回执 1 交接 0 待处理 1 审查 执行未通过，不能交付 验收 尚无用户签收记录 本机资源不足，已停止 本机资源不足。被拒的步骤没有开工，未计执行步。此前的用量保留，本单不会自动重试。",
+    "redispatched": 0,
+    "chromium": "156.0.8078.79",
+    "layouts": [
+      {
+        "viewport": 320,
+        "width": 320,
+        "maxHorizontalExcess": 0
+      },
+      {
+        "viewport": 1280,
+        "width": 430,
+        "maxHorizontalExcess": 0
+      }
+    ]
+  },
+  {
+    "case": "lost",
+    "status": "needs_reconcile",
+    "records": [
+      {
+        "result": "unknown",
+        "events": [
+          "delegated_planned",
+          "delegated_assigned",
+          "delegated_admitted",
+          "delegated_dispatching",
+          "delegated_unknown"
+        ],
+        "budget": "held",
+        "steps": null,
+        "memberReceipts": 0,
+        "memberSteps": null
+      }
+    ],
+    "runtimeFiles": 0,
+    "capsuleCalls": 0,
+    "detailCount": 0,
+    "detail": "任务详情 交接前查重并生成校验清单 已核对材料 0/1 份 仍有执行或结算记录待核对 查看执行记录与费用 状态 有结果不明的步骤，需核对 负责人 执行者待核 执行费用 费用未知，不按零元计 回执 0 交接 0 待处理 1 审查 独审待核 验收 尚无用户签收记录 有结果不明的步骤，需核对 有步骤还没有明确结果。本单不会自动重做，请先核对原来的执行记录。",
+    "redispatched": 0,
+    "chromium": "156.0.8078.79",
+    "layouts": [
+      {
+        "viewport": 320,
+        "width": 320,
+        "maxHorizontalExcess": 0
+      },
+      {
+        "viewport": 1280,
+        "width": 430,
+        "maxHorizontalExcess": 0
+      }
+    ]
+  },
+  {
+    "case": "upgrade",
+    "status": "needs_reconcile",
+    "records": [
+      {
+        "result": "unknown",
+        "events": [
+          "delegated_planned",
+          "delegated_assigned",
+          "delegated_admitted",
+          "delegated_dispatching",
+          "delegated_unknown"
+        ],
+        "budget": "held",
+        "steps": null,
+        "memberReceipts": 0,
+        "memberSteps": null
+      }
+    ],
+    "runtimeFiles": 0,
+    "capsuleCalls": 0,
+    "detailCount": 0,
+    "detail": "任务详情 交接前查重并生成校验清单 已核对材料 0/1 份 仍有执行或结算记录待核对 查看执行记录与费用 状态 有结果不明的步骤，需核对 负责人 执行者待核 执行费用 费用未知，不按零元计 回执 0 交接 0 待处理 1 审查 独审待核 验收 尚无用户签收记录 有结果不明的步骤，需核对 有步骤还没有明确结果。本单不会自动重做，请先核对原来的执行记录。",
+    "redispatched": 0,
+    "chromium": "156.0.8078.79",
+    "layouts": [
+      {
+        "viewport": 320,
+        "width": 320,
+        "maxHorizontalExcess": 0
+      },
+      {
+        "viewport": 1280,
+        "width": 430,
+        "maxHorizontalExcess": 0
+      }
+    ]
+  }
+]

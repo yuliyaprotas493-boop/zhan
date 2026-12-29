@@ -1,0 +1,23 @@
+版本 56db727fff19d95a6717af9847e0ad569253cd2d
+备妥两名可弃测试角色的公开身份与两份测试文件。
+Chromium 156.0.8078.79
+POST launch
+GET 清单
+范围 [('roster.md', 19), ('guide/help.txt', 19)] 源码内容 False
+POST preview
+范围 [('roster.md', 19), ('guide/help.txt', 19)] 源码内容 True
+POST create
+POST launch
+首次创建，未交办
+阻断或异常 []
+POST launch
+GET 清单
+范围 [('roster.md', 19), ('guide/help.txt', 19)] 源码内容 False
+POST preview
+发现重名，原名称、目录两文件、双方公开身份仍在
+范围 [('roster.md', 19), ('guide/help.txt', 19)] 源码内容 False
+POST preview
+只改名，预览显示新名称、子目录、原上限及双方身份
+GET 清单
+阻断或异常 []
+取消后仅原工程，未派工，额度 2

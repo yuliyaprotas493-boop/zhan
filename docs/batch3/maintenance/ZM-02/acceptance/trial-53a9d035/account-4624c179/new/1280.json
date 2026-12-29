@@ -1,0 +1,53 @@
+{
+  "width": 1280,
+  "input": "Enter",
+  "records": [
+    {
+      "clicks": [
+        {
+          "label": "查看全部想法",
+          "detail": 0,
+          "pointer": ""
+        }
+      ],
+      "samples": [
+        {
+          "filter": "",
+          "expanded": 0,
+          "titles": [
+            "周末想种点薄荷",
+            "下雨就去逛博物馆"
+          ]
+        }
+      ],
+      "frames": 86,
+      "previous": "没有这样的主题",
+      "previousMatches": 0,
+      "detached": true
+    },
+    {
+      "clicks": [
+        {
+          "label": "查看全部想法",
+          "detail": 0,
+          "pointer": ""
+        }
+      ],
+      "samples": [
+        {
+          "filter": "",
+          "expanded": 0,
+          "titles": [
+            "周末想种点薄荷",
+            "下雨就去逛博物馆"
+          ]
+        }
+      ],
+      "frames": 73,
+      "previous": "薄荷",
+      "previousMatches": 1,
+      "detached": true
+    }
+  ],
+  "backToTasks": true
+}

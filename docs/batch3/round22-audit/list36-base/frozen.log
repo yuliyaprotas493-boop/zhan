@@ -1,0 +1,25 @@
+Chromium 156.0.8078.79
+- banner:
+  - heading "全部想法" [level=1]
+  - text: 3 条
+- button "打开快捷轮盘":
+  - img
+- button "记一件事":
+  - img
+  - text: 记一件事…
+- button "菜单与对话":
+  - img
+- main:
+  - heading "还在考虑" [level=2]
+  - button "书架整理"
+  - button "周末想骑行"
+  - button "想把读书会挪到周末"
+'' ['想把读书会挪到周末', '周末想骑行', '书架整理'] expected ['想把读书会挪到周末', '周末想骑行', '书架整理']
+列表上方可输入框数量 0
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-03/docs/batch3/round22-audit/blind6/check.py", line 32, in <module>
+    check(p)
+  File "/opt/zhan-history/site-03/docs/batch3/round22-audit/blind6/check.py", line 25, in check
+    assert boxes,"列表上方未找到可输入的搜索框"
+           ^^^^^
+AssertionError: 列表上方未找到可输入的搜索框

@@ -1,0 +1,128 @@
+shown - banner:
+  - heading "全部想法" [level=1]
+  - text: 1 条
+- button "打开快捷轮盘":
+  - img
+- button "记一件事":
+  - img
+  - text: 记一件事…
+- button "菜单与对话":
+  - img
+- main:
+  - search "想法":
+    - searchbox "搜索想法标题或已选做法"
+    - status
+  - heading "有了选择（1）" [level=2]
+  - button "周末出行 已选「植物园」"
+search 植物园 '清除搜索\n找到 1 条想法\n有了选择（1）\n周末出行\n已选「植物园」'
+search 坐轮船 '清除搜索\n没有匹配的想法，换几个字试试。'
+search 周末出行 '清除搜索\n找到 1 条想法\n有了选择（1）\n周末出行'
+toggle - dialog "详情":
+  - text: 我的想法
+  - article:
+    - heading "周末出行" [level=3]
+    - paragraph: 仅在本项目讨论，未开始执行。
+    - paragraph: 已隐藏预览，列表和菜单只显示占位和更新时间。打开详情仍能看到原文。此处的提醒不会出现在其他讨论里。
+    - button "修改想法"
+    - button "恢复列表预览"
+  - article:
+    - heading "先想清楚这一点" [level=3]
+    - paragraph: 你选了「植物园」，目前还没有可核对的材料。先想想什么情况会让你改选。
+    - paragraph: 和维持现状相比，哪一点改善值得你以后持续投入？
+    - button "回答这个问题"
+    - paragraph: 如果短期改善难以持续，或中途退出的代价太高，就把维持现状也放回来比较。
+
+hidden - banner:
+  - heading "全部想法" [level=1]
+  - text: 1 条
+- button "打开快捷轮盘":
+  - img
+- button "记一件事":
+  - img
+  - text: 记一件事…
+- button "菜单与对话":
+  - img
+- main:
+  - search "想法":
+    - searchbox "搜索想法标题或已选做法"
+    - status
+  - heading "已隐藏预览（1）" [level=2]
+  - button "已隐藏的想法 · 2026/12/27 01:58:52"
+search 植物园 '清除搜索\n没有匹配的想法，换几个字试试。'
+- main:
+  - search "想法":
+    - searchbox "搜索想法标题或已选做法": 植物园
+    - button "清除搜索"
+    - status: 没有匹配的想法，换几个字试试。
+search 坐轮船 '清除搜索\n没有匹配的想法，换几个字试试。'
+- main:
+  - search "想法":
+    - searchbox "搜索想法标题或已选做法": 坐轮船
+    - button "清除搜索"
+    - status: 没有匹配的想法，换几个字试试。
+search 周末出行 '清除搜索\n没有匹配的想法，换几个字试试。'
+- main:
+  - search "想法":
+    - searchbox "搜索想法标题或已选做法": 周末出行
+    - button "清除搜索"
+    - status: 没有匹配的想法，换几个字试试。
+No title or choice in drawer
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-03/docs/batch3/round22-audit/manual-7474d99/privacy/../privacy.py", line 62, in <module>
+    expect(b("隐藏列表预览")).to_be_visible()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/sync_api/_generated.py", line 23332, in to_be_visible
+    self._sync(
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_sync_base.py", line 115, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_assertions.py", line 852, in to_be_visible
+    await self._expect_impl(
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_assertions.py", line 128, in _expect_impl
+    _record_soft_or_raise(
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_assertions.py", line 60, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to be visible
+Actual value: None
+Error: element(s) not found 
+Call log:
+  - Expect "to_be_visible" with timeout 5000ms
+  - waiting for get_by_role("button", name="隐藏列表预览", exact=True)
+
+Aria snapshot:
+- dialog "详情":
+  - text: 我的想法
+  - article:
+    - heading "周末出行" [level=3]
+    - paragraph: 仅在本项目讨论，未开始执行。
+    - paragraph: 已隐藏预览，列表和菜单只显示占位和更新时间。打开详情仍能看到原文。此处的提醒不会出现在其他讨论里。
+    - button "修改想法"
+    - button "恢复列表预览"
+  - article:
+    - heading "先想清楚这一点" [level=3]
+    - paragraph: 你选了「植物园」，目前还没有可核对的材料。先想想什么情况会让你改选。
+    - paragraph: 和维持现状相比，哪一点改善值得你以后持续投入？
+    - button "回答这个问题"
+    - paragraph: 如果短期改善难以持续，或中途退出的代价太高，就把维持现状也放回来比较。
+    - paragraph: 本机按你的原话和材料梳理，未做外部调查。
+  - article:
+    - heading "这次的选择" [level=3]
+    - paragraph: 植物园
+    - button "记录实际结果"
+    - button "取消选择"
+  - article:
+    - heading "放在一起比较" [level=3]
+    - strong: 坐轮船
+    - paragraph: 支持的出处 0 个，质疑的出处 0 个。
+    - button "补材料"
+    - button "考虑这个"
+    - group: 材料与调整
+    - strong: 植物园
+    - paragraph: 支持的出处 0 个，质疑的出处 0 个。
+    - button "补材料"
+    - group: 材料与调整
+    - button "添加做法"
+    - paragraph: 同一做法同一侧的同名出处只计一次。条数不代表可信度。
+  - group: 回看最初的愿望与 5 条记录
+  - button "暂时放下"
+  - button "撤回讨论"
+  - button "返回"

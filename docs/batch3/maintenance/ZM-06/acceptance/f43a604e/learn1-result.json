@@ -1,0 +1,24 @@
+{
+  "revision": "f43a604e3300f5685e9badfa049ad6195ccf3464",
+  "case": "learning",
+  "fixture": true,
+  "liveDispatch": false,
+  "chromium": "156.0.8078.79",
+  "orders": [
+    "g-6ee9bfb44d",
+    "g-78a10a6da0",
+    "g-9bb265fb4d"
+  ],
+  "counts": {
+    "development_orders": 3,
+    "development_returns": 0,
+    "development_reuse": 2
+  },
+  "signatureByTestOwner": true,
+  "realUserAccepted": false,
+  "originalsPreserved": true,
+  "session": {
+    "readyMs": 5747,
+    "exit": 0
+  }
+}

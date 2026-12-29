@@ -1,0 +1,16 @@
+test_unrelated_source_is_not_read (stage_e.test_idea_read_scope.PersonalReadScope.test_unrelated_source_is_not_read) ... FAIL
+
+======================================================================
+FAIL: test_unrelated_source_is_not_read (stage_e.test_idea_read_scope.PersonalReadScope.test_unrelated_source_is_not_read)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-11/backend/stage_e/test_idea_read_scope.py", line 33, in test_unrelated_source_is_not_read
+    self.assertEqual(seen,{a})
+AssertionError: Items in the first set but not the second:
+'eec37ed3e412bdb324cc75ce984f18b2a88d17b6d4d35374555f497a3b3364b4'
+'739f105554c35006755c795eac72f5fa0d867ad72686eb1a902ca342a1f9a5d0'
+
+----------------------------------------------------------------------
+Ran 1 test in 13.190s
+
+FAILED (failures=1)

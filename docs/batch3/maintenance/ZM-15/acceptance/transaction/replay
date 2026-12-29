@@ -1,0 +1,1 @@
+run_offline installed.py Expanded.test_seal_wait Expanded.test_seal_before_publish Expanded.test_seal_existing Expanded.test_revoke_while_wait Expanded.test_existing_grant_and_materials Expanded.test_disconnect_recover_and_rewrite Expanded.test_read_scope_and_eligibility

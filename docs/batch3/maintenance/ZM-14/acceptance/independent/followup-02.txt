@@ -1,0 +1,10 @@
+test_04_revocations_and_advanced (__main__.Followup.test_04_revocations_and_advanced) ... ok
+test_25_malformed_meta_leaves_no_artifacts (__main__.Followup.test_25_malformed_meta_leaves_no_artifacts) ... ok
+test_26_exact_statement_schema_and_hash_binding (__main__.Followup.test_26_exact_statement_schema_and_hash_binding) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 35.154s
+
+OK
+malformed meta API Mismatch 任务已暂停或无法继续。
+malformed meta CLI 操作未完成。任务已暂停或无法继续。

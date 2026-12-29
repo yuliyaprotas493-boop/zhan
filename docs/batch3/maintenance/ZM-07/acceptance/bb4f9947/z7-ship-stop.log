@@ -1,0 +1,8 @@
+Recorded scope {'width': 1280, 'contentWidth': 1280}
+Recorded authorization {'width': 1280, 'contentWidth': 1280}
+create 11902 ms，旧端口已关闭，新工作区已连接。
+return 4850 ms，旧端口已关闭，新工作区已连接。
+Returned 确认返回个人空间 ['mandate.json', 'order-1.json', 'requested-1.json']
+reopen 9232 ms，旧端口已关闭，新工作区已连接。
+Returned 返回并继续办理 ['mandate.json', 'order-1.json', 'proposal-1.json', 'requested-1.json', 'trial-1.json']
+Stopped via personal page ['mandate.json', 'order-1.json', 'proposal-1.json', 'requested-1.json', 'trial-1.json']

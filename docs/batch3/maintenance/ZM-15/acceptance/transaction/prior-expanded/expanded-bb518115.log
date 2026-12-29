@@ -1,0 +1,28 @@
+test_seal_before_publish (expanded.Expanded.test_seal_before_publish) ... FAIL
+test_seal_existing (expanded.Expanded.test_seal_existing) ... 工程数据目录　/workspace/scratch/zm15-integrity/tmp/tmpyyh24hi3/zhan-projects-87ad07614a66fcf24ef17326f7d95ed0239f9c8b220ebd657d4d3a3c5cbb9bb5/a43d467d8c9bb237b40e428257bc060aac30bfcb2ba8ad27fa2bc276732a478d/project
+工程数据目录　/workspace/scratch/zm15-integrity/tmp/tmpyyh24hi3/zhan-projects-87ad07614a66fcf24ef17326f7d95ed0239f9c8b220ebd657d4d3a3c5cbb9bb5/a43d467d8c9bb237b40e428257bc060aac30bfcb2ba8ad27fa2bc276732a478d/project
+FAIL
+test_existing_grant_and_materials (expanded.Expanded.test_existing_grant_and_materials) ... 工程数据目录　/workspace/scratch/zm15-integrity/tmp/tmp99t59ew7/zhan-projects-dbd242e4fc211aa9c6a6274968f0938e1988e766e1119d04278bf8786debd204/6881f10d55ca09093013b9fbfc2317db8b5fee97d9274f9282d1a33da582aea4/project
+工程数据目录　/workspace/scratch/zm15-integrity/tmp/tmp99t59ew7/zhan-projects-dbd242e4fc211aa9c6a6274968f0938e1988e766e1119d04278bf8786debd204/6881f10d55ca09093013b9fbfc2317db8b5fee97d9274f9282d1a33da582aea4/project
+ok
+
+======================================================================
+FAIL: test_seal_before_publish (expanded.Expanded.test_seal_before_publish)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/zm15-integrity/expanded.py", line 38, in test_seal_before_publish
+    self.assertFalse(path.exists())
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_seal_existing (expanded.Expanded.test_seal_existing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/zm15-integrity/expanded.py", line 53, in test_seal_existing
+    self.assertEqual(snap['development_orders'],0)
+AssertionError: 1 != 0
+
+----------------------------------------------------------------------
+Ran 3 tests in 20.664s
+
+FAILED (failures=2)

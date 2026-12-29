@@ -1,0 +1,25 @@
+test_arrival_before_parent_records_wait_is_not_lost (stage_e.test_commission_relay.Relay.test_arrival_before_parent_records_wait_is_not_lost) ... FAIL
+
+======================================================================
+FAIL: test_arrival_before_parent_records_wait_is_not_lost (stage_e.test_commission_relay.Relay.test_arrival_before_parent_records_wait_is_not_lost)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-11/backend/stage_e/test_commission_relay.py", line 165, in test_arrival_before_parent_records_wait_is_not_lost
+    self.delegate()
+  File "/opt/zhan-history/site-11/backend/stage_e/test_commission_relay.py", line 51, in delegate
+    self.key=self.t.create(title)
+             ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-11/backend/stage_e/test_idea_authority_qa.py", line 49, in create
+    project = self.w.switch("create", body, "project")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-11/backend/stage_e/test_workspace_switch.py", line 161, in switch
+    self.assertEqual(desk["projectShelf"]["mode"], mode)
+AssertionError: 'personal' != 'project'
+- personal
++ project
+
+
+----------------------------------------------------------------------
+Ran 1 test in 9.332s
+
+FAILED (failures=1)

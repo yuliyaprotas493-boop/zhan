@@ -1,0 +1,6 @@
+check.py: OK
+criteria.md: OK
+evidence/01-roster.png: OK
+evidence/FAIL.txt: OK
+localui.py: OK
+wish.txt: OK

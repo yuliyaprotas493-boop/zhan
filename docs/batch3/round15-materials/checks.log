@@ -1,0 +1,20 @@
+structural-gate: PASS (2 files, 0 violations, 12.86ms)
+ZIP SHA-256 f52da5de32e897370304b383bbf2ca311189ff2179f2f954854f6e1583c93438
+test_default_and_separate_reviewer (__main__.TrialInputs.test_default_and_separate_reviewer) ... ok
+test_invalid_trees_never_fall_back (__main__.TrialInputs.test_invalid_trees_never_fall_back) ... ok
+test_prior_permissions_survive_restart (__main__.TrialInputs.test_prior_permissions_survive_restart) ... ok
+test_private_copy_and_cold_restart (__main__.TrialInputs.test_private_copy_and_cold_restart) ... ok
+test_size_and_count_limits (__main__.TrialInputs.test_size_and_count_limits) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 12.322s
+
+OK
+202b3772d0f369d292206de2f2e7cde64c06d0e3 f52da5de32e897370304b383bbf2ca311189ff2179f2f954854f6e1583c93438 2189077 bytes 133 entries
+Chromium 156.0.8078.79
+生成项目文件校验清单 等待独审
+查找内容相同的文件 等待独审
+只读独审复算通过，1 组重复，没有签署。
+交互终端一次性链接已连接，地址片段已清除。
+重开保留两单，6 份 Rust 回执未变化，未签收，无模型调用。
+拒绝多余审查字段、变更样例和多余静态文件。

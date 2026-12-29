@@ -1,0 +1,9 @@
+96aef4d3981b7591b475cf0f88efeb019e0fea78 ddd49c29e03e096bf1e61ddac9fb5dfe50931bfbebdd1a0653d64dd4baabbb97 217 files and manifest matched
+87f44477a7b50bc913c79439b01b572b52e7801b 99c8df2c1041f901e8a7c495d6f9809573b7fcdecbfc3467715ff58b0f738143 187 files and manifest matched
+18 after.png b2175463a85742ea355f688d89313b53746467fb05bf023fe83d6c4a2202085e identical True
+18 1 FAIL 按 / 后没有出现工作台搜索框
+19 bottom.png ee43a27a4fe6d4835c260aa6b66e239da2c851a58385100b30afd58a5d895f2f identical True
+19 1 FAIL 执行成员处未找到回到名册开头的操作
+20 after.png cf7f365837f452ede437438a1825048f075df86cc4fa639ad78a20213757d98b identical True
+20 before.png b4f1eadec3308820f15c887b232f70863cedecb4861ea80c4ef67ff11bba78f7 identical True
+20 1 FAIL 实际选区 [1029, 1029]，预期 [1024, 1029]

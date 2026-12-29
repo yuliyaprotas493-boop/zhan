@@ -1,0 +1,38 @@
+{
+  "revision": "399c0a9a5c6c20753aaea4de028a4ecde3c586ab",
+  "chromium": "156.0.8078.79",
+  "fixture": true,
+  "goal": "g-41f85649a2",
+  "order": "d54a997cf0db392bfef74305555a6a2568670ddffc915ab6e2fb3ab0a624f164",
+  "trial": "1f841913c0a1af07fdf7ec366dcfa39fb6812b63b519c13ed2a225de9ff56a7e",
+  "offline": {
+    "goal": "g-41f85649a2",
+    "trial": "1f841913c0a1af07fdf7ec366dcfa39fb6812b63b519c13ed2a225de9ff56a7e",
+    "sourceCount": 3,
+    "changedCount": 2,
+    "trialArchiveSha256": "e12f6d4ab01ea86bf6873220c221a658731686a35b69a4c67111ee3648c16fb0"
+  },
+  "sessions": [
+    {
+      "readyMs": 12836,
+      "exit": 0
+    },
+    {
+      "readyMs": 7657,
+      "exit": 0
+    }
+  ],
+  "receiptCount": 5,
+  "ownerAccepted": false,
+  "liveDispatch": false,
+  "issued": 1,
+  "ordersRemaining": 0,
+  "olderDraftFound": false,
+  "downloads": {
+    "proof.zip": "c80905f253cc9ae43fcb5bdacfdc64c9e9f9a160d4cc5692c7311083c43ddda3",
+    "changes.zip": "5b584773f4e3e51ccccfeca826675bf7f032e0099f21732784a3f5be29e42dad",
+    "forward.patch": "d12f1c4dce4af128a5a7849676612a73ede746cbe4102ab8a2a67fd1030c665a",
+    "reverse.patch": "858cca95cd2aa0d354258b4913416d266ca244f7b9e6479ee0a73fae039dd422",
+    "trial.zip": "e12f6d4ab01ea86bf6873220c221a658731686a35b69a4c67111ee3648c16fb0"
+  }
+}

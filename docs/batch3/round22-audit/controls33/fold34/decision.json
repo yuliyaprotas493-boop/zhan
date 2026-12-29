@@ -1,0 +1,9 @@
+{
+  "record": {
+    "decision": "pass",
+    "evidence": "d540840a1ff2f94e21275b53aea8fbb655ec7ba558191a7d1cdcc9d9716a7b33",
+    "reason": "本机独审，核对原题12、授权、36件来源、七席及一次真实决策。仅常驻 BOT 分组引入原生折叠。独立打包 Chromium 390 视口收起后后组间距由1003缩为79像素，后组档案仍可打开，返回再展开完整恢复14名原成员，无写请求。已隔离首轮测试环境导入冲突并重测。非用户签收。",
+    "request": "440e523ff0ee68ca679e1d9e57173cc6759348c4babb7efb66046d8536b9b8e6"
+  },
+  "signature": "510bc4317f1a91fe4793493ad1630ba36c87e150b2c8f0784c1613413c7138e107dd7ecac6ce9316d77f051f50b25dec0b1eb5799c9518d4475127ae59660c00"
+}

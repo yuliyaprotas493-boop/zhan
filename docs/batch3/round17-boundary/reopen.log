@@ -1,0 +1,10 @@
+Sealed automatic verification PASS
+changed HTML [[200, None, False], [200, 'FAIL', False], [200, 'FAIL', False], [200, None, False]]
+Traceback (most recent call last):
+  File "<stdin>", line 13, in <module>
+  File "/opt/zhan-history/site-03/scripts/test_zhan_boundary_kit.py", line 181, in exercise
+    verified(api, path)
+  File "/opt/zhan-history/site-03/scripts/test_zhan_boundary_kit.py", line 72, in verified
+    assert code == 200 and result["verdict"] == "PASS", (code, result.get("verdict"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (200, 'FAIL')

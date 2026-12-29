@@ -1,0 +1,14 @@
+revision 39940691094d2838c5a2c5b16289a14afe55d377 manifest 2e640a70b743ad7ab54236955b6be69f8ab8fc91ef32dbbaf029dfbb7a1fd3a6
+Chromium 156.0.8078.79 320 568
+320 雨天想看木版画 touch interval (ms) 43.6
+320 该去修蓝色雨伞了 touch interval (ms) 35.9
+讨论保存 [200, 200] 其他写入 ['launch']
+revision 39940691094d2838c5a2c5b16289a14afe55d377 manifest 2e640a70b743ad7ab54236955b6be69f8ab8fc91ef32dbbaf029dfbb7a1fd3a6
+Chromium 156.0.8078.79 390 844
+390 雨天想看木版画 touch interval (ms) 111.4
+390 该去修蓝色雨伞了 touch interval (ms) 218.6
+讨论保存 [200, 200] 其他写入 ['launch']
+revision 39940691094d2838c5a2c5b16289a14afe55d377 manifest 2e640a70b743ad7ab54236955b6be69f8ab8fc91ef32dbbaf029dfbb7a1fd3a6
+Chromium 156.0.8078.79 1280 844
+讨论保存 [200, 200] 其他写入 ['launch']
+PASS

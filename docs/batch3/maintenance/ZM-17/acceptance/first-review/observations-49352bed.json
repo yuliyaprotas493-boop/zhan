@@ -1,0 +1,130 @@
+{
+  "installation": {
+    "mode": "linux-project-v1",
+    "revision": "49352bedf9dcbdcc67c3f8e7f7b5aab194f5bf2d",
+    "manifestSha256": "b6df54467c58f23cbeacf3829040357342993b7a9c25f80ad2f492164c8fccbc",
+    "files": 259
+  },
+  "cases": {
+    "stop": {
+      "source_log": "stop_at_preview.log",
+      "journal_orders": 2,
+      "mandates": 2,
+      "opening": "allowed",
+      "phase": "granted",
+      "remaining": 1,
+      "stopped": "stopped",
+      "submit": "committed",
+      "unchanged_preview": true
+    },
+    "early-project/DEVELOPMENT_REVOKED": {
+      "source_log": "revocations.log",
+      "journal_orders": 1,
+      "mandates": 1,
+      "opening": "rejected/ValueError",
+      "phase": "granted",
+      "remaining": 2
+    },
+    "late-project/DEVELOPMENT_REVOKED": {
+      "source_log": "revocations.log",
+      "journal_orders": 1,
+      "mandates": 1,
+      "opening": "allowed",
+      "phase": "stopped",
+      "remaining": 2,
+      "submit": "rejected/Refusal"
+    },
+    "late-project/DELIBERATIONS_REVOKED": {
+      "source_log": "revocations.log",
+      "journal_orders": 1,
+      "mandates": 2,
+      "opening": "allowed",
+      "phase": "stopped",
+      "remaining": 1,
+      "submit": "rejected/ValueError"
+    },
+    "init-project/DELIBERATIONS_REVOKED": {
+      "source_log": "revocations.log",
+      "journal_orders": 0,
+      "mandates": 1,
+      "phase": null,
+      "remaining": 2,
+      "submit": "rejected/ValueError"
+    },
+    "init-personal/DELIBERATIONS_REVOKED": {
+      "source_log": "revocations.log",
+      "journal_orders": 0,
+      "mandates": 0,
+      "phase": null,
+      "remaining": 3,
+      "submit": "rejected/Refusal"
+    },
+    "late-personal/DELIBERATIONS_REVOKED": {
+      "source_log": "revocations.log",
+      "journal_orders": 1,
+      "mandates": 1,
+      "opening": "allowed",
+      "phase": "stopped",
+      "remaining": 2,
+      "submit": "rejected/Refusal"
+    },
+    "late-project/GOVERNANCE_REVOKED": {
+      "source_log": "revocations.log",
+      "journal_orders": 1,
+      "mandates": 1,
+      "opening": "allowed",
+      "phase": "stopped",
+      "remaining": 2,
+      "submit": "rejected/Refusal"
+    },
+    "previous-term": {
+      "source_log": "terms.log",
+      "journal_orders": 0,
+      "mandates": 2,
+      "opening": "allowed",
+      "phase": null,
+      "receipt_offered": true,
+      "remaining": 1,
+      "submit": "rejected/Mismatch"
+    },
+    "late-term": {
+      "source_log": "terms.log",
+      "journal_orders": 1,
+      "mandates": 1,
+      "opening": "allowed",
+      "phase": "stopped",
+      "remaining": 2,
+      "submit": "rejected/Mismatch"
+    },
+    "init-term": {
+      "source_log": "terms.log",
+      "journal_orders": 1,
+      "mandates": 1,
+      "phase": "granted",
+      "remaining": 2,
+      "submit": "committed"
+    },
+    "init-confirm": {
+      "source_log": "empty_watch.log",
+      "advertises_watch": true,
+      "entries": 0,
+      "has_journal": true,
+      "journal_orders": 0,
+      "mandates": 1,
+      "phase": null,
+      "remaining": 2,
+      "submit": "rejected/OSError"
+    },
+    "init-journal": {
+      "source_log": "installed_journal_retry.log",
+      "db_bytes": 0,
+      "entries": "no such table: grants",
+      "from_note": "no such table: grants",
+      "mandates": 1,
+      "remaining": 2,
+      "reopen": "no such table: grants",
+      "submit": "rejected/OperationalError",
+      "withdraw_other": "no such table: grants"
+    }
+  }
+}

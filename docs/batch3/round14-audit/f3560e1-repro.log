@@ -1,0 +1,20 @@
+0 [(200, 'g-5147ce0bf5', 'running', None), (409, None, None, 'invalid or conflicting project request')]
+one goal pending 3 verified receipts
+1 [(200, 'g-a6773a7566', 'running', None), (409, None, None, 'invalid or conflicting project request')]
+one goal pending 3 verified receipts
+2 [(200, 'g-c9c8a852a9', 'running', None), (409, None, None, 'invalid or conflicting project request')]
+one goal pending 3 verified receipts
+3 [(200, 'g-f1086a2605', 'running', None), (503, None, None, 'project state requires reconciliation')]
+one goal pending 3 verified receipts
+4 [(409, None, None, 'invalid or conflicting project request'), (200, 'g-a2f0682814', 'running', None)]
+one goal pending 3 verified receipts
+5 [(409, None, None, 'invalid or conflicting project request'), (200, 'g-823e9aee3c', 'running', None)]
+one goal pending 3 verified receipts
+6 [(409, None, None, 'invalid or conflicting project request'), (200, 'g-bbda53df99', 'running', None)]
+one goal pending 3 verified receipts
+7 [(409, None, None, 'invalid or conflicting project request'), (200, 'g-6515fb294d', 'running', None)]
+one goal pending 3 verified receipts
+8 [(200, 'g-96b2baaffc', 'running', None), (409, None, None, 'invalid or conflicting project request')]
+one goal pending 3 verified receipts
+9 [(200, 'g-c6824351a2', 'running', None), (503, None, None, 'project state requires reconciliation')]
+one goal pending 3 verified receipts

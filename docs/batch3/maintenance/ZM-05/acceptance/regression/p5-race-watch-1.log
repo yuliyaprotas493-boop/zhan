@@ -1,0 +1,20 @@
+test_distinct_requests_race_for_one_order (stage_e.test_costs_blackbox.CostComparisonBlackBox.test_distinct_requests_race_for_one_order) ... ok
+test_simultaneous_replay_and_second_claim (stage_e.test_costs_blackbox.CostComparisonBlackBox.test_simultaneous_replay_and_second_claim) ... ok
+test_distinct_requests_race_for_one_order (stage_e.test_costs_blackbox.CostComparisonBlackBox.test_distinct_requests_race_for_one_order) ... ok
+test_simultaneous_replay_and_second_claim (stage_e.test_costs_blackbox.CostComparisonBlackBox.test_simultaneous_replay_and_second_claim) ... FAIL
+
+======================================================================
+FAIL: test_simultaneous_replay_and_second_claim (stage_e.test_costs_blackbox.CostComparisonBlackBox.test_simultaneous_replay_and_second_claim)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-09/users28kit/backend/stage_e/test_costs_blackbox.py", line 255, in test_simultaneous_replay_and_second_claim
+    raw = self.pending(gid)
+          ^^^^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-09/users28kit/backend/stage_e/test_costs_blackbox.py", line 149, in pending
+    self.fail((meta["status"], len(requests), len(self.raw())))
+AssertionError: ('running', 0, 4)
+
+----------------------------------------------------------------------
+Ran 4 tests in 100.463s
+
+FAILED (failures=1)

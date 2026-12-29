@@ -1,0 +1,25 @@
+{
+  "width": 1366,
+  "chromium": "156.0.8078.79",
+  "trial": "a0159ae7dd8b61e93273c2f31bfbe8490b27e69826b11c3c16e7dfa35882104a",
+  "post": [
+    [
+      "POST",
+      "archive",
+      200
+    ]
+  ],
+  "ownerAccepted": false,
+  "rehearsal": true,
+  "outside": 0,
+  "changed": [
+    "src/stage-e-genui/v9/SpaceViews.tsx"
+  ],
+  "originals": 36,
+  "restored": true,
+  "files": {
+    "forward.patch": "b7e0f6e42528ee54d6ee93562a1a3abaa8145bf133e4c988f1eac87ec84979c9",
+    "reverse.patch": "2be2985490ed7193386136ae6f304b415d15d8fa021695564603ab413c90d223",
+    "changes.zip": "d2e286b14731a91a0d5ab2dc0faed2e0794b7fb233a198d48153b281118b3286"
+  }
+}

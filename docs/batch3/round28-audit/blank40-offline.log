@@ -1,0 +1,22 @@
+55ed0670d89d79e217a052e70d0c3f4dc22379f0 24e885b7ac7a2b3ea2979f9bee0fc7a121adefeb86a922e020df7e98a387ebc7 229 files and manifest matched
+blank40 both widths and downloaded artifacts agree {'forward.patch': 'b7e0f6e42528ee54d6ee93562a1a3abaa8145bf133e4c988f1eac87ec84979c9', 'reverse.patch': '2be2985490ed7193386136ae6f304b415d15d8fa021695564603ab413c90d223', 'changes.zip': 'd2e286b14731a91a0d5ab2dc0faed2e0794b7fb233a198d48153b281118b3286'}
+blank40 pack and verify agree. Offline bundle SHA256 4aaef7e6ef9e5f5e2a8de4d262b0796fbb79caa99d5efb9b3e5dd90e70c77fe1
+{
+  "goal": "g-9f97eac623",
+  "trial": "a0159ae7dd8b61e93273c2f31bfbe8490b27e69826b11c3c16e7dfa35882104a",
+  "round": 1,
+  "original": "我刚用绽，点进全局只见一片空白，还以为卡住了。没东西时能在中间告诉我一声，让我点一下就回到任务页吗？",
+  "files": [
+    {
+      "path": "src/stage-e-genui/v9/SpaceViews.tsx",
+      "before": "b625912a38a9b3120c9fbf5009a0f5e5bcc51ab57550c4c74d5d8f3fd93b4396",
+      "after": "2e1f14f10193e0177bd68d8a60afa7c996b8057112c2726932741f56f36309c1"
+    }
+  ],
+  "reviewSignatures": 1,
+  "historyWaves": 1,
+  "manifest": null,
+  "evidence": "d8c76c8249c491788c6606a54fd6bc9d95c3fa920e250b20ff4055ad99e9444c",
+  "package": "d2e286b14731a91a0d5ab2dc0faed2e0794b7fb233a198d48153b281118b3286"
+}
+已核对离线记录和交付字节。当前权限、实时账本与本人签收仍须在原工作台核实。

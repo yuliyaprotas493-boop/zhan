@@ -1,0 +1,45 @@
+{
+  "title": "首次启动说明中的链接用语",
+  "wish": "把「一次性连接」统一改成「一次性链接」。",
+  "before": "一次性连接",
+  "after": "一次性链接",
+  "revision": "f43a604e3300f5685e9badfa049ad6195ccf3464",
+  "files": {
+    "README.md": {
+      "path": "docs/batch3/maintenance/README-project.md",
+      "size": 23217,
+      "original": "81950b8258197c155c3e2ee64f9f47536e3c6b73dfd4daa0d131bd2005724a2c",
+      "offsets": [
+        1224,
+        7262
+      ],
+      "lines": [
+        13,
+        46
+      ],
+      "expected": "c0657bcb2ef88b177253ddb6adc317c8d8b2b262b2342700e87ad1eb101a2012"
+    },
+    "maintenance/ZM-03/README.md": {
+      "path": "docs/batch3/maintenance/ZM-03/README.md",
+      "size": 5630,
+      "original": "6b30e456bc41dafbd739bdddcad981535b17cda54180e145925aec2e3371cafa",
+      "offsets": [
+        152,
+        2342
+      ],
+      "lines": [
+        5,
+        23
+      ],
+      "expected": "f8c5435e1b4f107cfe0f08024372824b743b9ce1c4098bc781e6421d44458946"
+    },
+    "maintenance/README.md": {
+      "path": "docs/batch3/maintenance/README.md",
+      "size": 1859,
+      "original": "08a4d28c5c8ee7d4cd11e4c07511ec3275d66154a61e588023e79a9a53cba6bc",
+      "offsets": [],
+      "lines": [],
+      "expected": "08a4d28c5c8ee7d4cd11e4c07511ec3275d66154a61e588023e79a9a53cba6bc"
+    }
+  }
+}

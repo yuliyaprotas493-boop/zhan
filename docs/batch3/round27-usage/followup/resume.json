@@ -1,0 +1,31 @@
+{
+  "revision": "871289e1b7aee236c1d2aab5ccc659161e06e658",
+  "sha256": "0f4543b9e309df5af4e18e5c56cd42f2b495c455bdbe403b7aea5687d9daa8cb",
+  "chromium": "156.0.8078.79",
+  "row": {
+    "case": "resume",
+    "width": 390,
+    "text": "帮我找出并删除重复文件",
+    "posts": [
+      "intent-preview",
+      "deliberations",
+      "events",
+      "intent-preview",
+      "goals"
+    ],
+    "initial": "只查重，不删除",
+    "initialText": "帮我找出并删除重复文件\n\n这批 3 份文件可以按内容查重。删除超出授权，尚未派工。\n\n只把查重交给成员，不发送讨论内容。这次演练没有独审员，会停在待审。\n\n只查重，不删除\n修改想法\n复制我的想法\n隐藏列表预览",
+    "followUpInitiallyVisible": false,
+    "offerAfterAnswer": false,
+    "messageAfterAnswer": "帮我找出并删除重复文件\n\n你特别提到　不删除\n\n这次讨论有了补充，不能直接按原话派工。讨论中的回答不会自动开工，也不会取消已经交办的任务。\n\n查看能办的事\n能办理查找重复文件、生成校验清单、交接核对。不会修改原件。\n修改想法\n复制我的想法\n隐藏列表预览",
+    "reopened": "帮我找出并删除重复文件\n\n你特别提到　不删除\n\n这次讨论有了补充，不能直接按原话派工。讨论中的回答不会自动开工，也不会取消已经交办的任务。\n\n查看能办的事\n能办理生成校验清单。不会修改原件。\n修改想法\n复制我的想法\n隐藏列表预览",
+    "linked": false,
+    "goals": 1,
+    "receipts": 3,
+    "samplesUnchanged": true,
+    "blocked": 0,
+    "errors": [],
+    "task": "查找内容相同的文件",
+    "goalStatus": "awaiting_review"
+  }
+}

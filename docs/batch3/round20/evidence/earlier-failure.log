@@ -1,0 +1,11 @@
+FAIL: test_restart_after_verify_before_marking_report_origin (stage_e.test_auto_flow.AutoFlowTests.test_restart_after_verify_before_marking_report_origin)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "backend/stage_e/test_auto_flow.py", line 155, in test_restart_after_verify_before_marking_report_origin
+    self.assertTrue(case.core.view(gid)["projectDelivery"]["verified"])
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 115 tests in 50.240s
+
+FAILED (failures=1)

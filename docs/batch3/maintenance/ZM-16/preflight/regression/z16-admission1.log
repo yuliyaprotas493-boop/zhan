@@ -1,0 +1,42 @@
+test_authority_denied (stage_e.test_inference_stop_reasons.InferenceStopReasons.test_authority_denied) ... ok
+test_engine_changed (stage_e.test_inference_stop_reasons.InferenceStopReasons.test_engine_changed) ... ok
+test_exit_during_cleanup_preserves_timeout (stage_e.test_inference_stop_reasons.InferenceStopReasons.test_exit_during_cleanup_preserves_timeout) ... ok
+test_failed_exit (stage_e.test_inference_stop_reasons.InferenceStopReasons.test_failed_exit) ... ok
+test_failed_live_check_still_cleans_up (stage_e.test_inference_stop_reasons.InferenceStopReasons.test_failed_live_check_still_cleans_up) ... ok
+test_launch_failed (stage_e.test_inference_stop_reasons.InferenceStopReasons.test_launch_failed) ... ok
+test_missing_meter (stage_e.test_inference_stop_reasons.InferenceStopReasons.test_missing_meter) ... ok
+test_over_budget_meter (stage_e.test_inference_stop_reasons.InferenceStopReasons.test_over_budget_meter) ... ok
+test_oversize_answer (stage_e.test_inference_stop_reasons.InferenceStopReasons.test_oversize_answer) ... ok
+test_raw_answer_preserved_for_later_validation (stage_e.test_inference_stop_reasons.InferenceStopReasons.test_raw_answer_preserved_for_later_validation) ... ok
+test_timeout_after_extended_window (stage_e.test_inference_stop_reasons.InferenceStopReasons.test_timeout_after_extended_window) ... ok
+test_only_fixed_reasons_reach_operator (stage_e.test_inference_stop_reasons.ReviewCommand.test_only_fixed_reasons_reach_operator) ... ok
+test_exact_goal_and_receipts (verification.test_review_mandate.Mandate.test_exact_goal_and_receipts) ... ok
+test_first_wave_is_exact_and_unsigned (verification.test_review_mandate.Mandate.test_first_wave_is_exact_and_unsigned) ... ok
+test_limited_offer_cannot_consume_another_order (verification.test_review_mandate.Mandate.test_limited_offer_cannot_consume_another_order) ... ok
+test_links_and_hidden_materials (verification.test_review_mandate.Mandate.test_links_and_hidden_materials) ... ok
+test_target_role_scope_and_term (verification.test_review_mandate.Mandate.test_target_role_scope_and_term) ... ok
+test_unrecognized_public_declaration (verification.test_review_mandate.Mandate.test_unrecognized_public_declaration) ... ok
+test_wave_dependency_order (verification.test_review_mandate.Mandate.test_wave_dependency_order) ... ok
+test_no_exception_for_arbitrary_originals_or_hidden_materials (stage_e.test_sealed_samples.SealedSamples.test_no_exception_for_arbitrary_originals_or_hidden_materials) ... ok
+test_operator_and_independent_review_use_the_sealed_copy (stage_e.test_sealed_samples.SealedSamples.test_operator_and_independent_review_use_the_sealed_copy) ... ok
+test_private_directory_and_existing_metadata_required (stage_e.test_sealed_samples.SealedSamples.test_private_directory_and_existing_metadata_required) ... ok
+test_bad_trial_and_missing_checks_never_infer (verification.test_engineering_judgement.TestEngineeringJudgement.test_bad_trial_and_missing_checks_never_infer) ... ok
+test_full_replay_and_offline_recomputation (verification.test_engineering_judgement.TestEngineeringJudgement.test_full_replay_and_offline_recomputation) ... ok
+test_invalid_receipts_fenced (verification.test_engineering_judgement.TestEngineeringJudgement.test_invalid_receipts_fenced) ... ok
+test_legacy_result_and_unresolved_claim_never_change_plan (verification.test_engineering_judgement.TestEngineeringJudgement.test_legacy_result_and_unresolved_claim_never_change_plan) ... ok
+test_limit_authority_private_home_model (verification.test_engineering_judgement.TestEngineeringJudgement.test_limit_authority_private_home_model) ... ok
+test_lost_authority_or_interrupted_call_never_reissued (verification.test_engineering_judgement.TestEngineeringJudgement.test_lost_authority_or_interrupted_call_never_reissued) ... ok
+test_prepare_exact_lf_coverage_and_roles (verification.test_engineering_judgement.TestEngineeringJudgement.test_prepare_exact_lf_coverage_and_roles) ... ok
+test_regular_generation_cannot_consume_large_review_allowance (verification.test_engineering_judgement.TestEngineeringJudgement.test_regular_generation_cannot_consume_large_review_allowance) ... ok
+test_reject_and_unknown_cannot_be_promoted (verification.test_engineering_judgement.TestEngineeringJudgement.test_reject_and_unknown_cannot_be_promoted) ... ok
+test_whole_budget_readback_and_no_replacement_of_a_claim (verification.test_engineering_judgement.TestEngineeringJudgement.test_whole_budget_readback_and_no_replacement_of_a_claim) ... ok
+test_whole_patch_keeps_context_order_and_untrusted_data (verification.test_engineering_judgement.TestEngineeringJudgement.test_whole_patch_keeps_context_order_and_untrusted_data) ... ok
+test_consent_and_unknown_are_separate_from_waiting (stage_e.test_unresolved_review.InterruptedReview.test_consent_and_unknown_are_separate_from_waiting) ... ok
+test_interrupted_write_rechecks_inputs_and_never_resigns (stage_e.test_unresolved_review.InterruptedReview.test_interrupted_write_rechecks_inputs_and_never_resigns) ... ok
+test_no_decision_even_if_partial_result_or_context_appears (stage_e.test_unresolved_review.InterruptedReview.test_no_decision_even_if_partial_result_or_context_appears) ... ok
+test_reject_damaged_or_existing_construction_without_signing (stage_e.test_unresolved_review.InterruptedReview.test_reject_damaged_or_existing_construction_without_signing) ... ok
+
+----------------------------------------------------------------------
+Ran 37 tests in 80.736s
+
+OK

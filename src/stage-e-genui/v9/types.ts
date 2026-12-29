@@ -11,6 +11,7 @@ export type V9Space = "decisions" | "tasks" | "deliverables" | "global";
 
 /** 决策回执：后端确认 / 仅本机 / 失败 / 结果未知，四者不得混报。 */
 export interface V9IntentResult {
+  canDiscuss?: boolean;
   status: "confirmed" | "local-only" | "failed" | "unknown";
   message: string;
 }
@@ -56,6 +57,7 @@ export interface V9Task {
   statusLabel?: string;
   due?: string;
   steps?: string[];
+  execution?: string[];
   remoteId?: string;
   backendStatus?: string;
 }
@@ -93,7 +95,8 @@ export interface V9ChatThread {
 }
 
 export interface V9Prefs {
-  theme: V9Theme;
+  /** Only an explicit choice overrides the system appearance. */
+  theme?: V9Theme;
   density: V9Density;
   layout: Record<V9Space, V9Layout>;
 }
@@ -104,6 +107,7 @@ export interface V9ReturnOrigin {
 }
 
 export interface V9SheetTarget {
-  kind: V9QuoteKind;
+  kind: V9QuoteKind | "discussion";
   id: string;
+  costMonths?: number;
 }

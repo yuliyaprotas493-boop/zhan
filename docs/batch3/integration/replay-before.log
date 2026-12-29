@@ -1,0 +1,14 @@
+F
+======================================================================
+FAIL: test_retry_after_project_directory_changed (stage_e.test_project_mount.ProjectMount.test_retry_after_project_directory_changed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-11/backend/stage_e/test_project_mount.py", line 39, in test_retry_after_project_directory_changed
+    with self.assertRaises(Refusal):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Refusal not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.872s
+
+FAILED (failures=1)

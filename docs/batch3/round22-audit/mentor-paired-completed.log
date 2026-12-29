@@ -1,0 +1,31 @@
+Grant history [1]
+Grant history [1]
+Settled proposal-1-1 decision 234 d535f65924b27f80016f1f80c0df4c906e56a2e3725c29c9a372ed0914006b4c
+Settled proposal-1-2 decision 676 23f22c2b4acdb22d6ffc3361c9e59f6289378f0a5f7f3f25f8730b67d3c3501f
+Settled proposal-1-3 architecture 549 16dd7636f5c288723504eb0e7bc064ef2c3cf0a049b009812513284c762c5590
+Settled proposal-1-4 engineering 455 42754f5fd011627a9f1abc15fe4c459850d757841601a47f065a820d9bd9d6f3
+Verified signed trial 5827061f6592b066d41e38e1b73fae6809794eb4f0516d7ba322774ccabf15fa pass f628fef7f963b294c0fc54e0d59c73ea78fcf445d1f0f583c793a22fa7afb065
+Verified written unit file-1 7ce9c10a98275500e3bc2c725e4a013ba03438393885e89ea9e9a04ead3ba951 a53c0d01963429bfec62c76b82442a8abcd79888b262c2f50e7d85117f2d31d6
+Prior delivery signature verified 2bd356bdbe7776248160a9f3d69a359f3d474ff24e7e3ce882353237e4650bd9
+Coarse operation (not being approved) 多行撰写
+Independent second choice 多行撰写·你想办成什么？／哪怕只有一个模糊的想法，也可以… #14 src/stage-e-genui/v9/Wishes.tsx cbefcc01fca9943f8075ffacbefa05d428441dbf45038aadd921b0450b4c6da4
+Candidate 2b47c56025e7f7adc164db7cac209842a939a9983f18b74504694664621cddcc 先从使用者想完成的操作辨认已有入口，核对控件绑定，再决定在哪段流程处理。 限同一项目、模型与职责。候选方法仍须单独确认，新任务须另获授权。 入口、材料或验收条件改变时须重新核对。退回的提案不能当作成功依据。
+Grant history [1]
+Verified grant, source and C confirmation 0b18b124d2c9b5e7c21a8ac6ba929c607194b6d7e71024abd2919605ce0a6dba 79229435c7237684236cc4460a637135044c185ac2cb36e2c97badb116fbb47a 08ef15f8b2d111a38fb4aa8244fdf6f7f5e415019fc71f4f5503a2b3c385d399
+Active comparison verified 51932db46c067ad214f787aa193137e3874c9056613cfd3ecea5a0f2eff0a018 8181498205f3f51feb2b3d79598291cf24a28612cc0d83ea51a9bf3d4f61ece0
+Settled proposal-1-1 decision 220 206e7f59d206175daa67ec7a2ed35a9d4b91a16b1e0c94c9b56ffb6dfc6bac09
+Settled proposal-1-2 architecture 532 5873c8bfedf45ddb31dd59556fbfe8febe3a2f4e2bc801e3e7e7255fa90aad49
+Settled proposal-1-3 engineering 450 eace529ec30b7591d220518f6eebec350dbd7f0ada1a46e383c3dff46202d7a5
+Verified signed trial 6b23957f5a1f1ecc62ba0e1bde8eac399133a3f235ffee498be18131734f6212 pass 6f5b7b3ceecd7a3d89accf15e298f0e35bbb005ff09d756353c2f47a449faafa
+Verified written unit file-1 b582556c826a90b738c565f51756f947e046c527c076c1e5f9570783c6bbfb3e a53c0d01963429bfec62c76b82442a8abcd79888b262c2f50e7d85117f2d31d6
+Reconstructed request ebd12435a3055186c86f749b9b23e6883961a8942bc1f6ec7217483128e5b57f No signature or acceptance issued.
+ebd12435a3055186c86f749b9b23e6883961a8942bc1f6ec7217483128e5b57f  ebd12435a3055186c86f749b9b23e6883961a8942bc1f6ec7217483128e5b57f.json
+200c59db8ab3dff7d48372cb36cc0e6fde7aa85077619ba858b7d1e4db1448c7  ebd12435a3055186c86f749b9b23e6883961a8942bc1f6ec7217483128e5b57f.sig
+{"at": 1798296803, "goalId": "g-170d279036", "kind": "delegated_reviewed", "session": "60734b16", "unitId": "file-1", "invocationId": "i-f52b40ee15cd4b9ab2695be22c871077"}
+{"at": 1798296803, "goalId": "g-170d279036", "kind": "goal_completed", "session": "60734b16"}
+{'verdict': 'PASS', 'task_passed': True, 'integrity_passed': True}
+report SHA256 878cf380cf86a772192e9999d3220f21419171a75dc527f95cefc2b6384a75a2
+ebd12435a3055186c86f749b9b23e6883961a8942bc1f6ec7217483128e5b57f file-1 work/g-170d279036/candidate/src/stage-e-genui/v9/Wishes.tsx a53c0d01963429bfec62c76b82442a8abcd79888b262c2f50e7d85117f2d31d6
+Verified 64 bytes 200c59db8ab3dff7d48372cb36cc0e6fde7aa85077619ba858b7d1e4db1448c7
+history count 4
+[('proposal', 220, 'settled', 'settled', 0, None), ('proposal', 532, 'settled', 'settled', 0, None), ('proposal', 450, 'settled', 'settled', 0, None), ('execution', 0, 'settled', 'settled', 0, None)]

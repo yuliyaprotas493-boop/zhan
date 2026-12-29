@@ -1,0 +1,30 @@
+test_adjacent_unique_fragments_and_multi_file (stage_e.test_local_author.LocalProposalTests.test_adjacent_unique_fragments_and_multi_file) ... ok
+test_invalid_selection_never_gets_source (stage_e.test_local_author.LocalProposalTests.test_invalid_selection_never_gets_source) ... ok
+test_material_and_feedback_bound_to_one_call (stage_e.test_local_author.LocalProposalTests.test_material_and_feedback_bound_to_one_call) ... ok
+test_model_errors_are_terminal (stage_e.test_local_author.LocalProposalTests.test_model_errors_are_terminal) ... ok
+test_no_guessing_ambiguous_or_unbounded_text (stage_e.test_local_author.LocalProposalTests.test_no_guessing_ambiguous_or_unbounded_text) ... ok
+test_only_visible_lines_usable (stage_e.test_local_author.LocalProposalTests.test_only_visible_lines_usable) ... ok
+test_refuses_invalid_inputs_before_inference (stage_e.test_local_author.LocalProposalTests.test_refuses_invalid_inputs_before_inference) ... ok
+test_reject_non_unique_old_overlap_unknown_or_unchanged (stage_e.test_local_author.LocalProposalTests.test_reject_non_unique_old_overlap_unknown_or_unchanged) ... ok
+test_three_calls_select_file_location_and_local_change (stage_e.test_local_author.LocalProposalTests.test_three_calls_select_file_location_and_local_change) ... ok
+test_binding_owner_and_anchor_must_agree (stage_e.test_bound_author.LocalButtons.test_binding_owner_and_anchor_must_agree) ... ok
+test_clear_needs_local_proof_and_no_unlisted_operation (stage_e.test_bound_author.LocalButtons.test_clear_needs_local_proof_and_no_unlisted_operation) ... ok
+test_indistinguishable_controls_are_not_selected_by_position (stage_e.test_bound_author.LocalButtons.test_indistinguishable_controls_are_not_selected_by_position) ... ok
+test_project_specific_edits_leave_submit_and_original_checks_intact (stage_e.test_bound_author.LocalButtons.test_project_specific_edits_leave_submit_and_original_checks_intact) ... ok
+test_stale_site_or_older_protocol_does_not_offer_the_button (stage_e.test_bound_author.LocalButtons.test_stale_site_or_older_protocol_does_not_offer_the_button) ... ok
+test_accessible_search_control_stays_a_search_action (stage_e.test_bound_author.SourceAgreement.test_accessible_search_control_stays_a_search_action) ... ok
+test_another_component_does_not_prove_a_reset (stage_e.test_bound_author.SourceAgreement.test_another_component_does_not_prove_a_reset) ... ok
+test_blur_is_not_the_change_event (stage_e.test_bound_author.SourceAgreement.test_blur_is_not_the_change_event) ... ok
+test_caption_numbers_match_after_grouping_equivalent_rows (stage_e.test_bound_author.SourceAgreement.test_caption_numbers_match_after_grouping_equivalent_rows) ... ok
+test_original_case_restriction_cannot_be_bypassed_by_a_button (stage_e.test_bound_author.SourceAgreement.test_original_case_restriction_cannot_be_bypassed_by_a_button) ... ok
+test_each_source_supplies_its_own_limit_and_expression (stage_e.test_guided_author.VisibleActions.test_each_source_supplies_its_own_limit_and_expression) ... ok
+test_list_computation_and_consumer_are_paired_only_with_evidence (stage_e.test_guided_author.VisibleActions.test_list_computation_and_consumer_are_paired_only_with_evidence) ... ok
+test_location_echo_must_match_exact_source (stage_e.test_guided_author.VisibleActions.test_location_echo_must_match_exact_source) ... ok
+test_multiple_alerts_have_no_implied_target (stage_e.test_guided_author.VisibleActions.test_multiple_alerts_have_no_implied_target) ... ok
+test_no_edit_outside_anchor_or_overlapping_edits (stage_e.test_guided_author.VisibleActions.test_no_edit_outside_anchor_or_overlapping_edits) ... ok
+test_non_javascript_does_not_claim_preflight (stage_e.test_guided_author.VisibleActions.test_non_javascript_does_not_claim_preflight) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 0.124s
+
+OK

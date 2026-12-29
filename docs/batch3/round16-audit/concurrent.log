@@ -1,0 +1,35 @@
+round 1
+test_concurrent_replay_and_competing_forget (test_reminder_blackbox.ReminderBlackBox.test_concurrent_replay_and_competing_forget) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.524s
+
+OK
+round 2
+test_concurrent_replay_and_competing_forget (test_reminder_blackbox.ReminderBlackBox.test_concurrent_replay_and_competing_forget) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.520s
+
+OK
+round 3
+test_concurrent_replay_and_competing_forget (test_reminder_blackbox.ReminderBlackBox.test_concurrent_replay_and_competing_forget) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.543s
+
+OK
+round 4
+test_concurrent_replay_and_competing_forget (test_reminder_blackbox.ReminderBlackBox.test_concurrent_replay_and_competing_forget) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.598s
+
+OK
+round 5
+test_concurrent_replay_and_competing_forget (test_reminder_blackbox.ReminderBlackBox.test_concurrent_replay_and_competing_forget) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.441s
+
+OK

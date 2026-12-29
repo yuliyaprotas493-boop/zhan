@@ -1,0 +1,8 @@
+test_multiple_files_resume_after_registry_commit_then_retry (stage_e.test_engineering_acceptance.EngineeringAcceptance.test_multiple_files_resume_after_registry_commit_then_retry) ... ok
+test_review_return_cannot_be_accepted (stage_e.test_engineering_acceptance.EngineeringAcceptance.test_review_return_cannot_be_accepted) ... ok
+test_single_file_owner_gate_version_and_accounting_recheck (stage_e.test_engineering_acceptance.EngineeringAcceptance.test_single_file_owner_gate_version_and_accounting_recheck) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 175.926s
+
+OK

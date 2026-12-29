@@ -1,0 +1,46 @@
+test_concurrent_calls_and_readback (stage_e.test_experience_verdict.VerdictTests.test_concurrent_calls_and_readback) ... ok
+test_damaged_evidence_cannot_be_repaired_by_replay (stage_e.test_experience_verdict.VerdictTests.test_damaged_evidence_cannot_be_repaired_by_replay) ... ok
+test_ended_office_term_no_longer_qualifies (stage_e.test_experience_verdict.VerdictTests.test_ended_office_term_no_longer_qualifies) ... ok
+test_invalid_or_foreign_requests_create_nothing (stage_e.test_experience_verdict.VerdictTests.test_invalid_or_foreign_requests_create_nothing) ... ok
+test_resume_after_each_commit (stage_e.test_experience_verdict.VerdictTests.test_resume_after_each_commit) ... ok
+test_retraction_disables_readback_and_reapplication (stage_e.test_experience_verdict.VerdictTests.test_retraction_disables_readback_and_reapplication) ... ok
+test_revocation_stops_next_step_and_other_grants_cannot_take_over (stage_e.test_experience_verdict.VerdictTests.test_revocation_stops_next_step_and_other_grants_cannot_take_over) ... ok
+test_changed_decision_reaches_no_ledger (stage_e.test_reuse_step.ReuseDecision.test_changed_decision_reaches_no_ledger) ... ok
+test_independent_understanding_precedes_reuse_and_rework_cannot_use_it (stage_e.test_reuse_step.ReuseDecision.test_independent_understanding_precedes_reuse_and_rework_cannot_use_it) ... ok
+test_order_against_stop_and_durable_read (stage_e.test_reuse_step.ReuseDecision.test_order_against_stop_and_durable_read) ... ok
+test_permission_with_no_confirmation_falls_back (stage_e.test_reuse_step.ReuseDecision.test_permission_with_no_confirmation_falls_back) ... ok
+test_stop_before_use_is_not_history (stage_e.test_reuse_step.ReuseDecision.test_stop_before_use_is_not_history) ... ok
+test_two_eligible_sources_do_not_break_ties (stage_e.test_reuse_step.ReuseDecision.test_two_eligible_sources_do_not_break_ties) ... ok
+test_unmatched_object_never_uses_old_choice (stage_e.test_reuse_step.ReuseDecision.test_unmatched_object_never_uses_old_choice) ... ok
+test_changed_request_never_reaches_decision_consumer (stage_e.test_reuse_grant.ReuseGrantTests.test_changed_request_never_reaches_decision_consumer) ... ok
+test_denied_decision_does_not_change_owner_receipt_or_enable (stage_e.test_reuse_grant.ReuseGrantTests.test_denied_decision_does_not_change_owner_receipt_or_enable) ... ok
+test_interrupted_member_update_is_stoppable (stage_e.test_reuse_grant.ReuseGrantTests.test_interrupted_member_update_is_stoppable) ... ok
+test_interrupted_publication_restored_from_log (stage_e.test_reuse_grant.ReuseGrantTests.test_interrupted_publication_restored_from_log) ... ok
+test_mounted_json_contract_without_a_server (stage_e.test_reuse_grant.ReuseGrantTests.test_mounted_json_contract_without_a_server) ... ok
+test_no_eligible_source_means_no_learning_action (stage_e.test_reuse_grant.ReuseGrantTests.test_no_eligible_source_means_no_learning_action) ... ok
+test_owner_grant_revoked_before_collection (stage_e.test_reuse_grant.ReuseGrantTests.test_owner_grant_revoked_before_collection) ... ok
+test_rejection_requires_distinct_signed_action_and_no_conflict (stage_e.test_reuse_grant.ReuseGrantTests.test_rejection_requires_distinct_signed_action_and_no_conflict) ... ok
+test_request_binding_restart_collection_and_stopping (stage_e.test_reuse_grant.ReuseGrantTests.test_request_binding_restart_collection_and_stopping) ... ok
+test_same_process_retry_after_storage_failure (stage_e.test_reuse_grant.ReuseGrantTests.test_same_process_retry_after_storage_failure) ... ok
+test_stale_cross_goal_and_extra_fields_are_not_permissions (stage_e.test_reuse_grant.ReuseGrantTests.test_stale_cross_goal_and_extra_fields_are_not_permissions) ... ok
+test_stop_before_late_result_or_partial_file (stage_e.test_reuse_grant.ReuseGrantTests.test_stop_before_late_result_or_partial_file) ... ok
+test_minimize_private_text_and_distinguish_work (stage_e.test_development_learning.AuthorLearning.test_minimize_private_text_and_distinguish_work) ... ok
+test_only_final_attempt_in_order (stage_e.test_development_learning.AuthorLearning.test_only_final_attempt_in_order) ... ok
+test_overruled_operation_and_discarded_edits_are_not_retained (stage_e.test_development_learning.AuthorLearning.test_overruled_operation_and_discarded_edits_are_not_retained) ... ok
+test_retraction_and_scope_changes_do_not_project (stage_e.test_development_learning.AuthorLearning.test_retraction_and_scope_changes_do_not_project) ... ok
+test_waiting_order_and_revocation_never_retain (stage_e.test_development_learning.AuthorLearning.test_waiting_order_and_revocation_never_retain) ... ok
+test_fixture_opinion_binding_and_replay (stage_e.test_work_order.Issued.test_fixture_opinion_binding_and_replay) ... ok
+test_handoff_respects_revocation_and_role (stage_e.test_work_order.Issued.test_handoff_respects_revocation_and_role) ... ok
+test_idle_and_restart_before_and_after_submission (stage_e.test_work_order.Issued.test_idle_and_restart_before_and_after_submission) ... ok
+test_invalid_signature_cannot_reach_trial (stage_e.test_work_order.Issued.test_invalid_signature_cannot_reach_trial) ... ok
+test_model_review_cannot_be_entered_or_unsigned (stage_e.test_work_order.Issued.test_model_review_cannot_be_entered_or_unsigned) ... ok
+test_no_project_switch_or_vacated_source (stage_e.test_work_order.Issued.test_no_project_switch_or_vacated_source) ... ok
+test_only_approved_copy_may_start_and_no_receipts_signed_on_expiry (stage_e.test_work_order.Issued.test_only_approved_copy_may_start_and_no_receipts_signed_on_expiry) ... ok
+test_only_new_changes_after_revision_and_second_return_is_terminal (stage_e.test_work_order.Issued.test_only_new_changes_after_revision_and_second_return_is_terminal) ... ok
+test_review_requires_intact_sources_version_and_evidence (stage_e.test_work_order.Issued.test_review_requires_intact_sources_version_and_evidence) ... ok
+test_separation_and_limits (stage_e.test_work_order.Issued.test_separation_and_limits) ... ok
+
+----------------------------------------------------------------------
+Ran 41 tests in 405.765s
+
+OK

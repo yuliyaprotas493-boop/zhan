@@ -1,0 +1,81 @@
+{
+  "acceptance": [
+    "在「问 Muse 点消息…」逐行输入时高度随行数增加，最多 4 行。",
+    "删回一行时恢复原高度，保留原文，不自动发送。"
+  ],
+  "baseline": "a000b675c30a870a5a21edb16956887421e96b1fdc804c8c7d24979317a89fd0",
+  "check": {
+    "authorship": {
+      "calls": [
+        {
+          "context": "b554b48d354fa23f8ec78820b506de82999bcfbc141989b32074f217d222dd29",
+          "fact": "fact_fd99075683e646f38c567016bbe2da7d",
+          "order": "757b0c16e11fe293f8d5b44db208bb9d80b4dc890b16d78ecebf1a217a639e07",
+          "receipt": "4e305fcaa36faf9b4ae1b2800958fa2e742c4f30070495e0f2ce9cf501c39b93",
+          "sha256": "2db3c587d849de83f065498276d69d1f5119464c3546db80ff445e52e8b04820",
+          "tokens": 280,
+          "unit": "proposal-1-1"
+        }
+      ],
+      "decision": "1fefb17450cfd605b7f4863c9c0c0984ce89f5dab937b04986694371bc3ccd70",
+      "independentEvidence": "9719953d345c85e43e90b6976d209abadcb53c0711d5af3fd6274fdba41a88a9",
+      "mandate": "f86f0da321ae27618f4e365e73029d16ac87dd9a5b3ccf1c8988c4ebe77869d4",
+      "trial": "051b5ec196bebe4ce8e1207f1cb95d9e4d188b6912ba24ccb3685b4d1bd0416e"
+    },
+    "bundle": {
+      "artifact_digest": "c974c2a5fca970f72972e2c56d30290371b8cc1c532f121975c1844b7e0fb3c6",
+      "candidate_ref": "5aa89bedac9ed53798bd8c597d779a86e6d07cc76ad5e3cc9180d9418c882588",
+      "contract_ref": "70c9b4271230be3914023bcae0b2e6b0ff5c804964215402a0537f31450f4218",
+      "evidence_refs": [
+        "629bda3860d08ad48d152b420bd971da9050af4bfba65ea4036b1fe71f55af46"
+      ],
+      "history_ref": "b9a94978402e8f95c6b7c26858c6a089e93d65b39fc1088cd627717ba7d61a16",
+      "manifest_ref": "79d68380b27ecae39c106846fad6c9d734dcec2e81c2fb3b96f571e0bacb6eae"
+    },
+    "inputs": [
+      {
+        "ref": "4d7042cc937c4611592902668ab612addff5619996dd68477b087fb03c9f8a00",
+        "sha256": "2fd437f297e525d69ea67ecd3db19c9d3cf421bb6d5fe97ea05167f3d2b0f1f3",
+        "size": 8987
+      }
+    ],
+    "key": {
+      "attempt_id": "g-b12ab2eac8.file-1.a1",
+      "goal_id": "g-b12ab2eac8",
+      "invocation_id": "i-b2161d5b16844751bcac3cef01183714",
+      "org_id": "org_49b56d54aeec4a89b7d80dbd3f048572",
+      "project_id": "p-17d96ce4cdf32ffc48b9e842",
+      "revision": 1,
+      "unit_id": "file-1"
+    },
+    "method": "changes.python-literal-splice.v1",
+    "output_sha256": "dbbfacd91df4e6d12c2f2e56587a4977512f83f63d07e73d2a8bf5b41c17a832",
+    "receipt_sha256": "c959d56aa4e0b72723fe689548d7a596bf01ba49352dcb2d4638c6196e307ee0"
+  },
+  "check_ref": "cd8e8cf4a9bddc6a61ce4cb9d894792abc95716542b27490515610229224be65",
+  "clauses": {
+    "content": {
+      "constraints": [],
+      "text": "核验指定文件及授权操作的输出摘要"
+    }
+  },
+  "original": "我在手机上跟 Muse 对话，写了四行购物清单，总得上下翻才能看全。输入框能随我写的内容长高，让我同时看到这四行，删到一行时再缩回来吗？",
+  "output": [
+    "work/g-b12ab2eac8/candidate/src/stage-e-genui/v9/AiBook.tsx"
+  ],
+  "plan_ref": "44397bc45c22860673712632eefda5962d30938df88756fd018c2f827682eddf",
+  "protocol": "zhan.development.approval.v1",
+  "public_key": "125d7722315914b8cebd23971c2a7ed49546beae2753df351e0d0eb3128f5cbf",
+  "reviewer": {
+    "family": "gpt-6",
+    "instance": "r27-independent-audit-grow39",
+    "member": "mem_r27_audit_grow39"
+  },
+  "scope": {
+    "org_id": "org_49b56d54aeec4a89b7d80dbd3f048572",
+    "project_id": "p-17d96ce4cdf32ffc48b9e842",
+    "project_root_digest": "d60831d3f1c169fd53278f56b405aae00d35517b6f60bbd9cfb8d8ea7f36495b"
+  },
+  "signing_means": "I independently checked the trial, its evidence and the exact written change against this goal. This is not user acceptance.",
+  "trial": "051b5ec196bebe4ce8e1207f1cb95d9e4d188b6912ba24ccb3685b4d1bd0416e"
+}

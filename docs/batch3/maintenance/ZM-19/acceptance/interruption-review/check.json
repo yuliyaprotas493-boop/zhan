@@ -1,0 +1,20 @@
+{
+  "fallback": {
+    "error": "Mismatch",
+    "extra_files": 1,
+    "resumed": [
+      false,
+      false
+    ]
+  },
+  "intact_reused": true,
+  "moved_duplicate": true,
+  "normal": {
+    "extra_files": 0,
+    "resumed": [
+      true
+    ]
+  },
+  "signed": false,
+  "trial_stored": false
+}

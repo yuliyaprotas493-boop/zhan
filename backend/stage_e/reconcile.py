@@ -8,6 +8,7 @@
 """
 from __future__ import annotations
 
+import fcntl
 import json
 import time
 
@@ -75,20 +76,79 @@ def recover_after_restart(wb: Workbench) -> list[dict]:
     out = []
     for row in wb.list_goals():
         gid = row["id"]
+        from .request_identity import command, Busy
         try:
-            m = wb.meta(gid)
-        except KeyError:
+            with command(wb, gid):
+                host = getattr(wb, "project_host", None)
+                if host is None:
+                    _recover_one(wb, gid, out)
+                    continue
+                # Direct Workbench.advance callers hold only the delegation lock.
+                # Never mark a live worker unknown, even across server processes.
+                with (wb.gdir(gid) / ".delegation.lock").open("a") as lock:
+                    try:
+                        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    except BlockingIOError:
+                        continue
+                    _recover_one(wb, gid, out, host)
+        except (KeyError, Busy):
             continue
-        if not m.get("kernelPlan") or not m["kernelPlan"].get("execution"):
-            continue
-        running = sorted(u for u, s in wb.kstatus(m).items() if s == "running")
-        if not running:
-            continue
-        wb.apply_receipts(m, [{"unitId": u, "outcome": "unknown"} for u in running])
-        m["status"] = "needs_reconcile"
-        m["sessions"].append({"session": wb.session, "event": "restart-recovery", "at": int(time.time())})
-        m["log"].append({"restartRecovery": {"runningToUnknown": running}})
-        wb.save(m)
-        wb.event(gid, "restart_recovery", units=running)
-        out.append({"goalId": gid, "runningToUnknown": running})
     return out
+
+
+def _hold_interrupted(host, gid, uid, rec):
+    """Only B may classify or hold the original reservation. Never release or settle."""
+    from batch2_protocol import Refusal
+    from .batch2_dispatch import call
+    from .org_bridge import restore_lease
+
+    try:
+        ticket = restore_lease(rec).appointment.ticket
+        if (ticket.goal_id, ticket.unit_id, ticket.invocation_id) != (gid, uid, rec["invocation_id"]):
+            raise ValueError("interrupted ticket mismatch")
+        key = host.key(ticket)
+        row = call(host.ports, key, "B", "lookup")
+        if row["state"] == "sending":
+            call(host.ports, key, "B", "hold", reservation_id=row["reservation_id"], reason="OUTCOME_UNKNOWN")
+    except (Refusal, ValueError, KeyError, TypeError):
+        # No authority to infer the charge. The goal must still stop.
+        rec["restartHoldUnconfirmed"] = True
+
+
+def _recover_one(wb, gid, out, host=None):
+    m = wb.meta(gid)
+    if not m.get("kernelPlan") or not m["kernelPlan"].get("execution"):
+        return
+    running = sorted(u for u, s in wb.kstatus(m).items() if s == "running")
+    if host is not None:
+        from batch2_protocol import Refusal
+        from .org_bridge import unresolved
+
+        data = m.get("delegation") or {}
+        if data.get("coreScope") != host.scope:
+            return
+        # A completed kernel operation may still lack settlement confirmation.
+        # Leave settled review requests intact. Recovery never supplies a verdict.
+        if not running and (m["status"] == "needs_reconcile" or not unresolved(data)):
+            return
+        try:
+            host._check_goal(gid)
+        except Refusal:
+            return
+        latest = {r["unit_id"]: r for r in data["history"]}
+        for uid in running:
+            rec = latest.get(uid)
+            if rec and rec["phase"] in ("dispatching", "started"):
+                _hold_interrupted(host, gid, uid, rec)
+                rec["interruptedPhase"] = rec["phase"]
+                rec["phase"] = "unknown"
+    elif not running:
+        return
+    if running:
+        wb.apply_receipts(m, [{"unitId": u, "outcome": "unknown"} for u in running])
+    m["status"] = "needs_reconcile"
+    m["sessions"].append({"session": wb.session, "event": "restart-recovery", "at": int(time.time())})
+    m["log"].append({"restartRecovery": {"runningToUnknown": running}})
+    wb.save(m)
+    wb.event(gid, "restart_recovery", units=running)
+    out.append({"goalId": gid, "runningToUnknown": running})

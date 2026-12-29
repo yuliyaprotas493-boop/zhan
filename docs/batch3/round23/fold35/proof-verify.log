@@ -1,0 +1,19 @@
+{
+  "goal": "g-5a7e4ef8c8",
+  "trial": "2af914ecc5860468c37a27fdcee39849da233eae544baf5a4ac10a917c445e74",
+  "round": 1,
+  "original": "成员名册里常驻 BOT 那一长串太占地方了，能不能让我把这一组收起来，需要时再展开看？",
+  "files": [
+    {
+      "path": "src/stage-e-genui/v9/MemberDirectory.tsx",
+      "before": "30564689c0d2e6dbc2c0cabc3cb6c41fb08ca069047dde741b83e5a3cc1e3727",
+      "after": "c15d725952ea80cbf875e07320657fc0def8e0cb25179a0aa01059b7453fdd3d"
+    }
+  ],
+  "reviewSignatures": 1,
+  "historyWaves": 1,
+  "manifest": null,
+  "evidence": "0b57c04a36208ccc3ae30cb0c168d17256a523bc9bc80d1ac082113009419e1c",
+  "package": "4543930acaa28df341abf7fb62f79e2cbf2bef15c9b8757593e0ef3abceea863"
+}
+已核对离线记录和交付字节。当前权限、实时账本与本人签收仍须在原工作台核实。

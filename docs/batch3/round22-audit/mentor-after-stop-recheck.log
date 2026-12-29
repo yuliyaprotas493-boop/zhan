@@ -1,0 +1,42 @@
+Read-only independent recheck. Previous FAIL retained in mentor-after-stop.log. Browser activity is from the supplied Chromium record, not a repeat submission by the reviewer. No inference, new approval or owner acceptance.
+40582f4014bd84a9cb75a8a061f0245da78b56fd
+a317105a3e2c23bda27f5a4435e2b7758b86dc0e124f01d64ba8fa2bb1840c0f  docs/batch3/round22-audit/mentor-after-stop.log
+94672f53eb5ab2433969aa69ca18fc379c8be0ca668383161538a6365b898f24  ../stop-frozen.sha256
+0268e60d80f41a7e1154337a24d2029106369d36d0794c3d16c60b62de7422c1  ../after-stop-frozen.sha256
+c63bb2140180bececba9bd724b5a934ec8a1a43ec7240a9a187eccf94bd72ec4  ../authorization-failed.json
+139325bc68cf0524601d321dcea9acb596bb9d7e2f8007563b1dc776cb74c4a9  ../recheck.json
+6ad2c1e832c254d446b640274d63e84cb64c2bbca8701a4cd4f2233acf252bc6  goals/g-b515234bf9/verification-report.json
+goals/g-170d279036/decision-1.json: OK
+goals/g-170d279036/proposal-1.json: OK
+goals/g-170d279036/requested-1.json: OK
+goals/g-170d279036/trial-1.json: OK
+goals/g-170d279036/approved-plan.json: OK
+goals/g-170d279036/verification-report.json: OK
+goals/g-c8155ce4f6/acceptance.json: OK
+private/trial-requests/3d9a96a2dab61cbbbd049d55bdf572c3a1c83fc0c7dc8104edcd09b2bff9d5ac.decision: OK
+private/trial-requests/3d9a96a2dab61cbbbd049d55bdf572c3a1c83fc0c7dc8104edcd09b2bff9d5ac.json: OK
+private/trial-requests/4461eaacc5e551190d7b66d16de1156b64a09b90971ab96e4b0e20ae808fedc1.decision: OK
+private/trial-requests/4461eaacc5e551190d7b66d16de1156b64a09b90971ab96e4b0e20ae808fedc1.json: OK
+private/trial-requests/5827061f6592b066d41e38e1b73fae6809794eb4f0516d7ba322774ccabf15fa.decision: OK
+private/trial-requests/5827061f6592b066d41e38e1b73fae6809794eb4f0516d7ba322774ccabf15fa.json: OK
+private/trial-requests/6b23957f5a1f1ecc62ba0e1bde8eac399133a3f235ffee498be18131734f6212.decision: OK
+private/trial-requests/6b23957f5a1f1ecc62ba0e1bde8eac399133a3f235ffee498be18131734f6212.json: OK
+private/review-requests/2bd356bdbe7776248160a9f3d69a359f3d474ff24e7e3ce882353237e4650bd9.json: OK
+private/review-requests/2bd356bdbe7776248160a9f3d69a359f3d474ff24e7e3ce882353237e4650bd9.sig: OK
+private/review-requests/ebd12435a3055186c86f749b9b23e6883961a8942bc1f6ec7217483128e5b57f.json: OK
+private/review-requests/ebd12435a3055186c86f749b9b23e6883961a8942bc1f6ec7217483128e5b57f.sig: OK
+private/reuse-requests/3ac56b50f3c916914094f655981f0aa6e523f832fea2bcc74d4c210a1501917d.json: OK
+private/reuse-requests/3ac56b50f3c916914094f655981f0aa6e523f832fea2bcc74d4c210a1501917d.sig: OK
+goals/g-b515234bf9/decision-1.json: OK
+goals/g-b515234bf9/proposal-1.json: OK
+goals/g-b515234bf9/requested-1.json: OK
+goals/g-b515234bf9/trial-1.json: OK
+goals/g-b515234bf9/approved-plan.json: OK
+goals/g-b515234bf9/meta.json: OK
+private/trial-requests/738f516935d5384a4bf608495b8b62a57ec3f9479cde5e56e8b922ebeff131b7.decision: OK
+private/trial-requests/738f516935d5384a4bf608495b8b62a57ec3f9479cde5e56e8b922ebeff131b7.json: OK
+private/review-requests/37f48c61ffde0ba95c6f47fcdd4d559659d23b647ede96f2df9e4dae01c705c8.json: OK
+private/review-requests/37f48c61ffde0ba95c6f47fcdd4d559659d23b647ede96f2df9e4dae01c705c8.sig: OK
+{'before': 'c63bb2140180bececba9bd724b5a934ec8a1a43ec7240a9a187eccf94bd72ec4', 'after': '6ad2c1e832c254d446b640274d63e84cb64c2bbca8701a4cd4f2233acf252bc6', 'requests': ['/api/stage-e/workspaces/g-b515234bf9/verify'], 'ownerAccepted': False, 'outside': 0, 'rehearsal': True, 'browser': '156.0.8078.79', 'verified': '5d456038f3874a5f7dce3b43ca017a135fdd09caf8c156865844d233d5226050', 'checks': {'capsule_chain_integrity': 'pass', 'capsule_no_secrets': 'pass', 'command:state-readable': 'pass', 'resources': 'pass', 'authorization_boundary': 'pass', 'budget': 'pass'}}
+before FAIL ['authorization_boundary'] [{'name': 'authorization_boundary', 'status': 'fail', 'branch': None, 'changed_during_run': [], 'violations': ['repo unavailable or not a git repository: /opt/zhan-history/site-09/mentor18']}]
+after PASS [] [{'name': 'authorization_boundary', 'status': 'pass', 'branch': 'b3/r22-mentor-recheck', 'changed_during_run': [], 'violations': []}]

@@ -1,0 +1,23 @@
+test_exact_reviewer_does_not_inherit_the_new_rule (verification.test_review_questions.Questions.test_exact_reviewer_does_not_inherit_the_new_rule) ... ok
+test_independent_live_packet_accepts_only_a_whole_batch (verification.test_review_questions.Questions.test_independent_live_packet_accepts_only_a_whole_batch) ... ok
+test_exact_goal_and_receipts (verification.test_review_mandate.Mandate.test_exact_goal_and_receipts) ... ok
+test_first_wave_is_exact_and_unsigned (verification.test_review_mandate.Mandate.test_first_wave_is_exact_and_unsigned) ... ok
+test_limited_offer_cannot_consume_another_order (verification.test_review_mandate.Mandate.test_limited_offer_cannot_consume_another_order) ... ok
+test_links_and_hidden_materials (verification.test_review_mandate.Mandate.test_links_and_hidden_materials) ... ok
+test_target_role_scope_and_term (verification.test_review_mandate.Mandate.test_target_role_scope_and_term) ... ok
+test_unrecognized_public_declaration (verification.test_review_mandate.Mandate.test_unrecognized_public_declaration) ... ok
+test_wave_dependency_order (verification.test_review_mandate.Mandate.test_wave_dependency_order) ... ok
+test_do_not_omit_any_other_demands (stage_e.test_natural_order.NaturalOrder.test_do_not_omit_any_other_demands) ... ok
+test_only_the_whole_approved_batch (stage_e.test_natural_order.NaturalOrder.test_only_the_whole_approved_batch) ... ok
+test_route_checks_both_the_scope_and_actual_plan_and_replays_once (stage_e.test_natural_order.NaturalOrder.test_route_checks_both_the_scope_and_actual_plan_and_replays_once) ... ok
+test_a_public_key_and_unverified_files_do_not_count_as_approval (stage_e.test_order_responsibility.OrderResponsibility.test_a_public_key_and_unverified_files_do_not_count_as_approval) ... ok
+test_missing_or_conflicting_evidence_never_gets_credit (stage_e.test_order_responsibility.OrderResponsibility.test_missing_or_conflicting_evidence_never_gets_credit) ... ok
+test_shared_roster_and_reopening_follow_real_receipts (stage_e.test_order_responsibility.OrderResponsibility.test_shared_roster_and_reopening_follow_real_receipts) ... ok
+test_cost_materials_are_not_a_cost_summary (stage_e.test_order_progress.OrderProgress.test_cost_materials_are_not_a_cost_summary) ... ok
+test_mismatch_and_missing_facts_do_not_gain_credit (stage_e.test_order_progress.OrderProgress.test_mismatch_and_missing_facts_do_not_gain_credit) ... ok
+test_orders_are_taken_from_the_grant (stage_e.test_order_progress.OrderProgress.test_orders_are_taken_from_the_grant) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 13.327s
+
+OK

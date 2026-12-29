@@ -1,0 +1,15 @@
+Mandate 341cb4e78df2d1a20c9650ed6d1e08110d80016648def6a24a82b227029cb777 baseline cf370a8eb5208a1f54c01e5b7a7a801e15c1432e7e3ff6a389b85ad85a32a10f original 74abc3d4abd0965395ea937a5145e8f8af441e97f6cd5d9c10fc20eff5cc714a
+Authorized project samples files 32 seats 7
+Stopped {'reason': 'proposal'}
+History count 2
+Settled proposal-1-1 decision 203 34a21bddca4f303aef41f93b9f33168a6eb099f780af2582fd079ac701f2b920
+proposal-1-1 fields ['operation', 'subject', 'understanding'] entry None exact subject True
+Settled proposal-1-2 decision 494 cf774873e10307c8002a589483f03b2bec4ebb5a4130274e070f01cc4f2d1b52
+proposal-1-2 fields ['understanding', 'subject', 'entry'] entry 不能确定 exact subject True
+Replay stopped ValueError 需要更明确的操作目标。
+stopped.py 23 <module>
+local_author.py 231 propose
+guided_author.py 150 plan
+local_author.py 50 _require
+No submitted proposal, trial, decision, delivery or acceptance
+[('proposal', 203, 'settled', 'settled'), ('proposal', 494, 'settled', 'settled')]

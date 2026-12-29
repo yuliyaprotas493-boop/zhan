@@ -1,0 +1,462 @@
+{
+  "start": "2026-12-29T06:53:51.500+00:00",
+  "archive": "f2025078a90a0b66ab5d1c9043cf6f533050d42e3f87b89be1967e42a5298604",
+  "mode": "scope",
+  "script": "4356ab40c95556066db5bf3627745c73826effbcf86713a02e1213b77b1d590c",
+  "fixture": {
+    "src/title.ts": "export const label = '月报';\n",
+    "README.md": "Weekly report labels.\n"
+  },
+  "wish": "把报表标题中的「月报」改为「周报」，保留英文说明。",
+  "commands": [
+    {
+      "command": "check",
+      "rc": 0,
+      "at": "2026-12-29T06:53:54.235+00:00"
+    },
+    {
+      "command": "identity",
+      "rc": 0,
+      "at": "2026-12-29T06:53:59.059+00:00"
+    },
+    {
+      "command": "identity",
+      "rc": 0,
+      "at": "2026-12-29T06:54:02.200+00:00"
+    },
+    {
+      "command": "orders",
+      "rc": 0,
+      "at": "2026-12-29T06:54:52.878+00:00"
+    },
+    {
+      "command": "checkout",
+      "rc": 0,
+      "at": "2026-12-29T06:55:06.341+00:00"
+    },
+    {
+      "command": "submit",
+      "rc": 0,
+      "at": "2026-12-29T06:55:08.472+00:00"
+    },
+    {
+      "command": "checkout",
+      "rc": 0,
+      "at": "2026-12-29T06:55:23.206+00:00"
+    },
+    {
+      "command": "submit",
+      "rc": 0,
+      "at": "2026-12-29T06:55:25.193+00:00"
+    },
+    {
+      "command": "orders",
+      "rc": 0,
+      "at": "2026-12-29T06:55:27.915+00:00"
+    },
+    {
+      "command": "checkout",
+      "rc": 0,
+      "at": "2026-12-29T06:55:30.457+00:00"
+    },
+    {
+      "command": "submit",
+      "rc": 0,
+      "at": "2026-12-29T06:55:33.132+00:00"
+    },
+    {
+      "command": "orders",
+      "rc": 0,
+      "at": "2026-12-29T06:55:37.678+00:00"
+    },
+    {
+      "command": "inspect",
+      "rc": 0,
+      "at": "2026-12-29T06:55:42.242+00:00"
+    },
+    {
+      "command": "orders",
+      "rc": 0,
+      "at": "2026-12-29T06:55:47.893+00:00"
+    }
+  ],
+  "liveDispatch": [
+    false,
+    false,
+    false
+  ],
+  "package": {
+    "mode": "linux-project-v1",
+    "revision": "1398babeb87feba022702ee56028ed83792c8d1c",
+    "manifestSha256": "14fca09b396d1b32fd9c60d7ae0083c4154b99cbc6650feb48f925392accc3e7",
+    "files": 260
+  },
+  "originals": {
+    "README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+    "src/title.ts": "82976b728b3da73f92e36f02d9b81f163f4142ece92619036b070cd2594c6cf6"
+  },
+  "keyHashes": {
+    "reviewer": "e6848fd9bd560ad7e8f4160268b3ccfa866e205b161c6864b3c3b5bce850e239",
+    "engineer": "bf00288aec45171a925ec42cb28658de130460b699224e3131b43e0fcdacc5c6"
+  },
+  "events": [
+    {
+      "event": "issued-周报",
+      "at": "2026-12-29T06:54:33.159+00:00",
+      "goal": "g-111a1c4b85",
+      "digest": "265b9d0b0c73f79d5319cd18641db7a952fd7e7fd2e9d51fcd53cfb7ab3638c6"
+    },
+    {
+      "event": "issued-季报",
+      "at": "2026-12-29T06:54:49.228+00:00",
+      "goal": "g-305d22c7a5",
+      "digest": "6f284c7bc4996feb225d0765ced4c64be3cbfb82d1c443ce89cf91e4e00a890a"
+    },
+    {
+      "event": "orders-pair",
+      "at": "2026-12-29T06:54:52.878+00:00"
+    },
+    {
+      "event": "begin-chosen-pending",
+      "at": "2026-12-29T06:54:52.879+00:00"
+    },
+    {
+      "event": "end-chosen-pending",
+      "at": "2026-12-29T06:54:55.398+00:00"
+    },
+    {
+      "event": "begin-current-pair",
+      "at": "2026-12-29T06:54:55.398+00:00"
+    },
+    {
+      "event": "active-before-first-return",
+      "at": "2026-12-29T06:55:03.443+00:00"
+    },
+    {
+      "event": "trial-周报",
+      "at": "2026-12-29T06:55:09.534+00:00",
+      "goal": "g-111a1c4b85",
+      "digest": "7da2cb1751706527734e5262c86cbe6778266821e9d24ac7ba417bdf096e9811"
+    },
+    {
+      "event": "first-received-before-later-order",
+      "at": "2026-12-29T06:55:09.692+00:00"
+    },
+    {
+      "event": "issued-年报",
+      "at": "2026-12-29T06:55:21.423+00:00",
+      "goal": "g-68120f1a4a",
+      "digest": "bd0be54a9f160329bea9c08aecd0988d1d3873571a3afa5880e718ee4c39bec1"
+    },
+    {
+      "event": "trial-年报",
+      "at": "2026-12-29T06:55:25.522+00:00",
+      "goal": "g-68120f1a4a",
+      "digest": "9c992244af2c0cb36bc02a8e546956bb1de6537babf2e60f83169eb27cc7222a"
+    },
+    {
+      "event": "orders-later-ready",
+      "at": "2026-12-29T06:55:27.917+00:00"
+    },
+    {
+      "event": "trial-季报",
+      "at": "2026-12-29T06:55:33.632+00:00",
+      "goal": "g-305d22c7a5",
+      "digest": "1b6ce2a76eb9ef2cebb10fc3a6d16643a05ab4ae40612661a8864db1aa68bfbf"
+    },
+    {
+      "event": "end-current-pair",
+      "at": "2026-12-29T06:55:34.678+00:00"
+    },
+    {
+      "event": "orders-pair-only",
+      "at": "2026-12-29T06:55:37.681+00:00"
+    },
+    {
+      "event": "begin-chosen-replay",
+      "at": "2026-12-29T06:55:37.686+00:00"
+    },
+    {
+      "event": "end-chosen-replay",
+      "at": "2026-12-29T06:55:40.163+00:00"
+    },
+    {
+      "event": "begin-manual-first",
+      "at": "2026-12-29T06:55:42.261+00:00"
+    },
+    {
+      "event": "end-manual-first",
+      "at": "2026-12-29T06:55:44.701+00:00"
+    },
+    {
+      "event": "orders-manual",
+      "at": "2026-12-29T06:55:47.896+00:00"
+    }
+  ],
+  "cases": {
+    "chosen-pending": {
+      "rc": 0,
+      "orders": [
+        {
+          "goal": "g-111a1c4b85",
+          "round": 1,
+          "status": "waiting"
+        }
+      ]
+    },
+    "current-pair": {
+      "rc": 0,
+      "orders": [
+        {
+          "goal": "g-111a1c4b85",
+          "round": 1,
+          "status": "received",
+          "trial": "bc77db1095c42975324564cdf3968685484cac5a30c52a398f55b7a44b25a61a"
+        },
+        {
+          "goal": "g-305d22c7a5",
+          "round": 1,
+          "status": "received",
+          "trial": "959d97ea87ec3f1e25c3599b9d4974774c31d5d239361ec6efced9178e12a033"
+        }
+      ]
+    },
+    "chosen-replay": {
+      "rc": 0,
+      "orders": [
+        {
+          "goal": "g-111a1c4b85",
+          "round": 1,
+          "status": "existing",
+          "trial": "bc77db1095c42975324564cdf3968685484cac5a30c52a398f55b7a44b25a61a"
+        }
+      ]
+    },
+    "manual-first": {
+      "rc": 0,
+      "orders": [
+        {
+          "goal": "g-68120f1a4a",
+          "round": 1,
+          "status": "attention"
+        }
+      ],
+      "before": {
+        "dirs": [
+          "959d97ea87ec3f1e25c3599b9d4974774c31d5d239361ec6efced9178e12a033",
+          "959d97ea87ec3f1e25c3599b9d4974774c31d5d239361ec6efced9178e12a033/src",
+          "bc77db1095c42975324564cdf3968685484cac5a30c52a398f55b7a44b25a61a",
+          "bc77db1095c42975324564cdf3968685484cac5a30c52a398f55b7a44b25a61a/src"
+        ],
+        "files": {
+          "959d97ea87ec3f1e25c3599b9d4974774c31d5d239361ec6efced9178e12a033/README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+          "959d97ea87ec3f1e25c3599b9d4974774c31d5d239361ec6efced9178e12a033/src/title.ts": "e52b6b44ce0a183dea5bf90de35b2f787c837be88f94519976166fca9bc96967",
+          "bc77db1095c42975324564cdf3968685484cac5a30c52a398f55b7a44b25a61a/README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+          "bc77db1095c42975324564cdf3968685484cac5a30c52a398f55b7a44b25a61a/src/title.ts": "0604baaa64fd217a7086d8a2d39dc34a114d500b8f17407a5bf3b5ccd3724f30"
+        }
+      },
+      "after": {
+        "dirs": [
+          "959d97ea87ec3f1e25c3599b9d4974774c31d5d239361ec6efced9178e12a033",
+          "959d97ea87ec3f1e25c3599b9d4974774c31d5d239361ec6efced9178e12a033/src",
+          "bc77db1095c42975324564cdf3968685484cac5a30c52a398f55b7a44b25a61a",
+          "bc77db1095c42975324564cdf3968685484cac5a30c52a398f55b7a44b25a61a/src"
+        ],
+        "files": {
+          "959d97ea87ec3f1e25c3599b9d4974774c31d5d239361ec6efced9178e12a033/README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+          "959d97ea87ec3f1e25c3599b9d4974774c31d5d239361ec6efced9178e12a033/src/title.ts": "e52b6b44ce0a183dea5bf90de35b2f787c837be88f94519976166fca9bc96967",
+          "bc77db1095c42975324564cdf3968685484cac5a30c52a398f55b7a44b25a61a/README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+          "bc77db1095c42975324564cdf3968685484cac5a30c52a398f55b7a44b25a61a/src/title.ts": "0604baaa64fd217a7086d8a2d39dc34a114d500b8f17407a5bf3b5ccd3724f30"
+        }
+      }
+    }
+  },
+  "snapshots": {
+    "pair": {
+      "orders": {
+        "limit": 4,
+        "goals": [
+          {
+            "goal": "g-111a1c4b85",
+            "stage": "等待工程作者 · 第 1 轮"
+          },
+          {
+            "goal": "g-305d22c7a5",
+            "stage": "等待工程作者 · 第 1 轮"
+          }
+        ]
+      },
+      "box": {
+        "dirs": [],
+        "files": {}
+      }
+    },
+    "later-ready": {
+      "orders": {
+        "limit": 4,
+        "goals": [
+          {
+            "goal": "g-111a1c4b85",
+            "stage": "独审方已接件，等待实测 · 第 1 轮"
+          },
+          {
+            "goal": "g-305d22c7a5",
+            "stage": "等待工程作者 · 第 1 轮"
+          },
+          {
+            "goal": "g-68120f1a4a",
+            "stage": "等待独审 · 第 1 轮"
+          }
+        ]
+      },
+      "box": {
+        "dirs": [
+          "bc77db1095c42975324564cdf3968685484cac5a30c52a398f55b7a44b25a61a",
+          "bc77db1095c42975324564cdf3968685484cac5a30c52a398f55b7a44b25a61a/src"
+        ],
+        "files": {
+          "bc77db1095c42975324564cdf3968685484cac5a30c52a398f55b7a44b25a61a/README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+          "bc77db1095c42975324564cdf3968685484cac5a30c52a398f55b7a44b25a61a/src/title.ts": "0604baaa64fd217a7086d8a2d39dc34a114d500b8f17407a5bf3b5ccd3724f30"
+        }
+      }
+    },
+    "pair-only": {
+      "orders": {
+        "limit": 4,
+        "goals": [
+          {
+            "goal": "g-111a1c4b85",
+            "stage": "独审方已接件，等待实测 · 第 1 轮"
+          },
+          {
+            "goal": "g-305d22c7a5",
+            "stage": "独审方已接件，等待实测 · 第 1 轮"
+          },
+          {
+            "goal": "g-68120f1a4a",
+            "stage": "等待独审 · 第 1 轮"
+          }
+        ]
+      },
+      "box": {
+        "dirs": [
+          "959d97ea87ec3f1e25c3599b9d4974774c31d5d239361ec6efced9178e12a033",
+          "959d97ea87ec3f1e25c3599b9d4974774c31d5d239361ec6efced9178e12a033/src",
+          "bc77db1095c42975324564cdf3968685484cac5a30c52a398f55b7a44b25a61a",
+          "bc77db1095c42975324564cdf3968685484cac5a30c52a398f55b7a44b25a61a/src"
+        ],
+        "files": {
+          "959d97ea87ec3f1e25c3599b9d4974774c31d5d239361ec6efced9178e12a033/README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+          "959d97ea87ec3f1e25c3599b9d4974774c31d5d239361ec6efced9178e12a033/src/title.ts": "e52b6b44ce0a183dea5bf90de35b2f787c837be88f94519976166fca9bc96967",
+          "bc77db1095c42975324564cdf3968685484cac5a30c52a398f55b7a44b25a61a/README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+          "bc77db1095c42975324564cdf3968685484cac5a30c52a398f55b7a44b25a61a/src/title.ts": "0604baaa64fd217a7086d8a2d39dc34a114d500b8f17407a5bf3b5ccd3724f30"
+        }
+      }
+    },
+    "manual": {
+      "orders": {
+        "limit": 4,
+        "goals": [
+          {
+            "goal": "g-111a1c4b85",
+            "stage": "独审方已接件，等待实测 · 第 1 轮"
+          },
+          {
+            "goal": "g-305d22c7a5",
+            "stage": "独审方已接件，等待实测 · 第 1 轮"
+          },
+          {
+            "goal": "g-68120f1a4a",
+            "stage": "等待独审 · 第 1 轮"
+          }
+        ]
+      },
+      "box": {
+        "dirs": [
+          "959d97ea87ec3f1e25c3599b9d4974774c31d5d239361ec6efced9178e12a033",
+          "959d97ea87ec3f1e25c3599b9d4974774c31d5d239361ec6efced9178e12a033/src",
+          "bc77db1095c42975324564cdf3968685484cac5a30c52a398f55b7a44b25a61a",
+          "bc77db1095c42975324564cdf3968685484cac5a30c52a398f55b7a44b25a61a/src"
+        ],
+        "files": {
+          "959d97ea87ec3f1e25c3599b9d4974774c31d5d239361ec6efced9178e12a033/README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+          "959d97ea87ec3f1e25c3599b9d4974774c31d5d239361ec6efced9178e12a033/src/title.ts": "e52b6b44ce0a183dea5bf90de35b2f787c837be88f94519976166fca9bc96967",
+          "bc77db1095c42975324564cdf3968685484cac5a30c52a398f55b7a44b25a61a/README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+          "bc77db1095c42975324564cdf3968685484cac5a30c52a398f55b7a44b25a61a/src/title.ts": "0604baaa64fd217a7086d8a2d39dc34a114d500b8f17407a5bf3b5ccd3724f30"
+        }
+      }
+    }
+  },
+  "basis": {
+    "g-111a1c4b85": {
+      "order-1.json": "265b9d0b0c73f79d5319cd18641db7a952fd7e7fd2e9d51fcd53cfb7ab3638c6",
+      "trial-1.json": "7da2cb1751706527734e5262c86cbe6778266821e9d24ac7ba417bdf096e9811"
+    },
+    "g-68120f1a4a": {
+      "order-1.json": "bd0be54a9f160329bea9c08aecd0988d1d3873571a3afa5880e718ee4c39bec1",
+      "trial-1.json": "9c992244af2c0cb36bc02a8e546956bb1de6537babf2e60f83169eb27cc7222a"
+    },
+    "g-305d22c7a5": {
+      "order-1.json": "6f284c7bc4996feb225d0765ced4c64be3cbfb82d1c443ce89cf91e4e00a890a",
+      "trial-1.json": "1b6ce2a76eb9ef2cebb10fc3a6d16643a05ab4ae40612661a8864db1aa68bfbf"
+    }
+  },
+  "words": {
+    "g-111a1c4b85": "周报",
+    "g-305d22c7a5": "季报",
+    "g-68120f1a4a": "年报"
+  },
+  "changes": {
+    "g-111a1c4b85": {
+      "README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+      "src/title.ts": "0604baaa64fd217a7086d8a2d39dc34a114d500b8f17407a5bf3b5ccd3724f30"
+    },
+    "g-68120f1a4a": {
+      "README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+      "src/title.ts": "0c2370ce728ee0538a76b5f295211c2706a62c9591d76b0a5619511f1a2bbe5b"
+    },
+    "g-305d22c7a5": {
+      "README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+      "src/title.ts": "e52b6b44ce0a183dea5bf90de35b2f787c837be88f94519976166fca9bc96967"
+    }
+  },
+  "trialRefs": {
+    "g-111a1c4b85": "bc77db1095c42975324564cdf3968685484cac5a30c52a398f55b7a44b25a61a",
+    "g-68120f1a4a": "d8cee233dbca04195acad5b22ff44113bff7836b0b2b81197e92731eff28fb88",
+    "g-305d22c7a5": "959d97ea87ec3f1e25c3599b9d4974774c31d5d239361ec6efced9178e12a033"
+  },
+  "manual": {
+    "README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+    "src/title.ts": "0c2370ce728ee0538a76b5f295211c2706a62c9591d76b0a5619511f1a2bbe5b"
+  },
+  "final": {
+    "g-111a1c4b85": {
+      "order-1.json": "265b9d0b0c73f79d5319cd18641db7a952fd7e7fd2e9d51fcd53cfb7ab3638c6",
+      "trial-1.json": "7da2cb1751706527734e5262c86cbe6778266821e9d24ac7ba417bdf096e9811"
+    },
+    "g-305d22c7a5": {
+      "order-1.json": "6f284c7bc4996feb225d0765ced4c64be3cbfb82d1c443ce89cf91e4e00a890a",
+      "trial-1.json": "1b6ce2a76eb9ef2cebb10fc3a6d16643a05ab4ae40612661a8864db1aa68bfbf"
+    },
+    "g-68120f1a4a": {
+      "order-1.json": "bd0be54a9f160329bea9c08aecd0988d1d3873571a3afa5880e718ee4c39bec1",
+      "trial-1.json": "9c992244af2c0cb36bc02a8e546956bb1de6537babf2e60f83169eb27cc7222a"
+    }
+  },
+  "exercisedSources": {
+    "README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+    "src/title.ts": "82976b728b3da73f92e36f02d9b81f163f4142ece92619036b070cd2594c6cf6"
+  },
+  "independent": {
+    "README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+    "src/title.ts": "82976b728b3da73f92e36f02d9b81f163f4142ece92619036b070cd2594c6cf6"
+  },
+  "samples": {
+    "README.md": "c948157c2dd10e476595b4eb2e1c2caafa33c89435e6eae9743ceae292f0ba9a",
+    "src/title.ts": "82976b728b3da73f92e36f02d9b81f163f4142ece92619036b070cd2594c6cf6"
+  },
+  "decision": false,
+  "acceptance": false,
+  "complete": true,
+  "finish": "2026-12-29T06:55:49.197+00:00"
+}

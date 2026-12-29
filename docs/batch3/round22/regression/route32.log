@@ -1,0 +1,9 @@
+test_editor_sees_the_bound_collection_and_its_source (stage_e.test_scene_route.Connected.test_editor_sees_the_bound_collection_and_its_source) ... ok
+test_end_to_end_literal_controller_and_historical_replay (stage_e.test_scene_route.Connected.test_end_to_end_literal_controller_and_historical_replay) ... ok
+test_new_protocol_never_infers_when_unknown (stage_e.test_scene_route.Connected.test_new_protocol_never_infers_when_unknown) ... ok
+test_only_literal_nondenied_titles_can_fill_a_code (stage_e.test_scene_route.Connected.test_only_literal_nondenied_titles_can_fill_a_code) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 3.652s
+
+OK

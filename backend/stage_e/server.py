@@ -10,10 +10,8 @@ import argparse
 import json
 import mimetypes
 import os
-import queue
 import secrets
 import sys
-import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -23,32 +21,11 @@ if str(BACKEND) not in sys.path:
     sys.path.insert(0, str(BACKEND))
 
 from stage_e import routes  # noqa: E402
+from stage_e.event_stream import Hub, serve  # noqa: E402
 from stage_e.orchestrator import Workbench  # noqa: E402
 from stage_e.planner import REPO  # noqa: E402
 
 STATIC = REPO / "dist-stage-e-genui"
-
-
-class Hub:
-    def __init__(self):
-        self.subs: list[queue.Queue] = []
-        self.lock = threading.Lock()
-
-    def publish(self, rec):
-        with self.lock:
-            for q in self.subs:
-                q.put(rec)
-
-    def add(self):
-        q = queue.Queue()
-        with self.lock:
-            self.subs.append(q)
-        return q
-
-    def remove(self, q):
-        with self.lock:
-            if q in self.subs:
-                self.subs.remove(q)
 
 
 def make_handler(wb: Workbench, token: str, hub: Hub):
@@ -77,20 +54,20 @@ def make_handler(wb: Workbench, token: str, hub: Hub):
                 return False
             return secrets.compare_digest(given, token)
 
-        def _body(self) -> dict:
-            n = int(self.headers.get("Content-Length") or 0)
-            if n <= 0 or n > 1_000_000:
-                return {}
+        def _body(self) -> dict | None:
             try:
+                n = int(self.headers.get("Content-Length") or 0)
+                if n <= 0 or n > 1_000_000:
+                    return None
                 v = json.loads(self.rfile.read(n).decode("utf-8"))
-                return v if isinstance(v, dict) else {}
-            except json.JSONDecodeError:
-                return {}
+                return v if isinstance(v, dict) else None
+            except (ValueError, RecursionError):
+                return None
 
         def _static(self, path):
             rel = path.lstrip("/") or "stage-e-genui.html"
             f = (STATIC / rel).resolve()
-            if not str(f).startswith(str(STATIC.resolve())) or not f.is_file():
+            if not f.is_relative_to(STATIC.resolve()) or not f.is_file():
                 return self._send(404, {"error": "not found"})
             ctype = mimetypes.guess_type(str(f))[0] or "application/octet-stream"
             self._send(200, f.read_bytes(), ctype + ("; charset=utf-8" if ctype.startswith("text/") else ""))
@@ -105,8 +82,8 @@ def make_handler(wb: Workbench, token: str, hub: Hub):
                 return self._static(p)
             if not self._authed(q):
                 return self._send(403, {"error": "forbidden"})
-            if p == "/api/stage-e/events":
-                return self._sse()
+            if p == routes.PREFIX + "/events":
+                return serve(self, wb, hub, lambda: self._authed(q))
             try:
                 code, payload, ctype = routes.get(wb, p, (STATIC / "stage-e-genui.html").is_file())
             except KeyError:
@@ -120,29 +97,10 @@ def make_handler(wb: Workbench, token: str, hub: Hub):
             if not self._authed(q):
                 return self._send(403, {"error": "forbidden"})
             body = self._body()
+            if body is None:
+                return self._send(400, {"error": "invalid_request"})
             code, payload, _ = routes.post(wb, p, body)
             return self._send(code, payload)
-
-        def _sse(self):
-            q = hub.add()
-            try:
-                self.send_response(200)
-                self.send_header("Content-Type", "text/event-stream; charset=utf-8")
-                self.send_header("Cache-Control", "no-store")
-                self.end_headers()
-                self.wfile.write(b"event: hello\ndata: {}\n\n")
-                self.wfile.flush()
-                while True:
-                    try:
-                        rec = q.get(timeout=15)
-                        self.wfile.write(("event: change\ndata: " + json.dumps(rec, ensure_ascii=False) + "\n\n").encode("utf-8"))
-                    except queue.Empty:
-                        self.wfile.write(b": keepalive\n\n")
-                    self.wfile.flush()
-            except (BrokenPipeError, ConnectionResetError):
-                pass
-            finally:
-                hub.remove(q)
 
     return H
 
@@ -162,6 +120,7 @@ def main(argv=None):
     ap.add_argument("--port", type=int, default=8790)
     ap.add_argument("--workspace", default=str(REPO / "backend" / "data" / "stage-e-workbench"))
     ap.add_argument("--token", default=os.environ.get("STAGE_E_TOKEN"))
+    ap.add_argument("--batch2-preflight", action="store_true", help="inspect isolated port construction only")
     a = ap.parse_args(argv)
     root = Path(a.workspace)
     root.mkdir(parents=True, exist_ok=True)
@@ -175,6 +134,9 @@ def main(argv=None):
             tf.write_text(token)
             os.chmod(tf, 0o600)
     wb = Workbench(root)
+    if a.batch2_preflight:
+        from stage_e.batch2_host import preflight
+        wb.batch2_snapshot = preflight()
     from stage_e.reconcile import recover_after_restart
     recover_after_restart(wb)  # 上次进程执行中被杀的单元按 unknown 处理，不重放
     hub = Hub()

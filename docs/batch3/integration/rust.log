@@ -1,0 +1,497 @@
+   Compiling stage-e-json v0.1.0 (/opt/zhan-history/site-11/backend/stage-e-json-rust)
+   Compiling genkernel v0.1.0 (/opt/zhan-history/site-11/backend/genkernel-rust)
+warning: unused imports: `BTreeMap` and `BTreeSet`
+  --> src/kernel/kernel_types.rs:14:24
+   |
+14 | use std::collections::{BTreeMap, BTreeSet};
+   |                        ^^^^^^^^  ^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `issues_j`
+ --> src/kernel/compile_intake.rs:5:28
+  |
+5 | use super::compile_state::{issues_j, CompileState};
+  |                            ^^^^^^^^
+
+warning: unused import: `issues_j`
+ --> src/kernel/compile_graph.rs:5:28
+  |
+5 | use super::compile_state::{issues_j, CompileState};
+  |                            ^^^^^^^^
+
+warning: unused import: `BTreeSet`
+ --> src/kernel/compile_graph.rs:6:34
+  |
+6 | use std::collections::{BTreeMap, BTreeSet};
+  |                                  ^^^^^^^^
+
+warning: unused import: `issues_j`
+ --> src/kernel/compile_checks.rs:5:28
+  |
+5 | use super::compile_state::{issues_j, CompileState};
+  |                            ^^^^^^^^
+
+warning: unused import: `BTreeMap`
+ --> src/kernel/compile_plan.rs:6:24
+  |
+6 | use std::collections::{BTreeMap, BTreeSet};
+  |                        ^^^^^^^^
+
+warning: unused import: `Issue`
+  --> src/kernel.rs:22:39
+   |
+22 | pub use kernel_types::{CompileOutput, Issue, SCHEMA};
+   |                                       ^^^^^
+
+warning: field `id` is never read
+  --> src/kernel/kernel_types.rs:92:16
+   |
+91 | pub(crate) struct Capability {
+   |                   ---------- field in this struct
+92 |     pub(crate) id: String,
+   |                ^^
+   |
+   = note: `Capability` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `instruction` is never read
+   --> src/kernel/kernel_types.rs:106:16
+    |
+102 | pub(crate) struct Unit {
+    |                   ---- field in this struct
+...
+106 |     pub(crate) instruction: String,
+    |                ^^^^^^^^^^^
+    |
+    = note: `Unit` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: `genkernel` (bin "genkernel" test) generated 9 warnings (2 duplicates) (run `cargo fix --bin "genkernel" -p genkernel --tests` to apply 7 suggestions)
+warning: `genkernel` (bin "genkernel") generated 9 warnings (7 duplicates)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.00s
+     Running unittests src/main.rs (backend/genkernel-rust/target/debug/build/genkernel/782032ecb9d496c0/out/genkernel-782032ecb9d496c0)
+
+running 1 test
+test sha256::tests::known_vectors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/kernel_cli.rs (backend/genkernel-rust/target/debug/build/genkernel/e0db4672745530bd/out/kernel_cli-e0db4672745530bd)
+
+running 7 tests
+test dependency_cycle_and_missing_dependency_are_rejected ... ok
+test budget_paid_and_unknown_cost_are_enforced ... ok
+test malformed_inputs_fail_closed ... ok
+test authorization_boundaries_effects_pause_revoke_expiry_and_reserved_actions ... ok
+test execution_receipts_state_replan_and_handoff ... ok
+test seats_capabilities_review_acceptance_and_memory ... ok
+test three_different_goals_yield_three_different_structures ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+   Compiling stage-e-json v0.1.0 (/opt/zhan-history/site-11/backend/stage-e-json-rust)
+   Compiling gen-runtime v0.1.0 (/opt/zhan-history/site-11/backend/runtime-rust)
+warning: unused imports: `Json` and `self`
+ --> src/runtime.rs:7:30
+  |
+7 | pub(crate) use crate::json::{self, Json};
+  |                              ^^^^  ^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `std::collections::BTreeMap`
+ --> src/runtime.rs:8:16
+  |
+8 | pub(crate) use std::collections::BTreeMap;
+  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `std::fs`
+ --> src/runtime.rs:9:16
+  |
+9 | pub(crate) use std::fs;
+  |                ^^^^^^^
+
+warning: unused imports: `Read` and `Write`
+  --> src/runtime.rs:10:26
+   |
+10 | pub(crate) use std::io::{Read, Write};
+   |                          ^^^^  ^^^^^
+
+warning: unused imports: `SocketAddr` and `TcpStream`
+  --> src/runtime.rs:11:27
+   |
+11 | pub(crate) use std::net::{SocketAddr, TcpStream};
+   |                           ^^^^^^^^^^  ^^^^^^^^^
+
+warning: unused imports: `PathBuf` and `Path`
+  --> src/runtime.rs:12:28
+   |
+12 | pub(crate) use std::path::{Path, PathBuf};
+   |                            ^^^^  ^^^^^^^
+
+warning: unused imports: `Command` and `Stdio`
+  --> src/runtime.rs:13:31
+   |
+13 | pub(crate) use std::process::{Command, Stdio};
+   |                               ^^^^^^^  ^^^^^
+
+warning: unused imports: `Arc` and `Mutex`
+  --> src/runtime.rs:14:28
+   |
+14 | pub(crate) use std::sync::{Arc, Mutex};
+   |                            ^^^  ^^^^^
+
+warning: unused imports: `Duration`, `Instant`, `SystemTime`, and `UNIX_EPOCH`
+  --> src/runtime.rs:15:28
+   |
+15 | pub(crate) use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+   |                            ^^^^^^^^  ^^^^^^^  ^^^^^^^^^^  ^^^^^^^^^^
+
+warning: unused import: `super::*`
+ --> src/runtime/registry.rs:3:5
+  |
+3 | use super::*;
+  |     ^^^^^^^^
+
+warning: unused imports: `Read` and `Write`
+ --> src/runtime/registry.rs:7:15
+  |
+7 | use std::io::{Read, Write};
+  |               ^^^^  ^^^^^
+
+warning: unused imports: `SocketAddr` and `TcpStream`
+ --> src/runtime/registry.rs:8:16
+  |
+8 | use std::net::{SocketAddr, TcpStream};
+  |                ^^^^^^^^^^  ^^^^^^^^^
+
+warning: unused imports: `Command` and `Stdio`
+  --> src/runtime/registry.rs:10:20
+   |
+10 | use std::process::{Command, Stdio};
+   |                    ^^^^^^^  ^^^^^
+
+warning: unused imports: `Arc` and `Mutex`
+  --> src/runtime/registry.rs:11:17
+   |
+11 | use std::sync::{Arc, Mutex};
+   |                 ^^^  ^^^^^
+
+warning: unused imports: `Duration`, `Instant`, `SystemTime`, and `UNIX_EPOCH`
+  --> src/runtime/registry.rs:12:17
+   |
+12 | use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+   |                 ^^^^^^^^  ^^^^^^^  ^^^^^^^^^^  ^^^^^^^^^^
+
+warning: unused import: `self`
+ --> src/runtime/host.rs:4:19
+  |
+4 | use crate::json::{self, Json};
+  |                   ^^^^
+
+warning: unused import: `std::collections::BTreeMap`
+ --> src/runtime/host.rs:5:5
+  |
+5 | use std::collections::BTreeMap;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `Read` and `Write`
+ --> src/runtime/host.rs:7:15
+  |
+7 | use std::io::{Read, Write};
+  |               ^^^^  ^^^^^
+
+warning: unused imports: `SocketAddr` and `TcpStream`
+ --> src/runtime/host.rs:8:16
+  |
+8 | use std::net::{SocketAddr, TcpStream};
+  |                ^^^^^^^^^^  ^^^^^^^^^
+
+warning: unused imports: `PathBuf` and `Path`
+ --> src/runtime/host.rs:9:17
+  |
+9 | use std::path::{Path, PathBuf};
+  |                 ^^^^  ^^^^^^^
+
+warning: unused imports: `Command` and `Stdio`
+  --> src/runtime/host.rs:10:20
+   |
+10 | use std::process::{Command, Stdio};
+   |                    ^^^^^^^  ^^^^^
+
+warning: unused imports: `Arc` and `Mutex`
+  --> src/runtime/host.rs:11:17
+   |
+11 | use std::sync::{Arc, Mutex};
+   |                 ^^^  ^^^^^
+
+warning: unused imports: `Duration`, `Instant`, `SystemTime`, and `UNIX_EPOCH`
+  --> src/runtime/host.rs:12:17
+   |
+12 | use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+   |                 ^^^^^^^^  ^^^^^^^  ^^^^^^^^^^  ^^^^^^^^^^
+
+warning: unused imports: `Json` and `self`
+ --> src/runtime/sandbox.rs:4:19
+  |
+4 | use crate::json::{self, Json};
+  |                   ^^^^  ^^^^
+
+warning: unused import: `std::collections::BTreeMap`
+ --> src/runtime/sandbox.rs:5:5
+  |
+5 | use std::collections::BTreeMap;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `Read` and `Write`
+ --> src/runtime/sandbox.rs:7:15
+  |
+7 | use std::io::{Read, Write};
+  |               ^^^^  ^^^^^
+
+warning: unused imports: `SocketAddr` and `TcpStream`
+ --> src/runtime/sandbox.rs:8:16
+  |
+8 | use std::net::{SocketAddr, TcpStream};
+  |                ^^^^^^^^^^  ^^^^^^^^^
+
+warning: unused imports: `Command` and `Stdio`
+  --> src/runtime/sandbox.rs:10:20
+   |
+10 | use std::process::{Command, Stdio};
+   |                    ^^^^^^^  ^^^^^
+
+warning: unused imports: `Arc` and `Mutex`
+  --> src/runtime/sandbox.rs:11:17
+   |
+11 | use std::sync::{Arc, Mutex};
+   |                 ^^^  ^^^^^
+
+warning: unused imports: `Duration` and `Instant`
+  --> src/runtime/sandbox.rs:12:17
+   |
+12 | use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+   |                 ^^^^^^^^  ^^^^^^^
+
+warning: unused import: `self`
+ --> src/runtime/process.rs:4:19
+  |
+4 | use crate::json::{self, Json};
+  |                   ^^^^
+
+warning: unused import: `std::fs`
+ --> src/runtime/process.rs:6:5
+  |
+6 | use std::fs;
+  |     ^^^^^^^
+
+warning: unused imports: `SocketAddr` and `TcpStream`
+ --> src/runtime/process.rs:8:16
+  |
+8 | use std::net::{SocketAddr, TcpStream};
+  |                ^^^^^^^^^^  ^^^^^^^^^
+
+warning: unused imports: `SystemTime` and `UNIX_EPOCH`
+  --> src/runtime/process.rs:12:36
+   |
+12 | use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+   |                                    ^^^^^^^^^^  ^^^^^^^^^^
+
+warning: unused import: `std::collections::BTreeMap`
+ --> src/runtime/invoke.rs:5:5
+  |
+5 | use std::collections::BTreeMap;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `Read` and `Write`
+ --> src/runtime/invoke.rs:7:15
+  |
+7 | use std::io::{Read, Write};
+  |               ^^^^  ^^^^^
+
+warning: unused imports: `SocketAddr` and `TcpStream`
+ --> src/runtime/invoke.rs:8:16
+  |
+8 | use std::net::{SocketAddr, TcpStream};
+  |                ^^^^^^^^^^  ^^^^^^^^^
+
+warning: unused import: `PathBuf`
+ --> src/runtime/invoke.rs:9:23
+  |
+9 | use std::path::{Path, PathBuf};
+  |                       ^^^^^^^
+
+warning: unused imports: `Command` and `Stdio`
+  --> src/runtime/invoke.rs:10:20
+   |
+10 | use std::process::{Command, Stdio};
+   |                    ^^^^^^^  ^^^^^
+
+warning: unused imports: `Arc` and `Mutex`
+  --> src/runtime/invoke.rs:11:17
+   |
+11 | use std::sync::{Arc, Mutex};
+   |                 ^^^  ^^^^^
+
+warning: unused imports: `SystemTime` and `UNIX_EPOCH`
+  --> src/runtime/invoke.rs:12:36
+   |
+12 | use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+   |                                    ^^^^^^^^^^  ^^^^^^^^^^
+
+warning: unused import: `std::collections::BTreeMap`
+ --> src/runtime/carriers.rs:5:5
+  |
+5 | use std::collections::BTreeMap;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `std::fs`
+ --> src/runtime/carriers.rs:6:5
+  |
+6 | use std::fs;
+  |     ^^^^^^^
+
+warning: unused import: `PathBuf`
+ --> src/runtime/carriers.rs:9:23
+  |
+9 | use std::path::{Path, PathBuf};
+  |                       ^^^^^^^
+
+warning: unused imports: `Command` and `Stdio`
+  --> src/runtime/carriers.rs:10:20
+   |
+10 | use std::process::{Command, Stdio};
+   |                    ^^^^^^^  ^^^^^
+
+warning: unused imports: `Arc` and `Mutex`
+  --> src/runtime/carriers.rs:11:17
+   |
+11 | use std::sync::{Arc, Mutex};
+   |                 ^^^  ^^^^^
+
+warning: unused imports: `SystemTime` and `UNIX_EPOCH`
+  --> src/runtime/carriers.rs:12:36
+   |
+12 | use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+   |                                    ^^^^^^^^^^  ^^^^^^^^^^
+
+warning: unused import: `self`
+ --> src/runtime/builtin.rs:4:19
+  |
+4 | use crate::json::{self, Json};
+  |                   ^^^^
+
+warning: unused import: `std::collections::BTreeMap`
+ --> src/runtime/builtin.rs:5:5
+  |
+5 | use std::collections::BTreeMap;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `Read` and `Write`
+ --> src/runtime/builtin.rs:7:15
+  |
+7 | use std::io::{Read, Write};
+  |               ^^^^  ^^^^^
+
+warning: unused imports: `SocketAddr` and `TcpStream`
+ --> src/runtime/builtin.rs:8:16
+  |
+8 | use std::net::{SocketAddr, TcpStream};
+  |                ^^^^^^^^^^  ^^^^^^^^^
+
+warning: unused imports: `PathBuf` and `Path`
+ --> src/runtime/builtin.rs:9:17
+  |
+9 | use std::path::{Path, PathBuf};
+  |                 ^^^^  ^^^^^^^
+
+warning: unused imports: `Command` and `Stdio`
+  --> src/runtime/builtin.rs:10:20
+   |
+10 | use std::process::{Command, Stdio};
+   |                    ^^^^^^^  ^^^^^
+
+warning: unused imports: `Arc` and `Mutex`
+  --> src/runtime/builtin.rs:11:17
+   |
+11 | use std::sync::{Arc, Mutex};
+   |                 ^^^  ^^^^^
+
+warning: unused imports: `Duration`, `SystemTime`, and `UNIX_EPOCH`
+  --> src/runtime/builtin.rs:12:17
+   |
+12 | use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+   |                 ^^^^^^^^           ^^^^^^^^^^  ^^^^^^^^^^
+
+warning: unused import: `invoke::*`
+  --> src/runtime.rs:29:5
+   |
+29 | use invoke::*;
+   |     ^^^^^^^^^
+
+warning: `gen-runtime` (lib test) generated 56 warnings (56 duplicates)
+warning: `gen-runtime` (lib) generated 56 warnings (run `cargo fix --lib -p gen-runtime` to apply 56 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.96s
+     Running unittests src/lib.rs (backend/runtime-rust/target/debug/build/gen-runtime/10cc4ea271c2fe6b/out/gen_runtime-10cc4ea271c2fe6b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (backend/runtime-rust/target/debug/build/gen-runtime/377212f5415cc423/out/gen_runtime-377212f5415cc423)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (backend/runtime-rust/target/debug/build/gen-runtime/81054a43a0ebac0c/out/integration-81054a43a0ebac0c)
+
+running 14 tests
+test catalog_reports_tiers_honestly ... ok
+test concurrency_limit ... ok
+test container_and_vm_are_honestly_unavailable ... ok
+test admission_watermarks_and_authorization ... ok
+test idempotency_and_unknown_not_replayed ... ok
+test function_tier_real_and_confined ... ok
+test module_tier_real_process_in_bwrap ... ok
+test circuit_breaker_opens_after_consecutive_failures ... ok
+test output_is_capped ... ok
+test parallel_invocations_do_not_corrupt_state ... ok
+test command_tier_sandbox_boundaries ... ok
+test memory_limit_kills ... ok
+test service_tier_real_http_and_recycled ... ok
+test timeout_kills_whole_tree ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.39s
+
+   Doc-tests gen_runtime
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling stage-e-json v0.1.0 (/opt/zhan-history/site-11/backend/stage-e-json-rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.62s
+     Running unittests src/lib.rs (backend/stage-e-json-rust/target/debug/build/stage-e-json/e297d8f5f0cae315/out/stage_e_json-e297d8f5f0cae315)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/json_contract.rs (backend/stage-e-json-rust/target/debug/build/stage-e-json/debdebda298459d2/out/json_contract-debdebda298459d2)
+
+running 6 tests
+test integer_precision_beyond_2_53 ... ok
+test scientific_notation_is_float_not_integer ... ok
+test overflow_and_illegal_numbers_rejected ... ok
+test negative_numbers ... ok
+test strings_and_facades_roundtrip ... ok
+test strict_structure ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests stage_e_json
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

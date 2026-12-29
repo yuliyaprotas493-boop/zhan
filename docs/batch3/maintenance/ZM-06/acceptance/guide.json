@@ -1,0 +1,43 @@
+{
+  "title": "绽的本机使用说明",
+  "wish": "把「私有终端」统一改成「仅本人可见的终端」。",
+  "revision": "09b61bf7e4e8425b067b0b855321beb1bdca6f79",
+  "before": "私有终端",
+  "after": "仅本人可见的终端",
+  "files": {
+    "README.md": {
+      "path": "docs/batch3/maintenance/README-project.md",
+      "original": "05753a99bca967888946d6059d14d4b0fa8de1cee1e2fa3d42f3bfdcc959bae9",
+      "expected": "6baca654faa59dec801bb71f11f30fe2c53cfe620d0414c2ddc820a0fb70c8dd",
+      "offsets": [
+        257,
+        1011,
+        3099,
+        7336
+      ]
+    },
+    "maintenance/README.md": {
+      "path": "docs/batch3/maintenance/README.md",
+      "original": "08a4d28c5c8ee7d4cd11e4c07511ec3275d66154a61e588023e79a9a53cba6bc",
+      "expected": "08a4d28c5c8ee7d4cd11e4c07511ec3275d66154a61e588023e79a9a53cba6bc",
+      "offsets": []
+    },
+    "maintenance/ZM-05/README.md": {
+      "path": "docs/batch3/maintenance/ZM-05/README.md",
+      "original": "be56809f64bd3f159d513fcf538dc00850249b0d0b654564085d53be206d18ac",
+      "expected": "2cb6f9faf985435e228755551064207e3fc5e80b3d9163d3f264ec38892ffdb1",
+      "offsets": [
+        1042
+      ]
+    },
+    "maintenance/ZM-05/acceptance/README.md": {
+      "path": "docs/batch3/maintenance/ZM-05/acceptance/README.md",
+      "original": "4c5ecb7ae67692143eda437f631898939d81f6a33eb4a0369c18641c9449bd84",
+      "expected": "4cecfcbd6b2a20d482be428621337374294cbd23f46910bba217b52bc0c1edbb",
+      "offsets": [
+        339,
+        2300
+      ]
+    }
+  }
+}

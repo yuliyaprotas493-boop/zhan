@@ -1,0 +1,4 @@
+src/stage-e-genui/v9/Wishes.tsx:241-244
+src/stage-e-genui/v9/IdeaOrders.tsx:75-80
+src/stage-e-genui/v9/IdeaOrders.tsx:93-110
+src/stage-e-genui/v9/IdeaOrders.tsx:145-157

@@ -1,0 +1,12 @@
+628a07ac24ac2558d1f4a119271c91c53af350e4 Chromium 156.0.8078.79
+中断时的操作 ['launch', 'deliberations', 'events'] 拦截 []
+Traceback (most recent call last):
+  File "scripts/test_zhan_project_switch.py", line 310, in <module>
+    exercise(opts.app.resolve(),Path(tmp),browser,opts.output)
+  File "scripts/test_zhan_project_switch.py", line 234, in exercise
+    first=selection(w,source,keys,out)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "scripts/test_zhan_project_switch.py", line 153, in selection
+    assert w.posts==["launch","deliberations","events"] and not w.reads
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

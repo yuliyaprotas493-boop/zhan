@@ -1,0 +1,15 @@
+test_real_competing_quota (edges.Edges.test_real_competing_quota) ... 工程数据目录　/opt/zhan-history/site-10/z15-integrator-replay/tmp/tmpixfh02mo/zhan-projects-e8b1fb58efad080bac012debca21bd36554f4aa8b4442a713860296e48d575d5/3338f898b1d504eaaace9b5480ff80b3e88dc8ca0f923784b6865a803f87c4dc/project
+工程数据目录　/opt/zhan-history/site-10/z15-integrator-replay/tmp/tmpixfh02mo/zhan-projects-e8b1fb58efad080bac012debca21bd36554f4aa8b4442a713860296e48d575d5/3338f898b1d504eaaace9b5480ff80b3e88dc8ca0f923784b6865a803f87c4dc/project
+ok
+test_stale_workspace_and_lost_ack (edges.Edges.test_stale_workspace_and_lost_ack) ... 工程数据目录　/opt/zhan-history/site-10/z15-integrator-replay/tmp/tmpflgzvpph/zhan-projects-6e81f7bb63fd704855c9e03bac23713e38dfda04103284ec94fdd632ae459ce7/1de69af9eabcfde00cfa502bedfc8f91d9a08108548ac2a781ee3be38337666e/project
+工程数据目录　/opt/zhan-history/site-10/z15-integrator-replay/tmp/tmpflgzvpph/zhan-projects-6e81f7bb63fd704855c9e03bac23713e38dfda04103284ec94fdd632ae459ce7/1de69af9eabcfde00cfa502bedfc8f91d9a08108548ac2a781ee3be38337666e/project
+工程数据目录　/opt/zhan-history/site-10/z15-integrator-replay/tmp/tmpflgzvpph/zhan-projects-6e81f7bb63fd704855c9e03bac23713e38dfda04103284ec94fdd632ae459ce7/1de69af9eabcfde00cfa502bedfc8f91d9a08108548ac2a781ee3be38337666e/project
+ok
+test_program_pair (edges.Edges.test_program_pair) ... ok
+test_seal_outside_commit (edges.Edges.test_seal_outside_commit) ... 工程数据目录　/opt/zhan-history/site-10/z15-integrator-replay/tmp/tmpwna3baq9/zhan-projects-96aaeb5139a118ca3ea41efa5a42d9252aed79d1aab4ff13881306d32f5669e6/b1724cf821420fc8db259c4f7dea251ab925788a0b6c4e1b6575c73dd4187e72/project
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 86.914s
+
+OK

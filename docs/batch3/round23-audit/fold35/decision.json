@@ -1,0 +1,9 @@
+{
+  "record": {
+    "decision": "pass",
+    "evidence": "0b57c04a36208ccc3ae30cb0c168d17256a523bc9bc80d1ac082113009419e1c",
+    "reason": "独立本机复核第12题。基线不能收起。重放一次真实决策，仅常驻 BOT 分组加入原生折叠。单独编译打包后 Chromium 390 视口收起，后组间距从1003缩为79像素，可进入后组档案，返回再展开14人原名单全部恢复，无写请求。撤销补丁还原36份原文，重新应用与本次提案一致。非用户签收。",
+    "request": "2af914ecc5860468c37a27fdcee39849da233eae544baf5a4ac10a917c445e74"
+  },
+  "signature": "004944dc153d60499cb998ea1e516ede7abecae5cd1cfd5d265b8d73968011a5b3640fa5ed8ba0b866c4b6933d119ebd32d44e20d7c2e1be2519149ca2dfd40b"
+}

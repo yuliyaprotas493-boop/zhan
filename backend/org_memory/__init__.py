@@ -1,0 +1,1 @@
+"""Permission-scoped organizational memory."""

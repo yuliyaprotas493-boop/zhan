@@ -1,0 +1,77 @@
+{
+  "check": {
+    "bundle": {
+      "artifact_digest": "ed521d899fc1b404bc1cfdef77fd2cfd386d61d8dc988d0e72e4132d7cbfdf2e",
+      "candidate_ref": "4d9f69fbc41ff2395faeb6bdc799435473f97237d43df4323d8e62a53d4073db",
+      "contract_ref": "a24d1c1637c9f35498d6c3a2af084a96c27a8b3de711cf0c21a1de2942181153",
+      "evidence_refs": [
+        "f591d2897e304aecf8fb719d7fe065383e922fc631fd25cdefc3cc97f72ffdad"
+      ],
+      "history_ref": "1108b868fce05068a37f06dfe8a00c6a6c42b7812d2f327cb7d56e8c8d46f722",
+      "manifest_ref": "451834ee75a50691d2324a72eb73e24d396c51a397da76f42de9609c0134389b"
+    },
+    "inputs": [
+      {
+        "ref": "21680a49923e32a000aebd5ad8b4f97894775049e35b56ce3a48fb2c7a4dc4d9",
+        "sha256": "ae0492dd46c410fbc33ae419156370a353bb126e3851e1fe17bba892e2e667c5",
+        "size": 132
+      },
+      {
+        "ref": "708b7379388835d1c7eae4181db4dcbfbe9dc67f8375a8d9896de3775545c7d2",
+        "sha256": "c26777750d221ac187eeca8b4bb75e97f18dce36bb9c927999338f38abf29c3a",
+        "size": 132
+      },
+      {
+        "ref": "7e10ac144708c32cb0f045b725b1d03c4b932b32a7bb4787bf09b6a5094a0358",
+        "sha256": "0111a8b599eb4c301d74ba8b29ffe719b6c417ed8b11771d929e12275ea5d756",
+        "size": 135
+      },
+      {
+        "ref": "01100cc38a950f4d3789a0315efa1468182c0692cceee9a93c34dbe48e51f4f3",
+        "sha256": "0bac33a78162e3da4c498b9e0c7beccde49c2a669237dd37e191e2d02989f95d",
+        "size": 128
+      },
+      {
+        "ref": "3bb5883e9a6245dead622d8dbc7f9eee8f9cd3fe6cccd39543c91bf521b6bb8b",
+        "sha256": "9a8e558637e339e78ebc53a44139fb53cef9cfc36fc9e9df32290e5e9c79a060",
+        "size": 75
+      }
+    ],
+    "key": {
+      "attempt_id": "g-7bc245b101.index.a1",
+      "goal_id": "g-7bc245b101",
+      "invocation_id": "i-bfb4a65bd26f4ac18176f86fd0e27e79",
+      "org_id": "org_084479936ad04a96a258fad14003ecf2",
+      "project_id": "p-c8967851dfbb2babdd4d614e",
+      "revision": 1,
+      "unit_id": "index"
+    },
+    "method": "costs.python-integer-window.v1",
+    "output_sha256": "d006d69e215b5b773ab3cf5d9dbf5a24da47c2d3ac9d484c53a55f3c77b3267a",
+    "receipt_sha256": "cd2e10452574d2ca8bc24f595aa331bf54602e39c66cef0d55fc5fc625476294"
+  },
+  "check_ref": "d1cbbff8756858c10cf05212556151de2acc5cf998b4f64f8f064874777380b1",
+  "clauses": {
+    "content": {
+      "constraints": [],
+      "text": "按预算逐月核对一次性费用、月费与退出费之和，保留超支和并列结果。"
+    }
+  },
+  "output": [
+    "work/g-7bc245b101/COSTS.json"
+  ],
+  "plan_ref": "6d1ed3f4e556a15ff58841682c4adbecfe082bc05780665a9df1106a543d458b",
+  "protocol": "zhan.inventory.approval.v1",
+  "public_key": "d9f344f9096e5713da1b046a5d6306be6717f5c8dfb3d5e1bbb72026c1b67fdd",
+  "reviewer": {
+    "family": "gpt-6",
+    "instance": "r20-independent-audit",
+    "member": "mem_r20_independent_audit"
+  },
+  "scope": {
+    "org_id": "org_084479936ad04a96a258fad14003ecf2",
+    "project_id": "p-c8967851dfbb2babdd4d614e",
+    "project_root_digest": "e7185479ab266c11c51529cae5dfe8698ba5e82deacab915c2166aec45d44b12"
+  },
+  "signing_means": "I independently verified this exact inventory candidate and approve it. This does not constitute user acceptance."
+}

@@ -1,0 +1,37 @@
+test_concurrent_stop_cannot_be_overwritten (stage_e.test_project_continuation.JournalChecks.test_concurrent_stop_cannot_be_overwritten) ... ok
+test_reading_does_not_create_or_start (stage_e.test_project_continuation.JournalChecks.test_reading_does_not_create_or_start) ... ok
+test_report_alone_is_never_a_return (stage_e.test_project_continuation.JournalChecks.test_report_alone_is_never_a_return) ... ok
+test_revocation_and_mismatched_identity_deny (stage_e.test_project_continuation.JournalChecks.test_revocation_and_mismatched_identity_deny) ... ok
+test_scope_is_single_and_withdrawal_fences_old_work (stage_e.test_project_continuation.JournalChecks.test_scope_is_single_and_withdrawal_fences_old_work) ... ok
+test_terminal_observation_cannot_change_the_authorization (stage_e.test_project_continuation.JournalChecks.test_terminal_observation_cannot_change_the_authorization) ... ok
+test_lease_and_live_scope (stage_e.test_continued_authority_qa.Draining.test_lease_and_live_scope) ... ok
+test_old_observation_and_invalid_report (stage_e.test_continued_authority_qa.Draining.test_old_observation_and_invalid_report) ... ok
+test_reopen_old_stop_and_restart (stage_e.test_continued_authority_qa.Draining.test_reopen_old_stop_and_restart) ... WARNING:root:Continuing project needs a check (Mismatch)
+ok
+test_stop_drains_and_counts_final_write (stage_e.test_continued_authority_qa.Draining.test_stop_drains_and_counts_final_write) ... ok
+test_contended_registered_project_returns_to_personal_with_no_new_order (stage_e.test_workspace_switch.WorkspaceSwitch.test_contended_registered_project_returns_to_personal_with_no_new_order) ... ok
+test_local_shelf_requires_active_launcher_and_current_personal_grant (stage_e.test_workspace_switch.WorkspaceSwitch.test_local_shelf_requires_active_launcher_and_current_personal_grant) ... ok
+test_only_explicit_order_spends_quota_and_survives_cold_restart (stage_e.test_workspace_switch.WorkspaceSwitch.test_only_explicit_order_spends_quota_and_survives_cold_restart) ... WARNING:root:Development work stopped for g-137021e262 (Refusal)
+ok
+test_pending_shelf_access_cannot_outlive_shutdown (stage_e.test_workspace_switch.WorkspaceSwitch.test_pending_shelf_access_cannot_outlive_shutdown) ... ok
+test_personal_grant_cannot_be_restored_by_returning (stage_e.test_workspace_switch.WorkspaceSwitch.test_personal_grant_cannot_be_restored_by_returning) ... ok
+test_switch_drains_readers_and_rejects_second_confirmation (stage_e.test_workspace_switch.WorkspaceSwitch.test_switch_drains_readers_and_rejects_second_confirmation) ... ok
+test_two_admitted_confirmations_report_one_conflict (stage_e.test_workspace_switch.WorkspaceSwitch.test_two_admitted_confirmations_report_one_conflict)
+Both pass request admission before either begins a workspace switch. ... ok
+test_default_xdg_hidden_parent_keeps_original_name_limits (stage_e.test_project_shelf.ProjectShelf.test_default_xdg_hidden_parent_keeps_original_name_limits) ... ok
+test_exact_limits_and_second_publication_leave_first_unchanged (stage_e.test_project_shelf.ProjectShelf.test_exact_limits_and_second_publication_leave_first_unchanged) ... ok
+test_foreign_marker_links_drift_and_incomplete_data (stage_e.test_project_shelf.ProjectShelf.test_foreign_marker_links_drift_and_incomplete_data) ... ok
+test_metadata_only_validates_limits_path_tree_and_independent_grants (stage_e.test_project_shelf.ProjectShelf.test_metadata_only_validates_limits_path_tree_and_independent_grants) ... ok
+test_no_writes_on_stale_expired_or_mismatched_confirmation (stage_e.test_project_shelf.ProjectShelf.test_no_writes_on_stale_expired_or_mismatched_confirmation) ... ok
+test_parallel_confirmation_has_one_durable_registration (stage_e.test_project_shelf.ProjectShelf.test_parallel_confirmation_has_one_durable_registration) ... ok
+test_preview_registration_and_restart_are_read_only_until_confirmed (stage_e.test_project_shelf.ProjectShelf.test_preview_registration_and_restart_are_read_only_until_confirmed) ... ok
+test_real_ledger_survives_reopen_and_cannot_reset_on_partial_loss (stage_e.test_project_shelf.ProjectShelf.test_real_ledger_survives_reopen_and_cannot_reset_on_partial_loss) ... ok
+test_revocation_and_interruption_before_publication (stage_e.test_project_shelf.ProjectShelf.test_revocation_and_interruption_before_publication) ... ok
+test_only_public_step_and_round_and_no_grant (stage_e.test_pending_progress.WorkProgress.test_only_public_step_and_round_and_no_grant) ... ok
+test_revision_requires_verified_previous_trial (stage_e.test_pending_progress.WorkProgress.test_revision_requires_verified_previous_trial) ... ok
+test_revocation_during_read_wins (stage_e.test_pending_progress.WorkProgress.test_revocation_during_read_wins) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 335.067s
+
+OK

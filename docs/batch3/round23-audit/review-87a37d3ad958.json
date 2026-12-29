@@ -1,0 +1,81 @@
+{
+  "acceptance": [
+    "收起后只有该组内容隐藏，其他组可以继续操作。",
+    "再次展开，内容次序与原来一致。"
+  ],
+  "baseline": "d70dfe92b8cd36aac0d9ccc5081b4d5040a46a18d33ae0b082c97406f03565de",
+  "check": {
+    "authorship": {
+      "calls": [
+        {
+          "context": "412d5bfd16df2077db9294e3d7d4cfd52cd609b9be974a189bc5e50f90c7b022",
+          "fact": "fact_4926ec4d09334194820aa0f02759fa6b",
+          "order": "2173d3afd9244b188e028db266b99e9fea641de4ce991b99e792432224b1887c",
+          "receipt": "c1684b39223f7001ad9ba6fda83cad1e0292f270b671022670fc407e2dcc151a",
+          "sha256": "b6fd2811ebb66a4c681b65ddc358af66acc2417f7e6d5d1ad6a651d1c07826e7",
+          "tokens": 227,
+          "unit": "proposal-1-1"
+        }
+      ],
+      "decision": "770700ba9557e40b92e9416a9c4fd445e53f165e7ef117b174700c5cec946676",
+      "independentEvidence": "0b57c04a36208ccc3ae30cb0c168d17256a523bc9bc80d1ac082113009419e1c",
+      "mandate": "d06a2932b343ed4ca7e90b577f18936bfe362d310265b61b7ba20496d2d7fc46",
+      "trial": "2af914ecc5860468c37a27fdcee39849da233eae544baf5a4ac10a917c445e74"
+    },
+    "bundle": {
+      "artifact_digest": "0f0b1e8957c7398bc2cc6c4fcb5ca0f471aba38b766aaf5f462d297e50da6edb",
+      "candidate_ref": "4a993d5d4eb87259e33b6ac6ac211faa7b82bc851fb4a429be1a1ea8d1694961",
+      "contract_ref": "5154a6d3a7a6be49069f7b629b423ae878d6d17fbfcda823e1a8068c704891ba",
+      "evidence_refs": [
+        "93ae85bf79f845c813e580bfac3c6ea4e4046b03e780e1b916de7e0baebe8574"
+      ],
+      "history_ref": "1c8ff84f70da2e7ff9c47cfa0aaefae1e194558a682e42ac1685d37db89a5fb4",
+      "manifest_ref": "bf00914a608a5e1d259a038c2f3f14b39af124f9636ed13b13d9baa357c6a697"
+    },
+    "inputs": [
+      {
+        "ref": "ccbf39e091ec265c3f3a2c11acf3b71b3fd07b8b92e4fa3c066b74438720bf2b",
+        "sha256": "30564689c0d2e6dbc2c0cabc3cb6c41fb08ca069047dde741b83e5a3cc1e3727",
+        "size": 5181
+      }
+    ],
+    "key": {
+      "attempt_id": "g-5a7e4ef8c8.file-1.a1",
+      "goal_id": "g-5a7e4ef8c8",
+      "invocation_id": "i-14ce59e578034a7399771844dc836d20",
+      "org_id": "org_f71a69bac1104a679e41e9f1d29db6f1",
+      "project_id": "p-2b91fe10b2e21bc48cbbae75",
+      "revision": 1,
+      "unit_id": "file-1"
+    },
+    "method": "changes.python-literal-splice.v1",
+    "output_sha256": "c15d725952ea80cbf875e07320657fc0def8e0cb25179a0aa01059b7453fdd3d",
+    "receipt_sha256": "521dc4587564a24fb48cefed3a5b83b1bedeac092d3a92f93496172c1eb1fd06"
+  },
+  "check_ref": "bc6cf49b7c4839cfc43d3ce8320ecd5461a3a01bd3bcc618c082b6e7b3911055",
+  "clauses": {
+    "content": {
+      "constraints": [],
+      "text": "核验指定文件及授权操作的输出摘要"
+    }
+  },
+  "original": "成员名册里常驻 BOT 那一长串太占地方了，能不能让我把这一组收起来，需要时再展开看？",
+  "output": [
+    "work/g-5a7e4ef8c8/candidate/src/stage-e-genui/v9/MemberDirectory.tsx"
+  ],
+  "plan_ref": "fcd23ff6ea1c2c80165ce0594b1b40d7308a8d37145815d261ccd6931623422a",
+  "protocol": "zhan.development.approval.v1",
+  "public_key": "ebc62caf906348d434189c724cbe2c4e3da5fb8221fd6a2d5661da400defe969",
+  "reviewer": {
+    "family": "gpt-6",
+    "instance": "r23-independent-audit-fold35",
+    "member": "mem_r23_audit_fold35"
+  },
+  "scope": {
+    "org_id": "org_f71a69bac1104a679e41e9f1d29db6f1",
+    "project_id": "p-2b91fe10b2e21bc48cbbae75",
+    "project_root_digest": "d1b8fc4b01775cc1e247a182646c55be36212b4681ab135a313556a8da5891a0"
+  },
+  "signing_means": "I independently checked the trial, its evidence and the exact written change against this goal. This is not user acceptance.",
+  "trial": "2af914ecc5860468c37a27fdcee39849da233eae544baf5a4ac10a917c445e74"
+}

@@ -1,0 +1,28 @@
+3f44a5f43d927a519e400240c518dd72523f984c 3fee44d52f1207bbc3d3d1c83219864fa1d24bb584eeea2afa533c0dae0c0c02 223 files and manifest matched
+Authorized g-3bdb74d2b5 source fa8913b6dd236538a151ab691033845bb4cfe5a89c7be69dcd9b06c8d7973401 wish 25ae13920cd8c182991588de5d0eebf2d8374f5c81f0413efe67b45fa07ef10b mandate ad01e32354290eb4d04a05f630ec2843101b8b49b28114a8863f08b2372aca18 seats 7
+Verified 36 files 87f44477a7b50bc913c79439b01b572b52e7801b
+Settled proposal-1-1 decision 225 a10790591090a64c3ea8278ab71ca66f7f2afda5b0d6159a1792ebb4d3fd9e68
+proposal-1-1 request 769120a947545fbeea68b447c460d44c1902a84e0463ae5debcd67666ee1f114 response a570db965e4adc396fcb58ff6b25c166efae2ef93ddc25b05d86b105ab361cc4
+Settled proposal-1-2 architecture 764 10f7d09ddc6477801f0adce5eaf5f091d277370ae0731bb6c07e2674160f20db
+proposal-1-2 request dd28dc2074b18a94c9bc9482a83a1fe6fa9a609b9a7acf595b5fa14d6c9e958c response 4589066edd675f1580f51776b5f9816a30ab2bb3efee69450ed4b10777f002ab
+Settled proposal-1-3 engineering 903 42e58db4887ba89aabcf7572b307dac4630117bff5df500749d7f440186d8d52
+proposal-1-3 request 6dccb4f6ff56aa1567fa89905d3a4824e4bb1a79db7559057c207b7c1290d25f response 95ad05ec6a5b1b2b3f68f80e6105043dbe6031ce23e59476d271dcd017403ae4
+Settled proposal-1-4 engineering 1003 48e68c82ccacc42977b6fcb296b65c16be8f68dea3dd08e6f23b5dc8c0116efc
+proposal-1-4 request c1b81ebbd11f51939d8a23701711dd4bca32e3aea257ef2689a127c11c5e63c6 response 77fadb92f4713199cd372e1322fcf244cb6d3bf2d7e046b3d6deb19bf5f5a7fd
+Stopped ValueError 仅预检 1/1 份文件的语法和声明。
+src/stage-e-genui/v9/SpaceViews.tsx:209:18 TS1005 核对缺少的符号和配对括号。
+src/stage-e-genui/v9/SpaceViews.tsx:212:17 TS1381 检查多余的右花括号。
+src/stage-e-genui/v9/SpaceViews.tsx:212:18 TS1381 检查多余的右花括号。
+src/stage-e-genui/v9/SpaceViews.tsx:212:19 TS1382 请核对此处语法和相邻语句。
+local_author.py 263 propose
+action_author.py 171 plan
+surface_author.py 134 plan
+surface_author.py 97 _implement
+guided_author.py 142 _validate
+local_author.py 56 _require
+Usage proposal-1-1 prompt 185 completion 40
+Usage proposal-1-2 prompt 630 completion 134
+Usage proposal-1-3 prompt 762 completion 141
+Usage proposal-1-4 prompt 861 completion 142
+Limits 12 calls 49152 tokens. Unknown usage 0
+Settled 4 calls 2895 tokens, zero pending. No trial, review, file, approval or acceptance.

@@ -1,0 +1,17 @@
+{
+  "git_sources": {
+    "README.md": "docs/batch3/maintenance/README-project.md",
+    "backend/members/studio.py": "backend/members/studio.py",
+    "backend/stage_e/continued_projects.py": "backend/stage_e/continued_projects.py",
+    "backend/stage_e/personal_intake.py": "backend/stage_e/personal_intake.py",
+    "backend/stage_e/project_commission.py": "backend/stage_e/project_commission.py",
+    "backend/stage_e/project_continuation.py": "backend/stage_e/project_continuation.py",
+    "backend/stage_e/project_server.py": "backend/stage_e/project_server.py",
+    "backend/stage_e/workspace_switch.py": "backend/stage_e/workspace_switch.py",
+    "start.py": "scripts/zhan_project.py"
+  },
+  "manifest_sha256": "6f5dc343f9935a9cb91793c9ae2bfe16a88bd6e18679f0ac5162308de9bce4dc",
+  "revision": "d835f7422de438bc3fedb5a1ecad5baf85ceb10c",
+  "zip_and_installation_files": 259,
+  "zip_sha256": "c62238e8c4fa1591f40e5b111fa43bc854ccbcd923da0580adbc48c6932edb8b"
+}

@@ -1,0 +1,17 @@
+{
+  "run": "desk-1",
+  "width": 1280,
+  "revision": "81fa78b6fb5dcfa46258c802775362b256819b6a",
+  "archiveSha256": "9240701914e1d38ab384ce040b0e96ce6fd81d7b2f89be47069d04c03b85f76e",
+  "scriptSha256": "dd32ccdf6696e3b3c1581a5ef7185d6a38084b2e5c6e3bd79fac0bd01387d919",
+  "source": "依据调试终端输出另录，与验收脚本自动生成的 result.json 分开。",
+  "status": "cancelled-before-app",
+  "reason": "手机用例已记录问题。集成方通知停止本版桌面补测，改用后续修复版。",
+  "trace": ["verified ZIP; file count 261", "desk-1 fresh-fixtures {}", "receive.py 731 run.run()", "receive.py 688 browser=pw.chromium.launch(...)", "KeyboardInterrupt"],
+  "wrapperExit": 254,
+  "endUTC": "2026-12-29T07:17:27Z",
+  "screenshots": 0,
+  "applicationSessions": 0,
+  "ordersIssued": 0,
+  "temporaryDirectoryGone": true
+}

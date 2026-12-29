@@ -1,0 +1,15 @@
+{
+  "action": "download",
+  "title": "查找内容相同的文件",
+  "width": 1366,
+  "posts": [],
+  "chromium": "156.0.8078.79",
+  "goal": "g-9f17759d62",
+  "phase": "独审与核验已通过，可以查看交付\n交付进度 100%",
+  "artifacts": {
+    "DUPLICATES.json": "b2e650c4985a0963f6fc24efb2d271f1d5668a4a473c2ea18ff82d4408264b7f"
+  },
+  "closedNs": 1798378929015545366,
+  "dialogs": [],
+  "external": 0
+}

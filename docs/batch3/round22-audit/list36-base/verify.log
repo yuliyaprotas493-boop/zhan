@@ -1,0 +1,4 @@
+Clean 77bedf6 V9 tree 36 files
+backend/core-rust/target/release/console-core 08550268cb3af154f1b84e8a6477167cca2e048c4fcf3acdb1cd5dd61e061bfd
+backend/genkernel-rust/target/release/genkernel 2a8fc9ec38ca586bad282b2b6bf328eaad64056eab24f02f9b3314bcdc2564b9
+backend/runtime-rust/target/release/gen-runtime 54f0e6c1eee0344b4c30b917d02c58331bfd2913a64ddfa54f65103030e61b14

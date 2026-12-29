@@ -1,0 +1,21 @@
+{
+  "sha256": "9240701914e1d38ab384ce040b0e96ce6fd81d7b2f89be47069d04c03b85f76e",
+  "revision": "81fa78b6fb5dcfa46258c802775362b256819b6a",
+  "before": "只做规定文字的统一替换时",
+  "after": "想把几个文件里的同一段文字全部换成另一段时",
+  "wish": "帮我把安装说明里拗口的叫法换掉，其他内容不动。",
+  "files": {
+    "README.md": {
+      "path": "zhan-project/README.md",
+      "source": "3ac0167c4b8db454abb225e7989c8cf9043873adf0692876e32e2e6c68f73546",
+      "result": "4c7ec03e09402fb2aa5539d3525a7819c71bb0d2f52cba6777d3f4b0d33ea8ec",
+      "offset": 1691
+    },
+    "BOT.md": {
+      "path": "zhan-project/bots/menxia/BOT.md",
+      "source": "e6dd7779293a2d1696567add7fb3585ffe7dd6e80173c9f37dacc2e1779bd259",
+      "result": "e6dd7779293a2d1696567add7fb3585ffe7dd6e80173c9f37dacc2e1779bd259",
+      "offset": -1
+    }
+  }
+}

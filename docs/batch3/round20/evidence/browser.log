@@ -1,0 +1,19 @@
+只按所给报价核算成本，不核实报价、不购买、不外联。
+仅作本机演练，使用 5 份封存样例。
+在浏览器打开下方本机地址。下次可加 --browser 自动打开。按 Ctrl+C 停止。
+Click to admission, including UI, ms 159.62
+Browser closed. Status running receipts 0
+156.0.8078.79 390 start PASS [('launch', 200), ('intent-preview', 200), ('goals', 200)] no prompts, no owner acceptance
+Service running. Browser closed. No reviewer access from this client.
+files 390 workers 4 {'kind': 'costs', 'inputCount': 5, 'checked': 5, 'pendingInputs': 5, 'pendingSummary': False, 'summaryReady': False, 'unsettled': False}
+PASS 156.0.8078.79 files 390 task → member → task, zero writes after connection
+summary 390 workers 5 {'kind': 'costs', 'inputCount': 5, 'checked': 5, 'pendingInputs': 0, 'pendingSummary': True, 'summaryReady': True, 'unsettled': False}
+PASS 156.0.8078.79 summary 390 task → member → task, zero writes after connection
+recheck 390 workers 5 {'kind': 'costs', 'inputCount': 5, 'checked': 5, 'pendingInputs': 5, 'pendingSummary': False, 'summaryReady': True, 'unsettled': False}
+PASS 156.0.8078.79 recheck 390 task → member → task, zero writes after connection
+delivery 390 workers 5 {'kind': 'costs', 'inputCount': 5, 'checked': 5, 'pendingInputs': 0, 'pendingSummary': False, 'summaryReady': True, 'unsettled': False}
+PASS 156.0.8078.79 delivery 390 task → member → task, zero writes after connection
+delivery 320 workers 5 {'kind': 'costs', 'inputCount': 5, 'checked': 5, 'pendingInputs': 0, 'pendingSummary': False, 'summaryReady': True, 'unsettled': False}
+PASS 156.0.8078.79 delivery 320 task → member → task, zero writes after connection
+delivery 1366 workers 5 {'kind': 'costs', 'inputCount': 5, 'checked': 5, 'pendingInputs': 0, 'pendingSummary': False, 'summaryReady': True, 'unsettled': False}
+PASS 156.0.8078.79 delivery 1366 task → member → task, zero writes after connection

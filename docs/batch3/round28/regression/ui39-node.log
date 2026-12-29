@@ -1,0 +1,35 @@
+✔ different modules, identifiers, option labels, aliases, CRLF and prop forwarding (501.873711ms)
+✔ no proposal with missing, unrelated, ambiguous or unverified facts (675.611417ms)
+✔ before and after, live changes, unrelated preference, remount, same-color click and cleanup (336.919438ms)
+✔ existing explicit values win, malformed or unrecognized values do not lock automatic mode (219.07007ms)
+✔ partial updates preserve explicit selection, only full reset restores live following (114.981351ms)
+✔ aliases, reversed cases, different languages, layout, direct model, one setter, strict zero and CRLF (197.098156ms)
+✔ only the missing empty state changes, and one click navigates without changing the list (138.430428ms)
+✔ abstain on existing content, ambiguous facts, unrelated lists and unverified actions (847.587864ms)
+✔ controlled mounted textarea and state-gated search retain existing keys and line endings (219.626754ms)
+✔ sibling hook, unique parent and exact ref and state writes support a conditional field (37.630266ms)
+✔ do not infer opening authority from names, partial paths, or an unchecked handler (280.244536ms)
+✔ reject unsupported targets and conflicts, including targets outside this component (320.787377ms)
+✔ reject mutation of a proven prop and hidden local actions (34.426353ms)
+✔ a plain key opens once and focuses only the next eligible commit (17.386602ms)
+✔ global key ownership is conservative, existing field-level handlers remain untouched (18.683683ms)
+✔ a guarded region with a scoped jump keeps the original controls, focus and visibility (112.547214ms)
+✔ native overflow is sufficient, unrelated scroll effects and ambiguous sites are not (94.04762ms)
+✔ only the existing overflow branch receives the UTF-16 tail selection (58.42079ms)
+✔ code point lengths, direct comparisons, complements and alternate visible text (115.027594ms)
+✔ never cross render guards, choose conflicting bindings or add a second operation (159.655592ms)
+✔ one reversible change preserves every other byte, including bindings and keyboard actions (182.406603ms)
+✔ the isolated generated expression counts logical lines, preserving blanks and limiting allocation (116.147061ms)
+✔ named callbacks, conditional renders, alternate React imports, and labels (62.277661ms)
+✔ strict TSX props still type-check without an ambient runtime helper (132.856878ms)
+✔ use only a uniquely associated visible heading or region as a fallback (10.941543ms)
+✔ trace a plain record to sibling hook state, keep display fragments out of the expression (107.26507ms)
+✔ decline ambiguous, malformed, hidden, dynamic or uncontrolled fields (240.375938ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2988.626722

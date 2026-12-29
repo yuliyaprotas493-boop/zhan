@@ -1,0 +1,21 @@
+test_seal_wait (expanded.Expanded.test_seal_wait) ... 工程数据目录　/opt/zhan-history/site-10/z15-integrator-replay/tmp/tmpm86mi00l/zhan-projects-49df0609f2933b13dbe4f3326d1378ab4b961e87db6616a6c7f57dd0ad6b38bd/5ada8647af41475b3114901647095617534e4340f01542bd2a2c3e0d6f2d8568/project
+ok
+test_seal_before_publish (expanded.Expanded.test_seal_before_publish) ... ok
+test_seal_existing (expanded.Expanded.test_seal_existing) ... 工程数据目录　/opt/zhan-history/site-10/z15-integrator-replay/tmp/tmpnvpdzn1d/zhan-projects-cbf7a528f9ae8a2234ac8219ce737b76fc75abc4a8647b3313dd0915eb845ede/43b3ddb85d0e8318d35ed7b411b9a19c4c2122c6da832d02b50af5941a933161/project
+工程数据目录　/opt/zhan-history/site-10/z15-integrator-replay/tmp/tmpnvpdzn1d/zhan-projects-cbf7a528f9ae8a2234ac8219ce737b76fc75abc4a8647b3313dd0915eb845ede/43b3ddb85d0e8318d35ed7b411b9a19c4c2122c6da832d02b50af5941a933161/project
+ok
+test_revoke_while_wait (expanded.Expanded.test_revoke_while_wait) ... 工程数据目录　/opt/zhan-history/site-10/z15-integrator-replay/tmp/tmpqkxa6ili/zhan-projects-00eb56c52dbbc51410c5d588b1c9902f6b616b2710fe6ddde7472174f28b766c/a9c4eb9348af23ceb1971ea80f00885468ba2b40a5184a1992779e70f479b25a/project
+ok
+test_existing_grant_and_materials (expanded.Expanded.test_existing_grant_and_materials) ... 工程数据目录　/opt/zhan-history/site-10/z15-integrator-replay/tmp/tmpdycgjviw/zhan-projects-5df2ffb0190956579178c92ba2a609a68ac1494a91ec23af64529fb75fe707dd/51f03369ee843a5faf4fffc2963c74449ee66a98d4c67e8add55731d51497baf/project
+工程数据目录　/opt/zhan-history/site-10/z15-integrator-replay/tmp/tmpdycgjviw/zhan-projects-5df2ffb0190956579178c92ba2a609a68ac1494a91ec23af64529fb75fe707dd/51f03369ee843a5faf4fffc2963c74449ee66a98d4c67e8add55731d51497baf/project
+ok
+test_disconnect_recover_and_rewrite (expanded.Expanded.test_disconnect_recover_and_rewrite) ... 工程数据目录　/opt/zhan-history/site-10/z15-integrator-replay/tmp/tmpk37ogjl6/zhan-projects-96469472c6bfec44ae97201874534dc921c571198c610c7b05c7cfc715d6eb2a/bc6276c6e029858dc750e4589ee5a2b0b8db4561d52c65f75ac05dc441fbb590/project
+工程数据目录　/opt/zhan-history/site-10/z15-integrator-replay/tmp/tmpk37ogjl6/zhan-projects-96469472c6bfec44ae97201874534dc921c571198c610c7b05c7cfc715d6eb2a/bc6276c6e029858dc750e4589ee5a2b0b8db4561d52c65f75ac05dc441fbb590/project
+ok
+test_read_scope_and_eligibility (expanded.Expanded.test_read_scope_and_eligibility) ... 工程数据目录　/opt/zhan-history/site-10/z15-integrator-replay/tmp/tmpqdsmjw0h/zhan-projects-39a19518aa93347a2bf4f103f4ebd069ea0eb9ac6a1be1dd3be4d143ce2fb02d/babec183bac3ca0559fb1b16aa043ca69015d874d637283901afcd6bd30ac92e/project
+ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 100.563s
+
+OK

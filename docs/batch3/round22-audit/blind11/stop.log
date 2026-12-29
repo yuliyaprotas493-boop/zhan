@@ -1,0 +1,12 @@
+Authorized g-e7cd6a615c source 88e17cba561619d49a47a982198a4bc658ce83e21aa5bba4e7cc045023e0f443 wish b3d5807149f9ef406087c1d8076cba668591e80060267a08a3ee872c136aec0a plan fe7ea6e24f9c2566b0d391e5a2206c9455a709ff1a509a583a6fa8b71a385b03
+Verified 36 files 87f44477a7b50bc913c79439b01b572b52e7801b seats 7
+proposal-1-1 options ['G\u3000调整「你给自己留过提醒」这处文字或附近的显示', 'H\u3000调整「撤回后只能回看，不能继续修改。早先的想法和材料保留在历史记录里。」这处文字或附近的显示', 'I\u3000调整「考虑这个」这处操作或附近的显示', 'X\u3000依据不足']
+Settled proposal-1-1 decision 329 822a05b58e157d4553fcb0c500213c0d9d6e9c06ef5a3872b6a591e1a5d2686e
+proposal-1-1 {'understanding': '在每组的名字旁边显示这一组有几条', 'subject': 'F', 'operation': 'F'}
+Stopped ValueError 本机提案不完整或无法核对。
+sealed_stop.py 27 <module>
+local_author.py 259 propose
+guided_author.py 175 plan
+intent_route.py 203 by_action
+local_author.py 55 _require
+Settled 1 calls 329 tokens, zero pending. No trial, review, file, approval or acceptance.

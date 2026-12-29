@@ -1,0 +1,22 @@
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-08/backend/stage_e/offline_inference.py", line 99, in generate
+    out, log = proc.communicate(timeout=0.75)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1209, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 2116, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1253, in _check_timeout
+    raise TimeoutExpired(
+subprocess.TimeoutExpired: Command '['/opt/zhan-history/site-09/alternative/bin/llama-completion', '--offline', '-m', '/opt/zhan-history/site-09/alternative/offline.gguf', '-ngl', '0', '-t', '4', '-tb', '4', '--poll', '0', '--poll-batch', '0', '-c', '4096', '-b', '512', '--no-context-shift', '--no-display-prompt', '--no-conversation', '--no-warmup', '--no-escape', '--simple-io', '--color', 'off', '--log-colors', 'off', '--temp', '0', '--seed', '41', '--perf', '-n', '550', '-jf', '/tmp/zhan-input-xxltyovo/schema', '-f', '/tmp/zhan-input-xxltyovo/request']' timed out after 0.75 seconds
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-08/docs/batch3/maintenance/ZM-01/acceptance/advisory.py", line 53, in <module>
+    result = local.generate(engine, req, current=lambda: time.monotonic() - start < local.TIMEOUT)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-08/backend/stage_e/offline_inference.py", line 103, in generate
+    raise RuntimeError("local inference stopped")
+RuntimeError: local inference stopped

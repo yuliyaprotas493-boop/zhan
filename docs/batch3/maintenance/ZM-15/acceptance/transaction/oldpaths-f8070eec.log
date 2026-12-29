@@ -1,0 +1,13 @@
+test_local_order_still_usable (oldpaths.Older.test_local_order_still_usable) ... 工程数据目录　/workspace/scratch/zm15-integrity/tmp/tmp_2rm25hp/zhan-projects-90b789798411b0853f81f0f5ef134bb828b83141a3633b62eb13e3905074630b/a5674e95975a4c42c05ae7a284d057389fd8e4d54e730c43d90d5bc0918471b3/project
+工程数据目录　/workspace/scratch/zm15-integrity/tmp/tmp_2rm25hp/zhan-projects-90b789798411b0853f81f0f5ef134bb828b83141a3633b62eb13e3905074630b/a5674e95975a4c42c05ae7a284d057389fd8e4d54e730c43d90d5bc0918471b3/project
+ok
+test_existing_reappointment_old_preview (oldpaths.Older.test_existing_reappointment_old_preview) ... 工程数据目录　/workspace/scratch/zm15-integrity/tmp/tmpbnfwdjlj/zhan-projects-2e80ab1f41161abe945b3621c32b71260135b37a45e67c73be482c7bdeacf19f/4e810e700dccf53f23e34933d14de6be5edad7b15e54b10920026fb3de58b597/project
+工程数据目录　/workspace/scratch/zm15-integrity/tmp/tmpbnfwdjlj/zhan-projects-2e80ab1f41161abe945b3621c32b71260135b37a45e67c73be482c7bdeacf19f/4e810e700dccf53f23e34933d14de6be5edad7b15e54b10920026fb3de58b597/project
+ok
+test_rewrite_after_approval_before_switch (oldpaths.Older.test_rewrite_after_approval_before_switch) ... 工程数据目录　/workspace/scratch/zm15-integrity/tmp/tmp_5l3jnd9/zhan-projects-b1dbef222ce66ddcdad76880875db57c9ef1b7ca41a260afac55b87aba9fb8d1/75196a71d3f34cf48f680ababa3f3fd08fb169310cf5c2416d2536559c8de09d/project
+ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 33.489s
+
+OK

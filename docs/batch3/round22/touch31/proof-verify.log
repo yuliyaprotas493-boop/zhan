@@ -1,0 +1,19 @@
+{
+  "goal": "g-f258102263",
+  "trial": "588f3c217948687ce1f996ed6581eeda480e2483048d6337873c37493ebfcb0f",
+  "round": 1,
+  "original": "在手机上打开对话后我找不到怎么出来，能不能让我在对话里直接点一下就回到刚才那一页？",
+  "files": [
+    {
+      "path": "src/stage-e-genui/v9/AiBook.tsx",
+      "before": "2fd437f297e525d69ea67ecd3db19c9d3cf421bb6d5fe97ea05167f3d2b0f1f3",
+      "after": "e4592798482ce078584ade809ff903e9c14a7115b252648d4ca8f01acce5f073"
+    }
+  ],
+  "reviewSignatures": 1,
+  "historyWaves": 1,
+  "manifest": null,
+  "evidence": "e8773faa85b115f56c946df07d668c143ca594b116330b6b77cb0f9b3cea1df8",
+  "package": "1d3e8c6492e14c684e6a71e2d10c10dbd0b3a3620973246f7454df2bde051042"
+}
+已核对离线记录和交付字节。当前权限、实时账本与本人签收仍须在原工作台核实。

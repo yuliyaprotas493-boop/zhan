@@ -1,0 +1,283 @@
+{
+  "chromium": "156.0.8078.79",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "discussion": {
+    "original": "第一次一个人住。吃过晚饭总觉得缺点什么，又说不清想干嘛。你能带我试试看吗？我连自己想不想改变都不知道。",
+    "rounds": [
+      {
+        "revision": 1,
+        "actionAllowed": false,
+        "advice": {
+          "focus": "第一次一个人住",
+          "constraints": [],
+          "candidates": [],
+          "suggestion": "不用先定目标。可以从最近一刻的感受说起。",
+          "question": "最近哪一刻你想多停一会儿，或者想快点过去？",
+          "reopen": "都不合适也可以，告诉我你想避开什么。",
+          "experiments": [
+            "回想昨天最愿意再来一次的事",
+            "想一件今天可以少做的事"
+          ]
+        }
+      },
+      {
+        "revision": 2,
+        "actionAllowed": false,
+        "advice": {
+          "focus": "第一次一个人住",
+          "constraints": [
+            "可我不想出门也不想和别人说话",
+            "先给我试一下"
+          ],
+          "candidates": [],
+          "suggestion": "先放下刚才的例子，不必勉强选。",
+          "question": "哪一点让你觉得不合适？",
+          "reopen": "只要发现需要越过这条限制，就先放下那条路，换个做法再比。",
+          "reply": {
+            "question": "最近哪一刻你想多停一会儿，或者想快点过去？",
+            "text": "昨天洗完碗时楼下传来几声笑，我在窗边多站了会儿。可我不想出门也不想和别人说话。先给我试一下，我才知道喜不喜欢。"
+          }
+        }
+      },
+      {
+        "revision": 3,
+        "actionAllowed": false,
+        "advice": {
+          "focus": "第一次一个人住",
+          "constraints": [
+            "不想先选"
+          ],
+          "candidates": [],
+          "suggestion": "先放下刚才的例子，不必勉强选。",
+          "question": "哪一点让你觉得不合适？",
+          "reopen": "只要发现需要越过这条限制，就先放下那条路，换个做法再比。",
+          "reply": {
+            "question": "哪一点让你觉得不合适？",
+            "text": "没有说不合适。我想先试，不想先选，也想保留什么都不做的自由。"
+          }
+        }
+      }
+    ]
+  },
+  "fileRequest": {
+    "original": "这三份文件里有没有内容一模一样的？给我指出来就行，别删。",
+    "actionAllowed": false,
+    "history": [
+      {
+        "at": 1798379131024,
+        "revision": 1,
+        "kind": "create",
+        "text": "这三份文件里有没有内容一模一样的？给我指出来就行，别删。",
+        "requestedWork": true
+      }
+    ]
+  },
+  "goalPostText": "查找内容相同的文件",
+  "originalInWorkspace": false,
+  "discussionIdInWorkspace": false,
+  "workspace": {
+    "status": "awaiting_review",
+    "costLabel": "本机执行，零费用",
+    "text": "查找内容相同的文件"
+  },
+  "projectDelivery": {
+    "accepted": false,
+    "trialNoSigner": true,
+    "progress": {
+      "steps": [
+        "接收目标",
+        "校验原件",
+        "生成汇总",
+        "独审通过",
+        "交付核验通过"
+      ],
+      "done": 2
+    },
+    "work": {
+      "kind": "duplicates",
+      "inputCount": 3,
+      "checked": 3,
+      "pendingInputs": 3,
+      "pendingSummary": false,
+      "summaryReady": false,
+      "unsettled": false
+    },
+    "verified": false
+  },
+  "afterReload": {
+    "remainingObjectives": [
+      "生成项目文件校验清单"
+    ]
+  },
+  "seats": [
+    {
+      "name": "个人决策大脑",
+      "status": "candidate",
+      "office": null,
+      "tenures": 0,
+      "history": 0,
+      "experiences": {
+        "candidate": 0,
+        "confirmed": 0
+      }
+    },
+    {
+      "name": "总架构师",
+      "status": "candidate",
+      "office": null,
+      "tenures": 0,
+      "history": 0,
+      "experiences": {
+        "candidate": 0,
+        "confirmed": 0
+      }
+    },
+    {
+      "name": "执行总管",
+      "status": "candidate",
+      "office": null,
+      "tenures": 0,
+      "history": 0,
+      "experiences": {
+        "candidate": 0,
+        "confirmed": 0
+      }
+    },
+    {
+      "name": "首席工程师",
+      "status": "candidate",
+      "office": null,
+      "tenures": 0,
+      "history": 0,
+      "experiences": {
+        "candidate": 0,
+        "confirmed": 0
+      }
+    },
+    {
+      "name": "资源总管",
+      "status": "candidate",
+      "office": null,
+      "tenures": 0,
+      "history": 0,
+      "experiences": {
+        "candidate": 0,
+        "confirmed": 0
+      }
+    },
+    {
+      "name": "知识总管",
+      "status": "candidate",
+      "office": null,
+      "tenures": 0,
+      "history": 0,
+      "experiences": {
+        "candidate": 0,
+        "confirmed": 0
+      }
+    },
+    {
+      "name": "独立审查官",
+      "status": "candidate",
+      "office": null,
+      "tenures": 0,
+      "history": 0,
+      "experiences": {
+        "candidate": 0,
+        "confirmed": 0
+      }
+    }
+  ],
+  "sameSeatsAfterRun": true,
+  "candidateBots": 14,
+  "operators": [
+    {
+      "name": "项目汇总负责人",
+      "before": 0,
+      "after": 0,
+      "history": 0
+    },
+    {
+      "name": "文件核验员 1",
+      "before": 0,
+      "after": 1,
+      "history": 0
+    },
+    {
+      "name": "文件核验员 2",
+      "before": 0,
+      "after": 1,
+      "history": 0
+    },
+    {
+      "name": "文件核验员 3",
+      "before": 0,
+      "after": 1,
+      "history": 0
+    },
+    {
+      "name": "文件核验员 4",
+      "before": 0,
+      "after": 0,
+      "history": 0
+    }
+  ],
+  "assignmentSample": {
+    "role": "核验文件",
+    "reason": "核对文件摘要以查找相同内容",
+    "state": "等待独立审核",
+    "collaborators": [
+      "文件核验员 2",
+      "文件核验员 3"
+    ],
+    "receipts": 1,
+    "errors": 0,
+    "steps": 1,
+    "lastReceiptAt": "2026-12-27T13:45:42.287254+00:00"
+  },
+  "stationFacts": [
+    {
+      "key": "file-1",
+      "state": "done",
+      "authoritySeat": "gong.1"
+    },
+    {
+      "key": "file-2",
+      "state": "done",
+      "authoritySeat": "gong.1"
+    },
+    {
+      "key": "file-3",
+      "state": "done",
+      "authoritySeat": "gong.1"
+    },
+    {
+      "key": "index",
+      "state": "proposed",
+      "authoritySeat": "gong.1"
+    }
+  ],
+  "delegation": [
+    {
+      "unit_id": "file-1",
+      "member_id": "mem_local_inventory_0",
+      "group_lead": "mem_local_inventory_lead",
+      "phase": "awaiting_review"
+    },
+    {
+      "unit_id": "file-2",
+      "member_id": "mem_local_inventory_1",
+      "group_lead": "mem_local_inventory_lead",
+      "phase": "awaiting_review"
+    },
+    {
+      "unit_id": "file-3",
+      "member_id": "mem_local_inventory_2",
+      "group_lead": "mem_local_inventory_lead",
+      "phase": "awaiting_review"
+    }
+  ]
+}

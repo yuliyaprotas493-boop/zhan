@@ -1,0 +1,48 @@
+{
+  "revision": "de129cf7ba9bac90fdca977dfc5f80b0c3ad94db",
+  "case": "restart",
+  "goal": "g-27364a9bb6",
+  "orderSha256": "b83a7708b2b9c0e42f88314e821c74bd99865d3303cbf5f446cd92db8d3be8de",
+  "sessions": [
+    {
+      "readyMs": 2838,
+      "exit": 0
+    },
+    {
+      "readyMs": 2223,
+      "exit": 0
+    }
+  ],
+  "chromium": "156.0.8078.79",
+  "first": "granted",
+  "last": "returned",
+  "quotaSpent": 1,
+  "liveDispatch": false,
+  "userAccepted": false,
+  "outputs": {
+    "phases": [
+      "working",
+      "working",
+      "working",
+      "working",
+      "working",
+      "working",
+      "working",
+      "working",
+      "returned"
+    ],
+    "afterReopenMs": 42382,
+    "trial": "9fe39978d98b791899c9f0c6235e8069b36c0af2967c964005e24aaa8a3a2f44",
+    "proof": "ae63d58a93a471db9e9cf143aae4e6da67b4a679195f896236f6f659fb476cbf",
+    "changes": "4d319a7d4d97c298fe5c8c2a5b73fb8a22973edbce74b77e3471d8434c8572d1",
+    "signatures": 5,
+    "gitApplyRoundTrip": true,
+    "offlineTrial": true,
+    "reviewerPublicSha256": "83e17a79dc7c5c71c3172ccf1dab222a2c72ff5946e1bbea0372afce9cd0bbe7"
+  },
+  "pausedFiles": [
+    "mandate.json",
+    "order-1.json",
+    "requested-1.json"
+  ]
+}

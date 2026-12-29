@@ -1,0 +1,47 @@
+- dialog "详情":
+  - text: 我的想法
+  - article:
+    - heading "周末去植物园，还是在家读书？" [level=3]
+    - paragraph: 仅在本项目讨论，未开始执行。
+    - button "修改想法"
+    - button "复制想法"
+  - article:
+    - heading "先想清楚这一点" [level=3]
+    - paragraph: 原话里有「周末去植物园」、「在家读书」。可以先把想比较的方向加进来，也可以都不选。
+    - paragraph: 和维持现状相比，哪一点改善值得你以后持续投入？
+    - paragraph: 如果短期改善难以持续，或中途退出的代价太高，就把维持现状也放回来比较。
+    - paragraph: 本机按你的原话和材料梳理，未做外部调查。
+  - article:
+    - heading "有哪些做法？" [level=3]
+    - button "加入「周末去植物园」"
+    - button "加入「在家读书」"
+    - paragraph: 可以先写一个可能的方向，也可以把维持现状放进来比较。
+    - button "添加做法"
+  - group: 回看最初的愿望与 1 条记录
+  - button "暂时放下"
+  - button "撤回讨论"
+  - button "返回"
+实际剪贴板 '周末去植物园，还是在家读书？'
+- dialog "详情":
+  - text: 我的想法
+  - article:
+    - heading "周三下班接小雨，记得带伞。" [level=3]
+    - paragraph: 仅在本项目讨论，未开始执行。
+    - button "修改想法"
+    - button "复制想法"
+  - article:
+    - heading "先想清楚这一点" [level=3]
+    - paragraph: 谈到「周三下班接小雨」，先把维持现状和只改变一件小事放在一起看。
+    - paragraph: 看到什么具体变化，你才会觉得值得继续？
+    - paragraph: 如果短期改善难以持续，或中途退出的代价太高，就把维持现状也放回来比较。
+    - paragraph: 本机按你的原话和材料梳理，未做外部调查。
+  - article:
+    - heading "有哪些做法？" [level=3]
+    - paragraph: 可以先写一个可能的方向，也可以把维持现状放进来比较。
+    - button "添加做法"
+  - group: 回看最初的愿望与 1 条记录
+  - button "暂时放下"
+  - button "撤回讨论"
+  - button "返回"
+实际剪贴板 '周三下班接小雨，记得带伞。'
+PASS

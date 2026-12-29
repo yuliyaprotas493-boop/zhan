@@ -1,0 +1,8 @@
+check 5610aa671acc7170445f8d35c5229a30718df452
+Chromium 156.0.8078.79
+{"mode": "--link", "width": 390, "cold": false, "stage": "通过", "entry": "记一件事", "ideaClicks": 2, "totalClicks": 20, "blockedOrErrors": 0, "writes": 2, "exit": 0, "created": true}
+{"mode": "--link", "width": 390, "cold": true, "stage": "通过", "ideaClicks": 2, "sameSeats": 7, "totalClicks": 20, "blockedOrErrors": 0, "writes": 1, "exit": 0, "created": true}
+{"mode": "--browser", "width": 1280, "cold": false, "stage": "通过", "direct": "net::ERR_BLOCKED_BY_ADMINISTRATOR", "relaySeconds": 8.01, "entry": "记一件事", "ideaClicks": 2, "totalClicks": 20, "blockedOrErrors": 0, "writes": 2, "exit": 0, "created": true}
+{"mode": "--browser", "width": 1280, "cold": true, "stage": "通过", "direct": "net::ERR_BLOCKED_BY_ADMINISTRATOR", "relaySeconds": 8.0, "ideaClicks": 2, "sameSeats": 7, "totalClicks": 20, "blockedOrErrors": 0, "writes": 1, "exit": 0, "created": true}
+{"mode": "default", "width": 390, "cold": false, "stage": "通过", "entry": "记一件事", "ideaClicks": 2, "totalClicks": 20, "blockedOrErrors": 0, "writes": 2, "exit": 0, "created": true}
+{"mode": "default", "width": 390, "cold": true, "stage": "通过", "ideaClicks": 2, "sameSeats": 7, "totalClicks": 20, "blockedOrErrors": 0, "writes": 1, "exit": 0, "created": true}

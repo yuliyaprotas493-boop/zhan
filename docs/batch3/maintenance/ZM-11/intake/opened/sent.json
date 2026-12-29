@@ -1,0 +1,39 @@
+{
+  "order": "ZM-11",
+  "title": "绽 · 成员名册按职责找人",
+  "release": "628a07ac24ac2558d1f4a119271c91c53af350e4",
+  "original": "我在成员名册里只知道要办什么，记不住人名。想用职责里的几个字找到相关的席位、常驻 BOT 或本地执行成员，能一眼看出各自负责什么，再点进去看档案。原来按姓名查的方式请保留。找人时别替我派工。",
+  "originalSha256": "b67019e602f21c79598bd22d0a82d03d96db00a231fd3e87d26e7ced91b43dd1",
+  "chromium": "156.0.8078.79",
+  "viewport": [
+    390,
+    844
+  ],
+  "files": 55,
+  "desktop": {
+    "readyMs": 3138,
+    "exit": 0
+  },
+  "ownerAccepted": false,
+  "liveDispatch": false,
+  "priorReads": [
+    "/api/stage-e/project-shelf/follow-ups",
+    "/api/stage-e/project-shelf/follow-ups"
+  ],
+  "ideaMs": 13597,
+  "engineer": "author-gpt-maintenance",
+  "reviewer": "audit-qwen3-maintenance",
+  "scopeMs": 16960,
+  "opened": {
+    "limit": 1,
+    "goals": []
+  },
+  "openedMs": 29075,
+  "approvalMs": 31014,
+  "goal": "g-e7a4f818bd",
+  "submitMs": 1295,
+  "dispatched": 1,
+  "issuedMs": 32312,
+  "ticket": "fe139fac1524c0253c9c36246a2b253af8f71936638bb175af94ae0ca7bfbdf2",
+  "sentMs": 36079
+}

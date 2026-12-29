@@ -1,0 +1,35 @@
+test_owner_read_still_open_at_the_end_of_the_first_snapshot (stage_e.test_concurrent_reads.ConcurrentReads.test_owner_read_still_open_at_the_end_of_the_first_snapshot) ... ERROR
+
+======================================================================
+ERROR: test_owner_read_still_open_at_the_end_of_the_first_snapshot (stage_e.test_concurrent_reads.ConcurrentReads.test_owner_read_still_open_at_the_end_of_the_first_snapshot)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-11/backend/stage_e/test_concurrent_reads.py", line 70, in test_owner_read_still_open_at_the_end_of_the_first_snapshot
+    self.assertIs(site.current(),site)
+                  ^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-11/backend/stage_e/decision_costs.py", line 91, in run
+    return read(*args,**kwargs)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-11/backend/stage_e/work_site.py", line 175, in current
+    with _reader(self.registry) as db:
+         ^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py", line 144, in __exit__
+    next(self.gen)
+  File "/opt/zhan-history/site-11/backend/stage_e/decision_costs.py", line 112, in _reader
+    with offline_db(path) as conn:
+         ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py", line 144, in __exit__
+    next(self.gen)
+  File "/opt/zhan-history/site-11/backend/verification/review_sources.py", line 85, in offline_db
+    require(before == version(), "核对期间数据库已变更")
+                      ^^^^^^^^^
+  File "/opt/zhan-history/site-11/backend/verification/review_sources.py", line 76, in version
+    require(not any(os.path.lexists(str(path) + ext) for ext in ("-wal", "-journal", "-shm")),
+  File "/opt/zhan-history/site-11/backend/verification/review_sources.py", line 27, in require
+    raise Mismatch(code)
+verification.review_sources.Mismatch: 请先停止工作区并正常关闭数据库
+
+----------------------------------------------------------------------
+Ran 1 test in 1.743s
+
+FAILED (errors=1)

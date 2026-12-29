@@ -1,0 +1,32 @@
+1 最短月数=0 startup refused order? False
+2 最长月数=121 startup refused order? False
+3 最短月数=True startup refused order? False
+4 最长月数=12.0 startup refused order? False
+5 最短月数='3' startup refused order? False
+6 最短月数=13 startup refused order? False
+7 总预算元=5000 startup refused order? False
+8 附加=True startup refused order? False
+9 方案='购入' startup refused order? False
+10 方案='名名名名名名名名名名名名名名名名名名名名名名名名 startup refused order? False
+11 方案='' startup refused order? False
+12 依据='据据据据据据据据据据据据据据据据据据据据据据据据 startup refused order? False
+13 依据='' startup refused order? False
+14 依据='第一行\n第二行' startup refused order? False
+15 方案='甲\x85乙' startup refused order? False
+16 每月元='1.001' startup refused order? False
+17 一次性元=2 startup refused order? False
+18 退出元='-0.01' startup refused order? False
+19 每月元='1000000000' startup refused order? False
+20 一次性元='1e3' startup refused order? False
+21 每月元='NaN' startup refused order? False
+22 附加='不属于方案' startup refused order? False
+23 missing fee startup refused order? False
+24 double BOM startup refused order? False
+25 invalid UTF-8 startup refused order? False
+26 duplicate key startup refused order? False
+27 over byte limit startup refused order? False
+28 one offer startup refused order? False
+29 no budget startup refused order? False
+30 nested startup refused order? False
+31 unrelated startup refused order? False
+32 too many startup refused order? False

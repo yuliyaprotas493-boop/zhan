@@ -1,0 +1,5 @@
+Original trial and 44 files verified 53a9d035b48eb5527c91aec8510cfeec48f44d73a995b652a6a0fcb2a45bf3a3
+Saved method, 8 logs, checks and assignment input match 815728d71c257a936cb883c7e8110408fdfd7212d961ede146352e5b8fe51f12
+Original public receipt matches 5b63b72753485eda4c98d081c0ce24985d87fe149c1ebc3bcc5696d3c95b0080
+Offline receipt and original mandate verified {'calls': 1, 'counts': {'completion': 110, 'prompt': 766, 'total': 876}, 'elapsedMs': 780033, 'basisLength': 106, 'counterexampleLength': 39}
+Original local engine verified 225794cf9ed2f24457896638ef6d3f7ba450aba760e6326dced9e5be26a05eb3

@@ -1,0 +1,21 @@
+check.py: OK
+criteria.md: OK
+evidence/01-ideas.png: OK
+evidence/02-empty.png: OK
+evidence/FAIL.txt: OK
+localui.py: OK
+wish.txt: OK
+revision 24f9fc391e8ec0e8e70b1a459df42c98e4830853 manifest 36fdff6a01816ad2a1347d46a108ea3cdc5e9ce33453a481a097d52fc72bd76d
+Chromium 156.0.8078.79 1280 844
+讨论保存 [200, 200] 其他写入 ['launch']
+Traceback (most recent call last):
+  File "/run/docs/batch3/maintenance/ZM-02/acceptance/replay.py", line 77, in <module>
+    runpy.run_path(str(frozen / "check.py"), run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/run/docs/batch3/maintenance/ZM-02/acceptance/frozen/check.py", line 46, in <module>
+    require(bool(choices), "已有两条讨论，成果为空，页面没有可见的「查看全部想法」入口。")
+  File "/run/docs/batch3/maintenance/ZM-02/acceptance/frozen/check.py", line 24, in require
+    raise AssertionError(message)
+AssertionError: 已有两条讨论，成果为空，页面没有可见的「查看全部想法」入口。

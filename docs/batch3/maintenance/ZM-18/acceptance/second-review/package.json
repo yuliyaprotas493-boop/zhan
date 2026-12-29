@@ -1,0 +1,24 @@
+{
+  "git_sources": {
+    "README.md": "docs/batch3/maintenance/README-project.md",
+    "backend/members/studio.py": "backend/members/studio.py",
+    "backend/orca/stage_e_mount.py": "backend/orca/stage_e_mount.py",
+    "backend/stage_e/continued_projects.py": "backend/stage_e/continued_projects.py",
+    "backend/stage_e/development_intake.py": "backend/stage_e/development_intake.py",
+    "backend/stage_e/owner_return.py": "backend/stage_e/owner_return.py",
+    "backend/stage_e/personal_intake.py": "backend/stage_e/personal_intake.py",
+    "backend/stage_e/project_commission.py": "backend/stage_e/project_commission.py",
+    "backend/stage_e/project_continuation.py": "backend/stage_e/project_continuation.py",
+    "backend/stage_e/project_server.py": "backend/stage_e/project_server.py",
+    "backend/stage_e/project_shelf.py": "backend/stage_e/project_shelf.py",
+    "backend/stage_e/text_programs.py": "backend/stage_e/text_programs.py",
+    "backend/stage_e/text_scope.py": "backend/stage_e/text_scope.py",
+    "backend/stage_e/text_service.py": "backend/stage_e/text_service.py",
+    "backend/stage_e/workspace_switch.py": "backend/stage_e/workspace_switch.py",
+    "start.py": "scripts/zhan_project.py"
+  },
+  "manifest_sha256": "4d25fa3397b5bde6a4e5cd3164ebb0ac628d72d6789fdd4752e1444a7fd81a5b",
+  "revision": "9bc89ff6d42803967b424368696c5cbb0596a9f9",
+  "zip_and_installation_files": 259,
+  "zip_sha256": "f507c382b396b50247e40fe0e4335b98ccf8c176c3d0e6eeb6f900021687a9ac"
+}

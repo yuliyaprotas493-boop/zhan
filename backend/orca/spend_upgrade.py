@@ -141,10 +141,9 @@ def _replace(root, work, text):
 @contextmanager
 def _locked(root, approval, approved, state, witness):
     ledger = root / account.ACCOUNT / "account.sqlite3"
-    device = _private(root, directory=True).st_dev
-    _private(ledger.parent, directory=True)
-    if _private(ledger, legacy=True).st_dev != device or _private(witness).st_dev != device:
-        raise BudgetError("one local filesystem required")
+    history.require_local((root, _private(root, directory=True)),
+                          (ledger.parent, _private(ledger.parent, directory=True)),
+                          (ledger, _private(ledger, legacy=True)), (witness, _private(witness)))
     _closed(ledger)
     # Keep the raw descriptor open until SQLite closes. Closing any descriptor
     # for this inode would drop the process's POSIX database locks.

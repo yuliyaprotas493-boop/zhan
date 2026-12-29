@@ -115,7 +115,7 @@ export function useMuseV9Actions(args: {
       showToast("现在不能提交。");
       return;
     }
-    const title = parsed.title;
+    const title = quickText.trim();
     setQuickText("");
     setMode("idle");
     void Promise.resolve(onIntent("goal.submit", title)).then((result) => {
@@ -124,6 +124,7 @@ export function useMuseV9Actions(args: {
         showToast("已交给工作台");
         return;
       }
+      setQuickText((draft) => draft || quickText);
       showToast((result && "message" in result ? result.message : "") || "没有提交成功。");
     });
   }, [adaptedLive, onIntent, quickText, showToast]);

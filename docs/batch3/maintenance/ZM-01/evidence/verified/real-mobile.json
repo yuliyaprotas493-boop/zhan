@@ -1,0 +1,52 @@
+{
+  "revision": "b49696c1cca918f431558c3b4ccf2cd61d0ee748",
+  "phase": "deliver",
+  "goal": "g-1d84e83a85",
+  "width": 390,
+  "ownerAccepted": false,
+  "startMs": 1319,
+  "liveDispatch": false,
+  "chromium": "156.0.8078.79",
+  "posts": [
+    "launch",
+    "archive",
+    "proof"
+  ],
+  "uiSHA": "66728ee059e7770b3869cb59aee5ca0ab70c1dc68f48c5cce4d1e2bccd96dc4f",
+  "overflow": 0,
+  "proof": {
+    "goal": "g-1d84e83a85",
+    "trial": "ff7d44aa0f682ce0300699523b8a57a2099673ae28767d598471bf2e368ead42",
+    "round": 1,
+    "original": "成员名册好长，找一个人要从头往下翻。想一打开名册就有个框，打名字里的几个字，只留下名字里有这几个字的人。删掉这几个字就能再看全名单，筛出来的人也能照常点开档案。",
+    "files": [
+      {
+        "path": "src/stage-e-genui/v9/MemberDirectory.tsx",
+        "before": "b2d90b54f26792adde31adbad036788ef1073d0a99c644743435b949a51e254b",
+        "after": "fd9d54357a2645e7cb50a71ca3c1b67ef021390dcebbdda88f5d5a263a7573a7"
+      },
+      {
+        "path": "src/stage-e-genui/v9/membersClient.ts",
+        "before": "30d750aa7a5bf47fe54692db6b25e7630b85dbf5e194e7186367f1b05566a2b5",
+        "after": "4f7bfc571f684ef9325d06d6af7d525a5ba327e7df0a94945b9b21f145aa11d4"
+      },
+      {
+        "path": "src/stage-e-genui/v9/styles/members.css",
+        "before": "c59e1b85c7ace66a75bbfa4ed3285c90a8fe3f521424421857c7fa907bded6ce",
+        "after": "bebc48b72e7900fb573f88452f2b87c3a287ba87fb5eb878566a86284eff9288"
+      }
+    ],
+    "reviewSignatures": 7,
+    "historyWaves": 2,
+    "manifest": "0ed17400184dacb4eea5ab4ba7564e5587913ebb43e359948f8e28434be22f4c",
+    "evidence": "e544b983318b55c16ed453e34101074398291670e8830c1866b582e59fe04a9a",
+    "package": "d8a618679a3a8bf5adffbcfe4cadc59e98b584bc9d2ef411cb88f6efda705fa7"
+  },
+  "files": {
+    "proof.zip": "0d9a706c4156e8a9ae781506150656cc28c3114bc7804fdfea2117fda3584c04",
+    "forward.patch": "c4d9a0d6437d95129827097195433d29143cb33cb982ecf37a3461fe43560b2d",
+    "changes.zip": "d8a618679a3a8bf5adffbcfe4cadc59e98b584bc9d2ef411cb88f6efda705fa7",
+    "reverse.patch": "9e3389250f0a4255518a0b552ff1636e366d53e6f3550242ee86fe3af800b110"
+  },
+  "totalGoals": 1
+}

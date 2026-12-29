@@ -1,0 +1,12 @@
+3f44a5f43d927a519e400240c518dd72523f984c 3fee44d52f1207bbc3d3d1c83219864fa1d24bb584eeea2afa533c0dae0c0c02 223 files and manifest matched
+Authorized g-9ab504bdfc source 7053f69872d81403ea96d7eccc31b7c44b19584cdd2fbb1b85a358a01052a18a wish cce0ec94db108ad9b8394932c1a5bdcfbaef6bd4c261a60c20509a13b57d1814 mandate d7bb6fe0d5aee26f9a4f127a054aed04b660f75cc403dcb1f92b904d7c5b0ffc seats 7
+Verified 36 files 87f44477a7b50bc913c79439b01b572b52e7801b
+Settled proposal-1-1 decision 243 8933aa2a58aa77da968474a8e73f849aedc2cbd3e14145b2b91841ff23b6e97f
+proposal-1-1 request 88789b9042fb8e60cb3a89a69d4da8786be449a123db9d12f550a4f4a2a3ccc9 response b5781ed9ba24be89d5b3ea13c6b3f1750be75a03f795e4dfc259871e061852c1
+Stopped ValueError 不能确认这项改动符合你的要求。
+local_author.py 239 propose
+interface_actions.py 78 propose
+local_author.py 56 _require
+Usage proposal-1-1 prompt 203 completion 40
+Limits 12 calls 49152 tokens. Unknown usage 0
+Settled 1 calls 243 tokens, zero pending. No trial, review, file, approval or acceptance.

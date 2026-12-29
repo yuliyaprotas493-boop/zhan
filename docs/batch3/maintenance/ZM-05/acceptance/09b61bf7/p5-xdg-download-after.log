@@ -1,0 +1,14 @@
+test_no_exception_for_arbitrary_originals_or_hidden_materials (stage_e.test_sealed_samples.SealedSamples.test_no_exception_for_arbitrary_originals_or_hidden_materials) ... ok
+test_operator_and_independent_review_use_the_sealed_copy (stage_e.test_sealed_samples.SealedSamples.test_operator_and_independent_review_use_the_sealed_copy) ... ok
+test_private_directory_and_existing_metadata_required (stage_e.test_sealed_samples.SealedSamples.test_private_directory_and_existing_metadata_required) ... ok
+test_browser_copy_and_offline_reconstruction_do_not_apply_or_accept (stage_e.test_trial_copy.TrialCopy.test_browser_copy_and_offline_reconstruction_do_not_apply_or_accept) ... ok
+test_unmodified_files_and_independent_identity_are_mandatory (stage_e.test_trial_copy.TrialCopy.test_unmodified_files_and_independent_identity_are_mandatory) ... ok
+test_archive_may_wait_but_other_commands_still_fail_fast (stage_e.test_change_download.Download.test_archive_may_wait_but_other_commands_still_fail_fast) ... ok
+test_collection_uses_the_actual_artifact_and_authorized_original (stage_e.test_change_download.Download.test_collection_uses_the_actual_artifact_and_authorized_original) ... ok
+test_no_download_before_review_or_after_revocation (stage_e.test_change_download.Download.test_no_download_before_review_or_after_revocation) ... ok
+test_revocation_while_a_download_waits_is_effective (stage_e.test_change_download.Download.test_revocation_while_a_download_waits_is_effective) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 57.224s
+
+OK

@@ -1,0 +1,38 @@
+.mv9-app .desk-reading.focus-sheet {background:var(--bg-card);}
+.mv9-app .desk-reading .sheet-body {gap:0; padding:0 var(--page-gutter,18px) calc(24px + env(safe-area-inset-bottom));}
+.mv9-app .desk-reading .sheet-body :is(article.card,section.card,form.card) {
+  flex:none; margin:0; padding:18px 0; border-radius:0; border:0; box-shadow:none;
+  border-bottom:1px solid var(--border-hairline);background:transparent;
+}
+.mv9-app .desk-reading .sheet-body :is(article.card,section.card,form.card):last-child {border-bottom:0;}
+.mv9-app .desk-reading .sheet-body :is(.card-title,h3) {line-height:1.5;}
+.mv9-app .desk-reading .sheet-body p {line-height:1.67;overflow-wrap:anywhere;}
+.mv9-app .desk-reading .sheet-body .card-desc {font-size:14px;}
+.mv9-app .desk-reading .sheet-body .order-people {padding-bottom:8px;}
+.mv9-app .work-conversation {flex:none; padding:10px var(--page-gutter,18px) max(12px,env(safe-area-inset-bottom));
+  border-top:1px solid var(--border-hairline); background:var(--bg-card);}
+.mv9-app .work-conversation>small {display:block; color:var(--text-secondary); margin-bottom:6px;}
+.mv9-app .work-conversation>div,.mv9-app .room-work-ref {display:flex; align-items:center; gap:7px;}
+.mv9-app .work-conversation select {background:transparent; border:0; max-width:26%;padding:0;
+ color:var(--text-primary); font-size:14px; min-height:38px; text-overflow:ellipsis;}
+.mv9-app .work-conversation option {background:var(--bg-card);color:var(--text-primary);}
+.mv9-app .work-conversation button {padding:0 11px 0 14px;min-height:43px; border-radius:24px;background:var(--bg-subtle);}
+.mv9-app .work-conversation button,.mv9-app .room-work-ref button:first-child {display:flex;flex:1;min-width:0;
+ align-items:center;gap:3px;color:var(--org-link);font-size:14px;}
+.mv9-app .work-conversation b,.mv9-app .work-conversation svg,.mv9-app .room-work-ref svg {flex:none;font-weight:500;}
+.mv9-app .work-conversation button>span,.mv9-app .room-work-ref bdi {
+ color:var(--text-secondary);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;}
+.mv9-app .room-work-ref {flex:none;padding:1px var(--pad);border-bottom:1px solid var(--border-hairline);}
+.mv9-app .room-work-ref button {min-height:40px;color:var(--org-link);font-size:13px;}
+@media(min-width:700px) {
+  .mv9-app[data-mode=sheet]:has(.desk-reading) {width:min(100%,860px);max-width:860px;}
+  .mv9-app .desk-reading {--page-gutter:clamp(30px,5vw,72px);}
+  .mv9-app .desk-reading .sheet-body :is(article.card,section.card,form.card) {padding:23px 0;}
+  .mv9-app .desk-reading .sheet-body :is(.card-title,h3) {font-size:18px;}
+  .mv9-app .desk-reading .sheet-body .card-desc {font-size:15px;}
+  .mv9-app .work-conversation>div {gap:13px;}
+  .mv9-app .work-conversation button {padding-inline:19px; font-size:15px;}
+  .mv9-app .work-conversation {padding-block:14px 18px;}
+  .mv9-app[data-mode=ai_book]:not([data-split]):has(.org-book) {width:min(100%,860px);max-width:860px;}
+}
+@media(max-width:349px) {.mv9-app .work-conversation button span {visibility:hidden;}}

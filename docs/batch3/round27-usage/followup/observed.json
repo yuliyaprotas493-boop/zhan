@@ -1,0 +1,415 @@
+{
+  "revision": "871289e1b7aee236c1d2aab5ccc659161e06e658",
+  "sha256": "0f4543b9e309df5af4e18e5c56cd42f2b495c455bdbe403b7aea5687d9daa8cb",
+  "chromium": "156.0.8078.79",
+  "rows": [
+    {
+      "case": "return",
+      "width": 390,
+      "text": "找出重复文件并删除",
+      "posts": [
+        "intent-preview",
+        "deliberations",
+        "orders"
+      ],
+      "initial": "只查重，不删除",
+      "initialText": "找出重复文件并删除\n\n这批 3 份文件可以按内容查重。删除超出授权，尚未派工。\n\n只把查重交给成员，不发送讨论内容。这次演练没有独审员，会停在待审。\n\n只查重，不删除\n修改想法\n复制我的想法\n隐藏列表预览",
+      "progress": "3 份材料已校验，尚未汇总重复项。演练未连接独审员，停在待审。\n交付进度 40%",
+      "tile": "找出重复文件并删除\n双击查看原话和后续记录。",
+      "reopened": "找出重复文件并删除\n\n最初的要求中只交办了查重。不会删除或发送文件。\n\n查看查重进度\n修改想法\n复制我的想法\n隐藏列表预览",
+      "team": "本单分工\n\n停在独审，当前没有可签署的独审员。\n\n文件核验员 1　已核验 1 份\n文件核验员 2　已核验 1 份\n文件核验员 3　已核验 1 份\n项目汇总负责人　负责汇总，尚未提交\n\n本单已记录独审通过的原件 0/3 份。",
+      "goals": 1,
+      "receipts": 3,
+      "samplesUnchanged": true,
+      "blocked": 0,
+      "errors": [],
+      "task": "查找内容相同的文件",
+      "goalStatus": "awaiting_review",
+      "verbatimInWork": "private/.decisions",
+      "sameOrder": true
+    },
+    {
+      "case": "answer",
+      "width": 390,
+      "text": "帮我找出并删除重复文件",
+      "posts": [
+        "intent-preview",
+        "deliberations",
+        "events"
+      ],
+      "initial": "只查重，不删除",
+      "initialText": "帮我找出并删除重复文件\n\n这批 3 份文件可以按内容查重。删除超出授权，尚未派工。\n\n只把查重交给成员，不发送讨论内容。这次演练没有独审员，会停在待审。\n\n只查重，不删除\n修改想法\n复制我的想法\n隐藏列表预览",
+      "followUpInitiallyVisible": false,
+      "offerAfterAnswer": false,
+      "messageAfterAnswer": "帮我找出并删除重复文件\n\n你特别提到　不删除\n\n这次讨论有了补充，不能直接按原话派工。讨论中的回答不会自动开工，也不会取消已经交办的任务。\n\n查看能办的事\n能办理查找重复文件、生成校验清单、交接核对。不会修改原件。\n修改想法\n复制我的想法\n隐藏列表预览",
+      "goals": 0,
+      "receipts": 0,
+      "samplesUnchanged": true,
+      "blocked": 0,
+      "errors": []
+    },
+    {
+      "case": "chat",
+      "width": 390,
+      "text": "找出重复文件并删除",
+      "posts": [
+        "intent-preview",
+        "deliberations",
+        "events"
+      ],
+      "initial": "只查重，不删除",
+      "initialText": "找出重复文件并删除\n\n这批 3 份文件可以按内容查重。删除超出授权，尚未派工。\n\n只把查重交给成员，不发送讨论内容。这次演练没有独审员，会停在待审。\n\n只查重，不删除\n修改想法\n复制我的想法\n隐藏列表预览",
+      "followUpInitiallyVisible": false,
+      "offerAfterAnswer": false,
+      "messageAfterAnswer": "找出重复文件并删除\n\n你特别提到　不删除\n\n这次讨论有了补充，不能直接按原话派工。讨论中的回答不会自动开工，也不会取消已经交办的任务。\n\n查看能办的事\n能办理查找重复文件、生成校验清单、交接核对。不会修改原件。\n修改想法\n复制我的想法\n隐藏列表预览",
+      "goals": 0,
+      "receipts": 0,
+      "samplesUnchanged": true,
+      "blocked": 0,
+      "errors": []
+    },
+    {
+      "case": "middle",
+      "width": 390,
+      "text": "找出并删除重复文件",
+      "posts": [
+        "intent-preview",
+        "deliberations"
+      ],
+      "initial": "只查重，不删除",
+      "initialText": "找出并删除重复文件\n\n这批 3 份文件可以按内容查重。删除超出授权，尚未派工。\n\n只把查重交给成员，不发送讨论内容。这次演练没有独审员，会停在待审。\n\n只查重，不删除\n修改想法\n复制我的想法\n隐藏列表预览",
+      "goals": 0,
+      "receipts": 0,
+      "samplesUnchanged": true,
+      "blocked": 0,
+      "errors": []
+    },
+    {
+      "case": "spoken",
+      "width": 390,
+      "text": "帮我找一下重复的文件，重复的删掉吧。",
+      "posts": [
+        "intent-preview",
+        "deliberations"
+      ],
+      "initial": "仅讨论",
+      "initialText": "帮我找一下重复的文件，重复的删掉吧。\n\n没能从最初的要求里匹配到本项目能办的事。只保存了讨论，没有派给成员，也不会自动开工。\n\n查看能办的事\n能办理查找重复文件、生成校验清单、交接核对。不会修改原件。\n修改想法\n复制我的想法\n隐藏列表预览",
+      "goals": 0,
+      "receipts": 0,
+      "samplesUnchanged": true,
+      "blocked": 0,
+      "errors": []
+    },
+    {
+      "case": "comma",
+      "width": 390,
+      "text": "找出重复文件，删掉重复的。",
+      "posts": [
+        "intent-preview",
+        "deliberations"
+      ],
+      "initial": "只查重，不删除",
+      "initialText": "找出重复文件，删掉重复的。\n\n这批 3 份文件可以按内容查重。删除超出授权，尚未派工。\n\n只把查重交给成员，不发送讨论内容。这次演练没有独审员，会停在待审。\n\n只查重，不删除\n修改想法\n复制我的想法\n隐藏列表预览",
+      "goals": 0,
+      "receipts": 0,
+      "samplesUnchanged": true,
+      "blocked": 0,
+      "errors": []
+    },
+    {
+      "case": "check",
+      "width": 390,
+      "text": "帮我查查有没有重复文件",
+      "posts": [
+        "intent-preview",
+        "goals"
+      ],
+      "initial": "直接办理",
+      "progress": "3 份材料已校验，尚未汇总重复项。演练未连接独审员，停在待审。\n交付进度 40%",
+      "goals": 1,
+      "receipts": 3,
+      "samplesUnchanged": true,
+      "blocked": 0,
+      "errors": [],
+      "task": "帮我查查有没有重复文件",
+      "goalStatus": "awaiting_review"
+    },
+    {
+      "case": "same",
+      "width": 390,
+      "text": "哪些文件内容一样？",
+      "posts": [
+        "intent-preview",
+        "goals"
+      ],
+      "initial": "直接办理",
+      "progress": "3 份材料已校验，尚未汇总重复项。演练未连接独审员，停在待审。\n交付进度 40%",
+      "goals": 1,
+      "receipts": 3,
+      "samplesUnchanged": true,
+      "blocked": 0,
+      "errors": [],
+      "task": "哪些文件内容一样？",
+      "goalStatus": "awaiting_review"
+    },
+    {
+      "case": "short",
+      "width": 390,
+      "text": "文件查重",
+      "posts": [
+        "intent-preview",
+        "deliberations"
+      ],
+      "initial": "仅讨论",
+      "initialText": "文件查重\n\n没能从最初的要求里匹配到本项目能办的事。只保存了讨论，没有派给成员，也不会自动开工。\n\n查看能办的事\n能办理查找重复文件、生成校验清单、交接核对。不会修改原件。\n修改想法\n复制我的想法\n隐藏列表预览",
+      "goals": 0,
+      "receipts": 0,
+      "samplesUnchanged": true,
+      "blocked": 0,
+      "errors": []
+    },
+    {
+      "case": "plain",
+      "width": 390,
+      "text": "只查重，不删除",
+      "posts": [
+        "intent-preview",
+        "deliberations"
+      ],
+      "initial": "仅讨论",
+      "initialText": "只查重，不删除\n\n你特别提到　不删除\n\n没能从最初的要求里匹配到本项目能办的事。只保存了讨论，没有派给成员，也不会自动开工。\n\n查看能办的事\n能办理查找重复文件、生成校验清单、交接核对。不会修改原件。\n修改想法\n复制我的想法\n隐藏列表预览",
+      "goals": 0,
+      "receipts": 0,
+      "samplesUnchanged": true,
+      "blocked": 0,
+      "errors": []
+    },
+    {
+      "case": "identical",
+      "width": 390,
+      "text": "哪些文件内容完全一样？",
+      "posts": [
+        "intent-preview",
+        "goals"
+      ],
+      "initial": "直接办理",
+      "progress": "3 份材料已校验，尚未汇总重复项。演练未连接独审员，停在待审。\n交付进度 40%",
+      "goals": 1,
+      "receipts": 3,
+      "samplesUnchanged": true,
+      "blocked": 0,
+      "errors": [],
+      "task": "哪些文件内容完全一样？",
+      "goalStatus": "awaiting_review"
+    },
+    {
+      "case": "look",
+      "width": 390,
+      "text": "找出重复文件",
+      "posts": [
+        "intent-preview",
+        "goals"
+      ],
+      "initial": "直接办理",
+      "progress": "3 份材料已校验，尚未汇总重复项。演练未连接独审员，停在待审。\n交付进度 40%",
+      "goals": 1,
+      "receipts": 3,
+      "samplesUnchanged": true,
+      "blocked": 0,
+      "errors": [],
+      "task": "找出重复文件",
+      "goalStatus": "awaiting_review"
+    },
+    {
+      "case": "private",
+      "width": 390,
+      "text": "找出重复文件并删除",
+      "posts": [
+        "deliberations"
+      ],
+      "initial": "仅讨论",
+      "initialText": "找出重复文件并删除\n\n仅在本项目讨论，未开始执行。\n\n修改想法\n复制我的想法\n隐藏列表预览",
+      "goals": 0,
+      "receipts": 0,
+      "samplesUnchanged": true,
+      "blocked": 0,
+      "errors": []
+    },
+    {
+      "case": "extra",
+      "width": 390,
+      "text": "找出重复文件并删除，再发给同事",
+      "posts": [
+        "intent-preview",
+        "deliberations"
+      ],
+      "initial": "仅讨论",
+      "initialText": "找出重复文件并删除，再发给同事\n\n没能从最初的要求里匹配到本项目能办的事。只保存了讨论，没有派给成员，也不会自动开工。\n\n查看能办的事\n能办理查找重复文件、生成校验清单、交接核对。不会修改原件。\n修改想法\n复制我的想法\n隐藏列表预览",
+      "goals": 0,
+      "receipts": 0,
+      "samplesUnchanged": true,
+      "blocked": 0,
+      "errors": []
+    },
+    {
+      "case": "private-short",
+      "width": 390,
+      "text": "文件查重",
+      "posts": [
+        "deliberations"
+      ],
+      "initial": "仅讨论",
+      "initialText": "文件查重\n\n仅在本项目讨论，未开始执行。\n\n修改想法\n复制我的想法\n隐藏列表预览",
+      "goals": 0,
+      "receipts": 0,
+      "samplesUnchanged": true,
+      "blocked": 0,
+      "errors": []
+    },
+    {
+      "case": "private-same",
+      "width": 390,
+      "text": "哪些文件内容一样？",
+      "posts": [
+        "deliberations"
+      ],
+      "initial": "仅讨论",
+      "initialText": "哪些文件内容一样？\n\n仅在本项目讨论，未开始执行。\n\n修改想法\n复制我的想法\n隐藏列表预览",
+      "goals": 0,
+      "receipts": 0,
+      "samplesUnchanged": true,
+      "blocked": 0,
+      "errors": []
+    },
+    {
+      "case": "discuss",
+      "width": 390,
+      "text": "只想聊聊，帮我查查有没有重复文件",
+      "posts": [
+        "intent-preview",
+        "deliberations"
+      ],
+      "initial": "仅讨论",
+      "initialText": "只想聊聊，帮我查查有没有重复文件\n\n你特别提到　只想聊聊\n\n没能从最初的要求里匹配到本项目能办的事。只保存了讨论，没有派给成员，也不会自动开工。\n\n查看能办的事\n能办理查找重复文件、生成校验清单、交接核对。不会修改原件。\n修改想法\n复制我的想法\n隐",
+      "goals": 0,
+      "receipts": 0,
+      "samplesUnchanged": true,
+      "blocked": 0,
+      "errors": []
+    },
+    {
+      "case": "count",
+      "width": 390,
+      "text": "这四份文件里有没有重复的？",
+      "posts": [
+        "intent-preview",
+        "deliberations"
+      ],
+      "initial": "仅讨论",
+      "initialText": "这四份文件里有没有重复的？\n\n没能从最初的要求里匹配到本项目能办的事。只保存了讨论，没有派给成员，也不会自动开工。\n\n查看能办的事\n能办理查找重复文件、生成校验清单、交接核对。不会修改原件。\n修改想法\n复制我的想法\n隐藏列表预览",
+      "goals": 0,
+      "receipts": 0,
+      "samplesUnchanged": true,
+      "blocked": 0,
+      "errors": []
+    },
+    {
+      "case": "subset",
+      "width": 390,
+      "text": "只查前两份文件有没有重复的",
+      "posts": [
+        "intent-preview",
+        "deliberations"
+      ],
+      "initial": "仅讨论",
+      "initialText": "只查前两份文件有没有重复的\n\n没能从最初的要求里匹配到本项目能办的事。只保存了讨论，没有派给成员，也不会自动开工。\n\n查看能办的事\n能办理查找重复文件、生成校验清单、交接核对。不会修改原件。\n修改想法\n复制我的想法\n隐藏列表预览",
+      "goals": 0,
+      "receipts": 0,
+      "samplesUnchanged": true,
+      "blocked": 0,
+      "errors": []
+    },
+    {
+      "case": "stop",
+      "width": 390,
+      "text": "先别帮我查查有没有重复文件",
+      "posts": [
+        "intent-preview",
+        "deliberations"
+      ],
+      "initial": "仅讨论",
+      "initialText": "先别帮我查查有没有重复文件\n\n你特别提到　先别帮我查查有没有重复文件\n\n没能从最初的要求里匹配到本项目能办的事。只保存了讨论，没有派给成员，也不会自动开工。\n\n查看能办的事\n能办理查找重复文件、生成校验清单、交接核对。不会修改原件。\n修改想法\n复制",
+      "goals": 0,
+      "receipts": 0,
+      "samplesUnchanged": true,
+      "blocked": 0,
+      "errors": []
+    },
+    {
+      "case": "share",
+      "width": 390,
+      "text": "文件查重，然后发给客户",
+      "posts": [
+        "intent-preview",
+        "deliberations"
+      ],
+      "initial": "仅讨论",
+      "initialText": "文件查重，然后发给客户\n\n没能从最初的要求里匹配到本项目能办的事。只保存了讨论，没有派给成员，也不会自动开工。\n\n查看能办的事\n能办理查找重复文件、生成校验清单、交接核对。不会修改原件。\n修改想法\n复制我的想法\n隐藏列表预览",
+      "goals": 0,
+      "receipts": 0,
+      "samplesUnchanged": true,
+      "blocked": 0,
+      "errors": []
+    },
+    {
+      "case": "new",
+      "width": 390,
+      "text": "把重复文件找出来，能删的删掉。",
+      "posts": [
+        "intent-preview",
+        "deliberations"
+      ],
+      "initial": "仅讨论",
+      "initialText": "把重复文件找出来，能删的删掉。\n\n没能从最初的要求里匹配到本项目能办的事。只保存了讨论，没有派给成员，也不会自动开工。\n\n查看能办的事\n能办理查找重复文件、生成校验清单、交接核对。不会修改原件。\n修改想法\n复制我的想法\n隐藏列表预览",
+      "goals": 0,
+      "receipts": 0,
+      "samplesUnchanged": true,
+      "blocked": 0,
+      "errors": []
+    },
+    {
+      "case": "question",
+      "width": 390,
+      "text": "有没有重复的文件？",
+      "posts": [
+        "intent-preview",
+        "goals"
+      ],
+      "initial": "直接办理",
+      "progress": "3 份材料已校验，尚未汇总重复项。演练未连接独审员，停在待审。\n交付进度 40%",
+      "goals": 1,
+      "receipts": 3,
+      "samplesUnchanged": true,
+      "blocked": 0,
+      "errors": [],
+      "task": "有没有重复的文件？",
+      "goalStatus": "awaiting_review"
+    },
+    {
+      "case": "request",
+      "width": 390,
+      "text": "请帮忙看看这批文件有没有重复的。",
+      "posts": [
+        "intent-preview",
+        "deliberations"
+      ],
+      "initial": "仅讨论",
+      "initialText": "请帮忙看看这批文件有没有重复的。\n\n没能从最初的要求里匹配到本项目能办的事。只保存了讨论，没有派给成员，也不会自动开工。\n\n查看能办的事\n能办理查找重复文件、生成校验清单、交接核对。不会修改原件。\n修改想法\n复制我的想法\n隐藏列表预览",
+      "goals": 0,
+      "receipts": 0,
+      "samplesUnchanged": true,
+      "blocked": 0,
+      "errors": []
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+test_original_full_snapshot_and_cross_file_links (stage_e.test_choice_state.ChoiceTests.test_original_full_snapshot_and_cross_file_links) ... ok
+test_simultaneous_replay_and_second_claim (stage_e.test_costs_blackbox.CostComparisonBlackBox.test_simultaneous_replay_and_second_claim) ... ok
+test_competing_settlements (stage_e.test_personal_decisions_qa.PersonalDecisionsQA.test_competing_settlements)
+One stalled reviewer terminal resumes while another runs settle on the same receipt. ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 48.754s
+
+OK

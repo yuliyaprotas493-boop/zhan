@@ -1,0 +1,30 @@
+Source 263290eaf0738a75243cee2067f46dcd7992b0db check projection
+test_interleaved_reappointment (__main__.Checks.test_interleaved_reappointment) ... Reappointed review GET 200 shows old review True next GET shows old review False
+
+  test_interleaved_reappointment (__main__.Checks.test_interleaved_reappointment) (role='review') ... FAIL
+Reappointed architecture GET 200 shows old review True next GET shows old review False
+  test_interleaved_reappointment (__main__.Checks.test_interleaved_reappointment) (role='architecture') ... FAIL
+test_only_closed_duty (__main__.Checks.test_only_closed_duty) ... ok
+test_replaced_grant (__main__.Checks.test_replaced_grant) ... ok
+test_revoked_review_duty (__main__.Checks.test_revoked_review_duty) ... ok
+
+======================================================================
+FAIL: test_interleaved_reappointment (__main__.Checks.test_interleaved_reappointment) (role='review')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/check28/docs/batch3/round28-check/projection.py", line 110, in test_interleaved_reappointment
+    self.assertFalse(printed or next_read)
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_interleaved_reappointment (__main__.Checks.test_interleaved_reappointment) (role='architecture')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/check28/docs/batch3/round28-check/projection.py", line 110, in test_interleaved_reappointment
+    self.assertFalse(printed or next_read)
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.527s
+
+FAILED (failures=2)

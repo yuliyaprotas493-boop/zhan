@@ -1,0 +1,62 @@
+{
+  "check": {
+    "bundle": {
+      "artifact_digest": "a127a718ab05e5e18aa3acae05e15d96bd96cd7a3ca996aeb7fef6b5b0431851",
+      "candidate_ref": "8b10ae1f73fa733aedeb473745120cc4a4ea62a0acaf60e9b8a1f0cc28e9d52c",
+      "contract_ref": "a32deafe190a03d96757c0dfd079a79ad24e57621151bddfb0600713b6575a7b",
+      "evidence_refs": [
+        "4f2c68c81739e26bcdec3b294e0c5feca7a31b4c07dfa758ed5780b4b8c9b96b"
+      ],
+      "history_ref": "c5038a4ad2be92fbd14617109121d793a8d06694c923fb3ed04be5083f7f70cd",
+      "manifest_ref": "e60bf7bb75e7160cc88599ae4702c0d663ac753f421da366a1e4a2c03bae7f69"
+    },
+    "inputs": [
+      {
+        "ref": "0cd905357fdc00357014e70b00a35885606ead8c25297a287a43bb37fa183f37",
+        "sha256": "e39b414ee8058c37f7845278a9488a9af8b4017ab122fe6c089ca178cbf9547c",
+        "size": 9736
+      },
+      {
+        "ref": "fd1b401a338cd75c89d2a89f6bdac62771c3e46924c216fb358163ee864f4e83",
+        "sha256": "f7ce851b09452230f0722f29f6e72d99fbc9d9056f6ffdd01c89c16d4fa09c5c",
+        "size": 14973
+      }
+    ],
+    "key": {
+      "attempt_id": "g-f10c933102.index.a1",
+      "goal_id": "g-f10c933102",
+      "invocation_id": "i-f0a759e153094cafbfe091e4d17c62e2",
+      "org_id": "local",
+      "project_id": "p-5d881e4eb393386c27ec09bf",
+      "revision": 1,
+      "unit_id": "index"
+    },
+    "method": "inventory.python-hashlib.v1",
+    "output_sha256": "4b4c9fea2edcc2e5317f80c603234cf510ebe683615b4b028b2f06862611513a",
+    "receipt_sha256": "e45e804ee28e371dbb3e921e38a298c659cc912011a3470db6c1d0caf607ef98"
+  },
+  "check_ref": "ea3991b19fdd352a8e005d1605e6af0fa8edffd75fdba1650ebc03abbd17f570",
+  "clauses": {
+    "content": {
+      "constraints": [],
+      "text": "核验指定文件及授权操作的输出摘要"
+    }
+  },
+  "output": [
+    "work/g-f10c933102/SHA256SUMS"
+  ],
+  "plan_ref": "547f33cef525d30b95f3640c3022c713fd0d81d28d58a5333523512b744581f3",
+  "protocol": "zhan.inventory.approval.v1",
+  "public_key": "c658e12c7a3751fcd37b864c230e7a2481cc0d0dd474565e4e1f6b086a4733ce",
+  "reviewer": {
+    "family": "gpt-6",
+    "instance": "r6-independent-01",
+    "member": "mem_r6_independent"
+  },
+  "scope": {
+    "org_id": "local",
+    "project_id": "p-5d881e4eb393386c27ec09bf",
+    "project_root_digest": "5d881e4eb393386c27ec09bfb5075d17f7e9b717130582b1fd0e30e3e6e776aa"
+  },
+  "signing_means": "I independently verified this exact inventory candidate and approve it. This does not constitute user acceptance."
+}

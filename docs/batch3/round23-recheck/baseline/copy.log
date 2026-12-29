@@ -1,0 +1,54 @@
+- dialog "详情":
+  - text: 我的想法
+  - article:
+    - heading "周末去植物园，还是在家读书？" [level=3]
+    - paragraph: 仅在本项目讨论，未开始执行。
+    - button "修改想法"
+  - article:
+    - heading "先想清楚这一点" [level=3]
+    - paragraph: 原话里有「周末去植物园」、「在家读书」。可以先把想比较的方向加进来，也可以都不选。
+    - paragraph: 和维持现状相比，哪一点改善值得你以后持续投入？
+    - paragraph: 如果短期改善难以持续，或中途退出的代价太高，就把维持现状也放回来比较。
+    - paragraph: 本机按你的原话和材料梳理，未做外部调查。
+  - article:
+    - heading "有哪些做法？" [level=3]
+    - button "加入「周末去植物园」"
+    - button "加入「在家读书」"
+    - paragraph: 可以先写一个可能的方向，也可以把维持现状放进来比较。
+    - button "添加做法"
+  - group: 回看最初的愿望与 1 条记录
+  - button "暂时放下"
+  - button "撤回讨论"
+  - button "返回"
+- dialog "详情":
+  - text: 我的想法
+  - article:
+    - heading "周末去植物园，还是在家读书？" [level=3]
+    - paragraph: 仅在本项目讨论，未开始执行。
+    - button "修改想法"
+  - article:
+    - heading "先想清楚这一点" [level=3]
+    - paragraph: 原话里有「周末去植物园」、「在家读书」。可以先把想比较的方向加进来，也可以都不选。
+    - paragraph: 和维持现状相比，哪一点改善值得你以后持续投入？
+    - paragraph: 如果短期改善难以持续，或中途退出的代价太高，就把维持现状也放回来比较。
+    - paragraph: 本机按你的原话和材料梳理，未做外部调查。
+  - article:
+    - heading "有哪些做法？" [level=3]
+    - button "加入「周末去植物园」"
+    - button "加入「在家读书」"
+    - paragraph: 可以先写一个可能的方向，也可以把维持现状放进来比较。
+    - button "添加做法"
+  - group:
+    - text: 回看最初的愿望与 1 条记录
+    - paragraph: 仅供本人回看。下载的文本包括已撤回的记录，请妥善保管。
+    - button "下载讨论记录"
+    - text: 1 2026/12/27 21:16:21
+    - paragraph: 最初的愿望 周末去植物园，还是在家读书？
+  - button "暂时放下"
+  - button "撤回讨论"
+  - button "返回"
+Traceback (most recent call last):
+  File "/tmp/r23-independent-36/copy/check.py", line 20, in <module>
+    assert copy_action().count(),"讨论中未找到复制入口"
+           ^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 讨论中未找到复制入口

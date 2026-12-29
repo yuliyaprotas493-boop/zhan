@@ -1,0 +1,56 @@
+round 1
+test_concurrent_orders_do_not_duplicate_dispatch (test_handover_blackbox.HandoverBlackBox.test_concurrent_orders_do_not_duplicate_dispatch) ... ok
+test_simultaneous_replay_and_rephrased_request (test_handover_blackbox.HandoverBlackBox.test_simultaneous_replay_and_rephrased_request) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.745s
+
+OK
+round 2
+test_concurrent_orders_do_not_duplicate_dispatch (test_handover_blackbox.HandoverBlackBox.test_concurrent_orders_do_not_duplicate_dispatch) ... ok
+test_simultaneous_replay_and_rephrased_request (test_handover_blackbox.HandoverBlackBox.test_simultaneous_replay_and_rephrased_request) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.821s
+
+OK
+round 3
+test_concurrent_orders_do_not_duplicate_dispatch (test_handover_blackbox.HandoverBlackBox.test_concurrent_orders_do_not_duplicate_dispatch) ... ok
+test_simultaneous_replay_and_rephrased_request (test_handover_blackbox.HandoverBlackBox.test_simultaneous_replay_and_rephrased_request) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 3.562s
+
+OK
+round 4
+test_concurrent_orders_do_not_duplicate_dispatch (test_handover_blackbox.HandoverBlackBox.test_concurrent_orders_do_not_duplicate_dispatch) ... ok
+test_simultaneous_replay_and_rephrased_request (test_handover_blackbox.HandoverBlackBox.test_simultaneous_replay_and_rephrased_request) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 3.496s
+
+OK
+round 5
+test_concurrent_orders_do_not_duplicate_dispatch (test_handover_blackbox.HandoverBlackBox.test_concurrent_orders_do_not_duplicate_dispatch) ... ok
+test_simultaneous_replay_and_rephrased_request (test_handover_blackbox.HandoverBlackBox.test_simultaneous_replay_and_rephrased_request) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.885s
+
+OK
+round 6
+test_concurrent_orders_do_not_duplicate_dispatch (test_handover_blackbox.HandoverBlackBox.test_concurrent_orders_do_not_duplicate_dispatch) ... ok
+test_simultaneous_replay_and_rephrased_request (test_handover_blackbox.HandoverBlackBox.test_simultaneous_replay_and_rephrased_request) ... FAIL
+
+======================================================================
+FAIL: test_simultaneous_replay_and_rephrased_request (test_handover_blackbox.HandoverBlackBox.test_simultaneous_replay_and_rephrased_request)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-03/backend/stage_e/test_handover_blackbox.py", line 294, in test_simultaneous_replay_and_rephrased_request
+    self.assertTrue(any(code == 200 for code, _ in results))
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.666s
+
+FAILED (failures=1)

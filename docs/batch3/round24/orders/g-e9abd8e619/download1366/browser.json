@@ -1,0 +1,15 @@
+{
+  "action": "download",
+  "title": "按预算比较方案总成本",
+  "width": 1366,
+  "posts": [],
+  "chromium": "156.0.8078.79",
+  "goal": "g-e9abd8e619",
+  "phase": "独审与核验已通过，可以查看交付\n交付进度 100%",
+  "artifacts": {
+    "COSTS.json": "f0beac033e2d2bd1b32f1de45df1cf879c2a94572dc451d5ca990281fe53a2c6"
+  },
+  "closedNs": 1798378930613399770,
+  "dialogs": [],
+  "external": 0
+}

@@ -1,0 +1,8 @@
+{"files": 259, "manifestSha256": "b6df54467c58f23cbeacf3829040357342993b7a9c25f80ad2f492164c8fccbc", "mode": "linux-project-v1", "revision": "49352bedf9dcbdcc67c3f8e7f7b5aab194f5bf2d"}
+{"case": "early-project/DEVELOPMENT_REVOKED", "journal_orders": 1, "mandates": 1, "opening": "rejected/ValueError", "phase": "granted", "remaining": 2}
+{"case": "late-project/DEVELOPMENT_REVOKED", "journal_orders": 1, "mandates": 1, "opening": "allowed", "phase": "stopped", "remaining": 2, "submit": "rejected/Refusal"}
+{"case": "late-project/DELIBERATIONS_REVOKED", "journal_orders": 1, "mandates": 2, "opening": "allowed", "phase": "stopped", "remaining": 1, "submit": "rejected/ValueError"}
+{"case": "init-project/DELIBERATIONS_REVOKED", "journal_orders": 0, "mandates": 1, "phase": null, "remaining": 2, "submit": "rejected/ValueError"}
+{"case": "init-personal/DELIBERATIONS_REVOKED", "journal_orders": 0, "mandates": 0, "phase": null, "remaining": 3, "submit": "rejected/Refusal"}
+{"case": "late-personal/DELIBERATIONS_REVOKED", "journal_orders": 1, "mandates": 1, "opening": "allowed", "phase": "stopped", "remaining": 2, "submit": "rejected/Refusal"}
+{"case": "late-project/GOVERNANCE_REVOKED", "journal_orders": 1, "mandates": 1, "opening": "allowed", "phase": "stopped", "remaining": 2, "submit": "rejected/Refusal"}

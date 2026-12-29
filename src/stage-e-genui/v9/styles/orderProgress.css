@@ -1,0 +1,35 @@
+.mv9-app .order-records { margin-top: 12px; border-top: 1px solid var(--bg-subtle); }
+.mv9-app .order-records summary {
+  cursor: pointer;
+  padding: 12px 0 2px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+.mv9-app .order-records summary:focus-visible { outline: 2px solid currentColor; }
+.mv9-app .section-meta.order-progress {
+  color: var(--text-secondary);
+  line-height: 1.6;
+  opacity: 1;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+.mv9-app .section-meta.order-progress strong {
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+.mv9-app .delivery-stages { margin: 4px 0; font-size: 14px }
+.mv9-app .delivery-stages summary {
+  cursor: pointer;
+  padding: 12px 0;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+.mv9-app .delivery-stages ol { list-style: none; margin: 8px 0; padding: 0 }
+.mv9-app .delivery-stages li { display: flex; gap: 8px; justify-content: space-between; padding: 4px 0 }
+.mv9-app .delivery-stages li span:last-child { white-space: nowrap; color: var(--text-secondary) }
+.mv9-app .order-people { border-top: 1px solid var(--bg-subtle); margin-top: 12px; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere }
+.mv9-app .order-people h4 { margin: 14px 0 6px }
+.mv9-app .order-people p { margin: 6px 0 }
+.mv9-app .order-members { display: flex; flex-wrap: wrap; gap: 0 16px }
+.mv9-app .responsible-member { cursor: pointer; border: 0; background: transparent; font: inherit; color: var(--text-primary); min-height: 40px; padding: 0; text-decoration: underline; text-underline-offset: 4px }
+.mv9-app .responsible-member:focus-visible { outline: 2px solid currentColor; outline-offset: 2px }

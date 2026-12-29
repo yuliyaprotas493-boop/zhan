@@ -1,0 +1,2 @@
+{"files": 259, "manifestSha256": "f4cdf1df1b33ac7c798dc35d779f34a3f906ec1a3e13f0f80b8dc422ee043cf8", "mode": "linux-project-v1", "revision": "8482c704698219042329dd337c3b5e36fdddce52"}
+{"duplicate_same_goal": true, "ledger": {"development_orders": 1, "development_pending": 0, "development_retries": 1, "requests": 1}, "no_topic_transferred": true, "opened_empty": true, "refused": "Refusal", "remaining": 1, "rollback": {"development_orders": 0, "development_pending": 0, "development_retries": 0, "requests": 0}, "term_changed": true, "unlinked_content_record": 1}

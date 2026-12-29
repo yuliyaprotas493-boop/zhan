@@ -1,0 +1,11 @@
+{
+  "raw": "{ \"test\": \"输入查询 '张'，期望保留所有名字包含 '张' 的成员，同时保留所有档案编号。输入查询 '李'，期望保留所有名字包含 '李' 的成员，同时保留所有档案编号。\" } [end of text]\n\n\n",
+  "counts": {
+    "prompt": 359,
+    "completion": 53,
+    "total": 412
+  },
+  "elapsedMs": 450644,
+  "engine": "5cb44080f1c8ff4203cf5ee28001121884a475778a9c9b6fd6074042db1b21d7",
+  "request": "86830a646ebc4e1afd5c75cc9c0690141753d92419b2a7f480efe0be3d9f1b77"
+}

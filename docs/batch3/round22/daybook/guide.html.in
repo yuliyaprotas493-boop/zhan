@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>绽 · 读书计划，下次怎么找回？</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#153f38;--body:#263e39;--soft:#526660;--rust:#994025;--line:#d6dcd3}
+body{margin:0;background:#fbfaf5;color:var(--body);font:16px/1.75 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+header,main,footer{width:min(1060px,90%);margin:auto}
+header,footer,.edge,.navline,figure figcaption{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:20px 0;border-bottom:1px solid var(--line);color:var(--soft);font-size:14px}
+header b{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:17px;letter-spacing:.055em}
+main{display:grid;grid-template-columns:1.2fr 1fr;gap:7%;margin:32px auto;align-items:start}
+@media(min-width:761px){main section{padding-top:18px}}
+h1,h2,p,figure{margin:0}
+h1{font:700 clamp(34px,4.1vw,52px)/1.28 "Songti SC","Noto Serif CJK SC",serif;letter-spacing:.025em;color:var(--ink)}
+.lead{color:var(--soft);margin:16px 0 24px;max-width:31em}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:0 0 24px}
+button{appearance:none;border:1px solid var(--line);font:inherit;line-height:1.45;color:var(--ink);background:transparent;padding:10px 8px;min-height:44px;border-radius:7px;cursor:pointer}
+button:focus-visible{outline:3px solid #b44927;outline-offset:3px}
+button:hover{border-color:var(--ink)}
+nav button{display:flex;align-items:center;justify-content:center;font-weight:600;gap:9px;font-size:15px}
+nav span,.number{font:500 13px/1.2 ui-monospace,monospace;letter-spacing:.03em}
+nav span{color:var(--rust)}
+nav [aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+nav [aria-pressed=true] span{color:#d8e5c6}
+.number{color:var(--rust)}
+h2{font-size:23px;color:var(--ink);line-height:1.45;margin:6px 0 10px}
+#detail{border-left:3px solid #b54d29;margin-top:14px;padding-left:12px;color:var(--rust);font-size:15px}
+#choices{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 0}
+#choices:empty{display:none}
+#choices button{background:#fff;font-size:14px;padding:8px 11px;border-radius:20px}
+#choices button[aria-pressed=true]{background:#f6e5d8;color:#85361a;border-color:#b95c37;font-weight:650}
+.navline{margin-top:20px;border-top:1px solid var(--line);padding-top:10px}
+.navline button,.zoom{border:none;font-size:15px;padding:7px 2px;font-weight:650}
+.navline button:hover,.zoom:hover{text-decoration:underline}
+button:disabled{color:#7b827e;cursor:default}
+figure{background:#e3ebe4;padding:14px clamp(14px,3vw,34px) 24px;border-radius:20px;min-width:0}
+figure figcaption{font-size:13px;color:var(--ink);margin:0 auto 10px}
+.zoom{display:flex;align-items:center;gap:6px;font-size:14px}
+#frame{display:block;max-width:100%;width:clamp(260px,34vh,320px);box-shadow:0 6px 23px #0e352615;margin:auto;padding:0;border:none;overflow:hidden;border-radius:10px;cursor:zoom-in}
+img{display:block;width:100%;height:auto}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px;padding:18px 0 26px;flex-wrap:wrap}
+dialog{border:0;padding:0;max-height:97dvh;max-width:96vw;border-radius:10px;width:580px;overscroll-behavior:contain}
+.pan{overflow:auto;max-height:calc(95dvh - 60px)}
+.pan img{min-width:390px}
+dialog::backdrop{background:#12231fd6}
+dialog .edge{padding:5px 14px;background:white;position:sticky;top:0;color:var(--ink);font-size:14px}
+dialog button{padding:6px 15px}
+body:has(dialog[open]){overflow:hidden}
+@media(max-width:920px){main{gap:4%}nav button{font-size:14px;gap:5px}nav span{font-size:11px}}
+@media(max-width:760px){
+  header,main,footer{width:min(92%,520px)}
+  header{padding:12px 0;font-size:12px}header b{font-size:15px;gap:6px}
+  main{display:block;margin:20px auto}
+  h1{font-size:clamp(23px,6.85vw,34px)}h1 br{display:none}
+  .lead{font-size:15px;margin:10px 0 16px}
+  nav{gap:5px;margin-bottom:16px}nav button{padding:8px 2px;font-size:14px}
+  h2{font-size:20px}#detail{margin-top:10px}
+  .navline{margin:12px 0 8px;padding-top:3px}
+  figure{padding:3px 10px 12px;border-radius:13px}
+  figure figcaption{margin:0 4px 3px}
+  #frame{width:min(100%,390px)}
+  footer{gap:4px;padding-top:12px;font-size:13px}
+}
+@media(max-width:360px){nav span{display:none}#choices button{padding-inline:8px}h1{font-size:23px}}
+</style>
+<header><b><svg width="30" height="28" viewBox="0 0 30 28" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 7q7-1 13 4 6-5 13-4v15q-7-1-13 3-6-4-13-3zM15 11v14"/><path d="M15 7V1M10 6 7 2m13 4 3-4" stroke="#b34e2d"/></svg>绽 · 初用手记</b><span>实测截图　离线只读</span></header>
+<main>
+<section>
+<h1>读书计划，<br>下次怎么找回？</h1>
+<p class="lead">把几种做法、选择的理由和试过的结果记在一起。重启后，在同一项目里提到你设好的提醒词，就能从提醒回到原讨论。</p>
+<noscript>请在支持 JavaScript 的浏览器中打开此文件查看实拍图。</noscript>
+<nav aria-label="选择章节"></nav>
+<div aria-live="polite" aria-atomic="true">
+<div class="number" id="number"></div>
+<h2></h2><p id="story"></p><p id="detail"></p>
+</div>
+<div id="choices" role="group" aria-label="切换本节截图"></div>
+<div class="navline"><button id="prev">← 上一节</button><button id="next"></button></div>
+</section>
+<figure><figcaption><span id="version"></span><button class="zoom"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5M5 8h6M8 5v6"/></svg>放大截图</button></figcaption>
+<button id="frame" aria-label="放大当前实测截图"><img width="390" height="844" alt=""></button></figure>
+</main>
+<footer><span>这次仅在本机讨论，没有接入模型或派工。选择和结果由使用者自己记录。</span><span>截图来自 390 像素宽的试用界面。</span></footer>
+<dialog aria-label="放大查看"><div class="edge"><span></span><button>关闭</button></div><div class="pan"><img width="390" height="844" alt=""></div></dialog>
+<script>
+const sections = [
+ ["从哪开始","先记下一个小问题",
+  "连接试用版后，点底部「记一件事」，写下想法，选「仅讨论」。我担心下次只记得几个字，就写了这句话。",
+  [["01","打开试用版","我把周末去河畔读书的安排记在这里，下次怎么找回这份读书计划？"]]],
+ ["比较做法","翻最近的想法，还是搜几个字？",
+  "点「添加做法」，把两种办法分别加入比较。这次选了在菜单里搜几个字，因为记得地点，未必记得日期。点「考虑这个」，再记下选择和理由。",
+  [["02","搜到原讨论","真的试了一遍。返回后在菜单里搜「河畔」，打开原讨论，两种办法和刚才的选择都在。"]]],
+ ["记下结果","把试过的结果留给下次",
+  "在原讨论中点「记录实际结果」，写下这次找回计划的经过。保存后再点「下次提醒我」，自己决定什么词能唤起这条记录。",
+  [["03","填写前","默认填的是整句做法「在菜单里搜几个字」。我更可能再提到「读书计划」，所以把它改成了这四个字。"],
+   ["04","保存后","保存后，结果旁会标出提醒词。这里是按词提醒，不会到点发通知。"]]],
+ ["重启之后","换个说法，还能想起来吗？",
+  "关掉浏览器和本机服务，再重新打开同一项目。新写两条想法，只有提到「读书计划」的那条带出了上次的选择和结果。",
+  [["05","没提醒","「周末看书的安排记在哪里了？」意思相近，但没有设好的词，页面上没有出现提醒。"],
+   ["06","有提醒","「下周换一本书，之前的读书计划怎么接着用？」这次看到了提醒，点「回看原讨论」就能接着想。"],
+   ["07","继续比较","回到原讨论后，前两种做法还在。我又加了第三种「从提醒里打开原讨论」。原选择和实际结果都保留了。"]]],
+ ["停用与撤回","停用提醒和撤回讨论有什么区别？",
+  "停用后可以继续编辑，也可以重新开启提醒。撤回讨论要再次确认，提醒会一起停用，原记录仍能回看。",
+  [["09","停用","点一次「停用提醒」就生效。重新打开，记录的结果还在，按钮变回「下次提醒我」。"],
+   ["11","撤回","重新设好提醒后，我又试了「撤回讨论」。确认前，页面会说明撤回后不能再改。"],
+   ["14","回看","重新打开，进「查看全部想法」，找到「已撤回」里的原题。双击后展开记录，能读到这次讨论的 10 条历史。"],
+   ["15","再试一次","再次重启后，我问「再看看读书计划，今天读哪本？」这次用了同一个词，也没再收到这条提醒。"]]],
+ ["新旧对照","哪些地方变得更清楚了？",
+  "旧版也能在重启后找回提醒。这次改进的是提示和找回记录的入口。步骤仍然多。从接入后到存好第一条提醒，我点了 15 次按钮，还要打字和滚动页面。",
+  [["13","新版列表","「全部想法 4 条」包含 3 条还在考虑和 1 条已撤回。点一下仍能看见题目开头和双击提示。长题要打开才看得全。"],
+   ["old-13","旧版列表","同一操作下，旧版显示「裁决 3 项待定」。点一下已撤回的记录，题目就不见了，也没有提示要双击。"],
+   ["03","新版提醒","新版举例说明要挑下次会说的词，也提醒换个说法可能不会触发。"],
+   ["old-03","旧版提醒","旧版说明了匹配规则，但缺少换种说法就不提醒的例子。两版都默认填入整句做法。"]]]
+];
+const photos = /*SCREENSHOTS*/;
+const $ = s => document.querySelector(s);
+const nav = $("nav"), choices = $("#choices"), dialog = $("dialog"), image = $("#frame img");
+let current = 0;
+function makeButton(parent,text,onClick) {
+  const button = document.createElement("button");
+  button.textContent = text;
+  button.onclick = onClick;
+  parent.append(button);
+  return button;
+}
+function select(parent,n) {
+  Array.from(parent.children).forEach((item,i) => item.setAttribute("aria-pressed",String(i === n)));
+}
+function showPhoto(n) {
+  const [key, label, caption] = sections[current][3][n];
+  const [version, src] = photos[key];
+  select(choices,n);
+  $("#version").textContent = (key.startsWith("old") ? "旧版实拍 " : "新版实拍 ") + version;
+  $("#detail").textContent = caption;
+  image.alt = label + "。" + caption;
+  image.src = src;
+}
+function show(n) {
+  current = n;
+  select(nav,n);
+  const [,heading,story,figures] = sections[n];
+  $("#number").textContent = "0" + (n+1) + " / 06";
+  $("h2").textContent = heading;
+  $("#story").textContent = story;
+  choices.replaceChildren();
+  if (figures.length > 1) figures.forEach(([,label],i) => makeButton(choices,label,() => showPhoto(i)));
+  showPhoto(0);
+  $("#prev").disabled = n === 0;
+  $("#next").textContent = n+1 === sections.length ? "回到开头 ↑" : "下一节 · " + sections[n+1][0] + " →";
+}
+sections.forEach(([title],i) => {
+  const b = makeButton(nav,title,() => show(i));
+  const index = document.createElement("span");
+  index.textContent = "0" + (i+1);
+  b.prepend(index);
+});
+$("#prev").onclick = () => show(current-1);
+$("#next").onclick = () => show((current+1)%sections.length);
+$("#frame").onclick = $(".zoom").onclick = () => {
+  $("dialog span").textContent = $("#version").textContent;
+  $("dialog img").src = image.src;
+  $("dialog img").alt = image.alt;
+  dialog.showModal();
+  $(".pan").scrollTo(0,0);
+};
+$("dialog button").onclick = () => dialog.close();
+show(0);
+</script>
+</html>

@@ -1,0 +1,22 @@
+rustc 1.101.0 (4fe83d837 2026-12-22)
+cargo 1.101.0 (6b5fa4792 2026-12-16)
+bubblewrap 0.12.0
+Linux 6.18.64 x86_64 GNU/Linux
+cargo test --offline #1
+test runtime::process::peak::tests::live_sandbox_peaks_are_independent_after_memory_was_released ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test module_tier_real_process_in_bwrap ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.03s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+cargo test --offline #2
+test runtime::process::peak::tests::live_sandbox_peaks_are_independent_after_memory_was_released ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test module_tier_real_process_in_bwrap ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.81s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+cargo test --offline #3
+test runtime::process::peak::tests::live_sandbox_peaks_are_independent_after_memory_was_released ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test module_tier_real_process_in_bwrap ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.02s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s

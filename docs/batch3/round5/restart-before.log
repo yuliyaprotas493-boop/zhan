@@ -1,0 +1,42 @@
+test_interrupted_after_rust_receipt (stage_e.test_project_restart.ProjectRestart.test_interrupted_after_rust_receipt) ... FAIL
+test_pending_review_before_settlement_confirmation (stage_e.test_project_restart.ProjectRestart.test_pending_review_before_settlement_confirmation) ... FAIL
+test_received_but_unpublished (stage_e.test_project_restart.ProjectRestart.test_received_but_unpublished) ... FAIL
+test_settled_pending_review_preserved (stage_e.test_project_restart.ProjectRestart.test_settled_pending_review_preserved) ... ok
+
+======================================================================
+FAIL: test_interrupted_after_rust_receipt (stage_e.test_project_restart.ProjectRestart.test_interrupted_after_rust_receipt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-05/backend/stage_e/test_project_restart.py", line 84, in test_interrupted_after_rust_receipt
+    self.assertEqual(meta["delegation"]["history"][0]["phase"], "unknown")
+AssertionError: 'dispatching' != 'unknown'
+- dispatching
++ unknown
+
+
+======================================================================
+FAIL: test_pending_review_before_settlement_confirmation (stage_e.test_project_restart.ProjectRestart.test_pending_review_before_settlement_confirmation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-05/backend/stage_e/test_project_restart.py", line 98, in test_pending_review_before_settlement_confirmation
+    self.assertEqual(self.wb.meta(self.gid)["status"], "needs_reconcile")
+AssertionError: 'running' != 'needs_reconcile'
+- running
++ needs_reconcile
+
+
+======================================================================
+FAIL: test_received_but_unpublished (stage_e.test_project_restart.ProjectRestart.test_received_but_unpublished)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-05/backend/stage_e/test_project_restart.py", line 92, in test_received_but_unpublished
+    self.assertEqual(rec["phase"], "unknown")
+AssertionError: 'started' != 'unknown'
+- started
++ unknown
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 2.068s
+
+FAILED (failures=3)

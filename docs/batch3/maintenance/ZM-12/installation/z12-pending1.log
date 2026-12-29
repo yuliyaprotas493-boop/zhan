@@ -1,0 +1,23 @@
+test_only_public_step_and_round_and_no_grant (stage_e.test_pending_progress.WorkProgress.test_only_public_step_and_round_and_no_grant) ... ok
+test_revision_requires_verified_previous_trial (stage_e.test_pending_progress.WorkProgress.test_revision_requires_verified_previous_trial) ... ERROR
+test_revocation_during_read_wins (stage_e.test_pending_progress.WorkProgress.test_revocation_during_read_wins) ... ok
+
+======================================================================
+ERROR: test_revision_requires_verified_previous_trial (stage_e.test_pending_progress.WorkProgress.test_revision_requires_verified_previous_trial)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-11/backend/stage_e/test_pending_progress.py", line 113, in test_revision_requires_verified_previous_trial
+    ref,_=project_review.inspect(*args,self.data/"samples",tested)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-11/backend/verification/project_review.py", line 93, in inspect
+    apart(a,b)
+  File "/opt/zhan-history/site-11/backend/stage_e/work_site.py", line 34, in apart
+    require(not left.is_relative_to(right) and not right.is_relative_to(left),
+  File "/opt/zhan-history/site-11/backend/verification/review_sources.py", line 34, in require
+    raise Mismatch(code)
+verification.review_sources.Mismatch: 身份、项目、本机数据和交回副本必须保存在互相独立的目录。
+
+----------------------------------------------------------------------
+Ran 3 tests in 110.914s
+
+FAILED (errors=1)

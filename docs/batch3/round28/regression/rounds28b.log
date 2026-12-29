@@ -1,0 +1,90 @@
+test_cold_start_second_revision_stops_without_third_call (stage_e.test_development_queue.ReviewQueue.test_cold_start_second_revision_stops_without_third_call) ... WARNING:root:Development work stopped for g-17a820eaa7 (Refusal)
+ok
+test_cold_start_simulated_pass_reaches_submit_once (stage_e.test_development_queue.ReviewQueue.test_cold_start_simulated_pass_reaches_submit_once) ... WARNING:root:Development work stopped for g-a9e7f246c2 (Refusal)
+ok
+test_evidence_rechecks_current_authority_before_recording (stage_e.test_development_queue.ReviewQueue.test_evidence_rechecks_current_authority_before_recording) ... WARNING:root:Development work stopped for g-aefd765327 (Refusal)
+ok
+test_existing_unknown_stop_blocks_even_with_decision_on_disk (stage_e.test_development_queue.ReviewQueue.test_existing_unknown_stop_blocks_even_with_decision_on_disk) ... WARNING:root:Development work stopped for g-7672d98acd (Refusal)
+ok
+test_indirect_evidence_and_duplicated_decision_are_rejected (stage_e.test_development_queue.ReviewQueue.test_indirect_evidence_and_duplicated_decision_are_rejected) ... WARNING:root:Development work stopped for g-3b8bf03131 (Refusal)
+WARNING:root:Development work stopped for g-aa8b334d0d (Refusal)
+ok
+test_invalid_evidence_does_not_approve_or_spend_on_revision (stage_e.test_development_queue.ReviewQueue.test_invalid_evidence_does_not_approve_or_spend_on_revision) ... WARNING:root:Development work stopped for g-7e63610db8 (Refusal)
+ok
+test_invalid_signature_is_rejected_while_worker_busy (stage_e.test_development_queue.ReviewQueue.test_invalid_signature_is_rejected_while_worker_busy) ... WARNING:root:Development work stopped for g-a75697992b (Refusal)
+WARNING:root:Development work stopped for g-5d5b249531 (Refusal)
+ok
+test_legacy_replay_does_not_change_request_bytes (stage_e.test_development_queue.ReviewQueue.test_legacy_replay_does_not_change_request_bytes) ... WARNING:root:Development work stopped for g-e7a2845410 (Refusal)
+ok
+test_missing_evidence_survives_restart_and_resumes_once (stage_e.test_development_queue.ReviewQueue.test_missing_evidence_survives_restart_and_resumes_once) ... ok
+test_missing_proposal_cannot_trigger_another_call (stage_e.test_development_queue.ReviewQueue.test_missing_proposal_cannot_trigger_another_call) ... WARNING:root:Development work stopped for g-a0afd4e5ba (Refusal)
+WARNING:root:Development work stopped for g-ad19e712f9 (Refusal)
+ok
+test_pause_during_signature_check_defers_publication (stage_e.test_development_queue.ReviewQueue.test_pause_during_signature_check_defers_publication) ... WARNING:root:Development work stopped for g-65876f4a6e (Refusal)
+ok
+test_pause_resume_and_revocation (stage_e.test_development_queue.ReviewQueue.test_pause_resume_and_revocation) ... WARNING:root:Development work stopped for g-6762cd759a (Refusal)
+WARNING:root:Development work stopped for g-66188df43b (Refusal)
+ok
+test_revision_still_requires_model_budget (stage_e.test_development_queue.ReviewQueue.test_revision_still_requires_model_budget) ... WARNING:root:Development work stopped for g-d307208afc (Refusal)
+ok
+test_second_attempt_cannot_use_a_draft_without_actual_initial_receipts (stage_e.test_development_queue.ReviewQueue.test_second_attempt_cannot_use_a_draft_without_actual_initial_receipts) ... WARNING:root:Development work stopped for g-80c2489777 (Refusal)
+ok
+test_simulated_revision_is_visible_then_drafted_only_once (stage_e.test_development_queue.ReviewQueue.test_simulated_revision_is_visible_then_drafted_only_once) ... WARNING:root:Development work stopped for g-ed0b2a1f14 (Refusal)
+ok
+test_actual_contention_marks_only_waiting_goal_and_pause_clears_it (stage_e.test_development_wait.DevelopmentWait.test_actual_contention_marks_only_waiting_goal_and_pause_clears_it) ... WARNING:root:Development work stopped for g-7c1290b141 (Refusal)
+ok
+test_wait_keeps_prior_feedback_and_settled_calls_below_live_and_blocked_status (stage_e.test_development_wait.DevelopmentWait.test_wait_keeps_prior_feedback_and_settled_calls_below_live_and_blocked_status) ... ok
+test_absent_request_is_not_reissued_under_changed_authority (stage_e.test_development_wait.TrialInbox.test_absent_request_is_not_reissued_under_changed_authority) ... ok
+test_changed_pointer_never_publishes_another_request (stage_e.test_development_wait.TrialInbox.test_changed_pointer_never_publishes_another_request) ... ok
+test_completed_reply_cannot_bypass_pause (stage_e.test_development_wait.TrialInbox.test_completed_reply_cannot_bypass_pause) ... ok
+test_disappears_while_opening_then_reappears (stage_e.test_development_wait.TrialInbox.test_disappears_while_opening_then_reappears) ... ok
+test_every_prefix_waits_without_rescanning_but_complete_unsigned_stops (stage_e.test_development_wait.TrialInbox.test_every_prefix_waits_without_rescanning_but_complete_unsigned_stops) ... ok
+test_lost_request_is_restored_once_without_a_new_call (stage_e.test_development_wait.TrialInbox.test_lost_request_is_restored_once_without_a_new_call) ... ok
+test_lost_request_respects_pause_until_resume (stage_e.test_development_wait.TrialInbox.test_lost_request_respects_pause_until_resume) ... ok
+test_missing_reply_after_recorded_result_is_terminal_on_restart (stage_e.test_development_wait.TrialInbox.test_missing_reply_after_recorded_result_is_terminal_on_restart) ... ok
+test_only_regular_truncated_objects_wait (stage_e.test_development_wait.TrialInbox.test_only_regular_truncated_objects_wait) ... ok
+test_previously_recorded_reply_cannot_be_downgraded_to_waiting (stage_e.test_development_wait.TrialInbox.test_previously_recorded_reply_cannot_be_downgraded_to_waiting) ... ok
+test_replacement_during_open_stops_and_restart_does_not_reopen (stage_e.test_development_wait.TrialInbox.test_replacement_during_open_stops_and_restart_does_not_reopen) ... ok
+test_wrong_request_not_overwritten_or_accepted (stage_e.test_development_wait.TrialInbox.test_wrong_request_not_overwritten_or_accepted) ... ok
+test_changed_input_and_malformed_intent_cannot_advance (stage_e.test_development.DevelopmentAdmission.test_changed_input_and_malformed_intent_cannot_advance) ... ok
+test_direct_plan_and_client_overrides_denied (stage_e.test_development.DevelopmentAdmission.test_direct_plan_and_client_overrides_denied) ... ok
+test_discussion_is_not_an_order (stage_e.test_development.DevelopmentAdmission.test_discussion_is_not_an_order) ... ok
+test_new_tab_same_goal_keeps_unknown_result_fenced (stage_e.test_development.DevelopmentAdmission.test_new_tab_same_goal_keeps_unknown_result_fenced) ... WARNING:root:Development work stopped for g-880165eab7 (Refusal)
+ok
+test_no_change_to_bound_budget (stage_e.test_development.DevelopmentAdmission.test_no_change_to_bound_budget) ... ok
+test_no_model_call_from_intake_read_or_replay (stage_e.test_development.DevelopmentAdmission.test_no_model_call_from_intake_read_or_replay) ... ok
+test_restart_after_commit_recovers_bound_goal_without_new_order (stage_e.test_development.DevelopmentAdmission.test_restart_after_commit_recovers_bound_goal_without_new_order) ... ok
+test_resume_same_term_but_reappointment_does_not_inherit_old_work (stage_e.test_development.DevelopmentAdmission.test_resume_same_term_but_reappointment_does_not_inherit_old_work) ... ok
+test_revoke_and_pause (stage_e.test_development.DevelopmentAdmission.test_revoke_and_pause) ... ok
+test_role_vacancy_prevents_any_dispatch (stage_e.test_development.DevelopmentAdmission.test_role_vacancy_prevents_any_dispatch) ... ok
+test_unlinked_checkpoint_cannot_resend (stage_e.test_development.DevelopmentAdmission.test_unlinked_checkpoint_cannot_resend) ... ok
+test_exact_object_and_generation_limits (stage_e.test_development.InferenceFormat.test_exact_object_and_generation_limits) ... ok
+test_invalid_accounting_is_never_zero (stage_e.test_development.InferenceFormat.test_invalid_accounting_is_never_zero) ... ok
+test_template_is_pinned_to_engine (stage_e.test_development.InferenceFormat.test_template_is_pinned_to_engine) ... ok
+test_conflicts_and_unknown_fact_cannot_be_counted (stage_e.test_development_member.DevelopmentMember.test_conflicts_and_unknown_fact_cannot_be_counted) ... ok
+test_development_roles_do_not_claim_inventory_verification (stage_e.test_development_member.DevelopmentMember.test_development_roles_do_not_claim_inventory_verification) ... ok
+test_each_actual_assignment_is_separate_and_unsettled (stage_e.test_development_member.DevelopmentMember.test_each_actual_assignment_is_separate_and_unsettled) ... ok
+test_private_successor_gets_no_profile_access (stage_e.test_development_member.DevelopmentMember.test_private_successor_gets_no_profile_access) ... ok
+test_tenure_and_actual_bot_identity (stage_e.test_development_member.DevelopmentMember.test_tenure_and_actual_bot_identity) ... ok
+test_minimize_private_text_and_distinguish_work (stage_e.test_development_learning.AuthorLearning.test_minimize_private_text_and_distinguish_work) ... ok
+test_only_final_attempt_in_order (stage_e.test_development_learning.AuthorLearning.test_only_final_attempt_in_order) ... ok
+test_overruled_operation_and_discarded_edits_are_not_retained (stage_e.test_development_learning.AuthorLearning.test_overruled_operation_and_discarded_edits_are_not_retained) ... ok
+test_retraction_and_scope_changes_do_not_project (stage_e.test_development_learning.AuthorLearning.test_retraction_and_scope_changes_do_not_project) ... ok
+test_waiting_order_and_revocation_never_retain (stage_e.test_development_learning.AuthorLearning.test_waiting_order_and_revocation_never_retain) ... ok
+test_changed_request_never_reaches_decision_consumer (stage_e.test_reuse_grant.ReuseGrantTests.test_changed_request_never_reaches_decision_consumer) ... ok
+test_denied_decision_does_not_change_owner_receipt_or_enable (stage_e.test_reuse_grant.ReuseGrantTests.test_denied_decision_does_not_change_owner_receipt_or_enable) ... ok
+test_interrupted_member_update_is_stoppable (stage_e.test_reuse_grant.ReuseGrantTests.test_interrupted_member_update_is_stoppable) ... ok
+test_interrupted_publication_restored_from_log (stage_e.test_reuse_grant.ReuseGrantTests.test_interrupted_publication_restored_from_log) ... ok
+test_mounted_json_contract_without_a_server (stage_e.test_reuse_grant.ReuseGrantTests.test_mounted_json_contract_without_a_server) ... ok
+test_no_eligible_source_means_no_learning_action (stage_e.test_reuse_grant.ReuseGrantTests.test_no_eligible_source_means_no_learning_action) ... ok
+test_owner_grant_revoked_before_collection (stage_e.test_reuse_grant.ReuseGrantTests.test_owner_grant_revoked_before_collection) ... ok
+test_rejection_requires_distinct_signed_action_and_no_conflict (stage_e.test_reuse_grant.ReuseGrantTests.test_rejection_requires_distinct_signed_action_and_no_conflict) ... ok
+test_request_binding_restart_collection_and_stopping (stage_e.test_reuse_grant.ReuseGrantTests.test_request_binding_restart_collection_and_stopping) ... ok
+test_same_process_retry_after_storage_failure (stage_e.test_reuse_grant.ReuseGrantTests.test_same_process_retry_after_storage_failure) ... ok
+test_stale_cross_goal_and_extra_fields_are_not_permissions (stage_e.test_reuse_grant.ReuseGrantTests.test_stale_cross_goal_and_extra_fields_are_not_permissions) ... ok
+test_stop_before_late_result_or_partial_file (stage_e.test_reuse_grant.ReuseGrantTests.test_stop_before_late_result_or_partial_file) ... ok
+
+----------------------------------------------------------------------
+Ran 65 tests in 26.625s
+
+OK

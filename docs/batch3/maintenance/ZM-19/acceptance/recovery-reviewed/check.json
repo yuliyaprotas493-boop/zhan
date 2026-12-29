@@ -1,0 +1,152 @@
+{
+  "checks": {
+    "ctrl_c": {
+      "before_reopen": {
+        "directories": 1,
+        "prepared": true,
+        "published": false
+      },
+      "final_directories": 1,
+      "reopen": [
+        "complete_copy",
+        "complete_copy"
+      ],
+      "same_inode": true
+    },
+    "hard_exit": {
+      "before_reopen": {
+        "directories": 1,
+        "prepared": true,
+        "published": false
+      },
+      "final_directories": 1,
+      "reopen": [
+        "complete_copy",
+        "complete_copy"
+      ],
+      "same_inode": true
+    },
+    "io_error": {
+      "before_reopen": {
+        "directories": 1,
+        "prepared": true,
+        "published": false
+      },
+      "final_directories": 1,
+      "reopen": [
+        "complete_copy",
+        "complete_copy"
+      ],
+      "same_inode": true
+    },
+    "moved": {
+      "before_reopen": {
+        "directories": 1,
+        "prepared": true,
+        "published": true
+      },
+      "final_directories": 1,
+      "recreated": false,
+      "reopen": [
+        "complete_copy",
+        "complete_copy"
+      ],
+      "same_inode": true,
+      "while_moved": "Mismatch"
+    },
+    "partial": {
+      "before_reopen": {
+        "directories": 1,
+        "prepared": false,
+        "published": false
+      },
+      "final_directories": 1,
+      "reopen": [
+        "complete_copy",
+        "complete_copy"
+      ],
+      "same_inode": true
+    },
+    "replaced": {
+      "before_reopen": {
+        "directories": 1,
+        "prepared": true,
+        "published": true
+      },
+      "final_directories": 1,
+      "recreated": false,
+      "reopen": [
+        "complete_copy",
+        "complete_copy"
+      ],
+      "same_inode": true,
+      "while_moved": "Mismatch"
+    },
+    "stage_moved": {
+      "before_reopen": {
+        "directories": 1,
+        "prepared": true,
+        "published": false
+      },
+      "final_directories": 1,
+      "recreated": false,
+      "reopen": [
+        "complete_copy",
+        "complete_copy"
+      ],
+      "same_inode": true,
+      "while_moved": "Mismatch"
+    },
+    "truncate_published": {
+      "before_reopen": {
+        "directories": 1,
+        "prepared": true,
+        "published": true
+      },
+      "final_directories": 1,
+      "reopen": [
+        "complete_copy",
+        "complete_copy"
+      ],
+      "same_inode": true,
+      "truncated_attempts": [
+        "Mismatch",
+        "Mismatch"
+      ],
+      "untouched": true
+    },
+    "truncate_stage": {
+      "before_reopen": {
+        "directories": 1,
+        "prepared": true,
+        "published": false
+      },
+      "final_directories": 1,
+      "reopen": [
+        "complete_copy",
+        "complete_copy"
+      ],
+      "same_inode": true,
+      "truncated_attempts": [
+        "Mismatch",
+        "Mismatch"
+      ],
+      "untouched": true
+    },
+    "wrong_prefix": {
+      "before_reopen": {
+        "directories": 1,
+        "prepared": false,
+        "published": false
+      },
+      "final_directories": 1,
+      "prefix_preserved": true,
+      "reopen": [
+        "Mismatch",
+        "Mismatch"
+      ],
+      "same_inode": false
+    }
+  },
+  "commit": "81fa78b6fb5dcfa46258c802775362b256819b6a"
+}

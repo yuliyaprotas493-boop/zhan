@@ -1,0 +1,8 @@
+{
+  "grant": "adb8536ef3c6934c555193cd91f35647f3ae3e8f656dfca83bb791eceadea9c6",
+  "planSha256": "b72fc1602a09056823b19fa4d97316a76b0316b178ba2ff3d8cb12e0a5ca649d",
+  "exhibitsSha256": "9b599bb34aedc0db03c005d4afeeab60310216a7e596f3d33b0e278db39b5039",
+  "promptBytes": 11864,
+  "conservativeBound": 12136,
+  "qaSha256": "5b06fdeeb41917e70a9f6d33c1274040d9438100e10e6d28a06fd4e41d4a2dbd"
+}

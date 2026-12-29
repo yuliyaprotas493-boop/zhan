@@ -1,0 +1,284 @@
+{
+  "baseline": "87f44477a7b50bc913c79439b01b572b52e7801b",
+  "testsRevision": "e849b7cbaac8db14c8aab0b9e176d6a8e424a7eb",
+  "verified": {
+    "touch31": {
+      "sources": 36,
+      "bundle": "1a986214a8a69b86f996e85ed705afac4d14cb3ae4e07c8fca76aa069ecd7699",
+      "key": "f4333e707b5ef9238428a7f81d8a1184c2b0b065a13888be65b68b083c48ca89",
+      "goal": "g-f258102263",
+      "trial": "588f3c217948687ce1f996ed6581eeda480e2483048d6337873c37493ebfcb0f",
+      "round": 1,
+      "original": "在手机上打开对话后我找不到怎么出来，能不能让我在对话里直接点一下就回到刚才那一页？",
+      "files": [
+        {
+          "path": "src/stage-e-genui/v9/AiBook.tsx",
+          "before": "2fd437f297e525d69ea67ecd3db19c9d3cf421bb6d5fe97ea05167f3d2b0f1f3",
+          "after": "e4592798482ce078584ade809ff903e9c14a7115b252648d4ca8f01acce5f073"
+        }
+      ],
+      "reviewSignatures": 1,
+      "historyWaves": 1,
+      "manifest": null,
+      "evidence": "e8773faa85b115f56c946df07d668c143ca594b116330b6b77cb0f9b3cea1df8",
+      "package": "1d3e8c6492e14c684e6a71e2d10c10dbd0b3a3620973246f7454df2bde051042"
+    },
+    "theme31": {
+      "sources": 36,
+      "bundle": "ef154abaff964d8f0cff679e6b58444b0ddb655ba0e45ea2b7ee0d0b3878d032",
+      "key": "0d1223c810aac9ffcc5bc9a2968a36ca7174da784d9fcb8005e63cd51807ad89",
+      "goal": "g-2829528243",
+      "trial": "8c9a16d5c463589a0a4f5b67cd3d574d81db07fcfb738ce27647fead5bb33c8f",
+      "round": 1,
+      "original": "我用读屏听菜单里的几个主题时分不清现在用的是哪个，能不能让读屏在读到我选的那个主题时告诉我它已选中？",
+      "files": [
+        {
+          "path": "src/stage-e-genui/v9/ShellChrome.tsx",
+          "before": "af7478ed47b230ed3b49f6e3ca443db7866f9a6655006fe2c63955c97bbeda62",
+          "after": "5024fff1b07febba331302fe3aa87cea177782d3d5cb1961c0b0db40c96188bc"
+        }
+      ],
+      "reviewSignatures": 1,
+      "historyWaves": 1,
+      "manifest": null,
+      "evidence": "0c2644de9028f65b1b550295da0891c95fe30a4a75fda50068a8f2030db83f6a",
+      "package": "b585d63801a0dd744d54f679378bde5dd87f9ceb21520a334aac14ce7500684a"
+    },
+    "groups31": {
+      "sources": 36,
+      "bundle": "3d8c9d3e31d24533b29982e744fb19e803729aa42d0b7c0b59f6156babd9b28d",
+      "key": "962a2d32f0ac87a8a6925f4d270354835b397d0e6c6fb6374e0ddce3df5551a0",
+      "goal": "g-9e6979e476",
+      "trial": "f9578010a26c3a1c7130fed1ab0b3a4ad2d64d44f3260f8af10dc28564ae5428",
+      "round": 1,
+      "original": "全部想法里我每次都得自己数还有几件在考虑，能不能在每组的名字旁边显示这一组有几条？",
+      "files": [
+        {
+          "path": "src/stage-e-genui/v9/Wishes.tsx",
+          "before": "e5c06c99d4d1695ef2b9250edabba7e1a250b54a3662d77e0041ba09f6758919",
+          "after": "d25626e48f9ddf4897b65c2e8664ae73a3800793a9d885bdfb90cb2e67a31582"
+        }
+      ],
+      "reviewSignatures": 1,
+      "historyWaves": 1,
+      "manifest": null,
+      "evidence": "f68d293b8b55954e2bc9f568f1d9b30541d88f0191c19e19dfe5106e9d9da747",
+      "package": "6f64b51ab84da46b2d9da2532344ece7bf522d509f167b906a7563715df9fb16"
+    }
+  },
+  "build": {
+    "zip": "077f95563c2dbf1928b54b3d373c939e06723858cee9bbd6135fee000b66a12d",
+    "files": 187,
+    "web": {
+      "dist-stage-e-genui/assets/stage-e-genui-B-yVsOcI.css": "2f7174cdb29d62c95c99fc1f4c2943016add09c2f8acd86c20e6c9b7c185d51e",
+      "dist-stage-e-genui/assets/stage-e-genui-CeXIPBsJ.js": "68739322a6e56867e50f8b92d762958a4bf8654ff0cabab6878c7249f6adac5c",
+      "dist-stage-e-genui/stage-e-genui.html": "f43be54d1afcfee98ba845b0bee66de7dea875c65caf5fddbc3d3d79b763c731"
+    }
+  },
+  "tests": {
+    "exit": {
+      "check9": 0,
+      "check10": 0,
+      "check11": 0,
+      "accessibility": 0,
+      "groups": 0,
+      "touch": 0,
+      "wide": 0
+    },
+    "scripts": {
+      "blind10/ax_check.py": "ec650d1594d0f7f4f73b13b53df2452d6130b4bc9a63840b74033574c1a47f1c",
+      "blind10/check.py": "86d7db91de7a2c15bcfe2280350b035ae5871fb37f31d3c85742c5923460d551",
+      "blind10/localui.py": "c53b3225ebf0b89d29b3c3cbfb0f5f73dff98a3ca7cfb59b2e19cc21e7a16784",
+      "blind11/check.py": "3ed2605252e69bfd3af2c2028bca24683c2b2be670265b1e20b14b1115db9fe1",
+      "blind11/localui.py": "c53b3225ebf0b89d29b3c3cbfb0f5f73dff98a3ca7cfb59b2e19cc21e7a16784",
+      "blind9/check.py": "1122257b06609c36f5b8fe2b4532a87f56d80a3f4dd54c6312c1f5de08a8ca3a",
+      "blind9/localui.py": "c53b3225ebf0b89d29b3c3cbfb0f5f73dff98a3ca7cfb59b2e19cc21e7a16784",
+      "controls31/gesture.py": "8e0d3a39add26f0f7c1d12ba23dec434f8663182fb26a941fdc579131eba227f",
+      "manual-2cd3940/device.py": "87ded8f3b6aee0b11ca04d44d4b756bde066ba1493d3742c697fb4ebc579e9cc",
+      "manual-2cd3940/stable.py": "f4671a6eee6dc2d4d295457b0702b1f21a871056ba6ca70275b1d2ce00f11ec4",
+      "wide.py": "4d66dbc07731e95bb2794640c7a67a9f3a86ebbfd5d55e83989f991c3578ed0b"
+    }
+  },
+  "files": {
+    "src/stage-e-genui/v9/AiBook.tsx": [
+      "2fd437f297e525d69ea67ecd3db19c9d3cf421bb6d5fe97ea05167f3d2b0f1f3",
+      "e4592798482ce078584ade809ff903e9c14a7115b252648d4ca8f01acce5f073",
+      "2fd437f297e525d69ea67ecd3db19c9d3cf421bb6d5fe97ea05167f3d2b0f1f3"
+    ],
+    "src/stage-e-genui/v9/ContextMenus.tsx": [
+      "4285ae648c7a0aa1b9e43e7db40bdb490a6df44a456d6459d5e7d2306892a2f2",
+      "4285ae648c7a0aa1b9e43e7db40bdb490a6df44a456d6459d5e7d2306892a2f2",
+      "4285ae648c7a0aa1b9e43e7db40bdb490a6df44a456d6459d5e7d2306892a2f2"
+    ],
+    "src/stage-e-genui/v9/CostReport.tsx": [
+      "283a976a44d3ff00b84a999c57b6f3884f1eec70296e7c97fc67b8f6d9ae22e0",
+      "283a976a44d3ff00b84a999c57b6f3884f1eec70296e7c97fc67b8f6d9ae22e0",
+      "283a976a44d3ff00b84a999c57b6f3884f1eec70296e7c97fc67b8f6d9ae22e0"
+    ],
+    "src/stage-e-genui/v9/DecisionBody.tsx": [
+      "94bf254599ec016182bbe691d360934167ca6b7bb8b9a961a570f8b44d1e0ade",
+      "94bf254599ec016182bbe691d360934167ca6b7bb8b9a961a570f8b44d1e0ade",
+      "94bf254599ec016182bbe691d360934167ca6b7bb8b9a961a570f8b44d1e0ade"
+    ],
+    "src/stage-e-genui/v9/DetailSheet.tsx": [
+      "219b5b05cba46d8f745b58dbd3f798b2e3795e5a98663eaae8b9b891347aa3e9",
+      "219b5b05cba46d8f745b58dbd3f798b2e3795e5a98663eaae8b9b891347aa3e9",
+      "219b5b05cba46d8f745b58dbd3f798b2e3795e5a98663eaae8b9b891347aa3e9"
+    ],
+    "src/stage-e-genui/v9/DevelopmentDetails.tsx": [
+      "c4c64132ff27e530f73c819828d356fc8cfd6578515ac492ec260153c2bcf311",
+      "c4c64132ff27e530f73c819828d356fc8cfd6578515ac492ec260153c2bcf311",
+      "c4c64132ff27e530f73c819828d356fc8cfd6578515ac492ec260153c2bcf311"
+    ],
+    "src/stage-e-genui/v9/DiscussionSheet.tsx": [
+      "44f5260f1358ee10321d1b50492ad528e3f5f3c602312a2a175c6614bbb0a7f8",
+      "44f5260f1358ee10321d1b50492ad528e3f5f3c602312a2a175c6614bbb0a7f8",
+      "44f5260f1358ee10321d1b50492ad528e3f5f3c602312a2a175c6614bbb0a7f8"
+    ],
+    "src/stage-e-genui/v9/LearningRecord.tsx": [
+      "079613cae4cb78f34d82c9d19ba96970067b79e6690c0c4b433c09f2c6bbc371",
+      "079613cae4cb78f34d82c9d19ba96970067b79e6690c0c4b433c09f2c6bbc371",
+      "079613cae4cb78f34d82c9d19ba96970067b79e6690c0c4b433c09f2c6bbc371"
+    ],
+    "src/stage-e-genui/v9/MemberDirectory.tsx": [
+      "30564689c0d2e6dbc2c0cabc3cb6c41fb08ca069047dde741b83e5a3cc1e3727",
+      "30564689c0d2e6dbc2c0cabc3cb6c41fb08ca069047dde741b83e5a3cc1e3727",
+      "30564689c0d2e6dbc2c0cabc3cb6c41fb08ca069047dde741b83e5a3cc1e3727"
+    ],
+    "src/stage-e-genui/v9/MemberProfile.tsx": [
+      "107a068400ef026df6704f001c48dcab65b0d66f8495d939275d593b2d7b504a",
+      "107a068400ef026df6704f001c48dcab65b0d66f8495d939275d593b2d7b504a",
+      "107a068400ef026df6704f001c48dcab65b0d66f8495d939275d593b2d7b504a"
+    ],
+    "src/stage-e-genui/v9/MuseV9Shell.tsx": [
+      "c3815e809c0b6546e3bd2c75dd7f42ea7448ce692dfeeeb839225e0a3350d4c5",
+      "c3815e809c0b6546e3bd2c75dd7f42ea7448ce692dfeeeb839225e0a3350d4c5",
+      "c3815e809c0b6546e3bd2c75dd7f42ea7448ce692dfeeeb839225e0a3350d4c5"
+    ],
+    "src/stage-e-genui/v9/ShellChrome.tsx": [
+      "af7478ed47b230ed3b49f6e3ca443db7866f9a6655006fe2c63955c97bbeda62",
+      "5024fff1b07febba331302fe3aa87cea177782d3d5cb1961c0b0db40c96188bc",
+      "af7478ed47b230ed3b49f6e3ca443db7866f9a6655006fe2c63955c97bbeda62"
+    ],
+    "src/stage-e-genui/v9/SpaceViews.tsx": [
+      "b625912a38a9b3120c9fbf5009a0f5e5bcc51ab57550c4c74d5d8f3fd93b4396",
+      "b625912a38a9b3120c9fbf5009a0f5e5bcc51ab57550c4c74d5d8f3fd93b4396",
+      "b625912a38a9b3120c9fbf5009a0f5e5bcc51ab57550c4c74d5d8f3fd93b4396"
+    ],
+    "src/stage-e-genui/v9/UI_PRINCIPLES.md": [
+      "0dc1d04e52b12b02a00aedeccf2adf05f051356006be482cef7bea20b91a31f8",
+      "0dc1d04e52b12b02a00aedeccf2adf05f051356006be482cef7bea20b91a31f8",
+      "0dc1d04e52b12b02a00aedeccf2adf05f051356006be482cef7bea20b91a31f8"
+    ],
+    "src/stage-e-genui/v9/Wishes.tsx": [
+      "e5c06c99d4d1695ef2b9250edabba7e1a250b54a3662d77e0041ba09f6758919",
+      "d25626e48f9ddf4897b65c2e8664ae73a3800793a9d885bdfb90cb2e67a31582",
+      "e5c06c99d4d1695ef2b9250edabba7e1a250b54a3662d77e0041ba09f6758919"
+    ],
+    "src/stage-e-genui/v9/adapters.ts": [
+      "4620ee8327298a7234edb2e3b580bb3f56ef46698d92073e7c1a96f5ec16b3a8",
+      "4620ee8327298a7234edb2e3b580bb3f56ef46698d92073e7c1a96f5ec16b3a8",
+      "4620ee8327298a7234edb2e3b580bb3f56ef46698d92073e7c1a96f5ec16b3a8"
+    ],
+    "src/stage-e-genui/v9/discussions.ts": [
+      "d9cd07eb3c5d56ef6007aa76c66d904196e9a44d88faf4a4f0f0e1af89c145b2",
+      "d9cd07eb3c5d56ef6007aa76c66d904196e9a44d88faf4a4f0f0e1af89c145b2",
+      "d9cd07eb3c5d56ef6007aa76c66d904196e9a44d88faf4a4f0f0e1af89c145b2"
+    ],
+    "src/stage-e-genui/v9/index.ts": [
+      "8d5d72fd0129aeefdd5501536c08ddb7056da5e35a72369183de28eb3a283411",
+      "8d5d72fd0129aeefdd5501536c08ddb7056da5e35a72369183de28eb3a283411",
+      "8d5d72fd0129aeefdd5501536c08ddb7056da5e35a72369183de28eb3a283411"
+    ],
+    "src/stage-e-genui/v9/learning.ts": [
+      "3ea1e527e548320ee6bb12bb7e8e39ac511e9c77541fcb3b0ee5e1d54761acea",
+      "3ea1e527e548320ee6bb12bb7e8e39ac511e9c77541fcb3b0ee5e1d54761acea",
+      "3ea1e527e548320ee6bb12bb7e8e39ac511e9c77541fcb3b0ee5e1d54761acea"
+    ],
+    "src/stage-e-genui/v9/membersClient.ts": [
+      "810ca8aa8ae16a79f79f5276cad9990871ae3331fe383a9e49b9fe365b293cab",
+      "810ca8aa8ae16a79f79f5276cad9990871ae3331fe383a9e49b9fe365b293cab",
+      "810ca8aa8ae16a79f79f5276cad9990871ae3331fe383a9e49b9fe365b293cab"
+    ],
+    "src/stage-e-genui/v9/muse-v9.css": [
+      "5f50d6baabc05f8e0ed2c8be04573113bc11aaba95e76cf5856fa666dfad8b27",
+      "5f50d6baabc05f8e0ed2c8be04573113bc11aaba95e76cf5856fa666dfad8b27",
+      "5f50d6baabc05f8e0ed2c8be04573113bc11aaba95e76cf5856fa666dfad8b27"
+    ],
+    "src/stage-e-genui/v9/orderProgress.ts": [
+      "2b11d5ad5d81ff6f58d6cce3741351ebfeeaad3d55cc0483a9760f308c89e301",
+      "2b11d5ad5d81ff6f58d6cce3741351ebfeeaad3d55cc0483a9760f308c89e301",
+      "2b11d5ad5d81ff6f58d6cce3741351ebfeeaad3d55cc0483a9760f308c89e301"
+    ],
+    "src/stage-e-genui/v9/plainText.ts": [
+      "7a7b30ba28f04727a056c7ea9f8fe685bd528e50c851d1835f00681f027d200b",
+      "7a7b30ba28f04727a056c7ea9f8fe685bd528e50c851d1835f00681f027d200b",
+      "7a7b30ba28f04727a056c7ea9f8fe685bd528e50c851d1835f00681f027d200b"
+    ],
+    "src/stage-e-genui/v9/shellLabels.ts": [
+      "0a201bcbbd1e35c742d5aa27448532caac6adbde9276a3776735108af1ea7973",
+      "0a201bcbbd1e35c742d5aa27448532caac6adbde9276a3776735108af1ea7973",
+      "0a201bcbbd1e35c742d5aa27448532caac6adbde9276a3776735108af1ea7973"
+    ],
+    "src/stage-e-genui/v9/shellModel.ts": [
+      "02b8d1970589b1b6fb570b58e8236b427061242a2aed5be994fbdab352bcbbe4",
+      "02b8d1970589b1b6fb570b58e8236b427061242a2aed5be994fbdab352bcbbe4",
+      "02b8d1970589b1b6fb570b58e8236b427061242a2aed5be994fbdab352bcbbe4"
+    ],
+    "src/stage-e-genui/v9/shellProps.ts": [
+      "ab75c8f71a03b31202f6bec998344f715940fc147b8ed14390cc6ead568b3584",
+      "ab75c8f71a03b31202f6bec998344f715940fc147b8ed14390cc6ead568b3584",
+      "ab75c8f71a03b31202f6bec998344f715940fc147b8ed14390cc6ead568b3584"
+    ],
+    "src/stage-e-genui/v9/storage.ts": [
+      "676762c94fda3c421bc976828a17b5a5311ddd8f404c8590b84bb4e410984782",
+      "676762c94fda3c421bc976828a17b5a5311ddd8f404c8590b84bb4e410984782",
+      "676762c94fda3c421bc976828a17b5a5311ddd8f404c8590b84bb4e410984782"
+    ],
+    "src/stage-e-genui/v9/styles/costs.css": [
+      "7c998d27df853abaa6174c85921b49cd490a1a05703d156d54dd1475183557ac",
+      "7c998d27df853abaa6174c85921b49cd490a1a05703d156d54dd1475183557ac",
+      "7c998d27df853abaa6174c85921b49cd490a1a05703d156d54dd1475183557ac"
+    ],
+    "src/stage-e-genui/v9/styles/development.css": [
+      "05e1b2297ca6ae8990e7fd09fa7a99dd00f8be921fbc60a3f3cf4a4a444edc82",
+      "05e1b2297ca6ae8990e7fd09fa7a99dd00f8be921fbc60a3f3cf4a4a444edc82",
+      "05e1b2297ca6ae8990e7fd09fa7a99dd00f8be921fbc60a3f3cf4a4a444edc82"
+    ],
+    "src/stage-e-genui/v9/styles/members.css": [
+      "5473d3cae22e37a6518fb65a462279b082456ecd5c1ba11fbb5f86c93c2c2a85",
+      "5473d3cae22e37a6518fb65a462279b082456ecd5c1ba11fbb5f86c93c2c2a85",
+      "5473d3cae22e37a6518fb65a462279b082456ecd5c1ba11fbb5f86c93c2c2a85"
+    ],
+    "src/stage-e-genui/v9/styles/orderProgress.css": [
+      "d81846c4d4982ab382a0e96f4c7ae3025bb8566e408d417be4139513e83b867f",
+      "d81846c4d4982ab382a0e96f4c7ae3025bb8566e408d417be4139513e83b867f",
+      "d81846c4d4982ab382a0e96f4c7ae3025bb8566e408d417be4139513e83b867f"
+    ],
+    "src/stage-e-genui/v9/styles/prototype-v9.css": [
+      "d4394904d9c79f8924554b8c78a266075e9ae8b83f37bb07ab43d38e1f2daf64",
+      "d4394904d9c79f8924554b8c78a266075e9ae8b83f37bb07ab43d38e1f2daf64",
+      "d4394904d9c79f8924554b8c78a266075e9ae8b83f37bb07ab43d38e1f2daf64"
+    ],
+    "src/stage-e-genui/v9/styles/wishes.css": [
+      "1e11ef36a2c28e0cfff8e5fbe3eaeeecd7b504078e9e78dd8caaefc7eb80c0e2",
+      "1e11ef36a2c28e0cfff8e5fbe3eaeeecd7b504078e9e78dd8caaefc7eb80c0e2",
+      "1e11ef36a2c28e0cfff8e5fbe3eaeeecd7b504078e9e78dd8caaefc7eb80c0e2"
+    ],
+    "src/stage-e-genui/v9/types.ts": [
+      "1a657059695352869b063329da813f89678183eaa853cc16dfd228a0ce87c302",
+      "1a657059695352869b063329da813f89678183eaa853cc16dfd228a0ce87c302",
+      "1a657059695352869b063329da813f89678183eaa853cc16dfd228a0ce87c302"
+    ],
+    "src/stage-e-genui/v9/useMuseV9Actions.ts": [
+      "2be0e61dff75ea0dba5636346dbc9769a6b0a38464eed84783c30cea34020cd2",
+      "2be0e61dff75ea0dba5636346dbc9769a6b0a38464eed84783c30cea34020cd2",
+      "2be0e61dff75ea0dba5636346dbc9769a6b0a38464eed84783c30cea34020cd2"
+    ],
+    "src/stage-e-genui/v9/useMuseV9State.ts": [
+      "762d5252a43e2c8ea5b6261f5a8da8c35bd5fd71e83157b1adf4134b9437d9f2",
+      "762d5252a43e2c8ea5b6261f5a8da8c35bd5fd71e83157b1adf4134b9437d9f2",
+      "762d5252a43e2c8ea5b6261f5a8da8c35bd5fd71e83157b1adf4134b9437d9f2"
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+3f44a5f43d927a519e400240c518dd72523f984c 3fee44d52f1207bbc3d3d1c83219864fa1d24bb584eeea2afa533c0dae0c0c02 223 files and manifest matched
+Authority search37 g-5e38a4e429 36 originals, seven seats, mandate d41d9bb87c66663f7936bc7833b43100059060ebabec9eb9581b4d83209271e7
+search37 g-5e38a4e429 authorized, seven seats, 36 files, no acceptance
+Settled proposal-1-1 decision 235 81c4a6810de9d0f9ce219ac35369fbc3aff4e9067902e7f6d38759e64fef2998
+Verified signed trial a6968f4932f95c4b32e16e25c545d48f716c8b7c1925645a5504bf603c4b4d79 pass 34ef2e62e11e58bbe846de2d107ed1a57e75efd604a5d70e54b173cbbd9ed9b5
+Ledger {'spent': 235, 'unknown_usage': 0, 'settled': 2} limits 12 49152
+[('proposal', 235, 'settled', 'settled', 0, None), ('execution', 0, 'settled', 'settled', 0, None)]
+Completed candidate/src/stage-e-genui/v9/ShellChrome.tsx 0abdb3188bc884fbee669553009bb28156787a20636a570f3e18be716ec08f13

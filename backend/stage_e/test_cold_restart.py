@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import json
+from http.client import RemoteDisconnected
 import os
 import signal
 import subprocess
@@ -46,6 +47,7 @@ class ColdRestart(unittest.TestCase):
             if p.poll() is None:
                 p.kill()
                 p.wait()
+            p.stdout.close()
         self.tmp.cleanup()
 
     def start(self):
@@ -86,7 +88,7 @@ class ColdRestart(unittest.TestCase):
         a, base_a, key = self.start()
         pid_a = a.pid
         # 用本地规划器的结构作为外部提案，把其中一个中间单元换成慢命令，便于在执行中杀进程
-        planned = local_planner("实现一个脚本并测试，然后独立复核", "g")
+        planned = local_planner("实现一个脚本并测试，然后独立复核", "__GOALID__")
         proposal = planned["proposal"]
         proposal["stations"] = planned["stations"]
         units = proposal["units"]
@@ -100,7 +102,11 @@ class ColdRestart(unittest.TestCase):
         result = {}
 
         def submit():
-            result["r"] = self.call(base_a, key, "POST", "/api/stage-e/goals", {"text": "实现一个脚本并测试，然后独立复核", "proposal": proposal})
+            try:
+                result["r"] = self.call(base_a, key, "POST", "/api/stage-e/goals",
+                                        {"text": "实现一个脚本并测试，然后独立复核", "proposal": proposal})
+            except (RemoteDisconnected, ConnectionResetError):
+                result["disconnected"] = True
         th = threading.Thread(target=submit)
         th.start()
         # 等待慢单元进入 running（meta.json 中 kernelState）
@@ -124,6 +130,8 @@ class ColdRestart(unittest.TestCase):
         os.kill(pid_a, signal.SIGTERM)
         rc = a.wait(timeout=15)
         th.join(timeout=10)
+        self.assertFalse(th.is_alive())
+        self.assertTrue(result.get("disconnected"), result)
         self.assertIsNotNone(a.poll(), "PID A 应已退出")
 
         b, base_b, key_b = self.start()
@@ -146,7 +154,9 @@ class ColdRestart(unittest.TestCase):
                             {"unitId": slow["id"], "outcome": "done", "evidence": ""})
         self.assertEqual(st, 409)
         # 慢进程已被杀，核对磁盘产物判定实际结果
-        outputs = run.get("outputs", [])
+        admitted = next(u for u in before["proposal"]["units"] if u["id"] == slow["id"])
+        outputs = admitted["run"]["outputs"]
+        self.assertTrue(all(o.startswith(f"work/{gid}/") for o in outputs))
         produced = all((gdir / "files" / o).is_file() for o in outputs) if outputs else False
         self.assertTrue(produced, "慢单元被杀前应已落盘产物")
         outcome = "done"
@@ -163,6 +173,11 @@ class ColdRestart(unittest.TestCase):
             self.assertEqual(meta_f["attempts"].get(u), attempts_before.get(u))
         st, ver = self.call(base_b, key_b, "GET", "/api/stage-e/workspaces/%s/verify" % gid)
         self.assertEqual(st, 200)
+        self.assertEqual(ver["verdict"], "PENDING")
+        st, ver = self.call(base_b, key_b, "POST", "/api/stage-e/workspaces/%s/verify" % gid, {})
+        self.assertEqual(st, 200)
+        self.assertTrue(ver["integrity_passed"], ver.get("failing"))
+        self.assertTrue(ver["task_passed"], ver["taskVerdict"])
         self.assertEqual(rv["status"], "completed", final)
         self.assertEqual(meta_f["attempts"].get(slow["id"]), attempts_before.get(slow["id"]))
         print(json.dumps({"pidA": pid_a, "sigtermExit": rc, "pidB": pid_b, "doneBeforeKill": done_before,

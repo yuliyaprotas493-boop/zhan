@@ -1,0 +1,41 @@
+Service package ddd49c29e03e096bf1e61ddac9fb5dfe50931bfbebdd1a0653d64dd4baabbb97 218 matched
+copy36 pack and verify agree. Offline bundle SHA256 dda715dfaf7f43f472719c16c69114df065c15dda1026d44422e03023a432c40
+{
+  "goal": "g-eb632de41c",
+  "trial": "57c76801e6b6ead75237a64083433a72af2b75f588fc192b2055d959b2ca6590",
+  "round": 1,
+  "original": "我想把讨论里自己写的想法发给家人，能让我一下就复制这段话吗？别把绽的建议也带上。",
+  "files": [
+    {
+      "path": "src/stage-e-genui/v9/DiscussionSheet.tsx",
+      "before": "44f5260f1358ee10321d1b50492ad528e3f5f3c602312a2a175c6614bbb0a7f8",
+      "after": "67f456b6a07e196c28cd4f9ca78df6ce7bc66a738e8c43132b9a8180d1edd455"
+    }
+  ],
+  "reviewSignatures": 1,
+  "historyWaves": 1,
+  "manifest": null,
+  "evidence": "097027986f31832ebdce018ac39de67a08c3db870ec1f2953194e4c3e4831352",
+  "package": "d3565fb8b55d48deb37fa0227a2c0a1ce5b3486013834c287d44bb1d817471cd"
+}
+已核对离线记录和交付字节。当前权限、实时账本与本人签收仍须在原工作台核实。
+arrow36 pack and verify agree. Offline bundle SHA256 a791a081cb96c9ebe47991b0e77c75c22880fe9abea264c70cea5ac3c4dc9623
+{
+  "goal": "g-42aaea3e24",
+  "trial": "8bb4df704d41537ac7cfbbe75db6ccacd14395a35b6812143074b0196e78a5dc",
+  "round": 1,
+  "original": "我不太方便用鼠标，打开快捷轮盘后，能让我用左右方向键来回挑，按回车再进去吗？",
+  "files": [
+    {
+      "path": "src/stage-e-genui/v9/ShellChrome.tsx",
+      "before": "af7478ed47b230ed3b49f6e3ca443db7866f9a6655006fe2c63955c97bbeda62",
+      "after": "f5ad7320727f847a2dca1c39d63b1f5e18e315f408a4e8d29f9b648b2561b29f"
+    }
+  ],
+  "reviewSignatures": 1,
+  "historyWaves": 1,
+  "manifest": null,
+  "evidence": "57475ebba98e9c72242472ec7290a3ac552f2645c648354f6a88e5c0fd5b991d",
+  "package": "cfcbaa895d78cb6fe536571e3e9aa76d075b267678894896426563dd4d7f99a9"
+}
+已核对离线记录和交付字节。当前权限、实时账本与本人签收仍须在原工作台核实。

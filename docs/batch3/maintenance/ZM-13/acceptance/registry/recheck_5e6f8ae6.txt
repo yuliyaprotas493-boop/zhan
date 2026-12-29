@@ -1,0 +1,19 @@
+wait.issue=      None; follow=waiting; simulation elapsed=0s
+wait.issue=   missing; follow=waiting; simulation elapsed=0s
+wait.issue=  mismatch; follow=waiting; simulation elapsed=0s
+wait.issue=   invalid; follow=waiting; simulation elapsed=0s
+wait.issue= receiving; follow=waiting; simulation elapsed=0s
+final signature wait relinquishes worker
+mixed paused batch preview 2 -> 1 unchanged token True
+same-project hold + idle → waiting ; changed sibling selected by original Queue.scan [('g-a1b2c3d4e6', True)]
+same-project missing + idle → waiting at 0 ; still pending (0, 2)
+missing evidence on A, incoming B: queued for recheck [('g-a1b2c3d4e6', True)]
+evidence publication on A: queued for recheck [('g-a1b2c3d4e5', True)] no delivery
+real listing with 0/1/2/0 locked items, (visible,blocked) [(2, 0), (1, 1), (0, 1), (2, 0)]
+unchanged workspace switch launch totals [1, 1, 1, 1] self-open drops parked True
+separate Desktop restart rechecks once
+incoming after switch (launches,phase,parked) (3, 'granted', 1)
+project revoke (launches,phase,parked) (4, 'attention', 0)
+desk revoke REVOKED (additional launches,phase,parked) (0, 'attention', 0)
+desk revoke DELIBERATIONS_REVOKED (additional launches,phase,parked) (0, 'attention', 0)
+PASS scheduler, evidence wait, sibling progress, profile withdrawal, workspace switch

@@ -1,0 +1,361 @@
+{
+  "package": "17d131b5b4af0b9c49636907f9abd1391873a8087ab6b71ae337688ee67ea401",
+  "manifest": "70798a134db766a2ec7c2df450990f0d081a289e328289fc9de4e50e37ce5c3e",
+  "materials": "05283c824faa2996c800c41b5ac3580a20fdda05377f662f663d1502bfc0d60f",
+  "first": {
+    "width": 1280,
+    "readyMs": 8450,
+    "exit": 0
+  },
+  "restart": {
+    "width": 1280,
+    "readyMs": 6429,
+    "exit": 0
+  },
+  "revision": "f43a604e3300f5685e9badfa049ad6195ccf3464",
+  "browser": "156.0.8078.79",
+  "scope": [
+    "全部想法",
+    "新建工程",
+    "交办方式",
+    "普通受托工程",
+    "本机文字修订",
+    "",
+    "只做逐字替换，例如「把“旧称”全部改成“新称”」。每单从初始副本开始，最多改 4 份，共替换 1 至 4096 处。",
+    "",
+    "交办后，只要应用还在运行此工程，关掉网页也会自动处理。退出应用会暂停。原件只读，不联网、不调用模型、不扣费。",
+    "",
+    "项目名称",
+    "工单上限",
+    "",
+    "请指定整个项目允许交办的总数，1 至 64 张。重新打开不会补充额度。",
+    "",
+    "可以改哪些文件？",
+    "",
+    "仅限 .txt、.md、.markdown、.rst 和 .json。JSON 只改字符串值，不能改字段名。",
+    "",
+    "只选你有权交给工程的文件。请移除密钥、私人资料、隐藏文件和构建产物。",
+    "",
+    "可选 1 至 99 份 UTF-8 文本，每份最多 2 MiB，共 4 MiB 以内。重新选择会替换上一批。",
+    "",
+    "选择文本文件",
+    "选文件",
+    "未选择",
+    "选择文本目录",
+    "选目录",
+    "未选择",
+    "",
+    "多层目录请直接选文件夹，保留子目录结构。",
+    "",
+    "两个本机程序分开工作",
+    "",
+    "施工程序只改副本。独立复核程序逐字比对全部文件，只检查是否按原话替换、有无其他改动。",
+    "",
+    "两者各有长期身份和公钥，下一步可核对，无需上传。复核不含人工、模型或代码语义审查。签收和允许复用仍由你决定。",
+    "",
+    "下一步会在本机启用或核对两端的长期程序身份，列出文件名、大小和摘要。确认授权后才保存文件副本。",
+    "",
+    "取消",
+    "核对授权范围"
+  ],
+  "selected": [
+    [
+      "README.md",
+      23217
+    ],
+    [
+      "maintenance/README.md",
+      1859
+    ],
+    [
+      "maintenance/ZM-03/README.md",
+      5630
+    ]
+  ],
+  "authorization": [
+    "全部想法",
+    "核对授权范围",
+    "首次启动说明中的链接用语",
+    "",
+    "确认后把以下副本保存到本机工程。原文件不会改变。",
+    "",
+    "工单上限 1 张，剩余 1 张。每版最多改 3 份副本。",
+    "",
+    "本机文字修订只按原话逐字替换。每单从初始副本开始，原件只读。交办后，应用运行此工程时会自动施工和复核。",
+    "",
+    "只检查替换是否准确、其余内容是否保留，不含人工、模型或代码语义审查。全程不联网、不调用模型、不扣费。",
+    "",
+    "文字修订范围 · 3 份",
+    "README.md",
+    "23,217 字节",
+    "maintenance/README.md",
+    "1,859 字节",
+    "maintenance/ZM-03/README.md",
+    "5,630 字节",
+    "",
+    "请核对两个程序各自的长期公开身份和完整公钥。签收和允许复用仍由你决定。",
+    "",
+    "施工程序　local-text-editor",
+    "",
+    "家族　rust-text-edit-v1",
+    "",
+    "身份编号　engineer-ba61adba5d01aa4215fe9c0d31852bde",
+    "",
+    "公钥　e6f9545b2192b7137727bf1cd2ec3eb10953384a01751614d020e987d8214167",
+    "",
+    "独立复核程序　local-text-auditor",
+    "",
+    "家族　python-text-check-v1",
+    "",
+    "身份编号　reviewer-de017365f8222641e2001a08bd31fab5",
+    "",
+    "公钥　db81fb7b08e661883d728cfc5950cbb04fbb1fd02e8e352f776a2dc861be9543",
+    "",
+    "打开工程不会转交讨论或新增工单。要交办一句原话，打开后点「＋」里的「从个人空间选择」。",
+    "",
+    "取消",
+    "授权并新建工程"
+  ],
+  "before": {
+    "limit": 1,
+    "goals": []
+  },
+  "confirmation": [
+    "确认交办的原话",
+    "",
+    "把「一次性连接」统一改成「一次性链接」。",
+    "",
+    "只交办上面这句话。其他想法、讨论记录和提醒都留在个人空间。输入框里的草稿不会提交。",
+    "",
+    "工程项目　首次启动说明中的链接用语 · p-aa5b6df3102c6b4877c13eed",
+    "",
+    "把“一次性连接”改成“一次性链接”",
+    "",
+    "README.md　2 处",
+    "",
+    "maintenance/ZM-03/README.md　2 处",
+    "",
+    "施工程序　local-text-editor",
+    "",
+    "复核程序　local-text-auditor",
+    "",
+    "共 3 份文件，每版最多改 3 份副本。原件不变。",
+    "",
+    "查看授权文件",
+    "",
+    "工单额度 1 张，剩余 1 张。本次占用 1 张。",
+    "",
+    "本机 Rust 程序施工，独立程序逐字复核。没有模型调用或外部费用。",
+    "",
+    "返回",
+    "重新选择",
+    "交办这句话"
+  ],
+  "textPlan": {
+    "before": "一次性连接",
+    "after": "一次性链接",
+    "matches": {
+      "README.md": 2,
+      "maintenance/ZM-03/README.md": 2
+    }
+  },
+  "goal": "g-9e5f330131",
+  "task": [
+    "任务",
+    "1 项",
+    "本机 Rust 文字程序正在按原话修订副本。原件保持不变。",
+    "交付进度 20%",
+    "查看分工与进度",
+    "未完成",
+    "把「一次性连接」统一改成「一次性链接」。",
+    "返回",
+    "任务详情",
+    "把「一次性连接」统一改成「一次性链接」。",
+    "交付进度 20%　1/5 项",
+    "",
+    "本机 Rust 文字程序正在按原话修订副本。原件保持不变。",
+    "",
+    "第 1 版　本机文字修订，只改副本，不判断语义或程序行为。",
+    "",
+    "本项目授权上限为 1 张工单。共有 3 份文件，每版最多改 3 份副本。",
+    "",
+    "本机 Rust 程序施工，独立程序逐字复核。没有模型调用或外部费用。",
+    "",
+    "分工与施工记录",
+    "暂停派工",
+    "本机文字修订",
+    "",
+    "尚未交付，暂不能下载或签收。"
+  ],
+  "options": [
+    "返回个人空间",
+    "首次启动说明中的链接用语",
+    "",
+    "返回后当前工程会停止运行。已交办的工作会保留，重新打开工程时可能继续。",
+    "",
+    "在个人空间的「工程项目」里可以再次打开。返回不会取消授权或签收交付。",
+    "",
+    "取消",
+    "确认返回个人空间"
+  ],
+  "beforeReturn": {
+    "records": {
+      "mandate.json": "c0c7ce00fed26d8f2914290a81e4980ecd29e3e30fcb7348081424ef620a0a4c",
+      "order-1.json": "9d9d7b281cf372f8a75772d5c4fcebfcbb6b57bb960769d240c5a4fb94a43a10",
+      "requested-1.json": "5b3f819bc25fd6f50ac6e0c3bd9685bdb524e0cbfda3cb8d507c17f3bddb86bb"
+    },
+    "userPaused": false
+  },
+  "returned": {
+    "records": {
+      "mandate.json": "c0c7ce00fed26d8f2914290a81e4980ecd29e3e30fcb7348081424ef620a0a4c",
+      "order-1.json": "9d9d7b281cf372f8a75772d5c4fcebfcbb6b57bb960769d240c5a4fb94a43a10",
+      "requested-1.json": "5b3f819bc25fd6f50ac6e0c3bd9685bdb524e0cbfda3cb8d507c17f3bddb86bb"
+    },
+    "userPaused": false
+  },
+  "personal": [
+    "全部想法",
+    "1 条",
+    "记一件事…",
+    "",
+    "这里只讨论，不会执行任务。要改软件，需要为工程准备源码，并指定作者、独审员和工单额度。",
+    "",
+    "工程项目",
+    "新建或打开源码维护工程",
+    "还在考虑（1）",
+    "把「一次性连接」统一改成「一次性链接」。"
+  ],
+  "listingFields": [
+    "id",
+    "orders",
+    "sources",
+    "title"
+  ],
+  "personalHold": {
+    "elapsedMs": 22935,
+    "identicalSamples": 23
+  },
+  "shelf": [
+    "工程项目",
+    "",
+    "选择工程核对原授权。打开后，之前交办的工作可能继续。",
+    "",
+    "首次启动说明中的链接用语",
+    "返回",
+    "新建工程"
+  ],
+  "afterExit": {
+    "limit": 1,
+    "goals": [
+      {
+        "goal": "g-9e5f330131",
+        "stage": "等待工程作者 · 第 1 轮"
+      }
+    ]
+  },
+  "restartHold": {
+    "elapsedMs": 6383,
+    "identicalSamples": 7
+  },
+  "restartPersonal": [
+    "全部想法",
+    "1 条",
+    "记一件事…",
+    "",
+    "这里只讨论，不会执行任务。要改软件，需要为工程准备源码，并指定作者、独审员和工单额度。",
+    "",
+    "工程项目",
+    "新建或打开源码维护工程",
+    "还在考虑（1）",
+    "把「一次性连接」统一改成「一次性链接」。"
+  ],
+  "remainingOnReopen": 0,
+  "states": [
+    {
+      "elapsedMs": 12,
+      "added": [
+        "mandate.json",
+        "order-1.json",
+        "requested-1.json"
+      ]
+    },
+    {
+      "elapsedMs": 2018,
+      "added": [
+        "proposal-1.json",
+        "trial-1.json"
+      ]
+    },
+    {
+      "elapsedMs": 14185,
+      "added": [
+        "approved-plan.json",
+        "decision-1.json"
+      ]
+    },
+    {
+      "elapsedMs": 15186,
+      "added": [
+        "kernel-plan.json",
+        "kernel-request.json"
+      ]
+    },
+    {
+      "elapsedMs": 16198,
+      "added": [
+        "meta.json"
+      ]
+    },
+    {
+      "elapsedMs": 20254,
+      "added": [
+        "kernel-state.json"
+      ]
+    },
+    {
+      "elapsedMs": 86801,
+      "added": [
+        "verification-report.json"
+      ]
+    }
+  ],
+  "verdict": "PASS",
+  "downloads": {
+    "trial.zip": "9fe39978d98b791899c9f0c6235e8069b36c0af2967c964005e24aaa8a3a2f44",
+    "changes.zip": "9d2611d020310e5ea6e77c88ce0906d1bd0317e1ec4b1f2936dba36136d605ae",
+    "proof.zip": "d6e33ed8612d5ca917b25f29d3b1e5c504a1d0b9cea5275152b3cc7259fa31bc"
+  },
+  "afterDelivery": {
+    "limit": 1,
+    "goals": [
+      {
+        "goal": "g-9e5f330131",
+        "stage": "completed"
+      }
+    ]
+  },
+  "receiptCount": 5,
+  "evidenceSha256": "334ab95de3cf3b94acc6ed72e2c113a3d988e78750946fb4daaaf5db07b7585d",
+  "report": {
+    "matches": {
+      "README.md": 2,
+      "maintenance/ZM-03/README.md": 2
+    },
+    "original": "056946d5ad8f417cea918fb79281202bc04537f539825a542bd31e81e2ecc0e1",
+    "protocol": "zhan.text-check.v1",
+    "results": {
+      "README.md": "c0657bcb2ef88b177253ddb6adc317c8d8b2b262b2342700e87ad1eb101a2012",
+      "maintenance/README.md": "08a4d28c5c8ee7d4cd11e4c07511ec3275d66154a61e588023e79a9a53cba6bc",
+      "maintenance/ZM-03/README.md": "f8c5435e1b4f107cfe0f08024372824b743b9ce1c4098bc781e6421d44458946"
+    },
+    "sources": {
+      "README.md": "81950b8258197c155c3e2ee64f9f47536e3c6b73dfd4daa0d131bd2005724a2c",
+      "maintenance/README.md": "08a4d28c5c8ee7d4cd11e4c07511ec3275d66154a61e588023e79a9a53cba6bc",
+      "maintenance/ZM-03/README.md": "6b30e456bc41dafbd739bdddcad981535b17cda54180e145925aec2e3371cafa"
+    }
+  },
+  "ownerAccepted": false,
+  "sourcesIntact": true,
+  "trialEqual": true
+}

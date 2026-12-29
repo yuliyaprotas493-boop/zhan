@@ -1,0 +1,42 @@
+Trial 6eea0b2046f33affe08307b41975a5aa8f0de54e manifest SHA256 7d5cd8daca6b22514fcc203e1be5697616ee099dd9689a2bf5242ab7b11fb97b
+Chromium 156.0.8078.79 local only, engine directory shared lock held
+Two prepared owner pages 1366/390, same mandate ['g-cdccd82af2']
+Pause synchronized, still paused on reconnect, resume synchronized
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-03/docs/batch3/round22-audit/queue.py", line 181, in <module>
+    run(*(Path(p).resolve() for p in sys.argv[1:]))
+  File "/opt/zhan-history/site-03/docs/batch3/round22-audit/queue.py", line 171, in run
+    stale = exercise(browser, work, url, key)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-03/docs/batch3/round22-audit/queue.py", line 117, in exercise
+    visible(a, stopped)
+  File "/opt/zhan-history/site-03/docs/batch3/round22-audit/queue.py", line 71, in visible
+    expect(page.get_by_text(text, exact=True).first).to_be_visible(timeout=7000)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/sync_api/_generated.py", line 23332, in to_be_visible
+    self._sync(
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_sync_base.py", line 115, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_assertions.py", line 852, in to_be_visible
+    await self._expect_impl(
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_assertions.py", line 128, in _expect_impl
+    _record_soft_or_raise(
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_assertions.py", line 60, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to be visible
+Actual value: None
+Error: element(s) not found
+Call log:
+  - Expect "to_be_visible" with timeout 7000ms
+  - waiting for get_by_text("项目分工已变更，原任务停止派工，等待重新任命。", exact=True).first
+
+Aria snapshot:
+- dialog "详情":
+  - text: 任务详情
+  - article:
+    - heading "请把页面上的新建按钮改成新建便签，避免和别的操作混淆。" [level=3]
+    - status: 原任期已暂停或结束，任务已停止派工。恢复原任期可以继续，换任后需重新交办。
+    - group: 分工与施工记录
+  - article:
+    - heading "需要核对" [level=3]
+    - paragraph: 本地演练，仅在本工作区记录。

@@ -1,0 +1,10 @@
+{"sha": "5d8362e07e6538003dbac1819f7b665111608032", "pair": 0, "files": 16, "workers": 8, "elapsed_s": 3.59278998100001, "receipts": 16, "review_queries": 16, "status": "awaiting_review", "load": 492, "save": 249}
+{"sha": "d449e8d34c15e8fbe0c3b5236f24bc1d1a2cdfaf", "pair": 0, "files": 16, "workers": 8, "elapsed_s": 2.8461068519999912, "receipts": 16, "review_queries": 16, "status": "awaiting_review", "load": 279, "save": 36}
+{"sha": "d449e8d34c15e8fbe0c3b5236f24bc1d1a2cdfaf", "pair": 1, "files": 16, "workers": 8, "elapsed_s": 2.7738294519999727, "receipts": 16, "review_queries": 16, "status": "awaiting_review", "load": 279, "save": 36}
+{"sha": "5d8362e07e6538003dbac1819f7b665111608032", "pair": 1, "files": 16, "workers": 8, "elapsed_s": 3.1333757450000235, "receipts": 16, "review_queries": 16, "status": "awaiting_review", "load": 492, "save": 249}
+{"sha": "5d8362e07e6538003dbac1819f7b665111608032", "pair": 2, "files": 16, "workers": 8, "elapsed_s": 2.945195334999994, "receipts": 16, "review_queries": 16, "status": "awaiting_review", "load": 492, "save": 249}
+{"sha": "d449e8d34c15e8fbe0c3b5236f24bc1d1a2cdfaf", "pair": 2, "files": 16, "workers": 8, "elapsed_s": 3.071967033999954, "receipts": 16, "review_queries": 16, "status": "awaiting_review", "load": 279, "save": 36}
+{"sha": "d449e8d34c15e8fbe0c3b5236f24bc1d1a2cdfaf", "pair": 3, "files": 16, "workers": 8, "elapsed_s": 2.644350528000018, "receipts": 16, "review_queries": 16, "status": "awaiting_review", "load": 279, "save": 36}
+{"sha": "5d8362e07e6538003dbac1819f7b665111608032", "pair": 3, "files": 16, "workers": 8, "elapsed_s": 3.416154144000018, "receipts": 16, "review_queries": 16, "status": "awaiting_review", "load": 492, "save": 249}
+{"sha": "5d8362e07e6538003dbac1819f7b665111608032", "pair": 4, "files": 16, "workers": 8, "elapsed_s": 3.483337662999986, "receipts": 16, "review_queries": 16, "status": "awaiting_review", "load": 492, "save": 249}
+{"sha": "d449e8d34c15e8fbe0c3b5236f24bc1d1a2cdfaf", "pair": 4, "files": 16, "workers": 8, "elapsed_s": 2.679842217999976, "receipts": 16, "review_queries": 16, "status": "awaiting_review", "load": 279, "save": 36}

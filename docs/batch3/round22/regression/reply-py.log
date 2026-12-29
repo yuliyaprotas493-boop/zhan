@@ -1,0 +1,39 @@
+test_immutable_question_revision_replay_and_privacy (stage_e.test_discussion_reply.ReplyOverHTTP.test_immutable_question_revision_replay_and_privacy) ... ok
+test_exploration_can_stop_and_a_pair_can_be_compared (stage_e.test_discussion_reply.Suggestions.test_exploration_can_stop_and_a_pair_can_be_compared) ... ok
+test_new_brief_drops_projections_but_keeps_original_pair (stage_e.test_discussion_reply.Suggestions.test_new_brief_drops_projections_but_keeps_original_pair) ... ok
+test_no_reminder_or_inferred_permission (stage_e.test_discussion_reply.Suggestions.test_no_reminder_or_inferred_permission) ... ok
+test_no_weakening_quote_basis_or_overriding_a_refutation (stage_e.test_discussion_reply.Suggestions.test_no_weakening_quote_basis_or_overriding_a_refutation) ... ok
+test_unsure_is_a_start_not_a_choice (stage_e.test_discussion_reply.Suggestions.test_unsure_is_a_start_not_a_choice) ... ok
+test_32_offers_can_be_discussed_even_if_none_fits (stage_e.test_cost_discussion.QuoteDiscussion.test_32_offers_can_be_discussed_even_if_none_fits) ... ok
+test_compares_all_including_non_winning_and_unpriced (stage_e.test_cost_discussion.QuoteDiscussion.test_compares_all_including_non_winning_and_unpriced) ... ok
+test_eligibility_changes_exclude_the_old_minimum (stage_e.test_cost_discussion.QuoteDiscussion.test_eligibility_changes_exclude_the_old_minimum) ... ok
+test_no_provenance_or_amounts_from_regular_requests (stage_e.test_cost_discussion.QuoteDiscussion.test_no_provenance_or_amounts_from_regular_requests) ... ok
+test_only_the_read_lock_waits_and_expires (stage_e.test_cost_discussion.QuoteDiscussion.test_only_the_read_lock_waits_and_expires) ... ok
+test_revision_or_withdrawal_keeps_only_historical_source (stage_e.test_cost_discussion.QuoteDiscussion.test_revision_or_withdrawal_keeps_only_historical_source) ... ok
+test_term_and_refutation_change_advice_without_mutating_history (stage_e.test_cost_discussion.QuoteDiscussion.test_term_and_refutation_change_advice_without_mutating_history) ... ok
+test_action_like_text_stays_in_discussion (stage_e.test_deliberation_blackbox.DeliberationBlackBox.test_action_like_text_stays_in_discussion) ... ok
+test_authentication_and_revocation (stage_e.test_deliberation_blackbox.DeliberationBlackBox.test_authentication_and_revocation) ... ok
+test_clear_and_remove_option (stage_e.test_deliberation_blackbox.DeliberationBlackBox.test_clear_and_remove_option) ... ok
+test_global_revocation (stage_e.test_deliberation_blackbox.DeliberationBlackBox.test_global_revocation) ... ok
+test_owner_grant_is_explicit_project_local_and_not_retroactive (stage_e.test_deliberation_blackbox.DeliberationBlackBox.test_owner_grant_is_explicit_project_local_and_not_retroactive) ... ok
+test_pause_restart_resume_and_terminal_withdraw (stage_e.test_deliberation_blackbox.DeliberationBlackBox.test_pause_restart_resume_and_terminal_withdraw) ... ok
+test_racing_writers_and_simultaneous_replays (stage_e.test_deliberation_blackbox.DeliberationBlackBox.test_racing_writers_and_simultaneous_replays) ... ok
+test_reconsideration_evidence_outcomes_and_revised_intent (stage_e.test_deliberation_blackbox.DeliberationBlackBox.test_reconsideration_evidence_outcomes_and_revised_intent) ... ok
+test_rejects_unrecognized_fields_and_invalid_changes (stage_e.test_deliberation_blackbox.DeliberationBlackBox.test_rejects_unrecognized_fields_and_invalid_changes) ... ok
+test_replay_and_version_conflict_across_restart (stage_e.test_deliberation_blackbox.DeliberationBlackBox.test_replay_and_version_conflict_across_restart) ... ok
+test_declared_tradeoffs_change_question_and_reopen_condition (stage_e.test_deliberation_advice.LocalAdvice.test_declared_tradeoffs_change_question_and_reopen_condition) ... ok
+test_exploration_stays_in_the_owners_words (stage_e.test_deliberation_advice.LocalAdvice.test_exploration_stays_in_the_owners_words) ... ok
+test_missing_sources_do_not_silently_turn_into_votes (stage_e.test_deliberation_advice.LocalAdvice.test_missing_sources_do_not_silently_turn_into_votes) ... ok
+test_no_missing_information_is_invented (stage_e.test_deliberation_advice.LocalAdvice.test_no_missing_information_is_invented) ... ok
+test_notes_cannot_supply_commands_or_new_options (stage_e.test_deliberation_advice.LocalAdvice.test_notes_cannot_supply_commands_or_new_options) ... ok
+test_optional_proposals_are_exact_substrings_never_candidates (stage_e.test_deliberation_advice.LocalAdvice.test_optional_proposals_are_exact_substrings_never_candidates) ... ok
+test_order_words_are_not_option_names (stage_e.test_deliberation_advice.LocalAdvice.test_order_words_are_not_option_names) ... ok
+test_real_gaps_and_shared_evidence (stage_e.test_deliberation_advice.LocalAdvice.test_real_gaps_and_shared_evidence) ... ok
+test_same_source_and_opposite_positions (stage_e.test_deliberation_advice.LocalAdvice.test_same_source_and_opposite_positions) ... ok
+test_selection_cannot_override_mixed_evidence_or_shift_counts (stage_e.test_deliberation_advice.LocalAdvice.test_selection_cannot_override_mixed_evidence_or_shift_counts) ... ok
+test_unclear_alternatives_abstain (stage_e.test_deliberation_advice.LocalAdvice.test_unclear_alternatives_abstain) ... ok
+
+----------------------------------------------------------------------
+Ran 34 tests in 6.281s
+
+OK

@@ -1,0 +1,28 @@
+{
+  "revision": "e3d4bec0797afe1fea2bcfe66713ed2d613d039d",
+  "archive": "29d470980c34004d9f1789ab6727e82a78b236063991230b3db6287eaa955462",
+  "title": "首次使用 · 找到成员名册",
+  "wish": "把「想了解组织成员，打开右下角菜单中的成员名册。」改成「想看看谁负责什么？点右下角菜单，打开成员名册。」。",
+  "before": "想了解组织成员，打开右下角菜单中的成员名册。",
+  "after": "想看看谁负责什么？点右下角菜单，打开成员名册。",
+  "files": {
+    "README.md": {
+      "path": "docs/batch3/maintenance/README-project.md",
+      "offsets": [
+        524
+      ],
+      "size": 25254,
+      "original": "72a809195d1b4d2c3ffcc7ec6f0afb1cc26a5ca1661a411ac9ea05e895f67f46",
+      "sizeAfter": 25257,
+      "expected": "9db2c803c583458d96ad6f4a67ba6ab73854c6e9b709a71b9704d194bd77777b"
+    },
+    "maintenance/README.md": {
+      "path": "docs/batch3/maintenance/README.md",
+      "offsets": [],
+      "size": 1859,
+      "original": "08a4d28c5c8ee7d4cd11e4c07511ec3275d66154a61e588023e79a9a53cba6bc",
+      "sizeAfter": 1859,
+      "expected": "08a4d28c5c8ee7d4cd11e4c07511ec3275d66154a61e588023e79a9a53cba6bc"
+    }
+  }
+}

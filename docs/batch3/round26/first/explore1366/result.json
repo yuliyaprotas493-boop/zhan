@@ -1,0 +1,33 @@
+{
+  "chromium": "156.0.8078.79",
+  "viewport": [
+    1366,
+    844
+  ],
+  "case": "explore",
+  "posts": [
+    "intent-preview",
+    "deliberations",
+    "events",
+    "events",
+    "events"
+  ],
+  "dialogs": [],
+  "questions": [
+    "这样的热闹离你近一点好，还是远一点好？",
+    "有哪一点想留下，或者想换掉？",
+    "刚才的片段里，有哪一处还想接着看？"
+  ],
+  "constraints": [
+    "可我不想出门",
+    "也不想和别人说话"
+  ],
+  "sampleBrowsingPosts": 0,
+  "kept": "看一小段安静的风景",
+  "goals": 0,
+  "receipts": 0,
+  "ownerAcceptance": false,
+  "pageErrors": [],
+  "externalRequests": 0,
+  "archiveSha256": "eb065d4cb2eafcd45f0099b4e393ad40f411cbf4ce202695d7acc95bf2aafe9e"
+}

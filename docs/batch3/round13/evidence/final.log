@@ -1,0 +1,254 @@
+rolldown-vite v7.3.1 building client environment for production...
+[2Ktransforming...✓ 57 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-stage-e-genui/stage-e-genui.html                   0.49 kB │ gzip:   0.35 kB
+dist-stage-e-genui/assets/stage-e-genui-CPER3gbY.css  114.21 kB │ gzip:  19.12 kB
+dist-stage-e-genui/assets/stage-e-genui-Bpz_rRUK.js   381.41 kB │ gzip: 118.88 kB
+✓ built in 241ms
+{"agents_lines": 118, "cap": 200}
+structural-gate: PASS (14 files, 0 violations, 112.66ms)
+test_missing_material_cannot_be_replaced (stage_e.test_discussion_journal.Journal.test_missing_material_cannot_be_replaced) ... ok
+test_modified_original_blocks_read (stage_e.test_discussion_journal.Journal.test_modified_original_blocks_read) ... ok
+test_normalized_option_duplicate_cannot_reset_a_choice (stage_e.test_discussion_journal.Journal.test_normalized_option_duplicate_cannot_reset_a_choice) ... ok
+test_orphaned_history_is_not_an_empty_notebook (stage_e.test_discussion_journal.Journal.test_orphaned_history_is_not_an_empty_notebook) ... ok
+test_private_partition (stage_e.test_discussion_journal.Journal.test_private_partition) ... ok
+test_revoke_after_commit_does_not_expose_or_duplicate (stage_e.test_discussion_journal.Journal.test_revoke_after_commit_does_not_expose_or_duplicate) ... ok
+test_revoke_inside_transaction_rolls_back (stage_e.test_discussion_journal.Journal.test_revoke_inside_transaction_rolls_back) ... ok
+test_truncated_event_blocks_write (stage_e.test_discussion_journal.Journal.test_truncated_event_blocks_write) ... ok
+test_declared_tradeoffs_change_question_and_reopen_condition (stage_e.test_deliberation_advice.LocalAdvice.test_declared_tradeoffs_change_question_and_reopen_condition) ... ok
+test_exploration_stays_in_the_owners_words (stage_e.test_deliberation_advice.LocalAdvice.test_exploration_stays_in_the_owners_words) ... ok
+test_missing_sources_do_not_silently_turn_into_votes (stage_e.test_deliberation_advice.LocalAdvice.test_missing_sources_do_not_silently_turn_into_votes) ... ok
+test_no_missing_information_is_invented (stage_e.test_deliberation_advice.LocalAdvice.test_no_missing_information_is_invented) ... ok
+test_notes_cannot_supply_commands_or_new_options (stage_e.test_deliberation_advice.LocalAdvice.test_notes_cannot_supply_commands_or_new_options) ... ok
+test_optional_proposals_are_exact_substrings_never_candidates (stage_e.test_deliberation_advice.LocalAdvice.test_optional_proposals_are_exact_substrings_never_candidates) ... ok
+test_order_words_are_not_option_names (stage_e.test_deliberation_advice.LocalAdvice.test_order_words_are_not_option_names) ... ok
+test_real_gaps_and_shared_evidence (stage_e.test_deliberation_advice.LocalAdvice.test_real_gaps_and_shared_evidence) ... ok
+test_same_source_and_opposite_positions (stage_e.test_deliberation_advice.LocalAdvice.test_same_source_and_opposite_positions) ... ok
+test_selection_cannot_override_mixed_evidence_or_shift_counts (stage_e.test_deliberation_advice.LocalAdvice.test_selection_cannot_override_mixed_evidence_or_shift_counts) ... ok
+test_unclear_alternatives_abstain (stage_e.test_deliberation_advice.LocalAdvice.test_unclear_alternatives_abstain) ... ok
+test_action_like_text_stays_in_discussion (stage_e.test_deliberation_blackbox.DeliberationBlackBox.test_action_like_text_stays_in_discussion) ... ok
+test_authentication_and_revocation (stage_e.test_deliberation_blackbox.DeliberationBlackBox.test_authentication_and_revocation) ... ok
+test_clear_and_remove_option (stage_e.test_deliberation_blackbox.DeliberationBlackBox.test_clear_and_remove_option) ... ok
+test_global_revocation (stage_e.test_deliberation_blackbox.DeliberationBlackBox.test_global_revocation) ... ok
+test_owner_grant_is_explicit_project_local_and_not_retroactive (stage_e.test_deliberation_blackbox.DeliberationBlackBox.test_owner_grant_is_explicit_project_local_and_not_retroactive) ... ok
+test_pause_restart_resume_and_terminal_withdraw (stage_e.test_deliberation_blackbox.DeliberationBlackBox.test_pause_restart_resume_and_terminal_withdraw) ... ok
+test_racing_writers_and_simultaneous_replays (stage_e.test_deliberation_blackbox.DeliberationBlackBox.test_racing_writers_and_simultaneous_replays) ... ok
+test_reconsideration_evidence_outcomes_and_revised_intent (stage_e.test_deliberation_blackbox.DeliberationBlackBox.test_reconsideration_evidence_outcomes_and_revised_intent) ... ok
+test_rejects_unrecognized_fields_and_invalid_changes (stage_e.test_deliberation_blackbox.DeliberationBlackBox.test_rejects_unrecognized_fields_and_invalid_changes) ... ok
+test_replay_and_version_conflict_across_restart (stage_e.test_deliberation_blackbox.DeliberationBlackBox.test_replay_and_version_conflict_across_restart) ... ok
+test_exact_origin_and_one_use (stage_e.test_browser_launch.LocalLaunch.test_exact_origin_and_one_use) ... ok
+test_link_private_terminal_only (stage_e.test_browser_launch.LocalLaunch.test_link_private_terminal_only) ... ok
+test_revoked_wrong_mode_or_expired (stage_e.test_browser_launch.LocalLaunch.test_revoked_wrong_mode_or_expired) ... ok
+test_bound_records_original_and_two_output_copies (verification.test_review_packet.Packet.test_bound_records_original_and_two_output_copies) ... ok
+test_changed_claim_and_owner_scope (verification.test_review_packet.Packet.test_changed_claim_and_owner_scope) ... ok
+test_member_facts_are_rechecked (verification.test_review_packet.Packet.test_member_facts_are_rechecked) ... ok
+test_mismatched_participation_and_independence (verification.test_review_packet.Packet.test_mismatched_participation_and_independence) ... ok
+test_read_only_current_requests_and_two_orders (verification.test_review_packet.Packet.test_read_only_current_requests_and_two_orders) ... ok
+test_source_authority_before_read_and_no_indirect_file (verification.test_review_packet.Packet.test_source_authority_before_read_and_no_indirect_file) ... ok
+test_untrusted_signature_invalid_request_and_missing_unit (verification.test_review_packet.Packet.test_untrusted_signature_invalid_request_and_missing_unit) ... ok
+test_older_round_is_stale_even_with_valid_signature (verification.test_review_packet.PublicRehearsals.test_older_round_is_stale_even_with_valid_signature) ... ok
+test_public_signatures_existing_return_and_aggregate_bytes (verification.test_review_packet.PublicRehearsals.test_public_signatures_existing_return_and_aggregate_bytes) ... ok
+test01_self_claim_no_artifact (verification.test_batch2_d_verification.Batch2D.test01_self_claim_no_artifact) ... ok
+test02_missing_test_evidence (verification.test_batch2_d_verification.Batch2D.test02_missing_test_evidence) ... ok
+test03_old_version_review (verification.test_batch2_d_verification.Batch2D.test03_old_version_review) ... ok
+test04_candidate_changed_after_review (verification.test_batch2_d_verification.Batch2D.test04_candidate_changed_after_review) ... ok
+test05_partial_revision_keeps_unaffected (verification.test_batch2_d_verification.Batch2D.test05_partial_revision_keeps_unaffected) ... ok
+test06_reviewer_participated_renamed (verification.test_batch2_d_verification.Batch2D.test06_reviewer_participated_renamed) ... ok
+test07_same_family_fake_cross (verification.test_batch2_d_verification.Batch2D.test07_same_family_fake_cross) ... ok
+test08_done_no_review (verification.test_batch2_d_verification.Batch2D.test08_done_no_review) ... ok
+test09_reviewed_no_user_sign (verification.test_batch2_d_verification.Batch2D.test09_reviewed_no_user_sign) ... ok
+test10_oversize_candidate (verification.test_batch2_d_verification.Batch2D.test10_oversize_candidate) ... ok
+test11_correct_candidate_released (verification.test_batch2_d_verification.Batch2D.test11_correct_candidate_released) ... ok
+test12_repeat_no_redeliver_and_substitute (verification.test_batch2_d_verification.Batch2D.test12_repeat_no_redeliver_and_substitute) ... ok
+
+----------------------------------------------------------------------
+Ran 53 tests in 11.408s
+
+OK
+test_event_conflict_and_exposure (decision_record_test.DecisionRecord.test_event_conflict_and_exposure) ... ok
+test_f07_correction (decision_record_test.DecisionRecord.test_f07_correction) ... ok
+test_isolation_and_order (decision_record_test.DecisionRecord.test_isolation_and_order) ... ok
+test_revealing_advice_only_affects_later_events (decision_record_test.DecisionRecord.test_revealing_advice_only_affects_later_events) ... ok
+test_missing_legacy_metadata_allows_diagnostics_only (test_decision_partitions.Partitions.test_missing_legacy_metadata_allows_diagnostics_only) ... ok
+test_new_project_version_does_not_hide_earlier_request (test_decision_partitions.Partitions.test_new_project_version_does_not_hide_earlier_request) ... ok
+test_no_answer_in_either_partition (test_decision_partitions.Partitions.test_no_answer_in_either_partition) ... ok
+test_request_reused_in_once_only_version (test_decision_partitions.Partitions.test_request_reused_in_once_only_version) ... ok
+test_withdrawn_training_document_still_excludes_holdout (test_decision_partitions.Partitions.test_withdrawn_training_document_still_excludes_holdout) ... ok
+test_unanswered_and_once_signed_goals_share_only_family (test_decision_partitions.RegisteredRooms.test_unanswered_and_once_signed_goals_share_only_family) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 8.876s
+
+OK
+156.0.8078.79
+390 PASS review, evidence, reconsideration, restart, withdrawal, download, authorized dispatch 11 edits 1 goal
+320 PASS review, evidence, reconsideration, restart, withdrawal, download, authorized dispatch 11 edits 1 goal
+1366 PASS review, evidence, reconsideration, restart, withdrawal, download, authorized dispatch 11 edits 1 goal
+PASS 5 sources, 2 duplicate groups, 6 settled receipts, 11 approvals, 1 return, 0 owner acceptances
+07ab2d004831578d71e1e8d96b809ed0b071a7f4 73b6524d1e27a2e0717895f8dc560f107998447237ce8d2c0821c5dadf061b59 2177452 bytes 132 entries
+Chromium 156.0.8078.79
+生成项目文件校验清单 等待独审
+查找内容相同的文件 等待独审
+只读独审复算通过，1 组重复，没有签署。
+交互终端一次性链接已连接，地址片段已清除。
+重开保留两单，6 份 Rust 回执未变化，未签收，无模型调用。
+拒绝多余审查字段、变更样例和多余静态文件。
+test_mid_transaction_withdrawal_rolls_back (members.test_office.OwnerOffice.test_mid_transaction_withdrawal_rolls_back) ... ok
+test_missing_receipt_blocks_archive (members.test_office.OwnerOffice.test_missing_receipt_blocks_archive) ... ok
+test_missing_term_blocks_archive (members.test_office.OwnerOffice.test_missing_term_blocks_archive) ... ok
+test_rename_and_restore (members.test_office.OwnerOffice.test_rename_and_restore) ... ok
+test_replayed_and_conflicting_writers (members.test_office.OwnerOffice.test_replayed_and_conflicting_writers) ... ok
+test_appointments_control_and_owner_are_not_transferred (members.test_continuity_archive.Archive.test_appointments_control_and_owner_are_not_transferred) ... ok
+test_archive_validation_even_when_digest_matches (members.test_continuity_archive.Archive.test_archive_validation_even_when_digest_matches) ... ok
+test_cli_roundtrip_and_permissions (members.test_continuity_archive.Archive.test_cli_roundtrip_and_permissions) ... ok
+test_ephemeral_profile_and_unstructured_details_are_not_exported (members.test_continuity_archive.Archive.test_ephemeral_profile_and_unstructured_details_are_not_exported) ... ok
+test_evidence_experience_and_isolation_across_repeated_moves (members.test_continuity_archive.Archive.test_evidence_experience_and_isolation_across_repeated_moves) ... ok
+test_invalid_source_permissions_markers_sidecars_and_schema (members.test_continuity_archive.Archive.test_invalid_source_permissions_markers_sidecars_and_schema) ... ok
+test_local_order_after_migration_requires_new_workspace (members.test_continuity_archive.Archive.test_local_order_after_migration_requires_new_workspace) ... ok
+test_never_replace_existing_or_nested_target (members.test_continuity_archive.Archive.test_never_replace_existing_or_nested_target) ... ok
+test_wal_snapshot_includes_only_committed_records (members.test_continuity_archive.Archive.test_wal_snapshot_includes_only_committed_records) ... ok
+test_attribution_restart_and_missing_accounting (stage_e.test_member_activity.Activity.test_attribution_restart_and_missing_accounting) ... ok
+test_execution_error_and_denied_before_sending (stage_e.test_member_activity.Activity.test_execution_error_and_denied_before_sending) ... ok
+test_inconsistent_authority_and_unknown_state (stage_e.test_member_activity.Activity.test_inconsistent_authority_and_unknown_state) ... ok
+test_missing_registry_never_recreated (stage_e.test_member_activity.Activity.test_missing_registry_never_recreated) ... ok
+test_public_only_and_double_authorization (stage_e.test_member_activity.Activity.test_public_only_and_double_authorization) ... ok
+test_scoped_experience_and_private_fields (stage_e.test_member_activity.Activity.test_scoped_experience_and_private_fields) ... ok
+test_default_cannot_gain_authority_on_restart (stage_e.test_office_blackbox.OfficeBlackBox.test_default_cannot_gain_authority_on_restart) ... ok
+test_governance_withdrawal_keeps_only_public_profile (stage_e.test_office_blackbox.OfficeBlackBox.test_governance_withdrawal_keeps_only_public_profile) ... ok
+test_missing_grant_cannot_be_recreated_on_restart (stage_e.test_office_blackbox.OfficeBlackBox.test_missing_grant_cannot_be_recreated_on_restart) ... ok
+test_only_authorized_founder_commands (stage_e.test_office_blackbox.OfficeBlackBox.test_only_authorized_founder_commands) ... ok
+test_shared_organization_other_project_and_revocation (stage_e.test_office_blackbox.OfficeBlackBox.test_shared_organization_other_project_and_revocation) ... ok
+test_terms_persist_without_duplicate_or_stale_writes (stage_e.test_office_blackbox.OfficeBlackBox.test_terms_persist_without_duplicate_or_stale_writes) ... ok
+test_cross_project_separation (members.test_constitution.Succession.test_cross_project_separation) ... ok
+test_guard_against_silent_change (members.test_constitution.Succession.test_guard_against_silent_change) ... ok
+test_review_independence_and_no_implicit_execution (members.test_constitution.Succession.test_review_independence_and_no_implicit_execution) ... ok
+test_succession (members.test_constitution.Succession.test_succession) ... ok
+test_founders_are_distinct_and_cannot_execute (stage_e.test_constitution.Constitution.test_founders_are_distinct_and_cannot_execute) ... ok
+test_shared_identity_restart_and_project_revocation (stage_e.test_constitution.Constitution.test_shared_identity_restart_and_project_revocation) ... ok
+test_four_lanes_candidates_cannot_take_assignments (stage_e.test_fixed_roster.FixedRoster.test_four_lanes_candidates_cannot_take_assignments) ... ok
+test_new_project_skips_paused_worker_and_restart_preserves_bindings (stage_e.test_fixed_roster.FixedRoster.test_new_project_skips_paused_worker_and_restart_preserves_bindings) ... ok
+test_one_lane_restart_and_withdrawal (stage_e.test_fixed_roster.FixedRoster.test_one_lane_restart_and_withdrawal) ... ok
+test_shared_organization_isolates_receipt_counts (stage_e.test_fixed_roster.FixedRoster.test_shared_organization_isolates_receipt_counts) ... ok
+test_inactive_not_replaced (stage_e.test_roster_lifecycle.Lifecycle.test_inactive_not_replaced) ... ok
+test_missing_registry_never_rebuilt (stage_e.test_roster_lifecycle.Lifecycle.test_missing_registry_never_rebuilt) ... ok
+test_handoff_fences_old_runtime_and_late_result_keeps_original_attribution (members.test_batch2_c_members.Batch2CMembersTests.test_handoff_fences_old_runtime_and_late_result_keeps_original_attribution) ... ok
+test_identity_survives_process_model_and_task_change_then_retirement (members.test_batch2_c_members.Batch2CMembersTests.test_identity_survives_process_model_and_task_change_then_retirement) ... ok
+test_independent_processes_contend_for_exactly_one_control_lease (members.test_batch2_c_members.Batch2CMembersTests.test_independent_processes_contend_for_exactly_one_control_lease) ... ok
+test_project_and_model_scoping_and_experience_review_retraction_correction (members.test_batch2_c_members.Batch2CMembersTests.test_project_and_model_scoping_and_experience_review_retraction_correction) ... ok
+test_reviewer_author_relationship_is_queryable_for_independent_audit (members.test_batch2_c_members.Batch2CMembersTests.test_reviewer_author_relationship_is_queryable_for_independent_audit) ... ok
+test_temporary_member_reclamation_scrubs_ephemeral_profile_but_keeps_accountability (members.test_batch2_c_members.Batch2CMembersTests.test_temporary_member_reclamation_scrubs_ephemeral_profile_but_keeps_accountability) ... ok
+test_orca_and_stage_e_bridges_require_explicit_assignment_and_real_receipts (members.test_batch2_c_continuity.ContinuityTests.test_orca_and_stage_e_bridges_require_explicit_assignment_and_real_receipts) ... ok
+test_pause_and_seat_change_revoke_old_control (members.test_batch2_c_continuity.ContinuityTests.test_pause_and_seat_change_revoke_old_control) ... ok
+test_project_projection_prefers_active_and_paused_assignments_over_newer_ended (members.test_batch2_c_continuity.ContinuityTests.test_project_projection_prefers_active_and_paused_assignments_over_newer_ended) ... ok
+test_real_local_runtime_receipts_survive_restart_and_new_task (members.test_batch2_c_continuity.ContinuityTests.test_real_local_runtime_receipts_survive_restart_and_new_task) ... ok
+test_rejects_unverified_self_report_and_restricts_lease_replay (members.test_batch2_c_continuity.ContinuityTests.test_rejects_unverified_self_report_and_restricts_lease_replay) ... ok
+test_retiring_member_revokes_paused_assignment_and_preserves_history (members.test_batch2_c_continuity.ContinuityTests.test_retiring_member_revokes_paused_assignment_and_preserves_history) ... ok
+test_stage_e_bridge_late_receipt_cannot_restore_old_control (members.test_batch2_c_continuity.ContinuityTests.test_stage_e_bridge_late_receipt_cannot_restore_old_control) ... ok
+test_store_reopens_with_persistent_identity_and_rejects_unversioned_schema (members.test_batch2_c_continuity.ContinuityTests.test_store_reopens_with_persistent_identity_and_rejects_unversioned_schema) ... ok
+test_handoff_and_history (members.test_batch2_c_port.PortTest.test_handoff_and_history) ... ok
+test_invalid (members.test_batch2_c_port.PortTest.test_invalid) ... ok
+test_race_and_reopen (members.test_batch2_c_port.PortTest.test_race_and_reopen) ... ok
+test_scope (members.test_batch2_c_port.PortTest.test_scope) ... ok
+test_intent_and_scope (stage_e.test_round8.Choice.test_intent_and_scope) ... ok
+test_no_duplicates_and_unknown_report (stage_e.test_round8.Choice.test_no_duplicates_and_unknown_report) ... ok
+test_unsigned_return_has_no_authority (stage_e.test_round8.Choice.test_unsigned_return_has_no_authority) ... ok
+test_canonical_result_for_empty_binary_and_unique_files (stage_e.test_duplicate_review.DuplicateBytes.test_canonical_result_for_empty_binary_and_unique_files) ... ok
+test_requires_actual_equal_bytes_after_digest_check (stage_e.test_duplicate_review.DuplicateBytes.test_requires_actual_equal_bytes_after_digest_check) ... ok
+test_unique_inputs_are_rechecked_too (stage_e.test_duplicate_review.DuplicateBytes.test_unique_inputs_are_rechecked_too) ... ok
+test_rust_index_and_revalidation (stage_e.test_duplicate_review.DuplicateIndex.test_rust_index_and_revalidation) ... ok
+test_single_plan_cannot_expand_on_reopen (stage_e.test_local_options.Options.test_single_plan_cannot_expand_on_reopen) ... ok
+test_two_scoped_plans (stage_e.test_local_options.Options.test_two_scoped_plans) ... ok
+test_busy_workspace (stage_e.test_auto_flow.AutoFlowTests.test_busy_workspace) ... ok
+test_completed_fixture_is_verified_without_owner_action (stage_e.test_auto_flow.AutoFlowTests.test_completed_fixture_is_verified_without_owner_action) ... ok
+test_no_trusted_reviewer (stage_e.test_auto_flow.AutoFlowTests.test_no_trusted_reviewer) ... ok
+test_paused (stage_e.test_auto_flow.AutoFlowTests.test_paused) ... ok
+test_restart_after_verify_before_marking_report_origin (stage_e.test_auto_flow.AutoFlowTests.test_restart_after_verify_before_marking_report_origin) ... ok
+test_restart_no_signatures (stage_e.test_auto_flow.AutoFlowTests.test_restart_no_signatures) ... ok
+test_revoked (stage_e.test_auto_flow.AutoFlowTests.test_revoked) ... ok
+test_unrelated_truncated_and_invalid_signature_files (stage_e.test_auto_flow.AutoFlowTests.test_unrelated_truncated_and_invalid_signature_files) ... ok
+test_cpu_and_inventory_bounds (stage_e.test_local_capacity.Capacity.test_cpu_and_inventory_bounds) ... ok
+test_reuse_and_reopen (stage_e.test_local_capacity.Capacity.test_reuse_and_reopen) ... ok
+test_confirmation_binds_original_intent_and_project (stage_e.test_intent_preview.IntentPreview.test_confirmation_binds_original_intent_and_project) ... ok
+test_preview_has_no_execution_and_confirmed_order_replays_once (stage_e.test_intent_preview.IntentPreview.test_preview_has_no_execution_and_confirmed_order_replays_once) ... ok
+test_revoked_between_preview_and_submission (stage_e.test_intent_preview.IntentPreview.test_revoked_between_preview_and_submission) ... ok
+test_scope_expansion_and_unapproved_fields (stage_e.test_intent_preview.IntentPreview.test_scope_expansion_and_unapproved_fields) ... ok
+test_invalid_tree (stage_e.test_local_project.LocalProject.test_invalid_tree) ... ok
+test_no_implicit_rescan (stage_e.test_local_project.LocalProject.test_no_implicit_rescan) ... ok
+test_record_integrity_and_goal_binding (stage_e.test_local_project.LocalProject.test_record_integrity_and_goal_binding) ... ok
+test_submit_restart_revoke (stage_e.test_local_project.LocalProject.test_submit_restart_revoke) ... ok
+test_reopening_cannot_restore_resources (stage_e.test_project_mount.ProjectMount.test_reopening_cannot_restore_resources) ... ok
+test_retry_after_project_directory_changed (stage_e.test_project_mount.ProjectMount.test_retry_after_project_directory_changed) ... ok
+test_v9_text (stage_e.test_project_mount.ProjectMount.test_v9_text) ... ok
+test_failed_recheck_or_changed_delivery_blocks_acceptance (stage_e.test_r6_independent.ProjectAcceptance.test_failed_recheck_or_changed_delivery_blocks_acceptance) ... ok
+test_handoff_requires_verification_of_new_capsule (stage_e.test_r6_independent.ProjectAcceptance.test_handoff_requires_verification_of_new_capsule) ... ok
+test_pending_or_unverified_or_stale_capsule_cannot_be_accepted (stage_e.test_r6_independent.ProjectAcceptance.test_pending_or_unverified_or_stale_capsule_cannot_be_accepted) ... ok
+test_replay_after_reopen_and_withdrawal (stage_e.test_r6_independent.ProjectAcceptance.test_replay_after_reopen_and_withdrawal) ... ok
+test_changed_publication (stage_e.test_local_review.LocalReview.test_changed_publication) ... ok
+test_changed_source (stage_e.test_local_review.LocalReview.test_changed_source) ... ok
+test_machine_evidence_is_not_a_review (stage_e.test_local_review.LocalReview.test_machine_evidence_is_not_a_review) ... ok
+test_request_export_does_not_grant_approval (stage_e.test_local_review.LocalReview.test_request_export_does_not_grant_approval) ... ok
+test_revocation_precedes_source_read (stage_e.test_local_review.LocalReview.test_revocation_precedes_source_read) ... ok
+test_wrong_record_or_changed_original (stage_e.test_local_review.LocalReview.test_wrong_record_or_changed_original) ... ok
+test_lost_recheck_invalidates_both_views (stage_e.test_project_controls.ProjectControls.test_lost_recheck_invalidates_both_views) ... ok
+test_pause_resume_and_revoke (stage_e.test_project_controls.ProjectControls.test_pause_resume_and_revoke) ... ok
+test_reviewed_index_and_withdrawal (stage_e.test_project_controls.ProjectControls.test_reviewed_index_and_withdrawal) ... ok
+test_withdrawal_during_submission_hides_result (stage_e.test_project_controls.ProjectControls.test_withdrawal_during_submission_hides_result) ... ok
+test_busy_or_revoked_host_cannot_recover (stage_e.test_project_restart.ProjectRestart.test_busy_or_revoked_host_cannot_recover) ... ok
+test_interrupted_after_rust_receipt (stage_e.test_project_restart.ProjectRestart.test_interrupted_after_rust_receipt) ... ok
+test_pending_review_before_settlement_confirmation (stage_e.test_project_restart.ProjectRestart.test_pending_review_before_settlement_confirmation) ... ok
+test_received_but_unpublished (stage_e.test_project_restart.ProjectRestart.test_received_but_unpublished) ... ok
+test_settled_pending_review_preserved (stage_e.test_project_restart.ProjectRestart.test_settled_pending_review_preserved) ... ok
+test_mount (stage_e.test_project_events.Events.test_mount) ... ok
+test_ordinary (stage_e.test_project_events.Events.test_ordinary) ... ok
+test_real_submission (stage_e.test_project_events.Events.test_real_submission) ... ok
+test_revoked_session (stage_e.test_project_events.Events.test_revoked_session) ... ok
+test_standalone (stage_e.test_project_events.Events.test_standalone) ... ok
+test_learning_permission_separate_from_acceptance (stage_e.test_acceptance_learning.AcceptanceLearning.test_learning_permission_separate_from_acceptance) ... ok
+test_resume_after_member_commit_before_progress (stage_e.test_acceptance_learning.AcceptanceLearning.test_resume_after_member_commit_before_progress) ... ok
+
+----------------------------------------------------------------------
+Ran 112 tests in 53.949s
+
+OK
+156.0.8078.79
+390 PASS: rename, appoint, pause, restart, resume, transfer, release, Rust, profile, task
+320 PASS: rename, appoint, pause, restart, resume, transfer, release, Rust, profile, task
+1366 PASS: rename, appoint, pause, restart, resume, transfer, release, Rust, profile, task
+200 stage-e-genui.html
+200 stage-e-genui-CPER3gbY.css
+200 stage-e-genui-Bpz_rRUK.js
+200 health
+403 workspaces
+200 session
+200 workspaces
+200 events
+403 intent-preview
+200 intent-preview
+你的目标是「请帮我生成项目文件校验清单」。
+将只读核验已授权的 2 个文件，生成 SHA-256 清单并交独审。不会改动源文件。
+确认开始？
+200 intent-preview
+你的目标是「请帮我生成项目文件校验清单」。
+将只读核验已授权的 2 个文件，生成 SHA-256 清单并交独审。不会改动源文件。
+确认开始？
+200 workspaces
+200 goals
+200 workspaces
+200 g-49cc161e66
+200 workspaces
+200 g-49cc161e66
+200 workspaces
+156.0.8078.79 PASS
+200 g-49cc161e66
+rolldown-vite v7.3.1 building client environment for production...
+[2Ktransforming...✓ 57 modules transformed.
+rendering chunks...
+computing gzip size...
+../../tmp/tmpkzc_dq9g/dist/stage-e-genui.html                   0.49 kB │ gzip:   0.35 kB
+../../tmp/tmpkzc_dq9g/dist/assets/stage-e-genui-CPER3gbY.css  114.21 kB │ gzip:  19.12 kB
+../../tmp/tmpkzc_dq9g/dist/assets/stage-e-genui-Bpz_rRUK.js   381.41 kB │ gzip: 118.88 kB
+✓ built in 187ms
+desktop completed {'owner': '执笔者', 'firstAction': '登记目标原文并固化为工作区输入', 'firstInvocation': 'g-5670b6ef32.intake.a1', 'receiptCount': 3, 'pending': 0, 'handoffs': 0, 'review': '机器检查通过，独审待核', 'acceptance': '尚无用户签收记录'}
+mobile completed {'owner': '执笔者', 'firstAction': '登记目标原文并固化为工作区输入', 'firstInvocation': 'g-65d41eccd6.intake.a1', 'receiptCount': 3, 'pending': 0, 'handoffs': 0, 'review': '机器检查通过，独审待核', 'acceptance': '尚无用户签收记录'}
+controlled completed {'owner': '执笔者', 'firstAction': '登记目标原文并固化为工作区输入', 'firstInvocation': 'g-9d7604302f.intake.a1', 'receiptCount': 1, 'pending': 0, 'handoffs': 1, 'review': '机器检查通过，独审待核', 'acceptance': '尚无用户签收记录'}

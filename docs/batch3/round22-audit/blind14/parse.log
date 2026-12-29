@@ -1,0 +1,8 @@
+proposal-1-3 db2e616ffcc00992b3c7c0a3412e4f3a474d73a4fccd5ee5d3fdb8c476c2a08a
+L01 112         {m.discussions && <button type="button" className="btn-ghost" disabled={!ready} onClick={() => void submit(true)}>仅讨论</button>}
+L29 23   const submit = async (onlyDiscuss: boolean) => {
+5.9.3 1 [ [ { line: 150, character: 0 }, 1128 ] ]
+proposal-1-4 6d84b55582511be37bbcd30482f567ae8236ea4df01274f1b8ccec39878d0c8f
+L01 112         {m.discussions && <button type="button" className="btn-ghost" disabled={!ready} onClick={() => void submit(true)}>仅讨论</button>}
+L29 23   const submit = async (onlyDiscuss: boolean) => {
+5.9.3 1 [ [ { line: 149, character: 0 }, 1128 ] ]

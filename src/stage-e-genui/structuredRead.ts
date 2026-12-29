@@ -1,6 +1,8 @@
 // Stage F 结构化只读数据的前端解析：structuredViews / deliverable / costBasis / verdictLabel。
 // 只读取后端真实返回的字段；缺失就标“后端未提供”，未知费用绝不显示为 0。
 
+import { commissionedCost } from "./development.ts";
+
 type Rec = Record<string, unknown>;
 const rec = (v: unknown): Rec | null => (v && typeof v === "object" && !Array.isArray(v) ? (v as Rec) : null);
 const str = (v: unknown): string => (typeof v === "string" ? v : "");
@@ -62,6 +64,7 @@ const COST_LABELS: Record<string, string> = {
 
 export function readCost(source: unknown): CostRead {
   const v = rec(source);
+  if (rec(v?.development)?.commissioned === true) return {basis: "", label: commissionedCost, amount: ""};
   const cost = rec(v?.cost);
   const basis = str(v?.costBasis) || str(cost?.costBasis);
   if (!basis) return { basis: "", label: "后端未提供费用口径", amount: "" };

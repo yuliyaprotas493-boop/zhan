@@ -1,0 +1,80 @@
+.mv9-app .input-sheet.quote-preview {
+  max-width: 680px;
+  max-height: calc(100% - var(--kb-offset) - max(36px, env(safe-area-inset-bottom) + 20px));
+  margin-inline: auto;
+  padding-top: 16px;
+  overflow-wrap: anywhere;
+}
+.mv9-app .quote-preview .quote-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 3px;
+  scroll-padding: 6px;
+}
+.mv9-app .quote-preview .card-desc { white-space: normal; line-height: 1.55; }
+.mv9-app .quote-preview .quote-sheet,
+.mv9-app .quote-preview .quote-limits label {
+  display: grid;
+  gap: 6px;
+  color: var(--text-primary);
+  font-size: 14px;
+  min-width: 0;
+}
+.mv9-app .quote-preview .quote-sheet { margin: 14px 0 6px; }
+.mv9-app .quote-preview :is(.quote-sheet textarea, .quote-limits input) {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  padding: 9px 10px;
+  border: 1px solid var(--border-hairline);
+  font: 16px/1.5 var(--font);
+  resize: vertical;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.mv9-app .quote-preview .quote-sheet textarea {
+  min-height: 86px;
+  max-height: 34svh;
+  tab-size: 3;
+}
+.mv9-app .quote-preview .quote-help {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.mv9-app .quote-preview .quote-help summary {
+  cursor: pointer;
+  padding-block: 10px;
+  color: var(--text-primary);
+}
+.mv9-app .quote-preview .quote-limits {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 6px;
+}
+.mv9-app .quote-preview > .wish-actions {
+  margin-top: 0;
+  flex: none;
+}
+.mv9-app .quote-preview > :is([role="status"], [role="alert"]) {
+  flex: none;
+  max-height: 20vh;
+  overflow: auto;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.mv9-app .quote-preview [role="alert"] { color: var(--accent-red); }
+.mv9-app .quote-preview :focus-visible { outline: 2px solid var(--accent-blue); }
+.mv9-app .quote-preview .quote-result { margin-top: 16px; border-top: 1px solid var(--border-hairline); }
+.mv9-app .quote-preview .quote-result > button { width: 100%; min-height: 42px; }
+@media (max-width: 440px) {
+  .mv9-app .quote-preview .quote-limits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mv9-app .quote-preview .quote-limits label:first-child { grid-column: 1 / -1; }
+}

@@ -1,0 +1,30 @@
++0.010s fixture prepare
++29.198s A open personal
++31.352s A connected personal
++32.587s A SSE-get personal
++32.799s A SSE-response personal 200
++34.112s B open personal
++36.792s B save-discussion
++39.331s A prepare
++43.296s B visible note=1 project=0 staleControls=1 retired=0 anyControls=1
++43.296s A confirm project
++50.458s A switch-ack
++50.814s A navigate project
++50.837s B visible note=0 project=0 staleControls=0 retired=1 anyControls=0
++53.274s A connected project
++54.135s A SSE-get project
++54.483s A project-ready
++54.558s A SSE-response project 200
++54.576s B visible note=0 project=0 staleControls=0 retired=1 anyControls=0
++59.054s B visible note=0 project=0 staleControls=0 retired=1 anyControls=0
++62.592s B visible note=0 project=0 staleControls=0 retired=1 anyControls=0
++62.592s B launches 0 old-event-gets 0
++62.593s A launches 2 old-event-gets 0
++63.628s A SSE-get project
++63.630s A visible note=0 project=0 staleControls=0 retired=0 anyControls=1
++63.873s A SSE-response project 200
++63.921s A project-reload-ok
++67.663s A both-locked zero-orders
++71.572s A clean-stop both-unlocked zero-orders
++71.572s both total-old-event-gets 0 0
++71.572s both ok

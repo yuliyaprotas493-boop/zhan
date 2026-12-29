@@ -1,0 +1,91 @@
+{
+  "acceptance": [
+    "未选主题时，打开的页面随系统明暗变化。",
+    "手选一种主题后，切换系统明暗或重新打开仍保留选择。"
+  ],
+  "baseline": "8e604ec8695311984174511c6acb9c949f589d46ea8f1a8839c02dc27c184485",
+  "check": {
+    "authorship": {
+      "calls": [
+        {
+          "context": "44a1e77573c977504eb9c56c4a47f206898b375dac714c36bd5179847f0c8568",
+          "fact": "fact_82041fe997064ce3b6aa7ca100eccb49",
+          "order": "a1387f3b4e8be41a496a24b8740ecab09e01217c30cf6e4723ad52a808fad86b",
+          "receipt": "781cef4314011d07d5c3fa9759ecf99e475ec1c97f3fc0c2eb73f67128192db7",
+          "sha256": "1557f71641ec29ab523bcb89db1f57126594c84f0ff6634423152aa4e5f2f394",
+          "tokens": 246,
+          "unit": "proposal-1-1"
+        }
+      ],
+      "decision": "900323b3851defb97e518bad1e84fd3255d2d18a424b0ace08aeaa5076ab17b6",
+      "independentEvidence": "0bf30f2bae12d2517ef97f523c8de9502f217674209fcdeb22550f3dfd2527a8",
+      "mandate": "29a5d89b4590dbd7d614ea2a7680d30b815b361aad9dbc7ac4949397b611bcab",
+      "trial": "27a80d780a39cea0e9ff5d0dfe6cc034b5d8962df2b7b6ad12ae07bd9c40591e"
+    },
+    "bundle": {
+      "artifact_digest": "1a80035d03043f1b83f80cfee9a9cb0e0b10b5dca63f605e0be16611ce63a683",
+      "candidate_ref": "5fdee2d44e81ae0a8a30e8c2dfcd0f02d74932d280d154496bcf8a7037ef5c66",
+      "contract_ref": "17eff4cf996580dd4f3b1638ae3bf963cee81398d9b46af71e450742c13a03e0",
+      "evidence_refs": [
+        "d5e280420e72bf0eb8e5af9199f431d4fef93713007c8a4628410d2395c02cef"
+      ],
+      "history_ref": "ad59bb874d57c69d3cacfc2edc99b3485cf0dc70853edc448c27c56760ef2b24",
+      "manifest_ref": "d80253e30427c67e44443b3f005c3ae69747ff83b24f441869f9c3c5f0200e11"
+    },
+    "inputs": [
+      {
+        "ref": "f42e6fb6baf91450617a921b50170e65ac6ca377b86d16f18d03bea1d7b45937",
+        "sha256": "af7478ed47b230ed3b49f6e3ca443db7866f9a6655006fe2c63955c97bbeda62",
+        "size": 17270
+      },
+      {
+        "ref": "c0e11f01f096ddc4075ca5c69606063fd7c1b10354c4f90371162e8782a87b1f",
+        "sha256": "676762c94fda3c421bc976828a17b5a5311ddd8f404c8590b84bb4e410984782",
+        "size": 4851
+      },
+      {
+        "ref": "eee9274708832ceebdd041ecbbfc8a3ea9091e201651070f015f6937844ea53a",
+        "sha256": "762d5252a43e2c8ea5b6261f5a8da8c35bd5fd71e83157b1adf4134b9437d9f2",
+        "size": 15109
+      }
+    ],
+    "key": {
+      "attempt_id": "g-5b0d3da368.index.a1",
+      "goal_id": "g-5b0d3da368",
+      "invocation_id": "i-7bf7907585104255924d5556a78c06a4",
+      "org_id": "org_9c4a9083f50441978045e4e5630cd71a",
+      "project_id": "p-5c6c6be2e87f7119f95ea302",
+      "revision": 1,
+      "unit_id": "index"
+    },
+    "method": "changes.python-literal-splice.v1",
+    "output_sha256": "d7106cf343d1018ffe46ffb482de0a8d199c8b64b6a6c7f13759f34c124411c2",
+    "receipt_sha256": "9dcee1c7d82b64b66ff2db7d912ef29a4848969dad4928622a66d4f9e4202fa7"
+  },
+  "check_ref": "8ac5a4082eee3f1009c819d8c9978f830e07fcc2fccc3aecba2107c5f2839a84",
+  "clauses": {
+    "content": {
+      "constraints": [],
+      "text": "核验指定文件及授权操作的输出摘要"
+    }
+  },
+  "original": "我的电脑到晚上会自己换成深色，早上又变亮。没自己挑过主题时，能让绽开着也跟着变吗？要是我自己挑了暖纸，就别跟着变了。",
+  "output": [
+    "work/g-5b0d3da368/manifest.json"
+  ],
+  "plan_ref": "1f8e8cff0f3e2a7f12e932cd3e8ae030cc5a13fcb2c049c14ceb79fc51b146b7",
+  "protocol": "zhan.development.approval.v1",
+  "public_key": "092c67736129f60cb96496b51f7ffa9faddbde4d03096f7a11d5050d779dbaa3",
+  "reviewer": {
+    "family": "gpt-6",
+    "instance": "r28-independent-audit-theme40",
+    "member": "mem_r28_audit_theme40"
+  },
+  "scope": {
+    "org_id": "org_9c4a9083f50441978045e4e5630cd71a",
+    "project_id": "p-5c6c6be2e87f7119f95ea302",
+    "project_root_digest": "f68d9879f63df929d29ea3e953f45ce20166d8f51b1bb4de6801ddb0fee222c7"
+  },
+  "signing_means": "I independently checked the trial, its evidence and the exact written change against this goal. This is not user acceptance.",
+  "trial": "27a80d780a39cea0e9ff5d0dfe6cc034b5d8962df2b7b6ad12ae07bd9c40591e"
+}

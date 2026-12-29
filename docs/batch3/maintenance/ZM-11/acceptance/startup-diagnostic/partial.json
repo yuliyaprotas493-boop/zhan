@@ -1,0 +1,194 @@
+{
+  "revision": "628a07ac24ac2558d1f4a119271c91c53af350e4",
+  "package": "bfe76dc10b0a4296d933712ff88000e8e7618a3e6014214d5f073bddbb3060ce",
+  "wish": "b67019e602f21c79598bd22d0a82d03d96db00a231fd3e87d26e7ced91b43dd1",
+  "criteria": "540611687e1e2d38c0f242448a32966920d183495585f7b2d609b460fa42b446",
+  "sessions": [
+    {
+      "width": 1280,
+      "height": 844,
+      "touch": false,
+      "readyMs": 3183,
+      "writes": [
+        "/api/stage-e/launch"
+      ],
+      "errors": [],
+      "queries": [],
+      "profiles": [],
+      "defects": [],
+      "before": {
+        "limit": 0,
+        "goals": [],
+        "personalSpace": "discussion-only"
+      },
+      "source": {
+        "seats": [
+          {
+            "name": "个人决策大脑",
+            "purpose": "理解用户、独立判断、权衡利益",
+            "status": "candidate"
+          },
+          {
+            "name": "总架构师",
+            "purpose": "确定技术方向、统一架构、规划长期演进",
+            "status": "candidate"
+          },
+          {
+            "name": "执行总管",
+            "purpose": "分解任务、组建团队、跟踪进度",
+            "status": "candidate"
+          },
+          {
+            "name": "首席工程师",
+            "purpose": "负责核心研发、技术攻关和工程质量",
+            "status": "candidate"
+          },
+          {
+            "name": "资源总管",
+            "purpose": "调度算力、预算、模型和设备",
+            "status": "candidate"
+          },
+          {
+            "name": "知识总管",
+            "purpose": "管理组织记忆、沉淀经验、推动持续学习",
+            "status": "candidate"
+          },
+          {
+            "name": "独立审查官",
+            "purpose": "独立验收、纠偏、封驳和追责",
+            "status": "candidate"
+          }
+        ],
+        "bots": [
+          {
+            "name": "Muse（总指挥）",
+            "purpose": "全局决策、统筹验收",
+            "status": "candidate"
+          },
+          {
+            "name": "太子（用户沟通）",
+            "purpose": "用户沟通与日常事务代理",
+            "status": "candidate"
+          },
+          {
+            "name": "中书一席（中书省一席）",
+            "purpose": "战略规划与大方向研判（智囊团）",
+            "status": "candidate"
+          },
+          {
+            "name": "中书二席（中书省二席）",
+            "purpose": "任务拆解与编排（智囊团）",
+            "status": "candidate"
+          },
+          {
+            "name": "门下（门下省）",
+            "purpose": "独立审查，可封驳",
+            "status": "candidate"
+          },
+          {
+            "name": "尚书（尚书省）",
+            "purpose": "派活、催活、巡检与额度分配",
+            "status": "candidate"
+          },
+          {
+            "name": "吏部",
+            "purpose": "人才名册、能力名片与履历维护",
+            "status": "candidate"
+          },
+          {
+            "name": "户部",
+            "purpose": "财政、额度与账本",
+            "status": "candidate"
+          },
+          {
+            "name": "礼部",
+            "purpose": "知识研判、文案与制度落文（智囊团）",
+            "status": "candidate"
+          },
+          {
+            "name": "兵部一席",
+            "purpose": "前沿调研与核心攻坚（智囊团）",
+            "status": "candidate"
+          },
+          {
+            "name": "兵部二席",
+            "purpose": "前沿调研与复核实验（智囊团）",
+            "status": "candidate"
+          },
+          {
+            "name": "刑部",
+            "purpose": "审查与司法，封驳给改法",
+            "status": "candidate"
+          },
+          {
+            "name": "工部一席（界面）",
+            "purpose": "前端与界面施工",
+            "status": "candidate"
+          },
+          {
+            "name": "工部二席（工程）",
+            "purpose": "工程建设、集成与部署",
+            "status": "candidate"
+          }
+        ],
+        "operators": [
+          {
+            "name": "项目汇总负责人",
+            "purpose": "汇总已复核的文件结果",
+            "status": "active"
+          },
+          {
+            "name": "文件核验员 1",
+            "purpose": "核验授权项目文件",
+            "status": "active"
+          },
+          {
+            "name": "文件核验员 2",
+            "purpose": "核验授权项目文件",
+            "status": "active"
+          },
+          {
+            "name": "文件核验员 3",
+            "purpose": "核验授权项目文件",
+            "status": "active"
+          },
+          {
+            "name": "文件核验员 4",
+            "purpose": "核验授权项目文件",
+            "status": "active"
+          }
+        ]
+      },
+      "frozenNameCheck": {
+        "digest": "78fd01f8eb1035fa6f2e54f6a1d1de3daa8e3a8bde5e55d53fdcc7c53cae8e06",
+        "thirdIdentity": true
+      },
+      "diagnosis": [
+        "全部想法",
+        "成员名册",
+        "",
+        "找到 4 条匹配记录",
+        "",
+        "查看本项目执行成员 ↓",
+        "本地执行成员 · 4",
+        "文件核验员 1",
+        "已启用 · 本项目 0 份回执",
+        "›",
+        "文件核验员 2",
+        "已启用 · 本项目 0 份回执",
+        "›",
+        "文件核验员 3",
+        "已启用 · 本项目 0 份回执",
+        "›",
+        "文件核验员 4",
+        "已启用 · 本项目 0 份回执",
+        "›",
+        "刷新名册",
+        "返回工作台菜单"
+      ],
+      "exit": 0
+    }
+  ],
+  "chromium": "156.0.8078.79",
+  "interrupted": "AssertionError"
+}

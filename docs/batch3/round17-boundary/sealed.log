@@ -1,0 +1,16 @@
+changed HTML [[200, None, False], [200, 'FAIL', False], [200, 'FAIL', False], [200, None, False]]
+repaired in original process [[200, None, False], [200, 'FAIL', False], [200, 'FAIL', False], [200, None, False]]
+restored and restarted changed HTML PASS
+missing HTML [[200, None, False], [200, 'FAIL', False], [200, 'FAIL', False], [200, None, False]]
+repaired in original process [[200, None, False], [200, 'FAIL', False], [200, 'FAIL', False], [200, None, False]]
+restored and restarted missing HTML PASS
+new static [[200, None, False], [200, 'FAIL', False], [200, 'FAIL', False], [200, None, False]]
+repaired in original process [[200, None, False], [200, 'FAIL', False], [200, 'FAIL', False], [200, None, False]]
+restored and restarted new static PASS
+changed binary [[200, None, False], [200, 'FAIL', False], [200, 'FAIL', False], [200, None, False]]
+repaired in original process [[200, None, False], [200, 'FAIL', False], [200, 'FAIL', False], [200, None, False]]
+restored and restarted changed binary PASS
+changed manifest [[200, None, False], [200, 'FAIL', False], [200, 'FAIL', False], [200, None, False]]
+repaired in original process [[200, None, False], [200, 'FAIL', False], [200, 'FAIL', False], [200, None, False]]
+restored and restarted changed manifest PASS
+Restored; no redispatch or acceptance. Unexpected exposure: []

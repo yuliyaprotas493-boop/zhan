@@ -1,0 +1,12 @@
+Authorized g-b1015a31ef source d918e394e5f18501b80f85954a45c70e52213013f7d257d6ce04baef90ce6fb9 wish b11945692a2845dadd9b938b657fea957d03b4e129adccee0c9fe863741fe8c1 plan b535f97a0ba55d4cf4f5c53125996401241ebcdec3cc6297f9b919ed0147209b
+Verified 36 files 87f44477a7b50bc913c79439b01b572b52e7801b seats 7
+proposal-1-1 options ['A\u3000多行撰写', 'B\u3000拖动调整', 'C\u3000单行填写', 'D\u3000从选项中选择', 'E\u3000按线索检索已有内容', 'F\u3000调整「查看全部想法」这处操作或附近的显示', 'G\u3000调整「这些是根据原话拟的建议。实际验证了什么，请看独审结论。」这处文字或附近的显示', 'H\u3000调整「留下的做法」这处文字或附近的显示', 'I\u3000调整「可以先聊想法，再比较不同做法。选择只在这次讨论里有效。」这处文字或附近的显示', 'J\u3000调整「以后对照这份清单，就能知道内容是否变过。它不能恢复丢失的文件。」这处文字或附近的显示', 'X\u3000依据不足']
+Settled proposal-1-1 decision 383 13dabcf885c38497e29ba4c0b474cab88fbbf9ec89cbe8c98f4ec7b2b9f2c209
+proposal-1-1 {'understanding': '用户希望在查看全部想法时，能够直接看到所选的做法，而不需要点击进入查看详情。', 'subject': 'F', 'operation': 'F'}
+Stopped ValueError 本机提案不完整或无法核对。
+sealed_stop32.py 27 <module>
+local_author.py 264 propose
+guided_author.py 177 plan
+intent_route.py 214 by_action
+local_author.py 55 _require
+Settled 1 calls 383 tokens, zero pending. No trial, review, file, approval or acceptance.

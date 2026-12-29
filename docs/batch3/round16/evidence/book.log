@@ -1,0 +1,17 @@
+PASS 5 sources, 2 duplicate groups, 6 settled receipts, 11 approvals, 3 downloads, 0 owner acceptances
+55e04d86b6a9cdae84a8d35de7a22c0cacf887d661a47f6892405b3a69cbdb01 /workspace/scratch/r16/book.html
+PASS 5 sources, 2 duplicate groups, 6 settled receipts, 11 approvals, 3 downloads, 0 owner acceptances
+PASS 5 sources, 2 duplicate groups, 6 settled receipts, 11 approvals, 3 downloads, 0 owner acceptances
+Chromium 156.0.8078.79
+PASS width=1366 signatures, 3 exact downloads, local matches/edits/truncations, 12 photos, zoom, layout
+PASS width=768 signatures, 3 exact downloads, local matches/edits/truncations, 12 photos, zoom, layout
+PASS width=390 signatures, 3 exact downloads, local matches/edits/truncations, 12 photos, zoom, layout
+PASS width=320 signatures, 3 exact downloads, local matches/edits/truncations, 12 photos, zoom, layout
+PASS 5 sources, 2 duplicate groups, 6 settled receipts, 11 approvals, 3 downloads, 0 owner acceptances
+PASS rejected modified signature
+PASS 5 sources, 2 duplicate groups, 6 settled receipts, 11 approvals, 3 downloads, 0 owner acceptances
+PASS rejected modified receipt
+PASS 5 sources, 2 duplicate groups, 6 settled receipts, 11 approvals, 3 downloads, 0 owner acceptances
+PASS rejected modified HANDOVER.json
+PASS deterministic build, photo damage, unsupported crypto, no other requests or browser errors
+55e04d86b6a9cdae84a8d35de7a22c0cacf887d661a47f6892405b3a69cbdb01 1104795 bytes

@@ -1,0 +1,12 @@
+Source fb60e4e4949e3fc656047329b2b349bec07783f9 check projection
+test_interleaved_reappointment (__main__.Checks.test_interleaved_reappointment) ... Reappointed review GET 403 shows old review False next GET shows old review False
+Reappointed architecture GET 403 shows old review False next GET shows old review False
+ok
+test_only_closed_duty (__main__.Checks.test_only_closed_duty) ... ok
+test_replaced_grant (__main__.Checks.test_replaced_grant) ... ok
+test_revoked_review_duty (__main__.Checks.test_revoked_review_duty) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 2.107s
+
+OK

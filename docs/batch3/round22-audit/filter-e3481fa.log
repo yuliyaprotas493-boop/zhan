@@ -1,0 +1,15 @@
+e3481fa9ab7d901b2cbbd816379c3ea1456fe60a beaeb91f5847e45dcbeb555603f643b898c15f5992bfe694c66e4198dbe8bd03 156.0.8078.79 390
+Recent before ['周一带伞上班', '周末去骑车🙂', '周末整理阳台']
+query '' {'周一带伞上班': '还在考虑', '周末去骑车🙂': '还在考虑', '周末整理阳台': '有了选择', '周末修理书架': '暂时放下', '取消周末茶会': '已撤回'}
+Focus [True, 7, 7]
+query '' {'周一带伞上班': '还在考虑', '周末去骑车🙂': '还在考虑', '周末整理阳台': '有了选择', '周末修理书架': '暂时放下', '取消周末茶会': '已撤回'}
+Search controls 0
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-03/docs/batch3/round22-audit/filter_focus.py", line 143, in <module>
+    run(Path(sys.argv[1]),int(sys.argv[2]))
+  File "/opt/zhan-history/site-03/docs/batch3/round22-audit/filter_focus.py", line 136, in run
+    exercise(b,url,key,width,root/"demo/work")
+  File "/opt/zhan-history/site-03/docs/batch3/round22-audit/filter_focus.py", line 99, in exercise
+    assert found, "missing search above the list"
+           ^^^^^
+AssertionError: missing search above the list

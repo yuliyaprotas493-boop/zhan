@@ -1,0 +1,19 @@
+g-0af0aeec7b author 等待工程作者 · 第 1 轮 trial False 第 1 轮 · 等待工程作者交回，你暂时无需操作。
+g-0af0aeec7b submitted 工程回件待核对 · 第 1 轮 trial False 第 1 轮 · 工程作者已交回，请打开原单继续核对。
+g-0af0aeec7b restored 工程回件待核对 · 第 1 轮 trial False 第 1 轮 · 工程作者已交回，请打开原单继续核对。
+g-0af0aeec7b review 等待独审 · 第 1 轮 trial True 第 1 轮 · 修改已送审，等待独审员审查。你暂时无需操作。
+create 4219 ms，旧端口已关闭，新工作区已连接。
+continue 2805 ms，旧端口已关闭，新工作区已连接。
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-07/docs/batch3/maintenance/ZM-13/acceptance/relay.py", line 448, in <module>
+    run(args.app.resolve(),args.out,args.revision,args.package)
+  File "/opt/zhan-history/site-07/docs/batch3/maintenance/ZM-13/acceptance/relay.py", line 431, in run
+    exercise(app,home,browser,cli,row,out)
+  File "/opt/zhan-history/site-07/docs/batch3/maintenance/ZM-13/acceptance/relay.py", line 347, in exercise
+    anchor = handoff(w, row, out)
+             ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-07/docs/batch3/maintenance/ZM-13/acceptance/relay.py", line 177, in handoff
+    assert set(body) == {"session", "preview"} and body["preview"] == terms["preview"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Exit 1

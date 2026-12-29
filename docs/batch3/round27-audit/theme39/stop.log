@@ -1,0 +1,15 @@
+d904ce11baf9c2b0a06557251cc980b9183cb48a 94432d08b05f3064f11ed99bb9daaff51e0a1531d32e6487ee0c82b57f8f3ccf 227 files and manifest matched
+Authority theme39 g-62aa14afb8 36 originals, seven seats, mandate 3a538fa6cfa0ff8edd1d2a0495bc4b61f11844ad1aeba33563abdf673c895308
+Settled proposal-1-1 decision 320 d15b9eaa9613d1809d22045f6a65eb5c5899fb839aeef1efa43f75022c5661ff
+proposal-1-1 request 80133f7d97bcc23240f4a8067c155eaa4689cd3a8c4c697c378c0777579b9065 response 136db03da72e9168597000a396a3ea439aad5740fc295fed34a1d499a1b06f2a
+Settled proposal-1-2 decision 699 b154584b9a62fd61cfe56f77a766bef1c2ace1e3cce4749e355263c391833254
+proposal-1-2 request 84239164a7c18357cec982380dbffb97957d0f40fe7421a9a1c197060547ff7b response 2ba5fec9f302958498c883cef41735dcad073b227f45197b3fe5168e41b6e57a
+Stopped ValueError 需要更明确的操作目标。
+local_author.py 267 propose
+guided_author.py 187 plan
+local_author.py 56 _require
+Usage proposal-1-1 prompt 240 completion 80
+Usage proposal-1-2 prompt 619 completion 80
+Ledger {'spent': 1019, 'unknown_usage': 0, 'settled': 2} limits 12 49152
+[('proposal', 320, 'settled', 'settled', 0, None), ('proposal', 699, 'settled', 'settled', 0, None)]
+No trial, review, file, approval or acceptance.

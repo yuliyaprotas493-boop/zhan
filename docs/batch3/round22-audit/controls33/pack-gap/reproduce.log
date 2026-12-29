@@ -1,0 +1,62 @@
+Kit fe7e4ad5919342bb77009305267a793a1b44f6bc7ba47484ced31b04657aa363 entries 216
+CLI aaa7df13df9d3c749959537c63d87ce98d6811f2790a492e6cd2bc8b7508fc92 verifier 6d461cb9edd93f522cd3121a75b14a0c340738b8a13e6e0294da31250668d0ef
+fold34 /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python -IB /opt/zhan-history/site-09/zhan-v9-4e7ce06/zhan-local/scripts/zhan_change_proof.py --trusted /opt/zhan-history/site-03/docs/batch3/round22-audit/controls33/reviewer-fold34.json pack --trial /opt/zhan-history/site-09/fold34/work/private/trial-requests/440e523ff0ee68ca679e1d9e57173cc6759348c4babb7efb66046d8536b9b8e6.json --checks /opt/zhan-history/site-09/fold34/work/private/review-requests/6c100b034cd17de4aad23818fdaebda3a4c8764fc792d21b495ee46dd59c0dfe.json --evidence /opt/zhan-history/site-03/docs/batch3/round22-audit/controls33/trial-440e523ff0ee.json --changes /opt/zhan-history/site-09/fold34/export390/changes.zip --output /opt/zhan-history/site-03/docs/batch3/round22-audit/controls33/pack-gap/fold34.zip
+trial.json 440e523ff0ee68ca679e1d9e57173cc6759348c4babb7efb66046d8536b9b8e6 7216
+trial.decision 72b38f3edfbbd541e489e978d956d89a710f0ed16a8a5961fa123bb96db650cb 735
+evidence.json d540840a1ff2f94e21275b53aea8fbb655ec7ba558191a7d1cdcc9d9716a7b33 16168
+changes.zip 487a53ca50b62dbcb86b0cba9ab3fb1178a1eb06b9c6663466e0363ac8f5db0d 12215
+review/6c100b034cd17de4aad23818fdaebda3a4c8764fc792d21b495ee46dd59c0dfe.json 6c100b034cd17de4aad23818fdaebda3a4c8764fc792d21b495ee46dd59c0dfe 3727
+review/6c100b034cd17de4aad23818fdaebda3a4c8764fc792d21b495ee46dd59c0dfe.sig 4983e6a0d1133c7e9014423eb99f306716d03149289e98d1c37f20d5ca2c18d4 64
+exit 1 stdout '' stderr '未能核对这份材料。请检查是否齐全、独审身份是否匹配及新包路径是否可用。\n' output exists False
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-03/docs/batch3/round22-audit/controls33/pack-gap/reproduce.py", line 44, in <module>
+    try: proof._verify(files,trusted)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-09/zhan-v9-4e7ce06/zhan-local/backend/stage_e/change_proof.py", line 207, in _verify
+    trial, refs = _trial(files, trusted, public)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-09/zhan-v9-4e7ce06/zhan-local/backend/stage_e/change_proof.py", line 66, in _trial
+    and type(evidence["methods"]) is list and evidence["methods"]
+             ~~~~~~~~^^^^^^^^^^^
+KeyError: 'methods'
+Independent remaining checks only, original bytes unchanged. [{'path': 'src/stage-e-genui/v9/MemberDirectory.tsx', 'before': '30564689c0d2e6dbc2c0cabc3cb6c41fb08ca069047dde741b83e5a3cc1e3727', 'after': 'c15d725952ea80cbf875e07320657fc0def8e0cb25179a0aa01059b7453fdd3d'}] One review, one plan, one trace, one wave. Pack failed.
+show34 /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python -IB /opt/zhan-history/site-09/zhan-v9-4e7ce06/zhan-local/scripts/zhan_change_proof.py --trusted /opt/zhan-history/site-03/docs/batch3/round22-audit/controls33/reviewer-show34.json pack --trial /opt/zhan-history/site-09/show34/work/private/trial-requests/ea64976f2ce5d7e98696b7f6f51d39e6ed7e512eb16f291ecb648a5a8cadfcf3.json --checks /opt/zhan-history/site-09/show34/work/private/review-requests/bc2917b7dc62c61fd270cbf506e60323e683aad3f3ebe13e1c53ea8d3cb5202d.json --evidence /opt/zhan-history/site-03/docs/batch3/round22-audit/controls33/trial-ea64976f2ce5.json --changes /opt/zhan-history/site-09/show34/export390/changes.zip --output /opt/zhan-history/site-03/docs/batch3/round22-audit/controls33/pack-gap/show34.zip
+trial.json ea64976f2ce5d7e98696b7f6f51d39e6ed7e512eb16f291ecb648a5a8cadfcf3 5900
+trial.decision 55b11f5c609e23bf8b919c2f2ee44fc1553556fd48a0420c45a3f4aca3c3b31d 872
+evidence.json 633b439d5dd5d00d5f4c4fdd9180d726f006037e12aabcfb32fc9228efaf34e3 10542
+changes.zip aca8063cb46785bcd434cdad88c4393e0d76e9dfcae0c3ce61dc0690cc2f27b2 21742
+review/bc2917b7dc62c61fd270cbf506e60323e683aad3f3ebe13e1c53ea8d3cb5202d.json bc2917b7dc62c61fd270cbf506e60323e683aad3f3ebe13e1c53ea8d3cb5202d 3756
+review/bc2917b7dc62c61fd270cbf506e60323e683aad3f3ebe13e1c53ea8d3cb5202d.sig 5d0559fa1e7bcc64556746a47195a45a4b93ee8c33beefa50230ec2e22044ab9 64
+exit 1 stdout '' stderr '未能核对这份材料。请检查是否齐全、独审身份是否匹配及新包路径是否可用。\n' output exists False
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-03/docs/batch3/round22-audit/controls33/pack-gap/reproduce.py", line 44, in <module>
+    try: proof._verify(files,trusted)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-09/zhan-v9-4e7ce06/zhan-local/backend/stage_e/change_proof.py", line 207, in _verify
+    trial, refs = _trial(files, trusted, public)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-09/zhan-v9-4e7ce06/zhan-local/backend/stage_e/change_proof.py", line 66, in _trial
+    and type(evidence["methods"]) is list and evidence["methods"]
+             ~~~~~~~~^^^^^^^^^^^
+KeyError: 'methods'
+Independent remaining checks only, original bytes unchanged. [{'path': 'src/stage-e-genui/v9/Wishes.tsx', 'before': 'e5c06c99d4d1695ef2b9250edabba7e1a250b54a3662d77e0041ba09f6758919', 'after': '2dbe11c30362acd472914a8a1ce08586092d2515c48a606942ad923acda9114b'}] One review, one plan, one trace, one wave. Pack failed.
+ctrl34 /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python -IB /opt/zhan-history/site-09/zhan-v9-4e7ce06/zhan-local/scripts/zhan_change_proof.py --trusted /opt/zhan-history/site-03/docs/batch3/round22-audit/controls33/reviewer-ctrl34.json pack --trial /opt/zhan-history/site-09/ctrl34/work/private/trial-requests/7b9633f164438bd690ddadef1381d2dfa13cda76e8e5a60c9f7a983734503553.json --checks /opt/zhan-history/site-09/ctrl34/work/private/review-requests/3f52254e9e0ef84237d6529517c891b96239c483dfe3d6cb98129e3b41c408fd.json --evidence /opt/zhan-history/site-03/docs/batch3/round22-audit/controls33/trial-7b9633f16443.json --changes /opt/zhan-history/site-09/ctrl34/export390/changes.zip --output /opt/zhan-history/site-03/docs/batch3/round22-audit/controls33/pack-gap/ctrl34.zip
+trial.json 7b9633f164438bd690ddadef1381d2dfa13cda76e8e5a60c9f7a983734503553 8325
+trial.decision f20eda5be0e5a355aa1d985d788aacc3e899f8e6f47d229722dd751db8355dba 800
+evidence.json c90494ed106689a00934c2e7f24b64e725b178d856c3f3a1159e93aaf093ca7b 13010
+changes.zip 5ad01782f3610b072d2cc581d610647ba04cc7eaa01bd79616a2c761640b404b 22900
+review/3f52254e9e0ef84237d6529517c891b96239c483dfe3d6cb98129e3b41c408fd.json 3f52254e9e0ef84237d6529517c891b96239c483dfe3d6cb98129e3b41c408fd 3712
+review/3f52254e9e0ef84237d6529517c891b96239c483dfe3d6cb98129e3b41c408fd.sig b80c306459f2bb7a49289c8d6350ec071eee15f065eaa173b27d6936445283de 64
+exit 1 stdout '' stderr '未能核对这份材料。请检查是否齐全、独审身份是否匹配及新包路径是否可用。\n' output exists False
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-03/docs/batch3/round22-audit/controls33/pack-gap/reproduce.py", line 44, in <module>
+    try: proof._verify(files,trusted)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-09/zhan-v9-4e7ce06/zhan-local/backend/stage_e/change_proof.py", line 207, in _verify
+    trial, refs = _trial(files, trusted, public)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-09/zhan-v9-4e7ce06/zhan-local/backend/stage_e/change_proof.py", line 66, in _trial
+    and type(evidence["methods"]) is list and evidence["methods"]
+             ~~~~~~~~^^^^^^^^^^^
+KeyError: 'methods'
+Independent remaining checks only, original bytes unchanged. [{'path': 'src/stage-e-genui/v9/Wishes.tsx', 'before': 'e5c06c99d4d1695ef2b9250edabba7e1a250b54a3662d77e0041ba09f6758919', 'after': 'a426cf412242defdca801d17cc5a598b49d1bba6dec74ec7fb089b83ababa7ab'}] One review, one plan, one trace, one wave. Pack failed.

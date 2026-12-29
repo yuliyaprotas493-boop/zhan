@@ -1,0 +1,95 @@
+test_adjacent_unique_fragments_and_multi_file (stage_e.test_local_author.LocalProposalTests.test_adjacent_unique_fragments_and_multi_file) ... ok
+test_invalid_selection_never_gets_source (stage_e.test_local_author.LocalProposalTests.test_invalid_selection_never_gets_source) ...
+  test_invalid_selection_never_gets_source (stage_e.test_local_author.LocalProposalTests.test_invalid_selection_never_gets_source) (ids=[1, 2, 3, 4, 5]) ... ERROR
+test_invalid_selection_never_gets_source (stage_e.test_local_author.LocalProposalTests.test_invalid_selection_never_gets_source) ... FAIL
+test_material_and_feedback_bound_to_one_call (stage_e.test_local_author.LocalProposalTests.test_material_and_feedback_bound_to_one_call) ... ok
+test_model_errors_are_terminal (stage_e.test_local_author.LocalProposalTests.test_model_errors_are_terminal) ... ok
+test_no_guessing_ambiguous_or_unbounded_text (stage_e.test_local_author.LocalProposalTests.test_no_guessing_ambiguous_or_unbounded_text) ...
+  test_no_guessing_ambiguous_or_unbounded_text (stage_e.test_local_author.LocalProposalTests.test_no_guessing_ambiguous_or_unbounded_text) (size=200002) ... ERROR
+  test_no_guessing_ambiguous_or_unbounded_text (stage_e.test_local_author.LocalProposalTests.test_no_guessing_ambiguous_or_unbounded_text) (size=65536) ... ERROR
+test_only_visible_lines_usable (stage_e.test_local_author.LocalProposalTests.test_only_visible_lines_usable) ... ok
+test_refuses_invalid_inputs_before_inference (stage_e.test_local_author.LocalProposalTests.test_refuses_invalid_inputs_before_inference) ... ok
+test_reject_non_unique_old_overlap_unknown_or_unchanged (stage_e.test_local_author.LocalProposalTests.test_reject_non_unique_old_overlap_unknown_or_unchanged) ... ok
+test_three_calls_select_file_location_and_local_change (stage_e.test_local_author.LocalProposalTests.test_three_calls_select_file_location_and_local_change) ... ERROR
+
+======================================================================
+ERROR: test_invalid_selection_never_gets_source (stage_e.test_local_author.LocalProposalTests.test_invalid_selection_never_gets_source) (ids=[1, 2, 3, 4, 5])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-11/backend/stage_e/test_local_author.py", line 113, in test_invalid_selection_never_gets_source
+    propose("单位", {str(i): "只许查看选中的正文" for i in range(5)}, infer)
+  File "/opt/zhan-history/site-11/backend/stage_e/local_author.py", line 241, in propose
+    return _route(wish, files, infer, feedback, version, previous, compare)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-11/backend/stage_e/local_author.py", line 280, in _route
+    paths, lines, prompt = _context(infer, brief, files)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-11/backend/stage_e/local_author.py", line 172, in _context
+    paths, terms = _route(infer, brief, paths, files)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: _route() missing 3 required positional arguments: 'version', 'previous', and 'compare'
+
+======================================================================
+ERROR: test_no_guessing_ambiguous_or_unbounded_text (stage_e.test_local_author.LocalProposalTests.test_no_guessing_ambiguous_or_unbounded_text) (size=200002)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-11/backend/stage_e/test_local_author.py", line 122, in test_no_guessing_ambiguous_or_unbounded_text
+    propose("修改", {"a": text}, lambda *_: result(edit(old)))
+  File "/opt/zhan-history/site-11/backend/stage_e/local_author.py", line 241, in propose
+    return _route(wish, files, infer, feedback, version, previous, compare)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-11/backend/stage_e/local_author.py", line 280, in _route
+    paths, lines, prompt = _context(infer, brief, files)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-11/backend/stage_e/local_author.py", line 172, in _context
+    paths, terms = _route(infer, brief, paths, files)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: _route() missing 3 required positional arguments: 'version', 'previous', and 'compare'
+
+======================================================================
+ERROR: test_no_guessing_ambiguous_or_unbounded_text (stage_e.test_local_author.LocalProposalTests.test_no_guessing_ambiguous_or_unbounded_text) (size=65536)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-11/backend/stage_e/test_local_author.py", line 122, in test_no_guessing_ambiguous_or_unbounded_text
+    propose("修改", {"a": text}, lambda *_: result(edit(old)))
+  File "/opt/zhan-history/site-11/backend/stage_e/local_author.py", line 241, in propose
+    return _route(wish, files, infer, feedback, version, previous, compare)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-11/backend/stage_e/local_author.py", line 280, in _route
+    paths, lines, prompt = _context(infer, brief, files)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-11/backend/stage_e/local_author.py", line 172, in _context
+    paths, terms = _route(infer, brief, paths, files)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: _route() missing 3 required positional arguments: 'version', 'previous', and 'compare'
+
+======================================================================
+ERROR: test_three_calls_select_file_location_and_local_change (stage_e.test_local_author.LocalProposalTests.test_three_calls_select_file_location_and_local_change)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-11/backend/stage_e/test_local_author.py", line 60, in test_three_calls_select_file_location_and_local_change
+    out = propose("改用厘米", files, infer)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-11/backend/stage_e/local_author.py", line 241, in propose
+    return _route(wish, files, infer, feedback, version, previous, compare)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-11/backend/stage_e/local_author.py", line 280, in _route
+    paths, lines, prompt = _context(infer, brief, files)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-11/backend/stage_e/local_author.py", line 172, in _context
+    paths, terms = _route(infer, brief, paths, files)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: _route() missing 3 required positional arguments: 'version', 'previous', and 'compare'
+
+======================================================================
+FAIL: test_invalid_selection_never_gets_source (stage_e.test_local_author.LocalProposalTests.test_invalid_selection_never_gets_source)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-11/backend/stage_e/test_local_author.py", line 114, in test_invalid_selection_never_gets_source
+    self.assertEqual(len(prompts), 1)
+AssertionError: 0 != 1
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.035s
+
+FAILED (failures=1, errors=4)

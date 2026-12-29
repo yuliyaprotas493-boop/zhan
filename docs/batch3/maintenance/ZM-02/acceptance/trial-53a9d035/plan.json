@@ -1,0 +1,19 @@
+{
+  "protocol": "zhan.engineering.judgement.v2",
+  "trial": "53a9d035b48eb5527c91aec8510cfeec48f44d73a995b652a6a0fcb2a45bf3a3",
+  "checks": "efe2850788b815e5de4b8e65b1dfa5afb49b7ac17638c0bbdf49bfb9fdabea56",
+  "engine": "225794cf9ed2f24457896638ef6d3f7ba450aba760e6326dced9e5be26a05eb3",
+  "coverage": [
+    {
+      "first": 1,
+      "last": 5,
+      "files": [
+        "src/stage-e-genui/v9/SpaceViews.tsx"
+      ]
+    }
+  ],
+  "calls": 1,
+  "maxTotal": 4096,
+  "maxOutput": 256,
+  "paidLimit": 0
+}

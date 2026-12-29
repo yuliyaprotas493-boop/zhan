@@ -1,0 +1,60 @@
+test_rework_restarts_with_original_and_feedback_not_approval (stage_e.test_owner_return.OwnerReturn.test_rework_restarts_with_original_and_feedback_not_approval) ... Traceback (most recent call last):
+  File "<stdin>", line 16, in traced
+  File "/opt/zhan-history/site-11/backend/stage_e/owner_return.py", line 148, in decide
+    ref,successor = _commit(manager,meta,mandate,body["reason"],body["action"]=="revise")
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-11/backend/stage_e/owner_return.py", line 132, in _commit
+    intake._register(manager,db,body,successor,after_return=_link(ref,item))
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py", line 1198, in _execute_mock_call
+    raise effect
+OSError
+Traceback (most recent call last):
+  File "<stdin>", line 16, in traced
+  File "/opt/zhan-history/site-11/backend/stage_e/owner_return.py", line 151, in decide
+    _publish(folder/"owner-return.json",ref)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py", line 1198, in _execute_mock_call
+    raise effect
+OSError
+Traceback (most recent call last):
+  File "<stdin>", line 16, in traced
+  File "/opt/zhan-history/site-11/backend/stage_e/owner_return.py", line 148, in decide
+    ref,successor = _commit(manager,meta,mandate,body["reason"],body["action"]=="revise")
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-11/backend/stage_e/owner_return.py", line 119, in _commit
+    require(item["binding"] == binding and item["reason"] == reason
+  File "/opt/zhan-history/site-11/backend/stage_e/work_order.py", line 25, in require
+    raise ValueError(reason)
+ValueError: 本版已有另一项决定。
+Traceback (most recent call last):
+  File "<stdin>", line 16, in traced
+  File "/opt/zhan-history/site-11/backend/stage_e/owner_return.py", line 148, in decide
+    ref,successor = _commit(manager,meta,mandate,body["reason"],body["action"]=="revise")
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/zhan-history/site-11/backend/stage_e/owner_return.py", line 124, in _commit
+    raise Refusal("ENGINEERING_ORDER_LIMIT")
+batch2_protocol.Refusal: ENGINEERING_ORDER_LIMIT
+Traceback (most recent call last):
+  File "<stdin>", line 16, in traced
+  File "/opt/zhan-history/site-11/backend/stage_e/owner_return.py", line 144, in decide
+    require((folder/"meta.json").is_file() and not os.path.lexists(folder/"acceptance.json"))
+  File "/opt/zhan-history/site-11/backend/stage_e/work_order.py", line 25, in require
+    raise ValueError(reason)
+ValueError: 工程委托或回件与原件不符。
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 196.651s
+
+OK

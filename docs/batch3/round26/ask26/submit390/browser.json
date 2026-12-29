@@ -1,0 +1,47 @@
+{
+  "action": "submit",
+  "title": "这三份文件里有没有内容一模一样的？给我指出来就行，别删。",
+  "width": 390,
+  "posts": [
+    "/api/stage-e/intent-preview",
+    "/api/stage-e/goals"
+  ],
+  "chromium": "156.0.8078.79",
+  "clickNs": 1798380890985164281,
+  "goal": "g-749bdd2ca6",
+  "status": "awaiting_review",
+  "firstMs": 1377,
+  "responsibility": {
+    "checkers": [
+      {
+        "id": "mem_local_inventory_0",
+        "name": "文件核验员 1",
+        "checked": 1
+      },
+      {
+        "id": "mem_local_inventory_1",
+        "name": "文件核验员 2",
+        "checked": 1
+      },
+      {
+        "id": "mem_local_inventory_2",
+        "name": "文件核验员 3",
+        "checked": 1
+      }
+    ],
+    "summary": {
+      "id": "mem_local_inventory_lead",
+      "name": "项目汇总负责人",
+      "done": false
+    },
+    "review": {
+      "keyConfigured": true,
+      "approvedInputs": 0,
+      "approvedSummary": false
+    },
+    "next": "reviewInputs"
+  },
+  "closedNs": 1798380892490839610,
+  "dialogs": [],
+  "external": 0
+}

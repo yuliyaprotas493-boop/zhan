@@ -1,0 +1,35 @@
+structural-gate: PASS (3 files, 0 violations, 24.27ms)
+test_bound_records_original_and_two_output_copies (verification.test_review_packet.Packet.test_bound_records_original_and_two_output_copies) ... ok
+test_changed_claim_and_owner_scope (verification.test_review_packet.Packet.test_changed_claim_and_owner_scope) ... ok
+test_member_facts_are_rechecked (verification.test_review_packet.Packet.test_member_facts_are_rechecked) ... ok
+test_mismatched_participation_and_independence (verification.test_review_packet.Packet.test_mismatched_participation_and_independence) ... ok
+test_read_only_current_requests_and_two_orders (verification.test_review_packet.Packet.test_read_only_current_requests_and_two_orders) ... ok
+test_source_authority_before_read_and_no_indirect_file (verification.test_review_packet.Packet.test_source_authority_before_read_and_no_indirect_file) ... ok
+test_untrusted_signature_invalid_request_and_missing_unit (verification.test_review_packet.Packet.test_untrusted_signature_invalid_request_and_missing_unit) ... ok
+test_older_round_is_stale_even_with_valid_signature (verification.test_review_packet.PublicRehearsals.test_older_round_is_stale_even_with_valid_signature) ... ok
+test_public_signatures_existing_return_and_aggregate_bytes (verification.test_review_packet.PublicRehearsals.test_public_signatures_existing_return_and_aggregate_bytes) ... ok
+test01_self_claim_no_artifact (verification.test_batch2_d_verification.Batch2D.test01_self_claim_no_artifact) ... ok
+test02_missing_test_evidence (verification.test_batch2_d_verification.Batch2D.test02_missing_test_evidence) ... ok
+test03_old_version_review (verification.test_batch2_d_verification.Batch2D.test03_old_version_review) ... ok
+test04_candidate_changed_after_review (verification.test_batch2_d_verification.Batch2D.test04_candidate_changed_after_review) ... ok
+test05_partial_revision_keeps_unaffected (verification.test_batch2_d_verification.Batch2D.test05_partial_revision_keeps_unaffected) ... ok
+test06_reviewer_participated_renamed (verification.test_batch2_d_verification.Batch2D.test06_reviewer_participated_renamed) ... ok
+test07_same_family_fake_cross (verification.test_batch2_d_verification.Batch2D.test07_same_family_fake_cross) ... ok
+test08_done_no_review (verification.test_batch2_d_verification.Batch2D.test08_done_no_review) ... ok
+test09_reviewed_no_user_sign (verification.test_batch2_d_verification.Batch2D.test09_reviewed_no_user_sign) ... ok
+test10_oversize_candidate (verification.test_batch2_d_verification.Batch2D.test10_oversize_candidate) ... ok
+test11_correct_candidate_released (verification.test_batch2_d_verification.Batch2D.test11_correct_candidate_released) ... ok
+test12_repeat_no_redeliver_and_substitute (verification.test_batch2_d_verification.Batch2D.test12_repeat_no_redeliver_and_substitute) ... ok
+test_invalid_tree (stage_e.test_local_project.LocalProject.test_invalid_tree) ... ok
+test_no_implicit_rescan (stage_e.test_local_project.LocalProject.test_no_implicit_rescan) ... ok
+test_record_integrity_and_goal_binding (stage_e.test_local_project.LocalProject.test_record_integrity_and_goal_binding) ... ok
+test_submit_restart_revoke (stage_e.test_local_project.LocalProject.test_submit_restart_revoke) ... ok
+test_inactive_not_replaced (stage_e.test_roster_lifecycle.Lifecycle.test_inactive_not_replaced) ... ok
+test_missing_registry_never_rebuilt (stage_e.test_roster_lifecycle.Lifecycle.test_missing_registry_never_rebuilt) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 9.310s
+
+OK
+PASS 5 detached signatures, 3 raw receipts, 2 input files, 1 rehearsal acceptance, 3 candidate records
+PASS 3 inputs, 4 settled receipts, signed return, one evidence revision, independently approved report

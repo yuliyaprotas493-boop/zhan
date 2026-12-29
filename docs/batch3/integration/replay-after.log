@@ -1,0 +1,32 @@
+test_reopening_cannot_restore_resources (stage_e.test_project_mount.ProjectMount.test_reopening_cannot_restore_resources) ... ok
+test_retry_after_project_directory_changed (stage_e.test_project_mount.ProjectMount.test_retry_after_project_directory_changed) ... ok
+test_v9_text (stage_e.test_project_mount.ProjectMount.test_v9_text) ... ok
+test_unconfigured (tests.batch3_acceptance.test_project_http.ProjectHTTP.test_unconfigured) ... ok
+test_unsigned_multi_file_and_revocation (tests.batch3_acceptance.test_project_http.ProjectHTTP.test_unsigned_multi_file_and_revocation) ... ok
+test_ambiguous_patch (stage_e.test_project_host.Project.test_ambiguous_patch) ... ok
+test_appointment_interrupted (stage_e.test_project_host.Project.test_appointment_interrupted) ... ok
+test_authorized_width (stage_e.test_project_host.Project.test_authorized_width) ... ok
+test_changed_source (stage_e.test_project_host.Project.test_changed_source) ... ok
+test_denied_station_releases_worker (stage_e.test_project_host.Project.test_denied_station_releases_worker) ... ok
+test_duplicate_material_cannot_attest_two_paths (stage_e.test_project_host.Project.test_duplicate_material_cannot_attest_two_paths) ... ok
+test_invalid_writes (stage_e.test_project_host.Project.test_invalid_writes) ... ok
+test_inventory_and_late_review (stage_e.test_project_host.Project.test_inventory_and_late_review) ... ok
+test_limit (stage_e.test_project_host.Project.test_limit) ... ok
+test_mixed (stage_e.test_project_host.Project.test_mixed) ... ok
+test_no_project_read_before_grant (stage_e.test_project_host.Project.test_no_project_read_before_grant) ... ok
+test_no_rework_grant (stage_e.test_project_host.Project.test_no_rework_grant) ... ok
+test_plan_revoked_during_review (stage_e.test_project_host.Project.test_plan_revoked_during_review) ... ok
+test_reviewed_experience_avoids_repeat_failure (stage_e.test_project_host.Project.test_reviewed_experience_avoids_repeat_failure) ... ok
+test_rework_revoked_before_second_attempt (stage_e.test_project_host.Project.test_rework_revoked_before_second_attempt) ... ok
+test_symlink (stage_e.test_project_host.Project.test_symlink) ... ok
+test_worker_history_refresh_requires_new_review (stage_e.test_project_host.Project.test_worker_history_refresh_requires_new_review) ... ok
+test_reconnect_transfer_verify_and_read_only_refresh (stage_e.test_batch1_flow.Flow.test_reconnect_transfer_verify_and_read_only_refresh) ... ok
+test_current_artifact (stage_e.test_batch1_independent.Independent.test_current_artifact) ... ok
+test_lost_ack_before_first_seal (stage_e.test_batch1_independent.Independent.test_lost_ack_before_first_seal) ... ok
+test_replay_prior_receipt (stage_e.test_batch1_independent.Independent.test_replay_prior_receipt) ... ok
+test_second_server_during_first_dispatch (stage_e.test_batch1_independent.Independent.test_second_server_during_first_dispatch) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 17.184s
+
+OK

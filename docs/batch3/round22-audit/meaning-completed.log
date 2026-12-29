@@ -1,0 +1,15 @@
+Settled proposal-1-1 decision 242 1ab18b71f91e1a9b76d7e7dd686daefbee89e3c71a00ff0bb36d133a705a956f
+Settled proposal-1-2 decision 682 975318f60dc58ec3183dbaeee1a363dc1cc1cc686d041ca3620a4d398baa8e86
+Settled proposal-1-3 architecture 548 c9bf8ef673874c1b9b4f3bdb1988bf5dc831dc5f2522a9f64149c27b81d8c0ed
+Settled proposal-1-4 engineering 322 feda06da5453fc35ea2b1f0a9cd5199a6379876d4ba1b31a69d1a0af77c1dda4
+Verified signed trial 1736cbeb931a238307ba9474ce0f56d2e59fd9fa09c63e97ef1bdda956f7e294 pass ca61a01afe52cf139d45e2d65f9e28a9389e2114ffebb5d7756572055dd07a74
+Verified written unit file-1 b75aab0b5d86067dd640e682eafb671d2eaef678c74c1c554d454b0fb7292c96 a051425b536bb3c0c5275d7be167ee54896ad8ba0ade3af9ae50985d8a6be47b
+Reconstructed request e29c682750459e082672a76a21bf72a6cdbaa972465e388ca8bcce1a876f1729 No signature or acceptance issued.
+e29c682750459e082672a76a21bf72a6cdbaa972465e388ca8bcce1a876f1729  e29c682750459e082672a76a21bf72a6cdbaa972465e388ca8bcce1a876f1729.json
+f30c0eabbd066c8ac6d1a79e95db410067be3fa0d81d9208340347f47407817b  e29c682750459e082672a76a21bf72a6cdbaa972465e388ca8bcce1a876f1729.sig
+{"at": 1798296121, "goalId": "g-7c5d46fbf1", "kind": "delegated_reviewed", "session": "6027c4ea", "unitId": "file-1", "invocationId": "i-94a15ec22b4246e0bbde780fba9bd7f3"}
+{"at": 1798296121, "goalId": "g-7c5d46fbf1", "kind": "goal_completed", "session": "6027c4ea"}
+{"at": 1798296121, "goalId": "g-7c5d46fbf1", "kind": "project_sealed", "session": "6027c4ea"}
+{'verdict': 'PASS', 'task_passed': True, 'integrity_passed': True}
+report SHA256 c6d5e1e15f014d7f425acc99777331171e61400fdce5a0c6604c55d06a721b57
+Independent byte and signature check after completion: file-1 64 byte Ed25519 signature verified. Candidate equals isolated build input. One approved output, no index job. No owner acceptance by auditor.

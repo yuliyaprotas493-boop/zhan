@@ -1,0 +1,8 @@
+Trial 7e0169073f4da5379077207b9af9435583e232af manifest SHA256 9ca02dff2cfc725337d310631c29db793705081e6cd24823621c7744bd8ef8c8
+Chromium 156.0.8078.79 local only, engine directory shared lock held
+Two prepared owner pages 1366/390, same mandate ['g-eff88f67ce']
+Pause synchronized, still paused on reconnect, resume synchronized
+New term, original task: ['项目分工已变更，原任务停止派工，等待重新任命。', '查看分工与进度', '已结束', '请把页面上的新建按钮改成新建便签，避免和别的操作混淆。']
+Explicit new submission after appointment: ['g-8a36ac8689']
+6.5s after revocation, old control still visible: False
+No proposal or trial request, source unchanged

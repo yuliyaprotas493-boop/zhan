@@ -1,0 +1,23 @@
+{
+  "revision": "eea14bd254d53a14bfcb0114d5926b7394c91f86",
+  "manifestSha256": "5113e526befd525e56653f562ba00caffe07736ad30c2d807c0b70b177144aa4",
+  "chromium": "156.0.8078.79",
+  "width": 1366,
+  "six": {"tabs": 6, "active": 1, "pages": ["first"], "opened": 1},
+  "sixSearch": {"requests": 1, "responses": [200], "matched": true, "waiting": false},
+  "sixAppend": 200,
+  "ten": {"tabs": 10, "active": 1, "pages": ["first"], "opened": 1},
+  "tenSearch": {"requests": 1, "responses": [200], "matched": true, "waiting": false},
+  "tenAppend": 200,
+  "afterFirstClosed": {"tabs": 9, "active": 1, "pages": ["recent"], "opened": 2},
+  "beforeRevocation": {"recent": ["title", "control", "query"], "detail": ["title", "saved", "control", "query", "add", "more", "edit"], "editing": ["title", "saved", "draft", "control", "query", "edit"], "goal": ["title", "control", "query"], "sixth": ["title", "saved", "query", "add", "more", "edit"], "menu": ["title", "control", "query"], "eighth": ["title", "control", "query"], "ninth": ["title", "control", "query"], "tenth": ["title", "saved", "query", "add", "more", "edit"]},
+  "remainingAt0.6": {"recent": ["title", "control", "query"]},
+  "remainingAt3.5": {},
+  "remainingAt6.5": {},
+  "goalOpen": true,
+  "staleButton": false,
+  "rereadAfterReload": true,
+  "reconnected": {"tabs": 9, "active": 1, "pages": ["recent"], "opened": 2},
+  "afterLeaderReload": {"tabs": 9, "active": 1, "pages": ["detail"], "opened": 3},
+  "passed": true
+}

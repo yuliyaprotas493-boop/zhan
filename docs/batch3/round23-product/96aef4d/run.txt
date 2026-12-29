@@ -1,0 +1,51 @@
+ZIP ddd49c29e03e096bf1e61ddac9fb5dfe50931bfbebdd1a0653d64dd4baabbb97
+Chromium 156.0.8078.79
+刷新后重开，字符数 1025
+01-limit {'width': 360, 'height': 780}
+02-hidden {'width': 360, 'height': 780}
+刷新后重开，字符数 0
+刷新后重开，字符数 35
+刷新后重开，字符数 40
+03-resumed {'width': 360, 'height': 780}
+04-discussion {'width': 360, 'height': 780}
+刷新后重开，字符数 0
+粘贴结果与本人原文逐字符相同 '潮汐便签 🌊\nAtelier des marées\n土曜日に出かける？\n带一本书'
+05-paste {'width': 360, 'height': 780}
+刷新后重开，字符数 9
+开始办理至列表出现任务秒数 1.44
+任务列表进度条 True
+06-before-detail {'width': 360, 'height': 780}
+开始办理至详情确认待审秒数（包括主动等待 3.8 秒） 5.37
+- dialog "详情":
+  - text: 任务详情
+  - article:
+    - heading "查找内容相同的文件" [level=3]
+    - group: 交付进度 40% 2/5 项
+    - paragraph: 已核对材料 3/3 份
+    - paragraph: 通过材料独审后，才能生成查重报告
+    - paragraph: 待独审材料 3 份
+    - group: 查看执行记录与费用
+  - article:
+    - heading "等待独立审核" [level=3]
+    - paragraph: 本地演练，仅在本工作区记录。
+    - paragraph: 本次演练没有独立签署人，不能交付。审查材料已保留。要完成独审，请新开演练并指定独立审查员。任命常设席位不会授予本单签署权。
+    - paragraph: 已提交回执的成员共 3 人，点名字查看分工。
+    - button "文件核验员 1 · 1 份"
+    - button "文件核验员 2 · 1 份"
+    - button "文件核验员 3 · 1 份"
+06-details {'width': 360, 'height': 780}
+刷新后重开，字符数 0
+06-empty {'width': 360, 'height': 780}
+07-pending {'width': 360, 'height': 780}
+关闭对话回到任务，任务条目可见
+Right 成果 后台标题 任务
+Right 全局 后台标题 任务
+Left 成果 后台标题 任务
+Left 任务 后台标题 任务
+Right 成果 后台标题 任务
+08-focus {'width': 1280, 'height': 800}
+Enter 进入成果，鼠标点选任务返回
+09-mixed {'width': 1280, 'height': 800}
+鼠标点开后按右键，当前焦点 打开快捷轮盘
+再按 Enter，标题 任务 轮盘展开 false
+END

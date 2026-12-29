@@ -1,0 +1,18 @@
+trial ff7d44aa0f682ce0300699523b8a57a2099673ae28767d598471bf2e368ead42 goal g-1d84e83a85 round 1
+original 成员名册好长，找一个人要从头往下翻。想一打开名册就有个框，打名字里的几个字，只留下名字里有这几个字的人。删掉这几个字就能再看全名单，筛出来的人也能照常点开档案。
+inspect gpt qwen3-4b first mandate 0e5b165edbf344e51cb77ea9b3a59d890841af8d488a5ada6a6e85549c11ec34
+baseline ac31bf4d9c38f37b1b25c25167989ae9ff93ceb6 candidate f071252ce24d13dbf1a81683ed34e041c99f2ce3
+all 42 originals and all 42 inspected files byte-matched, outputs {"candidate/src/stage-e-genui/v9/MemberDirectory.tsx": "fd9d54357a2645e7cb50a71ca3c1b67ef021390dcebbdda88f5d5a263a7573a7", "candidate/src/stage-e-genui/v9/membersClient.ts": "4f7bfc571f684ef9325d06d6af7d525a5ba327e7df0a94945b9b21f145aa11d4", "candidate/src/stage-e-genui/v9/styles/members.css": "bebc48b72e7900fb573f88452f2b87c3a287ba87fb5eb878566a86284eff9288"}
+patch c4d9a0d6437d95129827097195433d29143cb33cb982ecf37a3461fe43560b2d
+forward 42 exact files
+reverse 42 exact files
+rolldown-vite v7.3.1 building client environment for production...
+[2Ktransforming...✓ 75 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-stage-e-genui/stage-e-genui.html                   0.61 kB │ gzip:   0.41 kB
+dist-stage-e-genui/assets/stage-e-genui-DsMvvnVh.css  125.62 kB │ gzip:  21.21 kB
+dist-stage-e-genui/assets/stage-e-genui-C8qNYEP6.js   464.49 kB │ gzip: 146.97 kB
+✓ built in 1.32s
+rebuilt static files {"assets/stage-e-genui-C8qNYEP6.js": "a55c6bdf2d2a25bb7ec5b4222945984ef723af7ebb654aaf4c80cedcf36a3eaf", "assets/stage-e-genui-DsMvvnVh.css": "729bfc2dedea6c8f585a4e8961a447624207351dad1b260a76bf239938fe0915", "stage-e-genui.html": "9629e88286234bf047640bd954a4b07536b4d458b5f99e80ae21821fde002ee2"}
+trial kit SHA-256 manifest entries matched 229

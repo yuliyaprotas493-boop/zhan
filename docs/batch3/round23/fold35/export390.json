@@ -1,0 +1,25 @@
+{
+  "width": 390,
+  "chromium": "156.0.8078.79",
+  "trial": "2af914ecc5860468c37a27fdcee39849da233eae544baf5a4ac10a917c445e74",
+  "post": [
+    [
+      "POST",
+      "archive",
+      200
+    ]
+  ],
+  "ownerAccepted": false,
+  "rehearsal": true,
+  "outside": 0,
+  "changed": [
+    "src/stage-e-genui/v9/MemberDirectory.tsx"
+  ],
+  "originals": 36,
+  "restored": true,
+  "files": {
+    "forward.patch": "21ca0a099fa2cbd9d5bb32a5175d1529b9835db87f0c5370fc537acfdeef01e4",
+    "reverse.patch": "b06c32ba1aa43305e4aa03bbfeb5e3596d2dcc85443f539817185039b55b1843",
+    "changes.zip": "4543930acaa28df341abf7fb62f79e2cbf2bef15c9b8757593e0ef3abceea863"
+  }
+}

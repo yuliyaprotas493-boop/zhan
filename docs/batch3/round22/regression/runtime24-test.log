@@ -1,0 +1,736 @@
+Compiling gen-runtime v0.1.0 (<checkout>/backend/runtime-rust)
+warning: unused import: `self`
+ --> src/runtime.rs:7:30
+  |
+7 | pub(crate) use crate::json::{self, Json};
+  |                              ^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `std::collections::BTreeMap`
+ --> src/runtime.rs:8:16
+  |
+8 | pub(crate) use std::collections::BTreeMap;
+  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `std::fs`
+ --> src/runtime.rs:9:16
+  |
+9 | pub(crate) use std::fs;
+  |                ^^^^^^^
+
+warning: unused imports: `Read` and `Write`
+  --> src/runtime.rs:10:26
+   |
+10 | pub(crate) use std::io::{Read, Write};
+   |                          ^^^^  ^^^^^
+
+warning: unused imports: `SocketAddr` and `TcpStream`
+  --> src/runtime.rs:11:27
+   |
+11 | pub(crate) use std::net::{SocketAddr, TcpStream};
+   |                           ^^^^^^^^^^  ^^^^^^^^^
+
+warning: unused imports: `PathBuf` and `Path`
+  --> src/runtime.rs:12:28
+   |
+12 | pub(crate) use std::path::{Path, PathBuf};
+   |                            ^^^^  ^^^^^^^
+
+warning: unused imports: `Command` and `Stdio`
+  --> src/runtime.rs:13:31
+   |
+13 | pub(crate) use std::process::{Command, Stdio};
+   |                               ^^^^^^^  ^^^^^
+
+warning: unused imports: `Arc` and `Mutex`
+  --> src/runtime.rs:14:28
+   |
+14 | pub(crate) use std::sync::{Arc, Mutex};
+   |                            ^^^  ^^^^^
+
+warning: unused imports: `Duration`, `Instant`, `SystemTime`, and `UNIX_EPOCH`
+  --> src/runtime.rs:15:28
+   |
+15 | pub(crate) use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+   |                            ^^^^^^^^  ^^^^^^^  ^^^^^^^^^^  ^^^^^^^^^^
+
+warning: unused import: `super::*`
+ --> src/runtime/registry.rs:3:5
+  |
+3 | use super::*;
+  |     ^^^^^^^^
+
+warning: unused imports: `Read` and `Write`
+ --> src/runtime/registry.rs:7:15
+  |
+7 | use std::io::{Read, Write};
+  |               ^^^^  ^^^^^
+
+warning: unused imports: `SocketAddr` and `TcpStream`
+ --> src/runtime/registry.rs:8:16
+  |
+8 | use std::net::{SocketAddr, TcpStream};
+  |                ^^^^^^^^^^  ^^^^^^^^^
+
+warning: unused imports: `Command` and `Stdio`
+  --> src/runtime/registry.rs:10:20
+   |
+10 | use std::process::{Command, Stdio};
+   |                    ^^^^^^^  ^^^^^
+
+warning: unused imports: `Arc` and `Mutex`
+  --> src/runtime/registry.rs:11:17
+   |
+11 | use std::sync::{Arc, Mutex};
+   |                 ^^^  ^^^^^
+
+warning: unused imports: `Duration`, `Instant`, `SystemTime`, and `UNIX_EPOCH`
+  --> src/runtime/registry.rs:12:17
+   |
+12 | use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+   |                 ^^^^^^^^  ^^^^^^^  ^^^^^^^^^^  ^^^^^^^^^^
+
+warning: unused import: `self`
+ --> src/runtime/host.rs:4:19
+  |
+4 | use crate::json::{self, Json};
+  |                   ^^^^
+
+warning: unused import: `std::collections::BTreeMap`
+ --> src/runtime/host.rs:5:5
+  |
+5 | use std::collections::BTreeMap;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `Read` and `Write`
+ --> src/runtime/host.rs:7:15
+  |
+7 | use std::io::{Read, Write};
+  |               ^^^^  ^^^^^
+
+warning: unused imports: `SocketAddr` and `TcpStream`
+ --> src/runtime/host.rs:8:16
+  |
+8 | use std::net::{SocketAddr, TcpStream};
+  |                ^^^^^^^^^^  ^^^^^^^^^
+
+warning: unused imports: `PathBuf` and `Path`
+ --> src/runtime/host.rs:9:17
+  |
+9 | use std::path::{Path, PathBuf};
+  |                 ^^^^  ^^^^^^^
+
+warning: unused imports: `Command` and `Stdio`
+  --> src/runtime/host.rs:10:20
+   |
+10 | use std::process::{Command, Stdio};
+   |                    ^^^^^^^  ^^^^^
+
+warning: unused imports: `Arc` and `Mutex`
+  --> src/runtime/host.rs:11:17
+   |
+11 | use std::sync::{Arc, Mutex};
+   |                 ^^^  ^^^^^
+
+warning: unused imports: `Duration`, `Instant`, `SystemTime`, and `UNIX_EPOCH`
+  --> src/runtime/host.rs:12:17
+   |
+12 | use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+   |                 ^^^^^^^^  ^^^^^^^  ^^^^^^^^^^  ^^^^^^^^^^
+
+warning: unused imports: `Json` and `self`
+ --> src/runtime/sandbox.rs:4:19
+  |
+4 | use crate::json::{self, Json};
+  |                   ^^^^  ^^^^
+
+warning: unused import: `std::collections::BTreeMap`
+ --> src/runtime/sandbox.rs:5:5
+  |
+5 | use std::collections::BTreeMap;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `Read` and `Write`
+ --> src/runtime/sandbox.rs:7:15
+  |
+7 | use std::io::{Read, Write};
+  |               ^^^^  ^^^^^
+
+warning: unused imports: `SocketAddr` and `TcpStream`
+ --> src/runtime/sandbox.rs:8:16
+  |
+8 | use std::net::{SocketAddr, TcpStream};
+  |                ^^^^^^^^^^  ^^^^^^^^^
+
+warning: unused imports: `Command` and `Stdio`
+  --> src/runtime/sandbox.rs:10:20
+   |
+10 | use std::process::{Command, Stdio};
+   |                    ^^^^^^^  ^^^^^
+
+warning: unused imports: `Arc` and `Mutex`
+  --> src/runtime/sandbox.rs:11:17
+   |
+11 | use std::sync::{Arc, Mutex};
+   |                 ^^^  ^^^^^
+
+warning: unused imports: `Duration` and `Instant`
+  --> src/runtime/sandbox.rs:12:17
+   |
+12 | use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+   |                 ^^^^^^^^  ^^^^^^^
+
+warning: unused import: `self`
+ --> src/runtime/process.rs:4:19
+  |
+4 | use crate::json::{self, Json};
+  |                   ^^^^
+
+warning: unused import: `std::fs`
+ --> src/runtime/process.rs:6:5
+  |
+6 | use std::fs;
+  |     ^^^^^^^
+
+warning: unused imports: `SocketAddr` and `TcpStream`
+ --> src/runtime/process.rs:8:16
+  |
+8 | use std::net::{SocketAddr, TcpStream};
+  |                ^^^^^^^^^^  ^^^^^^^^^
+
+warning: unused imports: `SystemTime` and `UNIX_EPOCH`
+  --> src/runtime/process.rs:12:36
+   |
+12 | use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+   |                                    ^^^^^^^^^^  ^^^^^^^^^^
+
+warning: unused import: `std::collections::BTreeMap`
+ --> src/runtime/invoke.rs:5:5
+  |
+5 | use std::collections::BTreeMap;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `Read` and `Write`
+ --> src/runtime/invoke.rs:7:15
+  |
+7 | use std::io::{Read, Write};
+  |               ^^^^  ^^^^^
+
+warning: unused imports: `SocketAddr` and `TcpStream`
+ --> src/runtime/invoke.rs:8:16
+  |
+8 | use std::net::{SocketAddr, TcpStream};
+  |                ^^^^^^^^^^  ^^^^^^^^^
+
+warning: unused import: `PathBuf`
+ --> src/runtime/invoke.rs:9:23
+  |
+9 | use std::path::{Path, PathBuf};
+  |                       ^^^^^^^
+
+warning: unused imports: `Command` and `Stdio`
+  --> src/runtime/invoke.rs:10:20
+   |
+10 | use std::process::{Command, Stdio};
+   |                    ^^^^^^^  ^^^^^
+
+warning: unused imports: `Arc` and `Mutex`
+  --> src/runtime/invoke.rs:11:17
+   |
+11 | use std::sync::{Arc, Mutex};
+   |                 ^^^  ^^^^^
+
+warning: unused imports: `SystemTime` and `UNIX_EPOCH`
+  --> src/runtime/invoke.rs:12:36
+   |
+12 | use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+   |                                    ^^^^^^^^^^  ^^^^^^^^^^
+
+warning: unused import: `std::collections::BTreeMap`
+ --> src/runtime/carriers.rs:5:5
+  |
+5 | use std::collections::BTreeMap;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `std::fs`
+ --> src/runtime/carriers.rs:6:5
+  |
+6 | use std::fs;
+  |     ^^^^^^^
+
+warning: unused import: `PathBuf`
+ --> src/runtime/carriers.rs:9:23
+  |
+9 | use std::path::{Path, PathBuf};
+  |                       ^^^^^^^
+
+warning: unused imports: `Command` and `Stdio`
+  --> src/runtime/carriers.rs:10:20
+   |
+10 | use std::process::{Command, Stdio};
+   |                    ^^^^^^^  ^^^^^
+
+warning: unused imports: `Arc` and `Mutex`
+  --> src/runtime/carriers.rs:11:17
+   |
+11 | use std::sync::{Arc, Mutex};
+   |                 ^^^  ^^^^^
+
+warning: unused imports: `SystemTime` and `UNIX_EPOCH`
+  --> src/runtime/carriers.rs:12:36
+   |
+12 | use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+   |                                    ^^^^^^^^^^  ^^^^^^^^^^
+
+warning: unused import: `self`
+ --> src/runtime/builtin.rs:4:19
+  |
+4 | use crate::json::{self, Json};
+  |                   ^^^^
+
+warning: unused import: `std::collections::BTreeMap`
+ --> src/runtime/builtin.rs:5:5
+  |
+5 | use std::collections::BTreeMap;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `Read` and `Write`
+ --> src/runtime/builtin.rs:7:15
+  |
+7 | use std::io::{Read, Write};
+  |               ^^^^  ^^^^^
+
+warning: unused imports: `SocketAddr` and `TcpStream`
+ --> src/runtime/builtin.rs:8:16
+  |
+8 | use std::net::{SocketAddr, TcpStream};
+  |                ^^^^^^^^^^  ^^^^^^^^^
+
+warning: unused imports: `PathBuf` and `Path`
+ --> src/runtime/builtin.rs:9:17
+  |
+9 | use std::path::{Path, PathBuf};
+  |                 ^^^^  ^^^^^^^
+
+warning: unused imports: `Command` and `Stdio`
+  --> src/runtime/builtin.rs:10:20
+   |
+10 | use std::process::{Command, Stdio};
+   |                    ^^^^^^^  ^^^^^
+
+warning: unused imports: `Arc` and `Mutex`
+  --> src/runtime/builtin.rs:11:17
+   |
+11 | use std::sync::{Arc, Mutex};
+   |                 ^^^  ^^^^^
+
+warning: unused imports: `Duration`, `SystemTime`, and `UNIX_EPOCH`
+  --> src/runtime/builtin.rs:12:17
+   |
+12 | use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+   |                 ^^^^^^^^           ^^^^^^^^^^  ^^^^^^^^^^
+
+warning: unused import: `invoke::*`
+  --> src/runtime.rs:31:5
+   |
+31 | use invoke::*;
+   |     ^^^^^^^^^
+
+warning: `gen-runtime` (lib test) generated 56 warnings (1 duplicate) (run `cargo fix --lib -p gen-runtime --tests` to apply 55 suggestions)
+warning: `gen-runtime` (lib) generated 56 warnings (55 duplicates) (run `cargo fix --lib -p gen-runtime` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 3.84s
+     Running unittests src/lib.rs (target/release/build/gen-runtime/d2e08c2353b5d268/out/gen_runtime-d2e08c2353b5d268)
+
+running 7 tests
+test runtime::capacity::tests::no_discount_with_pressure_or_ambiguous_coverage ... ok
+test runtime::capacity::tests::read_parent_limit_and_reject_unresolved_paths ... ok
+test runtime::capacity::tests::retain_explicit_limits_and_the_live_load_gate ... ok
+test runtime::process::peak::tests::live_sandbox_peaks_are_independent_after_memory_was_released ... ok
+test runtime::timing::tests::completion_belongs_to_finish_even_without_execution ... ok
+test runtime::timing::tests::incomplete_or_backwards_samples_are_omitted ... ok
+test runtime::timing::tests::scope_requires_a_valid_boot_and_unambiguous_namespaces ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running unittests src/main.rs (target/release/build/gen-runtime/583077eedd83a624/out/gen_runtime-583077eedd83a624)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (target/release/build/gen-runtime/b95a3b65edcf3d78/out/integration-b95a3b65edcf3d78)
+
+running 14 tests
+test admission_watermarks_and_authorization ... ok
+test catalog_reports_tiers_honestly ... ok
+test circuit_breaker_opens_after_consecutive_failures ... ok
+test command_tier_sandbox_boundaries ... ok
+test concurrency_limit ... ok
+test container_and_vm_are_honestly_unavailable ... ok
+test function_tier_real_and_confined ... ok
+test idempotency_and_unknown_not_replayed ... ok
+test memory_limit_kills ... ok
+test module_tier_real_process_in_bwrap ... ok
+test output_is_capped ... ok
+test parallel_invocations_do_not_corrupt_state ... ok
+test service_tier_real_http_and_recycled ... ok
+test timeout_kills_whole_tree ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.64s
+
+     Running tests/timing.rs (target/release/build/gen-runtime/ae4a2760ded93d68/out/timing-ae4a2760ded93d68)
+
+running 3 tests
+test original_timing_is_not_rewritten_on_replay ... ok
+test preflight_and_unresolved_attempts_have_no_execution_span ... ok
+test returned_builtin_attempts_share_the_same_monotonic_epoch ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+   Doc-tests gen_runtime
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+warning: unused import: `self`
+ --> src/runtime.rs:7:30
+  |
+7 | pub(crate) use crate::json::{self, Json};
+  |                              ^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `std::collections::BTreeMap`
+ --> src/runtime.rs:8:16
+  |
+8 | pub(crate) use std::collections::BTreeMap;
+  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `std::fs`
+ --> src/runtime.rs:9:16
+  |
+9 | pub(crate) use std::fs;
+  |                ^^^^^^^
+
+warning: unused imports: `Read` and `Write`
+  --> src/runtime.rs:10:26
+   |
+10 | pub(crate) use std::io::{Read, Write};
+   |                          ^^^^  ^^^^^
+
+warning: unused imports: `SocketAddr` and `TcpStream`
+  --> src/runtime.rs:11:27
+   |
+11 | pub(crate) use std::net::{SocketAddr, TcpStream};
+   |                           ^^^^^^^^^^  ^^^^^^^^^
+
+warning: unused imports: `PathBuf` and `Path`
+  --> src/runtime.rs:12:28
+   |
+12 | pub(crate) use std::path::{Path, PathBuf};
+   |                            ^^^^  ^^^^^^^
+
+warning: unused imports: `Command` and `Stdio`
+  --> src/runtime.rs:13:31
+   |
+13 | pub(crate) use std::process::{Command, Stdio};
+   |                               ^^^^^^^  ^^^^^
+
+warning: unused imports: `Arc` and `Mutex`
+  --> src/runtime.rs:14:28
+   |
+14 | pub(crate) use std::sync::{Arc, Mutex};
+   |                            ^^^  ^^^^^
+
+warning: unused imports: `Duration`, `Instant`, `SystemTime`, and `UNIX_EPOCH`
+  --> src/runtime.rs:15:28
+   |
+15 | pub(crate) use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+   |                            ^^^^^^^^  ^^^^^^^  ^^^^^^^^^^  ^^^^^^^^^^
+
+warning: unused import: `super::*`
+ --> src/runtime/registry.rs:3:5
+  |
+3 | use super::*;
+  |     ^^^^^^^^
+
+warning: unused imports: `Read` and `Write`
+ --> src/runtime/registry.rs:7:15
+  |
+7 | use std::io::{Read, Write};
+  |               ^^^^  ^^^^^
+
+warning: unused imports: `SocketAddr` and `TcpStream`
+ --> src/runtime/registry.rs:8:16
+  |
+8 | use std::net::{SocketAddr, TcpStream};
+  |                ^^^^^^^^^^  ^^^^^^^^^
+
+warning: unused imports: `Command` and `Stdio`
+  --> src/runtime/registry.rs:10:20
+   |
+10 | use std::process::{Command, Stdio};
+   |                    ^^^^^^^  ^^^^^
+
+warning: unused imports: `Arc` and `Mutex`
+  --> src/runtime/registry.rs:11:17
+   |
+11 | use std::sync::{Arc, Mutex};
+   |                 ^^^  ^^^^^
+
+warning: unused imports: `Duration`, `Instant`, `SystemTime`, and `UNIX_EPOCH`
+  --> src/runtime/registry.rs:12:17
+   |
+12 | use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+   |                 ^^^^^^^^  ^^^^^^^  ^^^^^^^^^^  ^^^^^^^^^^
+
+warning: unused import: `self`
+ --> src/runtime/host.rs:4:19
+  |
+4 | use crate::json::{self, Json};
+  |                   ^^^^
+
+warning: unused import: `std::collections::BTreeMap`
+ --> src/runtime/host.rs:5:5
+  |
+5 | use std::collections::BTreeMap;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `Read` and `Write`
+ --> src/runtime/host.rs:7:15
+  |
+7 | use std::io::{Read, Write};
+  |               ^^^^  ^^^^^
+
+warning: unused imports: `SocketAddr` and `TcpStream`
+ --> src/runtime/host.rs:8:16
+  |
+8 | use std::net::{SocketAddr, TcpStream};
+  |                ^^^^^^^^^^  ^^^^^^^^^
+
+warning: unused imports: `PathBuf` and `Path`
+ --> src/runtime/host.rs:9:17
+  |
+9 | use std::path::{Path, PathBuf};
+  |                 ^^^^  ^^^^^^^
+
+warning: unused imports: `Command` and `Stdio`
+  --> src/runtime/host.rs:10:20
+   |
+10 | use std::process::{Command, Stdio};
+   |                    ^^^^^^^  ^^^^^
+
+warning: unused imports: `Arc` and `Mutex`
+  --> src/runtime/host.rs:11:17
+   |
+11 | use std::sync::{Arc, Mutex};
+   |                 ^^^  ^^^^^
+
+warning: unused imports: `Duration`, `Instant`, `SystemTime`, and `UNIX_EPOCH`
+  --> src/runtime/host.rs:12:17
+   |
+12 | use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+   |                 ^^^^^^^^  ^^^^^^^  ^^^^^^^^^^  ^^^^^^^^^^
+
+warning: unused imports: `Json` and `self`
+ --> src/runtime/sandbox.rs:4:19
+  |
+4 | use crate::json::{self, Json};
+  |                   ^^^^  ^^^^
+
+warning: unused import: `std::collections::BTreeMap`
+ --> src/runtime/sandbox.rs:5:5
+  |
+5 | use std::collections::BTreeMap;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `Read` and `Write`
+ --> src/runtime/sandbox.rs:7:15
+  |
+7 | use std::io::{Read, Write};
+  |               ^^^^  ^^^^^
+
+warning: unused imports: `SocketAddr` and `TcpStream`
+ --> src/runtime/sandbox.rs:8:16
+  |
+8 | use std::net::{SocketAddr, TcpStream};
+  |                ^^^^^^^^^^  ^^^^^^^^^
+
+warning: unused imports: `Command` and `Stdio`
+  --> src/runtime/sandbox.rs:10:20
+   |
+10 | use std::process::{Command, Stdio};
+   |                    ^^^^^^^  ^^^^^
+
+warning: unused imports: `Arc` and `Mutex`
+  --> src/runtime/sandbox.rs:11:17
+   |
+11 | use std::sync::{Arc, Mutex};
+   |                 ^^^  ^^^^^
+
+warning: unused imports: `Duration` and `Instant`
+  --> src/runtime/sandbox.rs:12:17
+   |
+12 | use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+   |                 ^^^^^^^^  ^^^^^^^
+
+warning: unused import: `self`
+ --> src/runtime/process.rs:4:19
+  |
+4 | use crate::json::{self, Json};
+  |                   ^^^^
+
+warning: unused import: `std::fs`
+ --> src/runtime/process.rs:6:5
+  |
+6 | use std::fs;
+  |     ^^^^^^^
+
+warning: unused imports: `SocketAddr` and `TcpStream`
+ --> src/runtime/process.rs:8:16
+  |
+8 | use std::net::{SocketAddr, TcpStream};
+  |                ^^^^^^^^^^  ^^^^^^^^^
+
+warning: unused imports: `SystemTime` and `UNIX_EPOCH`
+  --> src/runtime/process.rs:12:36
+   |
+12 | use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+   |                                    ^^^^^^^^^^  ^^^^^^^^^^
+
+warning: unused import: `std::collections::BTreeMap`
+ --> src/runtime/invoke.rs:5:5
+  |
+5 | use std::collections::BTreeMap;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `Read` and `Write`
+ --> src/runtime/invoke.rs:7:15
+  |
+7 | use std::io::{Read, Write};
+  |               ^^^^  ^^^^^
+
+warning: unused imports: `SocketAddr` and `TcpStream`
+ --> src/runtime/invoke.rs:8:16
+  |
+8 | use std::net::{SocketAddr, TcpStream};
+  |                ^^^^^^^^^^  ^^^^^^^^^
+
+warning: unused import: `PathBuf`
+ --> src/runtime/invoke.rs:9:23
+  |
+9 | use std::path::{Path, PathBuf};
+  |                       ^^^^^^^
+
+warning: unused imports: `Command` and `Stdio`
+  --> src/runtime/invoke.rs:10:20
+   |
+10 | use std::process::{Command, Stdio};
+   |                    ^^^^^^^  ^^^^^
+
+warning: unused imports: `Arc` and `Mutex`
+  --> src/runtime/invoke.rs:11:17
+   |
+11 | use std::sync::{Arc, Mutex};
+   |                 ^^^  ^^^^^
+
+warning: unused imports: `SystemTime` and `UNIX_EPOCH`
+  --> src/runtime/invoke.rs:12:36
+   |
+12 | use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+   |                                    ^^^^^^^^^^  ^^^^^^^^^^
+
+warning: unused import: `std::collections::BTreeMap`
+ --> src/runtime/carriers.rs:5:5
+  |
+5 | use std::collections::BTreeMap;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `std::fs`
+ --> src/runtime/carriers.rs:6:5
+  |
+6 | use std::fs;
+  |     ^^^^^^^
+
+warning: unused import: `PathBuf`
+ --> src/runtime/carriers.rs:9:23
+  |
+9 | use std::path::{Path, PathBuf};
+  |                       ^^^^^^^
+
+warning: unused imports: `Command` and `Stdio`
+  --> src/runtime/carriers.rs:10:20
+   |
+10 | use std::process::{Command, Stdio};
+   |                    ^^^^^^^  ^^^^^
+
+warning: unused imports: `Arc` and `Mutex`
+  --> src/runtime/carriers.rs:11:17
+   |
+11 | use std::sync::{Arc, Mutex};
+   |                 ^^^  ^^^^^
+
+warning: unused imports: `SystemTime` and `UNIX_EPOCH`
+  --> src/runtime/carriers.rs:12:36
+   |
+12 | use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+   |                                    ^^^^^^^^^^  ^^^^^^^^^^
+
+warning: unused import: `self`
+ --> src/runtime/builtin.rs:4:19
+  |
+4 | use crate::json::{self, Json};
+  |                   ^^^^
+
+warning: unused import: `std::collections::BTreeMap`
+ --> src/runtime/builtin.rs:5:5
+  |
+5 | use std::collections::BTreeMap;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `Read` and `Write`
+ --> src/runtime/builtin.rs:7:15
+  |
+7 | use std::io::{Read, Write};
+  |               ^^^^  ^^^^^
+
+warning: unused imports: `SocketAddr` and `TcpStream`
+ --> src/runtime/builtin.rs:8:16
+  |
+8 | use std::net::{SocketAddr, TcpStream};
+  |                ^^^^^^^^^^  ^^^^^^^^^
+
+warning: unused imports: `PathBuf` and `Path`
+ --> src/runtime/builtin.rs:9:17
+  |
+9 | use std::path::{Path, PathBuf};
+  |                 ^^^^  ^^^^^^^
+
+warning: unused imports: `Command` and `Stdio`
+  --> src/runtime/builtin.rs:10:20
+   |
+10 | use std::process::{Command, Stdio};
+   |                    ^^^^^^^  ^^^^^
+
+warning: unused imports: `Arc` and `Mutex`
+  --> src/runtime/builtin.rs:11:17
+   |
+11 | use std::sync::{Arc, Mutex};
+   |                 ^^^  ^^^^^
+
+warning: unused imports: `Duration`, `SystemTime`, and `UNIX_EPOCH`
+  --> src/runtime/builtin.rs:12:17
+   |
+12 | use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+   |                 ^^^^^^^^           ^^^^^^^^^^  ^^^^^^^^^^
+
+warning: unused import: `invoke::*`
+  --> src/runtime.rs:31:5
+   |
+31 | use invoke::*;
+   |     ^^^^^^^^^
+
+warning: `gen-runtime` (lib) generated 56 warnings (run `cargo fix --lib -p gen-runtime` to apply 56 suggestions)
+    Finished `release` profile [optimized] target(s) in 0.01s

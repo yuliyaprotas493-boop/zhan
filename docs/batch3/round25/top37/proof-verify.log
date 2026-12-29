@@ -1,0 +1,19 @@
+{
+  "goal": "g-9676b70273",
+  "trial": "598210e74d9aa05de1174ecce42dd4b2f9fa841296f109a0375cf51a991705a7",
+  "round": 1,
+  "original": "我从成员名册跳到本项目执行成员，想回去看最上面的常设席位又得往上滑半天，能不能在底下点一下就回到名册开头？",
+  "files": [
+    {
+      "path": "src/stage-e-genui/v9/MemberDirectory.tsx",
+      "before": "30564689c0d2e6dbc2c0cabc3cb6c41fb08ca069047dde741b83e5a3cc1e3727",
+      "after": "0e5b18bca16059d01422b1610f3b8372015f74c0916ac666bbd8f4452e71cd42"
+    }
+  ],
+  "reviewSignatures": 1,
+  "historyWaves": 1,
+  "manifest": null,
+  "evidence": "0b4d59545f67fd86cf583d1158fd8caafe1f014884380d174ed49b17d38a417b",
+  "package": "a6ccc41ee82f24b1037bfa2eb435405d613a9aa96467f51496b788ea18ab6749"
+}
+已核对离线记录和交付字节。当前权限、实时账本与本人签收仍须在原工作台核实。

@@ -67,15 +67,14 @@ class GenerativeOrganization(ProposalMixin, SchedulingMixin, LifecycleMixin, Han
     def __init__(self, state_dir, clock=time.time):
         self.store = _Store(state_dir)
         self.clock = clock
-        self._grace = None
 
     # ---- generic transaction
-    def _tx(self, fn):
+    def _tx(self, fn, *, force_dead=False):
         with self.store.locked():
             doc = self.store.load()
             events = []
             now = self.clock()
-            self._reap(doc, events, now)
+            self._reap(doc, events, now, force_dead=force_dead)
             try:
                 out = fn(doc, events, now)
             except OrgError as exc:

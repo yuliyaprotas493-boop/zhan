@@ -1,0 +1,12 @@
+rolldown-vite v7.3.1 building client environment for production...
+transforming...✓ 50 modules transformed.
+rendering chunks...
+computing gzip size...
+../../tmp/tmpwv9i1zwu/dist/stage-e-genui.html                   0.50 kB │ gzip:   0.37 kB
+../../tmp/tmpwv9i1zwu/dist/assets/stage-e-genui-CiiUifrA.css  109.90 kB │ gzip:  18.31 kB
+../../tmp/tmpwv9i1zwu/dist/assets/stage-e-genui-DSk7i8_I.js   354.05 kB │ gzip: 110.31 kB
+✓ built in 243ms
+desktop completed {'owner': '执笔者', 'firstAction': '登记目标原文并固化为工作区输入', 'firstInvocation': 'g-3e45c18dc1.intake.a1', 'receiptCount': 3, 'pending': 0, 'handoffs': 0, 'review': '机器检查通过，独审待核', 'acceptance': '尚无用户签收记录'}
+mobile completed {'owner': '执笔者', 'firstAction': '登记目标原文并固化为工作区输入', 'firstInvocation': 'g-475533e9df.intake.a1', 'receiptCount': 3, 'pending': 0, 'handoffs': 0, 'review': '机器检查通过，独审待核', 'acceptance': '尚无用户签收记录'}
+controlled completed {'owner': '执笔者', 'firstAction': '登记目标原文并固化为工作区输入', 'firstInvocation': 'g-b4562abd1f.intake.a1', 'receiptCount': 1, 'pending': 0, 'handoffs': 1, 'review': '机器检查通过，独审待核', 'acceptance': '尚无用户签收记录'}
+PASS

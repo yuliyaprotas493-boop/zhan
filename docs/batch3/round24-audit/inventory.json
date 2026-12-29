@@ -1,0 +1,782 @@
+{
+  "accepted": false,
+  "objective": "生成项目文件校验清单",
+  "pending": [],
+  "report": "ccf4c05e2999dd5072a5083bc1d42367ca6b1a110a467c5f4b97e386438b50b9  sketch.csv\nfe5cf9f3c0ed8351d02a2d0004bd565cf6c4ed1941a5a049eef218041d10f2d4  入口说明.txt\n969898247901ac3ae15a06f3f3a4dea32c96498d5a989f47545a976a2d70d6fa  展架/上层.txt\n9ac859ae2ab2c69cc861d951097b09b8bafade4a6932a224d389a8d246742df5  展架/中层.txt\n969898247901ac3ae15a06f3f3a4dea32c96498d5a989f47545a976a2d70d6fa  展架/备忘/预留格.txt\n",
+  "requests": [
+    {
+      "request": {
+        "check": {
+          "bundle": {
+            "artifact_digest": "877609762d83772cab1dac033bc735c0b5897b5adfe1b86f7260d804b4134e6a",
+            "candidate_ref": "bc0251797ab8dd2f0433b95747e5e1ee7b2231afdfe6f67b1d90ba81c4cf3dc0",
+            "contract_ref": "54aca70e0c09fd4db209a967e877ce7a05656b4474370094dfe8e7c44b38bea1",
+            "evidence_refs": [
+              "467ce7ba4737d2f2e049e5e772c6cdd05bb839b6adf70d8f04f3de42242a3ff6"
+            ],
+            "history_ref": "11afb5d0cc943cf1a1bb2835912bd035457140962880a13ed344a22668619c50",
+            "manifest_ref": "d242740a5ff26ff6b2523872649f12ca7171b3afea636400b2973d27ce05e073"
+          },
+          "inputs": [
+            {
+              "ref": "abf070f5b868bfb5f04d75dc61baa5f415144d7aa469ca1cfd888f191ab161d9",
+              "sha256": "ccf4c05e2999dd5072a5083bc1d42367ca6b1a110a467c5f4b97e386438b50b9",
+              "size": 28
+            }
+          ],
+          "key": {
+            "attempt_id": "g-ad2e76d865.file-1.a1",
+            "goal_id": "g-ad2e76d865",
+            "invocation_id": "i-32e842ac6b984ecebe6d93d32f097023",
+            "org_id": "org_31dd94e02e1d446682d7b99680d2a2b1",
+            "project_id": "p-a7bbbc7d9609a686531c38e2",
+            "revision": 1,
+            "unit_id": "file-1"
+          },
+          "method": "inventory.python-hashlib.v1",
+          "output_sha256": "229b4ae967f3cf8f47a879c825b038d8ff9b14327fd705935022212933fbdadc",
+          "receipt_sha256": "ddea41cdb69dd0c1a2dcd0bc2b2f2fd35177f757e1f5e3ba5b5365074b9ac688"
+        },
+        "check_ref": "793e3708084aa2560a9f0ddbf8e2eafae3705d312dfc927b6a9f1c262e023d11",
+        "clauses": {
+          "content": {
+            "constraints": [],
+            "text": "核验指定文件及授权操作的输出摘要"
+          }
+        },
+        "output": [
+          "work/g-ad2e76d865/results/1.json"
+        ],
+        "plan_ref": "771da031cd4d04fa30b904e685e37783656cb3303bcd7c8da4362145a0d29f8c",
+        "protocol": "zhan.inventory.approval.v1",
+        "public_key": "0f8c645dcada1280ac0028fbb0fce99d8061fc945352d1ebfee9e03fe298ddf0",
+        "reviewer": {
+          "family": "zhan.local.recompute.v1.inventory",
+          "instance": "review-c17ca22e0aebc6f7853d281471a33563",
+          "member": "mem_independent_r24"
+        },
+        "scope": {
+          "org_id": "org_31dd94e02e1d446682d7b99680d2a2b1",
+          "project_id": "p-a7bbbc7d9609a686531c38e2",
+          "project_root_digest": "24d5a68de3bfe61be8c17e7ca3b68ae0ac947d7bc6ae1506fadc9d8c8d81f0f5"
+        },
+        "signing_means": "I independently verified this exact inventory candidate and approve it. This does not constitute user acceptance."
+      },
+      "signature": "7185f442315e343632f447878630db9e2eb0d23b135b220aed77ba513036577a26c50b2eeebe38be292ab7f4581ec80a1779ee3ae0c2e2fd3468a194ff94610d"
+    },
+    {
+      "request": {
+        "check": {
+          "bundle": {
+            "artifact_digest": "877609762d83772cab1dac033bc735c0b5897b5adfe1b86f7260d804b4134e6a",
+            "candidate_ref": "bc0251797ab8dd2f0433b95747e5e1ee7b2231afdfe6f67b1d90ba81c4cf3dc0",
+            "contract_ref": "54aca70e0c09fd4db209a967e877ce7a05656b4474370094dfe8e7c44b38bea1",
+            "evidence_refs": [
+              "467ce7ba4737d2f2e049e5e772c6cdd05bb839b6adf70d8f04f3de42242a3ff6"
+            ],
+            "history_ref": "b0f9abd51cf489d049628e8f314911a10316009373ffac0719fdaeac5103fd78",
+            "manifest_ref": "d242740a5ff26ff6b2523872649f12ca7171b3afea636400b2973d27ce05e073"
+          },
+          "inputs": [
+            {
+              "ref": "abf070f5b868bfb5f04d75dc61baa5f415144d7aa469ca1cfd888f191ab161d9",
+              "sha256": "ccf4c05e2999dd5072a5083bc1d42367ca6b1a110a467c5f4b97e386438b50b9",
+              "size": 28
+            }
+          ],
+          "key": {
+            "attempt_id": "g-ad2e76d865.file-1.a1",
+            "goal_id": "g-ad2e76d865",
+            "invocation_id": "i-32e842ac6b984ecebe6d93d32f097023",
+            "org_id": "org_31dd94e02e1d446682d7b99680d2a2b1",
+            "project_id": "p-a7bbbc7d9609a686531c38e2",
+            "revision": 1,
+            "unit_id": "file-1"
+          },
+          "method": "inventory.python-hashlib.v1",
+          "output_sha256": "229b4ae967f3cf8f47a879c825b038d8ff9b14327fd705935022212933fbdadc",
+          "receipt_sha256": "ddea41cdb69dd0c1a2dcd0bc2b2f2fd35177f757e1f5e3ba5b5365074b9ac688"
+        },
+        "check_ref": "fd3465de29ea452be8ac0ae93c83946719631872bd0da6e05cad2b93bf6978d8",
+        "clauses": {
+          "content": {
+            "constraints": [],
+            "text": "核验指定文件及授权操作的输出摘要"
+          }
+        },
+        "output": [
+          "work/g-ad2e76d865/results/1.json"
+        ],
+        "plan_ref": "771da031cd4d04fa30b904e685e37783656cb3303bcd7c8da4362145a0d29f8c",
+        "protocol": "zhan.inventory.approval.v1",
+        "public_key": "0f8c645dcada1280ac0028fbb0fce99d8061fc945352d1ebfee9e03fe298ddf0",
+        "reviewer": {
+          "family": "zhan.local.recompute.v1.inventory",
+          "instance": "review-c17ca22e0aebc6f7853d281471a33563",
+          "member": "mem_independent_r24"
+        },
+        "scope": {
+          "org_id": "org_31dd94e02e1d446682d7b99680d2a2b1",
+          "project_id": "p-a7bbbc7d9609a686531c38e2",
+          "project_root_digest": "24d5a68de3bfe61be8c17e7ca3b68ae0ac947d7bc6ae1506fadc9d8c8d81f0f5"
+        },
+        "signing_means": "I independently verified this exact inventory candidate and approve it. This does not constitute user acceptance."
+      },
+      "signature": "64d1390574a779f345f1ae35ab645687dda67c138a2b2bd6311b432fcc05c6775c059c1c65ab2a3eedf6bc6437b854b37505263c277d9adcb585c7de0087c80f"
+    },
+    {
+      "request": {
+        "check": {
+          "bundle": {
+            "artifact_digest": "f166015595207915b2ec5fa6e7310dd8370e60ea32e83c92f07179a7eb139886",
+            "candidate_ref": "d00c79f8176889edccc965a1e0ca633c21e54dacd1baadfa025898d1e874d2e2",
+            "contract_ref": "f0b3f80498d2c84b3bf2462cc5a83632ec8ae019bc91faa8fea933d0af474f69",
+            "evidence_refs": [
+              "4f9367e8013a69c8d64cac82ca1f0e99609e0225f9003c244b7e8c11e2518e4d"
+            ],
+            "history_ref": "11afb5d0cc943cf1a1bb2835912bd035457140962880a13ed344a22668619c50",
+            "manifest_ref": "95504eb0a725d557ec3eec97c355e99c900c177c0c29d144309e06ceace940b9"
+          },
+          "inputs": [
+            {
+              "ref": "7ec2eca0b0a3a796e1451c2981ccdf79384fb13c480b65698124d88c46c01e35",
+              "sha256": "fe5cf9f3c0ed8351d02a2d0004bd565cf6c4ed1941a5a049eef218041d10f2d4",
+              "size": 40
+            }
+          ],
+          "key": {
+            "attempt_id": "g-ad2e76d865.file-2.a1",
+            "goal_id": "g-ad2e76d865",
+            "invocation_id": "i-6f3c0123d028431db230a2fcfeddde6b",
+            "org_id": "org_31dd94e02e1d446682d7b99680d2a2b1",
+            "project_id": "p-a7bbbc7d9609a686531c38e2",
+            "revision": 1,
+            "unit_id": "file-2"
+          },
+          "method": "inventory.python-hashlib.v1",
+          "output_sha256": "e37ceb14cfc767e263c5a54008aed034ccee1a8450ee77dd9bf4b3bbad8c3871",
+          "receipt_sha256": "79eb8ec6dbe65b567e5eea65706c6f667873accb78863cfd4491ab925ac85509"
+        },
+        "check_ref": "3d3f94b4fa1a719f0ed2005b3057aa8d6b475fb6bfdb20ac604a39beb9d10796",
+        "clauses": {
+          "content": {
+            "constraints": [],
+            "text": "核验指定文件及授权操作的输出摘要"
+          }
+        },
+        "output": [
+          "work/g-ad2e76d865/results/2.json"
+        ],
+        "plan_ref": "771da031cd4d04fa30b904e685e37783656cb3303bcd7c8da4362145a0d29f8c",
+        "protocol": "zhan.inventory.approval.v1",
+        "public_key": "0f8c645dcada1280ac0028fbb0fce99d8061fc945352d1ebfee9e03fe298ddf0",
+        "reviewer": {
+          "family": "zhan.local.recompute.v1.inventory",
+          "instance": "review-c17ca22e0aebc6f7853d281471a33563",
+          "member": "mem_independent_r24"
+        },
+        "scope": {
+          "org_id": "org_31dd94e02e1d446682d7b99680d2a2b1",
+          "project_id": "p-a7bbbc7d9609a686531c38e2",
+          "project_root_digest": "24d5a68de3bfe61be8c17e7ca3b68ae0ac947d7bc6ae1506fadc9d8c8d81f0f5"
+        },
+        "signing_means": "I independently verified this exact inventory candidate and approve it. This does not constitute user acceptance."
+      },
+      "signature": "8b88c66c5cbc64a14aee40800b1e25232faf1b269bb580c9d5dd588089b4067a174e9487642c943e6440a311915ba6bec1f4673b7007c9d5f49493c0f1908505"
+    },
+    {
+      "request": {
+        "check": {
+          "bundle": {
+            "artifact_digest": "f166015595207915b2ec5fa6e7310dd8370e60ea32e83c92f07179a7eb139886",
+            "candidate_ref": "d00c79f8176889edccc965a1e0ca633c21e54dacd1baadfa025898d1e874d2e2",
+            "contract_ref": "f0b3f80498d2c84b3bf2462cc5a83632ec8ae019bc91faa8fea933d0af474f69",
+            "evidence_refs": [
+              "4f9367e8013a69c8d64cac82ca1f0e99609e0225f9003c244b7e8c11e2518e4d"
+            ],
+            "history_ref": "b0f9abd51cf489d049628e8f314911a10316009373ffac0719fdaeac5103fd78",
+            "manifest_ref": "95504eb0a725d557ec3eec97c355e99c900c177c0c29d144309e06ceace940b9"
+          },
+          "inputs": [
+            {
+              "ref": "7ec2eca0b0a3a796e1451c2981ccdf79384fb13c480b65698124d88c46c01e35",
+              "sha256": "fe5cf9f3c0ed8351d02a2d0004bd565cf6c4ed1941a5a049eef218041d10f2d4",
+              "size": 40
+            }
+          ],
+          "key": {
+            "attempt_id": "g-ad2e76d865.file-2.a1",
+            "goal_id": "g-ad2e76d865",
+            "invocation_id": "i-6f3c0123d028431db230a2fcfeddde6b",
+            "org_id": "org_31dd94e02e1d446682d7b99680d2a2b1",
+            "project_id": "p-a7bbbc7d9609a686531c38e2",
+            "revision": 1,
+            "unit_id": "file-2"
+          },
+          "method": "inventory.python-hashlib.v1",
+          "output_sha256": "e37ceb14cfc767e263c5a54008aed034ccee1a8450ee77dd9bf4b3bbad8c3871",
+          "receipt_sha256": "79eb8ec6dbe65b567e5eea65706c6f667873accb78863cfd4491ab925ac85509"
+        },
+        "check_ref": "5692a2f5def53f8ed3fee06c1184d57cc9ca64d5ce638e8c4f003ca61e8fbe37",
+        "clauses": {
+          "content": {
+            "constraints": [],
+            "text": "核验指定文件及授权操作的输出摘要"
+          }
+        },
+        "output": [
+          "work/g-ad2e76d865/results/2.json"
+        ],
+        "plan_ref": "771da031cd4d04fa30b904e685e37783656cb3303bcd7c8da4362145a0d29f8c",
+        "protocol": "zhan.inventory.approval.v1",
+        "public_key": "0f8c645dcada1280ac0028fbb0fce99d8061fc945352d1ebfee9e03fe298ddf0",
+        "reviewer": {
+          "family": "zhan.local.recompute.v1.inventory",
+          "instance": "review-c17ca22e0aebc6f7853d281471a33563",
+          "member": "mem_independent_r24"
+        },
+        "scope": {
+          "org_id": "org_31dd94e02e1d446682d7b99680d2a2b1",
+          "project_id": "p-a7bbbc7d9609a686531c38e2",
+          "project_root_digest": "24d5a68de3bfe61be8c17e7ca3b68ae0ac947d7bc6ae1506fadc9d8c8d81f0f5"
+        },
+        "signing_means": "I independently verified this exact inventory candidate and approve it. This does not constitute user acceptance."
+      },
+      "signature": "f246c03256b224ba79ae6befe3e4ce402a650493400cd1b020dc12b54fc7144ef65512c85e0218d259c0632a873467326695b2168fd3f7771cfe34884adf2204"
+    },
+    {
+      "request": {
+        "check": {
+          "bundle": {
+            "artifact_digest": "f4c59f43fd15f325a22c2732372b225c749f24386e134590abfa4313f2e09978",
+            "candidate_ref": "4655f13c4b4a06e11d7408e0f5509662d18448f1587d09badaaf4ea8e3ef552c",
+            "contract_ref": "0a333179c28022116f29dfdeac89510c79018f36587f67584c995380197fedec",
+            "evidence_refs": [
+              "14576344935ab610680be217a2efb239015ba49f4184c3db4a4faac42c0b6f4c"
+            ],
+            "history_ref": "11afb5d0cc943cf1a1bb2835912bd035457140962880a13ed344a22668619c50",
+            "manifest_ref": "62bbc9fd90cca87ca036860a71ddfddfc77e8206a7f601c765d467933c69c5e6"
+          },
+          "inputs": [
+            {
+              "ref": "de99020e644def63dc0490e273e177e48aeb25fafe63cb35dba5686469f9f137",
+              "sha256": "969898247901ac3ae15a06f3f3a4dea32c96498d5a989f47545a976a2d70d6fa",
+              "size": 40
+            }
+          ],
+          "key": {
+            "attempt_id": "g-ad2e76d865.file-3.a1",
+            "goal_id": "g-ad2e76d865",
+            "invocation_id": "i-bc3ba6195eea4cc095dc56ce5f2c9386",
+            "org_id": "org_31dd94e02e1d446682d7b99680d2a2b1",
+            "project_id": "p-a7bbbc7d9609a686531c38e2",
+            "revision": 1,
+            "unit_id": "file-3"
+          },
+          "method": "inventory.python-hashlib.v1",
+          "output_sha256": "f095f522ebd8bbe81cdb090b7cfe7c6a58776d50bac2ff119be7c76dc604ed0b",
+          "receipt_sha256": "c58a4dfa222e32144b43b869df4c80b906b5efc162a16fcf7f1ce3a3df3a6a14"
+        },
+        "check_ref": "14b0f751966fff327c5cea068c7c0d011a6e22264951e5429c9f38f0945a19cb",
+        "clauses": {
+          "content": {
+            "constraints": [],
+            "text": "核验指定文件及授权操作的输出摘要"
+          }
+        },
+        "output": [
+          "work/g-ad2e76d865/results/3.json"
+        ],
+        "plan_ref": "771da031cd4d04fa30b904e685e37783656cb3303bcd7c8da4362145a0d29f8c",
+        "protocol": "zhan.inventory.approval.v1",
+        "public_key": "0f8c645dcada1280ac0028fbb0fce99d8061fc945352d1ebfee9e03fe298ddf0",
+        "reviewer": {
+          "family": "zhan.local.recompute.v1.inventory",
+          "instance": "review-c17ca22e0aebc6f7853d281471a33563",
+          "member": "mem_independent_r24"
+        },
+        "scope": {
+          "org_id": "org_31dd94e02e1d446682d7b99680d2a2b1",
+          "project_id": "p-a7bbbc7d9609a686531c38e2",
+          "project_root_digest": "24d5a68de3bfe61be8c17e7ca3b68ae0ac947d7bc6ae1506fadc9d8c8d81f0f5"
+        },
+        "signing_means": "I independently verified this exact inventory candidate and approve it. This does not constitute user acceptance."
+      },
+      "signature": "6f66ca93916393efdb61e1a9462c3660780560c05b0b36db5759ad58c1eb6455db54760297560bcd9b98edb2d35ea887ab9f534ec47d77dad422171086914d08"
+    },
+    {
+      "request": {
+        "check": {
+          "bundle": {
+            "artifact_digest": "f4c59f43fd15f325a22c2732372b225c749f24386e134590abfa4313f2e09978",
+            "candidate_ref": "4655f13c4b4a06e11d7408e0f5509662d18448f1587d09badaaf4ea8e3ef552c",
+            "contract_ref": "0a333179c28022116f29dfdeac89510c79018f36587f67584c995380197fedec",
+            "evidence_refs": [
+              "14576344935ab610680be217a2efb239015ba49f4184c3db4a4faac42c0b6f4c"
+            ],
+            "history_ref": "b0f9abd51cf489d049628e8f314911a10316009373ffac0719fdaeac5103fd78",
+            "manifest_ref": "62bbc9fd90cca87ca036860a71ddfddfc77e8206a7f601c765d467933c69c5e6"
+          },
+          "inputs": [
+            {
+              "ref": "de99020e644def63dc0490e273e177e48aeb25fafe63cb35dba5686469f9f137",
+              "sha256": "969898247901ac3ae15a06f3f3a4dea32c96498d5a989f47545a976a2d70d6fa",
+              "size": 40
+            }
+          ],
+          "key": {
+            "attempt_id": "g-ad2e76d865.file-3.a1",
+            "goal_id": "g-ad2e76d865",
+            "invocation_id": "i-bc3ba6195eea4cc095dc56ce5f2c9386",
+            "org_id": "org_31dd94e02e1d446682d7b99680d2a2b1",
+            "project_id": "p-a7bbbc7d9609a686531c38e2",
+            "revision": 1,
+            "unit_id": "file-3"
+          },
+          "method": "inventory.python-hashlib.v1",
+          "output_sha256": "f095f522ebd8bbe81cdb090b7cfe7c6a58776d50bac2ff119be7c76dc604ed0b",
+          "receipt_sha256": "c58a4dfa222e32144b43b869df4c80b906b5efc162a16fcf7f1ce3a3df3a6a14"
+        },
+        "check_ref": "cd8e8d792eaa7d0ca90f38d93aa7f0531455c2094777fc699291752639c30bf6",
+        "clauses": {
+          "content": {
+            "constraints": [],
+            "text": "核验指定文件及授权操作的输出摘要"
+          }
+        },
+        "output": [
+          "work/g-ad2e76d865/results/3.json"
+        ],
+        "plan_ref": "771da031cd4d04fa30b904e685e37783656cb3303bcd7c8da4362145a0d29f8c",
+        "protocol": "zhan.inventory.approval.v1",
+        "public_key": "0f8c645dcada1280ac0028fbb0fce99d8061fc945352d1ebfee9e03fe298ddf0",
+        "reviewer": {
+          "family": "zhan.local.recompute.v1.inventory",
+          "instance": "review-c17ca22e0aebc6f7853d281471a33563",
+          "member": "mem_independent_r24"
+        },
+        "scope": {
+          "org_id": "org_31dd94e02e1d446682d7b99680d2a2b1",
+          "project_id": "p-a7bbbc7d9609a686531c38e2",
+          "project_root_digest": "24d5a68de3bfe61be8c17e7ca3b68ae0ac947d7bc6ae1506fadc9d8c8d81f0f5"
+        },
+        "signing_means": "I independently verified this exact inventory candidate and approve it. This does not constitute user acceptance."
+      },
+      "signature": "8fd06cf3667415968407b9519b210657391ed9765a07b052530f2eee153ddcd174f988f901f906ccf32068c694dcf062ffc151069a4cf509931f61b9aec07800"
+    },
+    {
+      "request": {
+        "check": {
+          "bundle": {
+            "artifact_digest": "7fcb44eb6eefa3877e8bee65b5950c5690ab888e3f00f884516bec8da12fee22",
+            "candidate_ref": "c8f9c36c962980500203b20a575f5a6bc1758d00f4abeebf8615cf1d0c859568",
+            "contract_ref": "fee841192ed057f0facc9146fc9047f452e81b318c6c8364148c0a688fb4a3d2",
+            "evidence_refs": [
+              "fdd583455c7696e61d323816fec60c1c9a818267bcd27a74d0222c516ac43879"
+            ],
+            "history_ref": "11afb5d0cc943cf1a1bb2835912bd035457140962880a13ed344a22668619c50",
+            "manifest_ref": "1b894e363ef21935f4d2c140657bb570dac2c742d02d8835ffb48470b5ae04f4"
+          },
+          "inputs": [
+            {
+              "ref": "b4f81b1361e24cfe401774eb37c967675e03c2aa2d80bf40a765ec78cac14124",
+              "sha256": "9ac859ae2ab2c69cc861d951097b09b8bafade4a6932a224d389a8d246742df5",
+              "size": 40
+            }
+          ],
+          "key": {
+            "attempt_id": "g-ad2e76d865.file-4.a1",
+            "goal_id": "g-ad2e76d865",
+            "invocation_id": "i-b5e0664d2a1346a5bf1c30491e6a44a4",
+            "org_id": "org_31dd94e02e1d446682d7b99680d2a2b1",
+            "project_id": "p-a7bbbc7d9609a686531c38e2",
+            "revision": 1,
+            "unit_id": "file-4"
+          },
+          "method": "inventory.python-hashlib.v1",
+          "output_sha256": "e4b53e3b9376b115fd5b0efb8bb2561bd21c52c9210959951dd6379727f396c0",
+          "receipt_sha256": "0a45852a121da711e0d0c574c7d7dd0646a402862e9ae8bbf43350ee503c9fa0"
+        },
+        "check_ref": "1366cf1797fc9c01b82c01f82039ce7995a6eac670420d66a06e8623497ee0fb",
+        "clauses": {
+          "content": {
+            "constraints": [],
+            "text": "核验指定文件及授权操作的输出摘要"
+          }
+        },
+        "output": [
+          "work/g-ad2e76d865/results/4.json"
+        ],
+        "plan_ref": "771da031cd4d04fa30b904e685e37783656cb3303bcd7c8da4362145a0d29f8c",
+        "protocol": "zhan.inventory.approval.v1",
+        "public_key": "0f8c645dcada1280ac0028fbb0fce99d8061fc945352d1ebfee9e03fe298ddf0",
+        "reviewer": {
+          "family": "zhan.local.recompute.v1.inventory",
+          "instance": "review-c17ca22e0aebc6f7853d281471a33563",
+          "member": "mem_independent_r24"
+        },
+        "scope": {
+          "org_id": "org_31dd94e02e1d446682d7b99680d2a2b1",
+          "project_id": "p-a7bbbc7d9609a686531c38e2",
+          "project_root_digest": "24d5a68de3bfe61be8c17e7ca3b68ae0ac947d7bc6ae1506fadc9d8c8d81f0f5"
+        },
+        "signing_means": "I independently verified this exact inventory candidate and approve it. This does not constitute user acceptance."
+      },
+      "signature": "8b70d5c15e94ddf9c6a4c037c3c76a575ffc42ec738ce73168247d00a9afbee4831d0680557e1125fffe143a978e1002eaefe3c6e114b3c0a3d1f85d98716a03"
+    },
+    {
+      "request": {
+        "check": {
+          "bundle": {
+            "artifact_digest": "7fcb44eb6eefa3877e8bee65b5950c5690ab888e3f00f884516bec8da12fee22",
+            "candidate_ref": "c8f9c36c962980500203b20a575f5a6bc1758d00f4abeebf8615cf1d0c859568",
+            "contract_ref": "fee841192ed057f0facc9146fc9047f452e81b318c6c8364148c0a688fb4a3d2",
+            "evidence_refs": [
+              "fdd583455c7696e61d323816fec60c1c9a818267bcd27a74d0222c516ac43879"
+            ],
+            "history_ref": "b0f9abd51cf489d049628e8f314911a10316009373ffac0719fdaeac5103fd78",
+            "manifest_ref": "1b894e363ef21935f4d2c140657bb570dac2c742d02d8835ffb48470b5ae04f4"
+          },
+          "inputs": [
+            {
+              "ref": "b4f81b1361e24cfe401774eb37c967675e03c2aa2d80bf40a765ec78cac14124",
+              "sha256": "9ac859ae2ab2c69cc861d951097b09b8bafade4a6932a224d389a8d246742df5",
+              "size": 40
+            }
+          ],
+          "key": {
+            "attempt_id": "g-ad2e76d865.file-4.a1",
+            "goal_id": "g-ad2e76d865",
+            "invocation_id": "i-b5e0664d2a1346a5bf1c30491e6a44a4",
+            "org_id": "org_31dd94e02e1d446682d7b99680d2a2b1",
+            "project_id": "p-a7bbbc7d9609a686531c38e2",
+            "revision": 1,
+            "unit_id": "file-4"
+          },
+          "method": "inventory.python-hashlib.v1",
+          "output_sha256": "e4b53e3b9376b115fd5b0efb8bb2561bd21c52c9210959951dd6379727f396c0",
+          "receipt_sha256": "0a45852a121da711e0d0c574c7d7dd0646a402862e9ae8bbf43350ee503c9fa0"
+        },
+        "check_ref": "043c36bca5afd99466891e2e41ee51bab711c99ef296cf0b06cad12f02410bbd",
+        "clauses": {
+          "content": {
+            "constraints": [],
+            "text": "核验指定文件及授权操作的输出摘要"
+          }
+        },
+        "output": [
+          "work/g-ad2e76d865/results/4.json"
+        ],
+        "plan_ref": "771da031cd4d04fa30b904e685e37783656cb3303bcd7c8da4362145a0d29f8c",
+        "protocol": "zhan.inventory.approval.v1",
+        "public_key": "0f8c645dcada1280ac0028fbb0fce99d8061fc945352d1ebfee9e03fe298ddf0",
+        "reviewer": {
+          "family": "zhan.local.recompute.v1.inventory",
+          "instance": "review-c17ca22e0aebc6f7853d281471a33563",
+          "member": "mem_independent_r24"
+        },
+        "scope": {
+          "org_id": "org_31dd94e02e1d446682d7b99680d2a2b1",
+          "project_id": "p-a7bbbc7d9609a686531c38e2",
+          "project_root_digest": "24d5a68de3bfe61be8c17e7ca3b68ae0ac947d7bc6ae1506fadc9d8c8d81f0f5"
+        },
+        "signing_means": "I independently verified this exact inventory candidate and approve it. This does not constitute user acceptance."
+      },
+      "signature": "d7457c37b1de6498d9e60d790e1a22276be9bcce1f279e46124fe975af8e797e28d69b302b2370f9637cea38ee1766fbdf32f4d539fd201d19c662a623e26d06"
+    },
+    {
+      "request": {
+        "check": {
+          "bundle": {
+            "artifact_digest": "cbd25f6239bc107de62e245e20743c65f9467c5de2613bab7d741b269023524f",
+            "candidate_ref": "4e2396383b3f1a00fba655a44b54dc496dc50332697821031a7ca9abf1331eec",
+            "contract_ref": "f08af4dfd654f317f10e986b989f09ec7bb436238128cd21275c00f80a6253b3",
+            "evidence_refs": [
+              "9e68e9784b183dcf401ddf182f78826b8ea176bfcf7253ae153901a867bdd908"
+            ],
+            "history_ref": "11afb5d0cc943cf1a1bb2835912bd035457140962880a13ed344a22668619c50",
+            "manifest_ref": "822315355b6f18fd6c0821b33906da49afc9045488f02ebca4b034ddd951c113"
+          },
+          "inputs": [
+            {
+              "ref": "384afbfafede5c6c9a01da00af298d37aaffc9a3df03e614a0818e23db637edb",
+              "sha256": "969898247901ac3ae15a06f3f3a4dea32c96498d5a989f47545a976a2d70d6fa",
+              "size": 40
+            }
+          ],
+          "key": {
+            "attempt_id": "g-ad2e76d865.file-5.a1",
+            "goal_id": "g-ad2e76d865",
+            "invocation_id": "i-5efdd1d366da4759a9448b216e9ba30c",
+            "org_id": "org_31dd94e02e1d446682d7b99680d2a2b1",
+            "project_id": "p-a7bbbc7d9609a686531c38e2",
+            "revision": 1,
+            "unit_id": "file-5"
+          },
+          "method": "inventory.python-hashlib.v1",
+          "output_sha256": "f095f522ebd8bbe81cdb090b7cfe7c6a58776d50bac2ff119be7c76dc604ed0b",
+          "receipt_sha256": "cd93255609d71661f5473fffde48e2362341f3b86542dfb1e0db949d5fc5c85f"
+        },
+        "check_ref": "1878bc07e498f6116d497693cfb56e89239020d5f491aae6fa385ad35b66f922",
+        "clauses": {
+          "content": {
+            "constraints": [],
+            "text": "核验指定文件及授权操作的输出摘要"
+          }
+        },
+        "output": [
+          "work/g-ad2e76d865/results/5.json"
+        ],
+        "plan_ref": "771da031cd4d04fa30b904e685e37783656cb3303bcd7c8da4362145a0d29f8c",
+        "protocol": "zhan.inventory.approval.v1",
+        "public_key": "0f8c645dcada1280ac0028fbb0fce99d8061fc945352d1ebfee9e03fe298ddf0",
+        "reviewer": {
+          "family": "zhan.local.recompute.v1.inventory",
+          "instance": "review-c17ca22e0aebc6f7853d281471a33563",
+          "member": "mem_independent_r24"
+        },
+        "scope": {
+          "org_id": "org_31dd94e02e1d446682d7b99680d2a2b1",
+          "project_id": "p-a7bbbc7d9609a686531c38e2",
+          "project_root_digest": "24d5a68de3bfe61be8c17e7ca3b68ae0ac947d7bc6ae1506fadc9d8c8d81f0f5"
+        },
+        "signing_means": "I independently verified this exact inventory candidate and approve it. This does not constitute user acceptance."
+      },
+      "signature": "13ea1799b296e2ccef2773bb7060d190e8bffb1df315a9b110ae55723adb5b408c1663b30c30558124f661ac7c85e7e40ad093c8b2b731faea06a988f53b6608"
+    },
+    {
+      "request": {
+        "check": {
+          "bundle": {
+            "artifact_digest": "cbd25f6239bc107de62e245e20743c65f9467c5de2613bab7d741b269023524f",
+            "candidate_ref": "4e2396383b3f1a00fba655a44b54dc496dc50332697821031a7ca9abf1331eec",
+            "contract_ref": "f08af4dfd654f317f10e986b989f09ec7bb436238128cd21275c00f80a6253b3",
+            "evidence_refs": [
+              "9e68e9784b183dcf401ddf182f78826b8ea176bfcf7253ae153901a867bdd908"
+            ],
+            "history_ref": "b0f9abd51cf489d049628e8f314911a10316009373ffac0719fdaeac5103fd78",
+            "manifest_ref": "822315355b6f18fd6c0821b33906da49afc9045488f02ebca4b034ddd951c113"
+          },
+          "inputs": [
+            {
+              "ref": "384afbfafede5c6c9a01da00af298d37aaffc9a3df03e614a0818e23db637edb",
+              "sha256": "969898247901ac3ae15a06f3f3a4dea32c96498d5a989f47545a976a2d70d6fa",
+              "size": 40
+            }
+          ],
+          "key": {
+            "attempt_id": "g-ad2e76d865.file-5.a1",
+            "goal_id": "g-ad2e76d865",
+            "invocation_id": "i-5efdd1d366da4759a9448b216e9ba30c",
+            "org_id": "org_31dd94e02e1d446682d7b99680d2a2b1",
+            "project_id": "p-a7bbbc7d9609a686531c38e2",
+            "revision": 1,
+            "unit_id": "file-5"
+          },
+          "method": "inventory.python-hashlib.v1",
+          "output_sha256": "f095f522ebd8bbe81cdb090b7cfe7c6a58776d50bac2ff119be7c76dc604ed0b",
+          "receipt_sha256": "cd93255609d71661f5473fffde48e2362341f3b86542dfb1e0db949d5fc5c85f"
+        },
+        "check_ref": "acd6ef00a9d1e9680a520f4cde191890a5576cbc82cfac03b020a020d6274ffb",
+        "clauses": {
+          "content": {
+            "constraints": [],
+            "text": "核验指定文件及授权操作的输出摘要"
+          }
+        },
+        "output": [
+          "work/g-ad2e76d865/results/5.json"
+        ],
+        "plan_ref": "771da031cd4d04fa30b904e685e37783656cb3303bcd7c8da4362145a0d29f8c",
+        "protocol": "zhan.inventory.approval.v1",
+        "public_key": "0f8c645dcada1280ac0028fbb0fce99d8061fc945352d1ebfee9e03fe298ddf0",
+        "reviewer": {
+          "family": "zhan.local.recompute.v1.inventory",
+          "instance": "review-c17ca22e0aebc6f7853d281471a33563",
+          "member": "mem_independent_r24"
+        },
+        "scope": {
+          "org_id": "org_31dd94e02e1d446682d7b99680d2a2b1",
+          "project_id": "p-a7bbbc7d9609a686531c38e2",
+          "project_root_digest": "24d5a68de3bfe61be8c17e7ca3b68ae0ac947d7bc6ae1506fadc9d8c8d81f0f5"
+        },
+        "signing_means": "I independently verified this exact inventory candidate and approve it. This does not constitute user acceptance."
+      },
+      "signature": "a677bb9668cfbe97f4071047a387460275280997989d85b6bd63b267ca2a4f127de9c2e146ce565a66b937670761951cafd05da81099465569e6557ccacd2b01"
+    },
+    {
+      "request": {
+        "check": {
+          "bundle": {
+            "artifact_digest": "6a195d58562cfe3fbddcb0bce2b2384562c6c80573ccc880409fc756682206e6",
+            "candidate_ref": "d0b5b45203c518bcdd9d1b7309ee6924a67a6f1475cd5c9822b45bb2fd48cce0",
+            "contract_ref": "166230ae3fc04b7f6f704bbcfccf2e44846ba586fad6a8b31bbc82194c1c89b6",
+            "evidence_refs": [
+              "5b99d23492de12a203087fc0002dcf7934acd63e886d10bebb37c95daca2f30a"
+            ],
+            "history_ref": "b0f9abd51cf489d049628e8f314911a10316009373ffac0719fdaeac5103fd78",
+            "manifest_ref": "7fbee7278bde4ac832cdce2fd9790412f590ba69505a2dfec30cdc640cdba313"
+          },
+          "inputs": [
+            {
+              "ref": "abf070f5b868bfb5f04d75dc61baa5f415144d7aa469ca1cfd888f191ab161d9",
+              "sha256": "ccf4c05e2999dd5072a5083bc1d42367ca6b1a110a467c5f4b97e386438b50b9",
+              "size": 28
+            },
+            {
+              "ref": "7ec2eca0b0a3a796e1451c2981ccdf79384fb13c480b65698124d88c46c01e35",
+              "sha256": "fe5cf9f3c0ed8351d02a2d0004bd565cf6c4ed1941a5a049eef218041d10f2d4",
+              "size": 40
+            },
+            {
+              "ref": "de99020e644def63dc0490e273e177e48aeb25fafe63cb35dba5686469f9f137",
+              "sha256": "969898247901ac3ae15a06f3f3a4dea32c96498d5a989f47545a976a2d70d6fa",
+              "size": 40
+            },
+            {
+              "ref": "b4f81b1361e24cfe401774eb37c967675e03c2aa2d80bf40a765ec78cac14124",
+              "sha256": "9ac859ae2ab2c69cc861d951097b09b8bafade4a6932a224d389a8d246742df5",
+              "size": 40
+            },
+            {
+              "ref": "384afbfafede5c6c9a01da00af298d37aaffc9a3df03e614a0818e23db637edb",
+              "sha256": "969898247901ac3ae15a06f3f3a4dea32c96498d5a989f47545a976a2d70d6fa",
+              "size": 40
+            }
+          ],
+          "key": {
+            "attempt_id": "g-ad2e76d865.index.a1",
+            "goal_id": "g-ad2e76d865",
+            "invocation_id": "i-2005630b59844a9688c464b3b0f314c3",
+            "org_id": "org_31dd94e02e1d446682d7b99680d2a2b1",
+            "project_id": "p-a7bbbc7d9609a686531c38e2",
+            "revision": 1,
+            "unit_id": "index"
+          },
+          "method": "inventory.python-hashlib.v1",
+          "output_sha256": "6e28d3415b2f18b9aa9bdd414c8b309183322c62c41ef1b3b6ce0b5908d3270c",
+          "receipt_sha256": "adf59534b3d552379dcfc3f77acb2d2ad274f4644dc4a96968065e76f01be913"
+        },
+        "check_ref": "38a64325ced1269209914acf86d0bb425fc9a3a1f387cd5d881609ec17b5bd00",
+        "clauses": {
+          "content": {
+            "constraints": [],
+            "text": "核验指定文件及授权操作的输出摘要"
+          }
+        },
+        "output": [
+          "work/g-ad2e76d865/SHA256SUMS"
+        ],
+        "plan_ref": "771da031cd4d04fa30b904e685e37783656cb3303bcd7c8da4362145a0d29f8c",
+        "protocol": "zhan.inventory.approval.v1",
+        "public_key": "0f8c645dcada1280ac0028fbb0fce99d8061fc945352d1ebfee9e03fe298ddf0",
+        "reviewer": {
+          "family": "zhan.local.recompute.v1.inventory",
+          "instance": "review-c17ca22e0aebc6f7853d281471a33563",
+          "member": "mem_independent_r24"
+        },
+        "scope": {
+          "org_id": "org_31dd94e02e1d446682d7b99680d2a2b1",
+          "project_id": "p-a7bbbc7d9609a686531c38e2",
+          "project_root_digest": "24d5a68de3bfe61be8c17e7ca3b68ae0ac947d7bc6ae1506fadc9d8c8d81f0f5"
+        },
+        "signing_means": "I independently verified this exact inventory candidate and approve it. This does not constitute user acceptance."
+      },
+      "signature": "26ed41e5466e0b1182ec422beebd7a2613a5f47e3e05350a06c47103227ac5dbf7370c3643b0f23fb7896d37e21b0a4a25938d56892bc88b1824be6d5bfd5205"
+    }
+  ],
+  "settlement": {
+    "conflicts": 0,
+    "entries": [
+      {
+        "goal": "g-ad2e76d865",
+        "invocation": "i-2005630b59844a9688c464b3b0f314c3",
+        "receipt": "adf59534b3d552379dcfc3f77acb2d2ad274f4644dc4a96968065e76f01be913",
+        "steps": 1,
+        "unit": "index"
+      },
+      {
+        "goal": "g-ad2e76d865",
+        "invocation": "i-32e842ac6b984ecebe6d93d32f097023",
+        "receipt": "ddea41cdb69dd0c1a2dcd0bc2b2f2fd35177f757e1f5e3ba5b5365074b9ac688",
+        "steps": 1,
+        "unit": "file-1"
+      },
+      {
+        "goal": "g-ad2e76d865",
+        "invocation": "i-5efdd1d366da4759a9448b216e9ba30c",
+        "receipt": "cd93255609d71661f5473fffde48e2362341f3b86542dfb1e0db949d5fc5c85f",
+        "steps": 1,
+        "unit": "file-5"
+      },
+      {
+        "goal": "g-ad2e76d865",
+        "invocation": "i-6f3c0123d028431db230a2fcfeddde6b",
+        "receipt": "79eb8ec6dbe65b567e5eea65706c6f667873accb78863cfd4491ab925ac85509",
+        "steps": 1,
+        "unit": "file-2"
+      },
+      {
+        "goal": "g-ad2e76d865",
+        "invocation": "i-b5e0664d2a1346a5bf1c30491e6a44a4",
+        "receipt": "0a45852a121da711e0d0c574c7d7dd0646a402862e9ae8bbf43350ee503c9fa0",
+        "steps": 1,
+        "unit": "file-4"
+      },
+      {
+        "goal": "g-ad2e76d865",
+        "invocation": "i-bc3ba6195eea4cc095dc56ce5f2c9386",
+        "receipt": "c58a4dfa222e32144b43b869df4c80b906b5efc162a16fcf7f1ce3a3df3a6a14",
+        "steps": 1,
+        "unit": "file-3"
+      }
+    ],
+    "settled": 6,
+    "steps": 6,
+    "tokens": 0,
+    "unknown": 0
+  },
+  "sources": {
+    "sketch.csv": "row,label\n1,青柠\n2,槐叶\n",
+    "入口说明.txt": "纸船展架演练，小样共三层。\n",
+    "展架/上层.txt": "留出一格空位，供下次换展。\n",
+    "展架/中层.txt": "留出两格空位，供下次换展。\n",
+    "展架/备忘/预留格.txt": "留出一格空位，供下次换展。\n"
+  },
+  "status": "completed",
+  "verification": {
+    "automaticDeliveryCheck": true,
+    "integrity_passed": true,
+    "task_passed": true,
+    "verdict": "PASS",
+    "verifiedCapsule": "5a1c98dc74b17843e06f0eb6f524b6d6197c28610f34893e6b34ac502f6c1a62"
+  },
+  "waves": [
+    {
+      "checkedAt": 1798378905,
+      "requested": [
+        "336f87b1759adb612311681bf8179b0b56f3de3243ac4a282d71a0591e0e4bd5",
+        "a08bef73b9f5bbcb8aff179ea8f92f3d0916216410c524778e4b151f6419876e",
+        "a33a14723e8b6d0dc3bb55920c17b9f8d45591c353b80ad41e2ff6e4dadc132a",
+        "b13e8ef91746f9a746b84e0a1e9ef82e974f02fb9ccea03064f155373badda5b",
+        "bce1b823b64fe33b0238eccf58149cf092743b4b208933229c9304a4dc4f42ba"
+      ]
+    },
+    {
+      "checkedAt": 1798378906,
+      "requested": [
+        "1cbfbde6b784c0200b382343d9619de1bcc19ba54a6de045eca060677136ce0c"
+      ]
+    },
+    {
+      "checkedAt": 1798378908,
+      "requested": [
+        "219d21bcbb2762a960038d4e90725734eee1dc31f3199eb3f8f608e88635ff68",
+        "81a5723d0e576e11615c8e0142ec05913c78fe67c484735a3344429de5aeb181",
+        "8df5448d9fc6ea36d2f1f2df96af4546047653e349818beaa9858a2b06d3c884",
+        "9f19bb12e570d27a60d4b985a532bd975de3116ff3d434d137c7b53fa5b7e95b",
+        "fab9b2290279e135c4da95cac8228f9e42f186511255f7cda0b8a368a6c89747"
+      ]
+    }
+  ]
+}

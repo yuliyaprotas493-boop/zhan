@@ -1,0 +1,6 @@
+3 literal pairs round-tripped
+2 free-text instructions were not inferred as rules
+4 malformed pairs rejected
+请保密 as free text / quoted literal True True
+隐藏预览 as free text / quoted literal True True
+保密 as free text / quoted literal True False

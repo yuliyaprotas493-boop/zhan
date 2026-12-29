@@ -1,0 +1,60 @@
+{
+  "goal": "g-ffb565bb6d",
+  "items": [
+    {
+      "check": "45cdf91264dd6414342bd11d7c12ee6fb3014a7bd984f1f46bbb02aa9b40da25",
+      "history": "21a3263118f20e3bfacb5d9289d366775b0b4b899caa4c65d71ab9dbf3f4920c",
+      "output": "work/g-ffb565bb6d/candidate/src/stage-e-genui/v9/ShellChrome.tsx",
+      "outputSHA256": "13d82f0405c327e6e1bb996a7aac48a007acc011156bff336adb3eddd2cb82e6",
+      "replay": "Settled proposal-1-1 decision 181 b488c587518202db7f2b22c4fc833c6c7e27a6d8f70209f08f4c2ba3bda998c5\nSettled proposal-1-2 architecture 1537 5c70ea20f51a338bdc47296a979363f9175b64c07502f566c6eb405e174a99cf\nSettled proposal-1-3 engineering 865 61458cc18482b36c371c47fd4c8a7d31d4b724bc9d74ad4f5d7ecb16f30679bc\nVerified signed trial e4ecd47a05221cbbae43336cb277a3a6da7ff219aab2a110893c4e804a2b8a99 pass 5adbe857a577f2100aa962e7cc2c59c6aee8c8fa74844528e335cb90b984aa1f\nVerified written unit file-1 de35fc8a5333533cda311357a3908d64f574a452844f94df294bd36435df67ce 13d82f0405c327e6e1bb996a7aac48a007acc011156bff336adb3eddd2cb82e6\nVerified written unit file-2 a84c3a2adabae7c145a4fdf15d265269ef7ac19a23f708b291fa301ff00eb9db 2335e92f8def98fc7e197bbb76cf0cfdb9dbcb811ae4c727a2a6df0b2a890b6d\nReconstructed request 19c09c610a768b88e2b36455d0e4c8e06f4d4b6d519ae8b6c2982ce418159645 No signature or acceptance issued.\n",
+      "request": "19c09c610a768b88e2b36455d0e4c8e06f4d4b6d519ae8b6c2982ce418159645",
+      "signatureSHA256": "4458b7e5a19219a78ab6c37df04420b0466ed5aeae3f46fa436de5d066353c2a",
+      "unit": "file-1"
+    },
+    {
+      "check": "0d6761361f5842ff9588b6e4b648c5a230433d4520a5fff80bbe5c5552f1bfab",
+      "history": "d4fd9f49eedb6361a044c0670750175fd5f913dfe3896bb4255a8e5a0ff8c4ef",
+      "output": "work/g-ffb565bb6d/candidate/src/stage-e-genui/v9/useMuseV9State.ts",
+      "outputSHA256": "2335e92f8def98fc7e197bbb76cf0cfdb9dbcb811ae4c727a2a6df0b2a890b6d",
+      "replay": "Settled proposal-1-1 decision 181 b488c587518202db7f2b22c4fc833c6c7e27a6d8f70209f08f4c2ba3bda998c5\nSettled proposal-1-2 architecture 1537 5c70ea20f51a338bdc47296a979363f9175b64c07502f566c6eb405e174a99cf\nSettled proposal-1-3 engineering 865 61458cc18482b36c371c47fd4c8a7d31d4b724bc9d74ad4f5d7ecb16f30679bc\nVerified signed trial e4ecd47a05221cbbae43336cb277a3a6da7ff219aab2a110893c4e804a2b8a99 pass 5adbe857a577f2100aa962e7cc2c59c6aee8c8fa74844528e335cb90b984aa1f\nVerified written unit file-1 de35fc8a5333533cda311357a3908d64f574a452844f94df294bd36435df67ce 13d82f0405c327e6e1bb996a7aac48a007acc011156bff336adb3eddd2cb82e6\nVerified written unit file-2 a84c3a2adabae7c145a4fdf15d265269ef7ac19a23f708b291fa301ff00eb9db 2335e92f8def98fc7e197bbb76cf0cfdb9dbcb811ae4c727a2a6df0b2a890b6d\nVerified written unit index 7eb59e4d974aa92088f4d21523d78aa99b762c3b3b00e273faab200d170cc445 79de91df4f47fd97511eb00c59accdc9ec87026a49e952b54c94f10dbdc3a746\nReconstructed request 53a9efac88908782090b39f915626812d03938ab0d91cc53215de5f42d4b5a2a No signature or acceptance issued.\n",
+      "request": "53a9efac88908782090b39f915626812d03938ab0d91cc53215de5f42d4b5a2a",
+      "signatureSHA256": "e4c8a04417168cdd64373f1b45c62a921bc06056477d57d192eaf22448588607",
+      "unit": "file-2"
+    },
+    {
+      "check": "ac706f8cd44e3be9d059ae74011db7fe05cc8c9371b4f2a6f3f85f7d59d1fadb",
+      "history": "21a3263118f20e3bfacb5d9289d366775b0b4b899caa4c65d71ab9dbf3f4920c",
+      "output": "work/g-ffb565bb6d/candidate/src/stage-e-genui/v9/useMuseV9State.ts",
+      "outputSHA256": "2335e92f8def98fc7e197bbb76cf0cfdb9dbcb811ae4c727a2a6df0b2a890b6d",
+      "replay": "Settled proposal-1-1 decision 181 b488c587518202db7f2b22c4fc833c6c7e27a6d8f70209f08f4c2ba3bda998c5\nSettled proposal-1-2 architecture 1537 5c70ea20f51a338bdc47296a979363f9175b64c07502f566c6eb405e174a99cf\nSettled proposal-1-3 engineering 865 61458cc18482b36c371c47fd4c8a7d31d4b724bc9d74ad4f5d7ecb16f30679bc\nVerified signed trial e4ecd47a05221cbbae43336cb277a3a6da7ff219aab2a110893c4e804a2b8a99 pass 5adbe857a577f2100aa962e7cc2c59c6aee8c8fa74844528e335cb90b984aa1f\nVerified written unit file-1 de35fc8a5333533cda311357a3908d64f574a452844f94df294bd36435df67ce 13d82f0405c327e6e1bb996a7aac48a007acc011156bff336adb3eddd2cb82e6\nVerified written unit file-2 a84c3a2adabae7c145a4fdf15d265269ef7ac19a23f708b291fa301ff00eb9db 2335e92f8def98fc7e197bbb76cf0cfdb9dbcb811ae4c727a2a6df0b2a890b6d\nReconstructed request 560927c93e383ce33e4d6359a7920b69c1c5a27981606f5c9c4f12ec08d4bad6 No signature or acceptance issued.\n",
+      "request": "560927c93e383ce33e4d6359a7920b69c1c5a27981606f5c9c4f12ec08d4bad6",
+      "signatureSHA256": "f122814e29016f356635aa74e0c2bc5f69f6701039bf48a4faa42af3f622b887",
+      "unit": "file-2"
+    },
+    {
+      "check": "38a251b1f6b02b9d5061e2cf310ed136a8133c432dc9da3f657992f2aa367435",
+      "history": "d4fd9f49eedb6361a044c0670750175fd5f913dfe3896bb4255a8e5a0ff8c4ef",
+      "output": "work/g-ffb565bb6d/manifest.json",
+      "outputSHA256": "79de91df4f47fd97511eb00c59accdc9ec87026a49e952b54c94f10dbdc3a746",
+      "replay": "Settled proposal-1-1 decision 181 b488c587518202db7f2b22c4fc833c6c7e27a6d8f70209f08f4c2ba3bda998c5\nSettled proposal-1-2 architecture 1537 5c70ea20f51a338bdc47296a979363f9175b64c07502f566c6eb405e174a99cf\nSettled proposal-1-3 engineering 865 61458cc18482b36c371c47fd4c8a7d31d4b724bc9d74ad4f5d7ecb16f30679bc\nVerified signed trial e4ecd47a05221cbbae43336cb277a3a6da7ff219aab2a110893c4e804a2b8a99 pass 5adbe857a577f2100aa962e7cc2c59c6aee8c8fa74844528e335cb90b984aa1f\nVerified written unit file-1 de35fc8a5333533cda311357a3908d64f574a452844f94df294bd36435df67ce 13d82f0405c327e6e1bb996a7aac48a007acc011156bff336adb3eddd2cb82e6\nVerified written unit file-2 a84c3a2adabae7c145a4fdf15d265269ef7ac19a23f708b291fa301ff00eb9db 2335e92f8def98fc7e197bbb76cf0cfdb9dbcb811ae4c727a2a6df0b2a890b6d\nVerified written unit index 7eb59e4d974aa92088f4d21523d78aa99b762c3b3b00e273faab200d170cc445 79de91df4f47fd97511eb00c59accdc9ec87026a49e952b54c94f10dbdc3a746\nReconstructed request 88ad92a4bcd94be94bfcac87d1565cfa2b63ac9bed791720a33e9cabc1c1433b No signature or acceptance issued.\n",
+      "request": "88ad92a4bcd94be94bfcac87d1565cfa2b63ac9bed791720a33e9cabc1c1433b",
+      "signatureSHA256": "1a61f7206089ea58e9a73a52ebd84317c235184adc4f8d41c14865a2b591c5fc",
+      "unit": "index"
+    },
+    {
+      "check": "ac1450751fb73ef0a4cdee70218ee89f1468292e278c0c859df7a56dca879683",
+      "history": "d4fd9f49eedb6361a044c0670750175fd5f913dfe3896bb4255a8e5a0ff8c4ef",
+      "output": "work/g-ffb565bb6d/candidate/src/stage-e-genui/v9/ShellChrome.tsx",
+      "outputSHA256": "13d82f0405c327e6e1bb996a7aac48a007acc011156bff336adb3eddd2cb82e6",
+      "replay": "Settled proposal-1-1 decision 181 b488c587518202db7f2b22c4fc833c6c7e27a6d8f70209f08f4c2ba3bda998c5\nSettled proposal-1-2 architecture 1537 5c70ea20f51a338bdc47296a979363f9175b64c07502f566c6eb405e174a99cf\nSettled proposal-1-3 engineering 865 61458cc18482b36c371c47fd4c8a7d31d4b724bc9d74ad4f5d7ecb16f30679bc\nVerified signed trial e4ecd47a05221cbbae43336cb277a3a6da7ff219aab2a110893c4e804a2b8a99 pass 5adbe857a577f2100aa962e7cc2c59c6aee8c8fa74844528e335cb90b984aa1f\nVerified written unit file-1 de35fc8a5333533cda311357a3908d64f574a452844f94df294bd36435df67ce 13d82f0405c327e6e1bb996a7aac48a007acc011156bff336adb3eddd2cb82e6\nVerified written unit file-2 a84c3a2adabae7c145a4fdf15d265269ef7ac19a23f708b291fa301ff00eb9db 2335e92f8def98fc7e197bbb76cf0cfdb9dbcb811ae4c727a2a6df0b2a890b6d\nVerified written unit index 7eb59e4d974aa92088f4d21523d78aa99b762c3b3b00e273faab200d170cc445 79de91df4f47fd97511eb00c59accdc9ec87026a49e952b54c94f10dbdc3a746\nReconstructed request bee90fc68f98377e97f76c64dcea4716e6abf1fb41b34363bef860ec6032587b No signature or acceptance issued.\n",
+      "request": "bee90fc68f98377e97f76c64dcea4716e6abf1fb41b34363bef860ec6032587b",
+      "signatureSHA256": "640769565e3e14754ba2f7c3b060837a3ed9347269cf7735d0a63b291f5ad19f",
+      "unit": "file-1"
+    }
+  ],
+  "notes": "逐件审查。两份文件与已测源码字节一致。清单由这两份输出摘要独立构建。第二轮两件仅更新历史及由其派生的检查引用。预签检查日志记录验签前状态，下列每份 64 字节签名均在写入后另行验证。未签用户验收。",
+  "receiptCount": 3,
+  "status": "completed",
+  "trial": "e4ecd47a05221cbbae43336cb277a3a6da7ff219aab2a110893c4e804a2b8a99",
+  "trialEvidence": "5adbe857a577f2100aa962e7cc2c59c6aee8c8fa74844528e335cb90b984aa1f"
+}

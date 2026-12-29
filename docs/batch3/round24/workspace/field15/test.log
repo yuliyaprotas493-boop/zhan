@@ -1,0 +1,54 @@
+- dialog "详情":
+  - text: 我的想法
+  - article:
+    - heading "周末去植物园，还是在家读书？" [level=3]
+    - paragraph: 仅在本项目讨论，未开始执行。
+    - button "修改想法"
+    - button "复制我的想法"
+    - button "隐藏列表预览"
+  - article:
+    - heading "先想清楚这一点" [level=3]
+    - paragraph: 原话里有「周末去植物园」、「在家读书」。可以先把想比较的方向加进来，也可以都不选。
+    - paragraph: 和维持现状相比，哪一点改善值得你以后持续投入？
+    - button "回答这个问题"
+    - paragraph: 如果短期改善难以持续，或中途退出的代价太高，就把维持现状也放回来比较。
+    - paragraph: 本机按你的原话和材料梳理，未做外部调查。
+  - article:
+    - heading "有哪些做法？" [level=3]
+    - button "加入「周末去植物园」"
+    - button "加入「在家读书」"
+    - paragraph: 可以先写一个可能的方向，也可以把维持现状放进来比较。
+    - button "添加做法"
+  - group: 回看最初的愿望与 1 条记录
+  - button "暂时放下"
+  - button "撤回讨论"
+  - button "返回"
+实际剪贴板 '周末去植物园，还是在家读书？'
+- dialog "详情":
+  - text: 我的想法
+  - article:
+    - heading "周三下班接小雨，记得带伞。" [level=3]
+    - paragraph: 仅在本项目讨论，未开始执行。
+    - button "修改想法"
+    - button "复制我的想法"
+    - button "隐藏列表预览"
+  - article:
+    - heading "先想清楚这一点" [level=3]
+    - paragraph: 把提示放在还来得及行动的那一刻。这里只是讨论，没替你设置提醒。
+    - paragraph: 在这之前，有哪件事是你每次一定会做的？
+    - button "回答这个问题"
+    - paragraph: 都不合适也可以，告诉我你想避开什么。
+    - paragraph: 本机按你的原话和材料梳理，未做外部调查。
+  - article:
+    - heading "有哪些做法？" [level=3]
+    - paragraph: 本机想到的例子。点一下只加入比较，不会开始执行。
+    - button "加入「在一定会经过的位置放一张便签」"
+    - button "加入「给自己设一个提前几分钟的手机提醒」"
+    - paragraph: 可以先写一个可能的方向，也可以把维持现状放进来比较。
+    - button "添加做法"
+  - group: 回看最初的愿望与 1 条记录
+  - button "暂时放下"
+  - button "撤回讨论"
+  - button "返回"
+实际剪贴板 '周三下班接小雨，记得带伞。'
+PASS

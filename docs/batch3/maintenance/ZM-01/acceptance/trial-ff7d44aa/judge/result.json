@@ -1,0 +1,70 @@
+{
+  "trial": "ff7d44aa0f682ce0300699523b8a57a2099673ae28767d598471bf2e368ead42",
+  "checks": "6b98ea981bc965e0249a8ff12c8e13b124209370f01aed7fac9190bacad79de5",
+  "engine": "225794cf9ed2f24457896638ef6d3f7ba450aba760e6326dced9e5be26a05eb3",
+  "coverage": [
+    {
+      "first": 1,
+      "last": 36,
+      "files": [
+        "src/stage-e-genui/v9/MemberDirectory.tsx"
+      ]
+    },
+    {
+      "first": 37,
+      "last": 60,
+      "files": [
+        "src/stage-e-genui/v9/MemberDirectory.tsx"
+      ]
+    },
+    {
+      "first": 61,
+      "last": 92,
+      "files": [
+        "src/stage-e-genui/v9/MemberDirectory.tsx",
+        "src/stage-e-genui/v9/membersClient.ts"
+      ]
+    },
+    {
+      "first": 93,
+      "last": 100,
+      "files": [
+        "src/stage-e-genui/v9/membersClient.ts",
+        "src/stage-e-genui/v9/styles/members.css"
+      ]
+    }
+  ],
+  "calls": 4,
+  "maxTotal": 16384,
+  "maxOutput": 256,
+  "paidLimit": 0,
+  "counts": {
+    "prompt": 3743,
+    "completion": 394,
+    "total": 4137
+  },
+  "elapsedMs": 2213866,
+  "reviews": [
+    {
+      "basis": "本片修改了导入语句和变量命名，但未完全符合判据要求。原话中提到的输入片段筛选和清空功能未在修改中体现。",
+      "counterexample": "输入「一席」「核验员」后，原名单中的人只留下姓名包含当前片段的那些，但修改后未实现此功能，无法排除此场景。",
+      "decision": "无法判断"
+    },
+    {
+      "basis": "本片修改了成员目录的筛选逻辑，允许通过输入名字片段来筛选名单，并保留焦点与筛选状态。但未明确说明如何处理跨组匹配和同名不同编号的情况，且未验证清空后是否所有人都能显示。",
+      "counterexample": "若输入「一席」后，跨组匹配的成员未被正确筛选，或同名不同编号的成员被错误保留，将导致筛选逻辑失效。",
+      "decision": "无法判断"
+    },
+    {
+      "basis": "本片修改了成员名册的筛选逻辑，允许直接输入名字片段进行筛选，并调整了焦点管理。实测显示筛选功能正常，焦点处理也符合预期。",
+      "counterexample": "若用户输入非名字片段，如‘核验员’，但该片段不属于任何成员姓名，筛选后仍应保留所有成员，否则可能误筛。",
+      "decision": "无法判断"
+    },
+    {
+      "basis": "本片修改了成员名册的筛选逻辑，允许直接输入名字片段进行筛选，并保留焦点与筛选状态。实测显示筛选功能正常，清空后所有人可见，且能正确读取档案。",
+      "counterexample": "若输入非名字片段的关键词，如‘文件核验员 3’，可能误筛出非目标人员，需进一步验证逻辑准确性。",
+      "decision": "无法判断"
+    }
+  ],
+  "decision": "unknown"
+}

@@ -1,0 +1,4 @@
+{"files": 259, "manifestSha256": "b6df54467c58f23cbeacf3829040357342993b7a9c25f80ad2f492164c8fccbc", "mode": "linux-project-v1", "revision": "49352bedf9dcbdcc67c3f8e7f7b5aab194f5bf2d"}
+{"case": "previous-term", "journal_orders": 0, "mandates": 2, "opening": "allowed", "phase": null, "receipt_offered": true, "remaining": 1, "submit": "rejected/Mismatch"}
+{"case": "late-term", "journal_orders": 1, "mandates": 1, "opening": "allowed", "phase": "stopped", "remaining": 2, "submit": "rejected/Mismatch"}
+{"case": "init-term", "journal_orders": 1, "mandates": 1, "phase": "granted", "remaining": 2, "submit": "committed"}

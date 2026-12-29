@@ -1,0 +1,16 @@
+{
+  "action": "download",
+  "title": "交接前查重并生成校验清单",
+  "width": 390,
+  "posts": [],
+  "chromium": "156.0.8078.79",
+  "goal": "g-99ec726491",
+  "phase": "独审与核验已通过，可以查看交付\n交付进度 100%",
+  "artifacts": {
+    "DUPLICATES.json": "b2e650c4985a0963f6fc24efb2d271f1d5668a4a473c2ea18ff82d4408264b7f",
+    "SHA256SUMS": "6e28d3415b2f18b9aa9bdd414c8b309183322c62c41ef1b3b6ce0b5908d3270c"
+  },
+  "closedNs": 1798378785937749393,
+  "dialogs": [],
+  "external": 0
+}

@@ -1,0 +1,41 @@
+{
+  "seal": "fa9fada862a6eb18379e3c48e137b241b842107ba687774109aa058762cb3b31",
+  "files": {
+    "交接/目录副本.txt": {
+      "bytes": 52,
+      "sha256": "6a2f6933c01470177afea7599696bd4a820fe77957d4a0b722ae196847c0932d",
+      "receipt": "7914d5090115280db0a45e1d5c3d4e6265210ed25afded8ffda44d4700b9c775",
+      "request": "73401f3e030ef4a07aa72e1998289a4467b73f4381739536a784a623b2dd455e"
+    },
+    "交接/色带副本.bin": {
+      "bytes": 258,
+      "sha256": "abc4d8cc22eff0a05d3b1073a20556abe089f6b07ed0bcdf295ae280663757d4",
+      "receipt": "878af86de753b1be6586d39447417d4154714e462639ba66dc9febb852f5088b",
+      "request": "58d3b41977ecf6f36dd2345bc04a7f9f110067a378107b6eadaefa57b0a662b9"
+    },
+    "原稿/目录.txt": {
+      "bytes": 52,
+      "sha256": "6a2f6933c01470177afea7599696bd4a820fe77957d4a0b722ae196847c0932d",
+      "receipt": "cd8c305c385850b0e4bc3a1b4a35a22ad4a276e82cd97705bd8ec19ce0662641",
+      "request": "906f5e2f04393d966eb3518689cc70606b8accfc0a6cb58ce9fa3f0f9e64a457"
+    },
+    "原稿/色带.bin": {
+      "bytes": 258,
+      "sha256": "abc4d8cc22eff0a05d3b1073a20556abe089f6b07ed0bcdf295ae280663757d4",
+      "receipt": "358403441417613d87eac614f885516d8186715fc80be8a5b187fcfa851ff7e9",
+      "request": "33caffb78ee8cab9e147e13a822d31718f0fea21ff352313afedef97405e49f7"
+    },
+    "空白.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "receipt": "7b4d7f0cd967362b9d3fa62df17453bdfb280bf840965b8ae961ae8df1028b22",
+      "request": "a5d1329ceb949a6d96b55e9a7a0ce93759f7f75a86af25d08605ef64e91d35f2"
+    },
+    "说明.md": {
+      "bytes": 22,
+      "sha256": "0ec817d2f0927c795f10536df132902448f0aa732067f3992a251ce53fea3dae",
+      "receipt": "dabdf4780402edd66d8601a1de5afcf45528291f7200357295fe9bb9a25b8619",
+      "request": "0d6cfb325dbcdc270ecd5a7152d41279060ea81cfb68d82a39c17fa64f4aae8e"
+    }
+  }
+}

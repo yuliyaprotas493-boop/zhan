@@ -1,0 +1,38 @@
+wish.txt: OK
+criteria.md: OK
+check.py: OK
+localui.py: OK
+evidence/FAIL.txt: OK
+evidence/day.png: OK
+evidence/failure.png: OK
+evidence/manual-night.png: OK
+evidence/manual.png: OK
+evidence/morning.png: OK
+evidence/night.png: OK
+wish.txt: OK
+criteria.md: OK
+check.py: OK
+localui.py: OK
+evidence/FAIL.txt: OK
+evidence/failure.png: OK
+evidence/global.png: OK
+87f44477a7b50bc913c79439b01b572b52e7801b all 36 authorized originals match, frozen tests intact
+87f44477a7b50bc913c79439b01b572b52e7801b 99c8df2c1041f901e8a7c495d6f9809573b7fcdecbfc3467715ff58b0f738143 187 files and manifest matched
+23 day.png b2175463a85742ea355f688d89313b53746467fb05bf023fe83d6c4a2202085e identical True
+23 failure.png 5604734562efb4787d4c13fb06afe8c1ca7e381d4098b5d2432ad7f63bb6a414 identical True
+23 manual-night.png 5604734562efb4787d4c13fb06afe8c1ca7e381d4098b5d2432ad7f63bb6a414 identical True
+23 manual.png 5604734562efb4787d4c13fb06afe8c1ca7e381d4098b5d2432ad7f63bb6a414 identical True
+23 morning.png b2175463a85742ea355f688d89313b53746467fb05bf023fe83d6c4a2202085e identical True
+23 night.png b2175463a85742ea355f688d89313b53746467fb05bf023fe83d6c4a2202085e identical True
+23 1 Chromium 156.0.8078.79 {'width': 1280, 'height': 844}
+day light brightness 229 main color (255, 255, 255)
+night dark brightness 229 main color (255, 255, 255)
+morning light brightness 229 main color (255, 255, 255)
+manual light brightness 227 main color (255, 253, 250)
+manual-night dark brightness 227 main color (255, 253, 250)
+FAIL 任务页没有随系统在浅色与深色之间来回切换
+21 failure.png e24c2708a856f6937a1dba659339e11fa5d54ed635e905df3676f0cc0f5bfbaf identical True
+21 global.png e24c2708a856f6937a1dba659339e11fa5d54ed635e905df3676f0cc0f5bfbaf identical True
+21 1 Chromium 156.0.8078.79 {'width': 390, 'height': 844}
+main '' writes []
+FAIL 全局正文没有说明当前为空

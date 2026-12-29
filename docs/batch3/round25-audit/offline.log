@@ -1,0 +1,61 @@
+3f44a5f43d927a519e400240c518dd72523f984c 3fee44d52f1207bbc3d3d1c83219864fa1d24bb584eeea2afa533c0dae0c0c02 223 files and manifest matched
+search37 pack and verify agree. Offline bundle SHA256 c59af8aedbba3557c76cf715a02266e05ec4803a288e71d6a69a91492a4532f4
+{
+  "goal": "g-5e38a4e429",
+  "trial": "a6968f4932f95c4b32e16e25c545d48f716c8b7c1925645a5504bf603c4b4d79",
+  "round": 1,
+  "original": "我在电脑的任务页经常要搜工作台，能不能按一下 / 就直接开始输入搜索词？在框里打字的时候，斜杠还得能照常打。",
+  "files": [
+    {
+      "path": "src/stage-e-genui/v9/ShellChrome.tsx",
+      "before": "af7478ed47b230ed3b49f6e3ca443db7866f9a6655006fe2c63955c97bbeda62",
+      "after": "0abdb3188bc884fbee669553009bb28156787a20636a570f3e18be716ec08f13"
+    }
+  ],
+  "reviewSignatures": 1,
+  "historyWaves": 1,
+  "manifest": null,
+  "evidence": "34ef2e62e11e58bbe846de2d107ed1a57e75efd604a5d70e54b173cbbd9ed9b5",
+  "package": "5d4e7df0ab6eff86c3e6e3864502113337622b87b34b15baf87c858e07357952"
+}
+已核对离线记录和交付字节。当前权限、实时账本与本人签收仍须在原工作台核实。
+top37 pack and verify agree. Offline bundle SHA256 64bc78dc3883947ee1d5f41df8ac91eb63224576adf16cd8461d1c92e52dd9b2
+{
+  "goal": "g-9676b70273",
+  "trial": "598210e74d9aa05de1174ecce42dd4b2f9fa841296f109a0375cf51a991705a7",
+  "round": 1,
+  "original": "我从成员名册跳到本项目执行成员，想回去看最上面的常设席位又得往上滑半天，能不能在底下点一下就回到名册开头？",
+  "files": [
+    {
+      "path": "src/stage-e-genui/v9/MemberDirectory.tsx",
+      "before": "30564689c0d2e6dbc2c0cabc3cb6c41fb08ca069047dde741b83e5a3cc1e3727",
+      "after": "0e5b18bca16059d01422b1610f3b8372015f74c0916ac666bbd8f4452e71cd42"
+    }
+  ],
+  "reviewSignatures": 1,
+  "historyWaves": 1,
+  "manifest": null,
+  "evidence": "0b4d59545f67fd86cf583d1158fd8caafe1f014884380d174ed49b17d38a417b",
+  "package": "a6ccc41ee82f24b1037bfa2eb435405d613a9aa96467f51496b788ea18ab6749"
+}
+已核对离线记录和交付字节。当前权限、实时账本与本人签收仍须在原工作台核实。
+excess37 pack and verify agree. Offline bundle SHA256 57d12a6d2d315203cb8a00fcb3c6d9e252cdd072e671a974854cd21755ce2f18
+{
+  "goal": "g-a377443bcb",
+  "trial": "4ddd21958525838709a8b040019c28399b3d4f33c5f0a87fa1418f2464cfc2b6",
+  "round": 1,
+  "original": "我写新想法超字数时，能让我点一下“超出几字”的提示就选中末尾多出来的那段吗？我想自己决定怎么改，别直接删掉。",
+  "files": [
+    {
+      "path": "src/stage-e-genui/v9/Wishes.tsx",
+      "before": "e5c06c99d4d1695ef2b9250edabba7e1a250b54a3662d77e0041ba09f6758919",
+      "after": "431b41732e765a69b446f90a9e9223d2b020b94684a79f2f231a048543f61470"
+    }
+  ],
+  "reviewSignatures": 1,
+  "historyWaves": 1,
+  "manifest": null,
+  "evidence": "ecf7c97e3dd6ce48f2c3eba765c15196bf264bfee5a1f300b103995097a2fe25",
+  "package": "80ce3824adf9e11240b0a73a0d2226c535beacf461a781ccb686e8ecaa0504eb"
+}
+已核对离线记录和交付字节。当前权限、实时账本与本人签收仍须在原工作台核实。

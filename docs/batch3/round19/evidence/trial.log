@@ -1,0 +1,6 @@
+kit dbd5f34969389e4a452c843e7cb41fe10a297cff400c0721c28a8bfbb0626bd8 draft 7d68a137f0eabe2ee528d252cd7a151722fe4d7e92d81e1524fcc15419ed9d55
+revision ecbed988187021af2edde6794f3401e7d29607e5
+Chromium 156.0.8078.79
+One click to admission ms 194.56 receipts at close 0
+At review ms 1580.54 receipts 5
+PASS same inputs, same budget and quotes, one goal after restart, 4 participants, 5 requests, 0 approvals, 0 owner acceptances, 0 model calls

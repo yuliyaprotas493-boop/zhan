@@ -1,0 +1,6 @@
+source /workspace/scratch/envz
+export ROOT=/workspace/scratch/zm15-integrity
+export TMPDIR=$ROOT/tmp HOME=$ROOT/home PYTHONDONTWRITEBYTECODE=1 GENAI_SPANS_DB=$ROOT/tmp/spans.db PYTHONPATH=/opt/zhan-history/site-11/backend
+export ZHAN_QA_PACKAGE=/opt/zhan-history/site-10/zhan-project-bb518115/zhan-project
+export STAGE_E_MODEL_ALLOW_PAID=0 STAGE_E_MODEL_ROUTE_FILE=''
+function run_offline(){ nice -n 9 python -B /opt/zhan-history/site-09/childwatch.py python -B "$@"; }

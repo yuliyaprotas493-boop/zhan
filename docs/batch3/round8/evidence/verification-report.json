@@ -1,0 +1,130 @@
+{
+ "schema": "stage-e.continuity.verification-report",
+ "verdict": "PASS",
+ "failing": [],
+ "checks": [
+  {
+   "name": "capsule_chain_integrity",
+   "status": "pass",
+   "ok": true,
+   "capsules": 4,
+   "ledger_entries": 4,
+   "archived": 0,
+   "problems": []
+  },
+  {
+   "name": "capsule_no_secrets",
+   "status": "pass",
+   "hits": []
+  },
+  {
+   "name": "command:state-readable",
+   "status": "pass",
+   "exit_code": 0,
+   "expect_exit": 0,
+   "timed_out": false
+  },
+  {
+   "name": "resources",
+   "status": "pass",
+   "peak_tree_rss_bytes": 6209536,
+   "peak_tree_processes": 1,
+   "total_wall_ms": 43,
+   "memory_target_bytes": 8589934592,
+   "problems": []
+  },
+  {
+   "name": "authorization_boundary",
+   "status": "pass",
+   "branch": "integration/b3-r8",
+   "changed_during_run": [],
+   "violations": []
+  },
+  {
+   "name": "budget",
+   "status": "pass",
+   "cap_micros": 0,
+   "spent_micros": 0,
+   "held_micros": 0,
+   "problems": []
+  }
+ ],
+ "runs": [
+  {
+   "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-c",
+    "import json,sys;json.load(open(sys.argv[1]))",
+    "/tmp/r8live/goals/g-e3c4a4a829/kernel-plan.json"
+   ],
+   "exit_code": 0,
+   "timed_out": false,
+   "wall_ms": 43,
+   "peak_tree_rss_bytes": 6209536,
+   "peak_tree_processes": 1,
+   "children_maxrss_bytes": 36597760,
+   "cpu_ms": 23,
+   "name": "state-readable",
+   "stdout_tail": "",
+   "stderr_tail": ""
+  }
+ ],
+ "efficiency": {
+  "candidate": {
+   "user_explanations": 0,
+   "repeated_steps": 0,
+   "context_bytes": 1429,
+   "resume_status": "complete"
+  },
+  "baseline": null
+ },
+ "capsule": {
+  "seq": 4,
+  "integrity": "128f0516acd9a893b95f948b309ac569e179050aab4cc38f366bddb7a5a9f4ff"
+ },
+ "generated_at": 1798275267,
+ "notes": [
+  "命令输出仅作诊断，不作为通过依据；通过依据为退出码与产物哈希。",
+  "RSS 为 /proc 采样值，采样间隔内的瞬时峰值可能被低估。"
+ ],
+ "workbench": {
+  "head": "c261c6e68aa265fee95124e0dc58ca9c9e6fbf42",
+  "remoteRefs": {
+   "origin/main": "",
+   "origin/task/d3-muse-validation": "",
+   "origin/HEAD": "1a0728771f46de5d018a4857434a89e110aed86e"
+  },
+  "missingRemoteRefs": [
+   "origin/main",
+   "origin/task/d3-muse-validation"
+  ],
+  "runtimeReceipts": 4,
+  "sandboxedReceipts": 0,
+  "maxUnitPeakTreeRssKb": 1564,
+  "totalUnitDurationMs": 0,
+  "sandboxes": [
+   "in_process_confined"
+  ],
+  "extraPaidSpendUsd": 0,
+  "cost": {
+   "spentMicros": 0,
+   "known": true,
+   "source": "仅本机零费用能力"
+  }
+ },
+ "integrity_passed": true,
+ "integrityVerdict": {
+  "passed": true,
+  "sourceVerdict": "PASS",
+  "failing": []
+ },
+ "task_passed": true,
+ "taskVerdict": {
+  "passed": true,
+  "status": "completed",
+  "reasons": []
+ },
+ "overall": "task_and_integrity_passed",
+ "verifiedCapsule": "128f0516acd9a893b95f948b309ac569e179050aab4cc38f366bddb7a5a9f4ff",
+ "automaticDeliveryCheck": true
+}

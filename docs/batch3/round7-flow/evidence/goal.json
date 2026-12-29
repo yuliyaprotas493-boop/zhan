@@ -1,0 +1,71 @@
+{
+  "goalId": "g-ff8a06aff9",
+  "text": "请帮我生成项目文件校验清单",
+  "status": "completed",
+  "attempts": {
+    "file-1": 1,
+    "file-2": 1,
+    "index": 1
+  },
+  "capsule": {
+    "seq": 4,
+    "integrity": "122ff3f32fe58d56dce2d3140f4d08a937fcca5915fac63b11dfc8231010c8c5",
+    "reason": "completed"
+  },
+  "modelCalls": [],
+  "pending": {},
+  "history": [
+    {
+      "member_id": "mem_local_inventory_0",
+      "unit_id": "file-1",
+      "invocation_id": "i-424ae6707d1d4381848c01cbbf001c19",
+      "phase": "reviewed",
+      "settled": true,
+      "verification": {
+        "review_ref": "89fc8f93f5b3c295dc64806032a2217e1cced588dd796017045ff21cec94d242",
+        "history_ref": "5c6161681447706f4566f03b99a2d79de39e4975e08138fa9b77f9d87887964d"
+      },
+      "review": {
+        "invocation_id": "i-424ae6707d1d4381848c01cbbf001c19",
+        "artifact_digest": "88a076f39fd05f8b38e497f80bbe259732515b144512ecde97f36a5f972d6f39",
+        "reviewer_id": "mem_r7_independent",
+        "approved": true
+      }
+    },
+    {
+      "member_id": "mem_local_inventory_1",
+      "unit_id": "file-2",
+      "invocation_id": "i-53c5400b02c74ff8a02ad33e561ba9d8",
+      "phase": "reviewed",
+      "settled": true,
+      "verification": {
+        "review_ref": "3b94c1dd88e6e43ab6e20e680995f260038dce4aaac87802ac5de171da0101e0",
+        "history_ref": "5c6161681447706f4566f03b99a2d79de39e4975e08138fa9b77f9d87887964d"
+      },
+      "review": {
+        "invocation_id": "i-53c5400b02c74ff8a02ad33e561ba9d8",
+        "artifact_digest": "b9d171c30d8c041be623febb5f4328b35e9e4160b8b57f86f46a7743d08b2d40",
+        "reviewer_id": "mem_r7_independent",
+        "approved": true
+      }
+    },
+    {
+      "member_id": "mem_local_inventory_lead",
+      "unit_id": "index",
+      "invocation_id": "i-3ebc51c744b54db3a59fa81759eef3b1",
+      "phase": "reviewed",
+      "settled": true,
+      "verification": {
+        "review_ref": "af10c2cd87aa1ddcc97549c7937df01a0577a607380053bffac266a789b33644",
+        "history_ref": "5c6161681447706f4566f03b99a2d79de39e4975e08138fa9b77f9d87887964d"
+      },
+      "review": {
+        "invocation_id": "i-3ebc51c744b54db3a59fa81759eef3b1",
+        "artifact_digest": "c279d823160ad252a1344cccb6893a563663d06577fcf7f77e6d8dc285b8a5aa",
+        "reviewer_id": "mem_r7_independent",
+        "approved": true
+      }
+    }
+  ],
+  "acceptancePresent": false
+}

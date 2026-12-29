@@ -222,6 +222,13 @@
   display: flex;
 }
 
+.mv9-app .global-empty {
+  min-height: 100%;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
 .mv9-app .section-meta {
   display: flex;
   align-items: center;
@@ -1091,6 +1098,11 @@
 .mv9-app .wheel-node.is-current {
   border-color: rgba(0, 122, 255, 0.35);
   color: var(--accent-blue);
+}
+
+.mv9-app .wheel-node:focus-visible {
+  outline: 3px solid var(--accent-blue);
+  outline-offset: 3px;
 }
 
 .mv9-app .wheel-node.is-hovered {
@@ -3388,12 +3400,15 @@
   position: relative;
   transition: background var(--dur-fast) var(--ease-swift), color var(--dur-fast) var(--ease-swift);
 }
-.mv9-app .v9-pref-btn.is-active {
+.mv9-app .v9-themes { flex-wrap: wrap; justify-content: end; }
+.mv9-app .v9-themes .v9-pref-btn { padding-inline: 7px; min-height: 30px; white-space: nowrap; }
+.mv9-app .v9-pref-btn.is-active, .mv9-app .v9-pref-btn[aria-pressed="true"] {
   background: var(--bg-card);
   color: var(--text-primary);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
-.mv9-app[data-theme="dark"] .v9-pref-btn.is-active {
+.mv9-app[data-theme="dark"] .v9-pref-btn.is-active,
+.mv9-app[data-theme="dark"] .v9-pref-btn[aria-pressed="true"] {
   background: #353942;
   color: #f3f4f6;
 }
@@ -4260,7 +4275,7 @@
 /* Sleek Floating Capsule Composer */
 .mv9-app .chat-composer-wrap {
   display: flex;
-  flex-direction: column;
+  align-items: flex-end;
   gap: 6px;
   padding: 6px 14px calc(12px + max(0px, env(safe-area-inset-bottom)) + var(--kb-offset));
   background: transparent;
@@ -4329,7 +4344,16 @@
   white-space: nowrap;
 }
 .mv9-app .chat-attach-opt:active { background: var(--bg-subtle); }
+.mv9-app .chat-composer-wrap .book-return {
+  flex: 0 0 auto;
+  min-width: 46px;
+  min-height: 46px;
+  padding: 0 6px;
+  font-size: 15px;
+}
 .mv9-app .chat-composer-pill {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: flex-end;
   gap: 6px;
@@ -4363,8 +4387,10 @@
 .mv9-app .chat-input-area {
   flex: 1;
   min-width: 0;
+  field-sizing: content;
   min-height: 34px;
   max-height: 98px;
+  max-height: calc(4lh + 14px);
   border: none;
   background: transparent;
   color: var(--text-primary);

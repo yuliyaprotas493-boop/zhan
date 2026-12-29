@@ -1,0 +1,81 @@
+{
+  "acceptance": [
+    "在「成员与职责」中可以点一下回到开头。",
+    "不切换页面，原来可以打开的条目仍能打开。"
+  ],
+  "baseline": "6d596ac1bd8fe5bd2a24dcf4baa5c4c111a230ac2f79fc9cbd67cb62fd54f8a1",
+  "check": {
+    "authorship": {
+      "calls": [
+        {
+          "context": "e9111e5475f9a10ed76c5c8e681043e896e82c0b51f2b0bf357b5418b80d228b",
+          "fact": "fact_8cefe42b7ed74ccfb3913019b260eae7",
+          "order": "5e9efa62efb60161a65c305becea0919dc73036fd53be1f30b9525a4b139de5a",
+          "receipt": "9716066436e87a747cb3d91c72194f8b93ff8717ce7ae4bbbfa7a99eb7a904b9",
+          "sha256": "b932c83e7e0eb94477f96f03d7d792ca5da2b47a42d4157b61065654eeba8ea8",
+          "tokens": 242,
+          "unit": "proposal-1-1"
+        }
+      ],
+      "decision": "60e1a427a510f9b17ba188241b6b7a42e20b42b096ae9bc43dd2331d1960857d",
+      "independentEvidence": "0b4d59545f67fd86cf583d1158fd8caafe1f014884380d174ed49b17d38a417b",
+      "mandate": "0d61e42539bd769f3386123afbe9f8cb0e9ce92b7d3272938453d513c66ccdd5",
+      "trial": "598210e74d9aa05de1174ecce42dd4b2f9fa841296f109a0375cf51a991705a7"
+    },
+    "bundle": {
+      "artifact_digest": "4638fb0bf908244cd36bc5bcfd508c95a027cdbdec20c89be96e97a5fca1f1ce",
+      "candidate_ref": "5cd86a67fbbcbc4446227da682ea2b100cfda77cd3280312f263671b8d133ec0",
+      "contract_ref": "c4dcb90557026f65d4b081ed6ddf11b8b595e0d6b53df1db6e64ce3f52128ecc",
+      "evidence_refs": [
+        "fc2d20b7a16f3e98149825152b23dbebab596c7507b83662a85d7959811fbb0e"
+      ],
+      "history_ref": "e7b5c62b093c3a02647967db0ee937259d8e80836d8fa3eda39789dd14a170f4",
+      "manifest_ref": "de60de0b7607a864cfa29319cfd2c888512498873c13b901c86198e5cd377a3a"
+    },
+    "inputs": [
+      {
+        "ref": "ccbf39e091ec265c3f3a2c11acf3b71b3fd07b8b92e4fa3c066b74438720bf2b",
+        "sha256": "30564689c0d2e6dbc2c0cabc3cb6c41fb08ca069047dde741b83e5a3cc1e3727",
+        "size": 5181
+      }
+    ],
+    "key": {
+      "attempt_id": "g-9676b70273.file-1.a1",
+      "goal_id": "g-9676b70273",
+      "invocation_id": "i-c4f99ac21373405a9e655e3cb62a6e37",
+      "org_id": "org_3d4d1e36369e4df7951c2d84a88d9506",
+      "project_id": "p-48354b6776c02918989e70f5",
+      "revision": 1,
+      "unit_id": "file-1"
+    },
+    "method": "changes.python-literal-splice.v1",
+    "output_sha256": "0e5b18bca16059d01422b1610f3b8372015f74c0916ac666bbd8f4452e71cd42",
+    "receipt_sha256": "1b34f4ca19223504fed769f92f0875c628a6077a58ab504938c57780af037acc"
+  },
+  "check_ref": "c510fddb0a043a881c8a4be0897340835cf38dd41f80e2e07eb4210dcbfdc4d6",
+  "clauses": {
+    "content": {
+      "constraints": [],
+      "text": "核验指定文件及授权操作的输出摘要"
+    }
+  },
+  "original": "我从成员名册跳到本项目执行成员，想回去看最上面的常设席位又得往上滑半天，能不能在底下点一下就回到名册开头？",
+  "output": [
+    "work/g-9676b70273/candidate/src/stage-e-genui/v9/MemberDirectory.tsx"
+  ],
+  "plan_ref": "6cc153155a061b0576405435240631dc815e0d5eaa4482f1d334927452f2d8b2",
+  "protocol": "zhan.development.approval.v1",
+  "public_key": "b43474f549e8746700c7981092e30b4d5459497757921058259da64e2bf490df",
+  "reviewer": {
+    "family": "gpt-6",
+    "instance": "r25-independent-audit-top37",
+    "member": "mem_r25_audit_top37"
+  },
+  "scope": {
+    "org_id": "org_3d4d1e36369e4df7951c2d84a88d9506",
+    "project_id": "p-48354b6776c02918989e70f5",
+    "project_root_digest": "3340efd715d79d20dc2ba0534e44a1d9060b647365f01d3856cfa6e7b08fc8bd"
+  },
+  "signing_means": "I independently checked the trial, its evidence and the exact written change against this goal. This is not user acceptance.",
+  "trial": "598210e74d9aa05de1174ecce42dd4b2f9fa841296f109a0375cf51a991705a7"
+}

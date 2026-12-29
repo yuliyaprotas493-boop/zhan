@@ -1,0 +1,10 @@
+Revision 6eea0b2046f33affe08307b41975a5aa8f0de54e manifest SHA256 7d5cd8daca6b22514fcc203e1be5697616ee099dd9689a2bf5242ab7b11fb97b
+Chromium 156.0.8078.79 viewport 390 844
+PASS 1 code points 0 emoji expect left 1023 enabled [True, True] numeric hints ['还剩 1023 字', '交接前，帮你从 3 份文件里找出重复的内容，再留一份校验清单。只在本机核对，不删除，也不发送。']
+PASS 2 code points 1 emoji expect left 1022 enabled [True, True] numeric hints ['还剩 1022 字', '交接前，帮你从 3 份文件里找出重复的内容，再留一份校验清单。只在本机核对，不删除，也不发送。']
+PASS 1023 code points 0 emoji expect left 1 enabled [True, True] numeric hints ['还剩 1 字', '交接前，帮你从 3 份文件里找出重复的内容，再留一份校验清单。只在本机核对，不删除，也不发送。']
+PASS 1024 code points 1 emoji expect left 0 enabled [True, True] numeric hints ['还剩 0 字', '交接前，帮你从 3 份文件里找出重复的内容，再留一份校验清单。只在本机核对，不删除，也不发送。']
+PASS 1025 code points 1 emoji expect over 1 enabled [False, False] numeric hints ['超出 1 字', '交接前，帮你从 3 份文件里找出重复的内容，再留一份校验清单。只在本机核对，不删除，也不发送。']
+PASS 1026 code points 2 emoji expect over 2 enabled [False, False] numeric hints ['超出 2 字', '交接前，帮你从 3 份文件里找出重复的内容，再留一份校验清单。只在本机核对，不删除，也不发送。']
+PASS 1024 code points 1 emoji expect left 0 enabled [True, True] numeric hints ['还剩 0 字', '交接前，帮你从 3 份文件里找出重复的内容，再留一份校验清单。只在本机核对，不删除，也不发送。']
+PASS 4 code points 0 emoji expect left 1020 enabled [True, True] numeric hints ['还剩 1020 字', '交接前，帮你从 3 份文件里找出重复的内容，再留一份校验清单。只在本机核对，不删除，也不发送。']

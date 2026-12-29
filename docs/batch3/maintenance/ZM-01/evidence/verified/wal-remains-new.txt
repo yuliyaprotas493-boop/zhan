@@ -1,0 +1,11 @@
+test_concurrent_commit_stays_a_hard_stop (stage_e.test_concurrent_reads.ConcurrentReads.test_concurrent_commit_stays_a_hard_stop) ... ok
+test_concurrent_read_rechecks_all_terms_without_writing (stage_e.test_concurrent_reads.ConcurrentReads.test_concurrent_read_rechecks_all_terms_without_writing) ... ok
+test_lost_publication_uses_only_the_original_signed_receipt (stage_e.test_concurrent_reads.ConcurrentReads.test_lost_publication_uses_only_the_original_signed_receipt) ... ok
+test_owner_read_still_open_at_the_end_of_the_first_snapshot (stage_e.test_concurrent_reads.ConcurrentReads.test_owner_read_still_open_at_the_end_of_the_first_snapshot) ... ok
+test_recheck_observes_revocation_and_never_resubmits (stage_e.test_concurrent_reads.ConcurrentReads.test_recheck_observes_revocation_and_never_resubmits) ... ok
+test_repeated_uncertainty_is_bounded (stage_e.test_concurrent_reads.ConcurrentReads.test_repeated_uncertainty_is_bounded) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 8.245s
+
+OK

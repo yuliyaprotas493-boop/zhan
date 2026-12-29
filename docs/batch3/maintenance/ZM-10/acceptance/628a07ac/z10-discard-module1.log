@@ -1,0 +1,10 @@
+628a07ac24ac2558d1f4a119271c91c53af350e4
+test_archive_and_already_protected (stage_e.test_discard_map.DiscardTests.test_archive_and_already_protected) ... ok
+test_bounds_and_shared_inspection (stage_e.test_discard_map.DiscardTests.test_bounds_and_shared_inspection) ... ok
+test_nested_mode_and_field_scope (stage_e.test_discard_map.DiscardTests.test_nested_mode_and_field_scope) ... ok
+test_uncertain_or_already_guarded (stage_e.test_discard_map.DiscardTests.test_uncertain_or_already_guarded) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 95.364s
+
+OK

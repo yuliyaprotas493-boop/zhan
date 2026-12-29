@@ -1,0 +1,51 @@
+Authorized g-5a05263bfe source 5dc036b4d5d1fad37f1881ff1b8f6c4255276cc73d8e6fcdbef3d052bcfced3e wish 86e6308f7d0df923146c0daf6a1ac402333a333d9a5d894b0122f6b579b7cc23 mandate f8bea2a4ad94c2d0822a28381cfce10371016ca14fff0b7daf9f76361d961be1 seats 7
+Verified 36 files 87f44477a7b50bc913c79439b01b572b52e7801b
+Settled proposal-1-1 decision 360 2ae4828c3ff7217ec557f9f431684c52fc7f18cf5a766891242d520dd85ab4f1
+proposal-1-1 e640e4352e901de1915e1ad702feea32f187bbbca01680b4287093a4d96cf1e4
+用户原话 我写新想法写到一半，手滑刷新了网页，能不能让我在这页接着写，别把没写完的也提交了？
+A　多行撰写
+B　拖动调整
+C　单行填写
+D　从选项中选择
+E　按线索检索已有内容
+F　调整「按已办完的环节计算。每项权重相同，耗时各不相同。签收由你决定。」这处文字或附近的显示
+G　调整「打开后可以接着讨论。」这处文字或附近的显示
+H　调整「刷新档案」这处操作或附近的显示
+I　调整「可以先聊想法，再比较不同做法。选择只在这次讨论里有效。」这处文字或附近的显示
+X　依据不足
+proposal-1-1 {'understanding': '用户希望在刷新页面后能够继续撰写未完成的内容，避免未保存的内容被提交。', 'subject': '用户', 'operation': 'A'}
+Settled proposal-1-2 decision 663 f271aa9cecb7b514c7855cf6cc96e0f2e761cec1d41d1892f9570879a67ac54d
+proposal-1-2 4dfc56e12f6ff2f9bd6fafe28ed7dfc902ac44124f3081e0e529903063f07761
+用户原话 我写新想法写到一半，手滑刷新了网页，能不能让我在这页接着写，别把没写完的也提交了？
+提示中也出现了 想法（#15）
+操作与提示（括号内为组件、绑定和校验）
+多行撰写·回复 #1（AiBook chatInput）
+拖动调整·使用月数 #2（CostReport term）
+多行撰写·写下你的回复 #3（DecisionBody reply）
+单行填写·text #4（同一表单可取消、保存中 Editor maxLength=96）
+从选项中选择·与预期相比 #5（同一表单可取消、保存中 Editor impact）
+从选项中选择·对应做法 #6（同一表单可取消、保存中 Editor option）
+从选项中选择·这份材料的作用 #7（同一表单可取消、保存中 Editor position）
+单行填写·材料出处／出处，如访谈记录或观察日期 #8（同一表单可取消、保存中 Editor source maxLength=180）
+多行撰写·text #9（同一表单可取消、保存中 Editor）
+单行填写·新名字／输入新名字 #10（同一表单可正在核对、确认、取消 Mandate name maxLength=24）
+从选项中选择·任职席位 #11（同一表单可正在核对、确认、取消 Mandate seat）
+单行填写·例如：明天下午 复核合同 #12（同一表单可取消、开始办理、记下 ShellChrome quickText）
+按线索检索已有内容·搜索工作台 #13（ShellChrome drawerQuery）
+多行撰写·你想办成什么？／现在用起来哪里不方便？你希望它… #14（同一表单可取消、仅讨论、核对中、查看任务、开始办理、交给绽 WishComposer quickText）
+按线索检索已有内容·搜索想法标题 #15（WishList filter）
+proposal-1-2 {'understanding': '用户希望在未保存的情况下继续编辑未完成的想法，避免内容被提交。', 'subject': '想法', 'entry': '多行撰写·回复 #1'}
+Settled proposal-1-3 architecture 931 fb76fe1693bf163793ce254715071534963ff009667decec22ff947d76d78878
+proposal-1-3 3494a3be0ea5b7863a07d063f24b772eaaac491a38c8803ea895c00bdb5974cb
+用户原话 我写新想法写到一半，手滑刷新了网页，能不能让我在这页接着写，别把没写完的也提交了？
+相关入口 textarea 回复
+参考 15 Wishes.tsx
+参考 36 useMuseV9State.ts
+可修改 1 AiBook.tsx
+可用修改方式
+proposal-1-3 {'locations': '没有足够依据', 'rationale': '无法确定具体数据来源、字段和已有行为', 'acceptance': ['用户在刷新页面后，能够继续在相同页面上输入未提交的内容', '用户在刷新页面后，未提交的内容不会被意外提交']}
+Stopped ValueError 本机提案不完整或无法核对。
+local_author.py 265 propose
+guided_author.py 241 plan
+local_author.py 56 _require
+Settled 3 calls 1954 tokens, zero pending. No trial, review, file, approval or acceptance.

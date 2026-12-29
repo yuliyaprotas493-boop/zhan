@@ -1,0 +1,2 @@
+{"files": 259, "manifestSha256": "ebf3edca862db64310840506eab97e3b28a5f527585f98d2bfd5daba945186f9", "mode": "linux-project-v1", "revision": "01d740a0e27b37e10ad42dcc0a2e63e3bb3b42f1"}
+{"ledger": {"development_orders": 1, "development_pending": 0, "development_retries": 0, "requests": 1}, "local_programs": 0, "receipt_authorized": false, "remaining": 1, "source_link_same_goal": true}

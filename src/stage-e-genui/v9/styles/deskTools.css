@@ -1,0 +1,27 @@
+.mv9-app .drawer:has(.desk-list,.desk-matches){gap:12px;scrollbar-width:thin;overscroll-behavior:contain;}
+.mv9-app .drawer:has(.desk-list,.desk-matches)>* {flex:none; min-width:0;}
+.mv9-app .desk-list {display:flex; flex-direction:column;}
+.mv9-app .desk-list+.desk-list {border-top:1px solid var(--border-hairline);padding-top:8px;}
+.mv9-app .desk-list>button, .mv9-app .desk-more>summary {
+  font-size:15px; min-height:41px; display:flex; align-items:center; gap:6px; padding:4px 2px;
+  text-align:left; cursor:pointer; color:var(--text-primary);
+}
+.mv9-app .desk-list>button span {margin-right:auto;}
+.mv9-app .desk-list small, .mv9-app .desk-more summary,
+.mv9-app .desk-list svg, .mv9-app .message-results small {color:var(--text-secondary);}
+.mv9-app .desk-list>button:hover,.mv9-app .desk-list>button:hover svg,.mv9-app .desk-more>summary:hover {
+  color:var(--accent-blue);
+}
+.mv9-app .desk-more summary {display:list-item; font-size:13px;min-height:31px;}
+.mv9-app .message-results {display:flex; flex-direction:column; overflow-wrap:anywhere;}
+.mv9-app .message-results button {min-height:45px; text-align:left; display:flex; flex-direction:column; gap:3px;
+  align-items:flex-start;padding:10px 1px; font-size:14px; line-height:1.5; border-bottom:1px solid var(--border-hairline);}
+.mv9-app .message-results small {font-size:12px;}
+.mv9-app .message-results button:hover,.mv9-app .room-location button {color:var(--accent-blue);}
+.mv9-app .message-results p {font-size:13px; color:var(--text-secondary);}
+.mv9-app .desk-list button:focus-visible,.mv9-app .message-results button:focus-visible {outline:2px solid var(--accent-blue);}
+.mv9-app .room-location {flex:none; display:flex;align-items:center;gap:12px;padding:4px var(--pad);
+  color:var(--text-secondary);font-size:13px;background:var(--bg-subtle);}
+.mv9-app .room-location span {margin-right:auto;}
+.mv9-app .room-location button {min-height:36px;}
+.mv9-app .room-turn.located {background:var(--accent-blue-soft);outline:6px solid var(--accent-blue-soft);border-radius:8px;}

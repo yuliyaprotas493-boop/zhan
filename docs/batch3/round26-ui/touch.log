@@ -1,0 +1,24 @@
+2caac5f72b34bbeb56d12eb0b92aa93cd349ca11 eb065d4cb2eafcd45f0099b4e393ad40f411cbf4ce202695d7acc95bf2aafe9e 223 files and manifest matched
+156.0.8078.79 touch 320 640
+one width height content scroll top bottom 105 35 35 0 587 622
+four width height content scroll top bottom 105 96 96 0 525 622
+twelve width height content scroll top bottom 105 96 261 158 525 622
+start width height content scroll top bottom 105 96 261 5 525 622
+end width height content scroll top bottom 105 96 261 158 525 622
+wrapped width height content scroll top bottom 105 96 137 34 525 622
+short width height content scroll top bottom 105 35 35 0 587 622
+cycle 1 return button {'x': 122.984375, 'y': 292.546875, 'width': 74.015625, 'height': 36}
+cycle 2 return button {'x': 122.984375, 'y': 292.546875, 'width': 74.015625, 'height': 36}
+Draft retained, task count 0, writes [] page errors 0
+156.0.8078.79 touch 430 932
+one width height content scroll top bottom 215 35 35 0 879 914
+four width height content scroll top bottom 215 96 96 0 817 914
+twelve width height content scroll top bottom 215 96 261 158 817 914
+start width height content scroll top bottom 215 96 261 5 817 914
+end width height content scroll top bottom 215 96 261 158 817 914
+wrapped width height content scroll top bottom 215 76 76 0 838 914
+short width height content scroll top bottom 215 35 35 0 879 914
+cycle 1 return button {'x': 177.984375, 'y': 438.546875, 'width': 74.015625, 'height': 36}
+cycle 2 return button {'x': 177.984375, 'y': 438.546875, 'width': 74.015625, 'height': 36}
+Draft retained, task count 0, writes [] page errors 0
+PASS

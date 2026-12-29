@@ -1,0 +1,82 @@
+.mv9-app .member-panel {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--text-primary);
+  line-height: 1.52;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.mv9-app .member-panel:focus { outline: none; }
+.mv9-app .member-identity {display:flex; align-items:center; gap:13px; padding:8px 0;}
+.mv9-app .member-conversations {margin-top:12px;}
+.mv9-app .member-conversations summary {min-height:44px;}
+.mv9-app .member-conversations .org-forward {padding-inline:0;}
+.mv9-app .member-conversations .org-forward bdi {flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:left;}
+.mv9-app .member-conversations .member-actions button {font-size:13px;margin:0;}
+.mv9-app .member-conversations .member-actions {margin:4px 0 6px;gap:6px;}
+.mv9-app .member-panel h2 { margin: 2px 0; font-size: 21px; }
+.mv9-app .member-panel h3 {
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-size: 13px;
+  margin: 20px 0 7px;
+}
+.mv9-app .member-panel p, .mv9-app .member-panel small {
+  display: block;
+  margin: 4px 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+.mv9-app .member-panel small { font-size: 13px; }
+.mv9-app .member-line {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  text-align: left;
+  width: 100%;
+  padding: 10px 6px 10px 0;
+  font-size: 16px;
+  font-weight: 550;
+  color: var(--text-primary);
+}
+.mv9-app .member-line > small { margin: 3px 0 0; font-weight: 400; }
+.mv9-app .member-line > span:last-child {
+  grid-area: 1 / 2 / 3;
+  align-self: center;
+  color: var(--text-tertiary);
+  font-size: 22px;
+}
+.mv9-app .member-panel article + article, .mv9-app .member-event + .member-event {
+  padding-top: 10px;
+  margin-top: 8px;
+  border-top: 1px solid var(--border-hairline);
+}
+.mv9-app .member-panel .member-link, .mv9-app .member-panel summary {
+  font-size: 14px;
+  color: var(--accent-blue);
+  padding: 12px 0;
+  min-height: 44px;
+  cursor: pointer;
+}
+.mv9-app .member-line:active { opacity: .65; }
+.mv9-app .member-rules ol { padding-inline-start: 24px; }
+.mv9-app .member-rules li { margin-bottom: 8px; }
+.mv9-app .member-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.mv9-app .member-actions button, .mv9-app .member-panel select, .mv9-app .member-panel input {
+  padding: 8px 12px;
+  min-height: 44px;
+  font-size: 14px;
+  border-radius: 12px;
+  background-color: var(--bg-subtle);
+  color: var(--text-primary);
+  border: 0;
+}
+.mv9-app .member-panel select, .mv9-app .member-panel input { margin-top: 12px; width: 100%; font-size: 16px; }
+.mv9-app .member-actions [type="submit"] { color: white; background-color: var(--accent-blue); }
+.mv9-app .member-actions button:disabled { opacity: .5; }
+.mv9-app .member-navigation { display: flex; gap: 8px }
+.mv9-app .member-navigation button { flex: auto; min-height: 44px }
+.mv9-app .member-panel input[type="search"]:focus-visible,
+.mv9-app .member-navigation button:focus-visible,
+.mv9-app .member-panel button:focus-visible { outline: 2px solid var(--accent-blue); outline-offset: -2px }

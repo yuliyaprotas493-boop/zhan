@@ -1,0 +1,109 @@
+{
+  "readyMs": 10269,
+  "confirmation": [
+    "确认交办的原话",
+    "",
+    "[留出材料]",
+    "",
+    "只交办上面这句话。其他想法、讨论记录和提醒都留在个人空间。输入框里的草稿不会提交。",
+    "",
+    "[留出材料]",
+    "",
+    "工程作者　local-text-editor",
+    "",
+    "独审员　local-text-auditor",
+    "",
+    "共 5 份源码，每版最多改 4 份副本。原件不变。",
+    "",
+    "查看授权文件",
+    "",
+    "工单额度 1 张，剩余 1 张。本次占用 1 张。",
+    "",
+    "主工作台没有模型调用或付费额度。工程作者和独审方的外部费用未知。",
+    "",
+    "返回",
+    "重新选择",
+    "交办这句话"
+  ],
+  "issued": 1,
+  "states": [
+    {
+      "elapsedMs": 12,
+      "added": [
+        "approved-plan.json",
+        "decision-1.json",
+        "kernel-plan.json",
+        "kernel-request.json",
+        "kernel-state.json",
+        "mandate.json",
+        "meta.json",
+        "order-1.json",
+        "proposal-1.json",
+        "requested-1.json",
+        "trial-1.json"
+      ]
+    },
+    {
+      "elapsedMs": 49339,
+      "added": [
+        "verification-report.json"
+      ]
+    }
+  ],
+  "verdict": "PASS",
+  "sourceIntact": true,
+  "ownerAccepted": false,
+  "case": "3f11d66e4a499265085a9a165c22b2d02c63a178217fc4177715d6daf11cfe04",
+  "revision": "42ec4ac60b4fa56c50605b5e6cdd63363b3fa0c0",
+  "browser": "156.0.8078.79",
+  "package": "b80ecf338752dc2011a606de2e3a8ac2d10ed1834c41e488e5701e6442569334",
+  "manifest": "f3444aedb799b722c7341f3ef70cf433de7fb30df8c28d614b220aac9a6b3e19",
+  "downloads": {
+    "trial.zip": "91ab4d1faeebcf0ffce15d69eddaa891a380f2a3d3a70e99bcd9a42ed0199a8b",
+    "changes.zip": "97b9238b68c38e610d01f01b01bf245f60ce629d66e9ccdad26f1606ccbd9080",
+    "proof.zip": "a92dc4c2d4998d4a5e9f179ae7a8ab811b87b84ec858c9d5f3956045dde79ec2"
+  },
+  "authorizationPublicKeys": [
+    "5de9180376145ea01b529b1cd6bdebc3b2d04d11a5a282c6e36ef07964ca101b",
+    "c4e1c0c54e9916b51f7b865a4a5d3f3633edf423b261ddfee18eaf2c2d2dcd63"
+  ],
+  "authorizationFileCount": 5,
+  "before": {
+    "limit": 1,
+    "remaining": 1
+  },
+  "reopened": {
+    "limit": 1,
+    "goals": [
+      {
+        "goal": "g-99d4a8265a",
+        "stage": "completed"
+      }
+    ]
+  },
+  "reopenPosts": [
+    "launch",
+    "trial-copy",
+    "archive",
+    "proof"
+  ],
+  "receiptCount": 9,
+  "evidenceSha256": "1546c141e1d1e5876c78c909d4dcab84bd48e436c05a4e0717d333b40b62e99a",
+  "offline": {
+    "goal": "g-99d4a8265a",
+    "trial": "ed25d000b88274bbb72acd16ce115e05ebcde1d74067ce4d3da9aa86fbd72e6a",
+    "sourceCount": 5,
+    "changedCount": 4,
+    "trialArchiveSha256": "91ab4d1faeebcf0ffce15d69eddaa891a380f2a3d3a70e99bcd9a42ed0199a8b"
+  },
+  "report": {
+    "sha256": "e5bc02a6fa563a1b336b98ddaa3b53da1a33899350c952b29376670198f96057",
+    "protocol": "zhan.text-check.v1",
+    "sourceCount": 5,
+    "changedCount": 4,
+    "matches": 6
+  },
+  "refusedUnrelatedSourceExit": 1,
+  "refusedDamagedProofExit": 1,
+  "rawSha256": "58a9d393ac8e8cdd0d30638e27d00d7326c062c225f3dc076bb9527ae44187a2"
+}

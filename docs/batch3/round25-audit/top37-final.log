@@ -1,0 +1,8 @@
+3f44a5f43d927a519e400240c518dd72523f984c 3fee44d52f1207bbc3d3d1c83219864fa1d24bb584eeea2afa533c0dae0c0c02 223 files and manifest matched
+Authority top37 g-9676b70273 36 originals, seven seats, mandate 0d61e42539bd769f3386123afbe9f8cb0e9ce92b7d3272938453d513c66ccdd5
+top37 g-9676b70273 authorized, seven seats, 36 files, no acceptance
+Settled proposal-1-1 decision 242 b932c83e7e0eb94477f96f03d7d792ca5da2b47a42d4157b61065654eeba8ea8
+Verified signed trial 598210e74d9aa05de1174ecce42dd4b2f9fa841296f109a0375cf51a991705a7 pass 0b4d59545f67fd86cf583d1158fd8caafe1f014884380d174ed49b17d38a417b
+Ledger {'spent': 242, 'unknown_usage': 0, 'settled': 2} limits 12 49152
+[('proposal', 242, 'settled', 'settled', 0, None), ('execution', 0, 'settled', 'settled', 0, None)]
+Completed candidate/src/stage-e-genui/v9/MemberDirectory.tsx 0e5b18bca16059d01422b1610f3b8372015f74c0916ac666bbd8f4452e71cd42

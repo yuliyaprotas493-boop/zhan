@@ -1,0 +1,26 @@
+[
+  {
+    "path": "src/stage-e-genui/v9/Wishes.tsx",
+    "first": 241,
+    "last": 244,
+    "text": "  const shown = useMemo(() => items.filter(t => t.status === \"open\" && !t.hidePreview), [items]);\n  const followUps = m.projectShelf?.mode === \"personal\" ? m.projectShelf.followUps : undefined;\n  const reader = m.discussions && !m.isMainInert && m.mode === \"idle\" && !error && shown.length ? followUps : undefined;\n  const orders = useIdeaOrders(reader, shown, !!term);\n"
+  },
+  {
+    "path": "src/stage-e-genui/v9/IdeaOrders.tsx",
+    "first": 75,
+    "last": 80,
+    "text": "function useOrders(reader: Reader, topics: Topic[], mode: \"list\" | \"search\" | \"detail\") {\n  const [result, setResult] = useState<Snapshot>();\n  useLayoutEffect(() => {\n    setResult(undefined);\n    if (!reader || !topics.length) return;\n    const revisions = new Map(topics.map(t => [t.id, t.revision]));\n"
+  },
+  {
+    "path": "src/stage-e-genui/v9/IdeaOrders.tsx",
+    "first": 93,
+    "last": 110,
+    "text": "      const request = ++seq;\n      const byTopic = new Map<string, ProjectFollowUp[]>();\n      let incomplete = false;\n      let active = false;\n      let waiting = false;\n      try {\n        const {items, blocked} = await reader.read(\"progress\");\n        if (seq !== request) return;\n        incomplete = blocked > 0;\n        for (const item of items) {\n          if (!revisions.has(item.topicId)) continue;\n          if (revisions.get(item.topicId) !== item.revision) {\n            incomplete = true;\n            continue;\n          }\n          const rows = byTopic.get(item.topicId) ?? [];\n          rows.push(item);\n          byTopic.set(item.topicId, rows);\n"
+  },
+  {
+    "path": "src/stage-e-genui/v9/IdeaOrders.tsx",
+    "first": 145,
+    "last": 157,
+    "text": "    return () => {\n      closed = true;\n      ++seq;\n      window.clearTimeout(timer);\n      document.removeEventListener(\"visibilitychange\", visibility);\n    };\n  }, [reader, topics, mode]);\n  return result?.reader === reader && result?.topics === topics ? result : undefined;\n}\n\nexport function useIdeaOrders(reader: Reader, topics: Topic[], searching = false) {\n  return useOrders(reader, topics, searching ? \"search\" : \"list\");\n}\n"
+  }
+]

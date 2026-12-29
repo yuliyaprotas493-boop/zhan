@@ -1,0 +1,2 @@
+{"files": 259, "manifestSha256": "b6df54467c58f23cbeacf3829040357342993b7a9c25f80ad2f492164c8fccbc", "mode": "linux-project-v1", "revision": "49352bedf9dcbdcc67c3f8e7f7b5aab194f5bf2d"}
+{"case": "init-journal", "db_bytes": 0, "entries": "no such table: grants", "from_note": "no such table: grants", "mandates": 1, "remaining": 2, "reopen": "no such table: grants", "submit": "rejected/OperationalError", "withdraw_other": "no such table: grants"}

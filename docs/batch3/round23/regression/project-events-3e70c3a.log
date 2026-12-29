@@ -1,0 +1,28 @@
+test_mount (stage_e.test_project_events.Events.test_mount) ... ok
+test_ordinary (stage_e.test_project_events.Events.test_ordinary) ... ok
+test_private_edits_and_revocation_only_emit_refresh_hints (stage_e.test_project_events.Events.test_private_edits_and_revocation_only_emit_refresh_hints) ... ok
+test_real_submission (stage_e.test_project_events.Events.test_real_submission) ... ok
+test_revoked_session (stage_e.test_project_events.Events.test_revoked_session) ... ok
+test_standalone (stage_e.test_project_events.Events.test_standalone) ... ok
+test_ambiguous_patch (stage_e.test_project_host.Project.test_ambiguous_patch) ... ok
+test_appointment_interrupted (stage_e.test_project_host.Project.test_appointment_interrupted) ... ok
+test_authorized_width (stage_e.test_project_host.Project.test_authorized_width) ... ok
+test_changed_source (stage_e.test_project_host.Project.test_changed_source) ... ok
+test_denied_station_releases_worker (stage_e.test_project_host.Project.test_denied_station_releases_worker) ... ok
+test_duplicate_material_cannot_attest_two_paths (stage_e.test_project_host.Project.test_duplicate_material_cannot_attest_two_paths) ... ok
+test_invalid_writes (stage_e.test_project_host.Project.test_invalid_writes) ... ok
+test_inventory_and_late_review (stage_e.test_project_host.Project.test_inventory_and_late_review) ... ok
+test_limit (stage_e.test_project_host.Project.test_limit) ... ok
+test_mixed (stage_e.test_project_host.Project.test_mixed) ... ok
+test_no_project_read_before_grant (stage_e.test_project_host.Project.test_no_project_read_before_grant) ... ok
+test_no_rework_grant (stage_e.test_project_host.Project.test_no_rework_grant) ... ok
+test_plan_revoked_during_review (stage_e.test_project_host.Project.test_plan_revoked_during_review) ... ok
+test_reviewed_experience_avoids_repeat_failure (stage_e.test_project_host.Project.test_reviewed_experience_avoids_repeat_failure) ... ok
+test_rework_revoked_before_second_attempt (stage_e.test_project_host.Project.test_rework_revoked_before_second_attempt) ... ok
+test_symlink (stage_e.test_project_host.Project.test_symlink) ... ok
+test_worker_history_refresh_requires_new_review (stage_e.test_project_host.Project.test_worker_history_refresh_requires_new_review) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 19.280s
+
+OK

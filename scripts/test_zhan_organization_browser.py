@@ -1,0 +1,326 @@
+"""《绽》已安装版的真实 Chromium 回归。仅在一次性个人空间里运行。
+
+python -IBu scripts/test_zhan_organization_browser.py --app /.../zhan-project/start.py \
+    --output /新的私有目录 --width 390 --case offline
+仅 feedback 和 journey 需要 --engine 指向本机已核验目录。分别在界面允许 4、6 次。
+"""
+
+import argparse
+from contextlib import contextmanager, suppress
+import json
+import os
+from pathlib import Path
+import pty
+import re
+import select
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+import traceback
+from urllib.parse import urlsplit
+
+CASES = {
+    "offline": "组织名册、笔记、草稿隔离、送达前后中断核对和重启恢复",
+    "contacts": "七席职责、成员用量、设备读数、触摸与鼠标涂黑、原图保护",
+    "writing": "模板保存、编辑、归档找回、草稿保护、三份材料对照和下载",
+    "departments": "按职能找群、单独建同名群、原群找回和成员隔离",
+    "files": "目录筛选、搜正文、选行、对照、重组群聊和原想法回顾",
+    "manage": "技能起草、群聊筹备、多人点名、改名、置顶和归档恢复",
+    "navigation": "键盘与触摸、跨页搜索、活动清单、权限撤销和恢复",
+    "branches": "收藏、另聊出处、蜂群计划与群聊隔离",
+    "pending": "读取期间编辑、超长文件保护、撤销清空和筹备草稿续接",
+    "board": "从原话建待办、约定与交接、换负责人、重启与恢复",
+    "todos": "跨话题查找对话待办、按人筛选、原位处理、起草和重启",
+    "receipts": "研讨计划未送达、分支回执丢失及核对前编辑",
+    "quoting": "引用途中延迟和回执丢失，核对期间保留收件人和出处",
+    "teamwork": "连续点名、同职能消歧、交接后按原班人马新建蜂群和历史隔离",
+    "feedback": "本机两人回复、反馈、取消队列、占用核对和重启",
+    "journey": "本机单聊、三人研讨、群聊点名、引用追问和额度耗尽",
+}
+MODEL_CASES = {"feedback", "journey"}
+API = "/api/stage-e/"
+LINK = re.compile(rb"http://127[.]0[.]0[.]1:[0-9]+/stage-e-genui.html#launch=[A-Za-z0-9_-]{43}")
+POSTS = {"launch", "dialogue", "dialogue/group", "dialogue/resolve", "dialogue/search",
+         "dialogue/activity", "dialogue/marks", "dialogue/organize", "dialogue/templates"}
+
+
+def options():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--app", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--width", type=int, default=390)
+    parser.add_argument("--case", choices=CASES, required=True)
+    parser.add_argument("--engine", type=Path)
+    parser.add_argument("--threads",type=int,choices=(1,2,4),default=1,help="journey 案例的本机推理线程")
+    args = parser.parse_args()
+    if (args.case in MODEL_CASES) != bool(args.engine):
+        parser.error("仅 feedback 和 journey 必须指定 --engine。")
+    if args.threads!=1 and args.case!="journey":
+        parser.error("只有 journey 可选本机推理线程数。")
+    if not __debug__ or args.width <= 0:
+        parser.error("请启用断言并使用正数宽度。")
+    return args
+
+
+@contextmanager
+def launch(app, home, env, engine, row):
+    """Keep the one-use handoff in memory and drain no raw child logs into the report."""
+    master, slave = pty.openpty()
+    started = time.monotonic()
+    try:
+        args = [app, "start", "--link"]
+        if engine:
+            args += ["--chat-engine", engine]
+        with os.fdopen(slave, "wb") as terminal:
+            proc = subprocess.Popen(args, cwd=home, env=env, stdin=subprocess.DEVNULL,
+                                    stdout=terminal, stderr=subprocess.DEVNULL)
+        try:
+            pending = b""
+            while proc.poll() is None:
+                remaining = started + 240 - time.monotonic()
+                if remaining <= 0 or not select.select([master], [], [], remaining)[0]:
+                    raise TimeoutError("本机启动超时")
+                lines = (pending + os.read(master, 4096)).split(b"\n")
+                pending = lines.pop()
+                for line in lines:
+                    if LINK.fullmatch(line.strip()):
+                        row["launchSeconds"] = round(time.monotonic() - started, 2)
+                        yield line.strip().decode("ascii")
+                        return
+            raise RuntimeError("启动中断")
+        finally:
+            if proc.poll() is None:
+                proc.send_signal(signal.SIGINT)
+            try:
+                proc.wait(timeout=80)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
+                raise
+            finally:
+                row["exit"] = proc.returncode
+            if sys.exc_info()[0] is None:
+                assert proc.returncode == 0
+    finally:
+        os.close(master)
+
+
+class Controls:
+    def __init__(self, ctx, url, home, dest, row, case):
+        self.ctx, self.home, self.dest, self.row = ctx, home, dest, row
+        self.width, self.fresh = row["width"], row["phase"] == "fresh"
+        self.origin = "http://" + urlsplit(url).netloc
+        self.allowed = POSTS.copy()
+        if case in MODEL_CASES:
+            self.allowed.update(("dialogue/connection", "dialogue/stop", "dialogue/seen"))
+        if case == "files":
+            self.allowed.update(("deliberations", "deliberations/events"))
+        if case in ("board","teamwork","todos","feedback"):
+            self.allowed.add("dialogue/board")
+        ctx.route("**/*", self.guard)
+        ctx.route_web_socket("**/*", self.stop_socket)
+        self.p = ctx.new_page()
+        self.p.on("pageerror", lambda e: row["errors"].append(type(e).__name__))
+        self.p.on("dialog", lambda d: d.accept() if d.type == "beforeunload" else d.dismiss())
+        self.p.set_default_timeout(45000)
+        self.inp = self.p.get_by_role("textbox", name="对话草稿")
+        self.log = self.p.get_by_role("log", name="消息记录")
+        self.aside = self.p.locator("aside.drawer")
+        self.dialog = self.p.get_by_role("dialog")
+
+    def guard(self, route):
+        request = route.request
+        url = urlsplit(request.url)
+        if ("http://" + url.netloc == self.origin and url.scheme == "http"
+                and "token=" not in url.query.lower() and not url.fragment):
+            if request.method in ("GET", "HEAD"):
+                return route.continue_()
+            if request.method == "POST" and url.path.startswith(API):
+                name = re.sub(r"^deliberations/d-[0-9a-f]{24}/events$", "deliberations/events",
+                              url.path.removeprefix(API))
+                if name in self.allowed:
+                    self.row["posts"].append(name)
+                    return route.continue_()
+        self.row["blocked"].append(request.method)
+        route.abort()
+
+    def stop_socket(self, socket):
+        self.row["blocked"].append("WebSocket")
+        socket.close()
+
+    def start(self, url):
+        self.p.goto(url, wait_until="commit")
+        self.btn("和Muse对话").wait_for()
+        assert not urlsplit(self.p.url).fragment
+        assert self.api("integration")["liveDispatch"] is False
+        self.row["liveDispatch"] = False
+
+    def btn(self, label, scope=None):
+        return (scope or self.p).get_by_role("button", name=label, exact=True).first
+
+    def tap(self, label, scope=None):
+        target = self.btn(label, scope)
+        if self.width < 880:
+            target.tap()
+        else:
+            target.click()
+
+    def start_chat(self):
+        if self.width < 880:
+            self.tap("和Muse对话")
+
+    def prepare_group(self, label, *people):
+        self.tap("新对话")
+        self.tap("发起群聊", self.dialog)
+        self.dialog.get_by_role("textbox", name="群聊名称").fill(label)
+        for who in people:
+            self.dialog.locator(".org-choice").filter(has_text=who).first.click()
+
+    def leave(self):
+        if self.width < 880:
+            self.tap("返回上一页")
+
+    def menu(self, label):
+        self.tap("菜单与对话")
+        self.tap(label, self.aside)
+
+    def shot(self, name):
+        self.p.wait_for_timeout(370)
+        url = urlsplit(self.p.url)
+        assert not url.fragment and not url.query and url.scheme + "://" + url.netloc == self.origin
+        width, height, scroll = self.p.evaluate("[innerWidth, innerHeight, document.documentElement.scrollWidth]")
+        self.row["viewport"] = [width, height]
+        self.row["maxOverflow"] = max(self.row.get("maxOverflow", 0), scroll - width)
+        assert not re.search(r"#launch=|https?://127[.]0[.]0[.]1:|/(?:tmp|workspace|home)/",
+                             self.p.locator("body").inner_text())
+        self.p.screenshot(path=self.dest / (name + ".png"))
+        self.row["shots"].append(name)
+        assert scroll <= width
+        print(self.row["phase"], name, flush=True)
+
+    def api(self, suffix):
+        return self.p.evaluate("""async path => {
+          const reply = await fetch(path, {cache:'no-store'});
+          if (!reply.ok) throw new Error('读取失败');
+          return await reply.json();
+        }""", API + suffix)
+
+    def usage(self):
+        return self.api("dialogue")["usage"]
+
+    def record_usage(self, name, usage=None):
+        self.row[name] = usage_counts(usage if usage is not None else self.usage())
+        return self.row[name]
+
+    def finish(self, model):
+        state = self.api("dialogue")
+        projects = len(self.api("workspaces")["workspaces"])
+        assert not projects
+        if not model:
+            assert not state["usage"]["used"] and not state["usage"]["reserved"]
+        self.row.update(rooms=len(state["rooms"]), turns=sum(r["revision"] for r in state["rooms"]),
+                        usage=usage_counts(state["usage"]), projects=projects)
+
+
+def usage_counts(usage):
+    values = {key: usage[key] for key in ("limit", "used", "remaining", "running", "reserved",
+                                          "answered", "unknown", "prompt", "completion", "threads")}
+    assert all(type(n) is int and n >= 0 for n in values.values())
+    return dict(values, connected=bool(usage["model"]), available=bool(usage["available"]))
+
+
+def run_case(browser, args, home, env, row, case):
+    width = row["width"]
+    dest = args.output / row["phase"]
+    dest.mkdir(mode=0o700)
+    with launch(args.app, home, env, args.engine, row) as url:
+        ctx = browser.new_context(service_workers="block", locale="zh-CN", timezone_id="Asia/Shanghai",
+                                  viewport=dict(width=width, height=844 if width >= 390 else 680),
+                                  is_mobile=width < 880, has_touch=width < 880)
+        try:
+            ui = Controls(ctx, url, home, dest, row, args.case)
+            ui.threads=args.threads
+            ui.start(url)
+            try:
+                case(ui)
+                ui.finish(args.case in MODEL_CASES)
+            except Exception:
+                with suppress(Exception):
+                    ui.shot("failed")
+                raise
+        finally:
+            ctx.close()
+        assert not row["errors"] and not row["blocked"]
+    row["passed"] = True
+
+
+def exercise(args, result):
+    from playwright.sync_api import sync_playwright
+    from zhan_organization_cases import offline, navigation, branches, pending, manage
+    from zhan_organization_cases import board, receipts, departments, quoting, teamwork, todos
+    from zhan_organization_cases_tools import contacts, writing, files
+    from zhan_organization_cases_model import feedback, journey
+
+    case = {f.__name__: f for f in (offline, contacts, writing, files, manage, navigation,
+                                  branches, pending, board, receipts, feedback, journey, departments, quoting, teamwork, todos)}[args.case]
+    args.app = args.app.resolve(strict=True)
+    assert args.app.name == "start.py" and args.app.is_file()
+    if args.engine:
+        args.engine = args.engine.resolve(strict=True)
+        assert args.engine.is_dir()
+    with tempfile.TemporaryDirectory() as tmp:
+        home = Path(tmp)
+        env = dict(PATH=os.defpath, LANG="C.UTF-8", HOME=tmp, TMPDIR=tmp, XDG_DATA_HOME=str(home/"data"))
+        pkg = json.loads(subprocess.check_output([args.app, "check"], env=env, cwd=home,
+                                                stderr=subprocess.DEVNULL, timeout=270))
+        assert pkg["mode"] == "linux-project-v1" and re.fullmatch("[0-9a-f]{40}", pkg["revision"])
+        assert re.fullmatch("[0-9a-f]{64}", pkg["manifestSha256"]) and type(pkg["files"]) is int
+        result["package"] = {key: pkg[key] for key in ("mode", "revision", "manifestSha256", "files")}
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(executable_path="/usr/bin/chromium", env=env,
+                                         args=["--disable-background-networking"])
+            result["chromium"] = browser.version
+            try:
+                phases = [("fresh", args.width)]
+                if args.case != "journey":
+                    phases.append(("restart", 1280))
+                for phase, width in phases:
+                    row = dict(phase=phase, width=width, passed=False, posts=[], errors=[], blocked=[], shots=[])
+                    result["runs"].append(row)
+                    run_case(browser, args, home, env, row, case)
+            finally:
+                browser.close()
+
+
+def main():
+    os.umask(0o077)
+    args = options()
+    # Playwright debug output can otherwise include the one-time URL.
+    for name in ("DEBUG", "PWDEBUG"):
+        os.environ.pop(name, None)
+    result = dict(case=args.case, description=CASES[args.case], runs=[], passed=False)
+    try:
+        args.output.mkdir(mode=0o700)
+    except OSError:
+        print("请指定可创建的新输出目录。", file=sys.stderr)
+        return 2
+    try:
+        exercise(args, result)
+        result["passed"] = True
+    except (Exception, KeyboardInterrupt) as error:
+        # Playwright tracebacks can include the handoff, DOM text or local filenames.
+        frames = traceback.extract_tb(error.__traceback__)
+        sites = [f"{f.name}@{f.lineno}" for f in frames if Path(f.filename).parent == Path(__file__).parent]
+        result["failure"] = dict(type=type(error).__name__, locations=sites)
+        print(args.case, result["failure"], file=sys.stderr)
+    (args.output / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2)+"\n")
+    if result["passed"]:
+        print("PASS", args.case)
+    return 0 if result["passed"] else 1
+
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    sys.exit(main())

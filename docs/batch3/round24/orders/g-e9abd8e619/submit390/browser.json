@@ -1,0 +1,16 @@
+{
+  "action": "submit",
+  "title": "按预算比较方案总成本",
+  "width": 390,
+  "posts": [
+    "/api/stage-e/goals"
+  ],
+  "chromium": "156.0.8078.79",
+  "clickNs": 1798378905045841747,
+  "goal": "g-e9abd8e619",
+  "status": "running",
+  "firstMs": 284,
+  "closedNs": 1798378905514675683,
+  "dialogs": [],
+  "external": 0
+}

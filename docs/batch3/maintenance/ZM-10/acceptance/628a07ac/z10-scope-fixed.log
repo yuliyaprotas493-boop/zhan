@@ -1,0 +1,33 @@
+test_ordinary_files_not_loaded (stage_e.test_commission_read_scope.CommissionReadScope.test_ordinary_files_not_loaded) ... ok
+test_unrelated_source_is_not_read (stage_e.test_idea_read_scope.PersonalReadScope.test_unrelated_source_is_not_read) ... ok
+test_one_note_two_projects_and_isolated_read_failures (stage_e.test_idea_authority_qa.FollowUps.test_one_note_two_projects_and_isolated_read_failures) ... ok
+test_ordinary_reopen_no_implicit_order (stage_e.test_idea_authority_qa.FollowUps.test_ordinary_reopen_no_implicit_order) ... ok
+test_paused_goal_and_personal_withdrawal (stage_e.test_idea_authority_qa.FollowUps.test_paused_goal_and_personal_withdrawal) ... ok
+test_same_words_do_not_create_a_link (stage_e.test_idea_authority_qa.FollowUps.test_same_words_do_not_create_a_link) ... ok
+test_two_explicit_sources_one_order_and_revision_without_text_change (stage_e.test_idea_authority_qa.FollowUps.test_two_explicit_sources_one_order_and_revision_without_text_change) ... ok
+test_two_orders_focus_and_revised_or_hidden_note (stage_e.test_idea_authority_qa.FollowUps.test_two_orders_focus_and_revised_or_hidden_note) ... ok
+test_contended_registered_project_returns_to_personal_with_no_new_order (stage_e.test_workspace_switch.WorkspaceSwitch.test_contended_registered_project_returns_to_personal_with_no_new_order) ... ok
+test_local_shelf_requires_active_launcher_and_current_personal_grant (stage_e.test_workspace_switch.WorkspaceSwitch.test_local_shelf_requires_active_launcher_and_current_personal_grant) ... ok
+test_only_explicit_order_spends_quota_and_survives_cold_restart (stage_e.test_workspace_switch.WorkspaceSwitch.test_only_explicit_order_spends_quota_and_survives_cold_restart) ... ok
+test_pending_shelf_access_cannot_outlive_shutdown (stage_e.test_workspace_switch.WorkspaceSwitch.test_pending_shelf_access_cannot_outlive_shutdown) ... ok
+test_personal_grant_cannot_be_restored_by_returning (stage_e.test_workspace_switch.WorkspaceSwitch.test_personal_grant_cannot_be_restored_by_returning) ... ok
+test_switch_drains_readers_and_rejects_second_confirmation (stage_e.test_workspace_switch.WorkspaceSwitch.test_switch_drains_readers_and_rejects_second_confirmation) ... ok
+test_two_admitted_confirmations_report_one_conflict (stage_e.test_workspace_switch.WorkspaceSwitch.test_two_admitted_confirmations_report_one_conflict)
+Both pass request admission before either begins a workspace switch. ... ok
+test_concurrent_submit_lost_reply_cold_reopen_then_rewrite (stage_e.test_intake_scope_qa.IntakeScopeQA.test_concurrent_submit_lost_reply_cold_reopen_then_rewrite) ... ok
+test_crash_after_commit_before_projection_preserves_one_order (stage_e.test_intake_scope_qa.IntakeScopeQA.test_crash_after_commit_before_projection_preserves_one_order) ... ok
+test_cross_project_preview_and_quota_are_not_transferable (stage_e.test_intake_scope_qa.IntakeScopeQA.test_cross_project_preview_and_quota_are_not_transferable) ... ok
+test_explicit_scope_only_current_text_reaches_the_author (stage_e.test_intake_scope_qa.IntakeScopeQA.test_explicit_scope_only_current_text_reaches_the_author) ... ok
+test_last_grant_check_rolls_back_pending_payload_and_quota (stage_e.test_intake_scope_qa.IntakeScopeQA.test_last_grant_check_rolls_back_pending_payload_and_quota) ... ok
+test_pending_payload_check_and_retirement_on_publication (stage_e.test_intake_scope_qa.IntakeScopeQA.test_pending_payload_check_and_retirement_on_publication) ... ok
+test_personal_revoke_before_registration_never_stores_the_text (stage_e.test_intake_scope_qa.IntakeScopeQA.test_personal_revoke_before_registration_never_stores_the_text) ... ok
+test_stale_visibility_and_both_live_grants (stage_e.test_intake_scope_qa.IntakeScopeQA.test_stale_visibility_and_both_live_grants) ... ok
+test_unsent_preview_expires_with_the_session (stage_e.test_intake_scope_qa.IntakeScopeQA.test_unsent_preview_expires_with_the_session) ... ok
+test_committed_handoff_survives_loss_of_the_pointer_write (stage_e.test_personal_projection.PersonalProjection.test_committed_handoff_survives_loss_of_the_pointer_write) ... ok
+test_exact_paths_and_explicit_scope (stage_e.test_personal_projection.PersonalProjection.test_exact_paths_and_explicit_scope) ... ok
+test_queued_before_revocation_reads_no_notes (stage_e.test_personal_projection.PersonalProjection.test_queued_before_revocation_reads_no_notes) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 112.999s
+
+OK

@@ -1,0 +1,15 @@
+{
+  "revision": "2199ee433f9967fe135d3fb1f0c3dca204499a36",
+  "manifestSha256": "f023d1666f808a69babefbbb719ef674f6654ce2f8a5469563a6e1d6806d8875",
+  "chromium": "156.0.8078.79",
+  "width": 1366,
+  "action": "revoke",
+  "before": {"owner": {"markers": ["title", "saved", "control", "query"], "readOnly": false, "editing": true}, "recent": {"markers": ["title", "control", "query"]}, "detail": {"markers": ["title", "saved", "control", "query"], "readOnly": false, "editing": true}, "editing": {"markers": ["title", "saved", "draft", "control", "query"], "readOnly": false, "editing": true}, "menu": {"markers": ["title", "control", "query"], "matches": true}, "goal": {"markers": ["title", "control", "query"], "stillOpen": true}},
+  "at0.6": {"owner": {"markers": ["title", "saved", "control", "query"], "readOnly": false, "editing": true}, "recent": {"markers": ["title", "control", "query"]}, "detail": {"markers": [], "readOnly": false, "editing": false}, "editing": {"markers": ["title", "saved", "draft", "control", "query"], "readOnly": false, "editing": true}, "menu": {"markers": ["title", "control", "query"], "matches": true}, "goal": {"markers": ["title", "control", "query"], "stillOpen": true}},
+  "at3.5": {"owner": {"markers": [], "readOnly": false, "editing": false}, "recent": {"markers": []}, "detail": {"markers": [], "readOnly": false, "editing": false}, "editing": {"markers": [], "readOnly": false, "editing": false}, "menu": {"markers": [], "matches": false}, "goal": {"markers": [], "stillOpen": true}},
+  "at6.5": {"owner": {"markers": [], "readOnly": false, "editing": false}, "recent": {"markers": []}, "detail": {"markers": [], "readOnly": false, "editing": false}, "editing": {"markers": [], "readOnly": false, "editing": false}, "menu": {"markers": [], "matches": false}, "goal": {"markers": [], "stillOpen": true}},
+  "oldForm": {"clicked": false, "responses": [], "after": {"markers": [], "readOnly": false, "editing": false}},
+  "newSearchMatches": false,
+  "restoredAfterReload": true,
+  "failed": []
+}

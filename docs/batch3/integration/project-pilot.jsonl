@@ -1,0 +1,4 @@
+{"sha": "5d8362e07e6538003dbac1819f7b665111608032", "files": 16, "workers": 8, "elapsed_s": 2.3763807590000283, "receipts": 16, "review_queries": 16, "status": "awaiting_review", "load": 492, "save": 249}
+{"sha": "d449e8d34c15e8fbe0c3b5236f24bc1d1a2cdfaf", "files": 16, "workers": 8, "elapsed_s": 1.9889717590000373, "receipts": 16, "review_queries": 16, "status": "awaiting_review", "load": 279, "save": 36}
+{"sha": "d449e8d34c15e8fbe0c3b5236f24bc1d1a2cdfaf", "files": 16, "workers": 8, "elapsed_s": 1.8500036689999888, "receipts": 16, "review_queries": 16, "status": "awaiting_review", "load": 279, "save": 36}
+{"sha": "5d8362e07e6538003dbac1819f7b665111608032", "files": 16, "workers": 8, "elapsed_s": 2.28570674599996, "receipts": 16, "review_queries": 16, "status": "awaiting_review", "load": 492, "save": 249}

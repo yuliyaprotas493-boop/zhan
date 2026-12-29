@@ -1,0 +1,24 @@
+- dialog "快捷导航轮盘":
+  - button "裁决":
+    - img
+    - text: 裁决
+  - button "任务":
+    - img
+    - text: 任务
+  - button "成果":
+    - img
+    - text: 成果
+  - button "全局":
+    - img
+    - text: 全局
+打开后 '任务'
+背景标题 ['任务']
+ArrowRight '成果'
+背景标题 ['任务']
+ArrowRight '全局'
+背景标题 ['任务']
+ArrowLeft '成果'
+背景标题 ['任务']
+ArrowRight '全局'
+选择 全局 进入 全局
+PASS

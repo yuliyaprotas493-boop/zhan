@@ -1,0 +1,14 @@
+test_concurrent_replay_and_competing_forget (test_reminder_blackbox.ReminderBlackBox.test_concurrent_replay_and_competing_forget) ... ok
+test_current_text_substring_and_exact_option_normalization (test_reminder_blackbox.ReminderBlackBox.test_current_text_substring_and_exact_option_normalization) ... ok
+test_forget_and_old_retry_after_restart (test_reminder_blackbox.ReminderBlackBox.test_forget_and_old_retry_after_restart) ... ok
+test_global_revocation (test_reminder_blackbox.ReminderBlackBox.test_global_revocation) ... ok
+test_opt_in_projection_does_not_change_choices_or_advice (test_reminder_blackbox.ReminderBlackBox.test_opt_in_projection_does_not_change_choices_or_advice) ... ok
+test_owner_authority_and_separate_projects (test_reminder_blackbox.ReminderBlackBox.test_owner_authority_and_separate_projects) ... ok
+test_revision_and_trigger_contract (test_reminder_blackbox.ReminderBlackBox.test_revision_and_trigger_contract) ... ok
+test_source_lifecycle_and_old_feedback_cannot_be_saved_after_revision (test_reminder_blackbox.ReminderBlackBox.test_source_lifecycle_and_old_feedback_cannot_be_saved_after_revision) ... ok
+test_target_lifecycle (test_reminder_blackbox.ReminderBlackBox.test_target_lifecycle) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 6.739s
+
+OK

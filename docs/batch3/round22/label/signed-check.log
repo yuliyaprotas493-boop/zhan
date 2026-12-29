@@ -1,0 +1,19 @@
+{
+  "goal": "g-af8b578604",
+  "trial": "ba89bfdca86281548b4d930d5a5335c5b508cfa4d4c360e85ca980c0e0b288bd",
+  "round": 2,
+  "original": "讨论里做法一多，我就记不清哪些提过了。有时候明明填了内容，“加入比较”却点不动。能让我知道是怎么回事吗？",
+  "files": [
+    {
+      "path": "src/stage-e-genui/v9/DiscussionSheet.tsx",
+      "before": "056e3f075961dab2d0c22adb94a4e2d9c86bc72496df06e0537e66ac4d058644",
+      "after": "b41827292804d2b3576bdfb86dd5d14df5991bd077e24ba342ca870fdef525da"
+    }
+  ],
+  "reviewSignatures": 1,
+  "historyWaves": 1,
+  "manifest": null,
+  "evidence": "7f2b6fa2c08726526a1b48d8695ab679b0c882f140e76077a72ea5c2b3176f6a",
+  "package": "2779cb7633ebb3c61efc2d026ed9bba338df32eb49c7761847d9b7ddfced943e"
+}
+已核对离线记录和交付字节。当前权限、实时账本与本人签收仍须在原工作台核实。

@@ -1,0 +1,15 @@
+工单 ZM-13　候选 5e6f8ae6 独立流程复核
+对照 82e6d5f0。复核指定生产差异和此前三项主要问题。三项在隔离夹具中均未复现，额外验证的停驻撤权亦符合预期。
+
+一、缺件与暂挂
+development_queue.py 第 277–287 行只在命令活跃、待调度、尚无等待快照或快照发生变化时阻止停驻。沿用旧夹具复算，普通等待及 missing、mismatch、invalid、receiving 均在模拟 0 秒进入 waiting。此前四类异常为模拟 902 秒后转 attention。第一张单暂挂或缺证时，第二张单有新文件即由原 Queue.scan 选中。第一张单原子发布补件后也被选中，未生成交付报告。等待最终签写同样释放工位。
+work_site.py 第 337–368 行及 IdeaOrders.tsx 新增 reviewIssue 和 receipt 提示，分别说明补件及等待独审方核对实际写入回执。此处仅做代码核对，未制造签名或重演签写。
+二、进度读取与写入锁
+project_follow_up.py 第 136–148、174–183 行的原 listing、_links、Shelf.scan 与真实文件锁组合执行。双单依次锁住 0、1、2、0 张时，可见条数与受阻工程数分别为 (2,0)、(1,1)、(0,1)、(2,0)。未锁单的链接和进度保持不变。IdeaOrders.tsx 的代码会在 2、5、12 秒后重试，详情页可手动重新核对。持续受阻且其余工单无活动时，列表和搜索页达到重试上限后需切换可见状态或打开详情复查。本次未执行浏览器测试。
+三、跨工程停驻
+workspace_switch.py 第 52 行、continued_projects.py 第 38–65、130–137 行在同一 Desktop 中保留旧许可和最近回件数。沿用上次的个人页、工程 B、个人页、工程 A 流程，未变化的 A 累计启动调用由 1、2、3、3 降为 1、1、1、1。主动打开 A 后停驻表清空。新 Desktop 初始化后重新核对一次。有新增来件时再调度一次，后续无变化不重复启动。
+四、已撤权
+continued_projects.py 第 95–110、119–140 行。个人桌面的 REVOKED、DELIBERATIONS_REVOKED 分别触发停驻清除和 attention，新增启动调用均为零。工程 DEVELOPMENT_REVOKED 触发一次工位入口复查，原 readable_work 拒绝后清除停驻并转 attention。移除标志后已转 attention 的模拟记录没有自动重启。此次未验证换任、换包和实际子进程执行。
+
+保留路径为 /workspace/scratch/zm13-independent-review。运行时在该目录载入 /workspace/scratch/envz，再运行 python -IB recheck_5e6f8ae6.py。原始输出保存在 recheck_5e6f8ae6.txt，初次复核结果保存在 original_82e6d5f0_report.txt 与原始两份计数文件。
+方法与限制。脚本复用 checks.py 的夹具构造，仅从 5e6f8ae6 读取所需定义，执行原调度、等待、扫描、进度查询、锁和撤权判断。队列中已判定的缺件类型为模拟输入。权限日志、身份读取和业务登记均用内存替身，子进程入口只计数并调用真实收件目录检查。补件按正常原子发布途径模拟。未访问真实工单、成员、密钥或审阅材料，未触发实际授权、推理、签写、签收、安装、网络或部署。本报告只陈述流程复核结果。

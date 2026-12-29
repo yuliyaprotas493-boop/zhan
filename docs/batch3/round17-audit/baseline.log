@@ -1,0 +1,13 @@
+    self.fail(first + output)
+AssertionError: usage: -c [-h] --workspace WORKSPACE [--organization ORGANIZATION]
+          [--manage-seats] [--deliberations] --project PROJECT --reviewer
+          REVIEWER [--duplicates] [--handover-check] [--objective OBJECTIVE]
+          [--rehearsal] [--trial-no-signer] [--link | --open-browser]
+          [--confirm-plan] [--port PORT]
+-c: error: unrecognized arguments: --compare-costs
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.173s
+
+FAILED (failures=1)

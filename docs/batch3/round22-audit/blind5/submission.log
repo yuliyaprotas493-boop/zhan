@@ -1,0 +1,7 @@
+[1798297220.8730578, "connected", "http://127.0.0.1:35803/stage-e-genui.html", "156.0.8078.79"]
+[1798297221.0340734, "click", "说说我的想法", true]
+[1798297221.0698755, "fill", "4ac1f86ba1455b68dd8ca43d390dc2efa9899dc1251439fd7436b01804daed1f"]
+[1798297221.112532, "click", "交给绽", true]
+[1798297221.1251793, "request", "POST", "/api/stage-e/goals", ["text", "requestId"], ["4ac1f86ba1455b68dd8ca43d390dc2efa9899dc1251439fd7436b01804daed1f", "d0d7af8fde5653e11f6a301c57804b46f919cae582a3a8f13877c73c12fdc904"]]
+[1798297224.3429291, "response", 200, ["id", "goalId", "text", "shape", "status", "statusLabel", "planner", "generation", "paused", "kernel", "organization", "runtime", "decisions", "unknownUnits", "continuity", "projectOrder", "projectDelivery", "log", "task_passed", "integrity_passed", "development"], [["id", "g-3caa14185d"], ["goalId", "g-3caa14185d"]]]
+[1798297224.3429701, "complete", 1, 0]

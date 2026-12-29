@@ -1,0 +1,38 @@
+ZIP ddd49c29e03e096bf1e61ddac9fb5dfe50931bfbebdd1a0653d64dd4baabbb97
+Chromium 156.0.8078.79
+- banner:
+  - heading "任务" [level=1]
+  - text: 1 项
+- button "打开快捷轮盘":
+  - img
+- button "记一件事":
+  - img
+  - text: 记一件事…
+- button "菜单与对话":
+  - img
+- main:
+  - text: 双击任务查看独审进度与交付
+  - heading "最近的想法" [level=2]
+  - button "潮汐便签 🌊 Atelier des marées 土曜日に出かける？ 带一本书"
+  - button "查看全部想法"
+  - heading "未完成" [level=2]
+  - article: 查找内容相同的文件
+reopened {'width': 360, 'height': 780}
+- dialog "详情":
+  - text: 任务详情
+  - article:
+    - heading "查找内容相同的文件" [level=3]
+    - group: 交付进度 40% 2/5 项
+    - paragraph: 已核对材料 3/3 份
+    - paragraph: 通过材料独审后，才能生成查重报告
+    - paragraph: 待独审材料 3 份
+    - group: 查看执行记录与费用
+  - article:
+    - heading "等待独立审核" [level=3]
+    - paragraph: 本地演练，仅在本工作区记录。
+    - paragraph: 本次演练没有独立签署人，不能交付。审查材料已保留。要完成独审，请新开演练并指定独立审查员。任命常设席位不会授予本单签署权。
+    - paragraph: 已提交回执的成员共 3 人，点名字查看分工。
+    - button "文件核验员 1 · 1 份"
+    - button "文件核验员 2 · 1 份"
+    - button "文件核验员 3 · 1 份"
+reopened-detail {'width': 360, 'height': 780}

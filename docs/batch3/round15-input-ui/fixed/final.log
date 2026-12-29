@@ -1,0 +1,10 @@
+ZIP 30acf3b577446b82aba5eb96f7345fe4f0444f367b3c34b904e2df6b9fb902d6 revision 385615749604c545c08b07c4005ac65cc54dc8b9
+Chromium 156.0.8078.79 390x844
+start [('launch', 200), ('intent-preview', 200), ('goals', 200)] PASS
+page closed running receipts 0
+6 originals moved after service stopped
+Chromium 156.0.8078.79 390x844
+PASS three claimed objectives (also trimmed) reopen task list without resubmitting
+reopen [('launch', 200)] PASS
+page closed awaiting_review receipts 6
+PASS moved originals, sealed copies, one goal, 6 receipts and requests unchanged, 6 settled, no signatures, delivery or acceptance

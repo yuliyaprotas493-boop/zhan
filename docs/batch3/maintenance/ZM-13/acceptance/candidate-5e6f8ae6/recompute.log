@@ -1,0 +1,9 @@
+g-0af0aeec7b author 等待工程作者 · 第 1 轮 trial False 第 1 轮 · 等待工程作者交回，你暂时无需操作。
+g-0af0aeec7b submitted 工程回件待核对 · 第 1 轮 trial False 第 1 轮 · 工程作者已交回，请打开原单继续核对。
+g-0af0aeec7b restored 工程回件待核对 · 第 1 轮 trial False 第 1 轮 · 工程作者已交回，请打开原单继续核对。
+g-0af0aeec7b review 等待独审 · 第 1 轮 trial True 第 1 轮 · 修改已送审，等待独审员审查。你暂时无需操作。
+author 第 1 轮 · 已允许接收回件。等待工程作者交回，你暂时无需操作。
+review 第 1 轮 · 已允许接收回件。修改已送审，等待独审员审查。你暂时无需操作。
+delivered 有回件，请打开原单核对
+5e6f8ae6e54ce959a4ae97f2dbac5de119d4a513 g-1198af4bba until delivery 9 writes, no reopen
+Only after delivery one reopen, three downloads, verified five fixture receipts, no owner acceptance

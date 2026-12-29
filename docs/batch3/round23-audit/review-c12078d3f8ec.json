@@ -1,0 +1,81 @@
+{
+  "acceptance": [
+    "Ctrl+Enter只触发一次，效果与点击相同。",
+    "普通回车、输入法组词和原来的按钮仍可用。"
+  ],
+  "baseline": "4deb436426e4e1bb9e4bd621e7400e041b3c66412abe31d1196ae74aa7946706",
+  "check": {
+    "authorship": {
+      "calls": [
+        {
+          "context": "796b7726ddddea64005a1e41abaa24911c6cbc68b7472269abecd1dcb899e95d",
+          "fact": "fact_e9ec104ea35e492db4401f3b3d8841df",
+          "order": "aa17565ff8e7a1e80f90630b6cf57afcec3bce8de6fa1bb983c20627492a7954",
+          "receipt": "30e74bda49c986b523a75ab107cdb7e5309ca65cfaedbbdcdc4f53b42fabf28e",
+          "sha256": "ef5ae0468eb6ee3e8275366e15496bc2d34ba9b15abfee67053b4d1dc1f20086",
+          "tokens": 219,
+          "unit": "proposal-1-1"
+        }
+      ],
+      "decision": "6f705d754ee33c4793e83162bd154101693fd6ad77b74178cf4d0f462988b4aa",
+      "independentEvidence": "da12ee18167531d0a107f16a93ff0a4c89a877636879ce33c1b294f05d755439",
+      "mandate": "5ab20bab11b93fd464d6a3c5aac00efaf669adf4df9e1075a8b58e079408f1d1",
+      "trial": "58c9a0a7b9ec11a9854b3aaa8bb8e8ad0e1df1a0dc9ca9e05a64535d66298366"
+    },
+    "bundle": {
+      "artifact_digest": "fdd8221cb46c8d86964129f665508294eee78a47e0b47fe0550de7f961c9815b",
+      "candidate_ref": "48bfd084087f52888fed3d540b101cc3fafaeb1433adbd15089d7cdf5a61ff89",
+      "contract_ref": "50404aee56f8edc1c7f05ae6337b0c346f78798655493c8629b31878760cc16e",
+      "evidence_refs": [
+        "8994716c9da08cd0277ee69d0f2548080034f289c7b03abb32a9d63d844e6435"
+      ],
+      "history_ref": "9778b0d43751422387a5062452b58473e571605492b09b3bf4d9047390bbf61d",
+      "manifest_ref": "8141d7fd1b8b636924fb85037674bf7dbafd3972e68d7f98f49230c0f60cceca"
+    },
+    "inputs": [
+      {
+        "ref": "aeb5a91cf2faaa441c3595946929be6da9f022dc045893a47ecfca292081387c",
+        "sha256": "e5c06c99d4d1695ef2b9250edabba7e1a250b54a3662d77e0041ba09f6758919",
+        "size": 10081
+      }
+    ],
+    "key": {
+      "attempt_id": "g-4f3d3a114c.file-1.a1",
+      "goal_id": "g-4f3d3a114c",
+      "invocation_id": "i-13f8721de0ab41b991830cbc42e43be0",
+      "org_id": "org_50a2c298fb9c4c829fb789ab7ee45b8f",
+      "project_id": "p-c925575f3fad8a43ce855ec1",
+      "revision": 1,
+      "unit_id": "file-1"
+    },
+    "method": "changes.python-literal-splice.v1",
+    "output_sha256": "a426cf412242defdca801d17cc5a598b49d1bba6dec74ec7fb089b83ababa7ab",
+    "receipt_sha256": "4a3efc9b9cef82790a760a0b6f67d988f92646f09078a9ba7d11c1dc6ffa0751"
+  },
+  "check_ref": "3094877e3a87094e6c87f547a175bf825d0f392e85baebfc1eddcae798452e94",
+  "clauses": {
+    "content": {
+      "constraints": [],
+      "text": "核验指定文件及授权操作的输出摘要"
+    }
+  },
+  "original": "我在电脑上写完想法后，能不能按 Ctrl 加回车就直接进入仅讨论，不用再去点鼠标？",
+  "output": [
+    "work/g-4f3d3a114c/candidate/src/stage-e-genui/v9/Wishes.tsx"
+  ],
+  "plan_ref": "9481d1d1866215d5c88df6d548557ebda8c1c475f92b28e1f0f3508f4e252149",
+  "protocol": "zhan.development.approval.v1",
+  "public_key": "1ff7867842e9e6715cd9b30956ba6ca1f8f53439abf3e44b808cb836563918d7",
+  "reviewer": {
+    "family": "gpt-6",
+    "instance": "r23-independent-audit-ctrl35",
+    "member": "mem_r23_audit_ctrl35"
+  },
+  "scope": {
+    "org_id": "org_50a2c298fb9c4c829fb789ab7ee45b8f",
+    "project_id": "p-c925575f3fad8a43ce855ec1",
+    "project_root_digest": "748b1bf56fdc05adfcabb173b88c6d6f2ba55988a49ee4d2ed0757d739daac5c"
+  },
+  "signing_means": "I independently checked the trial, its evidence and the exact written change against this goal. This is not user acceptance.",
+  "trial": "58c9a0a7b9ec11a9854b3aaa8bb8e8ad0e1df1a0dc9ca9e05a64535d66298366"
+}

@@ -1,0 +1,17 @@
+{
+  "action": "submit",
+  "title": "查找内容相同的文件",
+  "width": 390,
+  "posts": [
+    "/api/stage-e/intent-preview",
+    "/api/stage-e/goals"
+  ],
+  "chromium": "156.0.8078.79",
+  "clickNs": 1798378903921233980,
+  "goal": "g-9f17759d62",
+  "status": "awaiting_review",
+  "firstMs": 2192,
+  "closedNs": 1798378906300331194,
+  "dialogs": [],
+  "external": 0
+}

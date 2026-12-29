@@ -31,6 +31,9 @@ export function ContextMenus({ m }: { m: MuseV9Model }) {
                 onClick={() => {
                   const { kind, id } = m.cardCtx;
                   m.setCardCtx(null);
+                  if (m.development?.commissioned && kind === "task" && id.startsWith("live-ws-")) {
+                    void m.openGoal(id.slice("live-ws-".length));
+                  }
                   m.setSheetTarget({ kind, id });
                   m.setMode("sheet");
                 }}
@@ -59,7 +62,7 @@ export function ContextMenus({ m }: { m: MuseV9Model }) {
                       >
                         <span>{paused ? "恢复" : "暂停"}</span>
                       </button>
-                      <button
+                      {!m.approved && !m.development && !m.view?.projectOrder && <button
                         type="button"
                         className="card-ctx-item"
                         onClick={() => {
@@ -68,7 +71,7 @@ export function ContextMenus({ m }: { m: MuseV9Model }) {
                         }}
                       >
                         <span>重新规划</span>
-                      </button>
+                      </button>}
                     </>
                   );
                 })()}
@@ -80,7 +83,7 @@ export function ContextMenus({ m }: { m: MuseV9Model }) {
               onClick={() => {
                 const payload = m.cardCtx.sub ? `${m.cardCtx.title}\n${m.cardCtx.sub}` : m.cardCtx.title;
                 m.setCardCtx(null);
-                void safeCopyText(payload).then(() => m.showToast("已复制"));
+                void safeCopyText(payload).then(ok => m.showToast(ok ? "已复制" : "复制失败，请检查剪贴板权限"));
               }}
             >
               <span>复制文本</span>
@@ -119,7 +122,7 @@ export function ContextMenus({ m }: { m: MuseV9Model }) {
               onClick={() => {
                 const txt = m.msgCtx.text;
                 m.setMsgCtx(null);
-                void safeCopyText(txt).then(() => m.showToast("已复制"));
+                void safeCopyText(txt).then(ok => m.showToast(ok ? "已复制" : "复制失败，请检查剪贴板权限"));
               }}
             >
               <span>复制</span>

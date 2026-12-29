@@ -9,8 +9,9 @@
 from __future__ import annotations
 
 import hmac
+import logging
 import json
-import queue
+import os
 import sys
 import threading
 from pathlib import Path
@@ -20,32 +21,11 @@ BACKEND = Path(__file__).resolve().parents[1]
 if str(BACKEND) not in sys.path:
     sys.path.insert(0, str(BACKEND))
 
-from stage_e import routes  # noqa: E402
+from stage_e import routes, session_reuse  # noqa: E402
+from stage_e.event_stream import Hub, serve  # noqa: E402
 from stage_e.orchestrator import Workbench  # noqa: E402
 
 _LOCK = threading.Lock()
-
-
-class Hub:
-    def __init__(self):
-        self.subs: list = []
-        self.lock = threading.Lock()
-
-    def publish(self, rec):
-        with self.lock:
-            for q in list(self.subs):
-                q.put(rec)
-
-    def add(self):
-        q = queue.Queue()
-        with self.lock:
-            self.subs.append(q)
-        return q
-
-    def remove(self, q):
-        with self.lock:
-            if q in self.subs:
-                self.subs.remove(q)
 
 
 def workbench(server) -> Workbench:
@@ -55,14 +35,29 @@ def workbench(server) -> Workbench:
     with _LOCK:
         wb = getattr(server, "stage_e", None)
         if wb is None:
-            import mobile_goal as mobile
-            cfg = mobile.wake.read_config(server.config)
-            root = Path(cfg["dataDir"]) / "stage-e"
-            wb = Workbench(root)
+            # An already scoped project owns its workspace. Do not load unrelated
+            # goal_web channels or adopt environment roots from an ambient account.
+            project = getattr(server, "stage_e_project_host", None)
+            if project is not None:
+                wb = project.workbench
+                if wb.project_host is not project:
+                    raise ValueError("unbound project host")
+                cfg = {}
+            else:
+                import mobile_goal as mobile
+                cfg = mobile.wake.read_config(server.config)
+                wb = Workbench(Path(cfg["dataDir"]) / "stage-e")
+            if os.environ.get("ZHAN_BATCH2_PREFLIGHT") == "1":
+                from stage_e.batch2_host import preflight
+                wb.batch2_snapshot = preflight()
             from stage_e.reconcile import recover_after_restart
             recover_after_restart(wb)  # 上次进程执行中被杀的单元按 unknown 处理，不重放
             wb.host = "goal_web"
             wb.authority_config = str(server.config)  # D 权威目标登记所在的 goal_web 配置
+            if not os.environ.get("STAGE_E_PROJECT_RO_DIR"):
+                ro = cfg.get("project_ro_dir")
+                if isinstance(ro, str) and ro.strip():
+                    os.environ["STAGE_E_PROJECT_RO_DIR"] = ro.strip()
             hub = Hub()
             wb.listeners.append(hub.publish)
             server.stage_e_hub = hub
@@ -83,89 +78,120 @@ def _token_ok(handler, query, allow_query: bool) -> bool:
     return bool(auth) and hmac.compare_digest(given.encode(), auth)
 
 
-def _reply(handler, code, payload, ctype="json"):
+def _cookie_ok(handler, allow_query: bool, method: str) -> bool:
+    if not _loopback(handler) or not session_reuse.session_valid(handler.headers):
+        return False
+    if handler.headers.get("Authorization") or (allow_query and "token" in parse_qs(urlsplit(handler.path).query)):
+        return False  # an explicit credential is judged on its own, never rescued by a cookie
+    host = handler.headers.get("Host", "")
+    if method == "POST" and handler.headers.get("Origin") != "http://" + host:
+        return False
+    return session_reuse.same_origin_context(handler.headers, host, method)
+
+
+def _reply(handler, code, payload, ctype="json", cookie=None):
     if ctype == "json":
         data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         mime = "application/json; charset=utf-8"
     else:
         data = payload if isinstance(payload, bytes) else str(payload).encode("utf-8")
         mime = ctype
-    handler.reply(code, data, mime)
+    if cookie is None:
+        return handler.reply(code, data, mime)
+    handler.send_response(code)
+    for k, v in (("Content-Type", mime), ("Content-Length", str(len(data))), ("Cache-Control", "no-store"),
+                 ("X-Content-Type-Options", "nosniff"), ("Set-Cookie", cookie)):
+        handler.send_header(k, v)
+    handler.end_headers()
+    handler.wfile.write(data)
 
 
 def handle_get(handler) -> bool:
     u = urlsplit(handler.path)
+    if u.path.startswith("/api/stage-g") and _stage_g().is_stage_g(u.path):
+        return _stage_g_get(handler, u)
     if not routes.is_stage_e(u.path):
         return False
     q = parse_qs(u.query)
     wb = workbench(handler.server)
     dist = Path(__file__).resolve().parents[2] / "dist"
-    built = (dist / "index.html").is_file()
+    built = (dist / "index.html").is_file() or getattr(handler.server, "stage_e_static_built", False)
     if u.path == routes.PREFIX + "/health":
         if not _loopback(handler):
             _reply(handler, 403, {"error": "forbidden"})
             return True
         _reply(handler, 200, routes.health(wb, built))
         return True
-    if not _loopback(handler) or not _token_ok(handler, q, allow_query=(u.path == routes.PREFIX + "/events")):
+    ev = u.path == routes.PREFIX + "/events"
+    if not _loopback(handler) or not (_token_ok(handler, q, allow_query=ev) or _cookie_ok(handler, ev, "GET")):
         _reply(handler, 403, {"error": "forbidden"})
         return True
-    if u.path == routes.PREFIX + "/events":
-        _sse(handler)
+    if ev:
+        turn = getattr(handler.server, "desktop_turn", None)
+        serve(handler, wb, handler.server.stage_e_hub,
+              lambda: _token_ok(handler, q, True) or _cookie_ok(handler, True, "GET"),
+              retiring=(lambda: turn.retiring) if turn else None)
         return True
-    code, payload, ctype = routes.get(wb, u.path, built)
+    if u.path == session_reuse.DRAFT_PATH:
+        from batch2_protocol import Refusal
+        host = getattr(wb, "project_host", None)
+        key = None
+        try:
+            if (not u.query and _cookie_ok(handler, False, "GET") and hasattr(host, "deliberations")
+                    and host.check_discussion_grant() is True):
+                if hasattr(host, "changes"):
+                    host.changes.check()
+                key = session_reuse.draft_key(handler.headers, wb)
+        except (OSError, ValueError, Refusal):
+            pass
+        if key is None:
+            _reply(handler, 403, {"error": "draft unavailable"})
+        else:
+            _reply(handler, 200, {"key": key})
+        return True
+    code, payload, ctype = routes.get(wb, u.path, built, q)
     _reply(handler, code, payload, ctype)
     return True
 
 
 def handle_post(handler) -> bool:
     u = urlsplit(handler.path)
+    if u.path.startswith("/api/stage-g") and _stage_g().is_stage_g(u.path):
+        return _stage_g_post(handler, u)
     if not routes.is_stage_e(u.path):
         return False
     host = handler.headers.get("Host", "")
     if (not _loopback(handler) or handler.headers.get("Origin") != "http://" + host
             or handler.headers.get_content_type() != "application/json"
-            or not _token_ok(handler, {}, allow_query=False)):
+            or not (_token_ok(handler, {}, allow_query=False) or _cookie_ok(handler, False, "POST"))):
         _reply(handler, 403, {"error": "forbidden"})
         return True
+    if u.path == session_reuse.SESSION_PATH:
+        return _session(handler)
     try:
         n = int(handler.headers.get("Content-Length") or 0)
-        if not 0 < n <= 1_000_000:
+        # The installed personal application accepts a single 4 MiB selection
+        # in base64. Preserve the lower ceiling on every other request.
+        turn=getattr(handler.server,"desktop_turn",None)
+        importing=(getattr(turn,"personal",False) and not u.query and
+                   (u.path==routes.PREFIX+"/project-shelf/create" or
+                    (getattr(turn,"info",{}).get("commission") is True and
+                     u.path in (routes.PREFIX+"/project-shelf/commissions/prepare",
+                                routes.PREFIX+"/project-shelf/commissions/create")) or
+                    (getattr(turn,"info",{}).get("delegate") is True and
+                     u.path==routes.PREFIX+"/project-shelf/commissions/engineering/create")))
+        if not 0 < n <= (6*1024*1024 if importing else 1_000_000):
             raise ValueError("bad content length")
         body = json.loads(handler.rfile.read(n).decode("utf-8"))
         if not isinstance(body, dict):
             raise ValueError("body must be object")
-    except (ValueError, TypeError, OSError):
+    except (ValueError, TypeError, OSError, RecursionError):
         _reply(handler, 400, {"error": "invalid_request"})
         return True
     wb = workbench(handler.server)
     code, payload, ctype = routes.post(wb, u.path, body)
     _reply(handler, code, payload, ctype)
     return True
-
-
-def _sse(handler):
-    hub = handler.server.stage_e_hub
-    q = hub.add()
-    try:
-        handler.send_response(200)
-        handler.send_header("Content-Type", "text/event-stream; charset=utf-8")
-        handler.send_header("Cache-Control", "no-store")
-        handler.send_header("X-Content-Type-Options", "nosniff")
-        handler.end_headers()
-        handler.wfile.write(b"event: hello\ndata: {}\n\n")
-        handler.wfile.flush()
-        while True:
-            try:
-                rec = q.get(timeout=15)
-                handler.wfile.write(("event: change\ndata: " + json.dumps(rec, ensure_ascii=False) + "\n\n").encode("utf-8"))
-            except queue.Empty:
-                handler.wfile.write(b": keepalive\n\n")
-            handler.wfile.flush()
-    except (BrokenPipeError, ConnectionResetError):
-        pass
-    finally:
-        hub.remove(q)
 
 
 def install(handler_cls):
@@ -186,3 +212,84 @@ def install(handler_cls):
     handler_cls.do_GET = do_GET
     handler_cls.do_POST = do_POST
     handler_cls._stage_e_installed = True
+
+
+def _session(handler) -> bool:
+    """POST /api/stage-e/session (already authenticated, same-origin JSON): issue a cookie only for a Bearer
+    owner key; {"end": true} revokes the presented session cookie."""
+    try:
+        n = int(handler.headers.get("Content-Length") or 0)
+        body = json.loads(handler.rfile.read(n).decode("utf-8")) if 0 < n <= 1_000_000 else {}
+    except (ValueError, OSError):
+        body = {}
+    if isinstance(body, dict) and body.get("end") is True:
+        session_reuse.revoke(session_reuse.cookie_session(handler.headers))
+        _reply(handler, 200, {"ended": True}, cookie=session_reuse.clear_cookie_header())
+        return True
+    if not handler.headers.get("Authorization", "").startswith("Bearer ") or not _token_ok(handler, {}, False):
+        _reply(handler, 403, {"error": "forbidden"})
+        return True
+    _reply(handler, 200, {"session": "issued", "cookie": session_reuse.COOKIE},
+           cookie=session_reuse.set_cookie_header(session_reuse.issue()))
+    return True
+
+
+def _stage_g():
+    from stage_g import api
+    return api
+
+
+def _stage_g_get(handler, u) -> bool:
+    """GET /api/stage-g/*: same loopback + owner token/cookie rules as Stage E reads."""
+    q = parse_qs(u.query)
+    if not _loopback(handler) or not (_token_ok(handler, q, allow_query=False) or _cookie_ok(handler, False, "GET")):
+        _reply(handler, 403, {"error": "forbidden"})
+        return True
+    code, payload, ctype = _stage_g().get(data_root_g(handler.server), u.path, q)
+    _reply(handler, code, payload, ctype)
+    return True
+
+
+def _stage_g_post(handler, u) -> bool:
+    """POST /api/stage-g/*: owner token/cookie AND same-origin Origin AND JSON, as Stage E writes."""
+    host = handler.headers.get("Host", "")
+    if (not _loopback(handler) or handler.headers.get("Origin") != "http://" + host
+            or handler.headers.get_content_type() != "application/json"
+            or not (_token_ok(handler, {}, allow_query=False) or _cookie_ok(handler, False, "POST"))):
+        _reply(handler, 403, {"error": "forbidden"})
+        return True
+    try:
+        n = int(handler.headers.get("Content-Length") or 0)
+        if n > 1_000_000:
+            # Reply before closing. A bounded discard lets local senders finish a
+            # near-limit upload without a broken pipe. Never parse this body.
+            handler.close_connection = True
+            _reply(handler, 400, {"error": "invalid_request"})
+            handler.connection.settimeout(0.25)
+            remaining = min(n, 2_000_000)
+            import time
+            deadline = time.monotonic() + 0.25
+            try:
+                while remaining and time.monotonic() < deadline:
+                    chunk = handler.rfile.read1(min(65536, remaining))
+                    if not chunk:
+                        break
+                    remaining -= len(chunk)
+            except OSError:
+                logging.debug("Client stopped sending a rejected oversized request")
+            return True
+        if n <= 0:
+            raise ValueError("bad content length")
+        body = json.loads(handler.rfile.read(n).decode("utf-8"))
+        if not isinstance(body, dict):
+            raise ValueError("body must be object")
+    except (ValueError, TypeError, OSError):
+        _reply(handler, 400, {"error": "invalid_request"})
+        return True
+    code, payload, ctype = _stage_g().post(data_root_g(handler.server), u.path, body)
+    _reply(handler, code, payload, ctype)
+    return True
+
+
+def data_root_g(server):
+    return _stage_g().data_root(server)

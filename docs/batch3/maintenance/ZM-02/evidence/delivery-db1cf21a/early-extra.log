@@ -1,0 +1,54 @@
+revision db1cf21af89484707ace582fc721c70d55311c31 manifest dfa21542c2aad3ef16bdeb0452be7f5c5dd3ff5577256787fa524038bec7cda8
+Chromium 156.0.8078.79 320 568
+320 雨天想看木版画 touch interval (ms) 55.7
+320 该去修蓝色雨伞了 touch interval (ms) 114.9
+讨论保存 [200, 200] 其他写入 ['launch']
+revision db1cf21af89484707ace582fc721c70d55311c31 manifest dfa21542c2aad3ef16bdeb0452be7f5c5dd3ff5577256787fa524038bec7cda8
+Chromium 156.0.8078.79 390 844
+390 雨天想看木版画 touch interval (ms) 839.4
+讨论保存 [200, 200] 其他写入 ['launch']
+Traceback (most recent call last):
+  File "extra.py", line 156, in <module>
+    main()
+  File "extra.py", line 145, in main
+    exercise(page, out, width, result)
+  File "extra.py", line 123, in exercise
+    heading(title)
+  File "extra.py", line 23, in heading
+    expect(page.get_by_role("heading", name=label, exact=True)).to_be_visible()
+  File "_generated.py", line 23332, in to_be_visible
+    self._sync(
+  File "_sync_base.py", line 115, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "_assertions.py", line 852, in to_be_visible
+    await self._expect_impl(
+  File "_assertions.py", line 128, in _expect_impl
+    _record_soft_or_raise(
+  File "_assertions.py", line 60, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to be visible
+Actual value: None
+Error: element(s) not found
+Call log:
+  - Expect "to_be_visible" with timeout 5000ms
+  - waiting for get_by_role("heading", name="雨天想看木版画", exact=True)
+
+Aria snapshot:
+- banner:
+  - heading "全部想法" [level=1]
+  - text: 2 条
+- button "打开快捷轮盘":
+  - img
+- button "记一件事":
+  - img
+  - text: 记一件事…
+- button "菜单与对话":
+  - img
+- main:
+  - search "想法":
+    - searchbox "搜索想法标题或已选做法"
+    - status
+  - heading "还在考虑（2）" [level=2]
+  - button "该去修蓝色雨伞了"
+  - button "雨天想看木版画"

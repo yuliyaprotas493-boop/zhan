@@ -1,0 +1,657 @@
+{
+  "v": "zhan.batch2.v1",
+  "ports": {
+    "A": {
+      "module": "stage_e.org_bridge",
+      "operations": {
+        "dispatch": {
+          "required": [
+            "work_ref",
+            "member_id",
+            "control_lease_id",
+            "epoch",
+            "context_ref",
+            "resources",
+            "request_hash"
+          ],
+          "on_ok": [
+            "state",
+            "receipt_ref"
+          ]
+        }
+      }
+    },
+    "B": {
+      "module": "orca.budget_bridge",
+      "operations": {
+        "reserve": {
+          "required": [
+            "resources",
+            "request_hash"
+          ],
+          "on_ok": [
+            "reservation_id",
+            "state"
+          ]
+        },
+        "mark_sending": {
+          "required": [
+            "reservation_id",
+            "control_lease_id",
+            "epoch"
+          ],
+          "on_ok": [
+            "state"
+          ]
+        },
+        "settle": {
+          "required": [
+            "reservation_id",
+            "receipt_ref",
+            "usage"
+          ],
+          "on_ok": [
+            "state"
+          ]
+        },
+        "hold": {
+          "required": [
+            "reservation_id",
+            "reason"
+          ],
+          "on_ok": [
+            "state"
+          ]
+        },
+        "release": {
+          "required": [
+            "reservation_id",
+            "unsent_proof_ref"
+          ],
+          "on_ok": [
+            "state"
+          ]
+        },
+        "lookup": {
+          "required": [],
+          "on_ok": [
+            "state",
+            "reservation_id",
+            "usage"
+          ]
+        }
+      }
+    },
+    "C": {
+      "module": "members.port",
+      "operations": {
+        "acquire": {
+          "required": [
+            "member_id",
+            "expected_epoch",
+            "assignment_ref"
+          ],
+          "on_ok": [
+            "member_id",
+            "control_lease_id",
+            "epoch",
+            "expires_at"
+          ]
+        },
+        "check": {
+          "required": [
+            "member_id",
+            "control_lease_id",
+            "epoch"
+          ],
+          "on_ok": [
+            "current"
+          ]
+        },
+        "handoff": {
+          "required": [
+            "control_lease_id",
+            "epoch",
+            "next_member_id",
+            "assignment_ref"
+          ],
+          "on_ok": [
+            "member_id",
+            "control_lease_id",
+            "epoch",
+            "expires_at"
+          ]
+        },
+        "release": {
+          "required": [
+            "control_lease_id",
+            "epoch"
+          ],
+          "on_ok": [
+            "state"
+          ]
+        },
+        "history": {
+          "required": [],
+          "on_ok": [
+            "participants",
+            "history_ref"
+          ]
+        }
+      }
+    },
+    "D": {
+      "module": "verification.port",
+      "operations": {
+        "evaluate": {
+          "required": [
+            "contract_ref",
+            "candidate_ref",
+            "artifact_digest",
+            "manifest_ref",
+            "history_ref",
+            "evidence_refs",
+            "review_ref",
+            "acceptance_ref"
+          ],
+          "on_ok": [
+            "machine",
+            "review",
+            "deliverable",
+            "acceptance",
+            "reasons"
+          ]
+        }
+      }
+    },
+    "E": {
+      "module": "performance.port",
+      "operations": {
+        "snapshot": {
+          "required": [
+            "workspace_ref",
+            "controlled"
+          ],
+          "on_ok": [
+            "manifest_ref",
+            "artifact_digest"
+          ]
+        },
+        "verify": {
+          "required": [
+            "workspace_ref",
+            "manifest_ref",
+            "artifact_digest"
+          ],
+          "on_ok": [
+            "manifest_ref",
+            "artifact_digest",
+            "matched"
+          ]
+        }
+      }
+    },
+    "F": {
+      "module": "org_memory.port",
+      "operations": {
+        "compile": {
+          "required": [
+            "member_id",
+            "assignment_ref",
+            "purpose",
+            "policy_version",
+            "material_refs",
+            "max_chars"
+          ],
+          "on_ok": [
+            "context_ref",
+            "source_refs",
+            "chars"
+          ]
+        },
+        "validate": {
+          "required": [
+            "context_ref",
+            "member_id",
+            "assignment_ref",
+            "purpose",
+            "policy_version"
+          ],
+          "on_ok": [
+            "valid"
+          ]
+        },
+        "revoke": {
+          "required": [
+            "source_ref",
+            "authority_ref"
+          ],
+          "on_ok": [
+            "invalidated_refs"
+          ]
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "role": "A",
+      "request": {
+        "v": "zhan.batch2.v1",
+        "op": "dispatch",
+        "key": {
+          "org_id": "org-test",
+          "project_id": "project-test",
+          "goal_id": "g-demo",
+          "revision": 1,
+          "unit_id": "u1",
+          "attempt_id": "1",
+          "invocation_id": "g-demo.u1.a1"
+        },
+        "data": {
+          "work_ref": "work1",
+          "member_id": "m1",
+          "control_lease_id": "cl1",
+          "epoch": 1,
+          "context_ref": "ctx1",
+          "resources": [
+            {
+              "pool_id": "shared",
+              "unit": "tokens",
+              "amount": 120
+            }
+          ],
+          "request_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "role": "B",
+      "request": {
+        "v": "zhan.batch2.v1",
+        "op": "reserve",
+        "key": {
+          "org_id": "org-test",
+          "project_id": "project-test",
+          "goal_id": "g-demo",
+          "revision": 1,
+          "unit_id": "u1",
+          "attempt_id": "1",
+          "invocation_id": "g-demo.u1.a1"
+        },
+        "data": {
+          "resources": [
+            {
+              "pool_id": "shared",
+              "unit": "tokens",
+              "amount": 120
+            }
+          ],
+          "request_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "role": "B",
+      "request": {
+        "v": "zhan.batch2.v1",
+        "op": "mark_sending",
+        "key": {
+          "org_id": "org-test",
+          "project_id": "project-test",
+          "goal_id": "g-demo",
+          "revision": 1,
+          "unit_id": "u1",
+          "attempt_id": "1",
+          "invocation_id": "g-demo.u1.a1"
+        },
+        "data": {
+          "reservation_id": "res1",
+          "control_lease_id": "cl1",
+          "epoch": 1
+        }
+      }
+    },
+    {
+      "role": "B",
+      "request": {
+        "v": "zhan.batch2.v1",
+        "op": "settle",
+        "key": {
+          "org_id": "org-test",
+          "project_id": "project-test",
+          "goal_id": "g-demo",
+          "revision": 1,
+          "unit_id": "u1",
+          "attempt_id": "1",
+          "invocation_id": "g-demo.u1.a1"
+        },
+        "data": {
+          "reservation_id": "res1",
+          "receipt_ref": "receipt1",
+          "usage": [
+            {
+              "pool_id": "shared",
+              "unit": "tokens",
+              "amount": 90
+            }
+          ]
+        }
+      }
+    },
+    {
+      "role": "B",
+      "request": {
+        "v": "zhan.batch2.v1",
+        "op": "hold",
+        "key": {
+          "org_id": "org-test",
+          "project_id": "project-test",
+          "goal_id": "g-demo",
+          "revision": 1,
+          "unit_id": "u1",
+          "attempt_id": "1",
+          "invocation_id": "g-demo.u1.a1"
+        },
+        "data": {
+          "reservation_id": "res1",
+          "reason": "OUTCOME_UNKNOWN"
+        }
+      }
+    },
+    {
+      "role": "B",
+      "request": {
+        "v": "zhan.batch2.v1",
+        "op": "release",
+        "key": {
+          "org_id": "org-test",
+          "project_id": "project-test",
+          "goal_id": "g-demo",
+          "revision": 1,
+          "unit_id": "u1",
+          "attempt_id": "1",
+          "invocation_id": "g-demo.u1.a1"
+        },
+        "data": {
+          "reservation_id": "res1",
+          "unsent_proof_ref": "proof1"
+        }
+      }
+    },
+    {
+      "role": "B",
+      "request": {
+        "v": "zhan.batch2.v1",
+        "op": "lookup",
+        "key": {
+          "org_id": "org-test",
+          "project_id": "project-test",
+          "goal_id": "g-demo",
+          "revision": 1,
+          "unit_id": "u1",
+          "attempt_id": "1",
+          "invocation_id": "g-demo.u1.a1"
+        },
+        "data": {}
+      }
+    },
+    {
+      "role": "C",
+      "request": {
+        "v": "zhan.batch2.v1",
+        "op": "acquire",
+        "key": {
+          "org_id": "org-test",
+          "project_id": "project-test",
+          "goal_id": "g-demo",
+          "revision": 1,
+          "unit_id": "u1",
+          "attempt_id": "1",
+          "invocation_id": "g-demo.u1.a1"
+        },
+        "data": {
+          "member_id": "m1",
+          "expected_epoch": 0,
+          "assignment_ref": "assignment-1"
+        }
+      }
+    },
+    {
+      "role": "C",
+      "request": {
+        "v": "zhan.batch2.v1",
+        "op": "check",
+        "key": {
+          "org_id": "org-test",
+          "project_id": "project-test",
+          "goal_id": "g-demo",
+          "revision": 1,
+          "unit_id": "u1",
+          "attempt_id": "1",
+          "invocation_id": "g-demo.u1.a1"
+        },
+        "data": {
+          "member_id": "m1",
+          "control_lease_id": "cl1",
+          "epoch": 1
+        }
+      }
+    },
+    {
+      "role": "C",
+      "request": {
+        "v": "zhan.batch2.v1",
+        "op": "handoff",
+        "key": {
+          "org_id": "org-test",
+          "project_id": "project-test",
+          "goal_id": "g-demo",
+          "revision": 1,
+          "unit_id": "u1",
+          "attempt_id": "1",
+          "invocation_id": "g-demo.u1.a1"
+        },
+        "data": {
+          "control_lease_id": "cl1",
+          "epoch": 1,
+          "next_member_id": "m2",
+          "assignment_ref": "assignment-1"
+        }
+      }
+    },
+    {
+      "role": "C",
+      "request": {
+        "v": "zhan.batch2.v1",
+        "op": "release",
+        "key": {
+          "org_id": "org-test",
+          "project_id": "project-test",
+          "goal_id": "g-demo",
+          "revision": 1,
+          "unit_id": "u1",
+          "attempt_id": "1",
+          "invocation_id": "g-demo.u1.a1"
+        },
+        "data": {
+          "control_lease_id": "cl1",
+          "epoch": 1
+        }
+      }
+    },
+    {
+      "role": "C",
+      "request": {
+        "v": "zhan.batch2.v1",
+        "op": "history",
+        "key": {
+          "org_id": "org-test",
+          "project_id": "project-test",
+          "goal_id": "g-demo",
+          "revision": 1,
+          "unit_id": "u1",
+          "attempt_id": "1",
+          "invocation_id": "g-demo.u1.a1"
+        },
+        "data": {}
+      }
+    },
+    {
+      "role": "D",
+      "request": {
+        "v": "zhan.batch2.v1",
+        "op": "evaluate",
+        "key": {
+          "org_id": "org-test",
+          "project_id": "project-test",
+          "goal_id": "g-demo",
+          "revision": 1,
+          "unit_id": "u1",
+          "attempt_id": "1",
+          "invocation_id": "g-demo.u1.a1"
+        },
+        "data": {
+          "contract_ref": "contract1",
+          "candidate_ref": "candidate1",
+          "artifact_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "manifest_ref": "manifest1",
+          "history_ref": "history1",
+          "evidence_refs": [
+            "evidence1"
+          ],
+          "review_ref": null,
+          "acceptance_ref": null
+        }
+      }
+    },
+    {
+      "role": "E",
+      "request": {
+        "v": "zhan.batch2.v1",
+        "op": "snapshot",
+        "key": {
+          "org_id": "org-test",
+          "project_id": "project-test",
+          "goal_id": "g-demo",
+          "revision": 1,
+          "unit_id": "u1",
+          "attempt_id": "1",
+          "invocation_id": "g-demo.u1.a1"
+        },
+        "data": {
+          "workspace_ref": "ws1",
+          "controlled": false
+        }
+      }
+    },
+    {
+      "role": "E",
+      "request": {
+        "v": "zhan.batch2.v1",
+        "op": "verify",
+        "key": {
+          "org_id": "org-test",
+          "project_id": "project-test",
+          "goal_id": "g-demo",
+          "revision": 1,
+          "unit_id": "u1",
+          "attempt_id": "1",
+          "invocation_id": "g-demo.u1.a1"
+        },
+        "data": {
+          "workspace_ref": "ws1",
+          "manifest_ref": "manifest1",
+          "artifact_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      }
+    },
+    {
+      "role": "F",
+      "request": {
+        "v": "zhan.batch2.v1",
+        "op": "compile",
+        "key": {
+          "org_id": "org-test",
+          "project_id": "project-test",
+          "goal_id": "g-demo",
+          "revision": 1,
+          "unit_id": "u1",
+          "attempt_id": "1",
+          "invocation_id": "g-demo.u1.a1"
+        },
+        "data": {
+          "member_id": "m1",
+          "assignment_ref": "assignment-1",
+          "purpose": "implementation",
+          "policy_version": 1,
+          "material_refs": [
+            "source1"
+          ],
+          "max_chars": 500
+        }
+      }
+    },
+    {
+      "role": "F",
+      "request": {
+        "v": "zhan.batch2.v1",
+        "op": "validate",
+        "key": {
+          "org_id": "org-test",
+          "project_id": "project-test",
+          "goal_id": "g-demo",
+          "revision": 1,
+          "unit_id": "u1",
+          "attempt_id": "1",
+          "invocation_id": "g-demo.u1.a1"
+        },
+        "data": {
+          "context_ref": "ctx1",
+          "member_id": "m1",
+          "assignment_ref": "assignment-1",
+          "purpose": "implementation",
+          "policy_version": 1
+        }
+      }
+    },
+    {
+      "role": "F",
+      "request": {
+        "v": "zhan.batch2.v1",
+        "op": "revoke",
+        "key": {
+          "org_id": "org-test",
+          "project_id": "project-test",
+          "goal_id": "g-demo",
+          "revision": 1,
+          "unit_id": "u1",
+          "attempt_id": "1",
+          "invocation_id": "g-demo.u1.a1"
+        },
+        "data": {
+          "source_ref": "source1",
+          "authority_ref": "authority1"
+        }
+      }
+    }
+  ],
+  "example_response": {
+    "v": "zhan.batch2.v1",
+    "op": "check",
+    "key": {
+      "org_id": "org-test",
+      "project_id": "project-test",
+      "goal_id": "g-demo",
+      "revision": 1,
+      "unit_id": "u1",
+      "attempt_id": "1",
+      "invocation_id": "g-demo.u1.a1"
+    },
+    "status": "ok",
+    "code": "OK",
+    "data": {
+      "current": false
+    }
+  }
+}

@@ -1,0 +1,15 @@
+test_real_competing_quota (edges.Edges.test_real_competing_quota) ... 工程数据目录　/workspace/scratch/zm15-integrity/tmp/tmp9yj8_ifl/zhan-projects-bd69d96b3e45d210bbd82f1ed85a9030ce0785f81584cd09fa6b0789975275ec/18fe693048b2a2cd65e04b9efd67488c01740ee0340ee13fada64851ba518ac4/project
+工程数据目录　/workspace/scratch/zm15-integrity/tmp/tmp9yj8_ifl/zhan-projects-bd69d96b3e45d210bbd82f1ed85a9030ce0785f81584cd09fa6b0789975275ec/18fe693048b2a2cd65e04b9efd67488c01740ee0340ee13fada64851ba518ac4/project
+ok
+test_stale_workspace_and_lost_ack (edges.Edges.test_stale_workspace_and_lost_ack) ... 工程数据目录　/workspace/scratch/zm15-integrity/tmp/tmp1ehkhv5d/zhan-projects-fed166a5383604bbd205bbad00bc3674520d22bd48c40717443d7e9612a628ff/a00204523f545d51d082c464b98d97ba013008709d29f98b8ee8d43e29a9d27b/project
+工程数据目录　/workspace/scratch/zm15-integrity/tmp/tmp1ehkhv5d/zhan-projects-fed166a5383604bbd205bbad00bc3674520d22bd48c40717443d7e9612a628ff/a00204523f545d51d082c464b98d97ba013008709d29f98b8ee8d43e29a9d27b/project
+工程数据目录　/workspace/scratch/zm15-integrity/tmp/tmp1ehkhv5d/zhan-projects-fed166a5383604bbd205bbad00bc3674520d22bd48c40717443d7e9612a628ff/a00204523f545d51d082c464b98d97ba013008709d29f98b8ee8d43e29a9d27b/project
+ok
+test_program_pair (edges.Edges.test_program_pair) ... ok
+test_seal_outside_commit (edges.Edges.test_seal_outside_commit) ... 工程数据目录　/workspace/scratch/zm15-integrity/tmp/tmpa9ogac32/zhan-projects-53e338613e1fc8e56cbe843d9ef7fbd7edc38df40f9e53b465664aef50ba1693/96520580fda36dc25b5661bcdc1d14abf45cfb90ce0a51bab92f9799d2bc3e1a/project
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 71.148s
+
+OK

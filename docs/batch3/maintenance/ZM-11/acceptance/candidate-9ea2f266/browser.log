@@ -1,0 +1,7 @@
+Unmodified ZM-01 check.py with V9 launch 1280
+PASS
+1280 {'directory': 15, 'profile': 13} 0 observed discrepancies
+Unmodified ZM-01 check.py with V9 launch 320
+PASS
+320 {'directory': 15, 'profile': 13} 0 observed discrepancies
+Exit 0

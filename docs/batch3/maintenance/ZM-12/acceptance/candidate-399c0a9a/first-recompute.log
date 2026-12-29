@@ -1,0 +1,8 @@
+author 等待工程作者 · 第 1 轮 view=progress recorded 第 1 轮 · 等待工程作者交回，你暂时无需操作。
+Traceback (most recent call last):
+  File "/opt/zhan-history/site-07/docs/batch3/maintenance/ZM-12/acceptance/recompute.py", line 71, in <module>
+    verify(Path(sys.argv[1]))
+  File "/opt/zhan-history/site-07/docs/batch3/maintenance/ZM-12/acceptance/recompute.py", line 33, in verify
+    assert task["stage"] == phases[name]+" · 第 1 轮"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

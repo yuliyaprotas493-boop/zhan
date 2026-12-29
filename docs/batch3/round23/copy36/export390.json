@@ -1,0 +1,25 @@
+{
+  "width": 390,
+  "chromium": "156.0.8078.79",
+  "trial": "57c76801e6b6ead75237a64083433a72af2b75f588fc192b2055d959b2ca6590",
+  "post": [
+    [
+      "POST",
+      "archive",
+      200
+    ]
+  ],
+  "ownerAccepted": false,
+  "rehearsal": true,
+  "outside": 0,
+  "changed": [
+    "src/stage-e-genui/v9/DiscussionSheet.tsx"
+  ],
+  "originals": 36,
+  "restored": true,
+  "files": {
+    "forward.patch": "951cc2e004ba94e78df5d68478f816b71846a6a5c0f9869d8044ff6586526fcc",
+    "reverse.patch": "73c739173cd0a4297aa2f5450cc9d84d6282e1b616ce958988849a64c3a7c64d",
+    "changes.zip": "d3565fb8b55d48deb37fa0227a2c0a1ce5b3486013834c287d44bb1d817471cd"
+  }
+}

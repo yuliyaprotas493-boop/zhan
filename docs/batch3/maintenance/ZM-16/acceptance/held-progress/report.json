@@ -1,0 +1,57 @@
+{
+  "check": {
+    "mode": "linux-project-v1",
+    "revision": "091478f5cea0417f85e23cc1cbd8c94aa8dfc18c",
+    "manifestSha256": "446e076e7cdab63b9878092e7e71d03eaaa5b5cfa1b04ceaeb762417736b3a70",
+    "files": 259
+  },
+  "old": {
+    "limit": 1,
+    "goals": [
+      {
+        "goal": "g-282d0831e8",
+        "stage": "请在 V9 核对委托状态"
+      }
+    ]
+  },
+  "current": {
+    "limit": 1,
+    "goals": [
+      {
+        "goal": "g-282d0831e8",
+        "stage": "独审尚无结论 · 第 1 轮"
+      }
+    ]
+  },
+  "evidence": {
+    "grant": "b137f0429a6ceee4dd09907cee4d4fa8cb1e7845e37befa8487c1f7f6d1891a5",
+    "order": {
+      "mandate.json": "2ab937a79c3fccefcba1f9b7b234641fd8f1baeea998ff3d5a9127c1a824a8b9",
+      "order-1.json": "40f391f7755d125f8cf685ffd8fbd745b000d671ab065e5a9c8c94d3e395753f",
+      "proposal-1.json": "d5e2fac8cd8a516c543c7221f737b2b7ea553a5ab818d7342d09dfd97dd03d2d",
+      "requested-1.json": "e8ae2a8094347cef4d2095cde8532875317716020cb216a331d326a275d20e94",
+      "trial-1.json": "e1da0fdfa9ea0435ebd8ffe405497facbb8a165c58c3abdb3cfae7edb839d14f"
+    }
+  },
+  "browser": "156.0.8078.79",
+  "width": 390,
+  "liveDispatch": false,
+  "usage": [
+    "第 1 版独审调用 2 次，共 6024 个词元（输入 5777，输出 247），用时 2605.595 秒。",
+    "已合计原答复和一次补证审阅的用量。原答复超长，未用于裁决。",
+    "回执已核对，独审证据不足。这份记录不能用于交付。"
+  ],
+  "posts": [
+    "launch"
+  ],
+  "after": {
+    "limit": 1,
+    "goals": [
+      {
+        "goal": "g-282d0831e8",
+        "stage": "独审尚无结论 · 第 1 轮"
+      }
+    ]
+  },
+  "unchanged": true
+}

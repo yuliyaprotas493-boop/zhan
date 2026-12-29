@@ -1,0 +1,25 @@
+{
+  "width": 390,
+  "chromium": "156.0.8078.79",
+  "trial": "588f3c217948687ce1f996ed6581eeda480e2483048d6337873c37493ebfcb0f",
+  "post": [
+    [
+      "POST",
+      "archive",
+      200
+    ]
+  ],
+  "ownerAccepted": false,
+  "rehearsal": true,
+  "outside": 0,
+  "changed": [
+    "src/stage-e-genui/v9/AiBook.tsx"
+  ],
+  "originals": 36,
+  "restored": true,
+  "files": {
+    "forward.patch": "cc75187784eb99ff3f4129d0eb4637dec1a2dfe2eeca2d420884e2bcda64b92c",
+    "reverse.patch": "ca2dcbcdc9cff63539e0184a448df20f7aa82f7b7fdf4b5ec4257ad1bc63164e",
+    "changes.zip": "1d3e8c6492e14c684e6a71e2d10c10dbd0b3a3620973246f7454df2bde051042"
+  }
+}

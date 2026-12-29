@@ -1,0 +1,9 @@
+test_distinct_invocations_have_distinct_watermarks (stage_e.continuity.test_measured.InvocationMeasurement.test_distinct_invocations_have_distinct_watermarks) ... ok
+test_drain_both_output_streams_before_wait (stage_e.continuity.test_measured.InvocationMeasurement.test_drain_both_output_streams_before_wait) ... ok
+test_parallel_reaping_is_bound_to_invocation (stage_e.continuity.test_measured.InvocationMeasurement.test_parallel_reaping_is_bound_to_invocation) ... ok
+test_timeout_and_nonzero_exit (stage_e.continuity.test_measured.InvocationMeasurement.test_timeout_and_nonzero_exit) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 3.362s
+
+OK
