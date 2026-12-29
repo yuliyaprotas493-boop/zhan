@@ -1,0 +1,11 @@
+.mv9-app .member-preferences textarea {
+  box-sizing:border-box; width:100%; resize:vertical; margin:6px 0 0; padding:10px 12px;
+  border:0; border-radius:12px; background:var(--bg-subtle); color:var(--text-primary);
+  font:inherit; font-size:16px; line-height:1.55;
+}
+.mv9-app .member-preferences textarea:focus-visible {outline:2px solid var(--accent-blue);}
+.mv9-app .member-preferences .member-actions [aria-pressed=true] {background:var(--org-wash); color:var(--org-link);}
+.mv9-app .member-preferences .mp-text {white-space:pre-wrap; overflow-wrap:anywhere; color:var(--text-primary);}
+.mv9-app .member-preferences .member-event summary {
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--text-primary);
+}

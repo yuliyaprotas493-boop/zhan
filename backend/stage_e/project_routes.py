@@ -22,6 +22,10 @@ def dispatch(host, path, body=None, *, progress=False):
                 and not trial.intact()):
             return 409, {"error": "trial files changed"}, "json"
         discussions = PREFIX + "/deliberations"
+        channels = PREFIX + "/channel-desk"
+        if path in (channels, channels + "/decide"):
+            from .channel_desk import dispatch as channel_dispatch
+            return channel_dispatch(host, path[len(channels) + 1:], body)
         dialogue = PREFIX + "/dialogue"
         if path == dialogue or path.startswith(dialogue + "/"):
             from .dialogue import dispatch as converse

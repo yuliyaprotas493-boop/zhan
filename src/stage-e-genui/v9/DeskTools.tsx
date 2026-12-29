@@ -85,7 +85,11 @@ export function DeskTools({m,search}:Props) {
   const shortcuts:Item[]=[{name:"外观设置",tags:"主题 密度 浅色 深色 暖纸 跟随系统 舒展 紧凑 偏好 布局",run:preferences}];
   if (o.enabled) shortcuts.push({name:"BOT 与当前回复",tags:"谁在干 正在回复 回复中 排队中 联系人 动态 专业成员",
     run:()=>{o.setLane("BOT");o.setQuery("");go("global");}});
-  if (!m.personalSpace && m.tasks.length) shortcuts.push(
+  if (m.personalSpace && o.enabled) shortcuts.push(
+    {name:"同区文件",tags:"收件箱 转交 文件互发 下载",run:()=>write("transfers")},
+    {name:"频道任务",tags:"频道任务树 频道工作台 channel_tasks 频道待办",run:()=>tasks("清单")},
+  );
+  if (m.personalSpace && o.enabled || !m.personalSpace && m.tasks.length) shortcuts.push(
     {name:"任务队列",tags:"队列四类 工作队列 任务状态",run:()=>tasks("队列")},
     {name:"谁等谁",tags:"任务树 前置条件 步骤依赖 任务依赖 上下游",run:()=>tasks("谁等谁")},
   );

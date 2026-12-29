@@ -67,6 +67,9 @@ class Desktop:
                     opts.browser=opts.link=False
                     opts.data=shift.data or self.profile
                     opts.from_personal=self.profile if shift.data else None
+                    if shift.data:
+                        # Remount the selected console only after returning to the private desk.
+                        opts.legacy_source=None
                 try:
                     serve(opts,seal,self)
                 except _FAILURES:

@@ -3,6 +3,7 @@ import { active, asTopic, ConversationError, newTopic, titleOf, type Post, type 
   type LabelUpdate, type MessageMark, type RoomTool, type Room, type Summary, type Topic, type Turn, type Usage } from "./conversationClient";
 import type { Department, Directory, MembersClient } from "./membersClient";
 import { clearBookDraft, useBookDraft } from "./useWishDraft";
+import { observeLine, readLine } from "../workbenchEvents";
 import { readTranscript } from "./roomTranscript";
 
 export type Lane = "最近" | "BOT" | "蜂群";
@@ -15,7 +16,7 @@ type Editor = {text?:string; quote?:Quote; page?:string; to?:string; mode?:Reply
   expanded?:boolean; follow?:boolean; todo?:TodoWriting; memory?:BoardWriting};
 type Assembly = {title?:string; goal?:string; choice?:string[]};
 type Invitation = {id:string; title:string; choice:string[]; source?:Topic};
-export type WritingTool = {room:string; name:"compare"|"files"|"templates"|"activity"|"learning"|"device"|"image"|"skills"|"marks";
+export type WritingTool = {room:string; name:"compare"|"files"|"templates"|"activity"|"learning"|"device"|"image"|"skills"|"marks"|"transfers";
   initial?:string; files?:File[]; actor?:string};
 export const traceTool = (name?:WritingTool["name"]) => name === "activity" || name === "learning" || name === "device" || name==="marks";
 type Notebook = {topic:Topic; draft:Editor};
@@ -202,30 +203,40 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
   useEffect(() => {
     if (!api) return;
     let alive = true;
-    let timer = 0, requesting = false;
+    let timer = 0, requesting = false, dirty = false;
     const refreshList = async () => {
-      if (!alive || document.hidden || requesting) return;
+      if (!alive || document.hidden) return;
+      if (requesting) { dirty=true; return; }
       if (saving.current) { timer = window.setTimeout(refreshList,2500); return; }
       requesting = true;
       const ticket = ++seq.current;
-      let delay = 30000;
+      let delay = readLine().state==="retrying" ? 20000 : 30000;
       try {
         const data = visible && focus ? await api.view(focus.id) : await api.list();
         if (!alive || ticket !== seq.current) return;
         setSummary({rooms:data.rooms, usage:data.usage});
-        if (data.rooms.some(r => r.jobs.some(active))) delay = 2350;
+        if (data.rooms.some(r => r.jobs.some(active))) delay =
+          readLine().state==="streaming" && readLine().synced>0 ? 20000 : 2350;
         if ("turns" in data && "room" in data && Array.isArray(data.turns) && data.room === focus?.id)
           setLog(old => combine(old, data as Log));
       } catch (e) { if (alive && ticket === seq.current) reload(e); }
       finally {
         requesting = false;
-        if (alive && !document.hidden) timer = window.setTimeout(refreshList,delay);
+        if (alive && !document.hidden) timer = window.setTimeout(refreshList, dirty ? 80 : delay);
+        dirty=false;
       }
     };
     void refreshList();
     const wake = () => { if (!document.hidden) { clearTimeout(timer); void refreshList(); } };
+    const leave=observeLine(signal=>{
+      if (signal.startsWith("dialogue") && !document.hidden) {
+        clearTimeout(timer);
+        if (requesting) dirty=true;
+        else timer=window.setTimeout(refreshList,80);
+      }
+    });
     document.addEventListener("visibilitychange",wake);
-    return () => { alive = false; clearTimeout(timer); document.removeEventListener("visibilitychange",wake); };
+    return () => { alive = false; leave(); clearTimeout(timer); document.removeEventListener("visibilitychange",wake); };
   },[api, focus?.id, visible, refresh, reload]);
   const select = (item:Topic) => {
     if (item.id !== current?.id) setTool(undefined);
@@ -537,7 +548,7 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
     resumeItem:enabled && nextItem ? {pending:"room" in nextItem,label:itemLabel(nextItem)} : undefined,
     unsettled:confirmed ? unsettled : [], assembly:confirmed ? assembly : {} as Assembly, assemble, connect, setTool, jump, pin,
     templates:requestTool("templates"), activity:requestTool("activity"), device:requestTool("device"), skills:requestTool("skills"),
-    marks:requestTool("marks"),markMessage,board,seen,transcript,
+    transfers:requestTool("transfers"), marks:requestTool("marks"),markMessage,board,seen,transcript,
     overview:requestTool("board"),openTodos,todoPerson,locateTodo,todoTarget,
     todoCount:enabled ? rooms.reduce((n,r)=>n+r.todoCount,0) : 0,
     latest:() => locate(undefined), search:confirmed ? api.search : undefined, reload, reserveRoom,

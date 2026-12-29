@@ -8,6 +8,7 @@ import { MaterialCompare } from "./MaterialCompare";
 import { RoomTemplates } from "./RoomTemplates";
 import { elapsedLabel, RoomActivity } from "./RoomActivity";
 import { RoomFiles } from "./RoomFiles";
+import { RoomTransfers } from "./RoomTransfers.tsx";
 import { RoomDevice } from "./RoomDevice";
 import { RoomImage } from "./RoomImage";
 import { RoomSkills } from "./RoomSkills";
@@ -67,8 +68,12 @@ export function WritingPage({m,close}:BookProps) {
     append={o.draft.text && !o.draft.origin && !o.draft.quote && !o.draft.titles?.length ? append : undefined}
     initial={o.tool.files}/>;
   if (o.tool?.name === "image") return <RoomImage key={room.id} back={back}/>;
+  if (m.personalSpace && o.tool?.name === "transfers") return <RoomTransfers key={room.id} room={room}
+    bots={o.bots} request={o.transfers} back={back} refresh={o.refreshNow} initial={o.tool.files?.[0]}
+    focus={o.tool.initial} blocked={!!(o.pending || o.busy || o.draft.origin)}/>;
   if (o.tool?.name === "skills") return <RoomSkills key={o.tool.actor} m={m} back={back}/>;
   if (o.tool?.name === "files") return <RoomFiles key={room.id} back={back} insert={insert}
+    transfer={m.personalSpace ? file=>o.setTool({room:room.id,name:"transfers",files:[file]}) : undefined}
     write={text => {
       const joined = [page,text].filter(Boolean).join("\n\n");
       if (joined.length > 30000) return false;
@@ -149,7 +154,10 @@ function ContextUse({reply}:{reply:Reply}) {
     {info.included ? "带入 "+info.included+" 条前文" : "未带入前文"}
     {info.required>0 && "，含指定引用或同轮意见 "+info.required+" 条"}
     {info.shortened>0 && "，其中 "+info.shortened+" 条仅取首尾"}。
-    {info.omitted>0 && "另有 "+info.omitted+" 条近期内容未带入。"}如需更早的内容，可回到原消息点引用。
+    {info.omitted>0 && "另有 "+info.omitted+" 条近期内容未带入。"}
+    {info.preferenceUsed===true && "已带入该成员的常驻指令。"}
+    {info.preferenceUsed===false && "本次优先保留问题和前文，未带入常驻指令。"}
+    如需更早的内容，可回到原消息点引用。
   </small>;
 }
 

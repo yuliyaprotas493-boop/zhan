@@ -1,0 +1,100 @@
+import type { MembersClient } from "./membersClient";
+
+export const stateNames = {
+  running:"在跑", queued:"排队中", paused:"已暂停", failed:"失败", blocked:"卡住",
+  waiting:"等待中", sending:"发送中", dead:"重试已用尽", delivered:"已送到",
+  completed:"已完成", cancelled:"已取消", unknown:"状态待核对",
+};
+export const kindNames = {
+  approval:"审批", question:"提问", failed:"异常处置", takeover:"接管", compression:"压缩申请", reply:"回复",
+};
+export const choiceNames = {
+  approve:"全部同意", reject:"全部拒绝", delegate:"交给负责人定", answer:"写下答复",
+  resume:"续跑", reassign:"改派", cancel:"取消整支", read:"标记已读",
+  compress:"同意压缩", skip:"先不压缩",
+};
+export type Choice = keyof typeof choiceNames;
+type Kind = keyof typeof kindNames;
+type State = keyof typeof stateNames;
+type Base = {id:string; title:string; at:number|null};
+export type Entry = Base & {state:State; owner:string; channel?:string; sender?:string; detail?:string; parent?:string|null};
+export type Issue = Base & {kind:Kind; task:string|null; detail:string; parts:string[]; incomplete:boolean;
+  actions:Choice[]; targets:string[]};
+export type RecordLine = Base & {kind:Kind; choice:Choice; note:string};
+export type Row = Entry|Issue|RecordLine;
+export type Snapshot = {
+  connected:boolean; tasks:Entry[]|null; queue:Entry[]|null; attention:Issue[]; history:RecordLine[];
+  historyCount?:number; notices:string[];
+};
+
+export async function channelSnapshot(client:MembersClient, body?:{id:string;choice:Choice;note:string}) {
+  const data = await client.channelDesk(body);
+  if (data.version !== 1 || data.liveDispatch !== false || data.actionAllowed !== false ||
+      typeof data.connected !== "boolean" || ![data.history,data.notices,data.attention].every(Array.isArray) ||
+      [data.queue,data.tasks].some(list => list !== null && !Array.isArray(list)))
+    throw new Error("旧版记录暂时无法核对。");
+  return data as Snapshot;
+}
+
+export function groups(rows:Entry[]) {
+  return (Object.keys(stateNames) as State[]).map(state => ({
+    state, title:stateNames[state], rows:rows.filter(row=>row.state===state),
+  })).filter(g=>g.rows.length);
+}
+
+export function counts(rows:Entry[]) {
+  const totals = new Map(groups(rows).map(g=>[g.state,g.rows.length]));
+  const four = (["running","queued","paused","failed"] as const)
+    .map(k=>stateNames[k]+" "+(totals.get(k)??0));
+  const blocked = totals.get("blocked");
+  if (blocked) four.push("卡住 "+blocked);
+  return four.join("　");
+}
+
+export type Branch = {row:Entry;depth:number;missing:boolean};
+
+/** Derive edges from parent only. Detach cycles without losing their descendants.
+ * Iterative traversal also works for a chain longer than the JS call stack. */
+export function taskTree(tasks:Entry[]) {
+  const index = new Map(tasks.map(row=>[row.id,row]));
+  const checked = new Set<string>(), invalid = new Set<string>();
+  for (const task of tasks) {
+    const path = new Map<string,number>();
+    let cursor:Entry|undefined = task;
+    while (cursor && !checked.has(cursor.id)) {
+      if (path.has(cursor.id)) {
+        const begin = path.get(cursor.id)!;
+        for (const [id,pos] of path) if (pos>=begin) invalid.add(id);
+        break;
+      }
+      path.set(cursor.id,path.size);
+      cursor = cursor.parent ? index.get(cursor.parent) : undefined;
+    }
+    path.forEach((_,id)=>checked.add(id));
+  }
+  const children = new Map<string,Entry[]>(), roots:Entry[] = [];
+  for (const row of tasks) {
+    if (row.parent && !index.has(row.parent)) invalid.add(row.id);
+    if (!row.parent || invalid.has(row.id)) roots.push(row);
+    else {
+      if (!children.has(row.parent)) children.set(row.parent,[]);
+      children.get(row.parent)!.push(row);
+    }
+  }
+  const tree:Branch[] = [], stack = roots.reverse().map(row=>({row,depth:0}));
+  while (stack.length) {
+    const {row,depth} = stack.pop()!;
+    tree.push({row,depth,missing:invalid.has(row.id)});
+    const list = children.get(row.id) ?? [];
+    for (let i=list.length-1;i>=0;i--) stack.push({row:list[i],depth:depth+1});
+  }
+  return tree;
+}
+
+export function summary(row:Row, missing=false) {
+  if ("choice" in row) return "本机已记下「"+choiceNames[row.choice]+"」。";
+  if ("kind" in row) return row.kind==="reply" ? "这是一条回复，无需决定。" :
+    "待核对的"+kindNames[row.kind]+"，选择只保存在本机。";
+  if (missing) return "上级任务关系待核对。";
+  return (row.owner ? row.owner+"　" : "")+stateNames[row.state];
+}

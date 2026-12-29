@@ -3,20 +3,66 @@ import { stageEEventsUrl } from "./stageEClient";
 // HTTP/1.1 browsers typically reserve only six connections per origin. One tab
 // owns the stream. Peers receive fixed invalidation hints, never IDs or payloads.
 // All reads, permissions and state transitions still go through each tab's API.
-const watched = ["hello", "change", "notes", "discussions", "authorization", "retired"] as const;
+const watched = ["hello", "change", "notes", "discussions", "authorization", "retired",
+  "dialogue", "dialogue-sync", "dialogue-resume", "pulse"] as const;
 type Signal = typeof watched[number] | "offline" | "closed";
 type Notify = (signal: Signal) => void;
 const allowed = new Set<string>([...watched, "offline", "closed"]);
 const scope = "zhan.stage-e.events.v1";
 
+const readers = new Set<Notify>();
+export function observeLine(notify:Notify) {
+  readers.add(notify);
+  return () => { readers.delete(notify); };
+}
+const initial = () => ({state:"waiting" as "waiting"|"streaming"|"retrying"|"stopped",
+  last:0, interruptions:0, resumed:0, synced:0, changed:0});
+let line = initial();
+export const readLine = () => line;
+
 function stream(emit: Notify) {
-  const source = new EventSource(stageEEventsUrl());
-  for (const name of watched) source.addEventListener(name, () => {
-    if (name === "authorization" || name === "retired") source.close();
-    emit(name);
-  });
-  source.onerror = () => emit(source.readyState === EventSource.CLOSED ? "closed" : "offline");
-  return () => source.close();
+  let source: EventSource;
+  let timer:number;
+  let ended=false;
+  let measured=false;
+  const stop = () => {
+    ended=true;
+    window.clearTimeout(timer);
+    source?.close();
+  };
+  const connect = () => {
+    if (ended) return;
+    const next = source = new EventSource(stageEEventsUrl());
+    const stale = () => {
+      if (ended || next!==source) return;
+      next.close();
+      emit("offline");
+      connect();
+    };
+    for (const name of watched) next.addEventListener(name, () => {
+      if (ended || next!==source) return;
+      window.clearTimeout(timer);
+      if (name === "authorization" || name === "retired") stop();
+      // Only the personal host sends readable heartbeats. Keep browser-native
+      // Last-Event-ID retry for ordinary disconnects. A silent socket needs a new read.
+      if (name==="pulse" || name.startsWith("dialogue")) measured=true;
+      if (measured && !ended) timer=window.setTimeout(stale,48000);
+      emit(name);
+    });
+    next.onerror = () => {
+      if (ended || next!==source) return;
+      window.clearTimeout(timer);
+      if (next.readyState === EventSource.CLOSED) {
+        emit("closed");
+        timer=window.setTimeout(connect,20000);
+      } else {
+        emit("offline");
+        if (measured) timer=window.setTimeout(stale,48000);
+      }
+    };
+  };
+  connect();
+  return stop;
 }
 
 function join(notify: Notify) {
@@ -44,7 +90,7 @@ function join(notify: Notify) {
     return new Promise<void>(resolve => {
       const close = stream(name => {
         if (abort.signal.aborted) return;
-        if (name !== "change" && name !== "notes" && name !== "discussions") state = name;
+        if (["hello","authorization","retired","closed","offline"].includes(name)) state = name;
         seen = true;
         channel.postMessage(name);
         notify(name);
@@ -60,7 +106,21 @@ function join(notify: Notify) {
   return () => { abort.abort(); release?.(); channel.close(); };
 }
 
-export function onWorkbenchEvent(notify: Notify) {
+export function onWorkbenchEvent(handle: Notify) {
+  line=initial();
+  const notify:Notify = signal => {
+    if (signal==="retired" || signal==="authorization") line={...initial(),state:"stopped"};
+    else if (signal==="closed" || signal==="offline") {
+      line={...line,state:"retrying",interruptions:line.interruptions+Number(line.state!=="retrying")};
+    } else {
+      line={...line,state:"streaming",last:Date.now(),
+        resumed:line.resumed+Number(signal==="dialogue-resume"),
+        synced:line.synced+Number(signal==="dialogue-sync"),
+        changed:line.changed+Number(signal==="dialogue")};
+    }
+    for (const listener of readers) listener(signal);
+    if (signal!=="pulse" && !signal.startsWith("dialogue")) handle(signal);
+  };
   let leave = join(notify);
   const hide = () => leave();
   const show = (event: PageTransitionEvent) => {

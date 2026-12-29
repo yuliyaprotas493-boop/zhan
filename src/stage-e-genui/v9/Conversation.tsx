@@ -227,7 +227,10 @@ export function Conversation({m, close}:BookProps) {
           {t.quote && <blockquote>{t.quote.name}　{t.quote.text}</blockquote>}
           <button type="button" className="room-balloon" onClick={() => quote(t.id,"me","我",t.text)}
             onContextMenu={e => {e.preventDefault();quote(t.id,"me","我",t.text);}}>{t.text}</button>
-          {t.mode === "note" && <small>{swarm && t.turn===1 ? "研讨计划 · 本条未发送" : "本机笔记 · 未发送"}</small>}
+          {t.transfer ? <button type="button" className="org-link" onClick={()=>{
+            o.setTool({room:room.id,name:"transfers",initial:t.id}); m.forceBookPage(0);
+          }}>核对同区文件</button> :
+            t.mode === "note" && <small>{swarm && t.turn===1 ? "研讨计划 · 本条未发送" : "本机笔记 · 未发送"}</small>}
           <MarkBadge entry={t.marks?.me}/>
         </div>
         {options(t.id,"me",t.turn)}
@@ -297,6 +300,7 @@ export function Conversation({m, close}:BookProps) {
       {more && <div className="room-extras">
         <button type="button" onClick={() => {show(false);search("");}}>查消息</button>
         <button type="button" onClick={() => {show(false);o.setTool({room:room.id,name:"files"});m.forceBookPage(0);}}>本机文件</button>
+        {m.personalSpace && <button type="button" onClick={() => {show(false);o.setTool({room:room.id,name:"transfers"});m.forceBookPage(0);}}>同区文件</button>}
         <button type="button" onClick={() => {show(false);o.setTool({room:room.id,name:"image"});m.forceBookPage(0);}}>截图涂黑</button>
         <button type="button" onClick={() => {show(false);o.setTool({room:room.id,name:"compare"});m.forceBookPage(0);}}>材料对照</button>
         <button type="button" onClick={() => {show(false);o.setTool({room:room.id,name:"templates"});m.forceBookPage(0);}}>任务模板</button>

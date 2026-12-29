@@ -28,7 +28,8 @@ MODULES = {
     "stage_e": """__init__ authority auto_flow batch2_dispatch batch2_host batch2_local batch3_core browser_launch
                   change_archive change_download change_review change_set collection_refresh control costs decision_costs deliberation_advice deliberations
                   development development_intake development_queue development_view dialogue dialogue_store dialogue_inference dialogue_templates dialogue_activity dialogue_totals dialogue_device dialogue_skills dialogue_roles dialogue_marks dialogue_board
-                  event_stream execution handoff interaction_map ledger
+                  event_stream execution handoff interaction_map ledger member_preferences member_routines room_transfers
+                  legacy_source channel_desk
                   local_author local_project local_review member_activity offline_assets offline_inference
                   proposal_call proposal_trace source_map guided_author condition_author collection_author intent_route ts_preflight
                   model_bridge model_config model_prompt model_select office orchestrator org_bridge planner

@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { observeLine, readLine } from "../workbenchEvents";
 import "./styles/roomDevice.css";
 
 type Props = {read:()=>Promise<unknown>; back:()=>void};
@@ -67,6 +68,18 @@ function Details({snapshot}:{snapshot:Snapshot}) {
   </>;
 }
 
+function PushLine() {
+  const state=useSyncExternalStore(observeLine,readLine);
+  return section("实时推送",[
+    ["工作台",({waiting:"等待连接",streaming:"已连接",retrying:"断线重连中",stopped:"已停止"})[state.state]],
+    ["最近一次信号",state.last ? new Date(state.last).toLocaleTimeString("zh-CN",{hour12:false}) : "尚未收到"],
+    ["本次断线",state.interruptions+" 次"],
+    ["对话变更",state.changed+" 次"],
+    ["断线续传",state.resumed+" 次"],
+    ["重新核对全量",state.synced+" 次"],
+  ],"仅统计本次打开工作台后的刷新信号。消息送达以原话题的记录为准。");
+}
+
 export function RoomDevice({read,back}:Props) {
   const [snapshot, show] = useState<Snapshot>();
   const [failed, fail] = useState(false);
@@ -90,6 +103,7 @@ export function RoomDevice({read,back}:Props) {
   return <section className="room-paper room-device" aria-label="设备与存储">
     <div className="rd-scroll">
       <h3 onDoubleClick={back}>设备与存储</h3>
+      <PushLine/>
       {snapshot ? <Details snapshot={snapshot}/> :
         <p className="org-hint" role={failed ? "alert" : "status"}>{failed ?
           "暂时无法核对本机信息，请稍后刷新。" : "正在读取本机信息…"}</p>}

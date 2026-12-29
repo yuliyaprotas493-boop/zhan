@@ -89,6 +89,7 @@ class Dialogue:
         self.interrupted = threading.Event()
         self.started = False
         self.thread = None
+        self.routines = None
 
     def check(self):
         try:
@@ -96,6 +97,11 @@ class Dialogue:
         except Exception:
             self.interrupted.set()
             raise
+
+    def changed(self):
+        hub = getattr(self.host.workbench, "dialogue_hub", None)
+        if hub is not None:
+            hub.dialogue_changed()
 
     def _authorized(self):
         book = self.host.deliberations
@@ -156,6 +162,8 @@ class Dialogue:
         with self.lock:
             self.stopping.set()
             self.wake.set()
+        if self.routines:
+            self.routines.close()
         if self.thread:
             self.thread.join()
 
@@ -191,8 +199,16 @@ class Dialogue:
 
     def handle(self, path, body):
         self.start()
-        if path == "board":
-            from .dialogue_board import handle
+        if path == "transfers":
+            from .room_transfers import handle
+            return handle(self, body)
+        if path in ("board", "preferences", "routines"):
+            if path == "routines":
+                from .member_routines import handle
+            elif path == "preferences":
+                from .member_preferences import handle
+            else:
+                from .dialogue_board import handle
             with self.lock:
                 self.check()
                 result = handle(self, body)
@@ -324,6 +340,11 @@ class Dialogue:
                 store.interrupt(db, key)
                 return False
             context = _context(db, room, key, number, person)
+            if getattr(self.host, "personal_space", False) is True:
+                from .member_preferences import guidance
+                style = guidance(db, person)
+                if style:
+                    context["preference"] = style
             db.execute("UPDATE dialogue_work SET status='running' WHERE job=?", (job,))
             return job, key, person, context, room
 
@@ -365,8 +386,10 @@ class Dialogue:
                     row = self._take()
                     if row is None:
                         break
+                    self.changed()
                     if row:
                         self._respond(*row)
+                        self.changed()
             except Exception:
                 self.interrupted.set()
                 try:
@@ -384,6 +407,10 @@ def opened(host):
     service = Dialogue(host, **getattr(host, "chat_config", {}))
     host.dialogue = service
     try:
+        if getattr(host, "personal_space", False) is True:
+            from .member_routines import Scheduler
+            service.routines = Scheduler(service)
+            service.routines.start()
         yield
     finally:
         service.close()
@@ -395,6 +422,12 @@ def dispatch(host, path, body):
     if not service or service.host is not host:
         raise Refusal("DISCUSSION_GRANT_REQUIRED")
     try:
-        return 200, service.handle(path, body), "json"
+        result = service.handle(path, body)
+        if body is not None and (
+            path in ("", "group", "organize", "work", "stop", "connection", "seen")
+            or path in ("board", "preferences", "routines", "marks", "transfers") and "requestId" in body
+        ):
+            service.changed()
+        return 200, result, "json"
     except store.Conflict as error:
         return 409, dict(error=str(error), actionAllowed=False), "json"

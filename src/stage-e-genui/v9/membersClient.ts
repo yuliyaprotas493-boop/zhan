@@ -42,6 +42,15 @@ const base = "/api/stage-e/members";
 export function membersClient(token: () => string) {
   return {
     rooms: conversationClient(token),
+    async channelDesk(body?:unknown) {
+      const path = "/api/stage-e/channel-desk" + (body === undefined ? "" : "/decide");
+      const r = await stageERequest(path, token(), body, 15000);
+      if (r.status===200 && r.body?.version===1 && r.body.actionAllowed===false && r.body.liveDispatch===false)
+        return r.body;
+      if (r.status===401 || r.status===403) throw new Error("当前空间已停止提供频道记录。");
+      throw new Error(r.status===409 && typeof r.body?.error==="string" && /[一-龥]/.test(r.body.error)
+        ? r.body.error : "频道记录暂时读不到，请重新核对。");
+    },
     async directory(): Promise<Directory | null> {
       const {body, status} = await stageERequest("/api/stage-e/directory", token());
       if (status !== 200 || !Array.isArray(body?.bots) || !Array.isArray(body?.operators)

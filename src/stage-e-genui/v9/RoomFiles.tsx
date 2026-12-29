@@ -11,11 +11,12 @@ type Props = {
   insert: (text: string) => boolean;
   write: (text: string) => boolean;
   compare: (files: File[]) => void;
+  transfer?: (file: File) => void;
 };
 type Preview = { item: RoomFile; lines: string[]; hits: number[] };
 const pageSize = 20;
 
-function FilePreview({ item, lines, hits, back, insert, write }: Preview & Omit<Props, "compare">) {
+function FilePreview({ item, lines, hits, back, insert, write, transfer }: Preview & Omit<Props, "compare">) {
   const [selected, setSelected] = useState(new Set<number>());
   const [page, setPage] = useState(Math.floor((hits[0] ?? 0) / pageSize));
   const [notice, tell] = useState("");
@@ -75,13 +76,14 @@ function FilePreview({ item, lines, hits, back, insert, write }: Preview & Omit<
     <p role="status">{notice || (selected.size ? `已选 ${selected.size} 行，引文会注明文件名和行号。` : "点选需要引用的行，原件保持不变。")}</p>
     <div className="rf-bar">
       <button type="button" onClick={back}>返回文件</button>
+      {transfer && <button type="button" onClick={() => transfer(item.file)}>发送原件</button>}
       <button type="button" disabled={!selected.size} onClick={() => take(false)}>加入文稿</button>
       <button type="button" className="rf-primary" disabled={!selected.size} onClick={() => take(true)}>带回草稿</button>
     </div>
   </section>;
 }
 
-export function RoomFiles({ back, insert, write, compare }: Props) {
+export function RoomFiles({ back, insert, write, compare, transfer }: Props) {
   const [selection, setSelection] = useState<ReturnType<typeof listFiles>>();
   const [folder, setFolder] = useState("");
   const [query, setQuery] = useState("");
@@ -144,7 +146,7 @@ export function RoomFiles({ back, insert, write, compare }: Props) {
   }
 
   const controls = <div className="rf-pickers">{picker(false)}{directory && picker(true)}</div>;
-  if (preview) return <FilePreview {...preview} back={() => show(undefined)} insert={insert} write={write}/>;
+  if (preview) return <FilePreview {...preview} back={() => show(undefined)} insert={insert} write={write} transfer={transfer}/>;
   return <section className="room-files" aria-label="本机文件">
     <div className="rf-scroll" ref={scroll}>
       <div className={selection ? "" : "rf-start"}>

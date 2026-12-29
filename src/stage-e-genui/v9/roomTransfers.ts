@@ -1,0 +1,120 @@
+import { listFiles, previewFile } from "./roomFileIndex.ts";
+import type { Topic } from "./conversationClient";
+
+export type FileInfo = { name:string; size:number; sha256:string };
+export type Inbox = { actor:string; name:string; verified:number|null };
+export type Source = { id:string; actor:string; name:string };
+export type Receipt = FileInfo & { id:string; at:number; turn:number; recipients:Inbox[]; source:Source|null };
+export type TransferPage = { revision:number; archived:boolean; session:string; rows:Receipt[]; next:number|null; focus?:Receipt };
+export const accept = ".txt,.md,.markdown,.csv,.pdf,.png,.jpg,.jpeg";
+export const typesHint = "文本、Markdown、CSV 最多 256 KB，PNG、JPEG、PDF 最多 512 KB。";
+const uuid = (x:unknown): x is string => typeof x === "string" &&
+  /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(x);
+const positive = (x:unknown) => typeof x === "number" && Number.isSafeInteger(x) && x>0;
+const name = (x:unknown) => typeof x === "string" && x.trim() && !/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(x);
+
+function check(ok:unknown, error="未能核对文件回执，请刷新后重试。"): asserts ok {
+  if (!ok) throw new Error(error);
+}
+
+function format(file: Pick<FileInfo,"name"|"size">) {
+  const n=file.name;
+  check(name(n) && n.trim()===n && !n.startsWith(".") && !/[/\\:*?"<>|]/.test(n) &&
+    [...n].length<=120 && new TextEncoder().encode(n).length<=240 &&
+    !/private[ _-]?key|api[ _-]?key|access[ _-]?key|password|passwd|credential|secret|token|id_rsa|id_ed25519|\.env\b|私钥|密钥|密码|口令|凭据|令牌/i.test(n),
+    "请避开隐藏文件、凭据、路径和过长的文件名。");
+  const ext = n.slice(n.lastIndexOf(".")).toLowerCase();
+  check(accept.split(",").includes(ext),"文件格式不支持。"+typesHint);
+  const text = [".txt",".md",".markdown",".csv"].includes(ext);
+  check(positive(file.size) && file.size <= (text ? 256 : 512)*1024,"文件为空或太大。"+typesHint);
+  return {ext,text};
+}
+
+function validInfo(file:FileInfo) {
+  format(file);
+  check(typeof file.sha256==="string" && /^[a-f0-9]{64}$/.test(file.sha256));
+}
+
+function receipt(value:unknown, room:Topic, id?:string):Receipt {
+  const r=value as Receipt;
+  check(r && uuid(r.id) && (!id || r.id===id) && positive(r.turn) && positive(r.at));
+  validInfo(r);
+  check(Array.isArray(r.recipients) && r.recipients.length && r.recipients.length<=room.people.length &&
+    r.recipients.every(p => p && room.people.includes(p.actor) && name(p.name) &&
+      (p.verified===null || positive(p.verified))) && new Set(r.recipients.map(p=>p.actor)).size===r.recipients.length);
+  check(r.source===null || (r.source && uuid(r.source.id) && room.people.includes(r.source.actor) &&
+    name(r.source.name) && !r.recipients.some(p => p.actor===r.source!.actor)));
+  return r;
+}
+
+export function response(value:unknown, room:Topic) {
+  const data=value as TransferPage & {version:number;actionAllowed:boolean;room:string;receipt?:unknown;
+    actor?:string;proof?:string;bytes?:string};
+  check(data?.version===1 && data.actionAllowed===false && data.room===room.id && uuid(data.session) &&
+    (data.revision===0 || positive(data.revision)) && typeof data.archived==="boolean");
+  return data;
+}
+
+export function page(value:unknown, room:Topic, before?:number, focus?:string):TransferPage {
+  const data=response(value,room);
+  check(Array.isArray(data.rows) && data.rows.length<=16);
+  let after=before ?? data.revision+1;
+  for (const row of data.rows) {
+    check(receipt(row,room).turn<after);
+    after=row.turn;
+  }
+  check(data.next===null || (data.rows.length && data.next===after));
+  if (focus) receipt(data.focus,room,focus);
+  return data;
+}
+
+export function confirmed(value:unknown, room:Topic, id:string, expected?:{
+  file: FileInfo; to:string[]; source?:Source;
+}):Receipt|null {
+  const data=response(value,room);
+  if (!expected && data.receipt===null) return null;
+  const r=receipt(data.receipt,room,id);
+  check(r.turn<=data.revision);
+  if (expected) {
+    const {file,to,source}=expected;
+    check(r.sha256===file.sha256 && r.size===file.size && r.name===file.name &&
+      to.length===r.recipients.length && to.every((p,i)=>r.recipients[i].actor===p) &&
+      r.source?.id===source?.id && r.source?.actor===source?.actor);
+  }
+  return r;
+}
+
+async function sha(bytes:ArrayBuffer) {
+  check(globalThis.crypto?.subtle, "当前浏览器不支持本机校验，请用本机安全连接。");
+  const digest=await crypto.subtle.digest("SHA-256",bytes);
+  return [...new Uint8Array(digest)].map(n=>n.toString(16).padStart(2,"0")).join("");
+}
+
+export async function prepare(file:File) {
+  const {text,ext}=format(file);
+  if (text) listFiles([file]); // validate the original relative path before reading
+  const raw=await file.arrayBuffer();
+  check(raw.byteLength===file.size,"文件读取不完整，请重选。");
+  const bytes=new Uint8Array(raw);
+  if (text) {
+    // Run the same UTF-8 and private material checks on the exact bytes being sent.
+    await previewFile(listFiles([new File([raw],file.name)]).items[0]);
+  } else {
+    const magic=ext===".png" ? [137,80,78,71,13,10,26,10] : ext===".pdf" ? [37,80,68,70,45] : [255,216,255];
+    check(magic.every((n,i)=>bytes[i]===n),"文件内容与扩展名不符。");
+  }
+  let binary="";
+  for (let i=0; i<bytes.length; i+=16384) binary+=String.fromCharCode(...bytes.subarray(i,i+16384));
+  return {name:file.name,size:file.size,sha256:await sha(raw),bytes:btoa(binary)};
+}
+
+export async function verifiedBytes(value:unknown, room:Topic, original:Receipt, actor:string) {
+  const data=response(value,room);
+  const r=receipt(data.receipt,room,original.id);
+  check(r.name===original.name && r.sha256===original.sha256 && r.size===original.size &&
+    data.actor===actor && r.recipients.some(p=>p.actor===actor) && original.recipients.some(p=>p.actor===actor)
+    && uuid(data.proof) && typeof data.bytes==="string" && data.bytes.length===4*Math.ceil(r.size/3));
+  const raw=Uint8Array.from(atob(data.bytes),char=>char.charCodeAt(0));
+  check(raw.length===r.size && await sha(raw.buffer)===r.sha256,"文件校验失败，没有下载。");
+  return {file:new Blob([raw],{type:"application/octet-stream"}),proof:data.proof};
+}

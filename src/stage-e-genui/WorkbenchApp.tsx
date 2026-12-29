@@ -207,14 +207,18 @@ export function WorkbenchApp() {
     };
     let connectedOnce = false;
     let timer: number | undefined;
+    let fallback: number | undefined;
+    const stopFallback = () => { window.clearInterval(fallback); fallback = undefined; };
     const leave = onWorkbenchEvent(signal => {
       switch (signal) {
         case "retired":
+          stopFallback();
           ++reading.current;
           window.clearTimeout(timer);
           setRetired(true);
           break;
         case "authorization":
+          stopFallback();
           clearWishDraft();
           setGeneration(n => n+1);
           setCanDiscuss(false);
@@ -235,6 +239,7 @@ export function WorkbenchApp() {
           discussions.invalidate("notes");
           break;
         case "hello":
+          stopFallback();
           setSse(s => ({ ...s, state: "已订阅实时推送" }));
           if (connectedOnce) { discussions.invalidate(); sync(); }
           connectedOnce = true;
@@ -246,11 +251,14 @@ export function WorkbenchApp() {
         default:
           setCanDiscuss(false);
           connectedOnce = true;
+          if (fallback === undefined) fallback = window.setInterval(() => {
+            if (!document.hidden && navigator.onLine) sync();
+          }, 20000);
           setSse(s => ({ ...s, state: signal === "closed"
             ? "未能订阅实时消息，请刷新查看" : "实时推送中断，正在重连" }));
       }
     });
-    return () => { leave(); window.clearTimeout(timer); };
+    return () => { leave(); window.clearTimeout(timer); stopFallback(); };
   }, [connection, refresh, discussions, retired]);
 
   useEffect(() => {

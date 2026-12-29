@@ -90,6 +90,7 @@ def arguments():
     p=add("start","直接打开个人空间。工程项目需另备目录、源码、双方公开身份和额度。")
     p.add_argument("--data",type=path,help="私人数据目录。省略时只会打开默认个人空间。")
     p.add_argument("--from-personal",type=path,help="本次工程可由本人选取想法的既有个人空间目录")
+    p.add_argument("--legacy-source",type=path,help="仅供个人空间只读查看的旧工作台快照目录。默认不接入")
     for name in ("source","engineer","reviewer"):
         p.add_argument("--"+name,type=path)
     p.add_argument("--orders",type=int,help="首批可提工单总数，默认 1，最多 64")
@@ -203,6 +204,14 @@ def _serve(a,seal,inbox,desktop):
             a.browser=not a.link
     create=not os.path.lexists(d)
     personal=quick or (a.source is None and (create or os.path.lexists(d/"personal.json")))
+    source = getattr(a, "legacy_source", None)
+    if source is not None:
+        require(personal and inbox is None, "旧工作台资料仅可在个人空间中只读打开。")
+        from stage_e.legacy_source import source_directory
+        from stage_e.work_site import apart
+        source = source_directory(source)
+        apart(source, d)
+        apart(source, ROOT)
     chat = {}
     if getattr(a,"chat_engine",None) is not None or getattr(a,"chat_calls",None) is not None:
         require(a.chat_engine is not None and (a.chat_calls is None or 1 <= a.chat_calls <= 10000),
@@ -260,6 +269,7 @@ def _serve(a,seal,inbox,desktop):
             from stage_e.project_server import serve_workspace
             host=open_space(d,create=create)
             host.chat_config=chat
+            host.workbench.legacy_source = source
             if seal is not None:
                 host.workbench.trial=seal
             print("个人空间仅记录和讨论。没有工程授权，不派工。按 Ctrl+C 停止。",file=sys.stderr)

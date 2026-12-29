@@ -138,6 +138,8 @@ def turns(db, room, *, before=None, count=PAGE, include_marks=True):
         result.append(dict(id=key, turn=n, at=at, mode=mode, text=text, quote=loads(quote) if quote else None,
                            record=record, replies=work))
     if result and include_marks:
+        from .room_transfers import annotate
+        annotate(db, room, result)
         visible = {item["id"]:item for item in result}
         slots = ",".join("?" for key in visible)
         for key, actor, version, saved, rating in db.execute(

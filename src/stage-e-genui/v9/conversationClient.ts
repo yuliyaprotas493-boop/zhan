@@ -6,14 +6,14 @@ export type ReplyMode = "ask" | "named" | "each" | "relay" | "brief" | "note" | 
 type Job = {actor:string; state:"queued"|"running"|"answered"|"unknown"|"cancelled"};
 export type Reply = Job & {name:string; job:number; model:string; at:number|null; text?:string;unread?:boolean;
   assignment?:string; sameAs?:string; overLength?:string; conflicts?:string[];
-  contextMeter?:{window:number; included:number; required:number; shortened:number; omitted:number};
+  contextMeter?:{window:number; included:number; required:number; shortened:number; omitted:number;preferenceUsed?:boolean};
   totals?:{calculation:string;note:string;attention:boolean;scope?:"final"};
   prompt?:number; completion?:number; elapsedMs?:number; threads?:number};
 export type Quote = {turn:string; actor:string; name:string; text:string};
 export type MessageMark = {version:number; saved:boolean; rating:""|"useful"|"check"};
 export type Origin = {room:string;turn:number;actor:string};
 export type Turn = {id:string; turn:number; at:number; mode:ReplyMode; text:string; quote:Quote|null;
-  record:string|null; replies:Reply[]; marks?:Record<string,MessageMark>; origin?:Origin};
+  record:string|null; replies:Reply[]; marks?:Record<string,MessageMark>; origin?:Origin; transfer?:true};
 export type Topic = {id:string; kind:Kind; title:string; people:string[]; revision:number};
 export type Room = Topic & {latest:string; updated:number; topic:string; preview:string; goal?:string|null;
   lead:string; boardVersion:number; todoCount:number;unread:number;firstUnread:number|null;
@@ -51,7 +51,7 @@ export class ConversationError extends Error {
   constructor(message:string, readonly denied=false, readonly uncertain=false) { super(message); }
 }
 
-export type RoomTool = "templates"|"activity"|"device"|"skills"|"marks"|"board"|"seen";
+export type RoomTool = "templates"|"activity"|"device"|"skills"|"marks"|"board"|"seen"|"preferences"|"transfers"|"routines";
 export function conversationClient(token: () => string) {
   async function read<T>(suffix:string, body?:Post|LabelUpdate|{requestId:string}|{room:string;title:string;people:string[]}|
     Pick<Department,"groupKey"|"people">|{goal:string;actor:string}):Promise<T> {

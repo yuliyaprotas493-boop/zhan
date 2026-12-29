@@ -59,6 +59,8 @@ def workbench(server) -> Workbench:
                 if isinstance(ro, str) and ro.strip():
                     os.environ["STAGE_E_PROJECT_RO_DIR"] = ro.strip()
             hub = Hub()
+            if getattr(project, "personal_space", False) is True:
+                wb.dialogue_hub = hub
             wb.listeners.append(hub.publish)
             server.stage_e_hub = hub
             server.stage_e = wb

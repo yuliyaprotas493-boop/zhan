@@ -4,6 +4,7 @@ import { VersionSourceLine } from "./ProjectVersion";
 import { months, yuan } from "../costs";
 import { DecisionBody } from "./DecisionBody";
 import { TaskNavigator } from "./TaskNavigator";
+import { ChannelDesk } from "./ChannelDesk.tsx";
 import { deliveryStages, progressLine } from "./orderProgress";
 import { OrganizationHome } from "./OrganizationHome";
 import { TodoLink } from "./RoomTodos";
@@ -42,6 +43,7 @@ export function SpaceViews({ m }: { m: MuseV9Model }) {
               </span>
             </div>}
             <WishList m={m} />
+            {m.personalSpace && m.members && m.org.enabled && <ChannelDesk client={m.members} mode="待我定"/>}
             <div id="v9GridDecisions" data-space="decisions" data-layout="flow" className={`v9-space-grid${m.decisions.length > 1 ? " is-deck-active" : ""}`}>
               {m.orderedDecisions.map((dec, idx) => {
                 const isFront = idx === 0;
@@ -105,6 +107,7 @@ export function SpaceViews({ m }: { m: MuseV9Model }) {
         {m.space === "tasks" ? (
           <div className="view-panel is-active">
             <TodoLink m={m}/>
+            {m.personalSpace && m.members && m.org.enabled && <ChannelDesk client={m.members} mode={m.taskMode}/>}
             {project?.basedOn && <article className="card" style={{overflowWrap:"anywhere"}}>
               <h3 className="card-title"><bdi>{project.title}</bdi></h3>
               <VersionSourceLine client={project} />

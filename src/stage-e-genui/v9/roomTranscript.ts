@@ -56,7 +56,7 @@ function publicReply(r:Reply) {
 }
 
 export function formatTranscript(title:string,turns:Turn[],json:boolean) {
-  const entries=turns.map(t=>({number:t.turn,time:new Date(t.at).toISOString(),mode:modes[t.mode],
+  const entries=turns.map(t=>({number:t.turn,time:new Date(t.at).toISOString(),mode:t.transfer ? "同区文件，未附原件" : modes[t.mode],
     quote:t.quote ? {author:t.quote.name,text:t.quote.text} : undefined,
     text:t.text,record:t.record || undefined,replies:t.replies.map(publicReply)}));
   if (json) return JSON.stringify({format:"zhan-dialogue-v1",title,entries},null,2);

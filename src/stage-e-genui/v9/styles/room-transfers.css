@@ -1,0 +1,22 @@
+.mv9-app .room-transfers {width:min(100%,760px); margin-inline:auto; overflow-wrap:anywhere; color:var(--text-primary);}
+.mv9-app .room-transfers h2 {font-size:20px; font-weight:620; margin:12px 0 6px;}
+.mv9-app .room-transfers h3 {font-size:13px; font-weight:550; margin:24px 0 6px; color:var(--text-secondary);}
+.mv9-app .room-transfers p {font-size:13px; line-height:1.65; margin:5px 0; color:var(--text-secondary);}
+.mv9-app .room-transfers .rt-room {color:var(--text-primary); font-size:15px;}
+.mv9-app .room-transfers button {min-height:42px; color:var(--org-link); font-size:14px;}
+.mv9-app .room-transfers button:disabled {opacity:.45; cursor:default;}
+.mv9-app .rt-actions {display:flex; align-items:center; justify-content:space-between; gap:4px 10px; flex-wrap:wrap; font-size:13px;}
+.mv9-app .rt-actions .org-upload {min-height:42px; font-size:14px;}
+.mv9-app .rt-stage {margin-top:8px; font-size:15px;}
+.mv9-app .rt-stage fieldset {display:flex; flex-wrap:wrap; gap:2px 18px; margin:10px 0 4px; min-width:0; padding:0; border:0;}
+.mv9-app .rt-stage legend {font-size:13px; color:var(--text-secondary); padding:0;}
+.mv9-app .rt-stage label {display:flex; align-items:center; gap:7px; min-height:43px; max-width:100%; cursor:pointer;}
+.mv9-app .rt-stage input {width:18px; height:18px; margin:0; flex:none; accent-color:var(--text-primary);}
+.mv9-app .rt-actions .rt-send {padding:0 16px; border-radius:var(--radius-pill); color:var(--bg-card); background:var(--text-primary);}
+.mv9-app .rt-record {border-bottom:1px solid var(--border-hairline);}
+.mv9-app .rt-record .rt-title {width:100%; min-height:46px; text-align:left; color:var(--text-primary); font-size:15px; font-weight:530;}
+.mv9-app .rt-title[aria-expanded=false] {overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.mv9-app .rt-detail {padding-bottom:12px;}
+.mv9-app .rt-box {margin:13px 0 6px; font-size:14px; padding-inline-start:12px; border-inline-start:2px solid var(--border-strong);}
+.mv9-app .rt-detail code {font-size:12px; user-select:text; white-space:normal; overflow-wrap:anywhere;}
+.mv9-app .room-transfers p[role=status] {color:var(--text-primary);}

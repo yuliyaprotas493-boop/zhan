@@ -33,7 +33,7 @@ def _field(value, limit):
     return value
 
 
-def _request(fingerprint, bot, text, history, context, assignment="", *, meter=None):
+def _request(fingerprint, bot, text, history, context, assignment="", *, meter=None, preference=""):
     # Serialize just the public role and attributed turns. Never include record identifiers.
     if type(context) is not str or type(history) is not list:
         raise ValueError("invalid dialogue context")
@@ -94,6 +94,17 @@ def _request(fingerprint, bot, text, history, context, assignment="", *, meter=N
         req = candidate
         kept += 1
         shortened += int(trim)
+    if preference:
+        # A member's optional writing preference is user content. It must not displace
+        # the original question, an attributed reply or an explicit quotation.
+        data["前文"] = data["前文"][-kept:] if kept else []
+        data["个人工作偏好（仅供参考，服从本次问题）"] = _field(preference, 240)
+        candidate = build()
+        fits = len(candidate["prompt"].encode()) + _OUTPUT + 16 <= local.CONTEXT
+        if fits:
+            req = candidate
+        if meter is not None:
+            meter["preferenceUsed"] = fits
     if meter is not None:
         # Report only the selected request. Do not count a rejected candidate,
         # duplicate private history, or change the prompt and its fingerprint.
@@ -102,11 +113,11 @@ def _request(fingerprint, bot, text, history, context, assignment="", *, meter=N
     return req
 
 
-def answer(root, *, fingerprint: str, bot: dict, text: str, history: list, context: str, current, threads=1, assignment="") -> dict:
+def answer(root, *, fingerprint: str, bot: dict, text: str, history: list, context: str, current, threads=1, assignment="", preference="") -> dict:
     if current() is not True:
         raise local.InferenceStopped(local.StopReason.AUTHORITY)
     meter = {}
-    req = _request(fingerprint, bot, text, history, context, assignment, meter=meter)
+    req = _request(fingerprint, bot, text, history, context, assignment, meter=meter, preference=preference)
     result = local.generate(root, req, current=current, threads=threads)
     if current() is not True:
         raise local.InferenceStopped(local.StopReason.AUTHORITY)

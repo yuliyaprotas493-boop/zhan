@@ -3,6 +3,8 @@ import { Icon } from "./BotMark";
 import { available } from "./conversationClient";
 import { activeReplies } from "./roomRecipients";
 import { moment } from "./OrganizationHome";
+import { MemberPreferences } from "./MemberPreferences.tsx";
+import { MemberRoutines } from "./MemberRoutines.tsx";
 import { elapsedLabel, memberUsage } from "./RoomActivity";
 import type { MuseV9Model } from "./shellModel";
 
@@ -63,6 +65,8 @@ export function MemberConversations({m,id}:Props) {
       }}>另开话题</button>}
     </div>
     {stats && <Contribution m={m} id={id}/>}
+    {m.personalSpace && m.members && <MemberPreferences key={id} id={id} client={m.members}/>}
+    {m.personalSpace && m.members && <MemberRoutines key={"routines-"+id} id={id} client={m.members}/>}
     {!!topics.length && <>
       <h3>与你的往来 · {topics.length} 个话题</h3>
       {(all ? topics : topics.slice(0,3)).map(t=>

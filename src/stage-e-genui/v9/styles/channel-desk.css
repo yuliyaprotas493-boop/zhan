@@ -1,0 +1,41 @@
+.mv9-app .channel-desk {margin-block:8px 12px}
+.mv9-app .channel-desk .cd-caption {margin:0 3px 5px;font-size:12px}
+.mv9-app .channel-desk summary {
+  display:flex;gap:10px;align-items:center;min-height:44px;padding:2px 3px;
+  cursor:pointer;list-style:none;font-size:15px;color:var(--text-primary)
+}
+.mv9-app .channel-desk summary::-webkit-details-marker {display:none}
+.mv9-app .channel-desk summary::before {
+  content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1px 1px 0;
+  transform:rotate(-45deg);color:var(--text-secondary)
+}
+.mv9-app .channel-desk details[open]>summary::before {transform:rotate(45deg)}
+.mv9-app .channel-desk details[open]>summary {font-weight:600}
+.mv9-app .channel-desk summary span {color:var(--text-secondary);font-size:13px;font-weight:400}
+.mv9-app .channel-desk details>details {padding-inline-start:16px}
+.mv9-app .channel-desk details>p {margin:3px 3px 7px}
+.mv9-app .channel-desk .cd-lines {margin-bottom:8px}
+.mv9-app .channel-desk .tn-entry[data-child] {padding-inline-start:11px;border-inline-start:1px solid var(--border-strong)}
+.mv9-app .channel-desk .tn-line {touch-action:manipulation}
+.mv9-app .channel-desk bdi {min-width:0;overflow-wrap:anywhere}
+.mv9-app .channel-desk .cd-refresh {font-size:13px;margin-inline-start:3px}
+.mv9-app .channel-desk [role=alert] {color:var(--text-primary)}
+.mv9-app .channel-desk .cd-detail {
+  position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;
+  overflow-y:auto;overscroll-behavior:contain;margin:0;padding:0;border:0;
+  background:var(--bg-card);color:var(--text-primary);font:inherit;overflow-wrap:anywhere
+}
+.mv9-app .cd-detail>div {
+  width:min(100%,650px);margin:auto;padding:calc(68px + env(safe-area-inset-top)) 22px calc(42px + env(safe-area-inset-bottom))
+}
+.mv9-app .cd-detail h3 {font-size:21px;margin:12px 0 22px;line-height:1.5}
+.mv9-app .cd-detail p,.mv9-app .cd-detail li {font-size:15px;margin-block:10px;line-height:1.7}
+.mv9-app .cd-detail ul {padding-inline-start:18px}
+.mv9-app .cd-detail button {display:block;text-align:start;min-height:46px;font-size:15px;overflow-wrap:anywhere}
+.mv9-app .cd-detail label {display:block;margin:16px 0;color:var(--text-secondary)}
+.mv9-app .cd-detail :is(select,textarea) {
+  display:block;width:100%;margin-top:6px;border:0;padding:10px 12px;border-radius:10px;
+  background:var(--bg-app);color:var(--text-primary);font:inherit;font-size:16px;min-height:46px
+}
+.mv9-app .cd-detail button[type=submit] {font-weight:600}
+.mv9-app .cd-detail button:disabled {opacity:.48}
