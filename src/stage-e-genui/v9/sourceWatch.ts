@@ -7,10 +7,26 @@ export const searchLabels = {
   unknown:"状态待核对", future:"时钟待核对", stale:"已过期",
 };
 export const changes = {new_entry:"新增条目",page_changed:"页面变化",hub_push:"收到推送",unknown:"类型待核对"};
+export const failureHints = {
+  access:"来源要求身份验证或拒绝访问。请核对采集端的访问权限。",
+  missing:"来源地址不存在或已移除。请核对采集端配置的地址。",
+  rate:"请求过于频繁。请等待下一次查验，或在采集端调低频率。",
+  server:"来源服务报错。请稍后查看采集端是否恢复。",
+  request:"来源未接受请求。请核对采集端的请求设置。",
+  timeout:"请求超时。请核对采集端网络和来源的响应情况。",
+  other:"无法从明细确认失败原因。请在采集端核对最近一次报错。",
+};
 export const levels = {ok:"通过", warn:"提醒", alarm:"异常"};
 type State = keyof typeof stateLabels;
-type Source = {name:string;status:keyof typeof searchLabels;at:number|null;items:number|null;fails:number|null;reason:string};
-type Event = {name:string;kind:keyof typeof changes;at:number|null};
+type Reading = {at:number|null;items:number|null;fails:number|null};
+type Previous = Reading & {status:"ok"|"nochange"|"error";at:number};
+type Source = Reading & {
+  name:string;type?:"page"|"feed"|"unknown";status:keyof typeof searchLabels;reason:string;
+  cause?:keyof typeof failureHints|null;nextCheckAt?:number|null;previous?:Previous;
+};
+type Event = {
+  name:string;kind:keyof typeof changes;at:number|null;diffCounts?:{added:number;removed:number}|null;
+};
 export type SnapshotRow = {name:string;key:string;state:State;at:number|null;reason:string;note:string;cycle:number|null};
 export type Search = {sources:Source[];events:Event[];pending:number|null;truncated:boolean};
 type Check = {name:string;level:keyof typeof levels;age:number|null};
@@ -31,6 +47,28 @@ const count = (n:unknown)=>n===null || Number.isSafeInteger(n) && (n as number)>
 const text = (s:unknown)=>typeof s==="string" && s.length<=200;
 const named = (s:unknown)=>text(s) && !!(s as string).trim();
 const known = (map:object, s:unknown)=>typeof s==="string" && Object.hasOwn(map,s);
+
+function sourceValid(item:Source, readAt:number) {
+  if (!item || !named(item.name) || !known(searchLabels,item.status) || !text(item.reason) ||
+      !optional(item.at) || !count(item.items) || !count(item.fails) ||
+      item.type!==undefined && !["page","feed","unknown"].includes(item.type) ||
+      item.nextCheckAt!==undefined && !optional(item.nextCheckAt) ||
+      item.cause!=null && (item.status!=="error" || !known(failureHints,item.cause)) ||
+      (item.status==="ok" || item.status==="nochange") && (item.at===null || item.at>readAt || item.fails))
+    return false;
+  const prev = item.previous;
+  return prev===undefined || prev && ["ok","nochange","error"].includes(item.status) &&
+    ["ok","nochange","error"].includes(prev.status) && stamp(prev.at) && item.at!==null &&
+    prev.at<item.at && item.at<=readAt && count(prev.items) && count(prev.fails) && (!prev.fails || prev.status==="error");
+}
+
+function eventValid(event:Event) {
+  if (!event || !text(event.name) || !known(changes,event.kind) || !optional(event.at)) return false;
+  const diff=event.diffCounts;
+  return diff==null || event.kind==="page_changed" && Number.isSafeInteger(diff.added) &&
+    Number.isSafeInteger(diff.removed) && diff.added>=0 && diff.removed>=0 &&
+    diff.added+diff.removed>0 && diff.added+diff.removed<=4000;
+}
 
 function monitorValid(m:Monitor, error:string) {
   return m && typeof m.active==="boolean" && m.intervalSec===30 &&
@@ -59,12 +97,8 @@ export function parseWatch(raw:unknown):Watch {
     throw Error("快照检查记录不完整。");
   const s = v.search;
   if (s!==null && (!s || !Array.isArray(s.sources) || s.sources.length>1000 ||
-    !s.sources.every(item=>item && named(item.name) && known(searchLabels,item.status) &&
-      optional(item.at) && count(item.items) && count(item.fails) && text(item.reason) &&
-      (!(item.status==="ok" || item.status==="nochange") ||
-        item.at!==null && item.at<=v.readAt && !item.fails)) ||
-    !Array.isArray(s.events) || s.events.length>100 || !s.events.every(e=>e && text(e.name) &&
-      known(changes,e.kind) && optional(e.at)) || !count(s.pending) || typeof s.truncated!=="boolean"))
+    !s.sources.every(item=>sourceValid(item,v.readAt)) ||
+    !Array.isArray(s.events) || s.events.length>100 || !s.events.every(eventValid) || !count(s.pending) || typeof s.truncated!=="boolean"))
     throw Error("搜查记录不完整。");
   return v;
 }
@@ -82,6 +116,11 @@ export function ageLabel(seconds:number) {
 export function elapsed(at:number|null, readAt:number) {
   if (at===null) return "未提供可核对的时间";
   return timeLabel(at)+"　"+(readAt<at?"记录时间在未来":"距核对时 "+ageLabel(Math.floor((readAt-at)/1000)));
+}
+
+export function comparison(before:number|null|undefined, after:number|null) {
+  if (before==null) return after===null ? "" : String(after);
+  return before+" → "+(after===null ? "未知" : after);
 }
 
 export function eventSummary(events:Event[]) {

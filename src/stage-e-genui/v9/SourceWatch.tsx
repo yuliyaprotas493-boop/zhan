@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
-  ageLabel, changes, elapsed, eventSummary, levels, parseWatch, searchLabels, stateLabels, timeLabel,
+  ageLabel, changes, comparison, elapsed, eventSummary, failureHints, levels, parseWatch, searchLabels, stateLabels, timeLabel,
   type Search, type SnapshotRow, type Watch,
 } from "./sourceWatch.ts";
 import "./styles/source-watch.css";
@@ -32,25 +32,41 @@ function Source({row,at}:{row:SnapshotRow;at:number}) {
   </Line>;
 }
 
+function SearchSource({s,at}:{s:Search["sources"][number];at:number}) {
+  const prior = s.previous;
+  const items = comparison(prior?.items,s.items);
+  const failures = comparison(prior?.fails,s.fails);
+  return <Line title={s.name} status={searchLabels[s.status]}>
+    {(s.at!==null || s.status!=="never") && <span>{elapsed(s.at,at)}</span>}
+    {prior && <span>前次查验　{timeLabel(prior.at)}，{prior.status==="error"?"失败":prior.status==="ok"?"成功":"没有变化"}</span>}
+    {items && <span>记录条目 {items} 条</span>}
+    {!!(s.fails || prior?.fails) && <span>失败 {failures} 次</span>}
+    {s.reason && <span>{s.reason}</span>}
+    {s.status==="error" && <span>{s.cause ? failureHints[s.cause] :
+      "快照未提供失败原因。请在采集端核对最近一次报错。"}</span>}
+    {s.status==="error" && s.nextCheckAt && (!s.at || s.nextCheckAt>s.at) &&
+      <span>采集端原定下次查验　{timeLabel(s.nextCheckAt)}</span>}
+  </Line>;
+}
+
 function SearchReport({search,at}:{search:Search;at:number}) {
   const {sources,events,truncated,pending} = search;
   return <>
     {!!sources.length && <details open>
       <summary>搜查源　{sources.length}</summary>
-      <More items={sources} render={s=><Line title={s.name} status={searchLabels[s.status]}>
-        {(s.at!==null || s.status!=="never") && <span>{elapsed(s.at,at)}</span>}
-        {s.items!==null && <span>记录条目 {s.items} 条</span>}
-        {s.reason && <span>{s.reason}</span>}
-        {s.status==="error" && <span>{s.fails ? "失败 "+s.fails+" 次。":""}公开快照未提供详细原因。</span>}
-      </Line>}/>
+      {sources.some(s=>s.previous) &&
+        <p>箭头表示工作台本次运行期间读到的同名来源从前次到本次的变化。</p>}
+      <More items={sources} render={s=><SearchSource s={s} at={at}/>}/>
     </details>}
     {events.length ? <details open>
       <summary>最近变化　{events.length}</summary>
       <p>{eventSummary(events)}。{truncated && "这里只列最近的部分记录。"}</p>
       <More items={events} render={e=><Line title={e.name || "来源待核对"} status={changes[e.kind]}>
-        {e.at===null ? "时间待核对" : timeLabel(e.at)}
+        <span>{e.at===null ? "时间待核对" : timeLabel(e.at)}</span>
+        {e.kind==="page_changed" && <span>{e.diffCounts ?
+          `差异片段中新增 ${e.diffCounts.added} 行，删除 ${e.diffCounts.removed} 行。` :
+          "快照未提供可核对的增删行数。"}</span>}
       </Line>}/>
-      <p>只展示变化类型和时间，公开记录不含页面改动原文。</p>
     </details> : <p>这份快照没有列出变化。</p>}
     {pending!==null && pending>0 && <p>生成快照时有 {pending} 条事件待接收。</p>}
   </>;

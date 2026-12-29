@@ -1,4 +1,4 @@
-import { ageLabel, elapsed, eventSummary, parseWatch, type Search } from "./sourceWatch.ts";
+import { ageLabel, comparison, elapsed, eventSummary, failureHints, parseWatch, type Search } from "./sourceWatch.ts";
 
 function check(value:unknown) {
   if (!value) throw Error("数据新鲜度校验失败");
@@ -61,4 +61,24 @@ for(const delta of [
   {search:{...search,sources:[{...search.sources[0],at:at+1}]}},
   {search:{...search,sources:[{...search.sources[0],fails:1}]}},
 ]) reject({...full,...delta});
+check(comparison(undefined,0)==="0");
+check(comparison(0,2)==="0 → 2");
+check(comparison(3,null)==="3 → 未知");
+check(comparison(null,null)==="");
+check(failureHints.rate.includes("请求过于频繁"));
+const previous={at:at-30000,status:"ok",items:3,fails:0};
+const source={...search.sources[0],type:"feed",items:5,status:"error",cause:"rate",nextCheckAt:at+60000,fails:1,previous};
+const page={...search.events[1],diffCounts:{added:2,removed:1}};
+const detail={...search,sources:[source],events:[page]};
+check(parseWatch({...full,search:detail}).connected);
+for (const delta of [
+  {previous:null},{previous:{...previous,at}},{previous:{...previous,fails:1}},
+  {previous:{...previous,status:"unknown"}},{previous:{...previous,items:-1}},
+  {cause:"HTTP 403 account"},{cause:"__proto__"},{status:"ok",fails:0},{type:"/local"},
+  {nextCheckAt:"tomorrow"},{at:at+1},
+]) reject({...full,search:{...detail,sources:[{...source,...delta}]}});
+for (const delta of [
+  {kind:"new_entry"},{diffCounts:{added:null,removed:1}},{diffCounts:{added:0,removed:0}},
+  {diffCounts:{added:2,removed:-1}},{diffCounts:{added:4001,removed:0}},{diffCounts:"-PRIVATE"},
+]) reject({...full,search:{...detail,events:[{...page,...delta}]}});
 console.log("数据新鲜度与实时搜查界面数据测试通过");

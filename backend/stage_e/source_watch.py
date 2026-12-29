@@ -1,5 +1,5 @@
 """Read-only sampling, optionally continued by this personal service until stopped."""
-from collections import deque
+from collections import Counter, deque
 import logging
 import os
 import re
@@ -62,15 +62,64 @@ def _list(value, limit=1000):
 
 def _safe_name(value):
     name = _text(value, 80)
+    if re.search(r"私密|私人|账号|帐号|搜索词|查询词|private|account|query|\d{7,}", name, re.I):
+        return ""
     return name if re.fullmatch(r"[一-龥A-Za-z0-9（）() ·_-]+", name) else ""
+
+
+def _cause(value):
+    # Classify only a known error prefix. Numbers or keywords embedded in
+    # a URL, a query, a path or an arbitrary message are not diagnoses.
+    if not isinstance(value, str) or not value.strip():
+        return None
+    prefix = value.lstrip()[:128]
+    http = re.match(r"HTTP\s*(?:Error\s*:?\s*)?([45][0-9]{2})(?=[:\s]|$)", prefix, re.I)
+    if http:
+        code = http[1]
+        if code.startswith("5"):
+            return "server"
+        return {"401":"access", "403":"access", "404":"missing", "410":"missing",
+                "408":"timeout", "429":"rate"}.get(code, "request")
+    if re.match(r"(?:<urlopen error )?(?:TimeoutError|timed out|(?:read |connect(?:ion)? )?timeout)\b", prefix, re.I):
+        return "timeout"
+    return "other"
+
+
+def _diff_counts(value):
+    # collector/realtime_search.py keeps at most 4,000 characters. Count
+    # only +/- lines inside identifiable unified diff hunks, never filenames.
+    if not isinstance(value, str) or len(value) > 4000:
+        return None
+    added = removed = 0
+    remaining = None
+    for line in value.splitlines():
+        header = re.match(r"^@@ -[0-9]+(?:,([0-9]{1,9}))? \+[0-9]+(?:,([0-9]{1,9}))? @@", line)
+        if header:
+            remaining = [int(n or "1") for n in header.groups()]
+        elif remaining is not None:
+            if line.startswith("+"):
+                added += 1
+                remaining[1] -= 1
+            elif line.startswith("-"):
+                removed += 1
+                remaining[0] -= 1
+            elif line.startswith(" "):
+                remaining[0] -= 1
+                remaining[1] -= 1
+            elif not line.startswith("\\ "):
+                return None
+            if min(remaining) < 0:
+                return None
+            if not any(remaining):
+                remaining = None
+    return dict(added=added, removed=removed) if added or removed else None
 
 
 def _search(data):
     _require(data.get("schema") == "console-realtime-search/v1")
     sources, names = [], set()
+    detail = data.get("redacted", False) is False
     for i, src in enumerate(_list(data.get("sources"))):
-        # realtime_public omits URLs, titles, error bodies and diffs. Do the
-        # same even when a detailed local export is provided under this name.
         name = _safe_name(src.get("name"))
         if name:
             names.add(name)
@@ -81,7 +130,11 @@ def _search(data):
             status = "unknown"
         if fails:
             status = "error"
-        sources.append(dict(name=name or f"搜查源 {i+1}", status=status, at=_at(src.get("lastCheckedAt")),
+        kind = src.get("type")
+        sources.append(dict(type=kind if kind in ("page","feed") else "unknown",
+                            cause=_cause(src.get("lastError")) if detail and status=="error" else None,
+                            nextCheckAt=_at(src.get("nextCheckAt")),
+                            name=name or f"搜查源 {i+1}", status=status, at=_at(src.get("lastCheckedAt")),
                             ttl=max(interval*3, 1800) if interval and interval < 2**31 else 3600,
                             stale=src.get("stale") is True, items=_count(src.get("items")), fails=fails))
     events = _list(data.get("events"), 10000)
@@ -89,6 +142,7 @@ def _search(data):
     for event in reversed(events[-100:]):
         name, kind = _safe_name(event.get("source")), event.get("kind")
         changes.append(dict(name=name if name in names else "", at=_at(event.get("at")),
+                            diffCounts=_diff_counts(event.get("diff")) if detail and kind=="page_changed" else None,
                             kind=kind if kind in ("new_entry", "page_changed", "hub_push") else "unknown"))
     return dict(sources=sources, events=changes, pending=_count(data.get("pending")),
                 truncated=len(events)>len(changes) or data.get("eventsTruncated") is True)
@@ -197,7 +251,13 @@ def _search_now(doc, at):
             elif src["stale"] or at-stamp > src["ttl"]*1000:
                 status = "stale"
                 reason = "上游标记为过期。" if src["stale"] else f"已超过 {src['ttl']} 秒的搜查时限。"
+        elif status == "error" and stamp:
+            if stamp > at:
+                reason = "查验时间晚于本机时间，请核对时钟。"
+            elif src["stale"] or at-stamp > src["ttl"]*1000:
+                reason = "该来源的失败记录已过期。"
         sources.append(dict(name=src["name"], status=status, at=stamp, items=src["items"],
+                            type=src["type"], cause=src["cause"], nextCheckAt=src["nextCheckAt"],
                             fails=src["fails"], reason=reason))
     return dict(doc, sources=sources)
 
@@ -283,6 +343,7 @@ class _Watch:
         self.cache = {}
         self.seen = set()
         self.previous = {}
+        self.search_samples = {}
         self.history = deque(maxlen=80)
 
     def cancel(self):
@@ -355,6 +416,32 @@ class _Watch:
             self.history.appendleft(dict(name=name, before=prior, after=current, at=at, reason=reason))
         self.previous[key] = current
 
+    def _compare_search(self, row, search):
+        # A repeated view or export of the same check is not another check.
+        # Keep two reduced observations, never the event text or a URL key.
+        previous, self.search_samples = self.search_samples, {}
+        if not search or row["state"] not in ("current", "warning"):
+            return
+        names = Counter(s["name"] for s in search["sources"])
+        for source in search["sources"]:
+            name, stamp = source["name"], source["at"]
+            if (names[name] != 1 or re.fullmatch(r"(?:搜查源|监控源) *[0-9]+", name)
+                    or source["status"] not in ("ok", "nochange", "error")
+                    or source["reason"] or not stamp or stamp//1000 > row["at"]//1000):
+                continue
+            key = name, source["type"]
+            now_check = {k:source[k] for k in ("at","status","items","fails")}
+            old, prior, generated = previous.get(key, (None, None, None))
+            before = None
+            if old and row["at"] >= generated:
+                if stamp > old["at"]:
+                    before = old
+                elif old == now_check:
+                    before = prior
+            if before:
+                source["previous"] = before.copy()
+            self.search_samples[key] = now_check, before, row["at"]
+
     def sample(self, service, root, *, background=False, expected=None):
         if (getattr(service.host,"personal_space",False) is not True or
                 getattr(service.host.workbench,"legacy_source",None) != root):
@@ -370,6 +457,7 @@ class _Watch:
         except (LegacyInvalid, OSError):
             self.cancel()
             service.check()
+            self.search_samples = {}
             watching = bool(self.seen and self.scope and self.scope[0] == root)
             if watching:
                 self._transition("root","快照目录","interrupted",now())
@@ -406,6 +494,7 @@ class _Watch:
             rows.append(row)
             if key=="search":
                 search = details
+                self._compare_search(row, search)
             if row["state"] != "missing":
                 self.seen.add(key)
             self._transition(key,row["name"],row["state"],at,row["reason"])

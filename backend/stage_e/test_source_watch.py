@@ -281,6 +281,90 @@ class SourceWatch(TestCase):
         self.assertNotIn("PRIVATE",str(view))
         self.assertNotIn("running",str(view))
 
+    def test_local_detail_is_reduced_before_caching_and_respects_redaction(self):
+        stamp = iso(self.clock)
+        marker = "PRIVATE"
+        diff = "--- /home/PRIVATE\n+++ /home/PRIVATE\n@@ -1 +1,2 @@\n-PRIVATE\n+PRIVATE\n+PRIVATE"
+        doc = dict(schema="console-realtime-search/v1",generatedAt=stamp,
+                   sources=[dict(name="订阅",status="error",lastCheckedAt=stamp,fails=2,
+                                 lastError="HTTP Error 429: https://PRIVATE/?q=PRIVATE",url=marker,
+                                 nextCheckAt=iso(self.clock+60000)),
+                            dict(name="账号 PRIVATE",status="error",lastError="/home/PRIVATE/HTTP 404")],
+                   events=[dict(source="订阅",kind="page_changed",at=stamp,diff=diff,link=marker),
+                           dict(source="订阅",kind="new_entry",at=stamp,diff=diff,title=marker)])
+        for redacted in (False,True):
+            self.put("search",**doc,**({"redacted":True} if redacted else {}))
+            view = self.sample()
+            search = view["search"]
+            self.assertEqual(search["sources"][0]["cause"],None if redacted else "rate")
+            self.assertEqual(search["sources"][0]["nextCheckAt"],self.clock+60000)
+            self.assertEqual(search["sources"][1]["cause"],None if redacted else "other")
+            self.assertIsNone(search["events"][0]["diffCounts"])
+            self.assertEqual(search["events"][1]["diffCounts"],None if redacted else dict(added=2,removed=1))
+            self.assertNotIn(marker,str((view,self.service.source_watch.cache,self.service.source_watch.search_samples)))
+
+    def test_known_failure_prefixes_and_recognizable_diff_excerpts_only(self):
+        for value,cause in (("HTTP 500","server"),("HTTPError: 403 Forbidden","access"),
+                            ("HTTP 404","missing"),("HTTP 400","request"),("timed out","timeout"),
+                            ("<urlopen error timed out>","timeout"),("https://x/?q=timeout","other"),
+                            (None,None),({},None),("",None)):
+            self.assertEqual(watch._cause(value),cause)
+        for value in (None,[],123,"x"*4000,"--- old\n+++ new","-old\n+new",
+                      "@@ -1 +1 @@\n-a\n-b","@@ -1 +1 @@\n-a\n+"+"b"*4000):
+            self.assertIsNone(watch._diff_counts(value))
+        excerpt = "@@ -1,2 +1,2 @@\n shared\n-a\n+b\n@@ -7,3 +7 @@\n-c"
+        self.assertEqual(watch._diff_counts(excerpt.ljust(4000)),dict(added=1,removed=2))
+
+    def search_snapshot(self, *sources, **options):
+        rows = [dict(dict(name="公开更新",status="ok",type="feed",fails=0,
+                          lastCheckedAt=iso(self.clock)), **s) for s in sources]
+        self.put("search",schema="console-realtime-search/v1",redacted=True,generatedAt=iso(self.clock),
+                 sources=rows,events=[],**options)
+
+    def test_public_repeated_samples_compare_checks_not_polls_including_background(self):
+        first = self.clock
+        self.search_snapshot(dict(items=3))
+        monitor = self.begin()
+        self.assertNotIn("previous",self.sample()["search"]["sources"][0])
+        self.clock += 30_000
+        self.search_snapshot(dict(items=5,status="error",fails=1))
+        monitor.halt.tick()
+        self.assertTrue(monitor.halt.idle.wait(5))
+        expected = dict(at=first,status="ok",items=3,fails=0)
+        for _ in range(2):
+            row = self.sample()["search"]["sources"][0]
+            self.assertEqual(row["previous"],expected)
+            self.assertIsNone(row["cause"])
+        self.clock += 30_000
+        self.search_snapshot(dict(items=5,status="error",fails=1,lastCheckedAt=iso(first+30000)))
+        self.assertEqual(self.sample()["search"]["sources"][0]["previous"],expected)
+        self.clock += 30_000
+        self.search_snapshot(dict(items=4))
+        self.assertEqual(self.sample()["search"]["sources"][0]["previous"],
+                         dict(at=first+30000,status="error",items=5,fails=1))
+
+    def test_no_comparison_for_unreliable_or_ambiguous_sources(self):
+        for sources,options in (([{},{}],{}),([dict(type="page")],{}),([dict(name="监控源1")],{}),
+                                ([dict(name="/home/PRIVATE")],{}),([dict(stale=True)],{}),
+                                ([dict(status="error",stale=True)],{}),([dict(status="never")],{}),
+                                ([{}],dict(stale=True)),([{}],dict(refreshFailed=True))):
+            self.clock += 30_000
+            self.search_snapshot(dict(items=3))
+            self.sample()
+            self.clock += 30_000
+            self.search_snapshot(*sources,**options)
+            self.assertNotIn("previous",self.sample()["search"]["sources"][0])
+            self.clock += 30_000
+            self.search_snapshot(dict(items=5))
+            self.assertNotIn("previous",self.sample()["search"]["sources"][0])
+        self.clock += 30_000
+        with TemporaryDirectory() as other:
+            self.host.workbench.legacy_source = Path(other)
+            self.sample()
+        self.host.workbench.legacy_source = self.root
+        self.search_snapshot(dict(items=9))
+        self.assertNotIn("previous",self.sample()["search"]["sources"][0])
+
     def test_expiry_keeps_the_reported_daemon_reason(self):
         self.put("search",schema="console-realtime-search/v1",generatedAt=iso(self.clock),stale=True,
                  daemon=dict(running=False,cmd="PRIVATE"),sources=[],events=[])
