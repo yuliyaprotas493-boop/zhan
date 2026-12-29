@@ -56,12 +56,24 @@ def pair(ui):
         peer.menu("设备互传")
         ui.tap("发起配对")
         invitation=a.get_by_label("本机邀请")
-        expect(invitation).to_be_visible(timeout=26000)
+        def wait_code(p,field,owner):
+            try:
+                expect(field).to_be_visible(timeout=26000)
+            except AssertionError:
+                # Never capture an invitation, response, fingerprint or address.
+                reason=p.locator(".device-transfer [role=status]").first
+                if reason.count():
+                    note=reason.inner_text()
+                    if re.fullmatch(r"[\u4e00-\u9fff ，。WebRTC、]+",note):
+                        owner.row["pairNote"]=note[:90]
+                owner.row["phase"]=owner.row["phase"] or "unready"
+                raise
+        wait_code(a,invitation,ui)
         peer.tap("我收到了邀请")
         b.get_by_label("对方的邀请").fill(invitation.input_value())
         peer.tap("生成回应")
         response=b.get_by_label("本机回应")
-        expect(response).to_be_visible(timeout=26000)
+        wait_code(b,response,peer)
         a.get_by_label("对方的回应").fill(response.input_value())
         ui.tap("连接对方")
         for p in (a,b):
@@ -174,6 +186,12 @@ def intake(ui):
     chooser=area.get_by_label("选择外部工单或飞书副本")
     chooser.set_input_files(ui.intake/"summary.json")
     expect(area).to_contain_text("#17",timeout=15000)
+    import json
+    received=json.loads((ui.intake/"summary.json").read_text()).get("schema")=="zhan.github-received/v1"
+    if received:
+        expect(area).to_contain_text("仅记录收到的新工单")
+        expect(area).to_contain_text("未规划、未派发")
+    ui.row["intakeType"]="received" if received else "legacy"
     dest=area.get_by_label("放到哪个话题")
     dest.select_option(index=1)
     ui.shot("issue")
@@ -188,3 +206,84 @@ def intake(ui):
         expect(area).to_contain_text("已有此待办",timeout=20000)
         ui.shot("deduplicated")
     assert ui.api("dialogue")["rooms"][0]["todoCount"]==1
+
+
+def carry(ui):
+    """Separate installed sessions, localhost ports and profiles. Manual file handoff only."""
+    ui.menu("设备互传")
+    ui.tap("不在同一网络？用离线文件互传")
+    page=ui.p.get_by_role("region",name="离线互传")
+    expect(ui.btn("我要收文件")).to_be_visible()
+    expect(page.get_by_role("link")).to_have_count(0)
+    assert not ui.api("dialogue")["rooms"]
+    if not ui.fresh:
+        ui.shot("after-restart")
+        return
+
+    def save(owner,label):
+        link=owner.p.get_by_role("link",name=label,exact=True)
+        expect(link).to_be_visible(timeout=30000)
+        with owner.p.expect_download() as item:
+            link.click()
+        return item.value.suggested_filename,item.value.path().read_bytes()
+
+    def pick(owner,label,name,body):
+        owner.p.get_by_label(label,exact=True).set_input_files(dict(
+            name=name,mimeType="application/octet-stream",buffer=body))
+
+    name="现场清点清单.md"
+    raw=("# 清点材料\r\n"+"装配图、尺寸记录与补充意见\n"*1400).encode()
+    digest=sha256(raw).hexdigest()
+    with another(ui) as peer:
+        peer.menu("设备互传")
+        peer.tap("不在同一网络？用离线文件互传")
+        ui.tap("我要收文件")
+        req,body=save(ui,"保存收件申请")
+        assert req.endswith(".zreq") and len(body)<2048
+        pick(peer,"导入对方的收件申请",req,body)
+        code=ui.p.get_by_label("收件申请编号").inner_text()
+        expect(peer.p.get_by_label("收件申请编号")).to_have_text(code)
+        pick(peer,"选择要加密的原件",name,raw)
+        expect(peer.btn("生成加密文件")).to_be_disabled()
+        peer.p.get_by_role("checkbox",name="已和收件人核对编号，同意交出这份原件").check()
+        peer.tap("生成加密文件")
+        try:
+            wrapped,sealed=save(peer,"保存加密文件")
+        except AssertionError:
+            notice=peer.p.locator(".device-transfer [role=status]")
+            if notice.count():
+                print("收件申请已核对，发件端提示",notice.first.inner_text()[:110])
+            print("发件端操作",peer.p.locator(".device-transfer button").all_text_contents())
+            raise
+        assert wrapped.endswith(".jwe") and name.encode() not in sealed and raw[:32] not in sealed
+        peer.p.locator(".device-transfer summary").filter(has_text="核对文件指纹").first.click()
+        expect(peer.p.get_by_role("region",name="离线互传")).to_contain_text(digest)
+        peer.shot("packed")
+        ui.p.bring_to_front()
+        pick(ui,"选择收到的加密文件",wrapped,sealed[:-35])
+        ui.tap("接收并核对原件")
+        expect(page.get_by_role("status")).to_be_visible()
+        expect(ui.btn("接收并核对原件")).to_be_enabled()
+        expect(page.get_by_role("link",name="下载已核对的原件")).to_have_count(0)
+        pick(ui,"选择收到的加密文件",wrapped,sealed)
+        ui.tap("接收并核对原件")
+        received,data=save(ui,"下载已核对的原件")
+        assert data==raw and received==name
+        page.locator("summary").filter(has_text="核对文件指纹").first.click()
+        expect(page).to_contain_text(digest)
+        expect(page.get_by_label("选择收到的加密文件")).to_have_count(0)
+        ui.shot("verified")
+        ui.tap("结束并清空")
+        ui.tap("我要收文件")
+        expect(page.get_by_role("link",name="保存收件申请")).to_be_visible(timeout=25000)
+        pick(ui,"选择收到的加密文件",wrapped,sealed)
+        ui.tap("接收并核对原件")
+        expect(page).to_contain_text("不属于本次收件申请")
+        expect(page.get_by_role("link",name="下载已核对的原件")).to_have_count(0)
+        ui.tap("取消收件并清空")
+        expect(page.get_by_role("link")).to_have_count(0)
+        assert not peer.api("dialogue")["rooms"]
+        assert not ui.api("dialogue")["rooms"]
+        ui.shot("cleared")
+        ui.row.update(bytes=len(raw),digest=digest,emptyBothSides=True,wrongRequestRejected=True,
+                      truncatedRejected=True,verifiedOriginal=True,separateServers=True)

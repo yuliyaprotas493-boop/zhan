@@ -104,6 +104,20 @@ def inboxes(ui):
         expect(box).to_contain_text("本人首次取回并校验")
         box.scroll_into_view_if_needed()
         ui.shot("forwarded" if not i else "original")
+    if ui.fresh:
+        ui.tap("查看并引用",panel.locator(".rt-box"))
+        excerpt=ui.p.get_by_role("region",name="引用同区原件")
+        expect(excerpt).to_contain_text("户部")
+        excerpt.get_by_label("查找原件内容").fill("核对")
+        excerpt.get_by_label("选择第 2 行",exact=True).check()
+        ui.tap("只看已选",excerpt)
+        ui.shot("picked-lines")
+        ui.tap("放入草稿",excerpt)
+        expect(ui.inp).to_have_value(re.compile("逐一核对版次。"),timeout=16000)
+        draft=ui.inp.input_value()
+        assert sha256(raw).hexdigest() in draft and name in draft and "户部" in draft and "展签共" not in draft
+        ui.shot("excerpt")
+        ui.row["selectedOnly"]=True
     ui.row.update(checkedDownloads=2,sha256=sha256(raw).hexdigest())
     state=ui.api("dialogue")
     thread=next(r for r in state["rooms"] if r["title"]==title)
@@ -173,6 +187,11 @@ def guide(ui):
         ui.tap("BOT")
         ui.tap("户部的档案")
         ui.tap("工作偏好与私有笔记",ui.aside)
+        depth=ui.aside.get_by_role("combobox",name="回答深度")
+        depth.select_option("brief")
+        expect(ui.aside).to_contain_text("回答深度已改为简洁。",timeout=15000)
+        depth.scroll_into_view_if_needed()
+        ui.shot("answer-depth")
         ui.aside.get_by_role("textbox",name="常驻指令").fill("请用「预算建议」开头，先说最关键的一条。")
         ui.tap("保存",ui.aside)
         expect(ui.btn("保存",ui.aside)).to_have_count(0,timeout=15000)
@@ -184,7 +203,8 @@ def guide(ui):
         ui.tap("启用本机模型")
         expect(ui.btn("停用本机模型")).to_be_visible(timeout=90000)
         ui.tap("返回",ui.dialog)
-        ask("社区图书角有三百元，先买书还是先买书架？用三十字给个建议。",1)
+        style=ask("社区图书角有三百元，先买书还是先买书架？",1)
+        assert style["answerDepth"]=="brief" and style["answerDepthUsed"] is True
         area=trace()
         area.locator(".rc-settings summary").click()
         area.get_by_label("压缩阈值百分比").fill("1")
@@ -200,6 +220,7 @@ def guide(ui):
         ui.tap("对话")
         meter=ask("沿用刚才的预算，书架免费。先做哪件事？不超过三十字。",2)
         assert meter["excerptUsed"] is True
+        assert meter["answerDepthUsed"] is False and meter["answerDepthSkip"]=="instruction"
         area=trace()
         expect(area).to_contain_text("自动")
         expect(ui.btn("第 2 轮原文",area)).to_be_visible()
@@ -398,3 +419,580 @@ def replay(ui):
         ui.tap("接受断档，从第 32 条起看",section)
         expect(rows.locator("summary span").first).to_have_text("32")
         ui.shot("continued")
+
+
+def handovers(ui):
+    label="社区书房选购"
+    def proof():
+        ui.tap("脉络")
+        area=ui.p.locator(".room-handoffs")
+        if not area.evaluate("el=>el.open"):
+            area.locator("summary").first.click()
+        expect(area).to_contain_text("本页已核对 1 次转交",timeout=25000)
+        area.locator("summary").filter(has_text="引用转交").first.click()
+        expect(area).to_contain_text("核对到 1 次转交")
+        ui.shot("verified")
+    if ui.fresh:
+        ui.start_chat()
+        ui.tap("连接本机模型，开始对话")
+        ui.dialog.get_by_role("spinbutton",name="此次可用次数").fill("2")
+        ui.tap("启用本机模型")
+        expect(ui.btn("停用本机模型")).to_be_visible(timeout=90000)
+        ui.tap("返回",ui.dialog)
+        ui.prepare_group(label,"户部","工部")
+        ui.tap("进入群聊",ui.dialog)
+        ui.tap("脉络")
+        ui.tap("席位记忆与风格")
+        area=ui.p.get_by_role("region",name="席位资料")
+        area.get_by_role("textbox",name="MEMORY.md 原文").fill("三楼可用预算是六百元。现有书架，不买新架。")
+        ui.tap("保存资料",area)
+        ui.tap("仅本次提问使用第 1 版",area)
+        expect(ui.btn("移除本次席位资料")).to_be_visible(timeout=18000)
+        ui.inp.fill("三楼能花多少钱，第一笔先买什么？请用一句话回答。")
+        ui.shot("single-use")
+        ui.tap("发送")
+        expect(ui.log.locator(".room-answer")).to_have_count(1,timeout=920000)
+        room=ui.api("dialogue")["rooms"][0]
+        transcript=ui.api("dialogue/"+room["id"])["turns"]
+        first=transcript[0]["replies"][0]
+        assert first["state"]=="answered" and first["contextMeter"]["documentUsed"] is True
+        assert first["contextMeter"]["documentRevision"]==1
+        expect(ui.btn("移除本次席位资料")).to_have_count(0)
+        ui.row["readBudget"]=bool(re.search("600|六百",first["text"]))
+        follow="现场最先检查哪一项？简要说理由。"
+        ui.inp.fill(follow)
+        ui.log.locator(".room-answer").first.click()
+        recipient=ui.p.get_by_label("我点名交给另一位成员",exact=True)
+        expect(recipient.locator("option")).to_have_count(len(room["people"]))
+        eligible={option.get_attribute("value") for option in recipient.locator("option").all()[1:]}
+        assert eligible==set(room["people"])-{first["actor"]}
+        target=recipient.locator("option").nth(1).get_attribute("value")
+        assert target and target!=first["actor"]
+        recipient.select_option(target)
+        expect(ui.inp).to_have_value(follow)
+        expect(ui.btn("取消引用")).to_contain_text(first["text"])
+        ui.shot("addressed")
+        ui.tap("发送")
+        expect(ui.log.locator(".room-answer")).to_have_count(2,timeout=920000)
+        second=ui.api("dialogue/"+room["id"])["turns"][-1]["replies"][0]
+        assert second["actor"]==target and second["state"]=="answered" and "documentUsed" not in second["contextMeter"]
+        ui.row.update(distinctActors=True,selectedVersion=1)
+        ui.shot("response")
+    else:
+        ui.tap("进入群聊 "+label)
+        expect(ui.log.locator(".room-answer")).to_have_count(2)
+    proof()
+    usage=ui.record_usage("settled")
+    assert usage["answered"]==usage["used"]==2 and usage["reserved"]==usage["unknown"]==0
+
+
+def reclaimed(ui):
+    initial="早上先核对座位"
+    original="周末书展需要两张桌子"
+    updated="晚上核对值班表"
+    ui.start_chat()
+    if not ui.fresh:
+        expect(ui.log).to_contain_text(initial)
+        assert ui.api("dialogue")["rooms"][0]["revision"]==1
+        return
+    ui.inp.fill(initial)
+    ui.tap("存为本机笔记")
+    expect(ui.log).to_contain_text(initial,timeout=20000)
+    sibling=ui.ctx.new_page()
+    try:
+        sibling.goto(ui.p.url,wait_until="commit")
+        sibling.get_by_role("button",name="和Muse对话",exact=True).first.click()
+        expect(sibling.get_by_role("log",name="消息记录")).to_contain_text(initial)
+        ui.ctx.route(ui.origin+"/api/stage-e/dialogue/request/*",lambda r:r.abort())
+        ui.p.bring_to_front()
+        ui.inp.fill(original)
+        ui.tap("存为本机笔记")
+        expect(ui.btn("取回草稿")).to_be_visible(timeout=18000)
+        sibling.bring_to_front()
+        expect(sibling.get_by_role("button",name="取回草稿",exact=True)).to_be_visible(timeout=15000)
+        ui.p.bring_to_front()
+        ui.inp.fill(updated)
+        ui.tap("取回草稿")
+        expect(ui.btn("取回草稿")).to_have_count(0,timeout=20000)
+        expect(ui.inp).to_have_value(updated)
+        ui.shot("preserved")
+        sibling.bring_to_front()
+        other=sibling.get_by_role("textbox",name="对话草稿")
+        other.fill("另一窗口独立编辑")
+        expect(sibling.get_by_role("button",name="存为本机笔记",exact=True)).to_be_enabled(timeout=20000)
+        ui.row["otherUnlocked"]=True
+    finally:
+        sibling.close()
+        ui.p.bring_to_front()
+    ui.p.wait_for_timeout(600)
+    ui.p.reload(wait_until="commit")
+    ui.p.get_by_role("button",name="继续编辑草稿").first.click()
+    expect(ui.inp).to_have_value(updated)
+    ui.tap("历史")
+    box=ui.dialog.locator(".org-delivery")
+    box.locator("summary").first.click()
+    saved=box.locator(".returned-copy")
+    saved.locator("summary").click()
+    expect(saved).to_contain_text(original)
+    assert ui.row["posts"].count("dialogue")==1
+    assert ui.api("dialogue")["rooms"][0]["revision"]==1
+    ui.row["recoveredOriginals"]=1
+    ui.shot("recovered")
+    ui.tap("移除副本",saved)
+    ui.tap("确认移除副本",saved)
+    expect(saved).to_have_count(0)
+    ui.tap("返回",ui.dialog)
+    expect(ui.inp).to_have_value(updated)
+
+
+def ordered(ui):
+    first="第一份先核对桌数"
+    second="第二份再核对椅数"
+    if ui.fresh:
+        ui.start_chat()
+        other=ui.ctx.new_page()
+        order=[]
+        checks=[]
+        pattern=ui.origin+"/api/stage-e/dialogue/request/*"
+        endpoint=ui.origin+"/api/stage-e/dialogue"
+        def check(route):
+            # The oldest room is offline while the second room could send.
+            request=route.request.url.rsplit("/",1)[-1]
+            checks.append(request)
+            return route.abort() if request==checks[0] else route.fallback()
+        def observe(r):
+            if r.method=="POST" and r.url==endpoint:
+                order.append(r.post_data_json.get("text"))
+        try:
+            other.goto(ui.p.url,wait_until="commit")
+            other.get_by_role("button",name="BOT",exact=True).first.click()
+            other.get_by_role("button",name="和户部对话",exact=True).first.click()
+            other.get_by_role("textbox",name="对话草稿").fill(second)
+            ui.ctx.route(pattern,check)
+            ui.ctx.on("request",observe)
+            ui.p.bring_to_front()
+            ui.inp.fill(first)
+            ui.tap("存为本机笔记")
+            expect(ui.btn("取回草稿")).to_be_visible(timeout=25000)
+            assert checks and not order
+            other.bring_to_front()
+            other.get_by_role("button",name="存为本机笔记",exact=True).first.click()
+            expect(other.get_by_role("button",name="取回草稿",exact=True)).to_be_visible(timeout=20000)
+            ui.p.bring_to_front()
+            ui.tap("历史")
+            book=ui.dialog.locator(".org-delivery")
+            book.locator("summary").click()
+            expect(book.locator(".rc-record small").filter(has_text="等待投递")).to_have_count(2,timeout=16000)
+            assert len(set(checks))==1 and not order
+            ui.shot("waiting-for-first")
+            ui.ctx.unroute(pattern,check)
+            ui.p.reload(wait_until="commit")
+            ui.btn("和Muse对话").wait_for()
+            for page,text,button in [(ui.p,first,"和Muse对话"),(other,second,None)]:
+                page.bring_to_front()
+                if button and ui.width<880:
+                    ui.tap(button)
+                expect(page.get_by_role("log",name="消息记录").get_by_text(text,exact=True)).to_have_count(1,timeout=65000)
+            assert order==[first,second]
+            ui.row.update(postCount=len(order),sameOrder=True,checkedOnce=len(set(checks))==1)
+        finally:
+            ui.ctx.remove_listener("request",observe)
+            other.close()
+    state=ui.api("dialogue")
+    assert len(state["rooms"])==2 and all(r["revision"]==1 for r in state["rooms"])
+    assert sorted(ui.api("dialogue/"+r["id"])["turns"][0]["text"] for r in state["rooms"])==sorted([first,second])
+
+
+def lessonflow(ui):
+    """Use only a tiny, independently checkable inventory task in a fresh private test office."""
+    title="怎样分装这十二张展签？"
+    option="按三组平分"
+    method="分组时先试分再复核，逐组核对张数，最后核对展签编号有无缺漏或重复。"
+    area=ui.p.get_by_role("region",name="本话题的成员经验")
+    def detail():
+        ui.menu("选择与经验")
+        ui.tap("本话题的成员经验",area)
+        area.locator(".ml-row").filter(has_text="第 1 轮").first.click()
+    if ui.fresh:
+        ui.start_chat()
+        ui.tap("连接本机模型，开始对话")
+        ui.dialog.get_by_role("spinbutton",name="此次可用次数").fill("2")
+        ui.tap("启用本机模型")
+        expect(ui.btn("停用本机模型")).to_be_visible(timeout=90000)
+        ui.tap("返回",ui.dialog)
+        ui.inp.fill("有十二张展签，平均分成三组。每组几张？只说数字和单位。")
+        ui.tap("发送")
+        answer=ui.log.locator(".room-answer")
+        expect(answer).to_have_count(1,timeout=920000)
+        ui.shot("answer")
+        room=ui.api("dialogue")["rooms"][0]["id"]
+        first=ui.api("dialogue/"+room)["turns"][0]["replies"][0]
+        assert first["state"]=="answered" and re.search(r"(?:4|四)\s*张",first["text"])
+        cards=list(range(1,13))
+        batches=[cards[i::3] for i in range(3)]
+        assert [len(b) for b in batches]==[4,4,4] and sorted(sum(batches,[]))==cards
+        ui.row.update(groups=batches)
+        answer.first.click()
+        ui.tap("有帮助",ui.log)
+        expect(ui.log).to_contain_text("有帮助",timeout=20000)
+        ui.leave()
+        ui.tap("记一件事")
+        ui.p.locator(".wish-form textarea").fill(title)
+        ui.tap("仅讨论")
+        editor=ui.p.locator(".wish-editor")
+        for text in (option,"先分两组再分层"):
+            ui.tap("添加做法")
+            editor.locator("textarea").fill(text)
+            ui.tap("加入比较")
+            expect(editor).to_be_hidden(timeout=30000)
+        ui.p.locator(".wish-candidate").filter(has_text=option).get_by_role("button",name="考虑这个").click()
+        editor.locator("textarea").fill("三组分别对应三个展柜。")
+        ui.tap("记下这次选择")
+        expect(editor).to_be_hidden(timeout=30000)
+        ui.tap("记录实际结果")
+        editor.locator("textarea").fill("实测用编号 1 到 12 依次轮流分组，三组各 4 张，合计 12 张，无缺号或重号。")
+        editor.get_by_label("与预期相比").select_option("confirmed")
+        ui.tap("保存结果")
+        expect(editor).to_be_hidden(timeout=30000)
+        ui.shot("observation")
+        ui.tap("返回",ui.dialog)
+        detail()
+        ui.tap("关联实际结果",area)
+        area.locator(".ml-row").filter(has_text=title).click()
+        area.get_by_label("按实际结果写下做法").fill(method)
+        ui.tap("我已核实并保存",area)
+        expect(area).to_contain_text("本人已核实",timeout=22000)
+        expect(area).to_contain_text("未经独立审核")
+        ui.shot("method")
+        ui.tap("仅本次使用",area)
+        expect(ui.btn("移除本次成员经验")).to_be_visible(timeout=20000)
+        ui.inp.fill("沿用我选的做法，简述分完展签后要做哪两项检查。")
+        ui.shot("selected")
+        ui.tap("发送")
+        expect(answer).to_have_count(2,timeout=920000)
+        last=ui.api("dialogue/"+room)["turns"][1]["replies"][0]
+        assert last["state"]=="answered" and last["contextMeter"]["lessonUsed"] is True
+        assert first["actor"]==last["actor"]
+        expect(ui.btn("移除本次成员经验")).to_have_count(0)
+        ui.row.update(lessonUsed=True,independentApproval=False)
+        ui.shot("used")
+    else:
+        ui.tap("和Muse对话")
+        expect(ui.log.locator(".room-answer")).to_have_count(2,timeout=25000)
+        detail()
+        expect(area).to_contain_text(method)
+        ui.tap("撤回做法",area)
+        expect(area).to_contain_text("已撤回")
+        expect(ui.btn("仅本次使用",area)).to_have_count(0)
+        ui.shot("withdrawn")
+
+
+def samewords(ui):
+    first="新仓库交接"
+    same="周五见，带上索引表。"
+    ui.start_chat()
+    if not ui.fresh:
+        expect(ui.log.get_by_text(same,exact=True)).to_have_count(1)
+        assert ui.api("dialogue")["rooms"][0]["revision"]==2
+        return
+    ui.inp.fill(first)
+    ui.tap("存为本机笔记")
+    expect(ui.log).to_contain_text(first)
+    other=ui.ctx.new_page()
+    try:
+        other.goto(ui.p.url,wait_until="commit")
+        other.get_by_role("button",name="和Muse对话",exact=True).first.click()
+        expect(other.get_by_role("log",name="消息记录")).to_contain_text(first)
+        otherbox=other.get_by_role("textbox",name="对话草稿")
+        otherbox.fill(same)
+        ui.p.bring_to_front()
+        ui.inp.fill(same)
+        path=ui.origin+"/api/stage-e/dialogue/request/*"
+        ui.ctx.route(path,lambda r:r.abort())
+        other.bring_to_front()
+        other.get_by_role("button",name="存为本机笔记",exact=True).first.click()
+        expect(other.get_by_role("button",name="取回草稿",exact=True)).to_be_visible(timeout=30000)
+        ui.p.bring_to_front()
+        expect(ui.btn("取回草稿")).to_be_visible(timeout=30000)
+        expect(ui.inp).to_have_value(same)
+        ui.ctx.unroute(path)
+        expect(ui.log.get_by_text(same,exact=True)).to_have_count(1,timeout=50000)
+        expect(ui.btn("取回草稿")).to_have_count(0)
+        expect(ui.inp).to_have_value(same)
+        other.bring_to_front()
+        expect(otherbox).to_have_value("",timeout=30000)
+        ui.p.bring_to_front()
+        ui.shot("same-words-retained")
+        expect(ui.inp).to_have_value(same)
+        assert ui.row["posts"].count("dialogue")==2
+        ui.row.update(ownDraftKept=True,sendingDraftCleared=True)
+    finally:
+        other.close()
+
+
+def grantgap(ui):
+    opening="第一批入库已核对"
+    private="草稿尚未交接，请保留到核对完成"
+    after="授权恢复后的新记录"
+    if not ui.fresh:
+        ui.start_chat()
+        expect(ui.log).to_contain_text(after)
+        expect(ui.log).not_to_contain_text(private)
+        assert ui.api("dialogue")["rooms"][0]["revision"]==2
+        return
+    ui.start_chat()
+    ui.inp.fill(opening)
+    ui.tap("存为本机笔记")
+    expect(ui.log).to_contain_text(opening,timeout=30000)
+    ui.inp.fill(private)
+    ui.p.wait_for_function("() => !!sessionStorage.getItem('zhan.v9.book.reload')")
+    lost=ui.ctx.new_cdp_session(ui.p)
+    lost.send("Network.enable")
+    listing=ui.origin+"/api/stage-e/workspaces"
+    attempts=[]
+    def offline(r):
+        attempts.append(1)
+        r.abort()
+    ui.p.route(listing,offline)
+    with ui.p.expect_event("requestfailed",predicate=lambda req:req.resource_type=="eventsource"):
+        lost.send("Page.stopLoading")
+    expect(ui.inp).to_have_count(0,timeout=15000)
+    ui.p.wait_for_timeout(24500)
+    assert attempts
+    expect(ui.inp).to_have_count(0)
+    expect(ui.p.locator("body")).not_to_contain_text(private)
+    ui.shot("checking")
+    marker=ui.home/"data/zhan/personal/desk/DELIBERATIONS_REVOKED"
+    marker.touch(mode=0o600,exist_ok=False)
+    try:
+        denial=ui.p.evaluate("async()=> (await fetch('/api/stage-e/dialogue')).status")
+        assert denial==403
+    finally:
+        marker.unlink()
+    ui.p.unroute(listing,offline)
+    expect(ui.btn("和Muse对话")).to_be_visible(timeout=55000)
+    ui.tap("和Muse对话")
+    expect(ui.log).to_contain_text(opening)
+    expect(ui.inp).to_have_value("")
+    ui.p.wait_for_function("() => !sessionStorage.getItem('zhan.v9.book.reload')")
+    ui.shot("granted-again")
+    ui.inp.fill(after)
+    ui.tap("存为本机笔记")
+    expect(ui.log).to_contain_text(after,timeout=30000)
+    assert ui.row["posts"].count("dialogue")==2
+    ui.row.update(missedGrant=True,staleDraftDiscarded=True,failedLists=len(attempts))
+    lost.detach()
+
+
+def shelves(ui):
+    """Four real rooms with full texts. A real quota rejection must leave all four recoverable."""
+    if not ui.fresh:
+        assert ui.api("dialogue")["rooms"]==[]
+        expect(ui.btn("继续编辑草稿")).to_have_count(0)
+        return
+    ui.tap("BOT")
+    names=ui.p.get_by_role("button",name=re.compile(r"^和.{1,20}对话$"))
+    expect(names.first).to_be_visible()
+    labels=list(dict.fromkeys(x.get_attribute("aria-label") for x in names.all() if x.is_visible()))
+    labels=[name for name in labels if name and "Muse" not in name][:4]
+    assert len(labels)==4,labels
+    editor=ui.p.get_by_role("textbox",name="创作文稿")
+    def switch(label):
+        ui.tap("BOT")
+        ui.tap(label)
+        ui.tap("创作")
+    def leave():
+        ui.tap("对话")
+        ui.leave()
+    def load(i):
+        return str(i+1)+"号稿："+("书" if i<3 else "a")*29996
+    for i,label in enumerate(labels):
+        switch(label)
+        editor.fill(load(i))
+        expect(ui.p.get_by_text(re.compile("30000 字 · 本次连接内可刷新续写"))).to_be_visible(timeout=19000)
+        if i<3:
+            leave()
+    ui.shot("four-saved")
+    # Only the test namespace in this ephemeral context. Fill storage until even
+    # a slightly bigger ciphertext really fails. Never modify an application key.
+    proof=ui.p.evaluate("""() => {
+      let size=0,i=0;
+      for(const exp of [16,12,8]) for(let n=0;n<110;n++) {
+        try { sessionStorage.setItem('qa-shelves.'+(++i),'a'.repeat(2**exp));size+=2**exp; }
+        catch(e) {if(e.name!=='QuotaExceededError') throw e;break;}
+      }
+      return {size,encrypted:!JSON.stringify(sessionStorage).includes("号稿：")};
+    }""")
+    assert proof["size"]>0 and proof["encrypted"]
+    content="第四稿扩展"+"本"*29995
+    editor.fill(content)
+    expect(ui.p.get_by_text(re.compile("草稿未能完整保存")).first).to_be_visible(timeout=18000)
+    with ui.p.expect_download() as receive:
+        ui.tap("下载")
+    assert receive.value.path().read_text()==content
+    ui.shot("storage-full")
+    ui.p.evaluate("""()=>Object.keys(sessionStorage).filter(k=>k.startsWith('qa-shelves.')).forEach(k=>sessionStorage.removeItem(k))""")
+    ui.p.reload(wait_until="commit")
+    ui.btn("和Muse对话").wait_for()
+    expect(ui.p.get_by_text(re.compile("上次写入中断")).first).to_be_visible(timeout=25000)
+    expect(ui.btn("知道了")).to_be_visible()
+    ui.tap("知道了")
+    for i,label in enumerate(labels):
+        switch(label)
+        expect(editor).to_have_value(load(i))
+        if i==3: ui.shot("four-recovered")
+        leave()
+    ui.row.update(recoveredCharacters=4*30000,rooms=4,priorSnapshotIntact=True,
+                  encrypted=proof["encrypted"],downloadedNewRevision=True)
+
+
+def sleepack(ui):
+    first="一批物料先交接"
+    second="第二批按新清单核对"
+    ui.start_chat()
+    if not ui.fresh:
+        for text in (first,second):
+            expect(ui.log.get_by_text(text,exact=True)).to_have_count(1)
+        assert ui.api("dialogue")["rooms"][0]["revision"]==3
+        return
+    ui.inp.fill("本周交接目录")
+    ui.tap("存为本机笔记")
+    expect(ui.log).to_contain_text("本周交接目录",timeout=30000)
+    pattern=ui.origin+"/api/stage-e/dialogue/request/*"
+    ui.p.route(pattern,lambda route:route.abort())
+    ui.inp.fill(first)
+    ui.tap("存为本机笔记")
+    expect(ui.btn("取回草稿")).to_be_visible(timeout=25000)
+    ui.shot("staged")
+    sibling=ui.ctx.new_page()
+    cdp=ui.ctx.new_cdp_session(ui.p)
+    def wake():
+        cdp.send("Page.setWebLifecycleState",{"state":"active"})
+        ui.p.bring_to_front()
+    try:
+        original=ui.p.url
+        sibling.bring_to_front()
+        cdp.send("Page.setWebLifecycleState",{"state":"frozen"})
+        ui.p.unroute(pattern)
+        sibling.goto(original,wait_until="commit")
+        sibling.get_by_role("button",name="和Muse对话",exact=True).first.click()
+        expect(sibling.get_by_text(first,exact=True).first).to_be_visible(timeout=72000)
+        sibling.get_by_role("textbox",name="对话草稿").fill(second)
+        ui.ctx.route(pattern,lambda route:route.abort())
+        sibling.get_by_role("button",name="存为本机笔记",exact=True).first.click()
+        expect(sibling.get_by_role("button",name="取回草稿",exact=True).first).to_be_visible(timeout=22000)
+        ui.ctx.unroute(pattern)
+        expect(sibling.get_by_text(second,exact=True).first).to_be_visible(timeout=72000)
+        ids=[]
+        def trace(request):
+            if "/dialogue/request/" in request.url: ids.append(request.url.rsplit("/",1)[-1])
+        ui.p.on("request",trace)
+        wake()
+        expect(ui.inp).to_have_value("",timeout=65000)
+        for text in (first,second):
+            expect(ui.log.get_by_text(text,exact=True)).to_have_count(1,timeout=35000)
+        assert len(ids)>=1
+        assert ui.row["posts"].count("dialogue")==3
+        ui.row.update(checksAfterResume=len(ids),registered=3)
+        ui.shot("acknowledged")
+    finally:
+        wake()
+        cdp.detach()
+        sibling.close()
+
+
+def delegate(ui):
+    """One group request, two reservations and an attribution proof. No owner approval by a BOT."""
+    title="社区书房采购"
+    question="书房有300元，买十本书，每本20元，还剩多少？请用一句话答。"
+    def proof():
+        ui.tap("脉络")
+        area=ui.p.locator(".room-handoffs")
+        if not area.evaluate("el=>el.open"):
+            area.locator("summary").first.click()
+        expect(area).to_contain_text("本页已核对 1 次转交",timeout=32000)
+        area.locator("summary").filter(has_text="负责人汇总").first.click()
+        expect(area).to_contain_text("核对到 1 次转交")
+        area.get_by_text("负责人汇总",exact=False).first.scroll_into_view_if_needed()
+        ui.shot("proof")
+    if ui.fresh:
+        ui.start_chat()
+        ui.tap("连接本机模型，开始对话")
+        ui.dialog.get_by_role("spinbutton",name="此次可用次数").fill("2")
+        ui.dialog.locator("summary").filter(has_text="处理器").click()
+        ui.dialog.get_by_role("combobox",name="本机推理线程").select_option("4")
+        ui.tap("启用本机模型")
+        expect(ui.btn("停用本机模型")).to_be_visible(timeout=100000)
+        ui.tap("返回",ui.dialog)
+        ui.prepare_group(title,"户部","工部")
+        expect(ui.dialog.locator(".org-picks button")).to_have_count(3)
+        ui.tap("进入群聊",ui.dialog)
+        routing=ui.p.get_by_role("combobox",name="谁来回答")
+        expect(routing).to_be_visible(timeout=30000)
+        room=ui.api("dialogue")["rooms"][0]
+        assert len(room["people"])==3 and room["kind"]=="group"
+        routing.select_option("brief")
+        ui.inp.fill("文案和预算如何安排")
+        ui.inp.fill(question)
+        order=ui.p.locator(".rh-order")
+        expect(order.locator("summary")).to_contain_text("户部")
+        expect(order.locator("summary")).to_contain_text("Muse")
+        order.locator("summary").click()
+        expect(order).to_contain_text("共需 2 次回复")
+        expect(order).not_to_contain_text("工部")
+        ui.shot("preview")
+        order.locator("summary").click()
+        ui.tap("发送")
+        expect(ui.log).to_contain_text(question,timeout=40000)
+        expect(ui.log.locator(".room-answer")).to_have_count(2,timeout=1800000)
+        ui.shot("answers")
+        turn,=ui.api("dialogue/"+room["id"])["turns"]
+        rows=turn["replies"]
+        assert turn["mode"]=="brief" and len(rows)==2
+        assert rows[0]["name"].startswith("户部") and rows[1]["actor"]==room["lead"]
+        assert rows[1]["contextMeter"]["required"]==1 and rows[0]["contextMeter"]["required"]==0
+        assert all(r["state"]=="answered" for r in rows)
+        assert ui.row["posts"].count("dialogue")==1
+        expected=300-10*20
+        ui.row.update(members=3,actualRecipients=2,leadLast=True,requests=1,expectedBalance=expected,
+                      statesBalance=[bool(re.search(r"(?:100|一百)\s*元",r["text"])) for r in rows])
+        proof()
+        area=ui.p.locator(".room-trace .room-context").first
+        if not area.evaluate("el=>el.open"):
+            area.locator("summary").first.click()
+        head=area.locator(".rc-title").first
+        if head.get_attribute("aria-expanded")!="true":
+            head.click()
+        area.locator(".rc-settings summary").click()
+        area.get_by_label("压缩阈值百分比").fill("1")
+        ui.tap("保存设置",area)
+        expect(ui.btn("批准压缩",area)).to_be_enabled(timeout=19000)
+        ui.tap("对话")
+        ui.leave()
+        ui.tap("BOT")
+        ui.p.get_by_role("button",name=re.compile("^Muse.*的档案$")).first.click()
+        profile=ui.p.get_by_role("region",name="成员档案")
+        routine=profile.get_by_role("region",name="成员例程")
+        ui.tap("定时例程",routine)
+        routine.get_by_label("例程内容").select_option("lead")
+        expect(routine).to_contain_text("当前负责 · 1 个话题",timeout=22000)
+        expect(routine).to_contain_text("待我定压缩")
+        expect(routine).to_contain_text("最近实测水位")
+        expect(routine).to_contain_text(title)
+        routine.locator("li").first.scroll_into_view_if_needed()
+        ui.shot("watch")
+        routine.get_by_role("button",name=re.compile("水位.*第 1 轮")).first.click()
+        expect(ui.log).to_contain_text(question,timeout=22000)
+        ui.shot("locate")
+    else:
+        ui.tap("进入群聊 "+title)
+        expect(ui.log.locator(".room-answer")).to_have_count(2,timeout=20000)
+        proof()
+        area=ui.p.locator(".room-trace .room-context").first
+        if not area.evaluate("el=>el.open"):area.locator("summary").first.click()
+        head=area.locator(".rc-title").first
+        if head.get_attribute("aria-expanded")!="true":head.click()
+        expect(ui.btn("批准压缩",area)).to_be_enabled(timeout=20000)
+        ui.shot("decision-preserved")
+    counts=ui.record_usage("settled")
+    assert counts["used"]==counts["answered"]==2 and not counts["reserved"] and not counts["unknown"]

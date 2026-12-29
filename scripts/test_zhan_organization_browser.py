@@ -22,9 +22,20 @@ import traceback
 from urllib.parse import urlsplit
 
 CASES = {
+    "shelves": "四个话题长稿与浏览器真实存储配额不足恢复",
+    "sleepack": "窗口休眠期间后续消息替换回执，恢复后核对第一笔",
+    "delegate": "群内按职责分派、负责人汇总、追踪水位和保留主人决定",
     "members": "真实成员的工作偏好、私有笔记、版本恢复、定时例程与重启",
     "guide": "本机模型、成员偏好、话题水位、审批和自动摘录、撤回与重启",
     "inboxes": "同区文件原件、本人取回、逐成员转交、重启及逐字节核对",
+    "stream": "双窗口事件连接中断后续读和去重",
+    "lessonflow": "用实际分组结果核对答复，限用一次并撤回个人做法",
+    "handovers": "本机模型读取一版席位资料、群内转交另一人及重启核对",
+    "carry": "两个独立工作台用收件申请离线传送原件，一次性接收和取消",
+    "samewords": "另一窗口同文提交不清本页自己的草稿",
+    "grantgap": "推送和列表均不可达，错过撤权与恢复后的草稿和消息隔离",
+    "ordered": "两窗口两话题，加密队首离线时按顺序自动恢复投递",
+    "reclaimed": "排队期间改稿、取回原文、兄弟窗口解锁和副本清除",
     "pair": "两份独立安装空间的同网配对、拒收、原件校验、反向发送和撤销",
     "web": "离线网页、无脚本和外部请求、本人操作与切换标签自动撤回",
     "intake": "旧版工单和飞书消息副本、加密提问草稿与已有待办核对",
@@ -50,7 +61,7 @@ CASES = {
     "feedback": "本机两人回复、反馈、取消队列、占用核对和重启",
     "journey": "本机单聊、三人研讨、群聊点名、引用追问和额度耗尽",
 }
-MODEL_CASES = {"feedback", "journey", "guide"}
+MODEL_CASES = {"feedback", "journey", "guide", "handovers", "lessonflow", "delegate"}
 API = "/api/stage-e/"
 LINK = re.compile(rb"http://127[.]0[.]0[.]1:[0-9]+/stage-e-genui.html#launch=[A-Za-z0-9_-]{43}")
 POSTS = {"launch", "dialogue", "dialogue/group", "dialogue/resolve", "dialogue/search",
@@ -77,7 +88,7 @@ def options():
     if args.case=="evidence" and not (args.legacy_source and re.fullmatch("[0-9a-f]{64}",args.orca_evidence_sha256 or "")):
         parser.error("请提供本次自建的隔离目标副本目录和原始摘要。")
     if (args.case in MODEL_CASES) != bool(args.engine):
-        parser.error("仅 feedback、guide 和 journey 必须指定 --engine。")
+        parser.error("仅本机模型场景须指定 --engine。")
     if args.threads!=1 and args.case!="journey":
         parser.error("只有 journey 可选本机推理线程数。")
     if not __debug__ or args.width <= 0:
@@ -142,9 +153,14 @@ class Controls:
         self.allowed = POSTS.copy()
         if case in ("members","guide"):
             self.allowed.update(("dialogue/preferences", "dialogue/routines"))
+        self.allowed.add("dialogue/incidents")
         self.allowed.add("dialogue/context")  # 进入「待我定」时读取候选，不代表批准
         if case=="intake":
             self.allowed.add("dialogue/board")
+        if case=="delegate":
+            self.allowed.update(("dialogue/handoffs","dialogue/routines"))
+        if case=="handovers":
+            self.allowed.update(("dialogue/documents","dialogue/handoffs"))
         if case=="seatdocs":
             self.allowed.update(("dialogue/documents","dialogue/audit"))
         if case=="replay":
@@ -155,7 +171,9 @@ class Controls:
             self.allowed.add("dialogue/transfers")
         if case in MODEL_CASES:
             self.allowed.update(("dialogue/connection", "dialogue/stop", "dialogue/seen"))
-        if case == "files":
+        if case == "lessonflow":
+            self.allowed.add("dialogue/lessons")
+        if case in ("files","lessonflow"):
             self.allowed.update(("deliberations", "deliberations/events"))
         if case in ("board","teamwork","todos","feedback"):
             self.allowed.add("dialogue/board")
@@ -315,10 +333,12 @@ def exercise(args, result):
     from zhan_organization_cases import board, receipts, departments, quoting, teamwork, todos
     from zhan_organization_cases_tools import contacts, writing, files
     from zhan_organization_cases_model import feedback, journey
-    from zhan_organization_cases_restore import members, inboxes, updates, guide, delivery, evidence, seatdocs, replay
-    from zhan_organization_cases_links import pair, web, intake
+    from zhan_organization_cases_stream import stream
+    from zhan_organization_cases_restore import (delegate, shelves, sleepack, handovers, lessonflow, ordered, reclaimed, members,
+        inboxes, updates, guide, delivery, evidence, seatdocs, replay, samewords, grantgap)
+    from zhan_organization_cases_links import carry, pair, web, intake
 
-    case = {f.__name__: f for f in (members, inboxes, updates, guide, delivery, evidence, seatdocs, replay, pair, web, intake, offline, contacts, writing, files, manage, navigation,
+    case = {f.__name__: f for f in (delegate, shelves, sleepack, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
                                   branches, pending, board, receipts, feedback, journey, departments, quoting, teamwork, todos)}[args.case]
     args.app = args.app.resolve(strict=True)
     assert args.app.name == "start.py" and args.app.is_file()
