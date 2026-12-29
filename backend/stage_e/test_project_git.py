@@ -216,3 +216,85 @@ class LocalWorktrees(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.apply("archive",1)
         self.assertEqual(ref.read_bytes(),unrelated+b"\n")
+
+    def interrupt(self, marker):
+        def stop():
+            if marker.exists():
+                raise PermissionError("withdrawn")
+        with self.assertRaises(PermissionError):
+            self.apply("create",1,stop)
+        current = self.apply()
+        self.assertEqual(current["stations"][0]["state"], "incomplete")
+        return current
+
+    def test_marker_recovery(self):
+        current = self.interrupt(self.home/"w-1.incomplete")
+        self.assertFalse(self.repo.exists())
+        extra = self.home/"another"
+        extra.write_bytes(b"preserve")
+        with self.assertRaises(ValueError):
+            self.apply("recover",1,expected=current)
+        self.assertFalse(self.repo.exists())
+        extra.rename(self.root/"another")
+        result = self.apply("recover",1,expected=current)
+        self.assertEqual(result["stations"][0]["state"],"ready")
+        self.assertEqual(result["stations"][0]["head"],result["base"])
+        with self.assertRaises(ValueError):
+            self.apply("recover",1)
+
+    def test_incomplete_repository(self):
+        current = self.interrupt(self.repo/"config")
+        self.assertIsNone(current["base"])
+        before = set(self.repo.iterdir())
+        with self.assertRaises(ValueError):
+            self.apply("recover",1,expected=current)
+        self.assertEqual(set(self.repo.iterdir()),before)
+        self.assertEqual(self.apply(),current)
+
+    def test_recover_before_checkout(self):
+        original = engine._git
+        def stop(repo, *args, **kwargs):
+            if args[:2] == ("worktree","add"):
+                raise PermissionError("withdrawn")
+            return original(repo,*args,**kwargs)
+        with patch.object(engine,"_git",stop), self.assertRaises(PermissionError):
+            self.apply("create",1)
+        self.assertFalse((self.home/"w-1").exists())
+        current = self.apply()
+        self.assertIsNotNone(current["base"])
+        row, = self.apply("recover",1,expected=current)["stations"]
+        self.assertEqual((row["state"],row["head"]),("ready",current["base"]))
+
+    def test_recover_only_publishes(self):
+        tree = self.home/"w-1"
+        current = self.interrupt(tree/".git")
+        draft = tree/"a b.md"
+        identity = (tree.stat().st_ino,draft.stat().st_ino,draft.stat().st_mtime_ns)
+        original = engine._git
+        def observe(repo, *args, **kwargs):
+            self.assertNotIn(args[0], {"init","worktree","fast-import"})
+            return original(repo,*args,**kwargs)
+        with patch.object(engine,"_git",observe):
+            row, = self.apply("recover",1,expected=current)["stations"]
+        self.assertEqual(row["state"],"ready")
+        self.assertEqual(identity,(tree.stat().st_ino,draft.stat().st_ino,draft.stat().st_mtime_ns))
+
+    def test_interrupted_sibling(self):
+        tree = self.home/"w-1"
+        self.interrupt(tree/".git")
+        draft = tree/"a b.md"
+        draft.write_bytes(b"draft")
+        with self.assertRaises(ValueError):
+            self.apply("recover",1)
+        result = self.apply("create",2,expected=self.apply())
+        self.assertEqual([r["state"] for r in result["stations"]],["incomplete","ready"])
+        self.assertEqual(draft.read_bytes(),b"draft")
+        self.assertEqual((self.home/"w-2"/draft.name).read_bytes(),self.files[draft.name])
+        self.git(1,"commit","-am","retain independent history")
+        with self.assertRaises(ValueError):
+            self.apply("recover",1)
+        self.assertEqual(self.git(1,"show","HEAD:a b.md"),b"draft")
+        self.git(2,"checkout","-b","unexpected")
+        with self.assertRaises(ValueError):
+            self.apply("create",3)
+        self.assertFalse((self.home/"w-3.incomplete").exists())

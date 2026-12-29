@@ -10,7 +10,7 @@ from .project_shelf import _INVALID
 
 def _operate(current, operation, body):
     write = operation != "list"
-    require(operation in ("list", "create", "archive", "restore"))
+    require(operation in ("list", "create", "archive", "restore", "recover"))
     project_versions.validate_ref(current, body, extra=("expected", "station") if write else ())
     if write:
         require(type(body["station"]) is int and 1 <= body["station"] <= 8

@@ -77,10 +77,11 @@ def _message(repo):
     return b"Accepted "+repo.parent.name.encode()+b"\n"
 
 
-def _init(repo, files, verify):
+def _init(repo, files, verify, name):
     verify()
-    directory(repo.parent, private=True)
-    require(not os.path.lexists(repo))
+    home = directory(repo.parent, private=True)
+    marker = home/(name+".incomplete")
+    require(list(home.iterdir()) == [marker] and read(marker, 128) == (home.name+"/"+name).encode())
     _git(repo, "init", "--bare", "--template=", "--object-format=sha1", "--initial-branch=zhan/base")
     # Length-delimited blobs are data, never instructions or checkout filters.
     def block(raw):
@@ -160,6 +161,25 @@ def _row(repo, number, base, *, publishing=False):
         return row
 
 
+def _unused(repo, name):
+    # Never reuse even an empty directory, a stale registration, or a packed branch.
+    ref = "refs/heads/zhan/"+name
+    return (not any(os.path.lexists(path) for path in
+                    (repo.parent/name, repo/"worktrees"/name, repo/ref, repo/"logs"/ref))
+            and not _git(repo, "for-each-ref", "--format=%(refname)", ref))
+
+
+def _siblings(repo, rows, base):
+    for row in rows:
+        if row["state"] == "incomplete":
+            # A draft in a valid, unpublished checkout belongs to that station.
+            n = row["number"]
+            if _unused(repo, "w-"+str(n)):
+                continue
+            row = _row(repo, n, base, publishing=True)
+        require(row and row["state"] != "changed")
+
+
 def _run(home, files, operation, station, verify, expected=None):
     repo = home/"repo.git"
     result = dict(available=available(), base=None, stations=[])
@@ -171,7 +191,7 @@ def _run(home, files, operation, station, verify, expected=None):
         try:
             base = _baseline(repo, files)
         except _BROKEN:
-            require(operation == "list")
+            require(operation == "list" or (operation == "recover" and not os.path.lexists(repo)))
     rows = [] if new else [row for i in range(1, 9) if (row := _row(repo, i, base))]
     current = dict(result, base=base, stations=rows)
     # External commits can advance a clean branch between preview and lock.
@@ -181,23 +201,33 @@ def _run(home, files, operation, station, verify, expected=None):
     require(result["available"])
     item = next((r for r in rows if r["number"] == station), None)
     name = "w-"+str(station)
-    if item is None:
-        require(operation == "create" and (new or base is not None))
-        require(all(row["state"] in ("ready", "archived") for row in rows))
-        if new:
-            verify()
-            home.mkdir(mode=0o700)
+    if item is None or operation == "recover":
         before, after = "incomplete", "ready"
-        verify()
-        directory(home, private=True)
-        _new_file(home/(name+"."+before), (home.name+"/"+name).encode())
-        if new:
-            _init(repo, files, verify)
+        if operation == "recover":
+            require(item and item["state"] == before)
+        else:
+            require(operation == "create" and (new or base is not None))
+            _siblings(repo, rows, base)
+            if new:
+                verify()
+                home.mkdir(mode=0o700)
+            else:
+                require(_unused(repo, name))
+            verify()
+            directory(home, private=True)
+            _new_file(home/(name+"."+before), (home.name+"/"+name).encode())
+        if base is None:
+            _init(repo, files, verify, name)
             base = _baseline(repo, files)
-        verify()
-        _admin(repo)
-        require(not os.path.lexists(home/name) and not os.path.lexists(repo/"worktrees"/name))
-        _git(repo, "worktree", "add", "-b", "zhan/"+name, str(home/name), base)
+        if operation == "create" or not os.path.lexists(home/name):
+            verify()
+            _admin(repo)
+            if operation == "recover":
+                _siblings(repo, rows, base)
+            require(_unused(repo, name))
+            pending = _row(repo, station, base)
+            require(pending and pending["state"] == before)
+            _git(repo, "worktree", "add", "-b", "zhan/"+name, str(home/name), base)
     else:
         before = item["state"]
         require(before in ("ready", "archived"))
@@ -209,8 +239,9 @@ def _run(home, files, operation, station, verify, expected=None):
     directory(home, private=True)
     _admin(repo)
     checked = _row(repo, station, base, publishing=True)
-    if item is None:
-        require(checked and checked["head"] == base and checked["dirty"] is False)
+    if before == "incomplete":
+        require(checked and checked["state"] == before and checked["head"] == base and checked["dirty"] is False)
+        require(all(read(home/name/p) == data for p, data in files.items()))
     else:
         require(checked == item)
     verify()
@@ -222,7 +253,7 @@ def operate(root: Path, binding: str, files: dict[str, bytes], operation: str, s
             expected=None):
     require(type(binding) is str and HEX.fullmatch(binding) and callable(verify))
     require(type(station) is int and ((operation == "list" and station == 0) or
-            (operation in ("create", "archive", "restore") and 1 <= station <= 8)))
+            (operation in ("create", "archive", "restore", "recover") and 1 <= station <= 8)))
     require(type(files) is dict and 1 <= len(files) <= 99)
     seen = {}
     for path, data in files.items():

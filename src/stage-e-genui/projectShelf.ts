@@ -10,7 +10,7 @@ export type Station = {
   head: string|null; ahead: number|null; dirty: boolean|null; path: string|null;
 };
 export type StationView = VersionRef & {version:1;stamp:string;available:boolean;base:string|null;stations:Station[]};
-export type StationChange = {op:"create"|"archive"|"restore";station:number;expected:string};
+export type StationChange = {op:"create"|"archive"|"restore"|"recover";station:number;expected:string};
 export type VersionSource = VersionRef & { id: string; title: string; trialArchiveSha256: string };
 export type VersionOffer = ProjectPreview & { basedOn: VersionSource };
 export type CommissionSource = { topicId: string; revision: number; text: string; target?: "engineering" };
@@ -543,7 +543,7 @@ function versions(send: Send, session: string, sourceTitle: string, current: () 
       current();
       check(fields(ref,"goal trial capsuleSha256") && typeof ref.goal === "string" &&
         /^g-[0-9a-f]{10}$/.test(ref.goal) && digest(ref.trial) && digest(ref.capsuleSha256));
-      if (edit) check(["create","archive","restore"].includes(edit.op) && Number.isInteger(edit.station) &&
+      if (edit) check(["create","archive","restore","recover"].includes(edit.op) && Number.isInteger(edit.station) &&
         edit.station>=1 && edit.station<=8 && digest(edit.expected));
       const data = await send("/worktrees/"+(edit?.op ?? "list"), {session,...ref,
         ...(edit ? {station:edit.station, expected:edit.expected} : {})});

@@ -35,7 +35,7 @@ export function ProjectWorktrees({source, blocked, worktrees}:Props) {
       if (edit) {
         const slot=next.stations.find(s=>s.number===edit.station);
         if (slot?.state!==(edit.op==="archive"?"archived":"ready")) throw new Error();
-        tell("工位 "+edit.station+({create:" 已建好",archive:" 已归档，文件都在",restore:" 已恢复"}[edit.op]));
+        tell("工位 "+edit.station+({create:" 已建好",archive:" 已归档，文件都在",restore:" 已恢复",recover:" 已接续"}[edit.op]));
       }
     } catch {
       if (current.current===id) {
@@ -48,9 +48,9 @@ export function ProjectWorktrees({source, blocked, worktrees}:Props) {
   }
   const busy=blocked || running;
   const next=Array.from({length:8},(_,i)=>i+1).find(n=>!view?.stations.some(s=>s.number===n));
-  const uncertain=view?.stations.some(s=>s.state==="changed" || s.state==="incomplete");
+  const uncertain=view?.stations.some(s=>s.state==="changed");
   const button="btn-touch btn-ghost";
-  return <details className="git-worktrees" onToggle={e=>{if(e.currentTarget.open) void act()}}>
+  return <details className="git-worktrees" onToggle={e=>{if(e.target===e.currentTarget && e.currentTarget.open) void act()}}>
     <summary>并行修改 · 本机 Git 工位</summary>
     <p>每个工位从这次签收版单独起步。用编辑器打开目录，改动和提交都留在本机。归档会保留文件，不会合并或派发任务。</p>
     <button type="button" disabled={busy} className={button} onClick={()=>void act()}>刷新工位</button>
@@ -78,7 +78,11 @@ export function ProjectWorktrees({source, blocked, worktrees}:Props) {
               onClick={()=>void act({op:archived?"restore":"archive",station:s.number,expected:view.stamp})}>
               {archived?"恢复工位":"归档工位"} {s.number}
             </button>}
-        </> : <p>{s.state==="incomplete"?"创建曾中断":"工位与登记不一致"}，已保留现场，请核对本机文件。</p>}
+        </> : s.state==="incomplete" ? <>
+          <p>创建曾中断。只有工位仍在原始起点且没有改动时才能接续。</p>
+          <button type="button" className={button} disabled={busy || !view.available}
+            onClick={()=>void act({op:"recover",station:s.number,expected:view.stamp})}>接续工位 {s.number}</button>
+        </> : <p>工位与登记不一致，已保留现场，请核对本机文件。</p>}
       </div>;
     })}
   </details>;
