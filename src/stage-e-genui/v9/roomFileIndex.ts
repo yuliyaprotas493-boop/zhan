@@ -12,7 +12,9 @@ function usable(file: File) {
   return path.length <= 500 && parts.length <= 16 && parts.at(-1) === file.name &&
     parts.every(p => p.trim() && !p.trim().startsWith(".") && !controls.test(p) && !restricted.test(p)) &&
     materialTypes.split(",").includes(file.name.slice(file.name.lastIndexOf(".")).toLowerCase()) &&
-    (!file.type || /^(text\/|application\/(?:csv|vnd\.ms-excel)$)/i.test(file.type)) &&
+    // Browsers may label a Markdown or CSV upload as generic binary.
+    // The extension, exact UTF-8 bytes and private fields are checked separately.
+    (!file.type || /^(text\/|application\/(?:csv|vnd\.ms-excel|octet-stream)$)/i.test(file.type)) &&
     file.size <= 256 * 1024;
 }
 
