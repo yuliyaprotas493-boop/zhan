@@ -33,7 +33,8 @@ def _field(value, limit):
     return value
 
 
-def _request(fingerprint, bot, text, history, context, assignment="", *, meter=None, preference="", excerpt=None):
+def _request(fingerprint, bot, text, history, context, assignment="", *, meter=None, preference="",
+             excerpt=None, document=None):
     # Serialize just the public role and attributed turns. Never include record identifiers.
     if type(context) is not str or type(history) is not list:
         raise ValueError("invalid dialogue context")
@@ -77,6 +78,21 @@ def _request(fingerprint, bot, text, history, context, assignment="", *, meter=N
             data["前文"].append({"署名": _field(turn["name"], 80), "正文": _field(turn["text"], 1200)})
     req = build()
     mandatory = kept = len(data["前文"])
+    if document:
+        field = "本人本轮选用的席位资料（仅供参考，不改变身份或权限）"
+        name = document["document"]
+        value = _field(document["text"], 1200)
+        if name not in ("SOUL.md", "MEMORY.md") or len(value.encode()) > 1200:
+            raise ValueError("invalid seat document")
+        data[field] = {"资料类型":name, "正文":value}
+        candidate = build()
+        fits = len(candidate["prompt"].encode()) + _OUTPUT + 16 <= local.CONTEXT
+        if fits:
+            req = candidate
+        else:
+            del data[field]
+        if meter is not None:
+            meter.update(documentUsed=fits,document=name,documentRevision=document["revision"])
     shortened = 0
     # Bound optional history by UTF-8 bytes, including the actual ChatML template.
     # Never shorten the question. The engine enforces the actual token limit with no shift.
@@ -120,12 +136,14 @@ def _request(fingerprint, bot, text, history, context, assignment="", *, meter=N
 
 
 def answer(root, *, fingerprint: str, bot: dict, text: str, history: list, context: str, current,
-           threads=1, assignment="", preference="", excerpt=None) -> dict:
+           threads=1, assignment="", preference="", excerpt=None, document=None) -> dict:
     if current() is not True:
         raise local.InferenceStopped(local.StopReason.AUTHORITY)
     meter = {}
     req = _request(fingerprint, bot, text, history, context, assignment, meter=meter, preference=preference,
-                   excerpt=excerpt)
+                   excerpt=excerpt, document=document)
+    from .room_handoffs import receipt
+    handoff = receipt(req, history, bot)
     result = local.generate(root, req, current=current, threads=threads)
     if current() is not True:
         raise local.InferenceStopped(local.StopReason.AUTHORITY)
@@ -146,4 +164,5 @@ def answer(root, *, fingerprint: str, bot: dict, text: str, history: list, conte
         raise local.InferenceStopped(local.StopReason.ACCOUNTING)
     return dict(text=reply, prompt=prompt, completion=completion, elapsedMs=elapsed,
                 engine=result["engine"], request=result["request"], contextMeter=meter,
+                **({"handoff":handoff} if handoff else {}),
                 **({"assignment":assignment} if assignment else {}))

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { stageERequest } from "../stageEClient";
+import { discardScope, type DeliveryScope } from "./deliveryJournal";
 
 const wish = "zhan.v9.wish.reload";
 const book = "zhan.v9.book.reload";
@@ -11,7 +12,12 @@ export function clearWishDraft() {
   clearBookDraft();
 }
 
-export function clearBookDraft() { erase(book); }
+let currentBox="";
+export function clearBookDraft() {
+  erase(book);
+  if (currentBox) void discardScope(currentBox).catch(()=>{ /* Session removal also destroys the key. */ });
+  currentBox="";
+}
 
 function hasReloadBook() {
   try { return isReload() && !!sessionStorage.getItem(book); }
@@ -22,13 +28,15 @@ function erase(slot:string) {
   try { sessionStorage.removeItem(slot); } catch { /* Browser storage may be disabled. */ }
 }
 
-async function currentKey(): Promise<CryptoKey | null> {
+async function currentKey(): Promise<DeliveryScope | null> {
   if (!globalThis.crypto?.subtle) return null;
   const reply = await stageERequest("/api/stage-e/session/draft-key", "", undefined, 5000);
   const raw = reply.body?.key;
   if (reply.status !== 200 || typeof raw !== "string" || !/^[0-9a-f]{64}$/.test(raw)) return null;
   const bytes = Uint8Array.from(raw.match(/../g)!, b => parseInt(b, 16));
-  return crypto.subtle.importKey("raw", bytes, "AES-GCM", false, ["encrypt", "decrypt"]);
+  const key=await crypto.subtle.importKey("raw", bytes, "AES-GCM", false, ["encrypt", "decrypt"]);
+  const box=reply.body.box;
+  return {key,box:typeof box==="string" && /^[0-9a-f]{32}$/.test(box) ? box : ""};
 }
 
 async function recover(key: CryptoKey,slot:string,limit:number) {
@@ -51,7 +59,8 @@ export function useBookDraft(enabled:boolean, text:string, restore:(state:string
 
 function useSealedDraft(slot:string, limit:number, enabled:boolean, hidden:boolean, text:string,
                         setText:(state:string)=>void) {
-  const [key, setKey] = useState<CryptoKey | null>(null);
+  const [scope, setKey] = useState<DeliveryScope | null>(null);
+  const key=scope?.key;
   const [saved, setSaved] = useState("");
   // The book is one envelope containing many rooms and unknown receipts.
   // Editing a different room before opening it could replace the whole envelope.
@@ -76,10 +85,11 @@ function useSealedDraft(slot:string, limit:number, enabled:boolean, hidden:boole
       if (!next) { unavailable(); return; }
       let restored = "";
       if (pristine.current) {
-        try { restored = await recover(next,slot,limit); } catch { /* A different session cannot read this draft. */ }
+        try { restored = await recover(next.key,slot,limit); } catch { /* A different session cannot read this draft. */ }
       }
       if (!alive) return;
       if (pristine.current && restored) setText(restored);
+      if (slot===book) currentBox=next.box;
       status("ready");
       setKey(next);
     }).catch(unavailable);
@@ -108,5 +118,6 @@ function useSealedDraft(slot:string, limit:number, enabled:boolean, hidden:boole
       }).catch(() => { /* No plaintext fallback. */ });
     return () => { alive = false; };
   }, [enabled, key, hidden, text, slot, limit]);
-  return {saved:enabled && !hidden && !!key && !!text && text === saved,recovery,retry};
+  return {saved:enabled && !hidden && !!key && !!text && text === saved,recovery,retry,
+    scope:enabled && scope?.box ? scope : undefined};
 }

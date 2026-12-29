@@ -1,0 +1,214 @@
+"""Isolated owner partition and synthetic engine returns. Never launch a model."""
+from json import loads
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+from unittest.mock import patch
+from uuid import uuid4
+
+from batch2_protocol import digest
+from . import dialogue, dialogue_store as store, dialogue_inference as inference
+from . import offline_inference as local, personal_space, room_handoffs as handoffs
+from .project_routes import dispatch
+from .roster import bot_id
+from .routes import PREFIX
+
+
+def uid():
+    return str(uuid4())
+
+
+class Handoffs(TestCase):
+    def setUp(self):
+        home = TemporaryDirectory()
+        self.addCleanup(home.cleanup)
+        self.host = personal_space.open_space(Path(home.name), create=True)
+        session = dialogue.opened(self.host)
+        session.__enter__()
+        self.addCleanup(session.__exit__, None, None, None)
+        self.host.dialogue.start()
+        self.profiles = self.host.dialogue.profiles()
+        self.a, self.b, self.c = (bot_id(k) for k in ("muse", "hubu", "xingbu"))
+        self.people = [self.a, self.b, self.c]
+        self.room, self.kind = uid(), "group"
+        self.calls = []
+        self.enterContext(patch.object(local, "generate", side_effect=self.engine))
+
+    def engine(self, root, req, **kwargs):
+        self.calls.append(req["prompt"])
+        return dict(raw='{"text":"同一条测试回复"}', engine=local.FINGERPRINT, request=digest(req),
+                    counts=dict(prompt=70, completion=12, total=82), elapsedMs=10)
+
+    def call(self, want=200, **body):
+        status, value, kind = dispatch(self.host, PREFIX+"/dialogue/handoffs", {"room":self.room, **body})
+        self.assertEqual((status,kind), (want,"json"), value.get("error"))
+        self.assertIs(value["actionAllowed"], False)
+        return value
+
+    def add(self, mode, *, to=None, quote=None, complete=True, remaining=10, text="讨论事项"):
+        key, connection = uid(), uid()
+        with self.host.deliberations._db(write=True) as db:
+            revision = (db.execute("SELECT revision FROM dialogue_rooms WHERE id=?", (self.room,)).fetchone() or (0,))[0]
+            body = dict(room=self.room, requestId=key, revision=revision, kind=self.kind,
+                        title="组内" if self.kind!="direct" else "", people=self.people, text=text,
+                        mode=mode, to=to, quote=quote, connection=connection)
+            if mode in ("relay","brief","each"):
+                body["lead"] = store.room_lead(db,self.room,self.people)
+            store.append(db,body,self.profiles,dict(model="测试",revision=connection,remaining=remaining),lambda *a:"")
+        if complete:
+            while self.finish(key):
+                pass
+        return key
+
+    def finish(self,key):
+        with self.host.deliberations._db(write=True) as db:
+            row = db.execute("""SELECT w.job,w.profile,t.turn FROM dialogue_work w JOIN dialogue_turns t
+                ON w.turn=t.id WHERE w.turn=? AND w.status='queued' ORDER BY w.job LIMIT 1""", (key,)).fetchone()
+            if not row:
+                return False
+            job, profile, n = row
+            person = loads(profile)
+            context = dialogue._context(db,self.room,key,n,person,personal=True)
+            result = inference.answer("isolated",fingerprint=local.FINGERPRINT,bot=person,current=lambda:True,
+                                      preference="简短",**context)
+            db.execute("UPDATE dialogue_work SET result=?,finished=?,status='answered' WHERE job=?",
+                       (store.encode(result),store.now(),job))
+        return True
+
+    def test_relay_counts_actual_inputs_and_uses_only_existing_jobs(self):
+        key = self.add("relay")
+        row, = self.call()["rows"]
+        first, second, last = row["members"]
+        self.assertEqual([p["actor"] for p in row["members"]],self.people)
+        self.assertIsNone(first["received"])
+        self.assertEqual([p["actor"] for p in second["links"]],[self.a])
+        self.assertEqual([p["actor"] for p in last["links"]],[self.a,self.b])
+        self.assertEqual(sum(len(p["links"]) for p in row["members"] if p["received"]),3)
+        self.assertTrue(all(p["assignment"] for p in row["members"]))
+        self.assertEqual(len(self.calls),3)
+        self.assertNotIn(self.room,str(self.calls))
+        self.assertNotIn(key,str(self.calls))
+        with self.host.deliberations._db() as db:
+            self.assertEqual(store.usage(db,"测试",3)["remaining"],0)
+            result = loads(db.execute("SELECT result FROM dialogue_work ORDER BY job DESC LIMIT 1").fetchone()[0])
+            self.assertEqual(set(result["handoff"]),{"at","seal"})
+            self.assertNotIn("测试回复",str(result["handoff"]))
+        with self.assertRaises(store.Conflict):
+            self.add("ask",to=self.b,quote=dict(turn=key,actor=self.a),remaining=0)
+        self.assertEqual(len(self.calls),3)
+
+    def test_swarm_summary_uses_frozen_lead_and_real_assignments(self):
+        self.kind = "swarm"
+        self.add("brief")
+        row, = self.call()["rows"]
+        people = row["members"]
+        self.assertEqual([p["actor"] for p in people],[self.b,self.c,self.a])
+        self.assertEqual([len(p["links"]) for p in people],[0,0,2])
+        self.assertTrue(people[-1]["received"])
+        with self.host.deliberations._db(write=True) as db:
+            db.execute("INSERT INTO dialogue_board VALUES(?,?,?,?,?,?,?)",
+                       (self.room,1,uid(),"-","lead",store.encode(dict(person=self.b)),store.now()))
+        self.add("brief")
+        new, earlier = self.call()["rows"]
+        self.assertEqual(earlier,row)
+        self.assertEqual(new["members"][-1]["actor"],self.b)
+        self.assertEqual(len(self.calls),6)
+
+    def test_user_quotation_delivers_only_to_other_member(self):
+        key = self.add("ask",to=self.a)
+        self.add("note",text="不要带入私有笔记")
+        q = dict(turn=key,actor=self.a)
+        self.add("ask",to=self.a,quote=q)
+        self.add("ask",to=self.c,quote=dict(turn=key,actor="me"))
+        self.assertEqual(self.call()["rows"],[])
+        self.add("ask",to=self.b,quote=q)
+        row, = self.call()["rows"]
+        member, = row["members"]
+        self.assertEqual(member["actor"], self.b)
+        link, = member["links"]
+        self.assertEqual((link["actor"],link["turn"]),(self.a,1))
+        self.assertIn("同一条测试回复",link["preview"])
+        self.assertTrue(member["received"])
+        self.assertNotIn("私有笔记",str(self.calls))
+        self.assertNotIn("私有笔记",str(row))
+        self.add("named",to=[self.c,self.a],quote=q)
+        new = self.call()["rows"][0]["members"]
+        self.assertTrue(new[0]["received"])
+        self.assertIsNone(new[1]["received"])
+        self.assertEqual(new[1]["links"],[])
+
+    def test_queued_cancelled_and_interrupted_are_not_receipts(self):
+        key = self.add("relay",complete=False)
+        self.assertTrue(self.finish(key))
+        first, pending, waiting = self.call()["rows"][0]["members"]
+        self.assertIsNone(first["received"])
+        self.assertEqual(pending["state"],"queued")
+        self.assertIsNone(pending["received"])
+        self.assertIsNone(waiting["links"][1]["preview"])
+        with self.host.deliberations._db(write=True) as db:
+            db.execute("UPDATE dialogue_work SET status='running' WHERE actor=?",(self.b,))
+            store.interrupt(db,key)
+        first, failed, stopped = self.call()["rows"][0]["members"]
+        self.assertEqual([failed["state"],stopped["state"]],["unknown","cancelled"])
+        self.assertIsNone(failed["received"])
+        self.assertIsNone(stopped["received"])
+        self.assertEqual(len(self.calls),1)
+
+    def test_no_replay_same_content_other_recipient_or_stale_request(self):
+        original=self.add("ask",to=self.a)
+        quote=dict(turn=original,actor=self.a)
+        first=self.add("ask",to=self.b,quote=quote)
+        later=self.add("ask",to=self.b,quote=quote)
+        with self.host.deliberations._db(write=True) as db:
+            old, = db.execute("SELECT result FROM dialogue_work WHERE turn=?",(first,)).fetchone()
+            db.execute("UPDATE dialogue_work SET result=? WHERE turn=?",(old,later))
+        second, prior=self.call()["rows"]
+        self.assertTrue(prior["members"][0]["received"])
+        self.assertIsNone(second["members"][0]["received"])
+        with self.host.deliberations._db(write=True) as db:
+            result = loads(old)
+            result["request"]="0"*64
+            db.execute("UPDATE dialogue_work SET result=? WHERE turn=?",(store.encode(result),first))
+            del result["handoff"]
+            db.execute("UPDATE dialogue_work SET result=? WHERE turn=?",(store.encode(result),later))
+        self.assertTrue(all(not r["members"][0]["received"] for r in self.call()["rows"]))
+
+    def test_reject_tampering_wrong_scope_and_invalid_cursors(self):
+        key = self.add("ask",to=self.a)
+        self.add("ask",to=self.c,quote=dict(turn=key,actor=self.a))
+        for arg in [dict(room=uid()),dict(before=True),dict(before=-1),dict(body="转发内容"),dict(op="send")]:
+            self.call(409,**arg)
+        with self.host.deliberations._db(write=True) as db:
+            db.execute("UPDATE dialogue_work SET result=json_set(result,'$.text','已改变') WHERE turn=?",(key,))
+        self.call(409)
+        self.room, self.kind, self.people = uid(), "direct", [self.a]
+        self.add("ask",to=self.a)
+        self.call(409)
+
+    def test_final_prompt_must_contain_exact_attribution(self):
+        person=self.profiles[self.b]
+        history=[dict(name="对方",text="原话",required=True,handoff=[self.room,uid(),uid(),self.a])]
+        req=inference._request(local.FINGERPRINT,person,"讨论",history,"")
+        self.assertTrue(handoffs.receipt(req,history,person))
+        self.assertIsNone(handoffs.receipt(dict(req,prompt=req["prompt"].replace("原话","不同")),history,person))
+        self.assertIsNone(handoffs.receipt(req,history,self.profiles[self.a]))
+        self.assertIsNone(handoffs.receipt(req,[],person))
+
+    def test_mixed_source_and_cursor_never_double_count(self):
+        key = self.add("ask",to=self.a)
+        q = dict(turn=key,actor=self.a)
+        self.add("relay",quote=q)
+        row, = self.call()["rows"]
+        first, second, third = row["members"]
+        self.assertIsNone(first["received"])
+        self.assertEqual([l["turn"] for l in second["links"]],[2,1])
+        self.assertEqual([l["turn"] for l in third["links"]],[2,2,1])
+        self.assertTrue(second["received"] and third["received"])
+        for _ in range(10):
+            self.add("ask",to=self.b,quote=q)
+        latest = self.call()
+        self.assertEqual([r["turn"] for r in latest["rows"]],list(range(12,2,-1)))
+        self.assertEqual(latest["next"],3)
+        older=self.call(before=latest["next"])
+        self.assertEqual(older["rows"],[row])
+        self.assertIsNone(older["next"])

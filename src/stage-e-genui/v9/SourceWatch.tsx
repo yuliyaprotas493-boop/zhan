@@ -37,7 +37,7 @@ function SearchReport({search,at}:{search:Search;at:number}) {
     {!!sources.length && <details open>
       <summary>搜查源　{sources.length}</summary>
       <More items={sources} render={s=><Line title={s.name} status={searchLabels[s.status]}>
-        {s.at!==null && <span>{elapsed(s.at,at)}</span>}
+        {(s.at!==null || s.status!=="never") && <span>{elapsed(s.at,at)}</span>}
         {s.items!==null && <span>记录条目 {s.items} 条</span>}
         {s.status==="error" && <span>{s.fails ? "失败 "+s.fails+" 次。":""}公开快照未提供详细原因。</span>}
       </Line>}/>

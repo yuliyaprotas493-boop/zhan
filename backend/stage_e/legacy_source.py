@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 import stat
 
-from verification.review_sources import directory, unique
+from verification.review_sources import checksum, directory, unique
 
 
 class LegacyInvalid(ValueError):
@@ -14,7 +14,8 @@ class LegacyInvalid(ValueError):
 _FILES = frozenset({
     "channel-tasks.json", "console-attention.json", "context-live.json", "queue.json",
     "realtime-search-live.json", "freshness-live.json", "quota-live.json", "cost-live.json",
-    "snapshot-loop-live.json",
+    "snapshot-loop-live.json", "orca-evidence.json",
+    "orca-live.json", "sessions-live.json", "acp-live.json", "approvals.json", "crewvela-results.json",
 })
 
 
@@ -29,7 +30,7 @@ def _invalid_number(_):
     raise LegacyInvalid("快照含非有限数字。")
 
 
-def read_snapshot(root: Path, name: str, *, limit=4*1024*1024):
+def read_snapshot(root: Path, name: str, *, limit=4*1024*1024, sha256=None):
     """Only a known basename, resolved inside the same verified directory, may be read."""
     if name not in _FILES or type(limit) is not int or not 0 < limit <= 16*1024*1024:
         raise LegacyInvalid("未开放此类快照。")
@@ -54,6 +55,8 @@ def read_snapshot(root: Path, name: str, *, limit=4*1024*1024):
                     raise LegacyInvalid()
         finally:
             os.close(folder)
+        if (name == "orca-evidence.json" or sha256 is not None) and checksum(raw) != sha256:
+            raise LegacyInvalid()
         doc = json.loads(raw.decode("utf-8"), object_pairs_hook=unique, parse_constant=_invalid_number)
         if type(doc) is not dict:
             raise LegacyInvalid()

@@ -1,0 +1,18 @@
+.mv9-app .rh-send {min-height:40px;max-width:100%;border:0;background:transparent;color:var(--org-link);font:inherit;font-size:13px;padding:0;}
+.mv9-app .rh-send option {background:var(--bg-card);color:var(--text-primary);}
+.mv9-app .rh-send:disabled {opacity:.48;}
+.mv9-app .rh-order {max-height:min(25vh,210px);margin:0 7px;overflow:auto;color:var(--text-secondary);font-size:13px;overflow-wrap:anywhere;}
+.mv9-app .rh-order summary {line-height:1.55;padding:8px 0;cursor:pointer;}
+.mv9-app .rh-order p {font-size:13px;line-height:1.6;margin:5px 0;}
+.mv9-app .room-handoffs {max-width:100%;min-width:0;overflow-wrap:anywhere;color:var(--text-primary);font-size:14px;}
+.mv9-app .room-handoffs summary {font-size:15px;cursor:pointer;color:var(--text-primary);line-height:1.5;padding:11px 0;}
+.mv9-app .room-handoffs>summary {font-weight:520;}
+.mv9-app .rh-round {border-bottom:1px solid var(--border-hairline);}
+.mv9-app .rh-round:not([open])>summary {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.mv9-app .room-handoffs p {color:var(--text-secondary);line-height:1.65;margin:5px 0;font-size:13px;}
+.mv9-app .rh-destination {margin:13px 0 8px;}
+.mv9-app .rh-destination strong {font-size:14px;font-weight:560;color:var(--text-primary);}
+.mv9-app .room-handoffs button {font-size:14px;color:var(--org-link);min-height:42px;max-width:100%;text-align:start;}
+.mv9-app .rh-source {padding-inline-start:10px;border-inline-start:2px solid var(--border-hairline);margin:10px 0;}
+.mv9-app .rh-source button small {display:block;color:var(--text-secondary);line-height:1.55;font-size:13px;white-space:pre-wrap;user-select:text;}
+.mv9-app .rh-controls {display:flex;gap:4px 15px;justify-content:space-between;flex-wrap:wrap;}

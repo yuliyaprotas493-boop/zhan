@@ -1,0 +1,125 @@
+import { useEffect, useRef, useState } from "react";
+import type { MuseV9Model } from "./shellModel";
+import type { Quote, Room } from "./conversationClient";
+import { confirmed, destination, draftFor, handoffOrder, readHandoffs, recipients,
+  type Exchange, type HandoffPage } from "./roomHandoffs.ts";
+import "./styles/room-handoffs.css";
+
+type Props={m:MuseV9Model};
+const date=(at:number)=>new Date(at).toLocaleString("zh-CN",{hour12:false});
+
+export function HandOffTo({m,source,disabled,done}:Props & {source:Quote; disabled:boolean; done:()=>void}) {
+  const o=m.org, room=o.current;
+  if (!m.personalSpace || !room || room.kind==="direct" || o.saved?.goal || o.saved?.archived) return null;
+  const choices=recipients(room,source,o.turns,o.bots);
+  if (!choices.length) return null;
+  return <select className="rh-send" aria-label="我点名交给另一位成员" value=""
+    disabled={disabled || !!o.draft.quote || !!o.draft.origin} onChange={e=>{
+      const draft=draftFor(source,e.target.value,choices,!!(o.draft.text || o.draft.titles?.length));
+      if (!draft || disabled || o.draft.quote || o.draft.origin) return;
+      o.edit(draft);
+      done();
+      m.showToast(o.usage?.model?"已引用并点名，核对草稿后发送。":"已放入草稿，尚未发送。请先连接本机模型。");
+    }}>
+    <option value="" disabled>我点名交给…</option>
+    {choices.map(p=><option key={p.id} value={p.id}>{p.name}
+      {o.bots.some(b=>room.people.includes(b.id) && b.id!==p.id && b.name===p.name) ?
+        "（成员 "+(room.people.indexOf(p.id)+1)+"，"+p.purpose.slice(0,24)+"）" : ""}
+    </option>)}
+  </select>;
+}
+
+export function HandoffOrder({m,mode}:Props & {mode:"relay"|"brief"}) {
+  const o=m.org, room=o.current;
+  if (!m.personalSpace || !room || room.kind==="direct" || o.saved?.archived) return null;
+  const lead=o.saved?.lead ?? room.people[0];
+  const people=handoffOrder(room.people,lead,mode);
+  if (!people.length) return null;
+  const member=(id:string)=>o.bots.find(p=>p.id===id);
+  return <details className="rh-order" key={room.id+mode}>
+    <summary>负责人 <bdi>{member(lead)?.name ?? "待核对"}</bdi>{mode==="relay"?"先答，查看接力顺序":"汇总，查看分工"}</summary>
+    <p>{mode==="relay"?"每人接到前面所有人的本轮意见，再按自己的职责回答。":
+      "成员各自回答，最后由负责人核对所有意见并汇总。"}共需 {people.length} 次回复。</p>
+    {people.map((id,i)=><p key={id}>{i+1}　<bdi>{member(id)?.name}</bdi>　{mode==="brief" && id===lead ?
+      "核对意见，指出分歧，给出建议和下一步。" : member(id)?.purpose || "尚未读取职责"}</p>)}
+    {o.saved && <button type="button" className="org-link" onClick={()=>o.setPanel("handoff")}>交接负责人</button>}
+  </details>;
+}
+
+function Round({row,jump,people}:{row:Exchange; jump:(turn:number)=>void; people:string[]}) {
+  const {members,mode}=row;
+  const lead=mode==="brief"?members.at(-1):mode==="relay"?members[0]:undefined;
+  const participants=members.flatMap(p=>[p,...p.links]);
+  const name=(p:{actor:string;name:string})=>participants.some(s=>s.actor!==p.actor && s.name===p.name) ?
+    p.name+"（成员 "+(people.indexOf(p.actor)+1)+"）" : p.name;
+  const type=mode==="relay"?"群内接力":mode==="brief"?"负责人汇总":"引用转交";
+  return <details className="rh-round">
+    <summary>第 {row.turn} 轮　{type}　<bdi>{row.question}</bdi>{row.clipped?"…":""}</summary>
+    <p>{date(row.at)} 发起。{lead && <>当轮负责人为 <bdi>{name(lead)}</bdi>。</>}核对到 {confirmed(row)} 次转交。</p>
+    {members.map(p=><div className="rh-destination" key={p.actor}>
+      <p><strong><bdi>{name(p)}</bdi></strong>　{destination(p)}</p>
+      <p>{p.assignment?"当轮分工　"+p.assignment:"成员职责　"+p.purpose}</p>
+      {p.links.map(link=><div key={link.turn+"-"+link.actor} className="rh-source">
+        {link.at===null ? <p>未取得 <bdi>{name(link)}</bdi> 的完整意见。</p> :
+          <button type="button" onClick={()=>jump(link.turn)}>
+            <span>第 {link.turn} 轮　<bdi>{name(link)}</bdi> → <bdi>{name(p)}</bdi></span>
+            <small><bdi>{link.preview}</bdi>{link.clipped?"…":""}</small>
+          </button>}
+      </div>)}
+      {p.received!==null && <p>{date(p.received)} 开始本机调用，{date(p.at!)} 收到回复。</p>}
+      {p.state==="answered" && <button type="button" onClick={()=>jump(row.turn)}>回第 {row.turn} 轮看{name(p)}的回复</button>}
+    </div>)}
+  </details>;
+}
+
+function History({m,room}:Props & {room:Room}) {
+  const o=m.org, read=useRef(o.handoffs);
+  read.current=o.handoffs;
+  const [data,set]=useState<HandoffPage>();
+  const [before,older]=useState<number>();
+  const [retry,refresh]=useState(0);
+  const [error,warn]=useState("");
+  const [working,busy]=useState(true);
+  const status=room.jobs.map(j=>j.state).join("/");
+  useEffect(()=>{
+    let live=true;
+    busy(true);
+    warn("");
+    void read.current({room:room.id,before}).then(raw=>{
+      const page=readHandoffs(raw,room,before);
+      if (live) set(page);
+    }).catch(e=>{
+      if(live) warn(e instanceof Error && /[一-龥]/.test(e.message) ? e.message : "暂时无法核对转交记录。");
+    }).finally(()=>{if(live)busy(false);});
+    return ()=>{live=false;};
+  },[room.id,room.updated,room.revision,status,before,retry]);
+  const jump=(turn:number)=>{
+    if (!o.jump(room.id,turn)) return;
+    if (m.mode==="ai_book") m.forceBookPage(1);
+    else m.enterAiBook(m.space);
+  };
+  return <div>
+    {error ? <p role="alert">{error}</p> : working && !data ? <p role="status">正在核对…</p> :
+      !data?.rows.length ? <p>还没有成员转交。点一条成员回复可引用并点名交给另一人。</p> :
+      <>
+        <p>本页已核对 {data.rows.reduce((n,row)=>n+confirmed(row),0)} 次转交。每条意见进入一位成员的本机模型并取得完整回复计一次，均回到本话题。</p>
+        {data.rows.map(row=><Round row={row} jump={jump} people={room.people} key={row.turn}/>)}
+      </>}
+    <div className="rh-controls">
+      <button type="button" disabled={working} onClick={()=>{if(before)set(undefined);older(undefined);refresh(n=>n+1);}}>
+        {before?"回到最新":"刷新回执"}
+      </button>
+      {!error && data?.next && <button type="button" disabled={working} onClick={()=>{set(undefined);older(data.next!);}}>更早的转交</button>}
+    </div>
+  </div>;
+}
+
+export function RoomHandoffs({m}:Props) {
+  const [open,show]=useState(false);
+  const room=m.org.saved;
+  if (!m.personalSpace || !m.org.enabled || !room || room.kind==="direct" || room.goal) return null;
+  return <details className="room-handoffs" onToggle={e=>{if(e.currentTarget===e.target)show(e.currentTarget.open);}}>
+    <summary>成员转交与回执</summary>
+    {open && <History m={m} room={room} key={room.id}/>}
+  </details>;
+}

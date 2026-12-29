@@ -70,6 +70,7 @@ class Desktop:
                     if shift.data:
                         # Remount the selected console only after returning to the private desk.
                         opts.legacy_source=None
+                        opts.orca_evidence_sha256=None
                 try:
                     serve(opts,seal,self)
                 except _FAILURES:

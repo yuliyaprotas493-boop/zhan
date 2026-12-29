@@ -137,3 +137,78 @@ def updates(ui):
         ui.row["secondWindow"]=True
     finally:
         second.close()
+
+
+def guide(ui):
+    def trace():
+        ui.tap("脉络")
+        ui.p.get_by_text("上下文水位",exact=True).first.click()
+        area=ui.p.locator(".room-trace .room-context").first
+        row=area.locator(".rc-title").first
+        if row.get_attribute("aria-expanded")!="true":
+            row.click()
+        expect(area.locator(".rc-settings")).to_be_visible(timeout=20000)
+        return area
+
+    def ask(text,n):
+        ui.inp.fill(text)
+        ui.tap("发送")
+        expect(ui.inp).to_have_value("",timeout=50000)
+        expect(ui.log.locator(".room-answer")).to_have_count(n,timeout=900000)
+        room=ui.api("dialogue")["rooms"][0]
+        answers=ui.api("dialogue/"+room["id"])["turns"][-1]["replies"]
+        reply,=answers
+        assert reply["state"]=="answered" and reply["text"].strip()
+        meter=reply["contextMeter"]
+        assert meter.get("preferenceUsed") and reply["prompt"]+reply["completion"]<=meter["window"]
+        ui.row.setdefault("observations",[]).append(dict(
+            prompt=reply["prompt"],completion=reply["completion"],meter=meter))
+        ui.shot("answer-"+str(n))
+        return meter
+
+    if ui.fresh:
+        ui.tap("BOT")
+        ui.tap("户部的档案")
+        ui.tap("工作偏好与私有笔记",ui.aside)
+        ui.aside.get_by_role("textbox",name="常驻指令").fill("请用「预算建议」开头，先说最关键的一条。")
+        ui.tap("保存",ui.aside)
+        expect(ui.btn("保存",ui.aside)).to_have_count(0,timeout=15000)
+        ui.tap("发消息",ui.aside)
+        ui.tap("连接本机模型，开始对话")
+        ui.dialog.get_by_role("spinbutton",name="此次可用次数").fill("2")
+        ui.dialog.locator("summary").filter(has_text="处理器").click()
+        ui.dialog.get_by_role("combobox",name="本机推理线程").select_option("4")
+        ui.tap("启用本机模型")
+        expect(ui.btn("停用本机模型")).to_be_visible(timeout=90000)
+        ui.tap("返回",ui.dialog)
+        ask("社区图书角有三百元，先买书还是先买书架？用三十字给个建议。",1)
+        area=trace()
+        area.locator(".rc-settings summary").click()
+        area.get_by_label("压缩阈值百分比").fill("1")
+        ui.tap("保存设置",area)
+        expect(ui.btn("批准压缩",area)).to_be_enabled(timeout=15000)
+        ui.shot("pending-context")
+        ui.tap("批准压缩",area)
+        expect(ui.btn("撤回摘录",area)).to_be_enabled(timeout=15000)
+        area.locator(".rc-settings summary").click()
+        area.get_by_label("压缩方式").select_option("auto")
+        ui.tap("保存设置",area)
+        expect(area.locator(".rc-settings summary")).to_contain_text("自动压缩",timeout=15000)
+        ui.tap("对话")
+        meter=ask("沿用刚才的预算，书架免费。先做哪件事？不超过三十字。",2)
+        assert meter["excerptUsed"] is True
+        area=trace()
+        expect(area).to_contain_text("自动")
+        expect(ui.btn("第 2 轮原文",area)).to_be_visible()
+        ui.shot("after-auto")
+    else:
+        ui.tap("和户部对话")
+        area=trace()
+        expect(ui.btn("第 2 轮原文",area)).to_be_visible()
+        ui.tap("撤回摘录",area)
+        expect(ui.btn("撤回摘录",area)).to_have_count(0)
+        ui.shot("withdrawn")
+        ui.tap("对话")
+        expect(ui.log.locator(".room-answer")).to_have_count(2)
+    usage=ui.record_usage("settled")
+    assert usage["answered"]==usage["used"]==2 and not usage["reserved"] and not usage["unknown"]

@@ -10,6 +10,8 @@ import { elapsedLabel, RoomActivity } from "./RoomActivity";
 import { RoomFiles } from "./RoomFiles";
 import { RoomTransfers } from "./RoomTransfers.tsx";
 import { RoomContext } from "./RoomContext.tsx";
+import { SeatDocuments } from "./SeatDocuments.tsx";
+import { RoomHandoffs } from "./RoomHandoffs.tsx";
 import { RoomDevice } from "./RoomDevice";
 import { RoomImage } from "./RoomImage";
 import { RoomSkills } from "./RoomSkills";
@@ -157,6 +159,8 @@ function ContextUse({reply}:{reply:Reply}) {
     {info.shortened>0 && "，其中 "+info.shortened+" 条仅取首尾"}。
     {info.omitted>0 && "另有 "+info.omitted+" 条近期内容未带入。"}
     {info.preferenceUsed===true && "已带入该成员的常驻指令。"}
+    {info.documentUsed!==undefined && (info.documentUsed ? "已带入" : "空间不足，未带入")+
+      info.document+" 第 "+info.documentRevision+" 版。"}
     {info.excerptUsed===true && "已带入有出处的话题摘录。"}
     {info.excerptUsed===false && "本次空间不足，未带入旧话题摘录。"}
     {info.preferenceUsed===false && "本次优先保留问题和前文，未带入常驻指令。"}
@@ -254,6 +258,19 @@ export function TracePage({m,close}:BookProps) {
     {m.discussions && <button className="org-forward" type="button" onClick={() => o.setTool({room:room.id,name:"learning"})}>
       <span>选择与经验</span><small>想法、结果与提醒</small><Icon name="chevron" size={15}/></button>}
     {m.personalSpace && o.saved && <RoomContext m={m} key={room.id} room={room.id}/>}
+    {m.personalSpace && o.saved && room.kind!=="direct" && <>
+      <RoomHandoffs m={m}/>
+      <SeatDocuments key={room.id} room={o.saved} bots={o.bots} read={o.documents} select={ref=>{
+        if (o.draft.origin || o.pending || o.busy || o.draft.follow) {
+          m.showToast("请先处理未完成的分支、追问或投递。");
+          return;
+        }
+        if (!o.usage?.model) { m.showToast("先连接本机模型，再为这次提问选用资料。"); return; }
+        o.edit({mode:"ask",to:ref.actor,follow:undefined});
+        o.attach({room:room.id,ref});
+        m.forceBookPage(1);
+      }}/>
+    </>}
     <div className="org-heading"><h3>{room.kind === "direct" ? "对话对象" : "参与和分工"}</h3>
       <button type="button" onClick={() => o.setPanel("usage")}>本机用量<Icon name="chevron" size={15}/></button></div>
     {room.people.map(id => {

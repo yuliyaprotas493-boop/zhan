@@ -143,6 +143,9 @@ def _change(db, book, body, at):
         ON CONFLICT(actor,kind) DO UPDATE SET rule=excluded.rule,due=excluded.due,revision=excluded.revision,
         request=excluded.request,binding=excluded.binding""",
         (actor,kind,rule,due,rev+1,body["requestId"],digest(body)))
+    if action != "run":
+        from .member_audit import record_routine
+        record_routine(db,actor,kind,action,rev+1,at)
 
 
 def _view(db, book, actor):

@@ -2,8 +2,10 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { active, asTopic, ConversationError, newTopic, titleOf, type Post, type Quote, type ReplyMode,
   type LabelUpdate, type MessageMark, type RoomTool, type Room, type Summary, type Topic, type Turn, type Usage } from "./conversationClient";
 import type { Department, Directory, MembersClient } from "./membersClient";
+import type { DocumentRef } from "./seatDocuments";
 import { clearBookDraft, useBookDraft } from "./useWishDraft";
 import { observeLine, readLine } from "../workbenchEvents";
+import {useDeliveryBook} from "./useDeliveryBook";
 import { readTranscript } from "./roomTranscript";
 
 export type Lane = "最近" | "BOT" | "蜂群";
@@ -31,7 +33,7 @@ function combine(prior:Log|undefined, next:Log):Log {
   return {room:next.room,turns:[...all.values()].sort((a,b) => a.turn-b.turn)};
 }
 
-export function useOrganization(client:MembersClient|undefined, allowed:boolean, visible:boolean) {
+export function useOrganization(client:MembersClient|undefined, allowed:boolean, visible:boolean,personal=false) {
   const [lane, setLane] = useState<Lane>("最近");
   const [panel, setPanel] = useState<Panel>();
   const [todoPerson,setTodoPerson] = useState("");
@@ -52,6 +54,7 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
   const [assembly, assemble] = useState<Assembly>({});
   const [invitations,setInvitations] = useState<Record<string,Invitation>>({});
   const [tool, setTool] = useState<WritingTool>();
+  const [reference, attach] = useState<{room:string;ref:DocumentRef}>();
   const restore = useCallback((raw:string) => {
     const snapshot = JSON.parse(raw);
     if (snapshot.version !== 1) return;
@@ -81,6 +84,7 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
   const feed = pin ? windowLog : log;
   const turns = current && current.id === feed?.room ? feed.turns : [];
   const draft:Editor = (current && books[current.id]?.draft) || {};
+  const material=reference && reference.room===current?.id ? reference.ref : undefined;
   const put = useCallback((topic:Topic, patch:Partial<Editor>, sent?:Post) => {
     setBooks(old => {
       const next = {...old}, id = topic.id;
@@ -112,6 +116,8 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
   },[]);
   const edit = (patch:Partial<Editor>) => {
     if (!current) return;
+    if (material && (("to" in patch && patch.to!==material.actor) || (patch.mode && patch.mode!=="ask") || patch.follow))
+      attach(undefined);
     // A draft started as a local note stays local across another tab's
     // connection or budget change. Bind new writing to the visible grant.
     if ((patch.text || patch.quote || patch.titles?.length) && !draft.text && !draft.quote && !draft.titles?.length)
@@ -145,10 +151,11 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
   // A confirmed @-selection can leave an empty editor. Keep the room's
   // routing on reload without advertising an empty message as unfinished.
   const hasRoute = Object.values(books).some(({draft:d})=>d.mode || d.to);
-  const {saved:encrypted,recovery,retry} = useBookDraft(confirmed,hasDraft || hasRoute ?
+  const {saved:encrypted,recovery,retry,scope} = useBookDraft(confirmed,hasDraft || hasRoute ?
     JSON.stringify({version:1, books, outbox, assembly, invitations, active:current && asTopic(current)}) : "",restore);
   const enabled=confirmed && recovery==="ready";
-  const settle = (room:string) => setOutbox(old => {
+  const settle = (room:string,requestId:string) => setOutbox(old => {
+    if (old[room]?.requestId!==requestId) return old;
     const copy = {...old};
     delete copy[room];
     return copy;
@@ -158,6 +165,7 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
       // A dialogue request can observe withdrawal before the shell's event
       // stream does. A fast regrant must not bring back private local edits.
       clearBookDraft();
+      attach(undefined);
       setBooks({});
       setOutbox({});
       assemble({});
@@ -178,6 +186,30 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
     }
     setError(cause instanceof ConversationError ? cause.message : "暂时无法读取对话，请重试。");
   },[]);
+  const complete=(post:Post)=>{
+    const previous=books[post.room];
+    if (post.mode!=="lookup" && previous)
+      put(previous.topic,{text:"",quote:undefined,titles:undefined},post);
+    if (post.document) attach(old=>old?.room===post.room && old.ref.seal===post.document?.seal ? undefined : old);
+    if (pendingSwarm(post))
+      assemble(old=>old.goal===post.text && (!old.title || old.title.trim()===post.title) &&
+        (!old.choice || old.choice.join()===post.people.join()) ? {} : old);
+    settle(post.room,post.requestId);
+    refreshNow();
+  };
+  const delivery=useDeliveryBook(personal,enabled ? scope : undefined,api,{
+    pending:post=>setOutbox(old=>old[post.room]?.requestId===post.requestId ? old : {...old,[post.room]:post}),
+    complete,issue:reload,
+  });
+  const ticket=delivery.entries.find(t=>t.post.requestId===pending?.requestId);
+  useEffect(()=>{
+    // A sibling tab may have received the exact receipt while this surface was hidden.
+    for (const item of delivery.entries) {
+      const staged=outbox[item.post.room];
+      if (item.phase==="delivered" && staged?.requestId===item.post.requestId && !saving.current)
+        complete(staged);
+    }
+  },[delivery.entries,outbox,busy]);
   useLayoutEffect(() => {
     seq.current++;
     epoch.current++;
@@ -185,6 +217,7 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
     setSummary(undefined);
     setLog(undefined);
     setTool(undefined);
+    attach(undefined);
     showWindow(undefined);
     locate(undefined);
     // A temporary SSE gap hides private projections. The shell is keyed by the
@@ -239,13 +272,17 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
     return () => { alive = false; leave(); clearTimeout(timer); document.removeEventListener("visibilitychange",wake); };
   },[api, focus?.id, visible, refresh, reload]);
   const select = (item:Topic) => {
+    if (item.id !== current?.id) attach(undefined);
     if (item.id !== current?.id) setTool(undefined);
     locate(undefined);
     setFocus(asTopic(item));
     setError("");
   };
   const selectPending = (post:Post) => {
-    if (pendingSwarm(post)) setPanel("swarm");
+    if (pendingSwarm(post)) {
+      assemble(old=>old.goal ? old : {goal:post.text,choice:post.people,title:post.title});
+      setPanel("swarm");
+    }
     else { select({...post,id:post.room}); setPanel(undefined); }
   };
   const resumeDraft = () => {
@@ -353,6 +390,7 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
     const {id, ...base} = asTopic(topic);
     const leader = rooms.find(r=>r.id===id)?.lead ?? topic.people[0];
     const post:Post = {...base, room:id, requestId:crypto.randomUUID(), mode, text,
+      ...(mode==="ask" && material?.actor===to && reference?.room===id ? {document:material} : {}),
       lead:["brief","each","relay"].includes(mode) || (mode==="ask" && topic.people.length>1 && !to) ? leader : undefined,
       origin:books[id]?.draft.origin,planOnly,
       connection:mode === "note" || mode === "lookup" ? undefined : summary?.usage.revision,
@@ -360,16 +398,17 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
       quote: quote ? {turn:quote.turn, actor:quote.actor} : null};
     setOutbox(old => ({...old,[id]:post}));
     try {
-      const result = await api.post(post);
+      const result = await delivery.send(post);
       if (token !== epoch.current) return false;
       setSummary({rooms:result.rooms, usage:result.usage});
       setLog(old => combine(old,result));
-      settle(id);
+      settle(id,post.requestId);
+      if (post.document) attach(undefined);
       if (mode !== "lookup") put(topic,{text:"",quote:undefined,titles:undefined},post);
       return true;
     } catch(e) {
       if (token !== epoch.current) return false;
-      if (!(e instanceof ConversationError && e.uncertain)) settle(id);
+      if (!(e instanceof ConversationError && e.uncertain)) settle(id,post.requestId);
       // Unconfirmed first swarm turns live in the existing assembly draft.
       // A second, revision-zero chat draft could not be posted as a normal note.
       reload(e);
@@ -391,16 +430,21 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
     try {
       const found = await api.resolve(post);
       if (token !== epoch.current) return;
+      await delivery.finish(post,found);
+      if (token !== epoch.current) return;
       const previous = books[post.room];
+      if (!found && !previous?.draft.text && !pendingSwarm(post) && post.mode!=="lookup")
+        put(asTopic({...post,id:post.room}),{text:post.text,mode:post.mode,connection:null,origin:post.origin});
       if (found && post.mode !== "lookup" && previous)
         put(previous.topic,{text:"",quote:undefined,titles:undefined},post);
+      if (found && post.document) attach(old=>old?.room===post.room ? undefined : old);
       if (pendingSwarm(post) && found) {
         assemble(old => old === assembly && old.goal === post.text && (!old.title || old.title.trim() === post.title) &&
           (!old.choice || old.choice.join() === post.people.join()) ? {} : old);
         select({...post,id:post.room});
         setPanel(undefined);
       }
-      settle(post.room);
+      settle(post.room,post.requestId);
       setError(found ? "已找到原消息，没有重复发送。" : "未送达，已阻止迟到的请求。可以检查草稿后再发。");
     } catch(e) { if (token === epoch.current) reload(e); }
     finally {
@@ -549,11 +593,14 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
     unsettled:confirmed ? unsettled : [], assembly:confirmed ? assembly : {} as Assembly, assemble, connect, setTool, jump, pin,
     templates:requestTool("templates"), activity:requestTool("activity"), device:requestTool("device"), skills:requestTool("skills"),
     transfers:requestTool("transfers"), funding:requestTool("funding"), context:requestTool("context"), sources:requestTool("sources"),
+    evidence:requestTool("evidence"),
+    audit:requestTool("audit"),
+    documents:requestTool("documents"), handoffs:requestTool("handoffs"), material, attach,
     marks:requestTool("marks"),markMessage,board,seen,transcript,
     overview:requestTool("board"),openTodos,todoPerson,locateTodo,todoTarget,
     todoCount:enabled ? rooms.reduce((n,r)=>n+r.todoCount,0) : 0,
     latest:() => locate(undefined), search:confirmed ? api.search : undefined, reload, reserveRoom,
     tool: current && tool?.room === current.id ? tool : undefined,
-    hasDraft, resumeDraft, selectPending, invitation, invite, edit, put, select, find, directTopic, open, submit, stop, older, busy, error, setError, refreshNow, pending, reconcile,
+    hasDraft, resumeDraft, selectPending, invitation, invite, edit, put, select, find, directTopic, open, submit, stop, older, busy, error, setError, refreshNow, pending, reconcile,delivery,ticket,
     usage: enabled ? summary.usage : undefined, enabled};
 }

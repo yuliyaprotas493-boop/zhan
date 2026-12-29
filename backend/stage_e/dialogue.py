@@ -64,11 +64,13 @@ def _context(db, room, key, number, profile, *, personal=False):
                     hint += "请先纠正与原话冲突的金额。程序提示：" + "".join(conflicts)
             else:
                 hint = "你在轮流回答。可以补充或质疑前面的意见，避免重复。"
-            history.extend(dict(name=r["name"], text=r["text"], required=True) for r in replies)
+            history.extend(dict(name=r["name"], text=r["text"], required=True,
+                                handoff=[room, key, key, r["actor"]]) for r in replies)
         else:
             hint = "你是本次研讨的分工成员。只从自己的职责切入，提出具体建议与风险，供负责人综合。"
     if quote:
-        history.append(dict(name=quote["name"], text=quote["text"], required=True))
+        history.append(dict(name=quote["name"], text=quote["text"], required=True,
+                            handoff=[room, key, quote["turn"], quote["actor"]]))
         hint += "本次提问引用了前文最后一条。"
     return dict(text=item["text"], history=history, context=hint, assignment=assignment,
                 **({"excerpt":excerpt} if excerpt else {}))
@@ -196,6 +198,9 @@ class Dialogue:
                     store.interrupt(db)
                 else:
                     store.check(limit > counts["used"]+counts["reserved"],"累计上限需大于已用和预留的次数。")
+                if getattr(self.host,"personal_space",False) is True:
+                    from .member_audit import record_connection
+                    record_connection(db,limit,threads,counts["used"],counts["reserved"])
                 self.check()
             self.check()
             self.model = self.available if limit else None
@@ -210,17 +215,28 @@ class Dialogue:
         if path == "context":
             from .room_context import handle
             return handle(self, body)
+        if path == "audit":
+            from .member_audit import handle
+            return handle(self, body)
+        if path == "evidence":
+            from .orca_evidence import handle
+            return handle(self, body)
         if path == "funding":
             from .funding_view import handle
             return handle(self, body)
         if path == "sources":
             from .source_watch import handle
             return handle(self, body)
+        if path == "handoffs":
+            from .room_handoffs import handle
+            return handle(self, body)
         if path == "transfers":
             from .room_transfers import handle
             return handle(self, body)
-        if path in ("board", "preferences", "routines"):
-            if path == "routines":
+        if path in ("board", "preferences", "routines", "documents"):
+            if path == "documents":
+                from .seat_documents import handle
+            elif path == "routines":
                 from .member_routines import handle
             elif path == "preferences":
                 from .member_preferences import handle
@@ -314,6 +330,8 @@ class Dialogue:
                     store.interrupt(db, body["requestId"])
             else:
                 store.check(not path)
+                if "document" in body and getattr(self.host, "personal_space", False) is not True:
+                    raise Refusal("PERSONAL_SPACE_REQUIRED")
                 profiles = self.profiles()
                 with self.lock, self.check()._db(write=True) as db:
                     budget = self._usage(db)
@@ -326,6 +344,11 @@ class Dialogue:
                 path = body["room"]
         with self.check()._db() as db:
             result = dict(version=1, actionAllowed=False, usage=self._usage(db))
+            if body is not None and "mode" in body and "requestId" in body:
+                registered = db.execute("SELECT room,turn FROM dialogue_turns WHERE id=?",
+                                        (body["requestId"],)).fetchone()
+                store.check(registered and registered[0] == body["room"])
+                result["receipt"] = dict(requestId=body["requestId"],room=registered[0],turn=registered[1])
             if path == "stop" or not path or body is not None:
                 result["rooms"] = list(store.listing(db))
             if path and path != "stop":
@@ -360,9 +383,13 @@ class Dialogue:
             context = _context(db, room, key, number, person, personal=personal)
             if personal:
                 from .member_preferences import guidance
+                from .seat_documents import material
                 style = guidance(db, person)
                 if style:
                     context["preference"] = style
+                document = material(db, key, person)
+                if document:
+                    context["document"] = document
             db.execute("UPDATE dialogue_work SET status='running' WHERE job=?", (job,))
             return job, key, person, context, room
 
@@ -446,7 +473,7 @@ def dispatch(host, path, body):
         result = service.handle(path, body)
         if body is not None and (
             path in ("", "group", "organize", "work", "stop", "connection", "seen")
-            or path in ("board", "preferences", "routines", "marks", "transfers") and "requestId" in body
+            or path in ("board", "preferences", "routines", "marks", "transfers", "documents") and "requestId" in body
         ):
             service.changed()
         return 200, result, "json"

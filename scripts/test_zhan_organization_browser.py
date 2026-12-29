@@ -23,8 +23,9 @@ from urllib.parse import urlsplit
 
 CASES = {
     "members": "真实成员的工作偏好、私有笔记、版本恢复、定时例程与重启",
+    "guide": "本机模型、成员偏好、话题水位、审批和自动摘录、撤回与重启",
     "inboxes": "同区文件原件、本人取回、逐成员转交、重启及逐字节核对",
-    "updates": "两个对话窗口共享事件流、断开续传、重连与真实记录",
+    "updates": "两个对话窗口共享事件更新，服务重启后保留真实记录",
     "offline": "组织名册、笔记、草稿隔离、送达前后中断核对和重启恢复",
     "contacts": "七席职责、成员用量、设备读数、触摸与鼠标涂黑、原图保护",
     "writing": "模板保存、编辑、归档找回、草稿保护、三份材料对照和下载",
@@ -42,7 +43,7 @@ CASES = {
     "feedback": "本机两人回复、反馈、取消队列、占用核对和重启",
     "journey": "本机单聊、三人研讨、群聊点名、引用追问和额度耗尽",
 }
-MODEL_CASES = {"feedback", "journey"}
+MODEL_CASES = {"feedback", "journey", "guide"}
 API = "/api/stage-e/"
 LINK = re.compile(rb"http://127[.]0[.]0[.]1:[0-9]+/stage-e-genui.html#launch=[A-Za-z0-9_-]{43}")
 POSTS = {"launch", "dialogue", "dialogue/group", "dialogue/resolve", "dialogue/search",
@@ -59,7 +60,7 @@ def options():
     parser.add_argument("--threads",type=int,choices=(1,2,4),default=1,help="journey 案例的本机推理线程")
     args = parser.parse_args()
     if (args.case in MODEL_CASES) != bool(args.engine):
-        parser.error("仅 feedback 和 journey 必须指定 --engine。")
+        parser.error("仅 feedback、guide 和 journey 必须指定 --engine。")
     if args.threads!=1 and args.case!="journey":
         parser.error("只有 journey 可选本机推理线程数。")
     if not __debug__ or args.width <= 0:
@@ -116,8 +117,9 @@ class Controls:
         self.width, self.fresh = row["width"], row["phase"] == "fresh"
         self.origin = "http://" + urlsplit(url).netloc
         self.allowed = POSTS.copy()
-        if case=="members":
+        if case in ("members","guide"):
             self.allowed.update(("dialogue/preferences", "dialogue/routines"))
+        self.allowed.add("dialogue/context")  # 进入「待我定」时读取候选，不代表批准
         if case=="inboxes":
             self.allowed.add("dialogue/transfers")
         if case in MODEL_CASES:
@@ -269,9 +271,9 @@ def exercise(args, result):
     from zhan_organization_cases import board, receipts, departments, quoting, teamwork, todos
     from zhan_organization_cases_tools import contacts, writing, files
     from zhan_organization_cases_model import feedback, journey
-    from zhan_organization_cases_restore import members, inboxes, updates
+    from zhan_organization_cases_restore import members, inboxes, updates, guide
 
-    case = {f.__name__: f for f in (members, inboxes, updates, offline, contacts, writing, files, manage, navigation,
+    case = {f.__name__: f for f in (members, inboxes, updates, guide, offline, contacts, writing, files, manage, navigation,
                                   branches, pending, board, receipts, feedback, journey, departments, quoting, teamwork, todos)}[args.case]
     args.app = args.app.resolve(strict=True)
     assert args.app.name == "start.py" and args.app.is_file()

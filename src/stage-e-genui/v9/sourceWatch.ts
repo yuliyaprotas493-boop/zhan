@@ -3,7 +3,7 @@ export const stateLabels = {
   future:"时钟待核对", stale:"已过期", unknown:"时效待核对", warning:"请核对",
 };
 export const searchLabels = {
-  ok:"上次查到结果", nochange:"上次没有变化", error:"上次搜查失败", never:"尚未搜查",
+  ok:"上次搜查成功", nochange:"上次没有变化", error:"上次搜查失败", never:"尚未搜查",
   unknown:"状态待核对", future:"时钟待核对", stale:"已过期",
 };
 export const changes = {new_entry:"新增条目",page_changed:"页面变化",hub_push:"收到推送",unknown:"类型待核对"};
@@ -46,7 +46,9 @@ export function parseWatch(raw:unknown):Watch {
   const s = v.search;
   if (s!==null && (!s || !Array.isArray(s.sources) || s.sources.length>1000 ||
     !s.sources.every(item=>item && named(item.name) && known(searchLabels,item.status) &&
-      optional(item.at) && count(item.items) && count(item.fails)) ||
+      optional(item.at) && count(item.items) && count(item.fails) &&
+      (!(item.status==="ok" || item.status==="nochange") ||
+        item.at!==null && item.at<=v.readAt && !item.fails)) ||
     !Array.isArray(s.events) || s.events.length>100 || !s.events.every(e=>e && text(e.name) &&
       known(changes,e.kind) && optional(e.at)) || !count(s.pending) || typeof s.truncated!=="boolean"))
     throw Error("搜查记录不完整。");

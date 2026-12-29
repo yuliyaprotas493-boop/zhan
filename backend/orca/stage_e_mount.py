@@ -149,7 +149,10 @@ def handle_get(handler) -> bool:
         if key is None:
             _reply(handler, 403, {"error": "draft unavailable"})
         else:
-            _reply(handler, 200, {"key": key})
+            data = {"key": key}
+            if getattr(host, "personal_space", False) is True:
+                data["box"] = session_reuse.delivery_box(handler.headers, wb)
+            _reply(handler, 200, data)
         return True
     code, payload, ctype = routes.get(wb, u.path, built, q)
     _reply(handler, code, payload, ctype)

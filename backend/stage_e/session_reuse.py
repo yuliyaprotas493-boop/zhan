@@ -25,6 +25,7 @@ class _Session:
     expires: float
     workspace: ref | None = None
     draft: str | None = None
+    delivery_box: str | None = None
 
 
 _SESSIONS: dict[str, _Session] = {}
@@ -84,7 +85,19 @@ def draft_key(headers, workspace) -> str | None:
         if session.workspace is None:
             session.workspace = ref(workspace)
             session.draft = secrets.token_hex(32)
+            session.delivery_box = secrets.token_hex(16)
         return session.draft if session.workspace() is workspace else None
+
+
+def delivery_box(headers, workspace):
+    """Public partition label for encrypted pending sends. Never accepts a login."""
+    sid = cookie_session(headers)
+    with _LOCK:
+        session = _SESSIONS.get(sid)
+        if (session and session.expires >= time.time() and session.workspace
+                and session.workspace() is workspace):
+            return session.delivery_box
+        return None
 
 
 def same_origin_context(headers, host: str, method: str) -> bool:

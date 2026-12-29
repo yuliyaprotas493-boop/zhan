@@ -6,6 +6,8 @@ import { stateLabel, takeToDesk, type BookProps } from "./RoomPages";
 import { safeCopyText } from "./storage";
 import { useMessageSearch } from "./useMessageSearch";
 import { WorkReference } from "./WorkDiscussion";
+import { phaseNote } from "./deliveryJournal";
+import { HandOffTo, HandoffOrder } from "./RoomHandoffs.tsx";
 import {MarkButtons, MarkBadge} from "./RoomMarks";
 import {useVisibleReplies} from "./useVisibleReplies";
 import {DraftGuide} from "./DraftGuide";
@@ -129,6 +131,8 @@ export function Conversation({m, close}:BookProps) {
         <button type="button" disabled={busy || !!draft.quote} onClick={()=>{
           o.edit({quote:action,follow:true});select(undefined);field.current?.focus();
         }}>追问{shortName(recipient)}</button>}
+      {!direct && actor!=="me" && m.personalSpace && <HandOffTo m={m} source={action}
+        disabled={busy || !!draft.quote || !!o.material} done={()=>{select(undefined);field.current?.focus();}}/>}
       <button type="button" disabled={busy || !!draft.quote} onClick={() => {
         o.edit({quote:action,follow:undefined});select(undefined);field.current?.focus();
       }}>引用</button>
@@ -290,9 +294,16 @@ export function Conversation({m, close}:BookProps) {
       {running && <div className="room-wait" role="status"><span>{replyProgress(jobs,o.bots)}
         <WaitTime started={last?.id===o.saved?.latest ? last?.at : undefined}/>，可离开对话。</span>
         <button type="button" aria-label="停止回复" onClick={() => void o.stop(o.saved!)}>停止</button></div>}
-      {!o.busy && (o.error || notice || o.pending) && <div role="status" className="room-wait">{o.error || notice || "原消息送达情况待核对。"}
-        {o.pending ? <button type="button" onClick={() => void o.reconcile()}>核对原消息</button> :
+      {!o.busy && (o.error || notice || o.pending) && <div role="status" className="room-wait">
+        {o.ticket ? phaseNote[o.ticket.phase] : o.error || notice || "原消息送达情况待核对。"}
+        {o.ticket?.phase==="dead" && <button type="button" onClick={()=>void o.delivery.retry(o.ticket!)}>重新排队</button>}
+        {o.pending ? <button type="button" onClick={() => void o.reconcile()}>
+          {o.ticket?.phase==="queued" || o.ticket?.phase==="dead" ? "取回草稿" : "核对原消息"}</button> :
           <button type="button" aria-label="关闭提醒" onClick={() => {o.setError("");tell("");}}>×</button>}</div>}
+      {o.material && <button type="button" className="room-reference" disabled={awaitingReceipt}
+        aria-label="移除本次席位资料" onClick={()=>o.attach(undefined)}>
+        仅本次提问 · {shortName(o.bots.find(b=>b.id===o.material.actor))}　{o.material.document} 第 {o.material.revision} 版　×
+      </button>}
       {titles.map((title,i) => <button type="button" className="room-reference" key={title} disabled={awaitingReceipt}
         onClick={() => o.edit({titles:titles.filter((_,j) => i !== j)})} aria-label="移除引用">{title}　×</button>)}
       {draft.quote && <button type="button" className="room-reference" disabled={awaitingReceipt} aria-label="取消引用" onClick={() => o.edit({quote:undefined})}>
@@ -315,6 +326,7 @@ export function Conversation({m, close}:BookProps) {
           {named.includes(id) && <Icon name="check" size={14}/>}{shortName(o.bots.find(p=>p.id===id))}
         </button>)}
       </div>}
+      {m.personalSpace && asking && (mode==="brief" || mode==="relay") && <HandoffOrder m={m} mode={mode}/>}
       <div className="room-routing">
         {!direct ? <select aria-label="谁来回答" disabled={busy} value={mode === "ask" ? to ?? lead : mode}
           onChange={e => {

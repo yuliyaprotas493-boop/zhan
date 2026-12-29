@@ -5,7 +5,7 @@ import re
 from threading import Lock
 
 from batch2_protocol import Refusal
-from .channel_desk import _at, _rows, _text
+from .channel_desk import _at as _instant, _rows, _text
 from .dialogue_store import check, now
 from .legacy_source import LegacyInvalid, read_snapshot, source_directory
 
@@ -45,6 +45,13 @@ def _count(value):
     return value if type(value) is int and 0 <= value < 2**53 else None
 
 
+def _at(value):
+    # Zero is also used for unset clocks. Keep a single invalid timestamp
+    # from breaking the viewer's validation of all independent sources.
+    stamp = _instant(value)
+    return stamp if stamp is not None and stamp > 0 else None
+
+
 def _list(value, limit=1000):
     _require(type(value) is list and len(value) <= limit and all(type(v) is dict for v in value))
     return value
@@ -67,7 +74,7 @@ def _search(data):
         status = src.get("status")
         interval = _count(src.get("interval"))
         fails = _count(src.get("fails"))
-        if status not in ("ok", "nochange", "never", "error"):
+        if status not in ("ok", "nochange", "never", "error") or type(src.get("stale", False)) is not bool:
             status = "unknown"
         if fails:
             status = "error"
@@ -121,7 +128,7 @@ def _document(key, data):
         _require(isinstance(data.get("sessions"), list) or isinstance(data.get("approvals"), list))
     elif key == "quota":
         providers = _list(data.get("providers", []))
-        errors = sum(row.get("ok") is False for row in providers)
+        errors = sum(row.get("ok") is not True for row in providers)
         if errors:
             warning = f"有 {errors} 个渠道未取得额度。"
         elif not providers:
@@ -153,6 +160,8 @@ def _document(key, data):
             warning = "旧版巡检有待核对项。"
     if data.get("refreshFailed") or data.get("ok") is False:
         failure = "上游报告采集失败。"
+    if type(data.get("stale", False)) is not bool or type(data.get("ok", True)) is not bool:
+        warning = "无法核对上游的状态标记。"
     envelope_until = None
     if "_envelope" in data:
         meta = data["_envelope"]
@@ -183,7 +192,7 @@ def _search_now(doc, at):
                 status = "future"
             elif src["stale"] or at-stamp > src["ttl"]*1000:
                 status = "stale"
-        sources.append(dict(src, status=status))
+        sources.append(dict(name=src["name"], status=status, at=stamp, items=src["items"], fails=src["fails"]))
     return dict(doc, sources=sources)
 
 
@@ -192,6 +201,7 @@ def _row(key, doc, at, seen):
     stamp = doc.get("at")
     state, reason = "current", ""
     valid = doc.get("valid")
+    cycle = doc.get("cycle") if key == "loop" else None
     search = _search_now(doc.get("search"), at)
     if doc.get("missing"):
         state = "interrupted" if seen else "missing"
@@ -200,7 +210,7 @@ def _row(key, doc, at, seen):
         state, reason = "invalid", "请核对文件内容、大小和本人读取权限。"
     elif doc["failure"]:
         state, reason = "failed", doc["failure"]
-    elif stamp is not None and stamp>at or valid and valid[0]>at:
+    elif (stamp and stamp>at) or (valid and valid[0]>at) or (cycle and cycle>at):
         state, reason = "future", "记录时间晚于本机时间，请核对时钟。"
     elif doc["stale"] or valid and valid[1]<at:
         state, reason = "stale", "上游标记为过期或已超过有效期。"
@@ -213,7 +223,7 @@ def _row(key, doc, at, seen):
     elif search and any(src["status"] not in ("ok","nochange") for src in search["sources"]):
         state, reason = "warning", "部分搜查源的状态需要核对。"
     active = dict(key=key, name=title, state=state, at=stamp, reason=reason, note=doc.get("note",""),
-                  cycle=doc.get("cycle") if key=="loop" else None)
+                  cycle=cycle)
     return active, search
 
 
@@ -265,9 +275,10 @@ class _Watch:
             info = source_directory(root).stat()
         except (LegacyInvalid, OSError):
             service.check()
-            if self.scope and self.scope[0] == root:
+            watching = bool(self.seen and self.scope and self.scope[0] == root)
+            if watching:
                 self._transition("root","快照目录","interrupted",now())
-            return dict(readAt=now(), watching=True, rows=[], checks=[], search=None, history=[],
+            return dict(readAt=now(), watching=watching, rows=[], checks=[], search=None, history=[],
                         error="无法核对快照目录，请检查目录是否仍存在且仅限本人读取。")
         scope = (root, info.st_dev, info.st_ino)
         previous = self.cache if scope == self.scope else {}

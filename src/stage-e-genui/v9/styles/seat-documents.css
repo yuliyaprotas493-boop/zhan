@@ -1,0 +1,10 @@
+.mv9-app .seat-documents {min-width:0; font-size:14px; overflow-wrap:anywhere;}
+.mv9-app .seat-documents .sd-fields {display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+.mv9-app .seat-documents :is(select,textarea) {
+  width:100%; min-width:0; box-sizing:border-box; min-height:44px; margin:5px 0; padding:9px;
+  border:0; border-radius:12px; color:var(--text-primary); background:var(--bg-subtle); font:inherit; font-size:16px;
+}
+.mv9-app .seat-documents pre {max-height:30vh; overflow:auto; white-space:pre-wrap; font:inherit;}
+.mv9-app .seat-documents summary {cursor:pointer; line-height:44px; color:var(--org-link);}
+.mv9-app .seat-documents .sd-history {width:100%; text-align:start; min-height:48px; color:var(--text-primary);}
+.mv9-app .seat-documents small {display:block; color:var(--text-secondary); font-size:13px;}

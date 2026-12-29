@@ -87,6 +87,8 @@ export function DeskTools({m,search}:Props) {
     run:()=>{o.setLane("BOT");o.setQuery("");go("global");}});
   if (m.personalSpace && o.enabled) shortcuts.push(
     {name:"同区文件",tags:"收件箱 转交 文件互发 下载",run:()=>write("transfers")},
+    {name:"发件箱",tags:"投递记录 历史记录 送达 待核对 未确认 断线 重试",run:()=>o.setPanel("history")},
+    {name:"旧版目标与独审",tags:"Orca 交付 附件 预览 审查 回执",run:()=>go("deliverables")},
     {name:"频道任务",tags:"频道任务树 频道工作台 channel_tasks 频道待办 任务处置卡 异常处置",run:()=>tasks("清单")},
     {name:"上下文水位",tags:"上下文占用 整理话题 自动压缩",run:()=>o.setPanel("history")},
     {name:"额度与费用",tags:"额度 账单 余额 消费 金额 成本 渠道",run:()=>write("activity")},

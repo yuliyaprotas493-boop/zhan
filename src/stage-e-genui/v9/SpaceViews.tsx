@@ -6,6 +6,7 @@ import { DecisionBody } from "./DecisionBody";
 import { TaskNavigator } from "./TaskNavigator";
 import { ChannelDesk } from "./ChannelDesk.tsx";
 import { RoomContext } from "./RoomContext.tsx";
+import { OrcaEvidence } from "./OrcaEvidence";
 import { deliveryStages, progressLine } from "./orderProgress";
 import { OrganizationHome } from "./OrganizationHome";
 import { TodoLink } from "./RoomTodos";
@@ -182,14 +183,15 @@ export function SpaceViews({ m }: { m: MuseV9Model }) {
           </div>
         ) : m.space === "deliverables" || m.space === "global" ? (
           <div className="view-panel is-active">
-            {m.personalSpace && !m.deliverables.length && <article className="card">
-              <h3 className="card-title">还没有可查看的成果</h3>
-              <p className="card-desc">个人空间只记录和讨论想法。这里没有工程授权，保存想法不会启动任务或生成交付成果。</p>
+            {m.personalSpace && m.space==="deliverables" && <OrcaEvidence read={m.org.evidence}/>}
+            {m.personalSpace && !m.deliverables.length && <section>
+              <h3 className="card-title">本空间还没有工程成果</h3>
+              <p className="card-desc">聊天和保存想法不会自动启动工程。已有旧版目标的，可在上方核对授权导出的副本。</p>
               <button type="button" className="btn-touch btn-ghost" onClick={() => {
                 m.setSpace("decisions");
                 m.setExpandedId(null);
               }}>回到全部想法</button>
-            </article>}
+            </section>}
             {m.space === "deliverables" && m.adapted.isLiveBackend && (m.approved || m.development) &&
               (!m.deliverables.length ? <article className="card">
                 <h3 className="card-title">当前没有可查看的成果</h3>

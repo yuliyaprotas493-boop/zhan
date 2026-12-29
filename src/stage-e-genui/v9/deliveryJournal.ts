@@ -1,0 +1,151 @@
+import type {Post} from "./conversationClient";
+
+// The server's session key never enters IndexedDB. The database contains only
+// authenticated ciphertext, opaque request slots, and a short-lived version.
+export type DeliveryScope = {key:CryptoKey; box:string};
+export type Phase = "queued" | "sending" | "delivered" | "failed" | "dead";
+export type Outgoing = {
+  post:Post; phase:Phase; created:number; changed:number; attempt:number; due:number;
+};
+export type Ticket = Outgoing & {stamp:string};
+type Sealed = {id:string; stamp:string; touched:number; iv:Uint8Array<ArrayBuffer>; encrypted:ArrayBuffer};
+const name = "zhan.v9.delivery.v1";
+const table = "messages";
+const encoder = new TextEncoder();
+const aliveFor = 12*3600*1000;
+const slot = (box:string,room:string) => box+"."+room;
+const range = (box:string) => IDBKeyRange.bound(box+".", box+".\uffff");
+const stamp = () => crypto.randomUUID();
+
+export const phaseText:Record<Phase,string> = {
+  queued:"等待投递", sending:"正在投递", delivered:"已送达", failed:"送达待核", dead:"已停止尝试"
+};
+export const phaseNote:Record<Phase,string> = {
+  queued:"已加密保存在此浏览器，恢复连接后按顺序投递。",
+  sending:"正在等待本机服务确认，请勿重复发送。",
+  delivered:"本机话题已登记。模型回复和成员已读需另行核对。",
+  failed:"还没拿到送达回执，只查原请求，不会自动重发。",
+  dead:"连接检查已达上限，消息尚未发出。可重新排队或取回草稿。"
+};
+
+export class Changed extends Error {}
+export const isPending = (entry:Outgoing) => entry.phase!=="delivered";
+
+export function transition(previous:Outgoing, next:Phase, now=Date.now()):Outgoing {
+  const allowed:Record<Phase,Phase[]>={
+    queued:["sending","queued","dead","delivered"],
+    sending:["delivered","failed"], failed:["delivered"], dead:["queued","delivered"], delivered:[]
+  };
+  if (!allowed[previous.phase].includes(next)) throw new Changed();
+  const attempt=previous.phase==="dead" ? 0 :
+    previous.attempt+Number(previous.phase==="queued" && (next==="queued" || next==="dead"));
+  // A failed *connection check* is known not to have sent any message. After an
+  // attempted POST only lookup or explicit reconciliation is permitted.
+  const phase=next==="queued" && attempt>=4 ? "dead" : next;
+  const due=phase==="queued" ? now+([0,2000,6000,15000][attempt] ?? 0) :
+    phase==="sending" ? now+30000 : phase==="failed" ? now+45000 : 0;
+  const {room,requestId,mode,kind,title,people,revision}=previous.post;
+  const post = phase==="delivered" ? {room,requestId,mode,kind,title,people,revision,text:"",to:null,quote:null} : previous.post;
+  return {post,phase,created:previous.created,changed:now,attempt,due};
+}
+
+function open():Promise<IDBDatabase> {
+  return new Promise((resolve,reject)=>{
+    const req=indexedDB.open(name,1);
+    req.onupgradeneeded=()=>req.result.createObjectStore(table,{keyPath:"id"});
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+}
+
+function transaction<T>(db:IDBDatabase, mode:IDBTransactionMode,
+                        run:(store:IDBObjectStore,done:(result:T)=>void,conflict:()=>void)=>void) {
+  return new Promise<T>((resolve,reject)=>{
+    const txn=db.transaction(table,mode,{durability:mode==="readwrite" ? "strict" : "default"});
+    let out:T, stale=false;
+    txn.oncomplete=()=>resolve(out);
+    txn.onabort=()=>reject(stale ? new Changed() : txn.error);
+    run(txn.objectStore(table),result=>{out=result;},()=>{stale=true;txn.abort();});
+  });
+}
+
+const aad=(id:string,version:string)=>encoder.encode(name+"\n"+id+"\n"+version);
+async function unseal(scope:DeliveryScope, row:Sealed):Promise<Ticket> {
+  const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:row.iv,additionalData:aad(row.id,row.stamp)},
+    scope.key,row.encrypted);
+  const item:Outgoing=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(plain));
+  if (!Object.hasOwn(phaseText,item.phase) || row.id!==slot(scope.box,item.post.room)) throw new Changed();
+  return {...item,stamp:row.stamp};
+}
+
+export async function records(scope:DeliveryScope):Promise<Ticket[]> {
+  const db=await open();
+  try {
+    const sealed=await transaction<Sealed[]>(db,"readonly",(store,done)=>{
+      const req=store.getAll(range(scope.box));
+      req.onsuccess=()=>done(req.result);
+    });
+    const items=await Promise.all(sealed.map(row=>unseal(scope,row)));
+    return items.sort((a,b)=>a.created-b.created);
+  } finally { db.close(); }
+}
+
+export async function writeTicket(scope:DeliveryScope, item:Outgoing, prior?:Ticket):Promise<Ticket> {
+  const id=slot(scope.box,item.post.room);
+  const version=stamp(), iv=crypto.getRandomValues(new Uint8Array(12));
+  const encrypted=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:aad(id,version)},
+    scope.key,encoder.encode(JSON.stringify(item)));
+  const db=await open();
+  try {
+    // Compare and swap in a single read-write transaction, across tabs as well.
+    await transaction<void>(db,"readwrite",(store,done,conflict)=>{
+      const req=store.get(id);
+      req.onsuccess=()=>{
+        if (req.result?.stamp!==prior?.stamp) return conflict();
+        store.put({id,iv,encrypted,stamp:version,touched:item.changed});
+        done();
+      };
+    });
+    return {...item,stamp:version};
+  } finally { db.close(); }
+}
+
+export async function releaseTicket(scope:DeliveryScope, previous:Ticket) {
+  const db=await open();
+  try {
+    await transaction<void>(db,"readwrite",(store,done,conflict)=>{
+      const req=store.get(slot(scope.box,previous.post.room));
+      req.onsuccess=()=>{
+        if (!req.result) return done();
+        if (req.result.stamp!==previous.stamp) return conflict();
+        store.delete(req.result.id); done();
+      };
+    });
+  } finally { db.close(); }
+}
+
+export async function discardScope(box:string) {
+  const db=await open();
+  try {
+    await transaction<void>(db,"readwrite",(store,done)=>{
+      store.delete(range(box)); done();
+    });
+  } finally { db.close(); }
+}
+
+export async function pruneExpired(scope:DeliveryScope) {
+  const db=await open();
+  try {
+    const cutoff=Date.now()-aliveFor;
+    await transaction<void>(db,"readwrite",(store,done)=>{
+      const req=store.openCursor();
+      req.onsuccess=()=>{
+        const current=req.result;
+        if (!current) return done();
+        const row:Sealed=current.value;
+        if (!row.id.startsWith(scope.box+".") && row.touched<cutoff) current.delete();
+        current.continue();
+      };
+    });
+  } finally { db.close(); }
+}

@@ -1,0 +1,7 @@
+.mv9-app .orca-evidence {min-width:0; font-size:14px; overflow-wrap:anywhere; line-height:1.65;}
+.mv9-app .orca-evidence ol {padding-inline-start:1.5em; margin:0;}
+.mv9-app .orca-evidence li {border-bottom:1px solid var(--border-hairline); padding:10px 0;}
+.mv9-app .orca-evidence summary {cursor:pointer; color:var(--org-link); padding:10px 0;}
+.mv9-app .orca-evidence code {white-space:normal; font-size:12px;}
+.mv9-app .orca-evidence img {display:block; max-width:100%; max-height:60vh; object-fit:contain;}
+.mv9-app .orca-evidence pre {white-space:pre-wrap; max-height:50vh; overflow:auto; font:inherit;}

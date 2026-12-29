@@ -1,5 +1,6 @@
 import { stageERequest } from "../stageEClient";
 import type { Department, Member } from "./membersClient";
+import type { DocumentRef } from "./seatDocuments";
 
 export type Kind = "direct" | "group" | "swarm";
 export type ReplyMode = "ask" | "named" | "each" | "relay" | "brief" | "note" | "lookup";
@@ -7,7 +8,7 @@ type Job = {actor:string; state:"queued"|"running"|"answered"|"unknown"|"cancell
 export type Reply = Job & {name:string; job:number; model:string; at:number|null; text?:string;unread?:boolean;
   assignment?:string; sameAs?:string; overLength?:string; conflicts?:string[];
   contextMeter?:{window:number; included:number; required:number; shortened:number; omitted:number;
-    preferenceUsed?:boolean;excerptUsed?:boolean;replaced?:number};
+    preferenceUsed?:boolean;excerptUsed?:boolean;replaced?:number;documentUsed?:boolean;document?:string;documentRevision?:number};
   totals?:{calculation:string;note:string;attention:boolean;scope?:"final"};
   prompt?:number; completion?:number; elapsedMs?:number; threads?:number};
 export type Quote = {turn:string; actor:string; name:string; text:string};
@@ -34,7 +35,7 @@ export type Hit = {room:string; turn:number; at:number; author:string; excerpt:s
 export type Matches = {hits:Hit[];next:number|null};
 type Transcript = {room:string; turns:Turn[]; usage:Usage};
 export type Post = Omit<Topic,"id"> & {room:string; requestId:string; mode:ReplyMode; text:string; connection?:string; lead?:string;
-  to:string|string[]|null; quote:Pick<Quote,"turn"|"actor">|null;origin?:Origin;planOnly?:true};
+  to:string|string[]|null; quote:Pick<Quote,"turn"|"actor">|null;origin?:Origin;planOnly?:true;document?:DocumentRef};
 
 export const active = (job: Job) => job.state === "queued" || job.state === "running";
 export const available = (person:Member) => ["candidate", "active"].includes(person.status);
@@ -52,7 +53,7 @@ export class ConversationError extends Error {
   constructor(message:string, readonly denied=false, readonly uncertain=false) { super(message); }
 }
 
-export type RoomTool = "templates"|"activity"|"device"|"skills"|"marks"|"board"|"seen"|"preferences"|"transfers"|"routines"|"funding"|"context"|"sources";
+export type RoomTool = "templates"|"activity"|"device"|"skills"|"marks"|"board"|"seen"|"preferences"|"transfers"|"routines"|"funding"|"context"|"sources"|"documents"|"handoffs"|"evidence"|"audit";
 export function conversationClient(token: () => string) {
   async function read<T>(suffix:string, body?:Post|LabelUpdate|{requestId:string}|{room:string;title:string;people:string[]}|
     Pick<Department,"groupKey"|"people">|{goal:string;actor:string}):Promise<T> {
@@ -101,7 +102,24 @@ export function conversationClient(token: () => string) {
     work: (goal:string,actor:string) => read<Summary & Transcript>("/work",{goal,actor}),
     view: (room:string) => read<Summary & Transcript>("/view/"+encodeURIComponent(room)),
     open: (room:string, before?:number) => read<Transcript>("/"+encodeURIComponent(room)+(before ? "/"+before : "")),
-    post: (body:Post) => read<Summary & Transcript>("",body),
+    async registered(post:Post) {
+      const r=await stageERequest("/api/stage-e/dialogue/request/"+encodeURIComponent(post.requestId),token(),undefined,6000);
+      const body=r.body;
+      if (r.status!==200 || body?.version!==1 || body.actionAllowed!==false)
+        throw new ConversationError("未能核对原请求。",r.status===401 || r.status===403);
+      if (body.room===null && body.turn===null) return false;
+      if (body.room===post.room && body.turn===post.revision+1) return true;
+      throw new ConversationError("这条回执与话题信息不一致。");
+    },
+    async post(body:Post) {
+      const result=await read<Summary & Transcript & {receipt?:{room:string;requestId:string;turn:number}}>("",body);
+      const registered=result.receipt;
+      if (result.room!==body.room || (registered ?
+          registered.requestId!==body.requestId || registered.room!==body.room || registered.turn!==body.revision+1 :
+          !result.turns.some(item=>item.id===body.requestId && item.turn===body.revision+1)))
+        throw new ConversationError("回执尚未核实，请核对原话题。",false,true);
+      return result;
+    },
     stop: (requestId:string) => read<Summary>("/stop",{requestId}),
   };
 }

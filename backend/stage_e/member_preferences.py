@@ -8,6 +8,15 @@ _EDITABLE = ("active", "candidate")
 _CHANGED = "档案已有更新，请核对最新版本再保存。"
 
 
+def _setup(db):
+    db.execute("""CREATE TABLE IF NOT EXISTS member_preferences (
+        actor TEXT NOT NULL, revision INTEGER NOT NULL, request TEXT UNIQUE NOT NULL,
+        binding TEXT NOT NULL, at INTEGER NOT NULL, author TEXT NOT NULL, field TEXT NOT NULL,
+        text TEXT NOT NULL, source INTEGER, PRIMARY KEY(actor,revision))""")
+    db.execute("""CREATE INDEX IF NOT EXISTS preference_field
+                  ON member_preferences(actor,field,revision DESC)""")
+
+
 def _exists(db):
     return db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='member_preferences'").fetchone()
 
@@ -49,7 +58,7 @@ def _validate(body):
           all(c.isprintable() or c in "\r\n\t\u3000\u200d" for c in text), f"请使用最多 {limit} 字的普通文字。")
 
 
-def _save(db, actor, body, version, revision):
+def _save(db, actor, body, version, revision, *, preserve=False):
     request = body["requestId"]
     prior = db.execute("SELECT binding FROM member_preferences WHERE request=?", (request,)).fetchone()
     if prior:
@@ -65,7 +74,7 @@ def _save(db, actor, body, version, revision):
         field, text = entry
     else:
         field = change["field"]
-        text = change["text"] if change["text"].strip() else ""
+        text = change["text"] if preserve or change["text"].strip() else ""
     check(text != _latest(db, actor, field), "当前内容已相同，无需重复保存。")
     db.execute("""INSERT INTO member_preferences(actor,revision,request,binding,at,author,field,text,source)
                   VALUES(?,?,?,?,?,'owner',?,?,?)""", (actor, revision+1, request, digest(body), now(), field, text, source))
@@ -100,12 +109,7 @@ def handle(service, body):
 
     with book._db(write=write) as db:
         if write:
-            db.execute("""CREATE TABLE IF NOT EXISTS member_preferences (
-                actor TEXT NOT NULL, revision INTEGER NOT NULL, request TEXT UNIQUE NOT NULL,
-                binding TEXT NOT NULL, at INTEGER NOT NULL, author TEXT NOT NULL, field TEXT NOT NULL,
-                text TEXT NOT NULL, source INTEGER, PRIMARY KEY(actor,revision))""")
-            db.execute("""CREATE INDEX IF NOT EXISTS preference_field
-                          ON member_preferences(actor,field,revision DESC)""")
+            _setup(db)
         revision, current, history, cursor = 0, dict.fromkeys(_LIMITS, ""), [], None
         if write or _exists(db):
             revision = db.execute("SELECT max(revision) FROM member_preferences WHERE actor=?", (actor,)).fetchone()[0] or 0

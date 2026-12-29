@@ -7,6 +7,7 @@ import type { MuseV9Model } from "./shellModel";
 import type { Department, Member } from "./membersClient";
 import { pendingSwarm } from "./useOrganization";
 import { RoomContext } from "./RoomContext.tsx";
+import { isPending, phaseText, phaseNote, type Ticket } from "./deliveryJournal";
 import { RoomBoard, BoardTabs } from "./RoomBoard";
 import { teamOrder } from "./roomRecipients";
 import { RoomTodos } from "./RoomTodos";
@@ -217,6 +218,38 @@ function TopicChoices({m,room}:Props & {room:Room}) {
   </section>;
 }
 
+function DeliveryLog({m}:Props) {
+  const o=m.org;
+  const rows=o.delivery.entries.slice().sort((a,b)=>Number(isPending(b))-Number(isPending(a)) || b.changed-a.changed);
+  const waiting=rows.filter(isPending).length;
+  function visit(t:Ticket) {
+    const room=o.rooms.find(r=>r.id===t.post.room);
+    if (isPending(t)) o.selectPending(t.post);
+    else if (room) {o.select(room);o.setPanel(undefined);}
+    else {o.refreshNow();return;}
+    m.enterAiBook(m.space);
+  }
+  return <details className="room-context org-delivery">
+    <summary>发件箱{waiting ? " · "+waiting+" 条待处理" : ""}</summary>
+    <p className="org-hint">每个话题保留最近一笔，只在此浏览器本次工作台会话中有效。已送达表示本机已登记，回复请到话题查看。</p>
+    {o.delivery.problem && <p role="status">{o.delivery.problem}</p>}
+    {!rows.length && !o.delivery.problem && <p className="org-hint">暂时没有投递记录。</p>}
+    {rows.map(t=><div key={t.post.requestId} className="rc-record">
+      <button type="button" className="org-forward" onClick={()=>visit(t)}>
+        <span><bdi>{o.itemLabel(t.post)}</bdi></span><small>{phaseText[t.phase]} · {new Date(t.changed).toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"})}</small><Icon name="chevron"/>
+      </button>
+      {isPending(t) && <>
+        <p>{phaseNote[t.phase]}</p>
+        <div className="rc-actions">
+          {t.phase==="dead" && <button type="button" disabled={o.busy} onClick={()=>void o.delivery.retry(t)}>重新排队</button>}
+          <button type="button" onClick={()=>visit(t)}>查看原消息</button>
+        </div>
+      </>}
+    </div>)}
+    <div className="rc-actions"><button type="button" onClick={o.delivery.check}>刷新投递记录</button></div>
+  </details>;
+}
+
 function History({m}:Props) {
   const o = m.org;
   const [q,search] = useState("");
@@ -231,7 +264,7 @@ function History({m}:Props) {
     && (b.draft.text || b.draft.page || b.draft.origin) && matches(titleOf(b.topic,o.bots)+(b.draft.origin ? "另聊" : "")));
   return <><input className="org-field" type="search" placeholder="搜索姓名、话题或最近一句" aria-label="查找历史"
     value={q} onChange={e => search(e.target.value)}/>
-    {m.personalSpace && !q && !archived && <RoomContext m={m}/>}
+    {m.personalSpace && !q && !archived && <><DeliveryLog m={m}/><RoomContext m={m}/></>}
     {(archived || o.rooms.some(r=>r.archived)) && <div className="org-heading">
       <h3>{archived ? "已归档" : "最近话题"}</h3>
       <button type="button" onClick={()=>{choose(!archived);only("all");}}>{archived ? "回到最近" : "查看归档"}</button>
