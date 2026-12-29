@@ -21,6 +21,36 @@ class DialogueInference(TestCase):
     def call(self, **kw):
         return answer("test-root", **{**self.args, **kw})
 
+    def test_answer_depth_keeps_question_and_accepted_excerpt(self):
+        from .dialogue_inference import _request
+        facts = dict(name="甲", text="放假前交付。", turn=1)
+        excerpt = dict(rounds=[dict(turn=1, lines=[dict(**facts, clipped=False)])])
+        args = (local.FINGERPRINT, self.args["bot"], "能否按时交？", [facts], "")
+        base = _request(*args, excerpt=excerpt, preference="先列条件。")
+        meter = {}
+        req = _request(*args, excerpt=excerpt, preference="先列条件。", meter=meter, answer_depth="detailed")
+        self.assertTrue(meter["answerDepthUsed"] and meter["excerptUsed"] and meter["preferenceUsed"])
+        self.assertIn("展开说明", req["prompt"])
+        self.assertIn("本话题旧对话摘录", req["prompt"])
+        self.assertEqual(req["prompt"].count(facts["text"]), 1)
+        self.assertGreater(req["prompt"].index(args[2]), req["prompt"].index("展开说明"))
+        with mock.patch.object(local, "CONTEXT", len(base["prompt"].encode())+320+16):
+            fallback = _request(*args, excerpt=excerpt, preference="先列条件。", meter=meter, answer_depth="detailed")
+            self.assertEqual(fallback["prompt"], base["prompt"])
+            self.assertFalse(meter["answerDepthUsed"])
+            self.assertEqual(meter["answerDepthSkip"], "space")
+
+    def test_explicit_answer_instructions_override_depth(self):
+        from .dialogue_inference import _request
+        for text in ("只回答价格", "请在10字以内告诉我", "详细解释理由。"):
+            meter = {}
+            args = (local.FINGERPRINT, self.args["bot"], text, [], "")
+            self.assertEqual(_request(*args), _request(*args, answer_depth="brief", meter=meter))
+            self.assertEqual(meter["answerDepthSkip"], "instruction")
+            self.assertFalse(meter["answerDepthUsed"])
+        with self.assertRaises(ValueError):
+            _request(*args, answer_depth="arbitrary")
+
     def test_current_user_text_after_optional_memory(self):
         from .dialogue_inference import _request
         prior="先买设备。"

@@ -50,7 +50,7 @@ export function MemberConversations({m,id}:Props) {
     {role?.incumbent && <p>现任{role.name}</p>}
     <p>{pending.length ? "正在回复 "+running+" 条，排队 "+(pending.length-running)+" 条。" :
       !available(person) ? "该成员暂不接受新提问。" :
-      o.usage?.model ? "可用 "+o.usage.model+" 在本机提供建议。" : "可先记笔记，连接本机模型后再咨询。"}</p>
+      o.usage?.model ? "共用本机模型 "+o.usage.model+(o.usage.remaining>0 ? "。" : "，当前没有可用次数。") : "可先记笔记，连接本机模型后再咨询。"}</p>
     <div className="member-actions">
       <button type="button" aria-expanded={stats} onClick={()=>display(!stats)}>近七天用量</button>
       {o.current && <button type="button" onClick={()=>{

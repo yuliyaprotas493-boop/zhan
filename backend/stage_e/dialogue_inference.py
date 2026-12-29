@@ -34,7 +34,7 @@ def _field(value, limit):
 
 
 def _request(fingerprint, bot, text, history, context, assignment="", *, meter=None, preference="",
-             excerpt=None, document=None, lesson=None):
+             excerpt=None, document=None, lesson=None, answer_depth="auto"):
     # Serialize just the public role and attributed turns. Never include record identifiers.
     if type(context) is not str or type(history) is not list:
         raise ValueError("invalid dialogue context")
@@ -44,10 +44,10 @@ def _request(fingerprint, bot, text, history, context, assignment="", *, meter=N
     # Display names, questions, files, quotes and peer replies stay in user data.
     if assignment and assignment not in SPECIALTIES.values() and assignment != LEAD:
         raise ValueError("invalid discussion duty")
-    system = _SYSTEM
-    if history or excerpt or preference or document or lesson:
-        system += ("最后一项是用户本次提问，以其中的事实和要求为准。"
-                   "先前的建议已不适用时重新判断，别照搬。已经免费提供的资源不必再购买。")
+    system = ""
+    context_note = ("最后一项是用户本次提问，以其中的事实和要求为准。"
+                    "先前的建议已不适用时重新判断，别照搬。已经免费提供的资源不必再购买。")
+    base_keys = set(data)
     if assignment:
         system += "这次的专责是" + assignment + "遵守用户的具体要求。"
     unit = requested_unit(text)
@@ -78,7 +78,9 @@ def _request(fingerprint, bot, text, history, context, assignment="", *, meter=N
         ordered["用户本次提问"] = ordered.pop("用户本次提问")
         user = json.dumps(ordered, ensure_ascii=False, separators=(",", ":"))
         user = user.replace("<|", r"\u003c|").replace("|>", r"|\u003e")
-        return local.request(system, user, _SCHEMA, _OUTPUT, engine=fingerprint)
+        # An omitted reference must not change even the system text or its digest.
+        note = context_note if ordered["前文"] or ordered.keys() != base_keys else ""
+        return local.request(_SYSTEM + note + system, user, _SCHEMA, _OUTPUT, engine=fingerprint)
 
     # The current round and an explicit quotation are mandatory. Never drop
     # another participant's answer to make space for old history. Reject overlong
@@ -154,17 +156,38 @@ def _request(fingerprint, bot, text, history, context, assignment="", *, meter=N
                      shortened=shortened, omitted=len(history)-kept)
     if excerpt:
         from .room_context import fit_excerpt
-        req = fit_excerpt(data, build, req, excerpt, kept, _OUTPUT, local.CONTEXT, meter, history)
+        req = fit_excerpt(data, build, req, excerpt, kept, _OUTPUT, local.CONTEXT, meter, history,
+                          retain=answer_depth != "auto")
+    if answer_depth != "auto":
+        styles = {"brief": "简洁，先说结论，保留必要条件。",
+                  "detailed": "展开说明关键依据、限制和下一步。"}
+        if answer_depth not in styles:
+            raise ValueError("invalid answer depth")
+        explicit = bool(limit or re.search(
+            r"[0-9一二三四五六七八九零两十百千〇]+\s*个?字(?!节)|只(?:回答|说|写|给|要|列|输出|返回|用|需|答)|一句话|简(?:答|明|洁|短|述|要)|详细|展开(?:说|讲|分析)|不(?:必|要)解释|直接给", text))
+        used = False
+        if not explicit:
+            # A style hint is last in priority. Keep all accepted inputs and the same output cap.
+            data["回答偏好（本次要求优先）"] = styles[answer_depth]
+            candidate = build()
+            if len(candidate["prompt"].encode()) + _OUTPUT + 16 <= local.CONTEXT:
+                req = candidate
+                used = True
+        if meter is not None:
+            meter.update(answerDepth=answer_depth, answerDepthUsed=used)
+            if not used:
+                meter["answerDepthSkip"] = "instruction" if explicit else "space"
     return req
 
 
 def answer(root, *, fingerprint: str, bot: dict, text: str, history: list, context: str, current,
-           threads=1, assignment="", preference="", excerpt=None, document=None, lesson=None) -> dict:
+           threads=1, assignment="", preference="", excerpt=None, document=None, lesson=None,
+           answer_depth="auto") -> dict:
     if current() is not True:
         raise local.InferenceStopped(local.StopReason.AUTHORITY)
     meter = {}
     req = _request(fingerprint, bot, text, history, context, assignment, meter=meter, preference=preference,
-                   excerpt=excerpt, document=document, lesson=lesson)
+                   excerpt=excerpt, document=document, lesson=lesson, answer_depth=answer_depth)
     from .room_handoffs import receipt
     handoff = receipt(req, history, bot)
     result = local.generate(root, req, current=current, threads=threads)

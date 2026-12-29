@@ -411,8 +411,11 @@ class Dialogue:
             personal = getattr(self.host, "personal_space", False) is True
             context = _context(db, room, key, number, person, personal=personal)
             if personal:
-                from .member_preferences import guidance
+                from .member_preferences import answer_depth, guidance
                 from .seat_documents import material
+                depth = answer_depth(db, person)
+                if depth != "auto":
+                    context["answer_depth"] = depth
                 style = guidance(db, person)
                 if style:
                     context["preference"] = style

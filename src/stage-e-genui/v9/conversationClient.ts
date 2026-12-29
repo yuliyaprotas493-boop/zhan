@@ -9,6 +9,7 @@ type Job = {actor:string; state:"queued"|"running"|"answered"|"unknown"|"cancell
 export type Reply = Job & {name:string; job:number; model:string; at:number|null; text?:string;unread?:boolean;
   assignment?:string; sameAs?:string; overLength?:string; conflicts?:string[];
   contextMeter?:{window:number; included:number; required:number; shortened:number; omitted:number;
+    answerDepth?:"brief"|"detailed";answerDepthUsed?:boolean;answerDepthSkip?:"instruction"|"space";
     preferenceUsed?:boolean;lessonUsed?:boolean;excerptUsed?:boolean;replaced?:number;documentUsed?:boolean;document?:string;documentRevision?:number};
   totals?:{calculation:string;note:string;attention:boolean;scope?:"final"};
   prompt?:number; completion?:number; elapsedMs?:number; threads?:number};

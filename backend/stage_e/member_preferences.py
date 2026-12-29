@@ -3,6 +3,8 @@ from batch2_protocol import Refusal, digest
 from .dialogue_store import check, identifier, now
 
 _LIMITS = {"instruction": 240, "note": 2000}
+_DEPTHS = ("auto", "brief", "detailed")
+_DEFAULTS = dict.fromkeys(_LIMITS, "") | {"answerDepth": "auto"}
 _PAGE = 8
 _EDITABLE = ("active", "candidate")
 _CHANGED = "档案已有更新，请核对最新版本再保存。"
@@ -24,7 +26,7 @@ def _exists(db):
 def _latest(db, actor, field):
     row = db.execute("""SELECT text FROM member_preferences WHERE actor=? AND field=?
                         ORDER BY revision DESC LIMIT 1""", (actor, field)).fetchone()
-    return row[0] if row else ""
+    return row[0] if row else _DEFAULTS.get(field, "")
 
 
 def guidance(db, person):
@@ -33,6 +35,14 @@ def guidance(db, person):
         return ""
     # Deliberately never select notes, old versions or another seat holder's preferences.
     return _latest(db, person["id"], "instruction")[:_LIMITS["instruction"]]
+
+
+def answer_depth(db, person):
+    """Optional reply style only. Never forward free text as a model setting."""
+    if person.get("status") not in _EDITABLE or not _exists(db):
+        return "auto"
+    depth = _latest(db, person["id"], "answerDepth")
+    return depth if depth in _DEPTHS else "auto"
 
 
 def _positive(n):
@@ -51,7 +61,10 @@ def _validate(body):
     if "restore" in change:
         check(set(change) == {"restore"} and _positive(change["restore"]))
         return
-    check(set(change) == {"field", "text"} and isinstance(change["field"], str) and change["field"] in _LIMITS)
+    check(set(change) == {"field", "text"} and isinstance(change["field"], str) and change["field"] in _DEFAULTS)
+    if change["field"] == "answerDepth":
+        check(change["text"] in _DEPTHS, "请选择按需、简洁或详细。")
+        return
     limit = _LIMITS[change["field"]]
     text = change["text"]
     check(isinstance(text, str) and len(text) <= limit and
@@ -72,6 +85,8 @@ def _save(db, actor, body, version, revision, *, preserve=False):
                            (actor, source)).fetchone()
         check(entry, "找不到这个版本，请刷新核对。")
         field, text = entry
+        if field == "answerDepth":
+            check(text in _DEPTHS, "这个版本的回答深度无法核对。")
     else:
         field = change["field"]
         text = change["text"] if preserve or change["text"].strip() else ""
@@ -87,7 +102,8 @@ def _history(db, actor, before):
          AND prev.revision<p.revision ORDER BY prev.revision DESC LIMIT 1)
         FROM member_preferences p WHERE actor=? AND revision<? ORDER BY revision DESC LIMIT ?""",
         (actor, before, _PAGE+1)).fetchall()
-    return [dict(revision=n, at=at, author=author, field=field, text=text, source=source, previous=old or "")
+    return [dict(revision=n, at=at, author=author, field=field, text=text, source=source,
+                 previous=old if old is not None else _DEFAULTS[field])
             for n,at,author,field,text,source,old in rows[:_PAGE]], rows[_PAGE-1][0] if len(rows)>_PAGE else None
 
 
@@ -110,14 +126,18 @@ def handle(service, body):
     with book._db(write=write) as db:
         if write:
             _setup(db)
-        revision, current, history, cursor = 0, dict.fromkeys(_LIMITS, ""), [], None
+        revision, current, history, cursor = 0, _DEFAULTS.copy(), [], None
         if write or _exists(db):
             revision = db.execute("SELECT max(revision) FROM member_preferences WHERE actor=?", (actor,)).fetchone()[0] or 0
             if write:
                 revision = _save(db, actor, body, stamp(revision), revision)
-            current = {field: _latest(db, actor, field) for field in _LIMITS}
+            current = {field: _latest(db, actor, field) for field in _DEFAULTS}
             history, cursor = _history(db, actor, body.get("before", revision+1))
         if write:
             check(service.profiles().get(actor) == person, "成员状态已变化，请刷新核对。")
-        return dict(version=1, actionAllowed=False, actor=actor, revision=revision, stamp=stamp(revision),
+        # The dialogue service owns one verified engine and a shared reservation budget.
+        # Inspect the current grant only. Opening a profile never starts or probes an engine.
+        engine = dict(primary=service.available, enabled=bool(service.model), backup=None,
+                      remaining=service._usage(db)["remaining"] if service.model else 0)
+        return dict(version=1, actionAllowed=False, actor=actor, revision=revision, stamp=stamp(revision), engine=engine,
                     editable=editable, current=current, history=history, next=cursor)

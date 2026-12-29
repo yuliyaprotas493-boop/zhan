@@ -106,6 +106,17 @@ class Audit(TestCase):
             self.assertEqual(sum("取自版本 1" in r["detail"] for r in rows),2)
             self.assertTrue(all(r["actor"]==member and r["source"]=="journal" for r in rows))
 
+    def test_depth_audit_records_only_member_and_versions(self):
+        view = self.call("/preferences",dict(actor=self.a))
+        for change in (dict(field="answerDepth",text="brief"),dict(field="answerDepth",text="detailed"),dict(restore=1)):
+            view = self.call("/preferences",dict(actor=self.a,version=view["stamp"],requestId=uid(),change=change))
+        rows = self.rows(kind="memory",actor=self.a)
+        self.assertEqual([r["title"] for r in rows],["恢复回答深度","更新回答深度","首次保存回答深度"])
+        self.assertIn("取自版本 1",rows[0]["detail"])
+        self.assertNotIn("brief",str(rows))
+        self.assertNotIn("detailed",str(rows))
+        self.assertEqual(self.rows(kind="memory",actor=self.b),[])
+
     def test_room_changes_context_and_tasks(self):
         self.note()
         for n,change in enumerate([dict(type="memory",text=_PRIVATE),

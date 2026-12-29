@@ -18,7 +18,8 @@ _ROUTINE = {"lead":"负责人清单", "todos":"待办清单", "review":"待核�
 _RULE = {"save":"保存例程设置", "enable":"启用例程", "pause":"暂停例程"}
 _MODE = {"ask":"指定成员回答", "named":"点名多人回答", "relay":"安排群内接力", "brief":"安排分工汇总", "each":"请成员分别回答"}
 _STATUS = {"answered":"收到完整回复", "cancelled":"取消了排队中的回复", "unknown":"回复中断，结果未确认"}
-_FIELD = {"instruction":"常驻指令", "note":"成员私有笔记", "SOUL.md":"席位职责资料", "MEMORY.md":"席位记忆资料", "lesson":"本人核对的成员经验"}
+_FIELD = {"instruction":"常驻指令", "answerDepth":"回答深度", "note":"成员私有笔记",
+          "SOUL.md":"席位职责资料", "MEMORY.md":"席位记忆资料", "lesson":"本人核对的成员经验"}
 _CONTEXT = {"policy":"调整压缩设置", "automatic":"自动压缩上下文", "manual":"手动整理上下文",
             "withdraw":"撤回上下文摘录", "approve":"批准压缩上下文", "reject":"本轮拒绝压缩"}
 _CHANNEL = {"approval":"审批申请", "question":"提问", "failed":"失败任务", "takeover":"接管申请",

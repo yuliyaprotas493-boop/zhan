@@ -184,7 +184,7 @@ def material(db, room, number):
     return None
 
 
-def fit_excerpt(data, build, req, excerpt, kept, output, window, meter, history):
+def fit_excerpt(data, build, req, excerpt, kept, output, window, meter, history, *, retain=False):
     """Try a separate user-data field only after the ordinary request is final.
 
     The existing conservative byte envelope protects the engine. It never
@@ -212,6 +212,7 @@ def fit_excerpt(data, build, req, excerpt, kept, output, window, meter, history)
                 {"署名": line["name"], "正文": line["text"] + ("…" if line["clipped"] else "")}
                 for line in item["lines"]]} for item in rounds]
         candidate = build()
+        chosen = data.copy() if retain else None
     finally:
         data.clear()
         data.update(baseline)
@@ -220,6 +221,8 @@ def fit_excerpt(data, build, req, excerpt, kept, output, window, meter, history)
     if meter is not None:
         meter.update(excerptUsed=True, included=kept-len(replace), replaced=len(replace),
                      shortened=sum(len(t["text"])>600 for i,t in enumerate(retained) if i not in replace))
+    if chosen is not None:
+        data.update(chosen)
     return candidate
 
 

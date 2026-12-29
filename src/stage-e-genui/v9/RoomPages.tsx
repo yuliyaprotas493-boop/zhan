@@ -195,6 +195,9 @@ function ContextUse({reply}:{reply:Reply}) {
     {info.omitted>0 && "另有 "+info.omitted+" 条近期内容未带入。"}
     {info.lessonUsed!==undefined && (info.lessonUsed ? "已带入你为本轮选用的做法。" : "空间不足，未带入你选用的做法。")}
     {info.preferenceUsed===true && "已带入该成员的常驻指令。"}
+    {info.answerDepthUsed===true && (info.answerDepth==="brief" ? "已带入简洁偏好。" : "已带入详细偏好。")}
+    {info.answerDepthUsed===false && (info.answerDepthSkip==="instruction" ?
+      "本次以你提出的回答要求为准。" : "本次优先保留材料，未带入回答深度偏好。")}
     {info.documentUsed!==undefined && (info.documentUsed ? "已带入" : "空间不足，未带入")+
       info.document+" 第 "+info.documentRevision+" 版。"}
     {info.excerptUsed===true && "已带入有出处的话题摘录。"}

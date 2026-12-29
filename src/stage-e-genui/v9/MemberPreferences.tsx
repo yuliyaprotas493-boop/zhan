@@ -1,10 +1,10 @@
 import {useRef, useState} from "react";
 import {ConversationError} from "./conversationClient";
-import {limits, preferences, type Field, type Change, type Preferences} from "./memberPreferences";
+import {depths, engineSummary, historyText, limits, preferences, type Depth, type Field, type Change, type Preferences} from "./memberPreferences";
 import type {MembersClient} from "./membersClient";
 import "./styles/member-preferences.css";
 
-const labels = {instruction:"常驻指令",note:"私有业务笔记"};
+const labels = {instruction:"常驻指令",note:"私有业务笔记",answerDepth:"回答深度"};
 const content = (text:string) => text.trim() ? text : "";
 
 export function MemberPreferences({client,id}:{client:MembersClient;id:string}) {
@@ -37,6 +37,7 @@ export function MemberPreferences({client,id}:{client:MembersClient;id:string}) 
         edit(undefined); compare(false);
       } else compare(next.current[field] !== saved);
       if (change) tell("restore" in change ? "已恢复为新版本，其他内容未改动。" :
+        change.field==="answerDepth" ? "回答深度已改为"+depths[next.current.answerDepth]+"。" :
         change.text ? "已保存。" : "已清空，可在变更记录中恢复。");
       else if (dirty) tell(next.current[field] === content(value) ? "最新版本已包含这份内容。" :
         "已读取最新版本，草稿保留在编辑框中。");
@@ -62,6 +63,14 @@ export function MemberPreferences({client,id}:{client:MembersClient;id:string}) 
         e.preventDefault();
         if (view.editable && dirty && !busy) void load({field,text:content(value)});
       }}>
+        <label className="mp-depth">回答深度
+          <select value={view.current.answerDepth} disabled={busy || dirty || !view.editable}
+            onChange={e=>void load({field:"answerDepth",text:e.target.value as Depth})}>
+            {Object.entries(depths).map(([key,label])=><option key={key} value={key}>{label}</option>)}
+          </select>
+        </label>
+        <small>只调整回答详略，以你当次的要求为准。上下文不足时会略过。</small>
+        <small>{engineSummary(view.engine)}</small>
         <div className="member-actions" role="group" aria-label="档案内容">
           {(["instruction","note"] as const).map(f=>
             <button type="button" key={f} aria-pressed={field===f} disabled={busy || dirty}
@@ -91,11 +100,12 @@ export function MemberPreferences({client,id}:{client:MembersClient;id:string}) 
         {view.history.map(row=><details key={row.revision} className="member-event">
           <summary>第 {row.revision} 版　我{row.source ? "恢复了" : row.text ? "编辑了" : "清空了"}{labels[row.field]}</summary>
           <small>{new Date(row.at).toLocaleString("zh-CN",{hour12:false})}{row.source && "　取自第 "+row.source+" 版"}</small>
-          <h3>修改前</h3><p className="mp-text">{row.previous || "空白"}</p>
-          <h3>修改后</h3><p className="mp-text">{row.text || "空白"}</p>
+          <h3>修改前</h3><p className="mp-text">{historyText(row.field,row.previous)}</p>
+          <h3>修改后</h3><p className="mp-text">{historyText(row.field,row.text)}</p>
           {view.editable && row.text !== view.current[row.field] &&
             <button type="button" className="member-link" disabled={busy || dirty} onClick={()=>{
-              choose(row.field); void load({restore:row.revision});
+              if (row.field!=="answerDepth") choose(row.field);
+              void load({restore:row.revision});
             }}>将{labels[row.field]}恢复到第 {row.revision} 版</button>}
         </details>)}
         {view.next && <button type="button" className="member-link" disabled={busy}
