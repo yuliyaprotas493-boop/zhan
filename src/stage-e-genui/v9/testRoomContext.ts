@@ -22,6 +22,8 @@ check(measured(null)==="","没有模型回复");
 check(excerptUsage({})==="","旧读数不推测摘录状态");
 check(excerptUsage({excerptUsed:false})==="这次没有带入摘录。","未采用时无虚构收益");
 check(excerptUsage({excerptUsed:true})==="这次带入了摘录。","兼容未记录字节差的回复");
+check(excerptUsage({excerptUsed:false,excerptSkip:"no_saving"}).includes("已保留原文"),"原文更短时不额外发送摘录");
+check(excerptUsage({excerptUsed:true,excerptAdded:2,excerptDeltaBytes:200}).includes("补入了 2 条"),"增加开销说明补入原因");
 for (const [delta,phrase] of [[-38,"节省 38 字节"],[0,"大小不变"],[19,"增加 19 字节"]] as const) {
   const r={...reading,excerptUsed:true,excerptDeltaBytes:delta};
   const valid=detail({...page,row:{...row,reading:r}},room).row.reading!;
@@ -37,6 +39,8 @@ for (const threshold of [-1,0,0.3,101,NaN]) refused(()=>command(result,"policy",
 for (const bad of [{job:0},{prompt:-5},{prompt:2999},{completion:0},{window:undefined},{window:3010},{turn:5}])
   refused(()=>detail({...page,row:{...row,reading:{...reading,...bad}}},room));
 for (const bad of [{excerptUsed:1},{excerptDeltaBytes:0},{excerptUsed:false,excerptDeltaBytes:-1},
+  {excerptUsed:true,excerptSkip:"no_saving"},{excerptUsed:false,excerptSkip:"missing"},
+  {excerptUsed:false,excerptAdded:1},{excerptUsed:true,excerptAdded:-1},{excerptUsed:true,excerptAdded:1.5},
   {excerptUsed:true,excerptDeltaBytes:1.5},{excerptUsed:true,excerptDeltaBytes:2**53}])
   refused(()=>detail({...page,row:{...row,reading:{...reading,...bad}}},room));
 refused(()=>contextRows({...base,rows:[row,row]}));

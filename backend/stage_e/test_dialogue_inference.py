@@ -24,12 +24,15 @@ class DialogueInference(TestCase):
     def test_answer_depth_keeps_question_and_accepted_excerpt(self):
         from .dialogue_inference import _request
         facts = dict(name="甲", text="放假前交付。", turn=1)
-        excerpt = dict(rounds=[dict(turn=1, lines=[dict(**facts, clipped=False)])])
+        excerpt = dict(rounds=[dict(turn=1, lines=[
+            dict(name="我",text="何时交付？",clipped=False),dict(**facts, clipped=False)])])
         args = (local.FINGERPRINT, self.args["bot"], "能否按时交？", [facts], "")
         base = _request(*args, excerpt=excerpt, preference="先列条件。")
         meter = {}
         req = _request(*args, excerpt=excerpt, preference="先列条件。", meter=meter, answer_depth="detailed")
         self.assertTrue(meter["answerDepthUsed"] and meter["excerptUsed"] and meter["preferenceUsed"])
+        self.assertEqual(meter["excerptAdded"],1)
+        self.assertIn("何时交付？",req["prompt"])
         self.assertIn("展开说明", req["prompt"])
         self.assertIn("本话题旧对话摘录", req["prompt"])
         self.assertEqual(req["prompt"].count(facts["text"]), 1)
@@ -39,6 +42,20 @@ class DialogueInference(TestCase):
             self.assertEqual(fallback["prompt"], base["prompt"])
             self.assertFalse(meter["answerDepthUsed"])
             self.assertEqual(meter["answerDepthSkip"], "space")
+
+    def test_unchanged_single_line_preserves_original_request_and_answer_depth(self):
+        from .dialogue_inference import _request
+        for text in ("放假前交付。","先买设备。"):
+            facts = dict(name="甲",text=text,turn=1)
+            excerpt = dict(rounds=[dict(turn=1,lines=[dict(**facts,clipped=False)])])
+            args = (local.FINGERPRINT,self.args["bot"],"下一步怎么做？",[facts],"")
+            selected, original = {}, {}
+            options = dict(preference="先列条件。",answer_depth="detailed")
+            base = _request(*args,**options,meter=original)
+            req = _request(*args,**options,meter=selected,excerpt=excerpt)
+            self.assertEqual(req,base)
+            self.assertEqual(selected,dict(original,excerptUsed=False,excerptSkip="no_saving"))
+            self.assertEqual(req["prompt"].count(text),1)
 
     def test_explicit_answer_instructions_override_depth(self):
         from .dialogue_inference import _request
@@ -55,7 +72,8 @@ class DialogueInference(TestCase):
         from .dialogue_inference import _request
         prior="先买设备。"
         question="设备已免费借到，剩下时间怎么用？"
-        excerpt=dict(rounds=[dict(turn=1, lines=[dict(name="甲",text=prior,clipped=False)])])
+        excerpt=dict(rounds=[dict(turn=1, lines=[
+            dict(name="我",text="准备设备吗？",clipped=False),dict(name="甲",text=prior,clipped=False)])])
         meter={}
         reply=_request(local.FINGERPRINT,self.args["bot"],question,
                        [dict(name="甲",text=prior,turn=1)],"",preference="简短些。",excerpt=excerpt,meter=meter)
@@ -64,6 +82,8 @@ class DialogueInference(TestCase):
         self.assertNotIn(question,system)
         self.assertNotIn("简短些",system)
         self.assertTrue(meter["preferenceUsed"] and meter["excerptUsed"])
+        self.assertEqual(meter["excerptAdded"],1)
+        self.assertEqual(user.count("准备设备吗？"),1)
         self.assertEqual(user.count(prior),1)
         data=json.loads(user.split("<|im_end|>")[0])
         self.assertEqual(list(data.items())[-1],("用户本次提问",question))

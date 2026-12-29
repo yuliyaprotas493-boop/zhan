@@ -277,6 +277,7 @@ class Context(TestCase):
         self.assertNotIn("资料"*13,req["prompt"])
         base=_request(FINGERPRINT,person,**dict(data,excerpt=None),preference="简短")
         self.assertLess(meter["excerptDeltaBytes"],0)
+        self.assertEqual(meter["excerptAdded"],0)
         self.assertEqual(meter["excerptDeltaBytes"],len(req["prompt"].encode())-len(base["prompt"].encode()))
         self.assertNotIn(self.room,req["prompt"])
         data["text"]="很"*1080
@@ -302,14 +303,22 @@ class Context(TestCase):
                               if i != (0 if actor=="me" else 1)])
             meter = {}
             req = _request(FINGERPRINT,person,**data,meter=meter,answer_depth="brief",preference="给依据")
-            self.assertTrue(meter["excerptUsed"] and meter["preferenceUsed"] and meter["answerDepthUsed"])
+            self.assertTrue(meter["preferenceUsed"] and meter["answerDepthUsed"])
             self.assertEqual(meter["required"],1)
             prompt = req["prompt"]
             self.assertEqual(prompt.count("以300元为准"),1)
             self.assertEqual(prompt.count("两人相同答复"),2)
             self.assertIn("数"*100 if actor=="me" else "…"+"数"*17+"以300元为准",prompt)
             base = _request(FINGERPRINT,person,**dict(data,excerpt=None),answer_depth="brief",preference="给依据")
-            self.assertEqual(meter["excerptDeltaBytes"],len(prompt.encode())-len(base["prompt"].encode()))
+            if actor=="me":
+                # With the long question mandatory, both short answers fit verbatim.
+                self.assertEqual(req,base)
+                self.assertFalse(meter["excerptUsed"])
+                self.assertEqual(meter["excerptSkip"],"no_saving")
+            else:
+                self.assertTrue(meter["excerptUsed"])
+                self.assertEqual(meter["excerptAdded"],0)
+                self.assertEqual(meter["excerptDeltaBytes"],len(prompt.encode())-len(base["prompt"].encode()))
             self.assertNotIn(key,prompt)
             self.assertEqual(self.view()["current"],current)
 
@@ -322,14 +331,63 @@ class Context(TestCase):
         base = _request(*args)
         delta = len(req["prompt"].encode())-len(base["prompt"].encode())
         self.assertGreater(delta,0)
+        self.assertEqual(meter["excerptAdded"],2)
         self.assertEqual(meter["excerptDeltaBytes"],delta)
         info = dict(prompt=200,completion=15,contextMeter=meter)
         for value in (delta,0,-delta,True,1.5,2**53):
             meter["excerptDeltaBytes"] = value
             reading,reason = rc._measurement(1,1,10,'{"name":"甲"}',"引擎",store.encode(info))
             self.assertEqual(reason,"")
+            self.assertEqual(reading["excerptAdded"],2)
             self.assertEqual(reading.get("excerptDeltaBytes"),value if type(value) is int and value<2**53 else None)
             self.assertEqual((reading["prompt"],reading["completion"],reading["window"]),(200,15,4096))
+
+    def test_short_or_break_even_preserves_exact_request_and_meter(self):
+        person = self.profiles[self.people[0]]
+        for length in (12,49,73):
+            with self.subTest(length=length):
+                text,answer = "问"*length,"答"*length
+                history = [dict(turn=1,name="我",text=text),dict(turn=1,name="甲",text=answer)]
+                rounds = rc._extract([dict(turn=1,text=text,replies=[history[1]])])
+                args = (FINGERPRINT,person,"后续问题",history,"")
+                stale = dict(excerptUsed=True,excerptAdded=5,excerptDeltaBytes=-1,replaced=1)
+                options = dict(preference="保留修正",answer_depth="brief")
+                ordinary = {}
+                base = _request(*args,**options,meter=ordinary)
+                request = _request(*args,**options,excerpt=dict(rounds=rounds),meter=stale)
+                self.assertEqual(request,base)
+                self.assertEqual(stale,dict(ordinary,excerptUsed=False,excerptSkip="no_saving"))
+                info = dict(prompt=200,completion=15,contextMeter=stale)
+                reading,_ = rc._measurement(1,1,10,'{"name":"甲"}',"引擎",store.encode(info))
+                self.assertEqual(reading["excerptSkip"],"no_saving")
+                self.assertNotIn("excerptDeltaBytes",reading)
+
+    def test_complete_unchanged_turns_need_no_extra_serialization(self):
+        history = [dict(name="我",text="原问",turn=1),dict(name="甲",text="原答",turn=1)]
+        data = {"前文":[{"署名":r["name"],"正文":r["text"]} for r in history]}
+        req = dict(prompt=store.encode(data))
+        rounds = rc._extract([dict(turn=1,text="原问",replies=[history[1]])])
+        def build():
+            self.fail("完整原文不应重复序列化")
+        self.assertIs(rc.fit_excerpt(data,build,req,dict(rounds=rounds),2,320,4096,{},history),req)
+
+    def test_restored_partial_turn_and_intact_recent_round_are_counted_separately(self):
+        person = self.profiles[self.people[0]]
+        older = [dict(name="我",text="早问"+"问"*660,turn=1),dict(name="甲",text="早答"+"答"*660,turn=1)]
+        recent = [dict(name="我",text="新问",turn=2),dict(name="乙",text="新答",turn=2)]
+        rounds = rc._extract([dict(turn=q["turn"],text=q["text"],replies=[r]) for q,r in (older,recent)])
+        args = (FINGERPRINT,person,"续问",older+recent,"")
+        base_meter, meter = {}, {}
+        base = _request(*args,meter=base_meter)
+        selected = _request(*args,meter=meter,excerpt=dict(rounds=rounds))
+        self.assertEqual((base_meter["omitted"],base_meter["shortened"]),(1,1))
+        self.assertEqual((meter["excerptAdded"],meter["replaced"],meter["included"]),(1,1,2))
+        self.assertEqual((meter["omitted"],meter["shortened"]),(0,0))
+        self.assertEqual(meter["excerptDeltaBytes"],len(selected["prompt"].encode())-len(base["prompt"].encode()))
+        self.assertLess(meter["excerptDeltaBytes"],0)
+        for word in ("早问","早答","新问","新答"):
+            self.assertEqual(selected["prompt"].count(word),1)
+        self.assertNotIn('"轮次":2',selected["prompt"])
 
     def test_full_window_preserves_optional_and_required_verbatim(self):
         # Exactly enough space for the accepted input, none for older extracts.

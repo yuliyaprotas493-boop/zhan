@@ -67,6 +67,11 @@ def _measurement(job, turn, at, profile, model, result):
         delta = meter.get("excerptDeltaBytes")
         if meter["excerptUsed"] and type(delta) is int and abs(delta) < 2**53:
             info["excerptDeltaBytes"] = delta
+        added = meter.get("excerptAdded")
+        if meter["excerptUsed"] and type(added) is int and 0 <= added < 2**53:
+            info["excerptAdded"] = added
+        if not meter["excerptUsed"] and meter.get("excerptSkip")=="no_saving":
+            info["excerptSkip"] = "no_saving"
     window = meter.get("window")
     if type(window) is not int or not 0 < window < 2**53:
         return info, "这次回复没记录窗口大小，无法计算占比"
@@ -218,39 +223,66 @@ def fit_excerpt(data, build, req, excerpt, kept, output, window, meter, history,
     style is applied. On failure return the exact original request.
     """
     rounds = excerpt["rounds"]
-    covered = {item["turn"] for item in rounds}
     mandatory = sum(bool(t.get("required")) for t in history)
     count = kept - mandatory
     optional = [t for t in history[-12:] if not t.get("required")]
     previous = data["前文"][-kept:] if kept else []
     if meter is not None:
         meter["excerptUsed"] = False
-        meter.pop("excerptDeltaBytes", None)
-        meter.pop("replaced", None)
+        for key in ("excerptDeltaBytes", "excerptSkip", "excerptAdded", "replaced"):
+            meter.pop(key, None)
     if not 0 <= count <= len(optional) or len(previous) != kept:
         return req
     # Match only accepted optional entries. Preserve all mandatory turns and
     # the preference already accepted by the request builder.
     retained = optional[-count:] if count else []
-    replace = [i for i, t in enumerate(retained) if t.get("turn") in covered]
+    replace, selected = set(), []
+    added = restored = 0
+    for item in rounds:
+        # The builder accepts a chronological suffix. material() already
+        # removed any mandatory quote by its exact source and speaker.
+        turn, lines = item["turn"], item["lines"]
+        indices = [i for i,t in enumerate(retained) if t.get("turn")==turn]
+        missing = len(lines)-len(indices)
+        if missing < 0:
+            return req
+        if not missing and not any(line["clipped"] for line in lines):
+            # All of these literal lines are already included. Moving them
+            # would only add a round wrapper and duplicate serialization.
+            continue
+        selected.append(item)
+        replace.update(indices)
+        added += missing
+        if missing:
+            recent = sum(t.get("turn")==turn and not t.get("required") for t in history)
+            restored += min(missing,recent-len(indices))
+    if not selected:
+        if meter is not None:
+            meter["excerptSkip"] = "no_saving"
+        return req
     baseline = data.copy()
     try:
         data["前文"] = [t for i, t in enumerate(previous) if i not in replace]
         data["本话题旧对话摘录（仅作参考）"] = [
             {"轮次": item["turn"], "原话": [
                 {"署名": line["name"], "正文": line["text"] + ("…" + line.get("tail", "") if line["clipped"] else "")}
-                for line in item["lines"]]} for item in rounds]
+                for line in item["lines"]]} for item in selected]
         candidate = build()
         chosen = data.copy() if retain else None
     finally:
         data.clear()
         data.update(baseline)
     size = len(candidate["prompt"].encode("utf-8"))
+    delta = size-len(req["prompt"].encode("utf-8"))
+    if not added and delta >= 0:
+        if meter is not None:
+            meter["excerptSkip"] = "no_saving"
+        return req
     if size + output + 16 > window:
         return req
     if meter is not None:
-        meter.update(excerptUsed=True, excerptDeltaBytes=size-len(req["prompt"].encode("utf-8")),
-                     included=kept-len(replace), replaced=len(replace),
+        meter.update(excerptUsed=True, excerptDeltaBytes=delta, excerptAdded=added,
+                     included=kept-len(replace), replaced=len(replace), omitted=len(history)-kept-restored,
                      shortened=sum(len(t["text"])>600 for i,t in enumerate(retained) if i not in replace))
     if chosen is not None:
         data.update(chosen)

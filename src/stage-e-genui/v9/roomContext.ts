@@ -1,6 +1,7 @@
 export type Reading = {
   job:number; turn:number; at:number; name:string; model:string;
   prompt?:number; completion?:number; window?:number; excerptUsed?:boolean; excerptDeltaBytes?:number;
+  excerptSkip?:"no_saving"; excerptAdded?:number;
 };
 type Policy = {auto:boolean; threshold:number};
 export type ContextRow = {
@@ -33,6 +34,8 @@ function validateReading(r:Reading|null,max:number) {
     typeof r.name==="string" && typeof r.model==="string");
   assert(r.excerptUsed===undefined || typeof r.excerptUsed==="boolean");
   assert(r.excerptDeltaBytes===undefined || r.excerptUsed===true && Number.isSafeInteger(r.excerptDeltaBytes));
+  assert(r.excerptSkip===undefined || r.excerptUsed===false && r.excerptSkip==="no_saving");
+  assert(r.excerptAdded===undefined || r.excerptUsed===true && nat(r.excerptAdded));
   if (r.prompt!==undefined || r.completion!==undefined || r.window!==undefined) {
     assert(positive(r.prompt) && positive(r.completion));
     const used=r.prompt!+r.completion!;
@@ -105,10 +108,12 @@ export function measured(r:Reading|null) {
   return (pct===0?"<0.1":pct)+"%（"+used+" / "+r.window+" 词元）";
 }
 
-export function excerptUsage({excerptUsed,excerptDeltaBytes:delta}:Pick<Reading,"excerptUsed"|"excerptDeltaBytes">) {
-  if (excerptUsed===false) return "这次没有带入摘录。";
+export function excerptUsage({excerptUsed,excerptDeltaBytes:delta,excerptSkip,excerptAdded:added}:
+    Pick<Reading,"excerptUsed"|"excerptDeltaBytes"|"excerptAdded"|"excerptSkip">) {
+  if (excerptUsed===false) return excerptSkip==="no_saving"
+    ? "摘录没有缩短这次输入，已保留原文。" : "这次没有带入摘录。";
   if (excerptUsed!==true) return "";
-  const used="这次带入了摘录。";
+  const used=positive(added) ? "这次用摘录补入了 "+added+" 条较早的发言。" : "这次带入了摘录。";
   if (delta===undefined || !Number.isSafeInteger(delta)) return used;
   const change=delta===0 ? "大小不变" : (delta<0?"节省":"增加")+" "+Math.abs(delta)+" 字节";
   return used+"与未带入时相比，输入文本（UTF-8）"+change+"。";

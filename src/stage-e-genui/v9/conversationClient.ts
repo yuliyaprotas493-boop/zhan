@@ -10,7 +10,8 @@ export type Reply = Job & {name:string; job:number; model:string; at:number|null
   assignment?:string; sameAs?:string; overLength?:string; conflicts?:string[];
   contextMeter?:{window:number; included:number; required:number; shortened:number; omitted:number;
     answerDepth?:"brief"|"detailed";answerDepthUsed?:boolean;answerDepthSkip?:"instruction"|"space";
-    preferenceUsed?:boolean;lessonUsed?:boolean;excerptUsed?:boolean;excerptDeltaBytes?:number;replaced?:number;documentUsed?:boolean;document?:string;documentRevision?:number};
+    preferenceUsed?:boolean;lessonUsed?:boolean;excerptUsed?:boolean;excerptDeltaBytes?:number;excerptAdded?:number;
+    excerptSkip?:"no_saving";replaced?:number;documentUsed?:boolean;document?:string;documentRevision?:number};
   totals?:{calculation:string;note:string;attention:boolean;scope?:"final"|"balance"};
   prompt?:number; completion?:number; elapsedMs?:number; threads?:number};
 export type Quote = {turn:string; actor:string; name:string; text:string};
