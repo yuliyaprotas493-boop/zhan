@@ -213,7 +213,7 @@ def guide(ui,*,extended=False):
                     "我们准备给阅读角整理一份新的登记表，让志愿者每个星期日更新一次图书清单。"
                     "有居民愿意在周末来帮忙，门卫同意代收暂存的书籍。此前的阅读活动收到了几份意见，"
                     "小朋友想读桥梁书，家长们建议从低年级读物开始。"
-                    "第一期只讨论用现有的三百元预算买书还是先买书架，简短答。")
+                    "第一期只讨论用现有的三百元预算买书还是先买书架。")
         style=ask(first,1)
         assert style["answerDepth"]=="brief" and style["answerDepthUsed"] is True
         area=trace()
@@ -889,8 +889,11 @@ def sleepack(ui):
         cdp.send("Page.setWebLifecycleState",{"state":"active"})
         ui.p.bring_to_front()
     try:
+        from zhan_organization_cases_stream import observe_freeze,verified_resume
         original=ui.p.url
+        observe_freeze(ui.p)
         sibling.bring_to_front()
+        ui.p.wait_for_function("()=>document.hidden",polling=200,timeout=12000)
         cdp.send("Page.setWebLifecycleState",{"state":"frozen"})
         ui.p.unroute(pattern)
         sibling.goto(original,wait_until="commit")
@@ -907,6 +910,7 @@ def sleepack(ui):
             if "/dialogue/request/" in request.url: ids.append(request.url.rsplit("/",1)[-1])
         ui.p.on("request",trace)
         wake()
+        ui.row["lifecycle"]=verified_resume(ui.p)
         expect(ui.inp).to_have_value("",timeout=65000)
         for text in (first,second):
             expect(ui.log.get_by_text(text,exact=True)).to_have_count(1,timeout=35000)

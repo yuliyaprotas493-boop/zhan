@@ -107,6 +107,7 @@ def freeze(ui):
     active,standby=page,ui.ctx.new_page()
     received=[[],[]]
     opened=[]
+    ui.row.update(owners=opened,events=received)
     tools=[ui.ctx.new_cdp_session(t) for t in (active,standby)]
     for n,t in enumerate((active,standby)):
         tools[n].send("Network.enable")
@@ -125,7 +126,10 @@ def freeze(ui):
         }""",arg=pending, timeout=35000)
 
     def handoff(old,target,n):
+        owner=(active,standby)[old]
+        observe_freeze(owner)
         target.bring_to_front()
+        owner.wait_for_function("()=>document.hidden",polling=200,timeout=12000)
         start=monotonic()
         with target.expect_request(lambda req:req.resource_type=="eventsource",timeout=35000):
             tools[old].send("Page.setWebLifecycleState",{"state":"frozen"})
@@ -134,6 +138,7 @@ def freeze(ui):
         assert _write(target,[messages[n]])==n+1
         expect(target.get_by_role("log",name="消息记录").locator(".room-balloon")).to_have_text(messages[:n+1],timeout=40000)
         tools[old].send("Page.setWebLifecycleState",{"state":"active"})
+        ui.row.setdefault("lifecycle",[]).append(verified_resume(owner))
         connections(target,1)
 
     try:
@@ -146,6 +151,7 @@ def freeze(ui):
         ui.tap("存为本机笔记")
         expect(ui.log.locator(".room-balloon")).to_have_text(messages[:1],timeout=25000)
         standby.on("pageerror", lambda exc: ui.row["errors"].append(type(exc).__name__))
+        standby.bring_to_front()
         standby.goto(ui.origin+"/stage-e-genui.html",wait_until="commit")
         standby.get_by_role("button",name="和Muse对话",exact=True).first.click()
         other=standby.get_by_role("log",name="消息记录").locator(".room-balloon")
@@ -170,3 +176,54 @@ def freeze(ui):
             t.send("Page.setWebLifecycleState",{"state":"active"})
             t.detach()
         standby.close()
+
+
+def observe_freeze(page):
+    # Playwright's focus emulation can keep both tabs visible. Never count
+    # a successful protocol command as evidence that a tab actually froze.
+    page.evaluate("""()=>{window.lifecycleLog=[];
+      for (const ev of ['freeze','resume'])
+        document.addEventListener(ev,()=>lifecycleLog.push([ev,document.hidden]))}""")
+
+
+def verified_resume(page):
+    page.wait_for_function("()=>lifecycleLog.some(([kind])=>kind==='resume')",timeout=20000,polling=200)
+    events=page.evaluate("lifecycleLog")
+    assert [e[0] for e in events]==["freeze","resume"] and events[0][1] is True,events
+    return events
+
+
+def native_lifecycle(pw,env,args,home,result,run_case,case):
+    """Only the two lifecycle cases need the browser's native foreground rules."""
+    import re
+    import select
+    import subprocess
+    from tempfile import mkdtemp
+    # The application runner already owns a temporary HOME. Keep the browser
+    # inside it until all child processes and the restart test have exited.
+    directory=mkdtemp(dir=home)
+    flags=["--user-data-dir="+directory,"--no-first-run","--no-default-browser-check","--no-startup-window",
+           "--disable-background-networking","--headless","--remote-debugging-port=0","--disable-sync"]
+    with subprocess.Popen(["/usr/bin/chromium",*flags],env=env,cwd=directory,stdin=subprocess.DEVNULL,
+                          stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,bufsize=0) as child:
+        try:
+            deadline=monotonic()+90
+            while child.poll() is None:
+                if monotonic()>=deadline or not select.select([child.stderr],[],[],max(.1,deadline-monotonic()))[0]:
+                    raise TimeoutError("隔离浏览器启动超时")
+                line=child.stderr.readline().decode("utf8","replace").strip()
+                match=re.fullmatch(r"DevTools listening on (ws://127[.]0[.]0[.]1:[0-9]+/devtools/browser/[-0-9a-f]+)",line)
+                if match:
+                    break
+            else:
+                raise RuntimeError("隔离浏览器未启动")
+            # A new, empty default profile. Never connect to an existing browser.
+            with pw.chromium.connect_over_cdp(match[1],no_defaults=True) as browser:
+                result["nativeLifecycleChromium"]=browser.version
+                row=dict(phase="fresh",width=args.width,passed=False,posts=[],errors=[],blocked=[],shots=[])
+                result["runs"].append(row)
+                run_case(browser,args,home,env,row,case,native=True)
+        finally:
+            if child.poll() is None:
+                child.terminate()
+            child.wait(timeout=30)

@@ -231,7 +231,7 @@ class Controls:
 
     def tap(self, label, scope=None):
         target = self.btn(label, scope)
-        if self.width < 880:
+        if self.width < 880 and self.row.get("input")!="mouse":
             target.tap()
         else:
             target.click()
@@ -300,7 +300,7 @@ def usage_counts(usage):
     return dict(values, connected=bool(usage["model"]), available=bool(usage["available"]))
 
 
-def run_case(browser, args, home, env, row, case):
+def run_case(browser, args, home, env, row, case, *, native=False):
     width = row["width"]
     dest = args.output / row["phase"]
     dest.mkdir(mode=0o700)
@@ -315,11 +315,15 @@ def run_case(browser, args, home, env, row, case):
         (source/"orca-replay.json").write_bytes(raw)
         replay=sha256(raw).hexdigest()
     with launch(args.app, home, env, args.engine, row, source, args.orca_evidence_sha256, replay, approvals=args.case=="approvals") as url:
-        ctx = browser.new_context(service_workers="block", locale="zh-CN", timezone_id="Asia/Shanghai",
+        ctx = browser.contexts[0] if native else browser.new_context(service_workers="block", locale="zh-CN", timezone_id="Asia/Shanghai",
                                   viewport=dict(width=width, height=844 if width >= 390 else 680),
                                   is_mobile=width < 880, has_touch=width < 880)
         try:
             ui = Controls(ctx, url, home, dest, row, args.case)
+            if native:
+                ui.p.set_viewport_size(dict(width=width,height=844 if width>=390 else 680))
+                row["input"]="mouse"  # native Chromium profile, no touch or visibility emulation
+                assert ui.p.evaluate("innerWidth")==width
             ui.threads=args.threads
             ui.app=args.app
             ui.intake=args.intake_fixture
@@ -333,7 +337,8 @@ def run_case(browser, args, home, env, row, case):
                         ui.shot("failed")
                 raise
         finally:
-            ctx.close()
+            if not native:
+                ctx.close()
         assert not row["errors"] and not row["blocked"]
     row["passed"] = True
 
@@ -367,11 +372,15 @@ def exercise(args, result):
         assert re.fullmatch("[0-9a-f]{64}", pkg["manifestSha256"]) and type(pkg["files"]) is int
         result["package"] = {key: pkg[key] for key in ("mode", "revision", "manifestSha256", "files")}
         with sync_playwright() as pw:
+            lifecycle = args.case in ("freeze","sleepack")
+            if lifecycle:
+                from zhan_organization_cases_stream import native_lifecycle
+                native_lifecycle(pw,env,args,home,result,run_case,case)
             browser = pw.chromium.launch(executable_path="/usr/bin/chromium", env=env,
                                          args=["--disable-background-networking"])
             result["chromium"] = browser.version
             try:
-                phases = [("fresh", args.width)]
+                phases = [] if lifecycle else [("fresh", args.width)]
                 if args.case not in ("journey","pair"):
                     phases.append(("restart", 1280))
                 if args.case=="replay":
