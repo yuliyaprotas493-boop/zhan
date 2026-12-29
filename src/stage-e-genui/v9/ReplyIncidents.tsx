@@ -51,7 +51,7 @@ function RoomSummary({m,room,page}:{m:MuseV9Model;room:string;page:IncidentPage}
       if (m.mode!=="ai_book") m.enterAiBook(m.space);
     }}>查看话题待办</button>}
     <p>{meter ? "第 "+meter.turn+" 轮最近一次实测水位 "+(100*meter.used/meter.window).toFixed(1)+"%（"+
-      meter.used+" / "+meter.window+" 词元）。" : s.reason+"。"}{s.progress && s.progress+"。"}</p>
+      meter.used+" / "+meter.window+" 词元）。" : "暂无可核对的水位。"+s.reason+"。"}{s.progress && s.progress+"。"}</p>
   </div>;
 }
 

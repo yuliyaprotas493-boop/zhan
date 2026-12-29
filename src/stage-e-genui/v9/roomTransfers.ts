@@ -154,7 +154,7 @@ export function transferDraft(room:Topic,item:Receipt,actor:string,lines:string[
     [...selected].every(n=>Number.isSafeInteger(n) && n>=0 && n<lines.length) &&
     [...selected].some(n=>lines[n].trim()),"请至少选一行有文字的内容。");
   const label=recipientLabel(room,item,actor);
-  const text="同区收件人　"+label+"\n原件 SHA-256　"+item.sha256+"\n\n"+quoteLines(item.name,lines,selected);
+  const text=quoteLines(item.name,lines,selected)+"\n\n同区收件人　"+label+"\n原件 SHA-256　"+item.sha256;
   check(Array.from(text).length<=1200,"连同出处超过 1200 字，请减少所选行数。");
   return {room:room.id,revision:room.revision,id:item.id,actor,sha256:item.sha256,text};
 }

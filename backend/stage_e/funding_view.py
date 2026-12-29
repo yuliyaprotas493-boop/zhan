@@ -135,7 +135,11 @@ def _amounts(account):
         return [_row("渠道金额","旧版未提供可核对的金额记录")]
     rows, totals = [],{}
     for i,item in enumerate(_list(account.get("channels",[]))):
-        label = _label(item.get("label"),f"渠道 {i+1}")
+        # The shipped subscription label contains a slash. Do not relax the
+        # path filter for arbitrary source-supplied channel or member names.
+        label = ("OpenCode Go/订阅模型" if item.get("id") == "opencode-go"
+                 and item.get("label") == "OpenCode Go/订阅模型"
+                 else _label(item.get("label"),f"渠道 {i+1}"))
         basis = item.get("billingType")
         cur = item.get("currency")
         amount = _number(item.get("amount"))

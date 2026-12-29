@@ -55,7 +55,7 @@ check(quotable(receipt) && !quotable({...receipt,name:"照片.png"}),"仅文本�
 const draft=transferDraft(current,receipt,"a",lines,new Set([1,0]));
 check(draft.actor==="a" && draft.room===current.id && draft.id===receipt.id && draft.revision===current.revision &&
   draft.text.includes(receipt.sha256) && draft.text.includes("同名（话题第 1 位）") &&
-  draft.text.endsWith("《材料.md》第 1–2 行\n> 原件\n> 含空格  ") && !draft.text.includes(transfer.proof),
+  draft.text.startsWith("《材料.md》第 1–2 行\n> 原件\n> 含空格  ") && !draft.text.includes(transfer.proof),
   "引用绑定收件人而非显示名，保留出处、次序和空格，不带取回证明");
 check(recipients.every(p=>p.verified===null),"预览和生成草稿不改变取回状态");
 const another=await prepare(new File(["甲\n未选择\n丙"],"材料.md"));

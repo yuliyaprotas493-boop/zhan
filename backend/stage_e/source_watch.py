@@ -222,6 +222,8 @@ def _row(key, doc, at, seen):
         state, reason = "warning", doc["warning"]
     elif search and any(src["status"] not in ("ok","nochange") for src in search["sources"]):
         state, reason = "warning", "部分搜查源的状态需要核对。"
+    if state == "stale" and doc.get("warning"):
+        reason += doc["warning"]
     active = dict(key=key, name=title, state=state, at=stamp, reason=reason, note=doc.get("note",""),
                   cycle=cycle)
     return active, search

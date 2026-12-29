@@ -78,6 +78,13 @@ class Funding(TestCase):
                          ["USD 0.000007","CNY 12","CNY 1.25","USD 0","待补输入单价","USD 0.000007","CNY 13.25"])
         self.assertIn("按配置实价估算",amounts["rows"][0]["note"])
 
+    def test_builtin_subscription_label_does_not_admit_paths_or_impersonators(self):
+        official=dict(id="opencode-go",label="OpenCode Go/订阅模型",currency="USD",billingType="subscription",amount=8)
+        rows=funding_view._amounts(dict(schema="amount-account/v1",channels=[
+            official,dict(official,label="private/path"),dict(official,id="other")]))
+        self.assertEqual([r["name"] for r in rows[:3]],["OpenCode Go/订阅模型","渠道 2","渠道 3"])
+        self.assertIn("USD 8",rows[0]["value"])
+
     def test_no_activity_to_money_or_invalid_total(self):
         self.put("cost",generatedAt="2020-01-01T00:00:00Z",ledgerRows=0,unknownCostUsd=0,activity=dict(totalMessages=1100),
                  amountAccount=dict(schema="amount-account/v1",channels=[

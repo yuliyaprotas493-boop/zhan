@@ -157,6 +157,14 @@ class SourceWatch(TestCase):
         self.assertNotIn("PRIVATE",str(view))
         self.assertNotIn("running",str(view))
 
+    def test_expiry_keeps_the_reported_daemon_reason(self):
+        self.put("search",schema="console-realtime-search/v1",generatedAt=iso(self.clock),stale=True,
+                 daemon=dict(running=False,cmd="PRIVATE"),sources=[],events=[])
+        item=find(self.sample(),"search")
+        self.assertEqual(item["state"],"stale")
+        self.assertIn("上次采集时未检测到搜查进程",item["reason"])
+        self.assertNotIn("PRIVATE",str(item))
+
     def test_queue_ledger_and_malformed_documents_are_independent(self):
         self.put("queue", entries=[dict(id="q",updatedAt=iso(self.clock))])
         self.put("ledger",schema_version=1,channels={},tasks={},attention={})

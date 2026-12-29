@@ -332,7 +332,7 @@ export function WishList({ m, recent = false }: Props & { recent?: boolean }) {
         term && (items.length ? "找到 " + items.length + " 条想法" : "没有匹配的想法，换几个字试试。")}</span>
     </div>}
     {m.personalSpace && !recent && m.mode === "idle" && all.length > 0 && <p className="card-desc">{personalScope(m)}</p>}
-    {m.personalSpace && !(recent && m.org.todoCount) && m.mode === "idle" && !all.length && !m.topics.loading && <article className="card wish-welcome">
+    {m.personalSpace && !(recent ? m.org.todoCount : m.waitingForOwner) && m.mode === "idle" && !all.length && !m.topics.loading && <article className="card wish-welcome">
       <h3 className="card-title">在个人空间记下第一个想法</h3>
       <p className="card-desc">写一句话就能开始。你可以比较做法、记下选择，稍后再回来补充。</p>
       <p className="card-desc">{personalScope(m)}</p>
