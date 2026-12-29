@@ -3,6 +3,7 @@ import { BotMark, Icon, shortName, SwarmMark, TeamMark } from "./BotMark";
 import { active as working, asTopic, available, labels, newTopic, titleOf, type Room } from "./conversationClient";
 import { Contact, Rooms, showMember } from "./OrganizationHome";
 import { searchText } from "./plainText";
+import { safeCopyText } from "./storage";
 import type { MuseV9Model } from "./shellModel";
 import type { Department, Member } from "./membersClient";
 import { pendingSwarm } from "./useOrganization";
@@ -220,6 +221,10 @@ function TopicChoices({m,room}:Props & {room:Room}) {
 
 function DeliveryLog({m}:Props) {
   const o=m.org;
+  const [expanded,expand]=useState(false);
+  const copies=o.delivery.returns.filter(r=>r.kept).slice().reverse();
+  const [deleting,ask]=useState("");
+  const [note,tell]=useState("");
   const rows=o.delivery.entries.slice().sort((a,b)=>Number(isPending(b))-Number(isPending(a)) || b.changed-a.changed);
   const waiting=rows.filter(isPending).length;
   function visit(t:Ticket) {
@@ -229,11 +234,11 @@ function DeliveryLog({m}:Props) {
     else {o.refreshNow();return;}
     m.enterAiBook(m.space);
   }
-  return <details className="room-context org-delivery">
-    <summary>发件箱{waiting ? " · "+waiting+" 条待处理" : ""}</summary>
-    <p className="org-hint">每个话题保留最近一笔，只在此浏览器本次工作台会话中有效。已送达表示本机已登记，回复请到话题查看。</p>
+  return <details className="room-context org-delivery" onToggle={e=>expand(e.currentTarget.open)}>
+    <summary>发件箱{waiting ? " · "+waiting+" 条待处理" : ""}{copies.length ? " · 取回 "+copies.length+" 条" : ""}</summary>
+    {expanded && <><p className="org-hint">每个话题保留最近一笔，只在此浏览器本次工作台会话中有效。已送达表示本机已登记，回复请到话题查看。</p>
     {o.delivery.problem && <p role="status">{o.delivery.problem}</p>}
-    {!rows.length && !o.delivery.problem && <p className="org-hint">暂时没有投递记录。</p>}
+    {!rows.length && !copies.length && !o.delivery.problem && <p className="org-hint">暂时没有投递记录。</p>}
     {rows.map(t=><div key={t.post.requestId} className="rc-record">
       <button type="button" className="org-forward" onClick={()=>visit(t)}>
         <span><bdi>{o.itemLabel(t.post)}</bdi></span><small>{phaseText[t.phase]} · {new Date(t.changed).toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"})}</small><Icon name="chevron"/>
@@ -246,7 +251,27 @@ function DeliveryLog({m}:Props) {
         </div>
       </>}
     </div>)}
-    <div className="rc-actions"><button type="button" onClick={o.delivery.check}>刷新投递记录</button></div>
+    {!!copies.length && <><strong>已取回的原文</strong>
+      <p className="org-hint">这些副本不会再次投递。复制只带正文，收件人、引用及本次资料需重新核对。</p>
+      {copies.map(r=>{
+        const post=r.kept!,to=Array.isArray(post.to)?post.to:post.to?[post.to]:[];
+        const name=(actor:string)=>o.bots.find(b=>b.id===actor)?.name || "原成员";
+        return <details key={r.requestId} className="rc-record returned-copy">
+          <summary>{o.itemLabel(post)} · {new Date(r.at).toLocaleTimeString("zh-CN",{hour12:false})}</summary>
+          <p>{to.length?"原点名 "+to.map(name).join("、"):post.mode==="note"?"仅本机记录":"原话题"}
+            {post.quote && " · 原有引用"}{post.document && " · "+post.document.document}{post.lesson && " · 已选做法"}</p>
+          <p style={{whiteSpace:"pre-wrap",userSelect:"text"}}><bdi>{post.text}</bdi></p>
+          <div className="rc-actions">
+            <button type="button" onClick={async()=>tell(await safeCopyText(post.text)?"已复制原文。":"请直接选中原文复制。")}>复制原文</button>
+            {deleting===r.requestId ? <>
+              <button type="button" onClick={()=>{ask("");tell("");void o.delivery.remove(r);}}>确认移除副本</button>
+              <button type="button" onClick={()=>ask("")}>保留</button>
+            </> : <button type="button" onClick={()=>ask(r.requestId)}>移除副本</button>}
+          </div>
+        </details>;
+      })}
+      {note && <p role="status">{note}</p>}</>}
+    <div className="rc-actions"><button type="button" onClick={o.delivery.check}>刷新投递记录</button></div></>}
   </details>;
 }
 

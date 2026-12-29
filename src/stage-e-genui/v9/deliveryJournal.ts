@@ -8,6 +8,9 @@ export type Outgoing = {
   post:Post; phase:Phase; created:number; changed:number; attempt:number; due:number;
 };
 export type Ticket = Outgoing & {stamp:string};
+// A return is a local receipt for a cancelled request, never a sendable ticket.
+export type Returned = {requestId:string;room:string;at:number;kept?:Post;stamp:string};
+const returnId=(scope:DeliveryScope,id:string)=>scope.box+".return."+id;
 type Sealed = {id:string; stamp:string; touched:number; iv:Uint8Array<ArrayBuffer>; encrypted:ArrayBuffer};
 const name = "zhan.v9.delivery.v1";
 const table = "messages";
@@ -70,15 +73,27 @@ function transaction<T>(db:IDBDatabase, mode:IDBTransactionMode,
 }
 
 const aad=(id:string,version:string)=>encoder.encode(name+"\n"+id+"\n"+version);
-async function unseal(scope:DeliveryScope, row:Sealed):Promise<Ticket> {
+async function seal(scope:DeliveryScope,id:string,item:unknown,touched:number):Promise<Sealed> {
+  const version=stamp(), iv=crypto.getRandomValues(new Uint8Array(12));
+  const encrypted=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:aad(id,version)},
+    scope.key,encoder.encode(JSON.stringify(item)));
+  return {id,iv,encrypted,stamp:version,touched};
+}
+
+async function unseal(scope:DeliveryScope, row:Sealed):Promise<Ticket|Returned> {
   const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:row.iv,additionalData:aad(row.id,row.stamp)},
     scope.key,row.encrypted);
-  const item:Outgoing=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(plain));
+  const item:Outgoing|Returned=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(plain));
+  if ("requestId" in item) {
+    if (returnId(scope,item.requestId)!==row.id || (item.kept &&
+        (item.kept.requestId!==item.requestId || item.kept.room!==item.room))) throw new Changed();
+    return {...item,stamp:row.stamp};
+  }
   if (!Object.hasOwn(phaseText,item.phase) || row.id!==slot(scope.box,item.post.room)) throw new Changed();
   return {...item,stamp:row.stamp};
 }
 
-export async function records(scope:DeliveryScope):Promise<Ticket[]> {
+export async function readJournal(scope:DeliveryScope) {
   const db=await open();
   try {
     const sealed=await transaction<Sealed[]>(db,"readonly",(store,done)=>{
@@ -86,15 +101,21 @@ export async function records(scope:DeliveryScope):Promise<Ticket[]> {
       req.onsuccess=()=>done(req.result);
     });
     const items=await Promise.all(sealed.map(row=>unseal(scope,row)));
-    return items.sort((a,b)=>a.created-b.created);
+    const active:Ticket[]=[],returned:Returned[]=[];
+    for (const item of items) {
+      if ("requestId" in item) returned.push(item); else active.push(item);
+    }
+    return {active:active.sort((a,b)=>a.created-b.created),returned:returned.sort((a,b)=>b.at-a.at)};
   } finally { db.close(); }
+}
+
+export async function records(scope:DeliveryScope) {
+  return (await readJournal(scope)).active;
 }
 
 export async function writeTicket(scope:DeliveryScope, item:Outgoing, prior?:Ticket):Promise<Ticket> {
   const id=slot(scope.box,item.post.room);
-  const version=stamp(), iv=crypto.getRandomValues(new Uint8Array(12));
-  const encrypted=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:aad(id,version)},
-    scope.key,encoder.encode(JSON.stringify(item)));
+  const row=await seal(scope,id,item,item.changed);
   const db=await open();
   try {
     // Compare and swap in a single read-write transaction, across tabs as well.
@@ -102,15 +123,18 @@ export async function writeTicket(scope:DeliveryScope, item:Outgoing, prior?:Tic
       const req=store.get(id);
       req.onsuccess=()=>{
         if (req.result?.stamp!==prior?.stamp) return conflict();
-        store.put({id,iv,encrypted,stamp:version,touched:item.changed});
+        store.put(row);
         done();
       };
     });
-    return {...item,stamp:version};
+    return {...item,stamp:row.stamp};
   } finally { db.close(); }
 }
 
-export async function releaseTicket(scope:DeliveryScope, previous:Ticket) {
+export async function releaseTicket(scope:DeliveryScope, previous:Ticket,keep=true) {
+  const {room,requestId}=previous.post, at=Date.now();
+  const receipt=await seal(scope,returnId(scope,requestId),{
+    room,requestId,at,kept:keep ? previous.post : undefined},at);
   const db=await open();
   try {
     await transaction<void>(db,"readwrite",(store,done,conflict)=>{
@@ -118,7 +142,24 @@ export async function releaseTicket(scope:DeliveryScope, previous:Ticket) {
       req.onsuccess=()=>{
         if (!req.result) return done();
         if (req.result.stamp!==previous.stamp) return conflict();
-        store.delete(req.result.id); done();
+        // Either both writes commit, or the old ticket remains available.
+        store.add(receipt);store.delete(req.result.id);done();
+      };
+    });
+  } finally { db.close(); }
+}
+
+export async function forgetCopy(scope:DeliveryScope, previous:Returned) {
+  const {room,requestId,at}=previous;
+  const marker=await seal(scope,returnId(scope,requestId),{room,requestId,at},at);
+  const db=await open();
+  try {
+    await transaction<void>(db,"readwrite",(store,done,conflict)=>{
+      const req=store.get(marker.id);
+      req.onsuccess=()=>{
+        if (req.result?.stamp!==previous.stamp) return conflict();
+        // Keep a minimal marker. A suspended sibling can still match its pending id.
+        store.put(marker);done();
       };
     });
   } finally { db.close(); }

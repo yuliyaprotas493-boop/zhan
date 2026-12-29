@@ -105,6 +105,7 @@ function Inspect({m,row,onChange}:{m:MuseV9Model;row:ContextRow;onChange:(row:Co
       <p>先保留原文，再摘取最近三轮完整问答中每个人的开头。仅在本话题后续回复有空间时带入。水位以实际回复为准。</p>
       {r.pending ? <>
         <p>{state.auto?"自动压缩尚未完成，请核对后决定。":"本次用量已达到提醒线，要压缩吗？"}</p>
+        <p>拒绝只跳过这一次整理，后续压缩仍可能包含本轮。</p>
         <div className="rc-actions">
           <button type="button" disabled={working} onClick={()=>void act("approve")}>批准压缩</button>
           <button type="button" disabled={working} onClick={()=>void act("reject")}>本轮拒绝</button>

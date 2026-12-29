@@ -18,11 +18,12 @@ type TodoWriting = BoardWriting & {person:string|null;key?:string;source?:Pick<Q
 type Editor = {text?:string; quote?:Quote; page?:string; to?:string; mode?:ReplyMode; titles?:string[];
   connection?:string|null; named?:string[];origin?:Post["origin"];lead?:string;
   expanded?:boolean; follow?:boolean; todo?:TodoWriting; memory?:BoardWriting};
+type FeishuDraft={group:string;actor:string;text:string};
 type Assembly = {title?:string; goal?:string; choice?:string[]};
 type Invitation = {id:string; title:string; choice:string[]; source?:Topic};
-export type WritingTool = {room:string; name:"compare"|"files"|"templates"|"activity"|"learning"|"device"|"image"|"skills"|"marks"|"transfers";
+export type WritingTool = {room:string; name:"compare"|"files"|"templates"|"activity"|"learning"|"device"|"image"|"skills"|"marks"|"transfers"|"browser"|"pair";
   initial?:string; files?:File[]; actor?:string};
-export const traceTool = (name?:WritingTool["name"]) => name === "activity" || name === "learning" || name === "device" || name==="marks";
+export const traceTool = (name?:WritingTool["name"]) => name === "activity" || name === "learning" || name === "device" || name==="marks" || name==="pair" || name==="browser";
 type Notebook = {topic:Topic; draft:Editor};
 type Books = Record<string, Notebook>;
 type Log = {room:string; turns:Turn[]};
@@ -54,6 +55,7 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
   const [error, setError] = useState("");
   const [outbox, setOutbox] = useState<Record<string,Post>>({});
   const [assembly, assemble] = useState<Assembly>({});
+  const [feishuDraft,setFeishuDraft]=useState<FeishuDraft>();
   const [invitations,setInvitations] = useState<Record<string,Invitation>>({});
   const [tool, setTool] = useState<WritingTool>();
   const [reference, attach] = useState<{room:string;ref:DocumentRef|LessonReference}>();
@@ -64,6 +66,11 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
     setOutbox(snapshot.outbox);
     assemble(snapshot.assembly);
     setInvitations(snapshot.invitations ?? {});
+    const draft=snapshot.feishuDraft;
+    if (draft && typeof draft.group==="string" && draft.group.length<=160 &&
+        typeof draft.actor==="string" && draft.actor.length<=128 &&
+        typeof draft.text==="string" && draft.text.length<=4000)
+      setFeishuDraft({group:draft.group,actor:draft.actor,text:draft.text});
     if (snapshot.active) setFocus(old => old ?? snapshot.active);
   },[]);
   const [refresh, bump] = useState(0);
@@ -153,8 +160,8 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
   // A confirmed @-selection can leave an empty editor. Keep the room's
   // routing on reload without advertising an empty message as unfinished.
   const hasRoute = Object.values(books).some(({draft:d})=>d.mode || d.to);
-  const {saved:encrypted,recovery,retry,scope} = useBookDraft(confirmed,hasDraft || hasRoute ?
-    JSON.stringify({version:1, books, outbox, assembly, invitations, active:current && asTopic(current)}) : "",restore);
+  const {saved:encrypted,recovery,retry,scope} = useBookDraft(confirmed,hasDraft || hasRoute || feishuDraft ?
+    JSON.stringify({version:1, books, outbox, assembly, invitations, feishuDraft, active:current && asTopic(current)}) : "",restore);
   const enabled=confirmed && recovery==="ready";
   const settle = (room:string,requestId:string) => setOutbox(old => {
     if (old[room]?.requestId!==requestId) return old;
@@ -172,6 +179,7 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
       setOutbox({});
       assemble({});
       setInvitations({});
+      setFeishuDraft(undefined);
       setFocus(undefined);
       setTodoPerson("");
       seq.current++;
@@ -213,7 +221,15 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
       if (item.phase==="delivered" && staged?.requestId===item.post.requestId && !saving.current)
         complete(staged);
     }
-  },[delivery.entries,outbox,busy]);
+    // A missing row is ambiguous. Only a receipt for this exact request may
+    // unlock the other window. Never touch a different request or its editor.
+    if (!saving.current) for (const item of delivery.returns) {
+      if (outbox[item.room]?.requestId!==item.requestId) continue;
+      settle(item.room,item.requestId);
+      if (current?.id===item.room) setError(item.kept ?
+        "已在另一窗口取回。原文可在历史的发件箱中查看。" : "原请求已停止，未继续投递。");
+    }
+  },[delivery.entries,delivery.returns,outbox,busy]);
   useLayoutEffect(() => {
     seq.current++;
     epoch.current++;
@@ -438,8 +454,18 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
       await delivery.finish(post,found);
       if (token !== epoch.current) return;
       const previous = books[post.room];
-      if (!found && !previous?.draft.text && !pendingSwarm(post) && post.mode!=="lookup")
-        put(asTopic({...post,id:post.room}),{text:post.text,mode:post.mode,connection:null,origin:post.origin});
+      if (!found && !pendingSwarm(post) && post.mode!=="lookup" && !post.quote && !post.document && !post.lesson) {
+        // Preserve in-flight edits, including a new quote/recipient in an otherwise
+        // blank composer. An encrypted return receipt keeps the unmodified original.
+        setBooks(old=>{
+          const item=old[post.room],at=item?.draft;
+          if (at && (at.text || at.quote || at.origin || at.titles?.length || at.to || at.named?.length || at.mode)) return old;
+          const restored={...at,text:post.text,mode:post.mode==="note"?undefined:post.mode,
+            to:typeof post.to==="string"?post.to:undefined,named:Array.isArray(post.to)?post.to:undefined,
+            connection:null,origin:post.origin,lead:post.lead};
+          return {...old,[post.room]:{topic:item?.topic ?? asTopic({...post,id:post.room}),draft:restored}};
+        });
+      }
       if (found && post.mode !== "lookup" && previous)
         put(previous.topic,{text:"",quote:undefined,titles:undefined},post);
       if (found && (post.document || post.lesson)) attach(old=>old?.room===post.room ? undefined : old);
@@ -450,7 +476,9 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
         setPanel(undefined);
       }
       settle(post.room,post.requestId);
-      setError(found ? "已找到原消息，没有重复发送。" : "未送达，已阻止迟到的请求。可以检查草稿后再发。");
+      setError(found ? "已找到原消息，没有重复发送。" : personal && ticket ?
+        "未送达，已阻止迟到的请求。原文保存在历史的发件箱中，当前草稿不受影响。" :
+        "未送达，已阻止迟到的请求。可以检查草稿后再发。");
     } catch(e) { if (token === epoch.current) reload(e); }
     finally {
       if (token === epoch.current) {
@@ -606,6 +634,7 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
     todoCount:enabled ? rooms.reduce((n,r)=>n+r.todoCount,0) : 0,
     latest:() => locate(undefined), search:confirmed ? api.search : undefined, reload, reserveRoom,
     tool: current && tool?.room === current.id ? tool : undefined,
+    feishuDraft:personal && enabled ? feishuDraft : undefined, setFeishuDraft,
     hasDraft, resumeDraft, selectPending, invitation, invite, edit, put, select, find, directTopic, open, submit, stop, older, busy, error, setError, refreshNow, pending, reconcile,delivery,ticket,
     usage: enabled ? summary.usage : undefined, enabled};
 }

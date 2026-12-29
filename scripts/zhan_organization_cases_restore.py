@@ -386,7 +386,7 @@ def replay(ui):
                 rows.first.locator("summary").click()
                 ui.shot("added")
             section.get_by_role("button",name=re.compile("^本页已看完")).click()
-            expect(section).to_contain_text("已看到第 "+str(seq[-1])+" 条",timeout=15000)
+            expect(section.locator(".or-body > div").first).to_contain_text("已看到第 "+str(seq[-1])+" 条",timeout=15000)
         assert seq==list(range(4,27))
         ui.row["events"]=seq
         expect(rows).to_have_count(0)

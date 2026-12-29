@@ -1,7 +1,7 @@
 import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import {ConversationError,type Post,type conversationClient} from "./conversationClient";
-import {Changed,isPending,phaseNote,pruneExpired,records,releaseTicket,transition,writeTicket,
-  type DeliveryScope,type Ticket} from "./deliveryJournal";
+import {Changed,isPending,phaseNote,pruneExpired,records,readJournal,forgetCopy,releaseTicket,transition,writeTicket,
+  type DeliveryScope,type Ticket,type Returned} from "./deliveryJournal";
 
 type API=ReturnType<typeof conversationClient>;
 type Handlers={
@@ -14,6 +14,7 @@ const inaccessible=()=>new ConversationError("暂时不能安全保存这条消�
 
 export function useDeliveryBook(personal:boolean,scope:DeliveryScope|undefined,api:API|undefined,handlers:Handlers) {
   const [entries,show]=useState<Ticket[]>([]);
+  const [returns,receipts]=useState<Returned[]>([]);
   const [problem,report]=useState("");
   const ref=useRef(handlers);
   ref.current=handlers;
@@ -29,10 +30,10 @@ export function useDeliveryBook(personal:boolean,scope:DeliveryScope|undefined,a
 
   async function scan(grant:DeliveryScope) {
     const n=++epoch.current;
-    const items=await records(grant);
+    const {active:items,returned}=await readJournal(grant);
     current(grant);
     if (epoch.current===n) {
-      show(items);
+      show(items);receipts(returned);
       report("");
       for (const t of items) if (isPending(t)) ref.current.pending(t.post);
     }
@@ -78,7 +79,7 @@ export function useDeliveryBook(personal:boolean,scope:DeliveryScope|undefined,a
       if (e instanceof ConversationError && e.denied) throw e;
       if (initial && e instanceof ConversationError && !e.uncertain) {
         // A definitive rejection while the original editor is open leaves a draft.
-        await releaseTicket(grant,leased);
+        await releaseTicket(grant,leased,false);
         changed(grant);
       } else {
         await advance(grant,leased,"failed");
@@ -96,7 +97,7 @@ export function useDeliveryBook(personal:boolean,scope:DeliveryScope|undefined,a
   // sender for each request. Other windows can only reread a stale lease.
   useLayoutEffect(()=>{
     owner.current=scope;
-    show([]);report("");
+    show([]);receipts([]);report("");
     return ()=>{owner.current=undefined;epoch.current++;};
   },[scope]);
   useEffect(()=>{
@@ -206,5 +207,13 @@ export function useDeliveryBook(personal:boolean,scope:DeliveryScope|undefined,a
     try {await advance(scope,t,"queued");poll.current();}
     catch {ref.current.issue(conflict());}
   }
-  return {entries:scope ? entries : [],problem,send,finish,retry,check:()=>poll.current()};
+  async function remove(receipt:Returned) {
+    if (!scope || !receipt.kept) return;
+    try {
+      current(scope);
+      await forgetCopy(scope,receipt);
+      changed(scope);
+    } catch { if (scope===owner.current) report("移除未完成，请刷新后核对。"); }
+  }
+  return {entries:scope ? entries : [],returns:scope ? returns : [],remove,problem,send,finish,retry,check:()=>poll.current()};
 }

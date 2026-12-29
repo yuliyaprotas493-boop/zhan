@@ -64,7 +64,7 @@ export function ShellChrome({ m }: { m: MuseV9Model }) {
               : m.space === "decisions"
               ? `${m.pendingCount} 项待定`
               : m.space === "tasks"
-                ? m.personalSpace ? (m.org.todoCount ? m.org.todoCount+" 项对话待办" : "个人空间")
+                ? m.personalSpace ? (m.org.todoCount ? "对话 · "+m.org.todoCount+" 项待办" : "个人空间")
                   : m.org.todoCount ? [m.tasks.length ? m.tasks.length+" 张工单" : "", m.org.todoCount+" 项待办"].filter(Boolean).join(" · ") : `${m.tasks.length} 项`
                 : `${m.deliverables.length} 项`}
           </span>
