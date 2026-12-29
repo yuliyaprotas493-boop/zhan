@@ -14,13 +14,16 @@ const types = {png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",pdf:"applicati
   txt:"text/plain",md:"text/plain",markdown:"text/plain"};
 
 type Envelope = {version:1;actionAllowed:false;connected:boolean};
+type ReturnRecord = {claimRevision:number;revision:number;outputDigest:string;evidenceDigest:string;
+  reviewer:"menxia.1";decision:"reject"|"conditional";method:"model"|"operator";reason?:string};
 type Step = {seat:keyof typeof seats;action:keyof typeof actions;state:keyof typeof states;revision:number;
+  returns?:ReturnRecord[];
   delivery?:{deliveryId:string;patchSha256:string;baseCommit:string;revision:number;outputDigest:string;
     filesVerified:number;phase:keyof typeof treePhases};
   depends:number[];repairs:number;outputDigest?:string;review?:{method:"model"|"operator";reviewer:string;
     decision:string;outputDigest:string;revision:number;evidenceDigest:string}};
 type FileInfo = {kind:keyof typeof types;step:number;revision:number;size:number;sha256:string;outputDigest:string};
-export type RecordView = Envelope & {connected:true;snapshot:string;at:number;expires:number;phase:keyof typeof phases;
+export type RecordView = Envelope & {connected:true;snapshot:string;source:string;at:number;expires:number;phase:keyof typeof phases;
   planRevision:number;dispatchCount:number;steps:Step[];files:FileInfo[]};
 const count = (n:number)=>Number.isSafeInteger(n) && n>=0;
 const digest = (s?:string)=>typeof s==="string" && /^[0-9a-f]{64}$/.test(s);
@@ -34,7 +37,8 @@ export function parseEvidence(value:unknown) {
   if (!v.connected) return v;
   check(digest(v.snapshot) && count(v.at) && count(v.expires) && v.at<=Date.now() && Date.now()<v.expires &&
     count(v.planRevision) && v.planRevision>0 && count(v.dispatchCount) && Object.hasOwn(phases,v.phase) &&
-    Array.isArray(v.steps) && v.steps.length && v.steps.length<=256 && Array.isArray(v.files) && v.files.length<=16);
+    Array.isArray(v.steps) && v.steps.length && v.steps.length<=256 && Array.isArray(v.files) && v.files.length<=16 &&
+    (!v.files.length || digest(v.source)));
   const receipts=new Set<string>();
   v.steps.forEach((s,i)=>{
     check(s && Object.hasOwn(seats,s.seat) && Object.hasOwn(actions,s.action) && Object.hasOwn(states,s.state) &&
@@ -45,6 +49,23 @@ export function parseEvidence(value:unknown) {
       r.outputDigest===s.outputDigest && r.decision==="approve" && digest(r.evidenceDigest) &&
       (r.method==="model" || r.method==="operator"));
     else check(!r && ["ready","waiting","blocked"].includes(v.phase));
+    if (s.returns!==undefined) {
+      check(Array.isArray(s.returns) && s.returns.length && s.returns.length<=4 && s.repairs<=3);
+      let last=0;
+      for (const item of s.returns) {
+        check(item && count(item.claimRevision) && count(item.revision) && last<item.claimRevision &&
+          item.claimRevision<item.revision && item.revision<=s.revision &&
+          digest(item.outputDigest) && digest(item.evidenceDigest) && item.reviewer==="menxia.1" &&
+          (item.method==="operator" || item.method==="model") &&
+          (item.decision==="reject" || item.decision==="conditional" && item.method==="model") &&
+          (item.reason===undefined || typeof item.reason==="string" && !!item.reason.trim() &&
+            item.reason.length<=1200));
+        last=item.revision;
+      }
+      const current=last===s.revision;
+      check(s.returns.length===s.repairs+Number(current) && (!current || ["paused","review_rejected"].includes(s.state)) &&
+        (s.state!=="review_rejected" || current));
+    }
     const d=s.delivery;
     if (d) {
       check(r && d.outputDigest===s.outputDigest && d.revision===s.revision && digest(d.deliveryId) &&
@@ -62,21 +83,68 @@ export function parseEvidence(value:unknown) {
   return v;
 }
 
-export async function verifyFile(value:unknown, snapshot:string, index:number, expected:FileInfo) {
-  const v=value as Envelope & FileInfo & {snapshot:string;file:number;base64:string};
+type Reply = Envelope & FileInfo & {snapshot:string;file:number};
+function checkReply(v:Reply, snapshot:string, index:number, expected:FileInfo) {
   check(v?.version===1 && v.actionAllowed===false && v.connected===true && v.snapshot===snapshot && v.file===index &&
     v.step===expected.step && v.revision===expected.revision && v.outputDigest===expected.outputDigest &&
-    v.sha256===expected.sha256 && v.size===expected.size && v.kind===expected.kind &&
-    typeof v.base64==="string" && v.base64.length===4*Math.ceil(v.size/3));
-  const binary=atob(v.base64);
-  check(binary.length===v.size);
+    v.sha256===expected.sha256 && v.size===expected.size && v.kind===expected.kind);
+}
+function decode(text:string,size:number) {
+  check(typeof text==="string" && text.length===4*Math.ceil(size/3));
+  const binary=atob(text);
+  check(binary.length===size && btoa(binary)===text);
   const bytes=new Uint8Array(binary.length);
   for (let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
+  return bytes;
+}
+async function verify(bytes:Uint8Array<ArrayBuffer>,expected:string) {
   const hash=await crypto.subtle.digest("SHA-256",bytes);
-  check(Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,"0")).join("")===expected.sha256);
-  const type=types[v.kind];
+  check(Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,"0")).join("")===expected);
+}
+async function preview(bytes:Uint8Array<ArrayBuffer>,expected:FileInfo) {
+  await verify(bytes,expected.sha256);
+  const type=types[expected.kind];
   if (type==="text/plain") return new TextDecoder("utf-8",{fatal:true}).decode(bytes);
   const prefix=type==="image/png" ? "\x89PNG\r\n\x1a\n" : type==="image/jpeg" ? "\xff\xd8\xff" : "%PDF-";
-  check(binary.startsWith(prefix));
+  check(String.fromCharCode(...bytes.subarray(0,prefix.length))===prefix);
   return new Blob([bytes],{type});
+}
+
+export async function verifyFile(value:unknown, snapshot:string, index:number, expected:FileInfo) {
+  const v=value as Reply & {base64:string};
+  checkReply(v,snapshot,index,expected);
+  return preview(decode(v.base64,v.size),expected);
+}
+
+const chunk=48*1024, batch=16;
+type Part = {offset:number;next:number|null;sha256:string;base64:string};
+export async function readFileParts(read:(body:unknown)=>Promise<unknown>, data:Pick<RecordView,"source"|"snapshot"|"expires">,
+  index:number, expected:FileInfo, signal:AbortSignal, progress:(bytes:number)=>void) {
+  const {snapshot,source,expires}=data;
+  const {sha256,size}=expected;
+  const live=()=>check(!signal.aborted && Date.now()<expires);
+  check(digest(snapshot) && digest(source) && count(size) && size>0 && size<=8*1024*1024);
+  const bytes=new Uint8Array(size);
+  let offset=0;
+  while (offset<size) {
+    live();
+    const reply=await read({snapshot,source,file:index,sha256,offset}) as Reply & {source:string;parts:Part[]};
+    live();
+    checkReply(reply,snapshot,index,expected);
+    check(reply.source===source && Array.isArray(reply.parts) &&
+      reply.parts.length===Math.min(batch,Math.ceil((size-offset)/chunk)));
+    for (const part of reply.parts) {
+      const end=Math.min(size,offset+chunk);
+      check(part.offset===offset && part.next===(end<size ? end : null) && digest(part.sha256));
+      const content=decode(part.base64,end-offset);
+      await verify(content,part.sha256);
+      live();
+      bytes.set(content,offset);
+      offset=end;
+    }
+    progress(offset);
+  }
+  const result=await preview(bytes,expected);
+  live();
+  return result;
 }

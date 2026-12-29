@@ -34,6 +34,54 @@ def private(path):
             and info.st_uid == os.getuid() and not info.st_mode & 0o077)
 
 
+def returns(store, root, child):
+    """Verify rejection history without invoking a reviewer or authorizing work."""
+    import goal_review
+    import repair_evidence
+    import task_text
+    history = child.get("textAttemptHistory",[])
+    require(type(history) is list and len(history) <= 3)
+    current = child.get("textExecution") or {}
+    pending = current.get("status") == "review_rejected"
+    rows = []
+    for index in range(len(history)+int(pending)):
+        archived = index < len(history)
+        run = history[index]["execution"] if archived else current
+        review = goal_web.review_receipt_view(run)
+        require(run["status"] == "review_rejected" and review and review["approved"] is False
+                and review["method"] == run["review"]["method"] and review["reviewer"] == "menxia.1"
+                and run["seat"] == child["owner"] and run["action"] == child["goalStep"]["action"]
+                and run["effort"] == child["goalStep"]["effort"]
+                and task_text.mr.org.permits(review["reviewer"],"review",author_seat=run["seat"])
+                and (run["repairRevision"] < child["revision"] if archived else
+                     run["repairRevision"] == child["revision"] and child["state"] == "paused"))
+        # The preceding attempts determine the prompt and invocation slot.
+        task = dict(child,textAttemptHistory=history[:index],textExecution=run)
+        prior = repair_evidence._Prior(store,task)
+        require(sha256(prior.text_input(task["id"]).encode()).hexdigest() == run["inputDigest"])
+        output = task_text.read_output(root,task,store)
+        require(not archived or history[index]["output"] == output)
+        if review["method"] == "model":
+            marker = run["autoReview"]
+            require(marker["status"] == "recorded" and marker["claimRevision"]+1 == run["repairRevision"]
+                    and marker["invocation"] == run["review"]["modelEvidence"]["invocation"])
+            goal_review.verify_model_review(prior,root,task,output)
+        else:
+            require(review["method"] == "operator" and "modelEvidence" not in run["review"])
+        reason = run["review"]["evidence"]
+        row = dict(revision=run["repairRevision"],claimRevision=run["claimRevision"],
+                   evidenceDigest=sha256(reason.encode()).hexdigest(),
+                   **{k:review[k] for k in ("reviewer","method","decision","outputDigest")})
+        if evidence.visible_reason(reason):
+            row["reason"] = reason
+        rows.append(row)
+    if history and current:
+        require(type(current["claimRevision"]) is int and current["claimRevision"] <= child["revision"]
+                and current["claimRevision"] > history[-1]["execution"]["repairRevision"]
+                and current["inputDigest"] == sha256(store.text_input(child["id"]).encode()).hexdigest())
+    return rows
+
+
 def deliveries(path, config, row, loaded, store, steps, indexes):
     # The old list action creates workspace directories, takes file locks and
     # can run Git write-tree. Use the read-only context and phase record only.
@@ -111,6 +159,9 @@ def snapshot(root, goal_id):
                     depends=[indexes[n] for n in child["goalStep"]["dependencyIds"]])
         execution = child.get("textExecution") or {}
         review = goal_web.review_receipt_view(execution)
+        rejected = returns(store,root,child)
+        if rejected:
+            step["returns"] = rejected
         if state == "accepted":
             require(review and review["approved"] and review["method"] == execution["review"]["method"])
             step["outputDigest"] = execution["outputDigest"]
@@ -146,6 +197,9 @@ def snapshot(root, goal_id):
     require(current == config and fresh == loaded)
     if accepted:
         step_proof.require(latest,root,[t for t in fresh[2] if t["goalStep"]["key"] in accepted])
+    for child,step in zip(fresh[2],steps):
+        if "returns" in step:
+            require(returns(latest,root,child) == step["returns"])
     mobile.confirm_read(path,current,row,latest,fresh)
     result = dict(schema="orca-evidence/v1",at=evidence.now(),expires=int(status["expiresAt"]*1000),
                   phase=status["phase"],planRevision=status["planRevision"],dispatchCount=status["dispatchCount"],

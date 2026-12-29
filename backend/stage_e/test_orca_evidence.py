@@ -1,5 +1,5 @@
 """Exercise real manual enrollment. Never dispatch work or manufacture approval receipts."""
-from base64 import b64encode
+from base64 import b64decode, b64encode
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -8,6 +8,7 @@ import sys
 from tempfile import TemporaryDirectory
 from time import time
 from unittest import TestCase
+from unittest.mock import patch
 
 from batch2_protocol import Refusal
 from . import dialogue, dialogue_store, orca_evidence as evidence, personal_space
@@ -69,6 +70,27 @@ class Evidence(TestCase):
         self.assertNotIn(str(self.root),str(raw))
         with self.assertRaises(dialogue_store.Conflict):
             evidence.handle(self.service,dict(snapshot=result["snapshot"],file=0))
+        body = dict(snapshot=result["snapshot"],source=result["source"],file=0,offset=0,sha256="f"*64)
+        with self.assertRaises(dialogue_store.Conflict):
+            evidence.handle(self.service,body)
+        other = Path(self.enterContext(TemporaryDirectory()))
+        (other/evidence.NAME).write_bytes(raw)
+        self.wb.legacy_source = other
+        self.assertNotEqual(evidence.handle(self.service,{})["source"],result["source"])
+        with patch.object(evidence,"read_snapshot",side_effect=AssertionError("stale request opened new directory")):
+            with self.assertRaises(dialogue_store.Conflict):
+                evidence.handle(self.service,body)
+        self.wb.legacy_source = self.out
+        def switch(*args,**kwargs):
+            self.wb.legacy_source = other
+            return json.loads(raw)
+        with patch.object(evidence,"read_snapshot",side_effect=switch):
+            with self.assertRaises(dialogue_store.Conflict):
+                evidence.handle(self.service,{})
+        self.wb.legacy_source = self.out
+        with patch.object(self.service,"check",side_effect=[self.host.deliberations,Refusal("DISCUSSION_GRANT_REVOKED")]):
+            with self.assertRaises(Refusal):
+                evidence.handle(self.service,{})
         self.assertNotEqual(self.export().returncode,0)
         self.assertEqual(raw,package.read_bytes())
         package.write_bytes(raw+b" ")
@@ -94,9 +116,40 @@ class Evidence(TestCase):
                     files=[],steps=[dict(seat="bing.1",action="research",state="ready",repairs=0,revision=1,depends=[])])
         self.assertRaises(ValueError,evidence.project,data,3)
         first = data["steps"][0]
+        for items in ([],{},[{}]*5):
+            self.assertRaises(ValueError,evidence.project,data|{"steps":[first|{"returns":items}]},2)
         self.assertRaises(ValueError,evidence.project,data|{"steps":[first|{"depends":[1]},first|{"depends":[0]}]},2)
         data["steps"][0].update(state="accepted",outputDigest="1"*64,review=dict(outputDigest="2"*64))
         self.assertRaises(ValueError,evidence.project,data,2)
+
+    def test_return_privacy(self):
+        self.assertTrue(evidence.visible_reason("缺少第二项的核验依据。"))
+        for reason in ("",False," a","a"*601,"部分说明\n后文","原件 /tmp/source","password",
+                       "会话标识", "私钥","邮寄 a@example.invalid","数字 12345678","a\u202eb"):
+            self.assertFalse(evidence.visible_reason(reason))
+
+    def test_aligned_parts(self):
+        # Isolated bytes exercise the transport, without creating a reviewed step.
+        boundary = evidence.CHUNK*evidence.BATCH
+        raw = b"x"*(boundary-1)+"中".encode()
+        digest = sha256(raw).hexdigest()
+        file = dict(size=len(raw),sha256=digest,base64=b64encode(raw).decode())
+        first = evidence._parts(file,0,digest)
+        self.assertNotIn("base64",first)
+        self.assertEqual(len(first["parts"]),evidence.BATCH)
+        self.assertEqual(first["parts"][-1]["next"],boundary)
+        tail = evidence._parts(file,boundary,digest)
+        self.assertIsNone(tail["parts"][0]["next"])
+        result = bytearray()
+        for part in first["parts"]+tail["parts"]:
+            self.assertEqual(part["offset"],len(result))
+            blob = b64decode(part["base64"],validate=True)
+            self.assertEqual(sha256(blob).hexdigest(),part["sha256"])
+            result.extend(blob)
+        self.assertEqual(raw,result)
+        for offset in (True,-1,1,len(raw),boundary+evidence.CHUNK):
+            self.assertRaises(ValueError,evidence._parts,file,offset,digest)
+        self.assertRaises(ValueError,evidence._parts,file,0,"0"*64)
 
     def test_file_content_and_version(self):
         # Byte-level validation only. No goal or approval record generated here.
@@ -105,9 +158,13 @@ class Evidence(TestCase):
         file = dict(kind="md",step=0,revision=3,outputDigest=step["outputDigest"],size=len(raw),
                     base64=b64encode(raw).decode(),sha256=sha256(raw).hexdigest())
         self.assertEqual(evidence.attachment(file,step)["size"],len(raw))
+        scanned = ((file["kind"],file["sha256"]),)
+        self.assertEqual(evidence.attachment(file,step,scanned=scanned),evidence.attachment(file,step))
         for content in (b"/home/private/document",b"private key",b"invalid\x00data"):
             bad = file|dict(base64=b64encode(content).decode(),size=len(content),sha256=sha256(content).hexdigest())
             self.assertRaises(ValueError,evidence.attachment,bad,step)
+            self.assertRaises(ValueError,evidence.attachment,bad,step,scanned=scanned)
+            self.assertRaises(ValueError,evidence.attachment,bad|{"sha256":file["sha256"]},step,scanned=scanned)
         for changed in (dict(kind="png"),dict(sha256="2"*64),dict(revision=2),dict(outputDigest="4"*64),
                         dict(size=True),dict(base64=file["base64"][:-1])):
             self.assertRaises(ValueError,evidence.attachment,file|changed,step)

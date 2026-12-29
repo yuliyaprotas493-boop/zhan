@@ -1,7 +1,8 @@
 """Offline projection only. A pinned file digest is not a signature or a live grant."""
-from base64 import b64decode
+from base64 import b64decode, b64encode
 from hashlib import sha256
 import re
+import secrets
 
 from batch2_protocol import Refusal
 from .channel_desk import _PRIVATE
@@ -12,6 +13,10 @@ from .room_transfers import _MAGIC, _PRIVATE as PRIVATE_FILE
 NAME = "orca-evidence.json"
 LIMIT = 16 * 1024 * 1024
 FILE_LIMIT = 8 * 1024 * 1024
+# seat_files.CHUNK, grouped to bound repeated reads of the pinned JSON.
+CHUNK = 48 * 1024
+BATCH = 16
+_SALT = secrets.token_bytes(32)
 _ERROR = "目标记录、独审版本或附件校验失败。请从隔离目录重新导出并核对摘要。"
 _ACTIONS = {"muse.1":{"strategy"},"prince.1":{"communicate"},"zhongshu.1":{"plan","decompose"},
             "zhongshu.2":{"plan","decompose"},"shangshu.1":{"patrol"},"li_personnel.1":{"skills"},
@@ -34,7 +39,40 @@ def _count(value):
     return type(value) is int and 0 <= value < 2**53
 
 
-def attachment(file, step):
+def visible_reason(text):
+    # Never shorten a private line into a seemingly safe excerpt.
+    return (isinstance(text,str) and 0 < len(text) <= 600 and text.strip() == text and text.isprintable()
+            and not _PRIVATE.search(text) and not PRIVATE_FILE.search(text)
+            and not re.search(r"[/\\@~\x60]|[0-9]{7}|session|口令|会话标识",text,re.I))
+
+
+def _returns(step):
+    items = step["returns"]
+    _require(isinstance(items,list) and 1 <= len(items) <= 4 and step["repairs"] <= 3)
+    previous, rows = 0, []
+    for item in items:
+        _require(_count(item["claimRevision"]) and _count(item["revision"])
+                 and previous < item["claimRevision"] < item["revision"] <= step["revision"]
+                 and _digest(item["outputDigest"]) and _digest(item["evidenceDigest"])
+                 and item["reviewer"] == "menxia.1" and item["reviewer"] != step["seat"]
+                 and item["method"] in ("operator","model") and
+                 (item["decision"] == "reject" or item["decision"] == "conditional" and item["method"] == "model"))
+        row = {k:item[k] for k in ("claimRevision","revision","outputDigest","evidenceDigest",
+                                   "reviewer","method","decision")}
+        if "reason" in item:
+            reason = item["reason"]
+            _require(visible_reason(reason) and sha256(reason.encode()).hexdigest() == item["evidenceDigest"])
+            row["reason"] = reason
+        rows.append(row)
+        previous = item["revision"]
+    current = previous == step["revision"]
+    _require(len(rows) == step["repairs"] + int(current)
+             and (not current or step["state"] in ("paused","review_rejected"))
+             and (step["state"] != "review_rejected" or current))
+    return rows
+
+
+def attachment(file, step, *, scanned=()):
     _require(step["state"] == "accepted" and _count(file["revision"]) and file["revision"] == step["revision"]
              and file["outputDigest"] == step["outputDigest"] and _digest(file["sha256"])
              and _count(file["size"]) and 0 < file["size"] <= FILE_LIMIT)
@@ -43,14 +81,15 @@ def attachment(file, step):
     raw = b64decode(file["base64"],validate=True)
     _require(len(raw) == file["size"] and sha256(raw).hexdigest() == file["sha256"])
     if kind in ("md","markdown","txt"):
-        content = raw.decode("utf8")
-        _require("\0" not in content and not _PRIVATE.search(content) and not PRIVATE_FILE.search(content))
+        if (kind,file["sha256"]) not in scanned:
+            content = raw.decode("utf8")
+            _require("\0" not in content and not _PRIVATE.search(content) and not PRIVATE_FILE.search(content))
     else:
         _require(kind in _MAGIC and raw.startswith(_MAGIC[kind]))
     return {key:file[key] for key in ("kind","sha256","size","step","revision","outputDigest")}
 
 
-def project(data, at, selected=None):
+def project(data, at, selected=None, *, scanned=()):
     _require(data["schema"] == "orca-evidence/v1" and _count(data["at"]) and _count(data["expires"])
              and 0 < data["at"] <= at < data["expires"] and _count(data["planRevision"])
              and data["planRevision"] > 0 and _count(data["dispatchCount"])
@@ -65,6 +104,8 @@ def project(data, at, selected=None):
                  and len(set(step["depends"])) == len(step["depends"])
                  and all(_count(n) and n < len(data["steps"]) and n != i for n in step["depends"]))
         row = {k:step[k] for k in ("seat","action","state","revision","repairs","depends")}
+        if "returns" in step:
+            row["returns"] = _returns(step)
         review = step.get("review")
         if step["state"] == "accepted":
             _require(isinstance(review,dict) and _digest(step["outputDigest"]) and review["outputDigest"] == step["outputDigest"]
@@ -92,7 +133,7 @@ def project(data, at, selected=None):
     # Never show an accepted descendant of an unconfirmed or cyclic dependency.
     completed = set()
     for step in steps:
-        if step["state"] == "accepted":
+        if step["state"] == "accepted" or step.get("returns"):
             _require(all(steps[n]["state"] == "accepted" for n in step["depends"]))
     while len(completed) < len(steps):
         available = {i for i, step in enumerate(steps) if set(step["depends"]) <= completed}
@@ -100,24 +141,46 @@ def project(data, at, selected=None):
         completed = available
     for file in data["files"]:
         _require(_count(file["step"]) and file["step"] < len(steps))
-        files.append(attachment(file,steps[file["step"]]))
+        files.append(attachment(file,steps[file["step"]],scanned=scanned))
     if selected is not None:
         _require(_count(selected) and selected < len(files))
         return dict(file=selected,base64=data["files"][selected]["base64"],**files[selected])
     return dict(steps=steps,files=files,**result)
 
 
+def _parts(file, offset, digest):
+    size = file["size"]
+    _require(_count(offset) and offset < size and offset % CHUNK == 0 and digest == file["sha256"])
+    parts = []
+    for start in range(offset,min(size,offset+BATCH*CHUNK),CHUNK):
+        end = min(start+CHUNK,size)
+        # CHUNK is divisible by three. Decode only the requested aligned range.
+        raw = b64decode(file["base64"][start//3*4:((end+2)//3)*4],validate=True)
+        _require(len(raw) == end-start)
+        parts.append(dict(offset=start,next=end if end < size else None,
+                          sha256=sha256(raw).hexdigest(),base64=b64encode(raw).decode()))
+    return dict(parts=parts,**{k:v for k,v in file.items() if k != "base64"})
+
+
+def _source(wb, book, root):
+    info = root.lstat()
+    # Detect remounts even if the exact same snapshot is present. No path in the API.
+    key = repr((id(wb),id(book),str(root),info.st_dev,info.st_ino)).encode()
+    return sha256(_SALT+key).hexdigest()
+
+
 def handle(service, body):
     host = service.host
     if getattr(host,"personal_space",False) is not True:
         raise Refusal("PERSONAL_SPACE_REQUIRED")
-    service.check()
+    book = service.check()
     wb = host.workbench
     root = getattr(wb,"legacy_source",None)
     pin = getattr(wb,"orca_evidence_sha256",None)
-    selected = None
+    selected, partial = None, False
     if body is not None and body != {}:
-        check(isinstance(body,dict) and set(body)=={"snapshot","file"} and body["snapshot"]==pin
+        partial = isinstance(body,dict) and set(body)=={"snapshot","file","source","sha256","offset"}
+        check(isinstance(body,dict) and (partial or set(body)=={"snapshot","file"}) and body["snapshot"]==pin
               and _count(body["file"]),_ERROR)
         selected = body["file"]
     result = dict(version=1,actionAllowed=False,connected=False)
@@ -126,11 +189,24 @@ def handle(service, body):
         return result
     try:
         _require(_digest(pin))
+        source = _source(wb,book,root)
+        if partial:
+            _require(body["source"] == source and _digest(body["sha256"]) and _count(body["offset"])
+                     and body["offset"] < FILE_LIMIT and body["offset"] % CHUNK == 0)
         data = read_snapshot(root,NAME,limit=LIMIT,sha256=pin)
-        result.update(project(data,now(),selected),snapshot=pin,connected=True)
-    except (LegacyInvalid,KeyError,ValueError,TypeError,RecursionError):
+        # Reuse only the text scan of identical bytes in this exact mount.
+        # The pinned snapshot, reviews and every file hash are still rechecked.
+        scope, scanned = getattr(service,"_orca_text_scan",(None,()))
+        view = project(data,now(),selected,scanned=scanned if partial and scope == (source,pin) else ())
+        if partial:
+            view = _parts(view,body["offset"],body["sha256"])
+        result.update(view,snapshot=pin,source=source,connected=True)
+        _require(service.check() is book and host.workbench is wb and root == wb.legacy_source
+                 and pin == wb.orca_evidence_sha256 and _source(wb,book,root) == source
+                 and getattr(host,"personal_space",False) is True and data["at"] <= now() < data["expires"])
+        if selected is None:
+            service._orca_text_scan = (source,pin),tuple((f["kind"],f["sha256"]) for f in view["files"]
+                                                         if f["kind"] in ("md","markdown","txt"))
+    except (LegacyInvalid,KeyError,ValueError,TypeError,RecursionError,OSError,AttributeError):
         check(False,_ERROR)
-    service.check()
-    check(host.workbench is wb and root == wb.legacy_source and pin == wb.orca_evidence_sha256
-          and getattr(host,"personal_space",False) is True and now() < data["expires"],_ERROR)
     return result
