@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 """Hook 接收器: 被各 Agent 的 hook 调用 (stdin=payload JSON).
+安装包 tools 或 CONSOLE_V9_DENY_ONLY=1 只接受 V9 已核对的本次拒绝。
+须显式指定已准备的私有 CONSOLE_HOOK_INBOX，其他情况交回原客户端。
+以下为原版独立部署的约定。
 - PermissionRequest (Claude/Codex/Qoder/QoderCN/ZCode): 落 pending 卡, 等控制台写
   decisions/<id>.json, 按 HUD 格式回写 stdout; 超时/leave -> 无输出退出
   (交回原客户端自己问), 绝不擅自 allow.
@@ -108,8 +111,107 @@ def gemini_before_tool(payload, sid, now):
                           "reason": "控制台没批, 交回你确认"}, ensure_ascii=False))
     return 0
 
+def _publish_private(folder, name, record):
+    # The existing hook-inbox path is owned by the desktop. Never create a
+    # directory, replace a record or write callback arguments to a log.
+    tmp = "."+secrets.token_hex(16)+".tmp"
+    fd = os.open(tmp,os.O_CREAT|os.O_EXCL|os.O_WRONLY|os.O_NOFOLLOW,0o600,dir_fd=folder)
+    try:
+        with os.fdopen(fd,"wb") as fp:
+            fp.write(json.dumps(record,ensure_ascii=False,allow_nan=False).encode())
+            fp.flush()
+            os.fsync(fd)
+        os.link(tmp,name,src_dir_fd=folder,dst_dir_fd=folder,follow_symlinks=False)
+    finally:
+        os.unlink(tmp,dir_fd=folder)
+    os.fsync(folder)
+
+
+def _wait_private(inbox, root, agent, tool, hold):
+    with inbox._inbox(root) as (dirs,binding):
+        rid = new_request_id()
+        name = rid+".json"
+        if any(inbox._read(dirs[k],name) is not None for k in ("done","decisions")):
+            return False
+        start = inbox.now()
+        expires = start+int(hold*1000)
+        deadline = time.monotonic()+hold
+        # Do not persist real session identifiers, command names, inputs or paths.
+        card = dict(id=rid,agent=agent,kind="permission",sessionId="private",
+                    toolName=tool if agent=="gemini" else "permission",
+                    createdAtMs=start,expiresAtMs=expires,answerable=True,v9="deny-only/v1",
+                    evidence="live gemini BeforeTool hook" if agent=="gemini" else "live hook PermissionRequest")
+        _publish_private(dirs["pending"],name,card)
+        while time.monotonic()<deadline and inbox.now()<expires:
+            # Pin the original directory handles and re-check their binding
+            # before accepting a decision. _row validates the entire receipt.
+            decision = inbox._read(dirs["decisions"],name)
+            if decision is None:
+                time.sleep(min(0.25,max(0,deadline-time.monotonic())))
+                continue
+            with inbox._inbox(root) as (current,scope):
+                if scope!=binding:
+                    return False
+                row, source = inbox._row(current,scope,name)
+                if (row["state"]!="sent" or source!=inbox.digest(card) or
+                        decision!=inbox._refusal(row["id"],source,start,expires,decision["sentAtMs"])):
+                    return False
+                settled = inbox.now()
+                if not decision["sentAtMs"]<=settled<expires or time.monotonic()>=deadline:
+                    return False
+                _publish_private(current["done"],name,dict(card,decision=decision,settledAtMs=settled))
+                if inbox._read(current["pending"],name)==card:
+                    os.unlink(name,dir_fd=current["pending"])
+                return True
+    return False
+
+
+def _private_main(agent, packaged):
+    root = Path(os.environ.get("CONSOLE_HOOK_INBOX",""))
+    if not root.is_absolute():
+        return
+    sys.dont_write_bytecode = True
+    backend = HERE.parent/"backend" if packaged else HERE.parent
+    sys.path.insert(0,str(backend))
+    from stage_e import approval_inbox as inbox
+    hold = float(os.environ.get("CONSOLE_HOOK_HOLD_SEC","300"))
+    if not 0.001<=hold<=86400:
+        return
+    raw = sys.stdin.read(1048577)
+    if len(raw)>1048576:
+        return
+    payload = json.loads(raw,object_pairs_hook=inbox.unique)
+    event = payload.get("hook_event_name") or payload.get("event")
+    tool = payload.get("tool_name") or payload.get("toolName")
+    if not isinstance(tool,str) or not tool.strip():
+        return
+    if agent=="gemini":
+        if event!="BeforeTool" or tool not in GEMINI_HOLD_TOOLS:
+            return
+        cmd = parent_cmdline()
+        if ("--yolo" in cmd or "--approval-mode yolo" in cmd or "--approval-mode=yolo" in cmd or
+                tool in GEMINI_EDIT_TOOLS and ("--approval-mode auto_edit" in cmd or "--approval-mode=auto_edit" in cmd)):
+            return
+    elif (agent not in inbox._PLAIN or event!="PermissionRequest" or
+          tool in ("AskUserQuestion","ExitPlanMode")):
+        return
+    if _wait_private(inbox,root,agent,tool,hold):
+        if agent=="gemini":
+            print(json.dumps({"decision":"deny","reason":"用户拒绝了本次工具调用"}))
+        else:
+            print(json.dumps({"hookSpecificOutput":{"hookEventName":"PermissionRequest",
+                                                   "decision":{"behavior":"deny"}}}))
+
+
 def main():
     agent = sys.argv[1] if len(sys.argv) > 1 else "unknown"
+    packaged = HERE.name=="tools" and (HERE.parent/"manifest.json").exists()
+    if packaged or os.environ.get("CONSOLE_V9_DENY_ONLY")=="1":
+        try:
+            _private_main(agent,packaged)
+        except Exception:
+            pass  # Missing package, bad record or unsafe storage: no callback.
+        return 0
     try:
         payload = json.loads(sys.stdin.read() or "{}")
     except Exception:

@@ -22,6 +22,7 @@ import traceback
 from urllib.parse import urlsplit
 
 CASES = {
+    "approvals": "本机插件权限收件、飞书离线提醒、拒绝一次与重启归档",
     "shelves": "四个话题长稿与浏览器真实存储配额不足恢复",
     "sleepack": "窗口休眠期间后续消息替换回执，恢复后核对第一笔",
     "delegate": "群内按职责分派、负责人汇总、追踪水位和保留主人决定",
@@ -97,12 +98,14 @@ def options():
 
 
 @contextmanager
-def launch(app, home, env, engine, row, source=None, pin=None, replay=None):
+def launch(app, home, env, engine, row, source=None, pin=None, replay=None, *, approvals=False):
     """Keep the one-use handoff in memory and drain no raw child logs into the report."""
     master, slave = pty.openpty()
     started = time.monotonic()
     try:
         args = [app, "start", "--link"]
+        if approvals:
+            args += ["--local-approvals"]
         if source:
             args += ["--legacy-source", source.resolve(strict=True)]
         if pin:
@@ -155,6 +158,8 @@ class Controls:
             self.allowed.update(("dialogue/preferences", "dialogue/routines"))
         self.allowed.add("dialogue/incidents")
         self.allowed.add("dialogue/context")  # 进入「待我定」时读取候选，不代表批准
+        if case=="approvals":
+            self.allowed.add("dialogue/approvals")
         if case=="intake":
             self.allowed.add("dialogue/board")
         if case=="delegate":
@@ -303,7 +308,7 @@ def run_case(browser, args, home, env, row, case):
         raw=(args.replay_fixture/name/"orca-replay.json").read_bytes()
         (source/"orca-replay.json").write_bytes(raw)
         replay=sha256(raw).hexdigest()
-    with launch(args.app, home, env, args.engine, row, source, args.orca_evidence_sha256, replay) as url:
+    with launch(args.app, home, env, args.engine, row, source, args.orca_evidence_sha256, replay, approvals=args.case=="approvals") as url:
         ctx = browser.new_context(service_workers="block", locale="zh-CN", timezone_id="Asia/Shanghai",
                                   viewport=dict(width=width, height=844 if width >= 390 else 680),
                                   is_mobile=width < 880, has_touch=width < 880)
@@ -334,11 +339,12 @@ def exercise(args, result):
     from zhan_organization_cases_tools import contacts, writing, files
     from zhan_organization_cases_model import feedback, journey
     from zhan_organization_cases_stream import stream
+    from zhan_organization_cases_approval import approvals
     from zhan_organization_cases_restore import (delegate, shelves, sleepack, handovers, lessonflow, ordered, reclaimed, members,
         inboxes, updates, guide, delivery, evidence, seatdocs, replay, samewords, grantgap)
     from zhan_organization_cases_links import carry, pair, web, intake
 
-    case = {f.__name__: f for f in (delegate, shelves, sleepack, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
+    case = {f.__name__: f for f in (approvals, delegate, shelves, sleepack, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
                                   branches, pending, board, receipts, feedback, journey, departments, quoting, teamwork, todos)}[args.case]
     args.app = args.app.resolve(strict=True)
     assert args.app.name == "start.py" and args.app.is_file()

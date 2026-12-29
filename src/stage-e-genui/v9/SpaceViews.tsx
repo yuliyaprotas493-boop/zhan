@@ -6,6 +6,7 @@ import { DecisionBody } from "./DecisionBody";
 import { TaskNavigator } from "./TaskNavigator";
 import { ChannelDesk } from "./ChannelDesk.tsx";
 import { ExternalIntake } from "./ExternalIntake.tsx";
+import { ApprovalInbox } from "./ApprovalInbox";
 import { ReplyIncidents } from "./ReplyIncidents.tsx";
 import { RoomContext } from "./RoomContext.tsx";
 import { OrcaEvidence } from "./OrcaEvidence";
@@ -46,6 +47,7 @@ export function SpaceViews({ m }: { m: MuseV9Model }) {
                 {m.decisions.length ? m.frontIdx + 1 : 0} / {m.decisions.length}
               </span>
             </div>}
+            {m.personalSpace && m.org.enabled && m.org.attention?.approvals!==undefined && <ApprovalInbox m={m}/>}
             {m.personalSpace && m.org.enabled && <ReplyIncidents m={m}/>}
             {m.personalSpace && m.org.enabled && <RoomContext m={m} pending/>}
             <WishList m={m} />

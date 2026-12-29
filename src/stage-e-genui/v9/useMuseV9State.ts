@@ -474,7 +474,7 @@ export function useMuseV9State(props: MuseV9ShellProps) {
   }, [decisions, deckFrontId]);
 
   const frontIdx = Math.max(0, decisions.findIndex((d) => d.id === deckFrontId));
-  const waitingForOwner = org.attention ? org.attention.context + org.attention.incidents + org.attention.channels : 0;
+  const waitingForOwner = org.attention ? org.attention.context + org.attention.incidents + org.attention.channels + (org.attention.approvals??0) : 0;
   const pendingCount = waitingForOwner + decisions.filter((d) => !d.committed).length
     + topics.items.filter(item => item.status === "open" && !item.hidePreview && (!item.selected || item.needsReview)).length;
 

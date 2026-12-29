@@ -49,7 +49,7 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
   const [directory, setDirectory] = useState<Directory|null>();
   const [summary, setSummary] = useState<Summary>();
   const [attention,setAttention] = useState<{
-    context:number; incidents:number; channels:number; linked:boolean; partial:boolean;
+    context:number; incidents:number; channels:number; approvals?:number|null; linked:boolean; partial:boolean;
   }>();
   const [focus, setFocus] = useState<Topic>();
   const [log, setLog] = useState<Log>();
@@ -549,20 +549,29 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
   useEffect(()=>{
     if (!personal || !api || !summary) {setAttention(undefined);return;}
     let alive=true;
-    void api.readTool("attention").then(row=>{
+    let timer:number|undefined;
+    const update=()=>void api.readTool("attention").then(row=>{
       if (!alive) return;
       const {context,incidents,channels,linked,partial}=row;
-      if (row.version!==1 || typeof partial!=="boolean" || typeof linked!=="boolean" ||
+      const approvals=row.approvals===undefined ? undefined : typeof row.approvals==="number" ? row.approvals : null;
+      if (row.version!==1 || (approvals===null && row.approvals!==null) || typeof partial!=="boolean" || typeof linked!=="boolean" ||
           typeof context!=="number" || typeof incidents!=="number" || typeof channels!=="number" ||
-          ![context,incidents,channels].every(n=>Number.isSafeInteger(n) && n>=0))
+          ![context,incidents,channels,approvals??0].every(n=>Number.isSafeInteger(n) && n>=0))
         throw new Error("未能核对待办。");
-      setAttention({context,incidents,channels,linked,partial});
+      setAttention({context,incidents,channels,linked,partial,approvals});
+      // Only the opt-in local plug-in inbox has independent producers.
+      if (approvals!==undefined) timer=window.setTimeout(update,15000);
     }).catch(e=>{
       if (!alive) return;
       if (e instanceof ConversationError && e.denied) reload(e);
-      else setAttention({context:0,incidents:0,channels:0,linked:false,partial:true});
+      else {
+        setAttention(last=>({context:0,incidents:0,channels:0,linked:false,partial:true,
+          approvals:last?.approvals!==undefined ? null : undefined}));
+        timer=window.setTimeout(update,30000);
+      }
     });
-    return ()=>{alive=false;};
+    update();
+    return ()=>{alive=false;window.clearTimeout(timer)};
   },[personal,api,summary,reload]);
   const requestTool = (name:RoomTool) => async (body?:unknown) => {
     if (!api) throw new ConversationError("请重新连接。",true);
@@ -682,7 +691,7 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
     unsettled:confirmed ? unsettled : [], assembly:confirmed ? assembly : {} as Assembly, assemble, connect, setTool, jump, pin,
     templates:requestTool("templates"), activity:requestTool("activity"), device:requestTool("device"), skills:requestTool("skills"),
     transfers:requestTool("transfers"), funding:requestTool("funding"), context:requestTool("context"), sources:requestTool("sources"),
-    incidents:requestTool("incidents"), attention:personal && confirmed ? attention : undefined,
+    approvals:requestTool("approvals"), incidents:requestTool("incidents"), attention:personal && confirmed ? attention : undefined,
     evidence:requestTool("evidence"),
     audit:requestTool("audit"), replay:requestTool("replay"), lessons:requestTool("lessons"),
     documents:requestTool("documents"), handoffs:requestTool("handoffs"), material, attach,

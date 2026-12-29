@@ -215,8 +215,27 @@ class Dialogue:
             with self.check()._db() as db:
                 return dict(version=1,actionAllowed=False,usage=self._usage(db))
 
+    def _approvals(self, body=None):
+        from . import approval_inbox
+        book = self.check()
+        root = getattr(self.host.workbench, "approval_inbox", None)
+        def verify():
+            if (getattr(self.host,"personal_space",None) is not True or self.check() is not book or
+                    getattr(self.host.workbench,"approval_inbox",None) != root or
+                    root is not None and root != self.host.root/"approval-inbox"):
+                raise Refusal("PERSONAL_SPACE_REQUIRED")
+        if body is not None:
+            result = approval_inbox.deny(root, body, verify)
+            self.changed()
+        else:
+            result = approval_inbox.view(root, verify)
+        verify()
+        return dict(version=1, actionAllowed=False, liveDispatch=False, enabled=root is not None, **result)
+
     def handle(self, path, body):
         self.start()
+        if path == "approvals":
+            return self._approvals(body)
         if path == "incidents":
             from .dialogue_incidents import handle
             return handle(self, body)
@@ -234,8 +253,17 @@ class Dialogue:
                 channels, partial = channels_pending(db, root, book)
             if self.check() is not book or getattr(self.host.workbench, "legacy_source", None) != root:
                 raise Refusal("DISCUSSION_GRANT_REVOKED")
+            extra = {}
+            if getattr(self.host.workbench, "approval_inbox", None) is not None:
+                try:
+                    live = self._approvals()
+                    extra["approvals"] = sum(r["state"]=="pending" for r in live["rows"])
+                    partial = partial or live["incomplete"] or live["truncated"]
+                except store.Conflict:
+                    extra["approvals"] = None
+                    partial = True
             return dict(version=1, actionAllowed=False, context=context, incidents=incidents,
-                        channels=channels, linked=root is not None, partial=partial)
+                        channels=channels, linked=root is not None, partial=partial, **extra)
         if path == "context":
             from .room_context import handle
             return handle(self, body)
