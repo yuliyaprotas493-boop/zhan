@@ -518,7 +518,7 @@ export function useMuseV9State(props: MuseV9ShellProps) {
     org, split, crewSlot, setCrewSlot, registeredBook:registeredBook.current, projectShelf, shelfButton, activeShelf, openShelf, closeShelf, inspectOrder, shelfOrder:shelf?.order,
     hasDraft, chooseForWording, commission: projectShelf?.mode === "personal" && projectShelf.commission ? giveIdea : undefined,
     delegate: projectShelf?.mode === "personal" && projectShelf.delegate ? giveIdea : undefined,
-    shelfCommission:shelf?.commission, startVersion, shelfVersion:shelf?.version,
+    shelfCommission:shelf?.commission, startVersion, gitVersion:startVersion ? accepted : undefined, shelfVersion:shelf?.version,
     personalSpace, personalIntake, intakePicker, choosePersonal, closePersonal,
     menuButton, openDockMenu, hidePreview, setHidePreview, draftSaved,
     setFromBook, profileReturn,taskMode,setTaskMode,

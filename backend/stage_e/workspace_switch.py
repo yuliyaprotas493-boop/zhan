@@ -338,6 +338,9 @@ class _Workspace:
             if action in SUBMISSIONS:
                 return self._switch(action,body)
         if self.info.get("versioning") is True:
+            if action.startswith("worktrees/"):
+                from .project_worktrees import handle
+                return handle(self,action[len("worktrees/"):],body)
             if action=="versions/preview":
                 from .project_versions import prepare
                 return prepare(self,body)

@@ -11,6 +11,7 @@ import { WorkDiscussion } from "./WorkDiscussion";
 import { returnAvailable } from "./ownerReturn.ts";
 import { LearningRecord } from "./LearningRecord";
 import { VersionSourceLine } from "./ProjectVersion";
+import { ProjectWorktrees } from "./ProjectWorktrees";
 import "./styles/orderProgress.css";
 
 export function DetailSheet({ m }: { m: MuseV9Model }) {
@@ -342,6 +343,9 @@ function ProjectDelivery({ m }: { m: MuseV9Model }) {
       <p>要接着改这份签收版，可以另开续修工程。留在原工程开新单仍从开项原件开始。</p>
       <button type="button" className="btn-touch btn-primary" disabled={busy}
         onClick={m.startVersion}>从签收版继续修订</button>
+      {m.gitVersion && m.projectShelf?.mode==="project" && m.projectShelf.version?.worktrees &&
+        <ProjectWorktrees key={m.gitVersion.trial+m.gitVersion.capsuleSha256}
+          source={m.gitVersion} worktrees={m.projectShelf.version.worktrees} blocked={busy} />}
     </section>}
     {state.accepted && !returned && <LearningRecord key={view.capsuleIntegrity} view={view}
       onIntent={m.adapted.isLiveBackend ? m.onIntent : undefined} />}

@@ -4,6 +4,8 @@ No source file travels from the browser back to the service. Only the normal
 signed full-trial export can supply a descendant's originals. It is never a
 way to change an existing project, extend its grant or copy an acceptance.
 """
+from contextlib import contextmanager
+from typing import NamedTuple, Callable
 from io import BytesIO
 from zipfile import ZipFile
 import os
@@ -39,16 +41,28 @@ def _material(archive,parent):
         return {name:z.read("project/"+name) for name in names}
 
 
-def _prepare(current,body,commit):
-    expected={"session","title","goal","trial","capsuleSha256"}
-    if commit:
-        expected.add("preview")
-    require(type(body) is dict and set(body)==expected and body["session"]==current.session
-            and type(body["goal"]) is str and re.fullmatch("g-[a-f0-9]{10}",body["goal"])
+class SignedCopy(NamedTuple):
+    shelf: Shelf
+    owner: str
+    parent: dict
+    receipt: str
+    package_digest: str
+    copies: dict
+    origin: dict
+    verify: Callable[[],None]
+
+
+def validate_ref(current,body,*,extra=()):
+    require(type(body) is dict and set(body)=={"session","goal","trial","capsuleSha256",*extra}
+            and body["session"]==current.session and type(body["goal"]) is str
+            and re.fullmatch("g-[a-f0-9]{10}",body["goal"])
             and all(type(body[k]) is str and HEX.fullmatch(body[k])
-                    for k in expected-{"session","title","goal"}))
-    title=body["title"]
-    _title(title)
+                    for k in ("trial","capsuleSha256")))
+
+
+@contextmanager
+def verified_version(current,body,*,write):
+    """Hold the original goal and personal shelf for this authorized use only."""
     require(not current.personal and current.info.get("versioning") is True)
     host=current.host
     intake=host.workbench.personal_intake
@@ -74,22 +88,33 @@ def _prepare(current,body,commit):
     archive=change_download.download(host,goal,ref,trial_copy=True)
     copies=_material(archive,parent)
     origin=dict(id=slot,title=parent["title"],goal=goal,trialArchiveSha256=checksum(archive),**ref)
-    files=[dict(path=path,size=len(raw),sha256=checksum(raw)) for path,raw in copies.items()]
     people=text_programs.binding(profile,current.desktop.owner,parent)
-    form=dict(title=title,orders=1,files=files,**people)
-
     # No nested command lock or shelf lock. The verification that creates
     # the export has finished. Hold the original order against changes during
     # the final authorization check and atomic publication.
-    with command(host.workbench,goal,wait=15), shelf._access(write=commit) as owner:
+    with command(host.workbench,goal,wait=15), shelf._access(write=write) as owner:
         def check_parent():
             require(authorized() and shelf._inspect(owner,slot)==parent)
             require(_source(current,goal,ref)==receipt)
+            require(text_programs.binding(profile,current.desktop.owner,parent)==people)
 
         check_parent()
         shelf.programs=people
+        yield SignedCopy(shelf,owner,parent,receipt,package.digest,copies,origin,check_parent)
+
+
+def _prepare(current,body,commit):
+    validate_ref(current,body,extra=("title","preview") if commit else ("title",))
+    if commit:
+        require(type(body["preview"]) is str and HEX.fullmatch(body["preview"]))
+    title=body["title"]
+    _title(title)
+    with verified_version(current,body,write=commit) as source:
+        shelf,owner,parent,receipt,seal,copies,origin,check_parent=source
+        files=[dict(path=path,size=len(raw),sha256=checksum(raw)) for path,raw in copies.items()]
+        form=dict(title=title,orders=1,files=files,**shelf.programs)
         view=shelf._new(owner,form,origin=origin)
-        token=digest(["accepted-version/v1",view["preview"],parent["preview"],receipt,package.digest])
+        token=digest(["accepted-version/v1",view["preview"],parent["preview"],receipt,seal])
         offer=dict(view,preview=token)
         if not commit:
             return offer

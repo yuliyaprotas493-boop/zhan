@@ -5,6 +5,12 @@ import type { DevelopmentScope } from "./development";
 export type PublicPerson = { member: string; family: string; instance: string; public_key: string };
 export type SourceEntry = { path: string; size: number; sha256: string };
 export type VersionRef = { goal: string; trial: string; capsuleSha256: string };
+export type Station = {
+  number: number; state: "ready"|"archived"|"changed"|"incomplete"; branch: string;
+  head: string|null; ahead: number|null; dirty: boolean|null; path: string|null;
+};
+export type StationView = VersionRef & {version:1;stamp:string;available:boolean;base:string|null;stations:Station[]};
+export type StationChange = {op:"create"|"archive"|"restore";station:number;expected:string};
 export type VersionSource = VersionRef & { id: string; title: string; trialArchiveSha256: string };
 export type VersionOffer = ProjectPreview & { basedOn: VersionSource };
 export type CommissionSource = { topicId: string; revision: number; text: string; target?: "engineering" };
@@ -109,6 +115,7 @@ export type ProjectShelf = {
   readonly version?: {
     preview(ref: VersionRef, title: string): Promise<VersionOffer>;
     open(offer: VersionOffer): Promise<void>;
+    worktrees?(ref: VersionRef, change?: StationChange): Promise<StationView>;
   };
   readonly continueWork?: {
     offer(): Promise<ContinuationOffer | null>;
@@ -505,10 +512,44 @@ function engineeringCommissions(send: Send, session: string, current: () => void
   };
 }
 
+function readStations(ref: VersionRef, data: unknown): StationView {
+  const oid = (s:unknown) => typeof s === "string" && /^[0-9a-f]{40}$/.test(s);
+  check(fields(data,"version goal trial capsuleSha256 stamp available base stations") &&
+    data.version === 1 && data.goal === ref.goal && data.trial === ref.trial &&
+    data.capsuleSha256 === ref.capsuleSha256 && digest(data.stamp) && typeof data.available === "boolean" &&
+    (data.base === null || oid(data.base)) && Array.isArray(data.stations) && data.stations.length <= 8);
+  let last=0;
+  for (const s of data.stations) {
+    check(fields(s,"number state branch head ahead dirty path") && typeof s.number==="number" &&
+      Number.isInteger(s.number) && s.number>last && s.number<=8 && s.branch==="zhan/w-"+s.number);
+    last=s.number;
+    if (s.state==="changed" || s.state==="incomplete") {
+      check(s.head===null && s.ahead===null && s.dirty===null && s.path===null);
+    } else {
+      check((s.state==="ready" || s.state==="archived") && data.available && data.base && oid(s.head) &&
+        typeof s.ahead==="number" && Number.isSafeInteger(s.ahead) && s.ahead>=0 &&
+        (s.ahead===0)===(s.head===data.base) && typeof s.dirty==="boolean" && typeof s.path==="string" &&
+        s.path.startsWith("/") && !/[\u0000-\u001f\u007f]/.test(s.path) && s.path.endsWith("/w-"+s.number));
+    }
+  }
+  return data as StationView;
+}
+
 function versions(send: Send, session: string, sourceTitle: string, current: () => void,
   change: (path: string, body: unknown) => Promise<void>) {
   const offered = new WeakSet<VersionOffer>();
   return {
+    async worktrees(ref: VersionRef, edit?: StationChange) {
+      current();
+      check(fields(ref,"goal trial capsuleSha256") && typeof ref.goal === "string" &&
+        /^g-[0-9a-f]{10}$/.test(ref.goal) && digest(ref.trial) && digest(ref.capsuleSha256));
+      if (edit) check(["create","archive","restore"].includes(edit.op) && Number.isInteger(edit.station) &&
+        edit.station>=1 && edit.station<=8 && digest(edit.expected));
+      const data = await send("/worktrees/"+(edit?.op ?? "list"), {session,...ref,
+        ...(edit ? {station:edit.station, expected:edit.expected} : {})});
+      current();
+      return readStations(ref,data);
+    },
     async preview(ref: VersionRef, name: string): Promise<VersionOffer> {
       current();
       if (!title(name) || name === sourceTitle) throw new ProjectInputError("请为续修版取一个新的工程名称，限 40 字。");

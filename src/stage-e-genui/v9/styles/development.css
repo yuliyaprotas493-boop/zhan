@@ -56,3 +56,8 @@
 .mv9-app .wish-actions.owner-return-actions button { min-height: 44px; }
 .mv9-app .owner-return-actions button:focus-visible { outline: 2px solid var(--accent-blue); outline-offset: 2px; }
 .mv9-app .owner-return-actions .btn-touch::after { inset: 0; }
+
+.mv9-app .git-worktrees { margin-top: 12px; overflow-wrap: anywhere; }
+.mv9-app .git-worktrees > summary { font-weight: 600; }
+.mv9-app .git-station { padding: 12px 0; border-top: 1px solid var(--border-subtle, #8884); }
+.mv9-app .git-station bdi { display: block; direction: ltr; user-select: all; }
