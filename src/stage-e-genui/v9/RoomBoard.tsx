@@ -7,7 +7,7 @@ import type {BoardTab} from "./useOrganization";
 import "./styles/roomBoard.css";
 
 type Props = {m:MuseV9Model;room:Room};
-type Task = {key:string;text:string;person:string|null;done:boolean;source?:{turn:number;name:string}};
+type Task = {key:string;issueId?:string;text:string;person:string|null;done:boolean;source?:{turn:number;name:string}};
 type Event = {n:number;current:boolean;at:number} & (
   | {type:"lead";previous:string;person:string}
   | {type:"memory";text:string}
@@ -52,9 +52,13 @@ export function RoomBoard({m,room,tab,target}:Props & {tab:Exclude<BoardTab,"mem
       } else if (Array.isArray(result.tasks)) {
         const view=result as unknown as Board;
         render(view);
-        const receipt=result.receipt as undefined | {key:string;text:string;person?:string|null};
+        const receipt=result.receipt as undefined | {key:string;text:string;person?:string|null;issueId?:string};
         if (receipt && writing) {
           if (tab==="todos" && o.draft.todo) {
+            if (o.draft.todo.issueId && receipt.issueId!==o.draft.todo.issueId) {
+              tell("同编号待办的工单标识不一致。草稿仍保留，请核对原待办。");
+              return;
+            }
             const match=receipt.text===writing.text.trim() && receipt.person===o.draft.todo.person;
             o.edit({todo:match ? undefined : {...o.draft.todo,key:receipt.key,token:crypto.randomUUID()}});
             tell(match ? "这项待办已保存，没有重复添加。" : "原待办已经保存。这里保留了之后编辑的内容。");
@@ -176,7 +180,7 @@ export function RoomBoard({m,room,tab,target}:Props & {tab:Exclude<BoardTab,"mem
       {!room.archived && (todo ? <form onSubmit={async e=>{
         e.preventDefault();
         if (disabled || stale || !todo.text.trim()) return;
-        const change=todo.key ? {type:"edit",key:todo.key} : {type:"todo",source:todo.source ?? null};
+        const change=todo.key ? {type:"edit",key:todo.key} : {type:"todo",source:todo.source ?? null,issueId:todo.issueId};
         if (await save({...change,person:todo.person,text:todo.text},"待办已保存。",todo.token)) o.edit({todo:undefined});
       }}>
         <textarea className="org-field" rows={3} maxLength={1200} aria-label="待办内容" autoFocus

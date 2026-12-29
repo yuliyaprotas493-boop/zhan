@@ -57,7 +57,7 @@ function Preview({row,m}:{row:IntakeRow}&Props) {
   useLayoutEffect(()=>()=>{request.current++;},[]);
   const text=todoText(row);
   async function prepare() {
-    if (!room || busy || o.busy || row.closed) return;
+    if (!room || busy || o.busy || row.closed || row.ambiguous) return;
     wait(true);tell("");
     const ticket=++request.current;
     try {
@@ -69,12 +69,12 @@ function Preview({row,m}:{row:IntakeRow}&Props) {
       const dest=org.rooms.find(r=>r.id===room.id && !r.archived);
       if (!dest || !app.personalSpace || !org.enabled || org.busy)
         throw new IntakeError("话题已变化，请重新选择。");
-      const state=checkBoard(dest,token,board,!!org.books[dest.id]?.draft.todo);
+      const state=checkBoard(dest,token,board,!!org.books[dest.id]?.draft.todo,row.issueId);
       if (state!=="new") {
         tell(state==="open" ? "这个话题已有此待办，没有重复添加。" : "此待办已处理，没有重新添加。");
         return;
       }
-      org.put(dest,{todo:{version:dest.boardVersion,token,person:null,text}});
+      org.put(dest,{todo:{version:dest.boardVersion,token,person:null,text,issueId:row.issueId}});
       org.select(dest);org.setTool(undefined);org.setPanel("todos");app.enterAiBook(app.space);
     } catch (e) {
       if (ticket===request.current) tell(e instanceof IntakeError ? e.message : "暂时无法核对待办，请稍后再试。");
@@ -83,7 +83,9 @@ function Preview({row,m}:{row:IntakeRow}&Props) {
   return <div className="ei-preview">
     <p>{row.from}{row.at!=null && "　"+new Date(row.at).toLocaleString("zh-CN")}</p>
     {row.text && <bdi>{row.text}</bdi>}
-    {row.closed ? <p>这份副本显示工单已关闭，仅供回看。</p> :
+    {row.received && <p>本机收件副本 · 仅记录收到的新工单。未规划、未派发，当前状态请以仓库为准。</p>}
+    {row.ambiguous ? <p>工单开关记录的时间缺失或冲突，无法判定先后。请在仓库核实当前状态。</p> :
+      row.closed ? <p>这份副本显示工单已关闭，仅供回看。</p> :
       !rooms.length ? <p>请先创建一个话题，再将这条记录记为待办。</p> : <>
       <label>放到哪个话题<select value={room?.id ?? ""} disabled={busy} onChange={e=>{choose(e.target.value);tell("");}}>
         <option value="">选择已有话题</option>
@@ -123,7 +125,7 @@ export function ExternalIntake({m}:Props) {
     if (e.target===e.currentTarget && !e.currentTarget.open) clear();
   }}>
     <summary>外部工单与飞书</summary>
-    <p>选择获准查看的旧版 GitHub 工单收件摘要或飞书文字消息副本。仅在本机预览，未核验外部身份。</p>
+    <p>选择获准查看的 GitHub 工单收件摘要或飞书文字消息副本。仅在本机预览，未核验外部身份。</p>
     <div className="ei-actions">
       <input hidden type="file" accept=".json,application/json" aria-label="选择外部工单或飞书副本" ref={input}
         onChange={e=>{const file=e.target.files?.[0];e.target.value="";if (file) void load(file);}}/>
@@ -142,7 +144,7 @@ export function ExternalIntake({m}:Props) {
     <FeishuDraft m={m}/>
     <details><summary>接入与副本说明</summary>
       <p>每次选一份 JSON，最多 100 条。请勿选择原始通知或配置。关闭本栏会清除预览。</p>
-      <p>GitHub 只读旧版已处理的收件摘要。仓库显示为代号，同一工单按编号合并。旧版可经可信转发接收，绽未接入 Cloudflare 托管队列。</p>
+      <p>GitHub 支持旧版已处理摘要和单次拉取工具导出的新收件副本。仓库显示为代号，同一工单按编号合并。此处不会连接 Cloudflare 或向仓库回写。</p>
       <p>飞书只读旧版解析后的提问或文字消息，按消息编号合并。企业应用授权和机器人收发尚未接入。</p>
     </details>
   </details>;

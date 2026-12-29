@@ -14,7 +14,7 @@ export type Lane = "最近" | "BOT" | "蜂群";
 export type BoardTab = "members"|"todos"|"memory"|"handoff";
 export type Panel = "new" | "group" | "regroup" | "swarm" | "history" | "usage" | "departments" | "overview" | BoardTab;
 type BoardWriting = {text:string;version:number;token:string};
-type TodoWriting = BoardWriting & {person:string|null;key?:string;source?:Pick<Quote,"turn"|"actor">};
+type TodoWriting = BoardWriting & {person:string|null;key?:string;issueId?:string;source?:Pick<Quote,"turn"|"actor">};
 type Editor = {submission?:{id:string;edited?:boolean}; text?:string; quote?:Quote; page?:string; to?:string; mode?:ReplyMode; titles?:string[];
   connection?:string|null; named?:string[];origin?:Post["origin"];lead?:string;
   expanded?:boolean; follow?:boolean; todo?:TodoWriting; memory?:BoardWriting};

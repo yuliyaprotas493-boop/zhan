@@ -1,12 +1,12 @@
 // Only local, user-selected projections. Never interpret a row as an instruction,
 // credentials, a permission or proof that an external service accepted anything.
-export type IntakeRow={key:string;from:string;text:string;at?:number;closed?:boolean};
+export type IntakeRow={key:string;from:string;text:string;at?:number;closed?:boolean;ambiguous?:boolean;received?:boolean;issueId?:string};
 type Fields=Record<string,unknown>;
 type Issue=IntakeRow & {id:string;kind:string};
 export class IntakeError extends Error {}
 const hex=/^[0-9a-f]{64}$/;
 function valid(ok:unknown):asserts ok {
-  if (!ok) throw new IntakeError("请选旧版导出的消息或工单摘要。不要选择原始回调、配置或密钥。");
+  if (!ok) throw new IntakeError("请选导出的消息或工单摘要。不要选择原始回调、配置或密钥。");
 }
 function object(value:unknown):Fields {
   valid(value && typeof value==="object" && !Array.isArray(value));
@@ -81,18 +81,61 @@ async function issues(doc:Fields) {
     events.set(entry.id,entry);
   }
   const groups=new Map<string,IntakeRow>();
+  const states=new Map<string,Issue[]>();
   for (const e of [...events.values()].sort((a,b)=>(b.at ?? 0)-(a.at ?? 0) || b.id.localeCompare(a.id))) {
+    if (e.closed!==undefined) states.set(e.key,[...(states.get(e.key)??[]),e]);
     const group=groups.get(e.key);
     if (!group) groups.set(e.key,{key:e.key,from:e.from,text:e.text,at:e.at,closed:e.closed});
     else if (group.closed===undefined) group.closed=e.closed;
+    if (e.kind==="issue") {
+      const current=groups.get(e.key)!;
+      if (current.issueId && current.issueId!==e.id)
+        throw new IntakeError("同一仓库编号对应不同工单，请核对来源。");
+      current.issueId=e.id;
+    }
+  }
+  // Event identity is not a clock. Never infer a reopening from hash order
+  // when opposite states share a timestamp or one of them is undated.
+  for (const [key,changes] of states) {
+    const newest=changes[0];
+    if (changes.some(c=>c.closed!==newest.closed && (c.at===undefined || c.at===newest.at)))
+      groups.get(key)!.ambiguous=true;
   }
   if (!groups.size) throw new IntakeError("没有已处理的 GitHub 工单摘要。待处理、失败和其它来源未导入。");
   const rows=[...groups.values()].sort((a,b)=>Number(!!a.closed)-Number(!!b.closed));
   return {rows,skipped,merged:doc.items.length-skipped-groups.size};
 }
 
+async function received(doc:Fields) {
+  fields(doc,"schema items");
+  valid(Array.isArray(doc.items) && doc.items.length>0 && doc.items.length<=100);
+  const groups=new Map<string,IntakeRow>(),ids=new Map<string,string>();
+  let tag="";
+  for (const item of doc.items) {
+    const row=object(item);
+    fields(row,"id repositoryTag reference receivedAt title status");
+    valid(row.status==="received" && typeof row.repositoryTag==="string" &&
+      (!tag || row.repositoryTag===tag) && Number.isSafeInteger(row.receivedAt));
+    tag=row.repositoryTag;
+    const {id,key,from,at}=await issue({...row,kind:"issue",title:""});
+    const text=clean(row.title,512);
+    valid([...text].length<=256);
+    const next={key,from,text,at,received:true,issueId:id};
+    const prior=groups.get(key);
+    if ((prior && JSON.stringify(prior)!==JSON.stringify(next)) ||
+        (ids.has(id) && ids.get(id)!==key) || (prior && !ids.has(id)))
+      throw new IntakeError("收件摘要存在编号或内容冲突，请重新导出。");
+    ids.set(id,key);
+    groups.set(key,next);
+  }
+  return {rows:[...groups.values()] as IntakeRow[],skipped:0,merged:doc.items.length-groups.size};
+}
+
 export async function parseIntake(value:unknown) {
-  if (!Array.isArray(value) && "items" in object(value)) return issues(object(value));
+  if (!Array.isArray(value) && "items" in object(value)) {
+    const doc=object(value);
+    return doc.schema==="zhan.github-received/v1" ? received(doc) : issues(doc);
+  }
   const list=Array.isArray(value) ? value : [value];
   valid(list.length>0 && list.length<=100);
   const messages=new Map<string,IntakeRow>();
@@ -119,7 +162,7 @@ export async function intakeToken(room:string,row:IntakeRow) {
     (8+(parseInt(h[16],16)&3)).toString(16)+h.slice(17,20)+"-"+h.slice(20,32);
 }
 
-export function checkBoard(room:{id:string;boardVersion:number;revision:number},token:string,board:Fields,writing:boolean) {
+export function checkBoard(room:{id:string;boardVersion:number;revision:number},token:string,board:Fields,writing:boolean,issueId?:string) {
   if (writing) throw new IntakeError("此话题已有待办草稿，请先处理原草稿。");
   if (board.room!==room.id || board.archived!==false || board.boardVersion!==room.boardVersion ||
       board.revision!==room.revision || !Array.isArray(board.tasks))
@@ -127,6 +170,8 @@ export function checkBoard(room:{id:string;boardVersion:number;revision:number},
   const open=board.tasks.some(t=>t?.key===token);
   if (board.receipt || open) {
     if ((board.receipt as Fields)?.key!==token) throw new IntakeError("暂时无法核对原待办。");
+    if (issueId && (board.receipt as Fields).issueId!==issueId)
+      throw new IntakeError("同一仓库编号已有记录，但原始工单标识缺失或不同。请核对原待办和仓库。");
     return open ? "open" : "done";
   }
   if (board.tasks.length>=64) throw new IntakeError("这个话题的待办已满，先完成几项再试。");

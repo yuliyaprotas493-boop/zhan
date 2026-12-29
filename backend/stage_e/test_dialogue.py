@@ -586,6 +586,26 @@ class Conversations(TestCase):
         (self.home/"desk"/"DELIBERATIONS_REVOKED").touch()
         self.call(query,"/board",403)
 
+    def test_board_issue_identity_bound_to_original_receipt(self):
+        first = new()
+        self.call(first)
+        room,token=first["room"],str(uuid4())
+        def create(issue, code=200, source=None):
+            return self.call(dict(room=room, revision=1, requestId=token, boardVersion=0,
+                             change=dict(type="todo",text="工单",person=None,source=source,issueId=issue)),
+                             "/board",code)
+        for invalid in ("ticket",True,None,"o"*64,[]):
+            create(invalid,409)
+        create("a"*64,409,dict(turn=first["requestId"],actor="me"))
+        create("a"*64)
+        create("b"*64,409)
+        self.call(dict(room=room,revision=1,requestId=str(uuid4()),boardVersion=1,
+                       change=dict(type="done",key=token,done=True)),"/board")
+        board=self.call(dict(room=room,probe=token),"/board")
+        self.assertFalse(board["tasks"])
+        self.assertEqual(board["receipt"]["issueId"],"a"*64)
+        self.assertFalse(board["actionAllowed"])
+
     def test_board_is_private_replayable_and_keeps_message_links(self):
         muse,writer = bot_id("muse"),bot_id("libu-li2")
         first = new(kind="group",title="旧书会",people=[muse,writer])

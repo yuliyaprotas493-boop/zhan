@@ -29,6 +29,19 @@ const result=await parseIntake(doc(updated,issue,issue,{...issue,status:"pending
 check(result.rows.length===1 && result.merged===2 && result.rows[0].text==="任务二" && result.skipped===1,"合并重复事件与更新");
 check((await parseIntake(doc(closed,updated))).rows[0].closed,"已关闭仅供查看");
 check(!(await parseIntake(doc(closed,reopened))).rows[0].closed,"原记录重新打开");
+check((await parseIntake(doc(closed,{...reopened,receivedAt:50}))).rows[0].ambiguous,"同秒状态冲突停止导入");
+check((await parseIntake(doc({...closed,receivedAt:null},reopened))).rows[0].ambiguous,"时间未知不能推断");
+const received={id:issue.id,status:"received",reference:"#17",repositoryTag:tag,title:"",receivedAt:25};
+const inbox=(...items:unknown[])=>({schema:"zhan.github-received/v1",items});
+const pending=await parseIntake(inbox(received,received));
+check(pending.rows[0].received && pending.rows.length===1 && pending.merged===1,"收件副本去重");
+check(await intakeToken("one",pending.rows[0])===await intakeToken("one",result.rows[0]),"新收件和原处理记录同工单");
+await refuse(()=>parseIntake(inbox({...received,signature:"private"})));
+await refuse(()=>parseIntake(inbox({...received,status:"processed"})));
+await refuse(()=>parseIntake(inbox(received,{...received,id:"d".repeat(64)})));
+await refuse(()=>parseIntake(inbox(received,{...received,reference:"#18"})));
+await refuse(()=>parseIntake(inbox(received,{...received,title:"不同"})));
+await refuse(()=>parseIntake(inbox(received,{...received,receivedAt:null})));
 const second={...issue,url:"https://github.com/second/example/issues/17",id:"e".repeat(64)};
 check((await parseIntake(doc(issue,second))).rows.length===2,"不同仓库的同号工单不可合并");
 await refuse(()=>parseIntake(doc(issue,{...issue,title:"冲突"})));
@@ -48,6 +61,11 @@ check(todoText(row).length<=1200 && todoText(row).endsWith("（节选）") && !/
 const room={id:"one",boardVersion:1,revision:1},board={...room,room:room.id,tasks:[],archived:false};
 check(checkBoard(room,token,board,false)==="new","未导入");
 const receipt={key:token,done:false};
+await refuse(()=>checkBoard(room,token,{...board,receipt},false,pending.rows[0].issueId));
+await refuse(()=>checkBoard(room,token,{...board,receipt:{...receipt,issueId:"e".repeat(64)}},false,pending.rows[0].issueId));
+check(checkBoard(room,token,{...board,receipt:{...receipt,issueId:issue.id}},false,
+  pending.rows[0].issueId)==="done","能够核对最初工单身份");
+await refuse(()=>parseIntake(doc(issue,{...issue,id:"b".repeat(64)})));
 check(checkBoard(room,token,{...board,tasks:[receipt],receipt},false)==="open","已记入待办");
 check(checkBoard(room,token,{...board,receipt},false)==="done","初始回执仍在、已完成");
 await refuse(()=>checkBoard(room,token,board,true));

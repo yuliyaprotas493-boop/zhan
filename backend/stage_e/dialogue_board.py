@@ -63,13 +63,18 @@ def _change(db,room,people,profiles,change,token):
         check(set(change)=={"type","text"})
         return "memory",dict(type=kind,text=_text(change["text"],1200,empty=True))
     if kind == "todo":
-        check(set(change)=={"type","text","person","source"})
+        check(set(change)-{"issueId"}=={"type","text","person","source"})
         source = change["source"]
         if source is not None:
             quote = quotation(db,room,source)
             turn = db.execute("SELECT turn FROM dialogue_turns WHERE id=?",(quote["turn"],)).fetchone()[0]
             source = dict(turn=turn,actor=quote["actor"],name=quote["name"])
         item = dict(type=kind,text=_text(change["text"],1200),person=person,done=False,source=source)
+        if "issueId" in change:
+            # Opaque provenance only. Never an authorization or a remote outcome.
+            check(source is None and type(change["issueId"]) is str and
+                  re.fullmatch("[0-9a-f]{64}",change["issueId"]))
+            item["issueId"] = change["issueId"]
         key = token
     else:
         key = change.get("key")

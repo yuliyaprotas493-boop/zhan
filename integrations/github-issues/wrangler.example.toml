@@ -1,0 +1,12 @@
+# Example only. Select a single repository and an HTTP Pull queue before use.
+# Supply GITHUB_WEBHOOK_SECRET through Worker Secrets. Never put it here.
+name = "zhan-github-issues"
+main = "worker.mjs"
+compatibility_date = "2025-04-01"
+
+[vars]
+GITHUB_REPOSITORY = "OWNER/REPOSITORY"
+
+[[queues.producers]]
+binding = "ISSUES"
+queue = "zhan-github-issues"
