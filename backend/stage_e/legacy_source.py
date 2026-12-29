@@ -13,7 +13,7 @@ class LegacyInvalid(ValueError):
 
 _FILES = frozenset({
     "channel-tasks.json", "console-attention.json", "context-live.json", "queue.json",
-    "realtime-search-live.json", "freshness-live.json", "quota-live.json", "cost-live.json",
+    "realtime-search-live.json", "freshness-live.json", "watchdog-status.json", "quota-live.json", "cost-live.json",
     "snapshot-loop-live.json", "orca-evidence.json", "orca-replay.json",
     "orca-live.json", "sessions-live.json", "acp-live.json", "approvals.json", "crewvela-results.json",
 })

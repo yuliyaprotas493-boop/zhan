@@ -153,6 +153,19 @@ class ChannelLines(TestCase):
         self.assertEqual(third["state"],"running")
         self.assertEqual(third["deliveredAt"],self.at)
 
+    def test_context_distinguishes_known_unavailability_without_leaking_errors(self):
+        reasons = ["authentication_failed", "usage-limit", "model-unsupported",
+                   "usage-limit:PRIVATE", "transcript PRIVATE"]
+        self.put("context-live",schema="context-live/v1",generatedAt=self.stamp(),seats=[],approvals=[],
+                 sessions=[dict(agent="codex",unknownReason="api-error:"+s,usedPct=99,
+                                lastActivityAt=self.stamp(),apiError={"detail":"PRIVATE"}) for s in reasons])
+        rows = self.sample()["lines"][0]["rows"]
+        self.assertEqual(len(rows),5)
+        for row,hint in zip(rows,("认证失败","用量上限","模型不受支持","上次请求失败","上次请求失败")):
+            self.assertIn(hint,row["detail"])
+            self.assertEqual(row["label"],"占比未知")
+        self.assertNotIn("PRIVATE",str(rows))
+
     def test_context_real_percent_reverse_estimate_lower_bound_and_privacy(self):
         source = "provider真占比context_usage_ratio×实证窗口反推(估算)"
         base = dict(title="PRIVATE",sessionId="PRIVATE",seatId="PRIVATE",actionNote="PRIVATE",

@@ -16,6 +16,14 @@ export const failureHints = {
   timeout:"请求超时。请核对采集端网络和来源的响应情况。",
   other:"无法从明细确认失败原因。请在采集端核对最近一次报错。",
 };
+export const lineNames = {
+  collector:"采集器",quota:"额度",orca:"Orca 派活",infra:"基础设施",cost:"费用",context:"上下文",
+  queue:"消息队列",backup:"备份",sse:"实时推送",freshness:"新鲜度探针",
+};
+export const lineStates = {
+  ok:"通过",unknown:"状态待核对",review:"需核对",failed:"未通过",BACKOFF:"等待重试",
+  HEALING:"修复中",FATAL:"已停止自动重试",
+};
 export const levels = {ok:"通过", warn:"提醒", alarm:"异常"};
 type State = keyof typeof stateLabels;
 type Reading = {at:number|null;items:number|null;fails:number|null};
@@ -29,7 +37,11 @@ type Event = {
 };
 export type SnapshotRow = {name:string;key:string;state:State;at:number|null;reason:string;note:string;cycle:number|null};
 export type Search = {sources:Source[];events:Event[];pending:number|null;truncated:boolean};
-type Check = {name:string;level:keyof typeof levels;age:number|null};
+type Check = {name:string;level:keyof typeof levels;age:number|null;estimated?:number|null;limit?:number|null};
+type ReportLine = {
+  key:keyof typeof lineNames;status:keyof typeof lineStates;fails:number|null;
+  heartbeatAt:number|null;nextRetryAt:number|null;note:string;
+};
 type Transition = {name:string;before:State;after:State;at:number;reason:string};
 export type Monitor = {
   scope:string|null;active:boolean;intervalSec:number;cycles:number;failures:number;
@@ -38,7 +50,7 @@ export type Monitor = {
 export type Watch = {
   version:1;actionAllowed:false;liveDispatch:false;readAt:number;watching:boolean;
 } & ({connected:false}|{
-  connected:true;rows:SnapshotRow[];checks:Check[];search:Search|null;history:Transition[];error:string;monitor:Monitor;
+  connected:true;rows:SnapshotRow[];checks:Check[];lines?:ReportLine[];search:Search|null;history:Transition[];error:string;monitor:Monitor;
 });
 
 const stamp = (n:unknown)=>Number.isSafeInteger(n) && (n as number)>0 && (n as number)<8.64e15;
@@ -70,6 +82,28 @@ function eventValid(event:Event) {
     diff.added+diff.removed>0 && diff.added+diff.removed<=4000;
 }
 
+function linesValid(lines:ReportLine[]) {
+  return Array.isArray(lines) && lines.length<=Object.keys(lineNames).length &&
+    lines.every(line=>line && known(lineNames,line.key) && known(lineStates,line.status) &&
+      count(line.fails) && optional(line.heartbeatAt) && text(line.note) &&
+      (line.nextRetryAt===null || line.status==="BACKOFF" && stamp(line.nextRetryAt))) &&
+    new Set(lines.map(line=>line.key)).size===lines.length;
+}
+
+function checkValid(c:Check) {
+  return c && named(c.name) && known(levels,c.level) && (c.age===null || Number.isSafeInteger(c.age)) &&
+    (c.limit==null || Number.isSafeInteger(c.limit) && c.limit>0) &&
+    (c.estimated==null || Number.isFinite(c.estimated) && c.age!==null && c.age>=0 && c.estimated>=0 && c.estimated>=c.age-0.5);
+}
+
+export function checkEstimate(check:Check) {
+  const {age,estimated,limit}=check;
+  if (age==null || estimated==null || age<0) return "";
+  const estimate = "推算至本次核对约 "+estimated+" 秒";
+  if (limit==null) return estimate+"，时限未知。";
+  return estimate+"，时限 "+limit+" 秒，"+(estimated>limit ? "推算已超限" : "推算未超限")+"。";
+}
+
 function monitorValid(m:Monitor, error:string) {
   return m && typeof m.active==="boolean" && m.intervalSec===30 &&
     (error ? m.scope===null && !m.active : typeof m.scope==="string" && /^[0-9a-f]{32}$/.test(m.scope)) &&
@@ -90,8 +124,8 @@ export function parseWatch(raw:unknown):Watch {
     !v.rows.every(r=>r && named(r.name) && named(r.key) && known(stateLabels,r.state) && optional(r.at) &&
       (r.state!=="current" || r.at!==null && r.at<=v.readAt) && optional(r.cycle) && text(r.reason) && text(r.note)) ||
     new Set(v.rows.map(r=>r.key)).size!==v.rows.length ||
-    !Array.isArray(v.checks) || v.checks.length>256 || !v.checks.every(c=>c && named(c.name) &&
-      known(levels,c.level) && (c.age===null || Number.isSafeInteger(c.age))) ||
+    !Array.isArray(v.checks) || v.checks.length>256 || !v.checks.every(checkValid) ||
+    v.lines!==undefined && !linesValid(v.lines) ||
     !Array.isArray(v.history) || v.history.length>80 || !v.history.every(h=>h && named(h.name) &&
       known(stateLabels,h.before) && known(stateLabels,h.after) && stamp(h.at) && text(h.reason)))
     throw Error("快照检查记录不完整。");

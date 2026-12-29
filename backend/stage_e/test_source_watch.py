@@ -265,6 +265,92 @@ class SourceWatch(TestCase):
         for secret in ("PRIVATE", "5687", "cmd"):
             self.assertNotIn(secret,str(view))
 
+    def test_watchdog_lines_are_read_only_and_only_public_fields_are_cached(self):
+        stamp = iso(self.clock)
+        lines = {key:dict(ok=True,state="RUNNING",heartbeatAt=stamp,fails=0) for key in watch._LINES}
+        lines.update(sse=dict(ok=False,state="BACKOFF",fakeAlive=True,fails=2,
+                              fakeReasons=["heartbeat-stopped","PRIVATE"],lastError="PRIVATE",
+                              heartbeatAt=stamp,nextRetryAt=iso(self.clock+60000),pid=987654,url="PRIVATE"),
+                     queue=dict(ok=False,state="FATAL",fails=5,backlog=3,outboxDead=2,
+                                nextRetryAt=stamp,sourceReadable=False),
+                     backup=dict(ok=False,state="HEALING",snapshot="/PRIVATE"),
+                     PRIVATE=dict(state="PRIVATE"))
+        report = self.put("watchdog",schema="console-watchdog/v1",at=stamp,ok=False,lines=lines,
+                          healedThisCycle=["PRIVATE"],collector_heartbeat_at=stamp)
+        original = report.read_bytes()
+        view = self.sample()
+        self.assertIsNone(self.service.source_watch.worker)
+        self.assertEqual(find(view,"watchdog")["state"],"warning")
+        rows = {line["key"]:line for line in view["lines"]}
+        self.assertEqual(set(rows),set(watch._LINES))
+        self.assertEqual(rows["sse"],dict(key="sse",status="BACKOFF",fails=2,heartbeatAt=self.clock,
+                                          nextRetryAt=self.clock+60000,note="心跳停止"))
+        self.assertIn("积压 3 条",rows["queue"]["note"])
+        self.assertIsNone(rows["queue"]["nextRetryAt"])
+        self.assertEqual(rows["backup"]["status"],"HEALING")
+        self.assertEqual(rows["collector"]["status"],"ok")
+        for secret in ("PRIVATE","987654","lastError","fakeReasons","pid"):
+            self.assertNotIn(secret,str((view,self.service.source_watch.cache)))
+        self.clock += 301000
+        self.assertEqual(find(self.sample(),"watchdog")["state"],"stale")
+        self.assertEqual(report.read_bytes(),original)
+        self.assertEqual(list(self.root.iterdir()),[report])
+
+    def test_invalid_and_replaced_watchdog_reports_do_not_retain_lines(self):
+        stamp = iso(self.clock)
+        lines = dict(sse=dict(ok="true",state="RUNNING",heartbeatAt="PRIVATE",fails=-1))
+        report = self.put("watchdog",schema="console-watchdog/v1",at=stamp,ok=True,lines=lines)
+        line = self.sample()["lines"][0]
+        self.assertEqual((line["status"],line["heartbeatAt"],line["fails"]),("unknown",None,None))
+        self.root.chmod(0o750)
+        self.assertFalse(self.sample()["lines"])
+        self.root.chmod(0o700)
+        old = report.rename(self.root/"unselected")
+        self.assertFalse(self.sample()["lines"])
+        report.symlink_to(old)
+        self.put("probe",schema="freshness-probe/v1",at=stamp,level="ok",
+                 checks=[dict(name="workers",level="ok")])
+        view = self.sample()
+        self.assertFalse(view["lines"])
+        self.assertEqual(find(view,"watchdog")["state"],"invalid")
+        self.assertEqual(find(view,"probe")["state"],"current")
+
+    def test_probe_original_level_and_age_survive_expiry_and_repeated_samples(self):
+        stamp = iso(self.clock)
+        self.put("probe",schema="freshness-probe/v1",at=stamp,maxAgeSec=120,level="ok",
+                 checks=[dict(name="sessions",level="ok",ageSec=90),
+                         dict(name="context",level="ok",ageSec=421.5),
+                         dict(name="spaceDb.realtime",level="ok",ageSec=610),
+                         dict(name="singleWriter",level="ok",ageSec=300)])
+        monitor = self.begin()
+        self.clock += 30000
+        self.assertEqual(find(self.sample(),"probe")["state"],"current")
+        self.clock += 30000
+        monitor.halt.tick()
+        self.assertTrue(monitor.halt.idle.wait(5))
+        view = self.sample()
+        self.assertEqual(find(view,"probe")["state"],"warning")
+        self.assertIn("1 项已超限",find(view,"probe")["note"])
+        self.assertEqual(view["checks"][0],dict(name="会话",level="ok",age=90,limit=120,estimated=150))
+        self.assertEqual([c["limit"] for c in view["checks"]],[120,600,900,None])
+        self.assertEqual(self.sample()["checks"][1]["estimated"],481.5)
+        self.assertNotIn("estimated",monitor.cache["probe"][1]["checks"][0])
+        self.clock += 241000
+        self.assertEqual(find(self.sample(),"probe")["state"],"stale")
+
+    def test_probe_absent_or_unreliable_clocks_and_non_time_checks(self):
+        for stamp in (None,iso(self.clock+10000),iso(self.clock-1000)):
+            self.put("probe",schema="freshness-probe/v1",at=stamp,level="warn",maxAgeSec=True,
+                     checks=[dict(name="feed",level="ok",ageSec=300),
+                             dict(name="context",level="warn",ageSec=-0.1),
+                             dict(name="botQuota",level="warn",ageSec=None),
+                             dict(name="PRIVATE",level="warn",ageSec=False,detail="PRIVATE")])
+            checks = self.sample()["checks"]
+            self.assertEqual([c["limit"] for c in checks],[None,600,600,None])
+            self.assertTrue(all(c["estimated"] is None for c in checks[1:]))
+            self.assertEqual(checks[0]["estimated"],301 if stamp==iso(self.clock-1000) else None)
+            self.assertNotIn("PRIVATE",str(checks))
+
     def test_realtime_event_and_source_privacy_no_fake_process(self):
         current = iso(self.clock)
         self.put("search",schema="console-realtime-search/v1",generatedAt=current,pending=2,

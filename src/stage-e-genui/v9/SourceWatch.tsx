@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
-  ageLabel, changes, comparison, elapsed, eventSummary, failureHints, levels, parseWatch, searchLabels, stateLabels, timeLabel,
+  changes, checkEstimate, comparison, elapsed, eventSummary, failureHints, levels,
+  lineNames, lineStates, parseWatch, searchLabels, stateLabels, timeLabel,
   type Search, type SnapshotRow, type Watch,
 } from "./sourceWatch.ts";
 import "./styles/source-watch.css";
@@ -77,11 +78,23 @@ function Health({data}:{data:Connected}) {
   const rows = data.rows.filter(r=>r.state!=="missing");
   return <>
     {!!rows.length && <More items={rows} render={r=><Source row={r} at={data.readAt}/>}/>}
+    {!!data.lines?.length && <details>
+      <summary>旧版线路巡检　{data.lines.length}</summary>
+      <p>以下是旧版报告中的状态，与本次工作台的实时推送连接分开记录。本机不会重启或修复线路。</p>
+      <More items={data.lines} render={line=><Line title={lineNames[line.key]} status={lineStates[line.status]}>
+        {line.note && <span>{line.note}</span>}
+        {line.heartbeatAt && <span>上次心跳　{timeLabel(line.heartbeatAt)}</span>}
+        {!!line.fails && <span>连续修复失败 {line.fails} 次</span>}
+        {line.nextRetryAt && <span>旧版原定重试　{timeLabel(line.nextRetryAt)}</span>}
+      </Line>}/>
+    </details>}
     {!!data.checks.length && <details>
       <summary>旧版巡检结果　{data.checks.length}</summary>
-      <p>以下为旧版巡检当时的结果。本机没有重新检查这些外部服务。</p>
-      <More items={data.checks} render={c=><Line title={c.name} status={levels[c.level]}>
-        {c.age!==null && (c.age<0 ? "时间在未来" : "巡检时已距生成 "+ageLabel(c.age))}
+      <p>保留巡检当时的判断。按原记录未更新推算经过时间，部分记录以文件修改时间计。本机没有重新检查外部服务。</p>
+      <More items={data.checks} render={c=><Line title={c.name} status={"巡检时"+levels[c.level]}>
+        {c.age!==null && <span>{c.age<0 ? "巡检时记录时间在未来" : "巡检时已过去约 "+c.age+" 秒"}</span>}
+        {c.age===null && c.limit!=null && <span>缺少时间记录，无法推算。</span>}
+        {c.age!==null && c.age>=0 && <span>{checkEstimate(c) || "未取得有效的巡检时间，无法推算。"}</span>}
       </Line>}/>
     </details>}
     {!!data.history.length && <details>

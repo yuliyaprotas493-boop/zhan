@@ -289,6 +289,15 @@ def _notice(doc, stamp, at, ttl, writer):
     return "未提供采集时间。" if ttl and not stamp else ""
 
 
+# The legacy collector can carry a raw provider error in this field. Only exact,
+# documented categories are safe to turn into guidance.
+_API_HINTS = {
+    "api-error:authentication_failed":"上次请求认证失败，请在原平台检查登录状态，随后重新采集",
+    "api-error:usage-limit":"上次请求触及用量上限，请在原平台核对可用额度与重置时间",
+    "api-error:model-unsupported":"上次请求的模型不受支持，请核对该渠道可用的模型",
+}
+
+
 _UNKNOWN = {
     "api-error":"上次请求失败，未取得用量", "empty-session":"空会话，尚未产生用量",
     "window-unknown-ratio-only":"仅有原始占比，窗口未知", "window-unknown":"窗口未知",
@@ -361,7 +370,8 @@ def _water(row, index, seat, at):
         prefix = "反推约 " if ratio else "估算约 " if estimated else "占用 "
         parts.append(f"{prefix}{tokens:,} 个词元")
     else:
-        parts.append(_UNKNOWN.get(code,"未提供占用读数"))
+        detail = _API_HINTS.get(reason) if type(reason) is str else None
+        parts.append(detail or _UNKNOWN.get(code,"未提供占用读数"))
     if window:
         parts.append(("窗口反推约 " if derived_window else "窗口 ")+f"{window:,} 个词元")
     elif code not in ("window-unknown-ratio-only","window-unknown"):

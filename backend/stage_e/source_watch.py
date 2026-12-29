@@ -23,6 +23,7 @@ _FILES = {
     "cost": ("费用", "cost-live.json", "generatedAt", 900, "cost_refresh"),
     "search": ("实时搜查", "realtime-search-live.json", "generatedAt", 300, "realtime_search"),
     "loop": ("快照循环", "snapshot-loop-live.json", "lastOkAt", 120, "snapshot_loop"),
+    "watchdog": ("线路巡检报告", "watchdog-status.json", "at", 300, None),
     "probe": ("旧版巡检", "freshness-live.json", "at", 300, "freshness_probe"),
 }
 _CHECKS = {
@@ -32,8 +33,15 @@ _CHECKS = {
     "runningConsistency":"会话和动态人数", "snapshotConsistency":"快照人数", "mirrorConsistency":"副本同步",
     "singleWriter":"采集器数量", "workers":"在岗登记", "workersVsSessions":"在岗和会话人数",
     "zeroRunningWithActivity":"有活动但无在岗登记", "unregisteredActivity":"未登记的活动",
-    "spaceDb":"空间存储", "spaceDb.dashboard":"空间仪表盘", "spaceDb.sansheng":"空间分工",
+    "spaceDb":"空间存储", "spaceDb.realtime":"空间实时记录", "spaceDb.dashboard":"空间仪表盘", "spaceDb.sansheng":"空间分工",
 }
+# Only these checks use freshness_probe.py's maxAgeSec. Other checks
+# (writer count, membership, etc.) cannot be aged as if they were clocks.
+_PROBE_MAX = {"sessions","feed","mirror","snapshot","published","snapshotLoop","dashboard","quota","seatBindings"}
+_PROBE_FIXED = {"context":600, "botQuota":600, "spaceDb":180, "spaceDb.realtime":900, "spaceDb.sansheng":900}
+_LINES = ("collector","quota","orca","infra","cost","context","queue","backup","sse","freshness")
+_SSE_REASONS = {"healthz-down":"健康检查未通过", "seq-stuck":"推送序号停滞",
+                "scan-stuck":"扫描停滞", "heartbeat-stopped":"心跳停止"}
 _LEVELS = ("ok", "warn", "alarm")
 _INIT = Lock()
 _INTERVAL = 30
@@ -148,15 +156,58 @@ def _search(data):
                 truncated=len(events)>len(changes) or data.get("eventsTruncated") is True)
 
 
+def _watchdog(data):
+    raw = data.get("lines")
+    _require(data.get("schema") == "console-watchdog/v1" and type(raw) is dict)
+    lines = []
+    for key in _LINES:
+        if key not in raw:
+            continue
+        line = raw[key]
+        _require(type(line) is dict)
+        ok, state = line.get("ok"), line.get("state")
+        status = "unknown"
+        notes = []
+        if ok is False:
+            status = state if state in ("BACKOFF","HEALING","FATAL") else "failed"
+        elif ok is True and state == "RUNNING":
+            status = "ok"
+        if key in ("collector","sse"):
+            if line.get("processAlive") is False:
+                notes.append("未检测到进程")
+            reasons = line.get("fakeReasons")
+            if key == "sse" and type(reasons) is list and len(reasons)<=32:
+                notes.extend(text for code,text in _SSE_REASONS.items() if code in reasons)
+            if line.get("fakeAlive") is True and not notes:
+                notes.append("检测到进程无响应")
+        elif key == "queue":
+            if line.get("sourceReadable") is False:
+                notes.append("无法读取队列")
+            for field,title in (("backlog","积压"),("resourceWaiting","等待资源"),("outboxDead","待人工核对")):
+                if amount := _count(line.get(field)):
+                    notes.append(f"{title} {amount} 条")
+        elif key == "freshness" and line.get("level") in ("warn","alarm"):
+            notes.append("存在新鲜度提醒" if line["level"]=="warn" else "存在新鲜度告警")
+        if status == "ok" and notes:
+            status = "review"
+        lines.append(dict(key=key,status=status,fails=_count(line.get("fails")),
+                          heartbeatAt=_at(line.get("heartbeatAt")),
+                          nextRetryAt=_at(line.get("nextRetryAt")) if status=="BACKOFF" else None,
+                          note="，".join(notes)))
+    return sorted(lines,key=lambda item:item["status"]=="ok")
+
+
 def _probe(data):
     _require(data.get("schema") == "freshness-probe/v1" and data.get("level") in _LEVELS)
     checks = []
+    maximum = _count(data.get("maxAgeSec")) or None
     for i, item in enumerate(_list(data.get("checks"), 256)):
         level, age = item.get("level"), item.get("ageSec")
         _require(level in _LEVELS and isinstance(item.get("name"), str))
         title = _CHECKS.get(item["name"], f"其他检查 {i+1}")
-        seconds = round(age) if type(age) in (int, float) and abs(age)<2**50 else None
-        checks.append(dict(name=title, level=level, age=seconds))
+        seconds = age if type(age) in (int, float) and abs(age)<2**50 else None
+        limit = maximum if item["name"] in _PROBE_MAX else _PROBE_FIXED.get(item["name"])
+        checks.append(dict(name=title, level=level, age=seconds, limit=limit))
     worst = max([data["level"]] + [c["level"] for c in checks], key=_LEVELS.index)
     if not checks and worst == "ok":
         worst = "warn"
@@ -168,7 +219,7 @@ def _document(key, data):
     _, _, clock, _, writer = _FILES[key]
     stamp = _at(data.get(clock))
     note, failure, warning = "", "", ""
-    search, checks = None, []
+    search, checks, lines = None, [], []
     if key in ("ledger", "export"):
         mapping = key == "ledger"
         _require((type(data.get("schema_version")) is int and data["schema_version"] == 1)
@@ -209,13 +260,22 @@ def _document(key, data):
         cycles = _count(data.get("cycles"))
         if cycles is not None:
             note = f"旧版累计核对 {cycles} 轮。"
+    elif key == "watchdog":
+        lines = _watchdog(data)
+        issues = sum(line["status"]!="ok" for line in lines)
+        note = f"旧版列出 {len(lines)} 项，{issues} 项需核对。" if lines else "未提供可识别的线路。"
+        if len(lines) < len(_LINES):
+            warning = "巡检记录不完整。"
+        elif issues or data.get("ok") is not True:
+            warning = "上次线路巡检有待核对项。"
     elif key == "probe":
         checks, worst = _probe(data)
         if worst == "alarm":
             failure = "旧版巡检报告异常。"
         elif worst == "warn":
             warning = "旧版巡检有待核对项。"
-    if data.get("refreshFailed") or data.get("ok") is False:
+    # Watchdog ok refers to the inspected lines, not the report's production.
+    if data.get("refreshFailed") or (key!="watchdog" and data.get("ok") is False):
         failure = "上游报告采集失败。"
     if type(data.get("stale", False)) is not bool or type(data.get("ok", True)) is not bool:
         warning = "无法核对上游的状态标记。"
@@ -233,7 +293,7 @@ def _document(key, data):
         else:
             envelope_until = (updated, updated + ttl*1000)
     return dict(at=stamp, note=note, failure=failure, warning=warning, stale=bool(data.get("stale")),
-                valid=envelope_until, search=search, checks=checks, cycle=_at(data.get("lastCycleAt")))
+                valid=envelope_until, search=search, checks=checks, lines=lines, cycle=_at(data.get("lastCycleAt")))
 
 
 def _search_now(doc, at):
@@ -260,6 +320,20 @@ def _search_now(doc, at):
                             type=src["type"], cause=src["cause"], nextCheckAt=src["nextCheckAt"],
                             fails=src["fails"], reason=reason))
     return dict(doc, sources=sources)
+
+
+def _aged_checks(doc, at):
+    # Derive on every sample. The cached report remains exactly as observed.
+    stamp = doc.get("at")
+    elapsed = (at-stamp)/1000 if stamp and stamp<=at else None
+    result = []
+    for item in doc.get("checks",[]):
+        age = item["age"]
+        estimate = max(age,round(age+elapsed,3)) if elapsed is not None and age is not None and age>=0 else None
+        # Preserve the v1 whole-second display even when the probe used tenths.
+        shown = None if age is None else min(-1,round(age)) if age<0 else round(age)
+        result.append(dict(item,age=shown,estimated=estimate))
+    return result
 
 
 def _row(key, doc, at, seen):
@@ -461,7 +535,7 @@ class _Watch:
             watching = bool(self.seen and self.scope and self.scope[0] == root)
             if watching:
                 self._transition("root","快照目录","interrupted",now())
-            return dict(readAt=now(), watching=watching, rows=[], checks=[], search=None, history=[],
+            return dict(readAt=now(), watching=watching, rows=[], checks=[], lines=[], search=None, history=[],
                         error="无法核对快照目录，请检查目录是否仍存在且仅限本人读取。")
         scope = (root, info.st_dev, info.st_ino)
         if scope != self.scope:
@@ -489,8 +563,16 @@ class _Watch:
         self.cache = cache
         self._transition("root","快照目录","current",at)
         rows, search = [], None
+        checks = _aged_checks(cache["probe"][1],at)
         for key, (_, doc) in cache.items():
             row, details = _row(key, doc, at, key in self.seen)
+            if key=="probe":
+                over = sum(c["estimated"] is not None and c["limit"] is not None and
+                           c["estimated"]>c["limit"] for c in checks)
+                if over:
+                    row["note"] = f"按原记录推算，{over} 项已超限。"
+                    if row["state"]=="current":
+                        row["state"] = "warning"
             rows.append(row)
             if key=="search":
                 search = details
@@ -499,7 +581,7 @@ class _Watch:
                 self.seen.add(key)
             self._transition(key,row["name"],row["state"],at,row["reason"])
         return dict(readAt=at, watching=bool(self.seen), rows=rows, search=search,
-                    checks=cache["probe"][1].get("checks",[]), history=list(self.history), error="")
+                    checks=checks, lines=cache["watchdog"][1].get("lines",[]), history=list(self.history), error="")
 
 
 def handle(service, body):

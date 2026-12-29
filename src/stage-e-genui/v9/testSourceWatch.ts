@@ -1,4 +1,4 @@
-import { ageLabel, comparison, elapsed, eventSummary, failureHints, parseWatch, type Search } from "./sourceWatch.ts";
+import { ageLabel, checkEstimate, comparison, elapsed, eventSummary, failureHints, parseWatch, type Search } from "./sourceWatch.ts";
 
 function check(value:unknown) {
   if (!value) throw Error("数据新鲜度校验失败");
@@ -81,4 +81,16 @@ for (const delta of [
   {kind:"new_entry"},{diffCounts:{added:null,removed:1}},{diffCounts:{added:0,removed:0}},
   {diffCounts:{added:2,removed:-1}},{diffCounts:{added:4001,removed:0}},{diffCounts:"-PRIVATE"},
 ]) reject({...full,search:{...detail,events:[{...page,...delta}]}});
+const line={key:"sse",status:"BACKOFF",fails:1,heartbeatAt:at-2000,nextRetryAt:at+75000,note:"心跳停止"};
+const segment={name:"会话",level:"ok" as const,age:90,estimated:150.1,limit:120};
+check(parseWatch({...full,lines:[line],checks:[segment]}).connected);
+check(checkEstimate(segment).includes("推算已超限"));
+check(checkEstimate({...segment,estimated:120}).includes("推算未超限"));
+check(checkEstimate({...segment,limit:null}).includes("时限未知"));
+check(!checkEstimate({...segment,estimated:null}));
+for (const delta of [{key:"constructor"},{status:"__proto__"},{status:"ok"},{heartbeatAt:0},{note:3},
+  {nextRetryAt:"tomorrow"},{fails:-1}]) reject({...full,lines:[{...line,...delta}]});
+reject({...full,lines:[line,line]});
+for (const delta of [{age:null},{age:Infinity},{age:-1},{estimated:0},{estimated:NaN},{limit:true},{limit:0}])
+  reject({...full,checks:[{...segment,...delta}]});
 console.log("数据新鲜度与实时搜查界面数据测试通过");
