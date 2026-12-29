@@ -68,7 +68,7 @@ export function MemberConversations({m,id}:Props) {
     {stats && <Contribution m={m} id={id}/>}
     {m.personalSpace && m.members && <MemberPreferences key={id} id={id} client={m.members}/>}
     {m.personalSpace && m.org.enabled && <ReplyIncidents m={m} lead={id}/>}
-    {m.personalSpace && m.members && <MemberRoutines key={"routines-"+id} id={id} client={m.members}/>}
+    {m.personalSpace && m.members && <MemberRoutines m={m} key={"routines-"+id} id={id} client={m.members}/>}
     {!!topics.length && <>
       <h3>与你的往来 · {topics.length} 个话题</h3>
       {(all ? topics : topics.slice(0,3)).map(t=>

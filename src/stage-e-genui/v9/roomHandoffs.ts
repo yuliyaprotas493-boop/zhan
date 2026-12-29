@@ -50,7 +50,8 @@ export function readHandoffs(raw:unknown,room:Topic,before=Number.MAX_SAFE_INTEG
       Array.isArray(row.members) && row.members.length>0);
     const people=row.members.map(p=>p.actor);
     check(new Set(people).size===people.length && people.every(id=>room.people.includes(id)));
-    if (row.mode==="brief" || row.mode==="relay") check(people.length===room.people.length &&
+    if (row.mode==="brief" && room.kind==="group") check(people.length>=2 && people.length<=3);
+    else if (row.mode==="brief" || row.mode==="relay") check(people.length===room.people.length &&
       room.kind===(row.mode==="brief"?"swarm":"group"));
     row.members.forEach((p,i)=>{
       check(word(p.name) && typeof p.purpose==="string" && (p.assignment===null || word(p.assignment)) &&

@@ -398,6 +398,42 @@ class Conversations(TestCase):
         self.assertEqual([h["name"] for h in history], ["我", "乙", "甲"])
         self.assertTrue(history[-1]["required"])
 
+    def test_group_consultation_uses_current_lead_and_only_selected_specialists(self):
+        owner, writer, money = [bot_id(s) for s in ("muse","libu-li2","hubu")]
+        members=[owner,writer,money]
+        group=new(kind="group",title="周末书房",people=members)
+        self.call(group)
+        service=self.host.dialogue
+        self.call(dict(room=group["room"],revision=1,requestId=str(uuid4()),boardVersion=0,
+                       change=dict(type="lead",person=writer)),"/board")
+        plan=new(kind="group",title=group["title"],room=group["room"],revision=1,people=members,
+                 mode="brief",lead=writer,to=[money],text="再核对预算",connection=service.revision)
+        with self.host.deliberations._db(write=True) as db:
+            profiles=service.profiles()
+            budget=dict(dialogue_store.usage(db,"reservation-only",2),revision=service.revision)
+            def send(request, cap=budget):
+                return dialogue_store.append(db,request,profiles,cap,dialogue.describe)
+            for invalid in (dict(to=None),dict(to=[]),dict(to=[writer]),dict(to=[money,money]),
+                            dict(to=[bot_id("menxia")]),dict(lead=owner),dict(connection=str(uuid4())),
+                            dict(kind="swarm"),dict(room=str(uuid4()),revision=0)):
+                with self.assertRaises(dialogue_store.Conflict):
+                    send(dict(plan,**invalid))
+            with self.assertRaises(dialogue_store.Conflict):
+                send(dict(plan,to=[owner,money]))
+            with self.assertRaises(dialogue_store.Conflict):
+                send(plan,dict(budget,remaining=1))
+            self.assertTrue(send(plan))
+            self.assertFalse(send(plan))
+            self.assertEqual([a for a, in db.execute("SELECT actor FROM dialogue_work ORDER BY job")],
+                             [money,writer])
+            self.assertEqual(dialogue_store.usage(db,"reservation-only",2)["remaining"],0)
+            current=dialogue._context(db,group["room"],plan["requestId"],2,profiles[money])
+            self.assertTrue(current["assignment"])
+            with self.assertRaises(dialogue_store.Conflict):
+                dialogue._context(db,group["room"],plan["requestId"],2,profiles[writer])
+            with self.assertRaises(dialogue_store.Conflict):
+                send(dict(plan,to=[owner]))
+
     def test_named_members_receive_different_remits_without_sharing_answers(self):
         self.call()
         owner, writer, researcher = [bot_id(s) for s in ("muse","libu-li2","bingbu-1")]

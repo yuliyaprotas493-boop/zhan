@@ -11,7 +11,7 @@ import { HandOffTo, HandoffOrder } from "./RoomHandoffs.tsx";
 import {MarkButtons, MarkBadge} from "./RoomMarks";
 import {useVisibleReplies} from "./useVisibleReplies";
 import {DraftGuide} from "./DraftGuide";
-import {mentionPrefix, replyProgress, teamOrder} from "./roomRecipients";
+import {groupAdvisers, mentionPrefix, replyProgress, teamOrder} from "./roomRecipients";
 
 function tools(text:string, m:BookProps["m"]) {
   const o = m.org;
@@ -101,14 +101,15 @@ export function Conversation({m, close}:BookProps) {
   const awaitingReceipt = o.busy || !!o.pending;
   const busy = awaitingReceipt || running || !!archived;
   const named = draft.named ?? [];
-  const cost = mode === "ask" ? 1 : mode === "named" ? named.length : work;
+  const advisers=mode==="brief" && room.kind==="group" ? groupAdvisers(room.people,lead,o.bots,question) : undefined;
+  const cost = mode === "ask" ? 1 : mode === "named" ? named.length : advisers ? advisers.length+1 : work;
   const connected = !!o.usage?.model;
   const changed = connected && !!(text || titles.length || draft.quote) && draft.connection !== o.usage?.revision;
   const reassigned = !!draft.lead && draft.lead!==lead && (mode==="each" || mode==="relay" ||
     mode==="brief" || (mode==="ask" && !to));
   const asking = connected && !changed && !reassigned;
   const insufficient = asking && o.usage!.remaining < cost;
-  const incomplete = asking && mode === "named" && cost < 2;
+  const incomplete = asking && (mode === "named" || !!advisers) && cost < 2;
   const canSend = !!text.trim() && !busy && !mention && length <= 1200;
   const send = async (via:ReplyMode, input=question) => {
     if (busy || (via !== "lookup" && !canSend) || (via !== "lookup" && via !== "note" && (!asking || insufficient || incomplete))) return;
@@ -116,7 +117,7 @@ export function Conversation({m, close}:BookProps) {
     tell("");
     select(undefined);
     atEnd.current = true;
-    if (await o.submit(room,via,input,via==="named" ? named : to,via === "lookup" ? undefined : draft.quote)) {
+    if (await o.submit(room,via,input,via==="named" ? named : via==="brief" ? advisers : to,via === "lookup" ? undefined : draft.quote)) {
       setLiteral(undefined);
       field.current?.focus({preventScroll:true});
     }
@@ -328,7 +329,7 @@ export function Conversation({m, close}:BookProps) {
           {named.includes(id) && <Icon name="check" size={14}/>}{shortName(o.bots.find(p=>p.id===id))}
         </button>)}
       </div>}
-      {m.personalSpace && asking && (mode==="brief" || mode==="relay") && <HandoffOrder m={m} mode={mode}/>}
+      {m.personalSpace && asking && (mode==="brief" || mode==="relay") && <HandoffOrder m={m} mode={mode} advisers={advisers}/>}
       <div className="room-routing">
         {!direct ? <select aria-label="谁来回答" disabled={busy} value={mode === "ask" ? to ?? lead : mode}
           onChange={e => {
@@ -336,7 +337,7 @@ export function Conversation({m, close}:BookProps) {
             o.edit(room.people.includes(v) ? {mode:"ask",to:v,follow:undefined} :
               {mode:v as ReplyMode,to:undefined,follow:undefined,...(v==="named" && !draft.named ? {named:room.people.slice(0,2)} : {})});
           }}>
-          {swarm ? <option value="brief">分工后汇总</option> : <><option value="each">分别回答</option><option value="relay">轮流回答</option></>}
+          {swarm ? <option value="brief">分工后汇总</option> : <>{m.personalSpace && o.saved && <option value="brief">按专长分派，负责人汇总</option>}<option value="each">分别回答</option><option value="relay">轮流回答</option></>}
           {room.people.length>=2 && <option value="named">点名多人</option>}
           {room.people.map(id => <option key={id} value={id}>{lead===id ? "负责人 " : "@"}{shortName(o.bots.find(p=>p.id===id))}</option>)}
         </select> : null}
@@ -389,7 +390,7 @@ export function Conversation({m, close}:BookProps) {
       {!busy && insufficient && !!text.trim() && !mention && <p role="status" className="org-hint">
         {o.usage!.remaining ? "次数不够，请减少回答人数或在「＋」中存笔记。" :
           "本次授权的次数已用完。可在「＋」中存笔记，或查看模型与用量。"}</p>}
-      {incomplete && <p role="status" className="org-hint">请选择至少两位，或从「谁来回答」中单独点名。</p>}
+      {incomplete && <p role="status" className="org-hint">{advisers ? "负责人或其他成员暂不可用，请先交接或单独点名。" : "请选择至少两位，或从「谁来回答」中单独点名。"}</p>}
     </div>
   </>;
 }

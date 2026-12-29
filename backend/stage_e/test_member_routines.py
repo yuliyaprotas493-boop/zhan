@@ -124,6 +124,96 @@ class MemberRoutines(TestCase):
             store.interrupt(db)
         self.assertEqual(self.change("run","review")["history"][0]["lines"],["筹备会　第 2 轮 · 结果待核"])
         self.assertNotIn("私密笔记",str(self.call(dict(actor=self.actor))))
+        page = self.call(dict(op="list",room=room),suffix="/incidents")
+        self.assertEqual(self.preview(),[])
+        pending, = self.preview(self.other)
+        self.assertIn("未确认中断 2 条",pending["line"])
+        self.assertEqual(pending["link"]["interrupted"],2)
+        for event in page["rows"]:
+            self.call(dict(op="settle",job=event["job"],proof=event["proof"],session=page["session"],
+                           room=room,decision="no_retry"),suffix="/incidents")
+        self.assertIn("未确认中断 0 条",self.preview(self.other)[0]["line"])
+        self.assertIsNone(self.preview(self.other)[0]["link"]["interrupted"])
+        review = self.change("run","review")["history"]
+        self.assertEqual(review[0]["total"],0)
+        self.assertEqual(review[1]["total"],1)
+
+    def preview(self, actor=None):
+        result = self.call(dict(actor=actor or self.actor,preview="lead"))
+        self.assertIs(result["actionAllowed"],False)
+        return result["items"]["lead"]["current"]
+
+    def test_lead_snapshot_tracks_owner_decisions_and_last_trustworthy_measurement(self):
+        self.service.start()
+        room = str(uuid4())
+        def add(n,window):
+            key = str(uuid4())
+            req = dict(requestId=key,room=room,kind="group",title="展会",people=[self.actor,self.other],
+                       revision=n,mode="ask",text="提问原文",to=self.other,quote=None,connection=self.service.revision)
+            with self.host.deliberations._db(write=True) as db:
+                store.append(db,req,self.service.profiles(),
+                             dict(model="fixture",remaining=2,revision=self.service.revision),dialogue.describe)
+                result = dict(text="回复原文",prompt=3000,completion=72,contextMeter=dict(window=window))
+                db.execute("UPDATE dialogue_work SET status='answered',finished=?,result=? WHERE turn=?",
+                           (store.now(),store.encode(result),key))
+            return key
+        turn = add(0,4096)
+        mark = dict(room=room,turn=turn,actor=self.other,version=0,rating="check",saved=False)
+        self.call(mark,suffix="/marks")
+        row, = self.preview()
+        self.assertIn("待核对回复 1 条",row["line"])
+        self.assertIn("75%（3072 / 4096 词元），达到 75% 提醒线。待我定压缩",row["line"])
+        self.assertEqual(row["link"],dict(room=room,marked=1,interrupted=None,meter=1))
+        self.assertNotIn("原文",str(row))
+        self.assertEqual(self.preview(self.other),[])
+        self.change("save","lead",schedule=_INTERVAL)
+        first = self.change("run","lead")["history"][0]
+        self.assertEqual(first["lines"],[row["line"]])
+        self.assertEqual(first["links"],[row["link"]])
+        detail = self.call(dict(op="detail",room=room),suffix="/context")
+        self.assertTrue(detail["row"]["pending"])
+        self.assertFalse(detail["events"])
+        self.call(dict(op="reject",room=room,job=detail["row"]["reading"]["job"],session=detail["session"],
+                       n=0,revision=1),suffix="/context")
+        self.call(dict(mark,rating="useful",version=1),suffix="/marks")
+        after, = self.preview()
+        self.assertNotIn("待我定压缩",after["line"])
+        self.assertIn("待核对回复 0 条",after["line"])
+        self.assertIsNone(after["link"]["marked"])
+        add(1,None)
+        partial, = self.preview()
+        self.assertIn("当前水位未知",partial["line"])
+        self.assertNotIn("待我定压缩",partial["line"])
+        self.assertEqual(partial["link"]["meter"],1)
+        self.call(dict(room=room,revision=2,labelVersion=0,alias="",pinned=False,archived=True),suffix="/organize")
+        self.assertEqual(self.preview(),[])
+        history = self.change("run","lead")["history"]
+        self.assertEqual(history[0]["total"],0)
+        self.assertEqual(history[1],first)
+
+    def test_lead_groups_batched_read_only_and_bounded_history(self):
+        self.service.start()
+        with self.host.deliberations._db(write=True) as db:
+            profiles = self.service.profiles()
+            for i in range(12):
+                req = dict(requestId=str(uuid4()),room=str(uuid4()),kind="swarm",title="议题 "+str(i),
+                           people=[self.actor,self.other],revision=0,mode="note",planOnly=True,
+                           text="内部材料",to=None,quote=None)
+                store.append(db,req,profiles,{},dialogue.describe)
+            commands = []
+            db.set_trace_callback(commands.append)
+            rows = routines._lead(db,self.actor)
+            db.set_trace_callback(None)
+            self.assertLessEqual(len(commands),6)
+            self.assertFalse(routines._exists(db))
+        self.assertEqual(len(rows),12)
+        self.assertEqual(rows,self.preview())
+        self.assertIn("蜂群",rows[0]["line"])
+        self.assertIn("水位未知",rows[0]["line"])
+        self.assertNotIn("内部材料",str(rows))
+        self.change("save","lead",schedule=_INTERVAL)
+        run = self.change("run","lead")["history"][0]
+        self.assertEqual((run["total"],len(run["lines"]),len(run["links"])),(12,10,10))
 
     def test_shape_stale_replay_and_concurrency(self):
         for rule in (dict(type="interval",hours=True),dict(type="daily",time="24:00"),

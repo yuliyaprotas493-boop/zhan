@@ -29,15 +29,16 @@ export function HandOffTo({m,source,disabled,done}:Props & {source:Quote; disabl
   </select>;
 }
 
-export function HandoffOrder({m,mode}:Props & {mode:"relay"|"brief"}) {
+export function HandoffOrder({m,mode,advisers}:Props & {mode:"relay"|"brief";advisers?:string[]}) {
   const o=m.org, room=o.current;
   if (!m.personalSpace || !room || room.kind==="direct" || o.saved?.archived) return null;
   const lead=o.saved?.lead ?? room.people[0];
-  const people=handoffOrder(room.people,lead,mode);
+  const people=handoffOrder(advisers?[...advisers,lead]:room.people,lead,mode);
   if (!people.length) return null;
   const member=(id:string)=>o.bots.find(p=>p.id===id);
   return <details className="rh-order" key={room.id+mode}>
-    <summary>负责人 <bdi>{member(lead)?.name ?? "待核对"}</bdi>{mode==="relay"?"先答，查看接力顺序":"汇总，查看分工"}</summary>
+    <summary>{advisers && <>{advisers.map(id=>member(id)?.name.split("（")[0]).join("、")} → </>}负责人 <bdi>{member(lead)?.name ?? "待核对"}</bdi>{mode==="relay"?"先答，查看接力顺序":"汇总，查看分工"}</summary>
+    {advisers && <p>根据本次问题和本群职责匹配，最多两人。没有直接匹配时请一人补充。仅在本群研讨，不做审批。</p>}
     <p>{mode==="relay"?"每人接到前面所有人的本轮意见，再按自己的职责回答。":
       "成员各自回答，最后由负责人核对所有意见并汇总。"}共需 {people.length} 次回复。</p>
     {people.map((id,i)=><p key={id}>{i+1}　<bdi>{member(id)?.name}</bdi>　{mode==="brief" && id===lead ?

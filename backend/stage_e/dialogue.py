@@ -359,7 +359,8 @@ class Dialogue:
                     store.interrupt(db, body["requestId"])
             else:
                 store.check(not path)
-                if ("document" in body or "lesson" in body) and getattr(self.host, "personal_space", False) is not True:
+                group_brief = body.get("mode")=="brief" and body.get("kind")=="group"
+                if (group_brief or "document" in body or "lesson" in body) and getattr(self.host, "personal_space", False) is not True:
                     raise Refusal("PERSONAL_SPACE_REQUIRED")
                 profiles = self.profiles()
                 with self.lock, self.check()._db(write=True) as db:

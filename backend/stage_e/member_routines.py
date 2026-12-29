@@ -6,6 +6,7 @@ import re
 import threading
 
 from batch2_protocol import Refusal, digest
+from . import dialogue_incidents, room_context
 from .dialogue_board import _CURRENT
 from .dialogue_store import check, encode, identifier, now
 
@@ -37,7 +38,7 @@ def _first(rule, at):
 def _validate(body):
     check(isinstance(body, dict) and isinstance(body.get("actor"), str))
     if "action" not in body:
-        check(set(body) == {"actor"})
+        check(set(body) == {"actor"} or set(body) == {"actor", "preview"} and body["preview"] == "lead")
         return
     action = body["action"]
     check(action in ("save","enable","pause","run"))
@@ -89,23 +90,103 @@ _REPORTS = {
         FROM dialogue_work w JOIN dialogue_turns t ON t.id=w.turn JOIN dialogue_rooms r ON r.id=t.room
         LEFT JOIN dialogue_labels l ON l.room=r.id
         LEFT JOIN dialogue_marks m ON m.turn=t.id AND m.actor=w.actor
-        WHERE w.actor=? AND (w.status IN ('unknown','cancelled') OR (w.status='answered' AND m.rating='check'))
-        ORDER BY w.job DESC LIMIT 10""",
-    "lead": f"""SELECT count(*) OVER(), {_TITLE}, l.archived,
-        json_array_length(r.people)||' 人，未结待办 '||(SELECT count(*) FROM dialogue_board b
-            WHERE b.room=r.id AND json_extract(b.data,'$.done')=0 AND {_CURRENT})||' 项'
+        WHERE w.actor=? AND ({{pending}} OR (w.status='answered' AND m.rating='check'))
+        ORDER BY w.job DESC LIMIT 10"""
+}
+
+
+def _pending(db):
+    interrupted = dialogue_incidents._INTERRUPTED
+    if dialogue_incidents._installed(db):
+        interrupted += " AND NOT EXISTS(SELECT 1 FROM dialogue_incident_log a WHERE a.job=w.job)"
+    return interrupted
+
+
+def _prior_readings(db, rooms):
+    # An incomplete newer answer cannot trigger a decision based on an older reading.
+    if not rooms:
+        return {}
+    prior = {}
+    for room, *work in db.execute("""SELECT t.room,w.job,t.turn,w.finished,w.profile,w.model,w.result
+            FROM dialogue_work w JOIN dialogue_turns t ON t.id=w.turn
+            WHERE w.status='answered' AND t.room IN (SELECT value FROM json_each(?))
+            ORDER BY w.job DESC""", (encode(list(rooms)),)):
+        if room not in prior and work[0] < rooms[room]:
+            reading, reason = room_context._measurement(*work)
+            if not reason:
+                prior[room] = reading
+                if len(prior) == len(rooms):
+                    break
+    return prior
+
+
+def _lead(db, actor):
+    groups = db.execute(f"""SELECT r.id,r.kind,{_TITLE},json_array_length(r.people),
+            (SELECT count(*) FROM dialogue_board b
+            WHERE b.room=r.id AND json_extract(b.data,'$.done')=0 AND {_CURRENT})
         FROM dialogue_rooms r LEFT JOIN dialogue_labels l ON l.room=r.id
         WHERE r.kind IN ('group','swarm') AND coalesce(l.archived,0)=0 AND
           coalesce((SELECT json_extract(data,'$.person') FROM dialogue_board
             WHERE room=r.id AND subject='lead' ORDER BY n DESC LIMIT 1),json_extract(r.people,'$[0]'))=?
-        ORDER BY r.updated DESC,r.rowid DESC LIMIT 10"""
-}
+        ORDER BY r.updated DESC,r.rowid DESC""", (actor,)).fetchall()
+    if not groups:
+        return []
+    rooms = {g[0] for g in groups}
+    context = {r["room"]:r for r in room_context._rows(db) if r["room"] in rooms}
+    prior = _prior_readings(db, {room:r["reading"]["job"] for room,r in context.items()
+                                 if r["reading"] and r["reason"]})
+    counts = {room:values for room,*values in db.execute(f"""
+        SELECT t.room,count(CASE WHEN w.status='answered' THEN 1 END),
+            max(CASE WHEN w.status='answered' THEN t.turn END),
+            count(CASE WHEN w.status!='answered' THEN 1 END),
+            max(CASE WHEN w.status!='answered' THEN t.turn END)
+        FROM dialogue_turns t JOIN dialogue_work w ON w.turn=t.id
+        LEFT JOIN dialogue_marks m ON m.turn=t.id AND m.actor=w.actor
+        WHERE t.room IN (SELECT value FROM json_each(?))
+          AND ({_pending(db)} OR (w.status='answered' AND m.rating='check'))
+        GROUP BY t.room""", (encode(list(rooms)),))}
+    rows = []
+    for room,kind,title,people,tasks in groups:
+        checks,marked,incidents,interrupted = counts.get(room,(0,None,0,None))
+        row = context[room]
+        name = "群聊" if kind=="group" else "蜂群"
+        line = (f"{name} · {title}　{people} 人，未结待办 {tasks} 项\n"
+                f"待核对回复 {checks} 条，未确认中断 {incidents} 条。")
+        reading = prior.get(room) if row["reason"] else row["reading"]
+        if row["progress"]:
+            line += row["progress"]+"。"
+        if row["reason"]:
+            line += "当前水位未知，"+row["reason"]+"。"
+        if reading:
+            used, window = reading["prompt"]+reading["completion"], reading["window"]
+            threshold = row["state"]["threshold"]
+            # Compare exact counts before truncating for display.
+            tenth = used*1000//window
+            pct = f"{tenth/10:g}" if tenth else "<0.1"
+            level = "达到" if used*100 >= threshold*window else "低于"
+            line += (f"\n最近实测水位（第 {reading['turn']} 轮）{pct}%"
+                     f"（{used} / {window} 词元），{level} {threshold}% 提醒线。")
+            if row["pending"]:
+                line += "待我定压缩。"
+        link = dict(room=room,marked=marked,interrupted=interrupted,meter=reading and reading["turn"])
+        rows.append((bool(row["pending"] or checks or incidents), bool(tasks), line, link))
+    # Preserve recent-first ordering inside each priority, including ties.
+    rows.sort(key=lambda r:r[:2], reverse=True)
+    return [dict(line=line,link=link) for _,_,line,link in rows]
 
 
-def _run(db, actor, kind, at, due=None, skipped=0):
-    rows = db.execute(_REPORTS[kind],(actor,)).fetchall()
-    result = dict(at=at, due=due, skipped=skipped, total=rows[0][0] if rows else 0,
-                  lines=[("已归档 · " if archived else "")+title+"　"+text for _,title,archived,text in rows])
+def _run(db, actor, kind, at, due=None, skipped=0, *, preview=None):
+    result = dict(at=at, due=due, skipped=skipped)
+    if kind=="lead":
+        rows = _lead(db,actor) if preview is None else preview
+        result.update(total=len(rows),lines=[r["line"] for r in rows[:10]],links=[r["link"] for r in rows[:10]])
+    else:
+        sql = _REPORTS[kind]
+        if kind=="review":
+            sql = sql.format(pending=_pending(db))
+        rows = db.execute(sql,(actor,)).fetchall()
+        result.update(total=rows[0][0] if rows else 0,
+                      lines=[("已归档 · " if archived else "")+title+"　"+text for _,title,archived,text in rows])
     db.execute("INSERT INTO member_routine_runs(actor,kind,result) VALUES(?,?,?)",(actor,kind,encode(result)))
     # Each routine is a bounded rolling history of snapshots. Source records are never pruned.
     db.execute("""DELETE FROM member_routine_runs WHERE actor=? AND kind=? AND n<
@@ -117,7 +198,7 @@ def _stamp(book, actor, kind, revision):
     return digest(["member-routines-v1",book.binding,actor,kind,revision])
 
 
-def _change(db, book, body, at):
+def _change(db, book, body, at, preview):
     actor, kind, action = body["actor"], body["kind"], body["action"]
     prior = db.execute("SELECT binding FROM member_routines WHERE request=?",(body["requestId"],)).fetchone()
     if prior:
@@ -138,7 +219,7 @@ def _change(db, book, body, at):
         check(due is not None)
         due = None
     else:
-        _run(db,actor,kind,at)
+        _run(db,actor,kind,at,preview=preview)
     db.execute("""INSERT INTO member_routines VALUES(?,?,?,?,?,?,?)
         ON CONFLICT(actor,kind) DO UPDATE SET rule=excluded.rule,due=excluded.due,revision=excluded.revision,
         request=excluded.request,binding=excluded.binding""",
@@ -173,11 +254,14 @@ def handle(service, body):
     scheduler = service.routines
     check(scheduler is not None, "当前未启动本机例程服务。")
     with book._db(write=write) as db:
+        preview = _lead(db,actor) if body.get("preview")=="lead" or body.get("kind")=="lead" else None
         if write:
             _setup(db)
-            _change(db,book,body,now())
+            _change(db,book,body,now(),preview)
             check(service.profiles().get(actor)==person,"成员状态已变化，请刷新核对。")
         items = _view(db,book,actor)
+        if preview is not None:
+            items["lead"]["current"] = preview
     if write or scheduler.failed:
         scheduler.start()
     return dict(version=1,actionAllowed=False,actor=actor,active=active,items=items,unavailable=scheduler.failed)

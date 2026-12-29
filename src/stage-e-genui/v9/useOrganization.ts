@@ -447,7 +447,7 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
       lead:["brief","each","relay"].includes(mode) || (mode==="ask" && topic.people.length>1 && !to) ? leader : undefined,
       origin:books[id]?.draft.origin,planOnly,
       connection:mode === "note" || mode === "lookup" ? undefined : summary?.usage.revision,
-      to: mode === "ask" ? to ?? leader : mode === "named" ? to ?? null : null,
+      to: mode === "ask" ? to ?? leader : (mode === "named" || (mode==="brief" && topic.kind==="group")) ? to ?? null : null,
       quote: quote ? {turn:quote.turn, actor:quote.actor} : null};
     // A receipt confirms this editor's submission only. Sibling tabs may
     // coincidentally have the same text addressed to a different person.

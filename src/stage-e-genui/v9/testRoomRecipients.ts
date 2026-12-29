@@ -1,4 +1,4 @@
-import {mentionPrefix,recipients,teamOrder,replyProgress,activeReplies} from "./roomRecipients.ts";
+import {groupAdvisers, suggested, mentionPrefix,recipients,teamOrder,replyProgress,activeReplies} from "./roomRecipients.ts";
 import type {Room} from "./conversationClient";
 import type {Member} from "./membersClient";
 
@@ -7,6 +7,18 @@ function same(a:unknown,b:unknown) {
   if (JSON.stringify(a)!==JSON.stringify(b)) throw Error("点名或交接结果不符 "+JSON.stringify(a));
   checks++;
 }
+const participants:Member[]=["全局决策","财政与账本","文案","战略规划","独立审查"].map((purpose,i)=>({
+  id:String(i),name:purpose,status:"active",purpose
+}));
+const ids=participants.map(p=>p.id);
+same(suggested(participants,"预算和海报"),["0","1","2"]);
+same(groupAdvisers(ids,"0",participants,"不超过300元的活动海报和验收"),["1","4"]);
+same(groupAdvisers(ids,"1",participants,"预算和文案"),["2"]);
+same(groupAdvisers(ids,"0",participants,"明天出发"),["3"]);
+same(groupAdvisers(["0","2"],"0",participants,"预算"),["2"]);
+same(groupAdvisers(ids,"0",participants.map(p=>p.id==="1"?{...p,status:"paused"}:p),"预算"),["3"]);
+same(groupAdvisers(ids,"gone",participants,"预算"),[]);
+same(groupAdvisers(["0"],"0",participants,"预算"),[]);
 const room={kind:"group"} as const;
 const list:Member[]=["礼部","兵部一席","兵部二席","Muse"].map((name,i)=>({id:String(i),name,purpose:"",status:"active"}));
 const parse=(text:string)=>mentionPrefix(room,text)!;

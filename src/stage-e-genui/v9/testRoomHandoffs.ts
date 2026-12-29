@@ -31,6 +31,10 @@ const third:Respondent={...first,actor:"c",at:20,received:16,links:[link,{...lin
 const row={turn:2,at:11,mode:"relay",question:"讨论",clipped:false,members:[first,second,third]};
 const result={version:1,actionAllowed:false,room:"r",rows:[row],next:null};
 check(confirmed(readHandoffs(result,room).rows[0])===3,"每份来源对每个实际接收人计一次");
+const consult={...result,rows:[{...row,mode:"brief",members:[first,second]}]};
+check(confirmed(readHandoffs(consult,room).rows[0])===1,"群负责人只汇总受邀成员的意见");
+refused(()=>readHandoffs(consult,{...room,kind:"swarm"}));
+refused(()=>readHandoffs({...consult,rows:[{...row,mode:"brief",members:[first]}]},room));
 const noProof={...third,received:null};
 check(confirmed(readHandoffs({...result,rows:[{...row,members:[first,second,noProof]}]},room).rows[0])===1,
   "有回答但缺少凭据不冒充送达");

@@ -10,7 +10,7 @@ import { hasWriting, onlyDocument, pendingSwarm } from "./useOrganization";
 import { RoomContext } from "./RoomContext.tsx";
 import { isPending, phaseText, phaseNote, type Ticket } from "./deliveryJournal";
 import { RoomBoard, BoardTabs } from "./RoomBoard";
-import { teamOrder } from "./roomRecipients";
+import { suggested, teamOrder } from "./roomRecipients";
 import { RoomTodos } from "./RoomTodos";
 
 type Props = {m:MuseV9Model};
@@ -71,24 +71,6 @@ export function UsageView({m}: Props) {
           <div key={label}><dt>{label}</dt><dd>{n}</dd></div>)}</dl>
       <p>每位成员每次回复占用一次。中途停止后，未开始的部分释放，结果不明的部分继续占用。重启不会清零。</p>
     </section>;
-}
-
-const specialization:[RegExp, RegExp][] = [
-  [/元|钱|算力|费用|预算|成本|报价|盈利|定价|收入|单价/,/财政|账本/],
-  [/客户|沟通|家人|日常|交流|客服/,/用户沟通/],
-  [/体验|设计|按钮|视觉|界面|前端|交互/,/界面施工/],
-  [/审查|争议|风险|合规|漏洞|反例|质疑|验收/,/独立审查/],
-  [/研究|调研|技术|实验|攻关/,/核心攻坚/],
-  [/文案|写作|文档|知识|宣传|海报|资料|文字|公告/,/文案/],
-  [/代码|接口|工程|后端|部署/,/工程建设/],
-  [/招聘|人才|人员|培训/,/人才名册/],
-  [/计划|任务|拆解|排期|安排/,/任务拆解/],
-];
-function suggested(people:Member[], text:string) {
-  const select = (pattern:RegExp) => people.find(p => pattern.test(p.purpose))?.id;
-  const primary = specialization.filter(([re]) => re.test(text)).map(([,re]) => select(re));
-  return Array.from(new Set([select(/全局决策/),...primary,select(/战略规划/),select(/独立审查/)]
-    .filter((id):id is string => !!id))).slice(0,3);
 }
 
 function Assemble({m,swarm}: Props & {swarm:boolean}) {

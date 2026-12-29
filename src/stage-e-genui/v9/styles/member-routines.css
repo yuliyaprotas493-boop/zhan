@@ -2,3 +2,4 @@
 .mv9-app .member-routines summary {overflow:hidden; white-space:nowrap; text-overflow:ellipsis;}
 .mv9-app .member-routines ol {margin:4px 0 12px; padding-inline-start:24px;}
 .mv9-app .member-routines li {padding:4px 0; overflow-wrap:anywhere;}
+.mv9-app .member-routines li > bdi {white-space:pre-line;}

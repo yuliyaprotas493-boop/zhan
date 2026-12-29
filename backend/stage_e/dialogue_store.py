@@ -336,7 +336,12 @@ def normalize(body):
     if "lead" in body:
         check(body["lead"] in people and (mode in ("brief","relay","each") or
               (mode=="ask" and len(people)>1 and body["to"]==body["lead"])))
-    if mode=="named":
+    if mode=="brief" and kind=="group":
+        targets=body["to"]
+        check(body.get("lead") in people and type(targets) is list and 1<=len(targets)<=2
+              and all(person in people and person!=body["lead"] for person in targets)
+              and len(set(targets))==len(targets), "请核对本群负责人和本轮分工。")
+    elif mode=="named":
         targets=body["to"]
         check(kind in ("group","swarm") and isinstance(targets,list) and 2 <= len(targets) <= len(people)
               and all(mid in people for mid in targets) and len(set(targets))==len(targets),
@@ -344,7 +349,7 @@ def normalize(body):
     else:
         check((mode == "ask" and body["to"] in people) or (mode != "ask" and body["to"] is None))
     check(mode not in ("each", "relay") or kind == "group")
-    check(mode != "brief" or kind == "swarm")
+    check(mode != "brief" or kind in ("group","swarm"))
     check(mode != "lookup" or body["text"] in ("成员职责", "本机用量", "本次分工"))
     text = body["text"]
     check(isinstance(text, str) and text.strip() and "\0" not in text and len(text) <= 1200,
@@ -414,6 +419,9 @@ def append(db, body, profiles, budget, describe):
         order = [lead] + [key for key in people if key != lead]
     targets = {"ask": [body["to"]], "named": body["to"], "each": order, "relay": order,
                "brief": order[1:] + order[:1]}.get(mode, [])
+    if mode=="brief" and kind=="group":
+        check(prior, "请先保存本群再分派。")
+        targets = [*body["to"],lead]
     if targets:
         # A delayed POST cannot spend a different grant. Identical requests
         # already in the journal still resolve above, including after restart.
