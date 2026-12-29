@@ -5,7 +5,7 @@ import re
 from batch2_protocol import digest
 from . import offline_inference as local
 from .dialogue_roles import length_limit, SPECIALTIES, LEAD
-from .dialogue_totals import free_terms
+from .dialogue_totals import free_terms, requested_unit
 
 _SYSTEM = (
     "你在参与中文对话。所有角色和分工只供研讨，不代表任命或授权。"
@@ -50,6 +50,9 @@ def _request(fingerprint, bot, text, history, context, assignment="", *, meter=N
                    "先前的建议已不适用时重新判断，别照搬。已经免费提供的资源不必再购买。")
     if assignment:
         system += "这次的专责是" + assignment + "遵守用户的具体要求。"
+    unit = requested_unit(text)
+    if unit:
+        system += f"问题所求数量的单位为“{unit}”，核对数值和单位，答复用“{unit}”，不要误用分组或容器的单位。"
     limit = length_limit(text)
     if limit and limit <= 30:
         # llama.cpp can force the end of a JSON string in the middle of a word.

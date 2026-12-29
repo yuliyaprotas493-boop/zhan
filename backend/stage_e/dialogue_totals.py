@@ -50,9 +50,25 @@ def free_terms(question):
         for s in clauses)]
 
 
+_COUNTERS = "张|本|份|台|辆|套|桶|人|袋|件|只|组|箱|块|瓶|包|杯|盒|页|枚|次|个"
+_ASKED_UNIT = re.compile(r"(?:几|多少)\s*("+_COUNTERS+r")(?=[？?。，,！!；;、\s]|$)")
+_SHORT_QUANTITY = re.compile(r"\s*[0-9零〇一二三四五六七八九十百千万两]+\s*("+_COUNTERS+r")\s*[。.!！]?\s*")
+
+
+def requested_unit(question):
+    """Only an unambiguous explicit counting unit, never conversions or quoted instructions."""
+    units = _ASKED_UNIT.findall(question)
+    if len(units) == 1 and not re.search(r"[「」“”\"《》]|换算|改用|举例|翻译|改写|反问", question):
+        return units[0]
+
+
 def contradictions(question,reply):
-    """Show the owner's explicit constraint alongside a possible positive charge."""
+    """Keep the original reply visible when an explicit unit or cost conflicts."""
     warnings = []
+    unit = requested_unit(question)
+    short = _SHORT_QUANTITY.fullmatch(reply)
+    if unit and short and short[1] != unit:
+        warnings.append(f"你问的是几{unit}，回答用的是“{short[1]}”，请核对单位。")
     for name in free_terms(question):
         for piece in _SPLIT.split(reply):
             if _NEGATED.search(piece) or _GROUPED.search(piece):

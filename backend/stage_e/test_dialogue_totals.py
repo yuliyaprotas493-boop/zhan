@@ -1,9 +1,20 @@
 from unittest import TestCase
 
-from .dialogue_totals import contradictions, cross_check, free_terms
+from .dialogue_totals import contradictions, cross_check, free_terms, requested_unit
 
 
 class DiscussionTotals(TestCase):
+    def test_explicit_counter_conflict_is_for_review_not_automatic_correction(self):
+        q="有十二张展签，平均分成三组。每组几张？只说数字和单位。"
+        self.assertEqual(requested_unit(q),"张")
+        self.assertIn("核对单位",contradictions(q,"4组。")[0])
+        self.assertFalse(contradictions(q,"4 张。"))
+        self.assertFalse(contradictions(q,"三组，每组四张。"))
+        self.assertTrue(contradictions("纸装订好后一共多少本？","十二页"))
+        for question in ("一共几本，几页？", "那几张展签怎么办？", "翻译“几张？”", "每组几页？请换算成张"):
+            self.assertIsNone(requested_unit(question))
+            self.assertFalse(contradictions(question,"4组。"))
+
     def test_free_service_conflict_does_not_depend_on_which_member_speaks(self):
         q="小区旧书交换会有40人，场地免费。物料预算300元，怎么安排？请给出分项金额，留出机动金，100字以内。"
         reply="场地费100元，物料150元，留50元机动。需确认场地是否含基础布置，避免超支。"
