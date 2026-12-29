@@ -74,6 +74,28 @@ class Context(TestCase):
             rc.after_answer(self.host.dialogue, self.room, job)
         return key, revision+1, job
 
+    def test_review_in_member_profile_is_bound_to_current_lead_and_room(self):
+        from . import dialogue_incidents
+        self.people.append(bot_id("hubu"))
+        self.add(mode="each",count=3650)
+        def scope():
+            return dialogue_incidents.handle(self.host.dialogue,dict(op="list",room=self.room))["scope"]
+        one, two = self.people
+        response=scope()
+        self.assertTrue(response["compressionPending"])
+        self.assertEqual((response["room"],response["lead"]),(self.room,one))
+        self.call(dict(op="detail",room=self.room,viaLead=one))
+        old=self.change("approve",viaLead=one)
+        self.call(self.change("policy",viaLead=one,auto=True,threshold=1),409)
+        self.host.dialogue.handle("board",dict(room=self.room,boardVersion=0,revision=1,requestId=uid(),
+                                               change=dict(type="lead",person=two)))
+        self.call(old,409)
+        self.call(dict(op="detail",room=self.room,viaLead=one),409)
+        self.assertTrue(scope()["compressionPending"])
+        self.call(self.change("approve",viaLead=two))
+        self.assertFalse(scope()["compressionPending"])
+        self.call(self.change("reject",viaLead=two),409)
+
     def test_empty_note_unknown_and_real_reading(self):
         self.assertEqual(self.call(dict(op="list"))["rows"], [])
         self.add("私有笔记", "note")

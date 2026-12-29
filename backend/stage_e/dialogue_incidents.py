@@ -39,7 +39,8 @@ def _scope(db, room):
     meter = None
     if reading and reading.get("window"):
         meter = dict(turn=reading["turn"], used=reading["prompt"]+reading["completion"], window=reading["window"])
-    return dict(lead=lead, tasks=tasks, assigned=assigned, meter=meter, reason=context["reason"], progress=context["progress"])
+    return dict(room=room, lead=lead, tasks=tasks, assigned=assigned, meter=meter,
+                compressionPending=context["pending"], reason=context["reason"], progress=context["progress"])
 
 
 def _query(db,room=None,actor=None):

@@ -6,7 +6,7 @@ text length. Nothing here calls a model, writes to a conversation or grants work
 from json import loads
 
 from batch2_protocol import Refusal, digest
-from .dialogue_store import check, encode, identifier, now
+from .dialogue_store import check, encode, identifier, now, room_lead
 
 _CHANGED = "话题或整理记录已更新，请刷新后重新核对。"
 _BROKEN = "原文或摘录核对失败，未带入这份摘录。"
@@ -380,6 +380,15 @@ def handle(service, body):
                 result = dict(rows=_rows(db))
             else:
                 row = _one(db, room)
+                if "viaLead" in body:
+                    # This is an owner action reached through a member's profile.
+                    # A handoff may have taken place without changing the turn.
+                    body = body.copy()
+                    expected = body.pop("viaLead")
+                    channel = db.execute("SELECT kind,people FROM dialogue_rooms WHERE id=?", (room,)).fetchone()
+                    check(op in ("detail","approve","reject") and row["pending"] and channel and
+                          channel[0] in ("group","swarm") and room_lead(db,room,loads(channel[1]))==expected,
+                          "负责人或待批事项已变化，请回到群里重新核对。")
                 before = body.get("before", 2**53-1)
                 if write:
                     fields = {"op", "room", "session", "revision", "n", "job"}

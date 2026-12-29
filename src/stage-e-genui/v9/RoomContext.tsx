@@ -48,8 +48,9 @@ function Settings({row,save,locked}:{row:ContextRow; save:(auto:boolean,threshol
   </details>;
 }
 
-function Inspect({m,row,onChange}:{m:MuseV9Model;row:ContextRow;onChange:(row:ContextRow,note:string)=>void}) {
-  const {room}=row, read=useRef(m.org.context);
+export function InspectContext({m,room,viaLead,onChange}:{m:MuseV9Model;room:string;viaLead?:string;
+    onChange:(row:ContextRow,note:string)=>void}) {
+  const read=useRef(m.org.context);
   read.current=m.org.context;
   const [page,set]=useState<ContextDetail>();
   const [warning,warn]=useState("");
@@ -58,12 +59,12 @@ function Inspect({m,row,onChange}:{m:MuseV9Model;row:ContextRow;onChange:(row:Co
   useEffect(()=>{
     let live=true;
     warn("");
-    void read.current({op:"detail",room}).then(raw=>{
+    void read.current({op:"detail",room,viaLead}).then(raw=>{
       const result=detail(raw,room);
       if (live) set(result);
     }).catch(e=>{if (live) warn(failText(e));});
     return ()=>{live=false;};
-  },[room,retry]);
+  },[room,viaLead,retry]);
   function jump(turn:number) {
     if (!m.org.jump(room,turn)) return;
     if (m.mode==="ai_book") m.forceBookPage(1);
@@ -73,7 +74,7 @@ function Inspect({m,row,onChange}:{m:MuseV9Model;row:ContextRow;onChange:(row:Co
     if (!page || working) return;
     busy(true);
     try {
-      const updated=detail(await read.current(command(page,op,policy)),room);
+      const updated=detail(await read.current({...command(page,op,policy),viaLead}),room);
       if (updated.row.state.n<=page.row.state.n) throw Error();
       set(updated);
       onChange(updated.row,eventTitle[updated.events[0].op]+"。");
@@ -85,7 +86,7 @@ function Inspect({m,row,onChange}:{m:MuseV9Model;row:ContextRow;onChange:(row:Co
     if (!page || working) return;
     busy(true);
     try {
-      const old=detail(await read.current({op:"detail",room,before}),room);
+      const old=detail(await read.current({op:"detail",room,before,viaLead}),room);
       if (old.session!==page.session || old.row.state.n!==page.row.state.n || old.events[0]?.n!==before-1)
         throw Error("记录有变化，请刷新查看。");
       set({...page,events:[...page.events,...old.events]});
@@ -102,8 +103,8 @@ function Inspect({m,row,onChange}:{m:MuseV9Model;row:ContextRow;onChange:(row:Co
     <ReadingLine row={r}/>
     {reading && <button type="button" onClick={()=>jump(reading.turn)}>查看第 {reading.turn} 轮原文</button>}
     {editable && <>
-      <Settings key={state.n} row={r} locked={working || r.busy}
-        save={(auto,threshold)=>void act("policy",{auto,threshold})}/>
+      {!viaLead && <Settings key={state.n} row={r} locked={working || r.busy}
+        save={(auto,threshold)=>void act("policy",{auto,threshold})}/>}
       <p>先保留原文，再摘取最近三轮完整问答。新摘录保留每个人长发言的开头和结尾，省略处用「…」标出。仅在本话题后续回复有空间时带入。水位以实际回复为准。</p>
       {r.pending ? <>
         <p>{state.auto?"自动压缩尚未完成，请核对后决定。":"本次用量已达到提醒线，要压缩吗？"}</p>
@@ -113,7 +114,7 @@ function Inspect({m,row,onChange}:{m:MuseV9Model;row:ContextRow;onChange:(row:Co
           <button type="button" disabled={working} onClick={()=>void act("reject")}>本轮拒绝</button>
         </div>
         {reading && <FeishuReminder kind="compression" disabled={working} source={[room,reading.job,reading.at]}/>}
-      </> : r.can && state.activeJob!==reading?.job &&
+      </> : !viaLead && r.can && state.activeJob!==reading?.job &&
         <button type="button" disabled={working} onClick={()=>void act("manual")}>手动整理</button>}
     </>}
     {r.archived && <p>已归档，恢复后可继续整理。</p>}
@@ -126,7 +127,7 @@ function Inspect({m,row,onChange}:{m:MuseV9Model;row:ContextRow;onChange:(row:Co
         {round.lines.map((line,i)=><p key={i}><bdi>{line.name}</bdi>　<bdi>{line.text}{line.clipped?"…":""}{line.tail}</bdi></p>)}
       </div>)}
     </details>}
-    {!!state.active && <>
+    {!viaLead && !!state.active && <>
       <button type="button" disabled={working || r.busy} onClick={()=>void act("withdraw")}>撤回摘录</button>
       <p>撤回后，这些轮次不再自动带入。原文保留，仍可主动引用。</p>
     </>}
@@ -179,7 +180,7 @@ function ContextList({m,pending,room}:Props) {
             <span>{measured(r.reading).split("（")[0] || "暂无读数"}</span>
             <time dateTime={new Date(r.updated).toISOString()} aria-label={"最后活动 "+date(r.updated)}>{shortDate(r.updated)}</time>
           </button>
-          {open && <Inspect m={m} row={r} key={[r.room,r.state.n,r.revision,r.busy,r.reading?.job,r.archived,r.progress].join("/")}
+          {open && <InspectContext m={m} room={r.room} key={[r.room,r.state.n,r.revision,r.busy,r.reading?.job,r.archived,r.progress].join("/")}
             onChange={(next,message)=>{
               seq.current++;
               set(old=>old?.map(x=>x.room===next.room?next:x));

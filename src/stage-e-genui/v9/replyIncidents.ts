@@ -6,7 +6,7 @@ export type Incident={
   lead:boolean; state:"unknown"|"cancelled"; registered:number; finished:number|null;
   proof:string|null; n:number|null; decision:Decision|null; at:number|null;
 };
-type Scope={lead:string|null;tasks:number;assigned:number;meter:{turn:number;used:number;window:number}|null;
+type Scope={room:string;compressionPending:boolean;lead:string|null;tasks:number;assigned:number;meter:{turn:number;used:number;window:number}|null;
   reason:string;progress:string};
 export type Query={room?:string;actor?:string;history:boolean;before?:number};
 export type IncidentPage={
@@ -37,7 +37,8 @@ export function readIncidents(raw:unknown,q:Query,prior?:IncidentPage):IncidentP
     prior.pending===p.pending && prior.settled===p.settled);
   if (p.scope) {
     const {lead,tasks,assigned,meter,reason,progress}=p.scope;
-    check((lead===null || text(lead)) && nat(tasks) && nat(assigned) && assigned<=tasks &&
+    check(p.scope.room===q.room && typeof p.scope.compressionPending==="boolean" &&
+      (!p.scope.compressionPending || meter!==null) && (lead===null || text(lead)) && nat(tasks) && nat(assigned) && assigned<=tasks &&
       typeof progress==="string" && typeof reason==="string" &&
       (meter===null ? reason : pos(meter.turn) && pos(meter.used) && pos(meter.window) && meter.used<=meter.window));
   }

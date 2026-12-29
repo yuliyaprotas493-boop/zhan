@@ -3,6 +3,7 @@ import {titleOf} from "./conversationClient";
 import type {MuseV9Model} from "./shellModel";
 import {decisionRequest,decisions,modes,readIncidents,verifyDecision,
   type Decision,type Incident,type IncidentPage} from "./replyIncidents";
+import {InspectContext} from "./RoomContext";
 import {FeishuReminder} from "./FeishuReminder";
 import "./styles/reply-incidents.css";
 
@@ -40,9 +41,10 @@ function ReplyLine({m,row,locked,settle}:{m:MuseV9Model;row:Incident;locked:bool
   </details>;
 }
 
-function RoomSummary({m,room,page}:{m:MuseV9Model;room:string;page:IncidentPage}) {
+function RoomSummary({m,room,page,done}:{m:MuseV9Model;room:string;page:IncidentPage;done:(note:string)=>void}) {
   const s=page.scope,o=m.org,r=o.rooms.find(r=>r.id===room);
-  if (!r || !s) return null;
+  const [review,open]=useState(false);
+  if (!r || !s || s.room!==room) return null;
   const lead=s.lead && o.bots.find(p=>p.id===s.lead);
   const meter=s.meter;
   return <div className="ri-scope">
@@ -54,6 +56,14 @@ function RoomSummary({m,room,page}:{m:MuseV9Model;room:string;page:IncidentPage}
     }}>查看话题待办</button>}
     <p>{meter ? "第 "+meter.turn+" 轮最近一次实测水位 "+(100*meter.used/meter.window).toFixed(1)+"%（"+
       meter.used+" / "+meter.window+" 词元）。" : "暂无可核对的水位。"+s.reason+"。"}{s.progress && s.progress+"。"}</p>
+    {s.compressionPending && !!s.lead && s.lead===r.lead && <>
+      <button type="button" aria-expanded={review} onClick={()=>open(!review)}>
+        {review ? "收起待批压缩" : "查看本群待批压缩"}</button>
+      {review && <div className="room-context">
+        <p>由你决定是否压缩「<bdi>{titleOf(r,o.bots)}</bdi>」的上下文。</p>
+        <InspectContext key={s.lead} m={m} room={room} viaLead={s.lead} onChange={(_,note)=>done(note)}/>
+      </div>}
+    </>}
   </div>;
 }
 
@@ -103,7 +113,8 @@ function IncidentList({m,room,lead}:Props) {
   }
   if (!rooms.length) return null;
   if (!selected && !actor && !error && !note && !page?.pending && !page?.settled) return null;
-  const visible=page && page.history===history && !error;
+  const visible=page && page.history===history && page.scope?.room===selected &&
+    (!lead || page.scope?.lead===lead) && !error;
   const groups=new Map<string,Incident[]>();
   if (visible) for (const r of page.rows) {
     if (!groups.has(r.room)) groups.set(r.room,[]);
@@ -125,7 +136,10 @@ function IncidentList({m,room,lead}:Props) {
         {o.bots.filter(b=>!people || people.includes(b.id)).map(b=><option key={b.id} value={b.id}>{b.name}</option>)}
       </select>
     </div>}
-    {visible && selected && <RoomSummary m={m} room={selected} page={page}/>}
+    {visible && selected && <RoomSummary m={m} key={selected} room={selected} page={page} done={note=>{
+      tell(note);set(undefined);refresh(v=>v+1);o.refreshNow();
+    }}/>}
+    {lead && page && page.scope?.lead!==lead && !error && <p role="status">负责人已变化，请刷新当前群。</p>}
     {error ? <p role="alert">{error}</p> : visible && <>
       <div className="ri-controls">
         {!compact && <button type="button" aria-pressed={!history} disabled={busy}
