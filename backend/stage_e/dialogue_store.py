@@ -134,6 +134,8 @@ def turns(db, room, *, before=None, count=PAGE, include_marks=True):
                 # final allocation can be checked as one set of line items.
                 check_result = cross_check(text, item["text"], synthesis=mode == "brief" and item is work[-1])
                 if check_result:
+                    if conflicts:
+                        check_result.pop("proposal",None)
                     item["totals"] = check_result
         result.append(dict(id=key, turn=n, at=at, mode=mode, text=text, quote=loads(quote) if quote else None,
                            record=record, replies=work))

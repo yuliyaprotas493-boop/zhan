@@ -52,7 +52,8 @@ function publicReply(r:Reply) {
   return {author:r.name,status:states[r.state],time:r.at ? new Date(r.at).toISOString() : undefined,
     assignment:r.assignment,model:r.model,text:r.text,inputTokens:r.prompt,outputTokens:r.completion,
     durationMs:r.elapsedMs,notes:[r.overLength,...(r.conflicts ?? []),
-      ...(r.totals ? [r.totals.scope==="final" ? "仅核对最终方案" : "",r.totals.calculation,r.totals.note] : [])].filter(Boolean)};
+      ...(r.totals ? [r.totals.scope==="final" ? "仅核对最终方案" : "",r.totals.calculation,r.totals.note,
+        r.totals.proposal ? "可选调整　"+r.totals.proposal : ""] : [])].filter(Boolean)};
 }
 
 export function formatTranscript(title:string,turns:Turn[],json:boolean) {

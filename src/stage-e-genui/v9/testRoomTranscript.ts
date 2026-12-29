@@ -26,6 +26,14 @@ for(const json of [false,true]){
   check(!/private-|marks|saved|rating|origin/.test(body));
   check(body.includes("交换会 1") && body.indexOf("交换会 5")>body.indexOf("交换会 4"));
 }
+const summary:Turn={...turn(6),mode:"brief",replies:[{state:"answered",actor:"private-actor",name:"负责汇总",
+  job:8,model:"本机",at:123,text:"纸张 210 元，机动金 190 元。",totals:{scope:"final",attention:true,
+    note:"超出预算。",calculation:"210 + 190 = 400 元",proposal:"可把机动金改为 90 元。"}}]};
+for(const json of [false,true]){
+  const body=formatTranscript("原始答复与核对",[summary],json);
+  check(body.includes("机动金 190 元") && body.includes("可选调整") && body.includes("改为 90 元"));
+  check(!body.includes("private-actor"));
+}
 await refuse(()=>readTranscript({...service,open:async()=>({room:room.id,turns:[]})},room,()=>true));
 await refuse(()=>readTranscript({...service,open:async()=>({room:"other",turns:[turn(1),turn(2),turn(3)]})},room,()=>true));
 await refuse(()=>readTranscript({...service,open:async()=>({room:room.id,turns:[turn(1),turn(3)]})},room,()=>true));

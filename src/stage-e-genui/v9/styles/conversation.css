@@ -1,5 +1,6 @@
 .mv9-app .org-book {--pad:clamp(15px,4vw,36px); color:var(--text-primary);}
 .mv9-app .room-total {margin-top:6px;font-size:12.5px;color:var(--text-secondary);line-height:1.56;}
+.mv9-app .room-total .room-proposal {margin:4px 0;color:var(--text-primary);}
 .mv9-app .room-total summary {cursor:pointer;}
 .mv9-app .room-total[open] summary {color:var(--text-primary);}
 .mv9-app .room-total span,.mv9-app .room-total small {display:block;font-variant-numeric:tabular-nums;}

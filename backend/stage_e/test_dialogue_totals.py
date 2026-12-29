@@ -165,6 +165,34 @@ class DiscussionTotals(TestCase):
         for changed in ("假设场地免费", "场地免费，另收押金", "场地免费，比较两种方案", "场地待定"):
             self.assertIsNone(cross_check(q.replace("场地免费", changed),reply,synthesis=True))
 
+    def test_explicit_unpriced_reserve_in_single_final_allocation(self):
+        q = "小区旧书交换会有40人，场地免费。物料预算300元，怎么安排？请给出分项金额，留出机动金，100字以内。"
+        reply = "物料预算300元。分项：宣传单50元，横幅30元，饮用水100元，装饰带30元，机动金190元。场地免费，不计入成本。"
+        report = cross_check(q,reply,synthesis=True)
+        self.assertEqual(report["calculation"],"50 + 30 + 100 + 30 + 190 = 400 元")
+        self.assertTrue(report["attention"])
+        self.assertEqual(report["proposal"],"其余分项合计 210 元。若只调整机动金，可从 190 元改为 90 元，合计 300 元。")
+        cents = cross_check(q,reply.replace("50元","50.05元"),synthesis=True)
+        self.assertIn("改为 89.95 元",cents["proposal"])
+        self.assertIsNone(cross_check(q,reply))
+        self.assertNotIn("proposal",cross_check(q,"纸张200元，机动金150元。"))
+        for constraint in ("至少留出机动金","留出机动金，比例不变","不留出机动金","保留固定备用金",
+                           "留出机动金，不得减少","留出机动金，保留应急金","留出机动金占10%","列出价格"):
+            self.assertNotIn("proposal",cross_check(q.replace("留出机动金",constraint),reply,synthesis=True) or {})
+        for constraint in ("这笔钱已锁定","只能改横幅费用","底线是100块","这项要占一半","不要动这笔钱",
+                           "已支付运费二十块","另有押金待定","只需核对数字，不要提建议","宣传单免费","不得调整"):
+            result = cross_check(q+constraint,reply,synthesis=True)
+            self.assertNotIn("proposal",result or {})
+        locked = cross_check(q.replace("留出机动金","预留机动金190元"),reply,synthesis=True)
+        self.assertTrue(locked["attention"])
+        self.assertNotIn("proposal",locked)
+        self.assertTrue(cross_check(q+"不得调整",reply,synthesis=True)["attention"])
+        for alternative in (reply.replace("190元","90元"),reply.replace("190元","80元"),reply.replace("50元","140元"),
+                            reply.replace("饮用水","备用金"),reply.replace("饮用水","机动金"),
+                            reply.replace("机动金190元","机动金190元，合计300元"),
+                            "方案甲。最终方案：纸张200元、机动金200元。"):
+            self.assertNotIn("proposal",cross_check(q,alternative,synthesis=True) or {})
+
     def test_included_items_are_a_partial_list_not_a_second_budget(self):
         q = "场地免费。物料预算300元，怎么安排？请给出分项金额。"
         reply = "场地0元，物料300元含宣传单50元、横幅30元、饮用水100元、机动金50元。"
