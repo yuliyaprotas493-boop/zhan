@@ -7,6 +7,7 @@ import type {SnapshotControls} from "./SnapshotFiles";
 import { SourceWatch } from "./SourceWatch.tsx";
 
 type Props = {
+  section?:string;
   timeline?:React.ReactNode;
   picker?:SnapshotControls;
   funding?:(body?:unknown)=>Promise<unknown>;
@@ -111,7 +112,7 @@ export async function memberUsage(actor:string,request:Props["request"]) {
   return read(await request(period({...initial,actor}))).summary;
 }
 
-export function RoomActivity({request,bots,back,jump,actor,funding,sources,timeline,picker}:Props) {
+export function RoomActivity({request,bots,back,jump,actor,funding,sources,timeline,picker,section}:Props) {
   const [filters, set] = useState({...initial,actor:actor??""});
   const [returnTo, remember] = useState<Filter>();
   const [page, show] = useState<Page>();
@@ -165,8 +166,8 @@ export function RoomActivity({request,bots,back,jump,actor,funding,sources,timel
     <div className="ra-scroll">
       <h3>活动与用量</h3>
       {timeline}
-      {funding && !actor && <FundingView read={funding} picker={picker}/>}
-      {sources && !actor && <SourceWatch read={sources} show="search"/>}
+      {funding && !actor && <FundingView read={funding} picker={picker} initial={section==="funding"}/>}
+      {sources && !actor && <SourceWatch read={sources} show="search" initial={section==="search"}/>}
       <div className="ra-filters">
         <button type="button" aria-pressed={!filters.date} disabled={busy}
           onClick={() => void load({...filters,date:"",room:""})}>近七天</button>

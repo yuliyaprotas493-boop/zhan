@@ -15,6 +15,7 @@ import { RoomTodos } from "./RoomTodos";
 
 type Props = {m:MuseV9Model};
 const headings = {new:"新对话", group:"发起群聊", departments:"职能群", swarm:"发起蜂群研讨", history:"对话历史",
+  outgoing:"发件箱",water:"上下文水位",
   usage:"本机模型与用量", members:"对话成员",regroup:"调整成员，另开群聊",
   todos:"本话题待办",memory:"话题约定",handoff:"交接与记录",overview:"对话待办"};
 
@@ -203,7 +204,7 @@ function TopicChoices({m,room}:Props & {room:Room}) {
 
 function DeliveryLog({m}:Props) {
   const o=m.org;
-  const [expanded,expand]=useState(false);
+  const [expanded,expand]=useState(o.panel==="outgoing");
   const copies=o.delivery.returns.filter(r=>r.kept).slice().reverse();
   const [deleting,ask]=useState("");
   const [note,tell]=useState("");
@@ -216,7 +217,7 @@ function DeliveryLog({m}:Props) {
     else {o.refreshNow();return;}
     m.enterAiBook(m.space);
   }
-  return <details className="room-context org-delivery" onToggle={e=>expand(e.currentTarget.open)}>
+  return <details open={expanded} className="room-context org-delivery" onToggle={e=>{if(e.target===e.currentTarget) expand(e.currentTarget.open);}}>
     <summary>发件箱{waiting ? " · "+waiting+" 条待处理" : ""}{copies.length ? " · 取回 "+copies.length+" 条" : ""}</summary>
     {expanded && <><p className="org-hint">每个话题保留最近一笔，只在此浏览器本次工作台会话中有效。已送达表示本机已登记，回复请到话题查看。</p>
     {o.delivery.problem && <p role="status">{o.delivery.problem}</p>}
@@ -271,7 +272,7 @@ function History({m}:Props) {
     && hasWriting(b.draft) && matches(titleOf(b.topic,o.bots)+(b.draft.origin ? "另聊" : "")));
   return <><input className="org-field" type="search" placeholder="搜索姓名、话题或最近一句" aria-label="查找历史"
     value={q} onChange={e => search(e.target.value)}/>
-    {m.personalSpace && !q && !archived && <><DeliveryLog m={m}/><RoomContext m={m}/></>}
+    {m.personalSpace && !q && !archived && <><DeliveryLog m={m}/><RoomContext m={m} initial={o.panel==="water"}/></>}
     {(archived || o.rooms.some(r=>r.archived)) && <div className="org-heading">
       <h3>{archived ? "已归档" : "最近话题"}</h3>
       <button type="button" onClick={()=>{choose(!archived);only("all");}}>{archived ? "回到最近" : "查看归档"}</button>
@@ -369,7 +370,7 @@ export function OrganizationPanel({m}:Props) {
             <div className="org-heading"><h3>和一个人开新话题</h3></div>
             {o.bots.map(p => <Contact key={p.id} person={p} m={m} fresh/>)}
           </>}
-          {panel === "history" && <History m={m}/>}
+          {(panel==="history" || panel==="outgoing" || panel==="water") && <History m={m} key={panel}/>}
           {panel === "usage" && <UsageView m={m}/>}
           {boardTab && o.saved && <RoomBoard m={m} key={o.saved.id} room={o.saved} tab={boardTab}
             target={boardTab==="todos" && target?.room===o.saved.id ? target : undefined}/>}

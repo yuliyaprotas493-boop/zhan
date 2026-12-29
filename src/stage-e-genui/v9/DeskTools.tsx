@@ -40,9 +40,9 @@ export function DeskTools({m,search}:Props) {
       row?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')?.focus({preventScroll:true});
     });
   };
-  const write = (name?:WritingTool["name"]) => {
+  const write = (name?:WritingTool["name"],section?:WritingTool["section"]) => {
     if (!o.current) { m.showToast("请等话题载入后再打开。"); o.refreshNow(); return; }
-    o.setTool(name ? {name,room:o.current.id} : undefined);
+    o.setTool(name ? {name,section,room:o.current.id} : undefined);
     m.enterAiBook(m.space,traceTool(name) ? 2 : 0);
   };
   const speak = (id:string) => {o.open(id); m.enterAiBook(m.space);};
@@ -89,16 +89,17 @@ export function DeskTools({m,search}:Props) {
     run:()=>{o.setLane("BOT");o.setQuery("");go("global");}});
   if (m.personalSpace && o.enabled) shortcuts.push(
     {name:"同区文件",tags:"收件箱 转交 文件互发 下载",run:()=>write("transfers")},
-    {name:"发件箱",tags:"投递记录 历史记录 送达 待核对 未确认 断线 重试",run:()=>o.setPanel("history")},
-    {name:"离线事件回放",tags:"Orca 手机断网 事件补齐 已看位置",run:()=>write("activity")},
-    {name:"事件流与记忆审计",tags:"谁改了什么 授权记录 成员偏好 例程变更",run:()=>write("activity")},
+    {name:"发件箱",tags:"投递记录 历史记录 送达 待核对 未确认 断线 重试",run:()=>o.setPanel("outgoing")},
+    {name:"离线事件回放",tags:"Orca 手机断网 事件补齐 已看位置",run:()=>write("activity","replay")},
+    {name:"事件流与记忆审计",tags:"谁改了什么 授权记录 成员偏好 例程变更",run:()=>write("activity","audit")},
     {name:"旧版目标与独审",tags:"Orca 交付 附件 预览 审查 回执",run:()=>go("deliverables")},
     {name:"外部工单",tags:"飞书 导入群消息 GitHub Issue 提醒 草稿",run:()=>tasks("清单")},
-    {name:"频道任务",tags:(o.attention?.linked ? "频道任务树 " : "")+"频道工作台 channel_tasks 频道待办 任务处置卡 异常处置",run:()=>tasks("清单")},
-    {name:"上下文水位",tags:"上下文占用 整理话题 自动压缩",run:()=>o.setPanel("history")},
-    {name:"额度与费用",tags:"额度 账单 余额 消费 金额 成本 渠道",run:()=>write("activity")},
-    {name:"实时搜查",tags:"搜索源 监视变化 最新消息 搜查记录",run:()=>write("activity")},
-    {name:"数据新鲜度",tags:"巡检 线路 SSE 推送连接 快照保鲜 最近采集",run:()=>write("device")},
+    {name:"频道任务",tags:(o.attention?.linked ? "频道任务树 " : "")+"频道工作台 channel_tasks 频道待办 任务处置卡 异常处置",run:()=>tasks("谁等谁")},
+    {name:"上下文水位",tags:"上下文占用 整理话题 自动压缩",run:()=>o.setPanel("water")},
+    {name:"额度与费用",tags:"额度 账单 余额 消费 金额 成本 渠道",run:()=>write("activity","funding")},
+    {name:"实时搜查",tags:"搜索源 监视变化 最新消息 搜查记录",run:()=>write("activity","search")},
+    {name:"接入旧版快照",tags:"导入旧数据 选择快照文件 断开旧记录",run:()=>write("device","snapshots")},
+    {name:"数据新鲜度",tags:"巡检 线路 SSE 推送连接 快照保鲜 最近采集",run:()=>write("device","health")},
   );
   if (m.personalSpace && o.enabled && o.attention?.linked || !m.personalSpace && m.tasks.length) shortcuts.push(
     {name:"任务队列",tags:"队列四类 工作队列 任务状态",run:()=>tasks("队列")},

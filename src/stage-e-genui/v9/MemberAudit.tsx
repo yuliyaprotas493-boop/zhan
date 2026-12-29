@@ -3,7 +3,7 @@ import type { MuseV9Model } from "./shellModel";
 import { auditKinds, auditQuery, readAudit, sourceTypes, type AuditRow, type Cursor, type Filters } from "./memberAudit.ts";
 import "./styles/member-audit.css";
 
-type Props={m:MuseV9Model;actor?:string};
+type Props={m:MuseV9Model;actor?:string;initial?:boolean};
 const day=(at:number)=>new Date(at).toLocaleDateString("zh-CN");
 const time=(at:number)=>new Date(at).toLocaleTimeString("zh-CN",{hour12:false});
 
@@ -107,9 +107,9 @@ function Timeline({m,actor}:Props) {
 }
 
 export function MemberAudit(props:Props) {
-  const [open,expand]=useState(false);
+  const [open,expand]=useState(!!props.initial);
   if (!props.m.personalSpace || !props.m.org.enabled) return null;
-  return <details className="member-audit" onToggle={e=>{if(e.target===e.currentTarget) expand(e.currentTarget.open);}}>
+  return <details open={open} className="member-audit" onToggle={e=>{if(e.target===e.currentTarget) expand(e.currentTarget.open);}}>
     <summary>事件流与记忆审计</summary>
     {open && <Timeline {...props} key={props.actor}/>}
   </details>;

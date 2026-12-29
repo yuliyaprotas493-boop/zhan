@@ -285,12 +285,12 @@ export function TracePage({m,close}:BookProps) {
       <div className="room-actions"><button type="button" onClick={()=>o.setTool(undefined)}>返回</button></div>
     </div>;
   }
-  if (o.tool?.name === "device") return <RoomDevice read={o.device} sources={m.personalSpace ? o.sources : undefined}
+  if (o.tool?.name === "device") return <RoomDevice key={o.tool.section} section={o.tool.section} read={o.device} sources={m.personalSpace ? o.sources : undefined}
     snapshots={m.personalSpace ? o.snapshots : undefined} changed={o.refreshNow} back={()=>o.setTool(undefined)}/>;
   if (o.tool?.name === "marks") return <RoomMarks m={m} key={o.tool.actor}/>;
-  if (o.tool?.name === "activity") return <RoomActivity key={o.tool.actor} bots={o.bots} actor={o.tool.actor} request={o.activity}
-    timeline={m.personalSpace ? <><MemberAudit m={m} actor={o.tool.actor}/>
-      {!o.tool.actor && <OrcaReplay m={m}/>}</> : undefined}
+  if (o.tool?.name === "activity") return <RoomActivity key={o.tool.actor ?? o.tool.section} section={o.tool.section} bots={o.bots} actor={o.tool.actor} request={o.activity}
+    timeline={m.personalSpace ? <><MemberAudit m={m} actor={o.tool.actor} initial={o.tool.section==="audit"}/>
+      {!o.tool.actor && <OrcaReplay m={m} initial={o.tool.section==="replay"}/>}</> : undefined}
     funding={m.personalSpace ? o.funding : undefined}
     picker={m.personalSpace ? {read:o.snapshots,changed:o.refreshNow} : undefined}
     sources={m.personalSpace ? o.sources : undefined}

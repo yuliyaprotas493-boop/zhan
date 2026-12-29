@@ -12,7 +12,7 @@ import { readTranscript } from "./roomTranscript";
 
 export type Lane = "最近" | "BOT" | "蜂群";
 export type BoardTab = "members"|"todos"|"memory"|"handoff";
-export type Panel = "new" | "group" | "regroup" | "swarm" | "history" | "usage" | "departments" | "overview" | BoardTab;
+export type Panel = "new" | "group" | "regroup" | "swarm" | "history" | "outgoing" | "water" | "usage" | "departments" | "overview" | BoardTab;
 type BoardWriting = {text:string;version:number;token:string};
 type TodoWriting = BoardWriting & {person:string|null;key?:string;issueId?:string;source?:Pick<Quote,"turn"|"actor">};
 type Editor = {submission?:{id:string;edited?:boolean}; text?:string; quote?:Quote; page?:string; to?:string; mode?:ReplyMode; titles?:string[];
@@ -22,6 +22,7 @@ type FeishuDraft={group:string;actor:string;text:string};
 type Assembly = {title?:string; goal?:string; choice?:string[]; submitted?:string};
 type Invitation = {id:string; title:string; choice:string[]; source?:Topic};
 export type WritingTool = {room:string; name:"compare"|"files"|"templates"|"activity"|"learning"|"device"|"image"|"skills"|"marks"|"transfers"|"browser"|"pair";
+  section?:"audit"|"replay"|"funding"|"search"|"health"|"snapshots";
   initial?:string; files?:File[]; actor?:string};
 export const traceTool = (name?:WritingTool["name"]) => name === "activity" || name === "learning" || name === "device" || name==="marks" || name==="pair" || name==="browser";
 type Notebook = {topic:Topic; draft:Editor};

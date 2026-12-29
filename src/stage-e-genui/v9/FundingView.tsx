@@ -1,4 +1,4 @@
-import {useState} from "react";
+import {useEffect,useState} from "react";
 import {SnapshotFiles,type SnapshotControls} from "./SnapshotFiles";
 import {parseFunding, sourceInfo, stamp, type Source} from "./fundingView";
 import "./styles/funding-view.css";
@@ -20,8 +20,8 @@ function Snapshot({source,label}:{source:Source;label:string}) {
   </section>;
 }
 
-export function FundingView({read,picker}:{read:(body?:unknown)=>Promise<unknown>;picker?:SnapshotControls}) {
-  const [open,expand] = useState(false);
+export function FundingView({read,picker,initial=false}:{initial?:boolean;read:(body?:unknown)=>Promise<unknown>;picker?:SnapshotControls}) {
+  const [open,expand] = useState(initial);
   const [data,show] = useState<ReturnType<typeof parseFunding>>();
   const [busy,wait] = useState(false);
   const [error,warn] = useState(false);
@@ -31,9 +31,15 @@ export function FundingView({read,picker}:{read:(body?:unknown)=>Promise<unknown
     catch {warn(true);}
     finally {wait(false);}
   }
+  useEffect(()=>{
+    if (!open) return;
+    let current=true;
+    void Promise.resolve().then(()=>{if(current) void load();});
+    return ()=>{current=false;};
+  },[open]);
   return <section className="funding-view" aria-label="旧版额度与费用">
     <button type="button" className="org-link" disabled={busy} aria-expanded={open}
-      onClick={()=>{expand(!open); if (!open) void load(); else show(undefined);}}>额度与费用</button>
+      onClick={()=>{expand(!open);show(undefined);}}>额度与费用</button>
     {open && <>
       {(busy || error) && <p role="status" className="org-hint">{busy ? "正在读取本机快照…" : "暂时无法读取，请核对个人空间权限与快照目录。"}</p>}
       {data && (data.connected ? <>

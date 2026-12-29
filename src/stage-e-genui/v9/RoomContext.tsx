@@ -7,7 +7,7 @@ import "./styles/room-context.css";
 
 import {FeishuReminder} from "./FeishuReminder";
 
-type Props={m:MuseV9Model; pending?:boolean; room?:string};
+type Props={m:MuseV9Model; pending?:boolean; room?:string; initial?:boolean};
 const date=(at:number)=>new Date(at).toLocaleString("zh-CN",{hour12:false});
 function shortDate(at:number) {
   const d=new Date(at), today=new Date();
@@ -194,10 +194,10 @@ function ContextList({m,pending,room}:Props) {
 }
 
 export function RoomContext(props:Props) {
-  const [open,expand]=useState(false);
+  const [open,expand]=useState(!!props.initial);
   if (!props.m.personalSpace || !props.m.org.enabled) return null;
   if (props.pending) return <ContextList {...props}/>;
-  return <details className="room-context" onToggle={event=>{if(event.currentTarget===event.target) expand(event.currentTarget.open);}}>
+  return <details open={open} className="room-context" onToggle={event=>{if(event.currentTarget===event.target) expand(event.currentTarget.open);}}>
     <summary>上下文水位</summary>
     {open && <ContextList {...props} key={props.room}/>}
   </details>;

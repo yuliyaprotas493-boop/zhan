@@ -43,14 +43,19 @@ async function encode(files:File[],allowed:string[]) {
   return rows;
 }
 
-export function SnapshotFiles({read,changed}:SnapshotControls) {
-  const [open,toggle]=useState(false);
+export function SnapshotFiles({read,changed,initial=false}:SnapshotControls & {initial?:boolean}) {
+  const [open,toggle]=useState(initial);
   const [view,set]=useState<Status>();
   const [busy,wait]=useState(false);
   const [message,tell]=useState("");
   const field=useRef<HTMLInputElement>(null);
   const seq=useRef(0);
-  useEffect(()=>()=>{seq.current++},[]);
+  useEffect(()=>{
+    if (!open) return;
+    const current=seq.current;
+    void Promise.resolve().then(()=>{if(seq.current===current) void load();});
+    return ()=>{seq.current++;};
+  },[open]);
   async function load(change?:File[]|"disconnect") {
     if (busy || (change && (!view || view.mode==="folder"))) return;
     const id=++seq.current;
@@ -81,7 +86,7 @@ export function SnapshotFiles({read,changed}:SnapshotControls) {
   }
   return <section className="source-watch snapshot-files" aria-label="接入旧版快照">
     <button type="button" className="org-link" aria-expanded={open} disabled={busy}
-      onClick={()=>{toggle(!open);if(!open) void load()}}>接入旧版快照</button>
+      onClick={()=>{set(undefined);toggle(!open);}}>接入旧版快照</button>
     {open && <>
       {view?.mode==="folder" ? <p>当前读取启动时指定的私有目录。要改成选择文件，请下次启动时不指定目录。</p> :
         view && <>

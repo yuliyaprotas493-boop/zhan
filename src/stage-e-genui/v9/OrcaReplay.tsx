@@ -96,10 +96,10 @@ function Offline({request}:{request:Request}) {
   </div>;
 }
 
-export function OrcaReplay({m}:{m:MuseV9Model}) {
-  const [open,show]=useState(false);
+export function OrcaReplay({m,initial=false}:{m:MuseV9Model;initial?:boolean}) {
+  const [open,show]=useState(initial);
   if (!m.personalSpace || !m.org.enabled) return null;
-  return <details className="orca-replay" onToggle={e=>{if(e.currentTarget===e.target)show(e.currentTarget.open);}}>
+  return <details open={open} className="orca-replay" onToggle={e=>{if(e.currentTarget===e.target)show(e.currentTarget.open);}}>
     <summary>Orca 离线事件回放</summary>
     {open && <Offline request={m.org.replay}/>}
   </details>;

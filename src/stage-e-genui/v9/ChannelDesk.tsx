@@ -199,7 +199,7 @@ function Sections({view,mode,inspect}:{view:Snapshot;mode:string;inspect:(row:Ro
   </>;
 }
 
-export function ChannelDesk({client,mode,picker}:{client:MembersClient;mode:string;picker?:SnapshotControls}) {
+export function ChannelDesk({client,mode,picker,changed}:{client:MembersClient;mode:string;picker?:SnapshotControls;changed?:()=>void}) {
   const [view,show] = useState<Snapshot>();
   const [detail,inspect] = useState<Row>();
   const [error,warn] = useState("");
@@ -214,7 +214,10 @@ export function ChannelDesk({client,mode,picker}:{client:MembersClient;mode:stri
       if (turn!==seq.current) return;
       show(result);
       inspect(undefined);
-      if (change) tell("已在本机记录，未发送给原平台。");
+      if (change) {
+        tell("已在本机记录，未发送给原平台。");
+        changed?.();
+      }
     } catch (reason) {
       if (turn!==seq.current) return;
       const message=reason instanceof Error ? reason.message : "无法确认结果，请刷新核对。";

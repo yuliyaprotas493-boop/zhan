@@ -51,7 +51,7 @@ export function SpaceViews({ m }: { m: MuseV9Model }) {
             {m.personalSpace && m.org.enabled && <ReplyIncidents m={m}/>}
             {m.personalSpace && m.org.enabled && <RoomContext m={m} pending/>}
             <WishList m={m} />
-            {m.personalSpace && m.members && m.org.enabled && <ChannelDesk client={m.members} mode="待我定"/>}
+            {m.personalSpace && m.members && m.org.enabled && <ChannelDesk client={m.members} mode="待我定" changed={m.org.refreshNow}/>}
             <div id="v9GridDecisions" data-space="decisions" data-layout="flow" className={`v9-space-grid${m.decisions.length > 1 ? " is-deck-active" : ""}`}>
               {m.orderedDecisions.map((dec, idx) => {
                 const isFront = idx === 0;
@@ -116,7 +116,7 @@ export function SpaceViews({ m }: { m: MuseV9Model }) {
           <div className="view-panel is-active">
             <TodoLink m={m}/>
             {m.personalSpace && m.org.enabled && m.taskMode==="清单" && <ExternalIntake m={m}/>}
-            {m.personalSpace && m.members && m.org.enabled && <ChannelDesk client={m.members} mode={m.taskMode}
+            {m.personalSpace && m.members && m.org.enabled && <ChannelDesk client={m.members} mode={m.taskMode} changed={m.org.refreshNow}
               picker={{read:m.org.snapshots,changed:m.org.refreshNow}}/>}
             {project?.basedOn && <article className="card" style={{overflowWrap:"anywhere"}}>
               <h3 className="card-title"><bdi>{project.title}</bdi></h3>

@@ -7,7 +7,7 @@ import {
 import "./styles/source-watch.css";
 
 type Connected = Extract<Watch,{connected:true}>;
-type Props = {read:(body?:unknown)=>Promise<unknown>; show:"search"|"health"; revision?:number};
+type Props = {read:(body?:unknown)=>Promise<unknown>; show:"search"|"health"; initial?:boolean; revision?:number};
 type Action = {op:"start";scope:string}|{op:"stop"|"refresh"};
 
 function More<T>({items,render}:{items:T[];render:(value:T,i:number)=>ReactNode}) {
@@ -142,8 +142,8 @@ function Report({view,show,busy,run}:{view:Watch;show:Props["show"];busy:boolean
   </>;
 }
 
-export function SourceWatch({read,show,revision}:Props) {
-  const [open,expand] = useState(false);
+export function SourceWatch({read,show,revision,initial=false}:Props) {
+  const [open,expand] = useState(initial);
   const [view,display] = useState<Watch>();
   const [busy,wait] = useState(false);
   const [failed,fail] = useState(false);
