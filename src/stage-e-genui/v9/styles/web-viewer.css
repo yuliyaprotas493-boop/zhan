@@ -1,0 +1,33 @@
+.mv9-app .web-viewer,.mv9-app .wv-page {flex:1; display:flex; flex-direction:column; min-height:0; min-width:0;}
+.mv9-app .web-viewer {width:min(100%,960px); margin:auto; color:var(--text-primary); font-size:14px;}
+.mv9-app .wv-page[hidden] {display:none;}
+.mv9-app .wv-tabs,.mv9-app .wv-bar,.mv9-app .wv-tabs>div {display:flex; align-items:center; gap:5px; flex:none;}
+.mv9-app .wv-tabs {overflow-x:auto; scrollbar-width:thin; border-bottom:1px solid var(--border-hairline);}
+.mv9-app .wv-tabs>div {border-bottom:2px solid transparent; gap:0;}
+.mv9-app .wv-tabs .current {border-color:var(--org-link,var(--accent-blue));}
+.mv9-app .web-viewer button {min-height:40px; color:var(--org-link,var(--accent-blue)); padding:4px 6px; cursor:pointer; white-space:nowrap;}
+.mv9-app .web-viewer button:disabled {opacity:.55; cursor:default;}
+.mv9-app .wv-tabs button {font-size:17px; min-width:34px;}
+.mv9-app .wv-tabs>div button:first-child {color:inherit; font-size:14px; max-width:148px; overflow:hidden; text-overflow:ellipsis;}
+.mv9-app .wv-bar {margin-top:5px;}
+.mv9-app .wv-bar input {flex:1; width:0; min-width:0; font-size:16px;}
+.mv9-app .wv-options {flex-wrap:wrap; margin-top:0;}
+.mv9-app .wv-options span {margin-left:auto; color:var(--text-secondary); font-size:13px; font-variant-numeric:tabular-nums;}
+.mv9-app .web-viewer .org-hint {margin:4px 0; overflow-wrap:anywhere;}
+.mv9-app .wv-content {flex:1; min-height:0; min-width:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin;}
+.mv9-app .wv-content:empty {display:none;}
+.mv9-app .wv-content iframe {display:block; pointer-events:none; border:0; width:100%; height:2400px; background:white;}
+.mv9-app .wv-intro {line-height:1.8; color:var(--text-secondary); overflow:auto; max-width:34em; margin:6vh auto auto;}
+.mv9-app .wv-intro h3 {color:var(--text-primary); font-size:18px;}
+.mv9-app .wv-content article {line-height:1.75; font-size:16px; user-select:text; overflow-wrap:anywhere; padding:4px 8px 40px;}
+.mv9-app .wv-content article :is(h1,h2,h3,h4,h5,h6,p,ol,ul,blockquote,pre,table) {margin: .75em 0;}
+.mv9-app .wv-content article :is(h1,h2,h3,h4,h5,h6) {font-weight:650; line-height:1.35;}
+.mv9-app .wv-content article h1 {font-size:1.55em;}
+.mv9-app .wv-content article h2 {font-size:1.3em;}
+.mv9-app .wv-content article ul {list-style:disc; padding-left:1.4em;}
+.mv9-app .wv-content article ol {list-style:decimal; padding-left:1.4em;}
+.mv9-app .wv-content article table {border-collapse:collapse; min-width:50%;}
+.mv9-app .wv-content article :is(td,th) {padding:6px 10px; border:1px solid var(--border-hairline); min-width:3em;}
+.mv9-app .wv-content article th {font-weight:600; text-align:start;}
+.mv9-app .wv-content article pre {white-space:pre-wrap;}
+.mv9-app .wv-content article button {min-height:0; padding:0; white-space:normal; text-decoration:underline;}

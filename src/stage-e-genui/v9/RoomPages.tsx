@@ -12,6 +12,8 @@ import { MemberLessons } from "./MemberLessons.tsx";
 import { elapsedLabel, RoomActivity } from "./RoomActivity";
 import { RoomFiles } from "./RoomFiles";
 import { RoomTransfers } from "./RoomTransfers.tsx";
+import { WebViewer } from "./WebViewer.tsx";
+import { DeviceTransfer } from "./DeviceTransfer";
 import { RoomContext } from "./RoomContext.tsx";
 import { SeatDocuments } from "./SeatDocuments.tsx";
 import { RoomHandoffs } from "./RoomHandoffs.tsx";
@@ -75,6 +77,7 @@ export function WritingPage({m,close}:BookProps) {
     initial={o.tool.files}/>;
   if (o.tool?.name === "image") return <RoomImage key={room.id} back={back}/>;
   if (m.personalSpace && o.tool?.name === "transfers") return <RoomTransfers key={room.id} room={room}
+    pair={()=>{o.setTool({room:room.id,name:"pair"});m.forceBookPage(2);}}
     bots={o.bots} request={o.transfers} back={back} refresh={o.refreshNow} initial={o.tool.files?.[0]}
     focus={o.tool.initial} blocked={!!(o.pending || o.busy || o.draft.origin)}/>;
   if (o.tool?.name === "skills") return <RoomSkills key={o.tool.actor} m={m} back={back}/>;
@@ -243,6 +246,14 @@ function KeepTranscript({m,room}:{m:MuseV9Model;room:Room}) {
 export function TracePage({m,close}:BookProps) {
   const o = m.org, room = o.current;
   if (!room) return null;
+  if (m.personalSpace && (o.tool?.name==="pair" || o.tool?.name==="browser")) {
+    const visible=m.bookPage===2 && !o.panel && !m.activeShelf && !m.profileReturn &&
+      (m.mode==="ai_book" || (m.split && m.mode==="idle"));
+    return <div className="room-paper dt-surface">
+      {o.tool.name==="browser" ? <WebViewer/> : <DeviceTransfer visible={visible}/>}
+      <div className="room-actions"><button type="button" onClick={()=>o.setTool(undefined)}>返回</button></div>
+    </div>;
+  }
   if (o.tool?.name === "device") return <RoomDevice read={o.device} sources={m.personalSpace ? o.sources : undefined} back={()=>o.setTool(undefined)}/>;
   if (o.tool?.name === "marks") return <RoomMarks m={m} key={o.tool.actor}/>;
   if (o.tool?.name === "activity") return <RoomActivity key={o.tool.actor} bots={o.bots} actor={o.tool.actor} request={o.activity}

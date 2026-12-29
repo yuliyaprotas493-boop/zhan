@@ -5,6 +5,7 @@ import { months, yuan } from "../costs";
 import { DecisionBody } from "./DecisionBody";
 import { TaskNavigator } from "./TaskNavigator";
 import { ChannelDesk } from "./ChannelDesk.tsx";
+import { ExternalIntake } from "./ExternalIntake.tsx";
 import { RoomContext } from "./RoomContext.tsx";
 import { OrcaEvidence } from "./OrcaEvidence";
 import { deliveryStages, progressLine } from "./orderProgress";
@@ -110,6 +111,7 @@ export function SpaceViews({ m }: { m: MuseV9Model }) {
         {m.space === "tasks" ? (
           <div className="view-panel is-active">
             <TodoLink m={m}/>
+            {m.personalSpace && m.org.enabled && m.taskMode==="清单" && <ExternalIntake m={m}/>}
             {m.personalSpace && m.members && m.org.enabled && <ChannelDesk client={m.members} mode={m.taskMode}/>}
             {project?.basedOn && <article className="card" style={{overflowWrap:"anywhere"}}>
               <h3 className="card-title"><bdi>{project.title}</bdi></h3>

@@ -72,6 +72,8 @@ export function DeskTools({m,search}:Props) {
     {name:"任务模板",tags:"创作 模板库",run:()=>write("templates")},
     {name:"技能库",tags:"成员 方法库 技能索引 SKILL",run:()=>write("skills")},
     {name:"截图涂黑",tags:"附件 照片 图片 隐私 遮挡",run:()=>write("image")},
+    ...(m.personalSpace ? [{name:"浏览网页",tags:"浏览器 多标签 操作授权 只看 HTML 只读",run:()=>write("browser")},
+      {name:"设备互传",tags:"跨区文件 WebRTC 配对 同网直传",run:()=>write("pair")}] : []),
     {name:"设备与存储",tags:"资源 数据仪表盘 磁盘 内存 CPU 工作区 本机状态",run:()=>write("device")},
   ] : [];
   const extra:Item[] = [
@@ -91,6 +93,7 @@ export function DeskTools({m,search}:Props) {
     {name:"离线事件回放",tags:"Orca 手机断网 事件补齐 已看位置",run:()=>write("activity")},
     {name:"事件流与记忆审计",tags:"谁改了什么 授权记录 成员偏好 例程变更",run:()=>write("activity")},
     {name:"旧版目标与独审",tags:"Orca 交付 附件 预览 审查 回执",run:()=>go("deliverables")},
+    {name:"外部工单",tags:"飞书 导入群消息 GitHub Issue 提醒 草稿",run:()=>tasks("清单")},
     {name:"频道任务",tags:"频道任务树 频道工作台 channel_tasks 频道待办 任务处置卡 异常处置",run:()=>tasks("清单")},
     {name:"上下文水位",tags:"上下文占用 整理话题 自动压缩",run:()=>o.setPanel("history")},
     {name:"额度与费用",tags:"额度 账单 余额 消费 金额 成本 渠道",run:()=>write("activity")},

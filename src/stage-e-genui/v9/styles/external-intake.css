@@ -1,0 +1,20 @@
+.mv9-app .external-intake {
+  width:min(100%,760px); min-width:0; margin-inline:auto;
+  color:var(--text-primary); overflow-wrap:anywhere; font-size:14px;
+}
+.mv9-app .external-intake summary {padding:12px 0; line-height:1.5; cursor:pointer;}
+.mv9-app .external-intake>summary {font-weight:530; font-size:16px;}
+.mv9-app .external-intake p {margin:4px 0; color:var(--text-secondary); line-height:1.6; font-size:13px;}
+.mv9-app .external-intake p[role=alert] {color:var(--text-primary);}
+.mv9-app .external-intake button {color:var(--org-link); font-size:14px; min-height:44px; text-align:start;}
+.mv9-app .external-intake button:disabled {opacity:.48;}
+.mv9-app .external-intake label {display:block; margin-block:12px 4px; color:var(--text-secondary);}
+.mv9-app .external-intake :is(input[type=text],select,textarea) {
+  display:block; font:16px/1.5 var(--font); min-height:44px; color:var(--text-primary);
+  background:var(--bg-card); box-sizing:border-box; border:0; border-radius:10px;
+  margin-top:5px; width:100%; min-width:0; text-overflow:ellipsis; padding:8px 10px;
+}
+.mv9-app .external-intake textarea {resize:vertical;}
+.mv9-app .ei-actions {display:flex; align-items:center; flex-wrap:wrap; gap:0 18px;}
+.mv9-app .ei-preview {padding-block:5px 12px; border-bottom:1px solid var(--border-hairline);}
+.mv9-app .ei-preview bdi {display:block; white-space:pre-wrap; line-height:1.6; max-height:10em; overflow:auto;}

@@ -25,6 +25,9 @@ CASES = {
     "members": "真实成员的工作偏好、私有笔记、版本恢复、定时例程与重启",
     "guide": "本机模型、成员偏好、话题水位、审批和自动摘录、撤回与重启",
     "inboxes": "同区文件原件、本人取回、逐成员转交、重启及逐字节核对",
+    "pair": "两份独立安装空间的同网配对、拒收、原件校验、反向发送和撤销",
+    "web": "离线网页、无脚本和外部请求、本人操作与切换标签自动撤回",
+    "intake": "旧版工单和飞书消息副本、加密提问草稿与已有待办核对",
     "seatdocs": "群内席位资料、版本恢复、成员隔离、记忆审计和重启回读",
     "replay": "真实 Orca 事件副本三阶段补读与断档保护",
     "delivery": "发件箱连接中断、跨窗口接管、单次补投、死信取回及重启回读",
@@ -63,9 +66,12 @@ def options():
     parser.add_argument("--engine", type=Path)
     parser.add_argument("--legacy-source", type=Path,help="仅用本次测试自建的脱敏旧版投影目录")
     parser.add_argument("--orca-evidence-sha256")
+    parser.add_argument("--intake-fixture",type=Path,help="含本轮自建外部工单和飞书副本")
     parser.add_argument("--replay-fixture",type=Path,help="自建 baseline、added、gap 事件导出测试组")
     parser.add_argument("--threads",type=int,choices=(1,2,4),default=1,help="journey 案例的本机推理线程")
     args = parser.parse_args()
+    if args.case=="intake" and not args.intake_fixture:
+        parser.error("请提供自建工单测试组。")
     if args.case=="replay" and not args.replay_fixture:
         parser.error("请提供自建的三阶段回放测试组。")
     if args.case=="evidence" and not (args.legacy_source and re.fullmatch("[0-9a-f]{64}",args.orca_evidence_sha256 or "")):
@@ -137,6 +143,8 @@ class Controls:
         if case in ("members","guide"):
             self.allowed.update(("dialogue/preferences", "dialogue/routines"))
         self.allowed.add("dialogue/context")  # 进入「待我定」时读取候选，不代表批准
+        if case=="intake":
+            self.allowed.add("dialogue/board")
         if case=="seatdocs":
             self.allowed.update(("dialogue/documents","dialogue/audit"))
         if case=="replay":
@@ -284,13 +292,16 @@ def run_case(browser, args, home, env, row, case):
         try:
             ui = Controls(ctx, url, home, dest, row, args.case)
             ui.threads=args.threads
+            ui.app=args.app
+            ui.intake=args.intake_fixture
             ui.start(url)
             try:
                 case(ui)
                 ui.finish(args.case in MODEL_CASES)
             except Exception:
-                with suppress(Exception):
-                    ui.shot("failed")
+                if args.case!="pair":  # never capture pending peer codes
+                    with suppress(Exception):
+                        ui.shot("failed")
                 raise
         finally:
             ctx.close()
@@ -305,8 +316,9 @@ def exercise(args, result):
     from zhan_organization_cases_tools import contacts, writing, files
     from zhan_organization_cases_model import feedback, journey
     from zhan_organization_cases_restore import members, inboxes, updates, guide, delivery, evidence, seatdocs, replay
+    from zhan_organization_cases_links import pair, web, intake
 
-    case = {f.__name__: f for f in (members, inboxes, updates, guide, delivery, evidence, seatdocs, replay, offline, contacts, writing, files, manage, navigation,
+    case = {f.__name__: f for f in (members, inboxes, updates, guide, delivery, evidence, seatdocs, replay, pair, web, intake, offline, contacts, writing, files, manage, navigation,
                                   branches, pending, board, receipts, feedback, journey, departments, quoting, teamwork, todos)}[args.case]
     args.app = args.app.resolve(strict=True)
     assert args.app.name == "start.py" and args.app.is_file()
@@ -327,7 +339,7 @@ def exercise(args, result):
             result["chromium"] = browser.version
             try:
                 phases = [("fresh", args.width)]
-                if args.case != "journey":
+                if args.case not in ("journey","pair"):
                     phases.append(("restart", 1280))
                 if args.case=="replay":
                     phases.append(("gap",args.width))

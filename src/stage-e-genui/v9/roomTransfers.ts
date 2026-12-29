@@ -30,7 +30,7 @@ function format(file: Pick<FileInfo,"name"|"size">) {
   return {ext,text};
 }
 
-function validInfo(file:FileInfo) {
+export function validInfo(file:FileInfo) {
   format(file);
   check(typeof file.sha256==="string" && /^[a-f0-9]{64}$/.test(file.sha256));
 }
@@ -90,7 +90,7 @@ async function sha(bytes:ArrayBuffer) {
   return [...new Uint8Array(digest)].map(n=>n.toString(16).padStart(2,"0")).join("");
 }
 
-export async function prepare(file:File) {
+export async function checkedOriginal(file:File) {
   const {text,ext}=format(file);
   if (text) listFiles([file]); // validate the original relative path before reading
   const raw=await file.arrayBuffer();
@@ -103,9 +103,15 @@ export async function prepare(file:File) {
     const magic=ext===".png" ? [137,80,78,71,13,10,26,10] : ext===".pdf" ? [37,80,68,70,45] : [255,216,255];
     check(magic.every((n,i)=>bytes[i]===n),"文件内容与扩展名不符。");
   }
+  return {info:{name:file.name,size:file.size,sha256:await sha(raw)},raw};
+}
+
+export async function prepare(file:File) {
+  const {info,raw}=await checkedOriginal(file);
+  const bytes=new Uint8Array(raw);
   let binary="";
   for (let i=0; i<bytes.length; i+=16384) binary+=String.fromCharCode(...bytes.subarray(i,i+16384));
-  return {name:file.name,size:file.size,sha256:await sha(raw),bytes:btoa(binary)};
+  return {...info,bytes:btoa(binary)};
 }
 
 export async function verifiedBytes(value:unknown, room:Topic, original:Receipt, actor:string) {

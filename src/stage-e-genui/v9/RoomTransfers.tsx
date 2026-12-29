@@ -9,7 +9,7 @@ import "./styles/room-transfers.css";
 
 type Props = {
   room:Topic; bots:Member[]; request:(body?:unknown)=>Promise<unknown>;
-  back:()=>void; refresh:()=>void; blocked?:boolean; initial?:File; focus?:string;
+  back:()=>void; pair?:()=>void; refresh:()=>void; blocked?:boolean; initial?:File; focus?:string;
 };
 type Call = (fields:Record<string,unknown>)=>Promise<unknown>;
 type Choice = {file:File} | {original:Receipt;source:Source};
@@ -160,6 +160,8 @@ export function RoomTransfers(props:Props) {
   return <section className="room-paper room-transfers" aria-label="同区文件">
     <div className="room-trace" ref={scroll}>
       <h2 onDoubleClick={back}>同区文件</h2>
+      {props.pair && <button type="button" className="org-link" disabled={!!(busy||choice||pending)}
+        onClick={props.pair}>传到另一台设备</button>}
       <p className="rt-room"><bdi>{titleOf(room,bots)}</bdi></p>
       <p>原文件只存入本机个人空间中这个话题的收件箱，不外发，不交给模型。入箱和本人取回都不代表成员已读。</p>
       <div className="rt-actions">
