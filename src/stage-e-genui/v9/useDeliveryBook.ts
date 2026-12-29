@@ -1,4 +1,4 @@
-import {useEffect,useLayoutEffect,useRef,useState} from "react";
+import {useEffect,useLayoutEffect,useMemo,useRef,useState} from "react";
 import {ConversationError,type Post,type conversationClient} from "./conversationClient";
 import {Changed,Waiting,mayDispatch,isPending,phaseNote,pruneExpired,records,readJournal,forgetCopy,releaseTicket,transition,writeTicket,
   type DeliveryScope,type Ticket,type Returned} from "./deliveryJournal";
@@ -16,16 +16,27 @@ export function useDeliveryBook(personal:boolean,scope:DeliveryScope|undefined,a
   const [entries,show]=useState<Ticket[]>([]);
   const [returns,receipts]=useState<Returned[]>([]);
   const [problem,report]=useState("");
+  const [lastScan,setLastScan]=useState(0);
+  const [lastReceiptCheck,setLastReceiptCheck]=useState(0);
+  const [checking,setChecking]=useState("");
+  const [notices,tell]=useState<Record<string,string>>({});
+  const inspecting=useRef<string>("");
   const ref=useRef(handlers);
-  ref.current=handlers;
-  const owner=useRef<DeliveryScope>(undefined);
-  const active=useRef(false);
+  useLayoutEffect(()=>{ref.current=handlers;},[handlers]);
+  // A connection can change without changing the encrypted storage scope.
+  const generation=useMemo(()=>Symbol(),[scope,api]);
+  const owner=useRef<symbol>(undefined);
+  const active=useRef<symbol>(undefined);
   const update=useRef<BroadcastChannel>(undefined);
   const epoch=useRef(0);
   const poll=useRef<()=>void>(()=>{});
 
+  const owns=()=>owner.current===generation;
   function current(grant:DeliveryScope) {
-    if (grant!==owner.current) throw new ConversationError("原空间已切换，本次结果请回原话题核对。",false,true);
+    if (grant!==scope || !owns()) throw new ConversationError("原空间已切换，本次结果请回原话题核对。",false,true);
+  }
+  function feedback(stamp:string,message:string) {
+    tell(old=>({...old,[stamp]:message}));
   }
 
   async function scan(grant:DeliveryScope) {
@@ -35,14 +46,15 @@ export function useDeliveryBook(personal:boolean,scope:DeliveryScope|undefined,a
     if (epoch.current===n) {
       show(items);receipts(returned);
       report("");
+      tell(old=>Object.fromEntries(items.filter(t=>t.phase==="failed" && old[t.stamp]).map(t=>[t.stamp,old[t.stamp]])));
       for (const t of items) if (isPending(t)) ref.current.pending(t.post);
     }
     return items;
   }
   function changed(grant:DeliveryScope) {
-    if (grant!==owner.current) return;
+    if (!owns()) return;
     update.current?.postMessage("refresh");
-    void scan(grant).catch(()=>{if (grant===owner.current) report("发件箱暂时无法读取。");});
+    void scan(grant).catch(()=>{if (owns()) report("发件箱暂时无法读取。");});
   }
   async function advance(grant:DeliveryScope,t:Ticket,phase:Ticket["phase"]) {
     current(grant);
@@ -50,6 +62,50 @@ export function useDeliveryBook(personal:boolean,scope:DeliveryScope|undefined,a
     current(grant);
     changed(grant);
     return result;
+  }
+
+  async function checkReceipt(grant:DeliveryScope,t:Ticket) {
+    if (!api || t.phase!=="failed") throw new Changed();
+    current(grant);
+    const found=await api.registered(t.post);
+    current(grant);
+    setLastReceiptCheck(Date.now());
+    feedback(t.stamp,"");
+    return found;
+  }
+
+  // A manual lookup must never wake a sender, even through another tab's
+  // refresh channel. Other tabs pick up a confirmed receipt on their next scan.
+  async function inspect(t:Ticket) {
+    if (!scope || !api || !owns() || t.phase!=="failed" || inspecting.current) return;
+    const stamp=t.stamp;
+    const note=(message:string)=>feedback(stamp,message);
+    if (active.current===generation) return note("正在巡检，请稍后再查。");
+    if (!navigator.onLine) return note("当前离线，联网后再查回执。");
+    inspecting.current=stamp;
+    setChecking(stamp);
+    try {
+      const rows=await records(scope);
+      current(scope);
+      const original=rows.find(r=>r.stamp===stamp && r.phase==="failed" && r.post.requestId===t.post.requestId);
+      if (!original) throw new Changed();
+      if (rows.some(r=>r.phase==="sending")) return note("正在投递其他消息，请稍后再查。");
+      const found=await checkReceipt(scope,original);
+      current(scope);
+      if (!found) return note("暂未查到回执，请稍后再查，勿重复发送。");
+      const receipt=await writeTicket(scope,transition(original,"delivered"),original);
+      current(scope);
+      show(old=>old.map(r=>r.stamp===stamp ? receipt : r));
+      ref.current.complete(original.post);
+    } catch(e) {
+      if (!owns()) return;
+      if (e instanceof ConversationError && e.denied) ref.current.issue(e);
+      else note(e instanceof Changed ? "记录已变化，请等待下次巡检。" : "回执核对未完成，请稍后再查。");
+    } finally {
+      if (owns() && inspecting.current===stamp) {
+        inspecting.current="";setChecking("");
+      }
+    }
   }
 
   async function dispatch(grant:DeliveryScope,t:Ticket,initial=false) {
@@ -70,10 +126,12 @@ export function useDeliveryBook(personal:boolean,scope:DeliveryScope|undefined,a
     current(grant);
     if (found) {
       await advance(grant,t,"delivered");
+      current(grant);
       ref.current.complete(post);
       return;
     }
     const leased=await advance(grant,t,"sending");
+    current(grant);
     let result:Awaited<ReturnType<API["post"]>>;
     try { result=await api.post(post); }
     catch(e) {
@@ -91,6 +149,7 @@ export function useDeliveryBook(personal:boolean,scope:DeliveryScope|undefined,a
     }
     current(grant);
     await advance(grant,leased,"delivered");
+    current(grant);
     if (!initial) ref.current.complete(post);
     return result;
   }
@@ -98,30 +157,35 @@ export function useDeliveryBook(personal:boolean,scope:DeliveryScope|undefined,a
   // One draining loop per tab. A strict storage transaction chooses the sole
   // sender for each request. Other windows can only reread a stale lease.
   useLayoutEffect(()=>{
-    owner.current=scope;
+    owner.current=generation;
     show([]);receipts([]);report("");
+    setLastScan(0);setLastReceiptCheck(0);tell({});
+    inspecting.current="";setChecking("");
     return ()=>{owner.current=undefined;epoch.current++;};
-  },[scope]);
+  },[generation]);
   useEffect(()=>{
     if (!scope || !api) return;
-    let live=true,timer=0,again=false;
+    let stopped=false,timer=0,again=false;
+    const live=()=>!stopped && owns();
     let channel:BroadcastChannel|undefined;
     const schedule=(delay:number)=>{
-      if (!live) return;
+      if (!live()) return;
       clearTimeout(timer);
       timer=window.setTimeout(drain,delay);
     };
     const drain=async()=>{
-      if (!live || document.hidden) return;
-      if (active.current) {schedule(900);return;}
-      active.current=true;
+      if (!live() || document.hidden) return;
+      if (active.current===generation || inspecting.current) {schedule(900);return;}
+      active.current=generation;
       let delay=45000;
       try {
         const rows=await scan(scope);
-        if (!live) return;
+        if (!live()) return;
+        setLastScan(Date.now());
         let blocked=false;
         for (let t of rows) {
-          if (!live || !navigator.onLine || t.phase==="delivered" || t.phase==="dead") continue;
+          if (!live()) return;
+          if (!navigator.onLine || t.phase==="delivered" || t.phase==="dead") continue;
           if (t.phase==="queued" && blocked) continue;
           if (t.due>Date.now()) {
             if (t.phase==="queued" || t.phase==="sending") blocked=true;
@@ -133,17 +197,18 @@ export function useDeliveryBook(personal:boolean,scope:DeliveryScope|undefined,a
             t=await advance(scope,t,"failed");
           }
           if (t.phase==="failed") {
-            let registered=false;
-            try { registered=await api.registered(t.post); }
+            let found=false;
+            try { found=await checkReceipt(scope,t); }
             catch(e) {
               // An unavailable old receipt is not a new POST or a send lease.
               // Keep checking it periodically without starving unrelated rooms.
               if (e instanceof ConversationError && e.denied) throw e;
-              report("有旧回执暂时无法核对。稍后只查原消息，不会重发。");
+              if (live()) feedback(t.stamp,"有旧回执暂时无法核对。稍后只查原消息，不会重发。");
               continue;
             }
-            if (registered) {
+            if (found) {
               await advance(scope,t,"delivered");
+              if (!live()) return;
               ref.current.complete(t.post);
             }
           } else {
@@ -151,19 +216,19 @@ export function useDeliveryBook(personal:boolean,scope:DeliveryScope|undefined,a
           }
         }
       } catch(e) {
-        if (live) {
+        if (live()) {
           if (e instanceof ConversationError && e.denied) ref.current.issue(e);
           else if (!(e instanceof Changed || e instanceof Waiting || e instanceof ConversationError)) report("发件箱暂时无法读取，请重新核对。");
         }
-        const rows=live ? await records(scope).catch(()=>[]) : [];
+        const rows=live() ? await records(scope).catch(()=>[]) : [];
         if (rows.some(t=>t.phase==="queued")) delay=2000;
       } finally {
-        active.current=false;
+        if (active.current===generation) active.current=undefined;
         schedule(again ? 250 : delay);
         again=false;
       }
     };
-    const wake=()=>{if (active.current) again=true; else schedule(100);};
+    const wake=()=>{if (active.current===generation) again=true; else schedule(100);};
     poll.current=wake;
     try {
       channel=new BroadcastChannel("zhan.v9.delivery."+scope.box);
@@ -175,12 +240,12 @@ export function useDeliveryBook(personal:boolean,scope:DeliveryScope|undefined,a
     void pruneExpired(scope).catch(()=>{});
     void drain();
     return ()=>{
-      live=false;clearTimeout(timer);
+      stopped=true;clearTimeout(timer);
       document.removeEventListener("visibilitychange",wake);
       window.removeEventListener("online",wake);
       channel?.close();update.current=undefined;poll.current=()=>{};
     };
-  },[scope,api]);
+  },[scope,api,generation]);
 
   async function send(post:Post) {
     if (!api) throw inaccessible();
@@ -201,9 +266,11 @@ export function useDeliveryBook(personal:boolean,scope:DeliveryScope|undefined,a
       current(scope);
       changed(scope);
       const result=await dispatch(scope,t,true);
+      current(scope);
       if (!result) throw conflict();
       return result;
     } catch(e) {
+      current(scope);
       if (staged) poll.current();
       if (e instanceof Waiting) throw new ConversationError("已加密排队。前面的消息完成投递或停止尝试后自动继续。",false,true);
       if (e instanceof ConversationError) throw e;
@@ -218,12 +285,12 @@ export function useDeliveryBook(personal:boolean,scope:DeliveryScope|undefined,a
     current(scope);
     if (!t || !isPending(t)) return;
     if (registered) await advance(scope,t,"delivered");
-    else {await releaseTicket(scope,t);changed(scope);}
+    else {await releaseTicket(scope,t);current(scope);changed(scope);}
   }
   async function retry(t:Ticket) {
     if (!scope || t.phase!=="dead") return;
-    try {await advance(scope,t,"queued");poll.current();}
-    catch {ref.current.issue(conflict());}
+    try {await advance(scope,t,"queued");if (owns()) poll.current();}
+    catch {if (owns()) ref.current.issue(conflict());}
   }
   async function remove(receipt:Returned) {
     if (!scope || !receipt.kept) return;
@@ -231,7 +298,8 @@ export function useDeliveryBook(personal:boolean,scope:DeliveryScope|undefined,a
       current(scope);
       await forgetCopy(scope,receipt);
       changed(scope);
-    } catch { if (scope===owner.current) report("移除未完成，请刷新后核对。"); }
+    } catch { if (owns()) report("移除未完成，请刷新后核对。"); }
   }
-  return {entries:scope ? entries : [],returns:scope ? returns : [],remove,problem,send,finish,retry,check:()=>poll.current()};
+  return {entries:scope ? entries : [],returns:scope ? returns : [],remove,problem,send,finish,retry,check:()=>{if (owns()) poll.current();},
+    lastScan,lastReceiptCheck,checking,notices,inspect};
 }

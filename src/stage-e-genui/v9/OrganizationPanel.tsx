@@ -210,6 +210,9 @@ function DeliveryLog({m}:Props) {
   const [note,tell]=useState("");
   const rows=o.delivery.entries.slice().sort((a,b)=>Number(isPending(b))-Number(isPending(a)) || b.changed-a.changed);
   const waiting=rows.filter(isPending).length;
+  const uncertain=rows.filter(t=>t.phase==="failed").length;
+  const sending=rows.some(t=>t.phase==="sending");
+  const time=(at:number)=>new Date(at).toLocaleTimeString("zh-CN",{hour12:false});
   function visit(t:Ticket) {
     const room=o.rooms.find(r=>r.id===t.post.room);
     if (isPending(t)) o.selectPending(t.post);
@@ -219,7 +222,9 @@ function DeliveryLog({m}:Props) {
   }
   return <details open={expanded} className="room-context org-delivery" onToggle={e=>{if(e.target===e.currentTarget) expand(e.currentTarget.open);}}>
     <summary>发件箱{waiting ? " · "+waiting+" 条待处理" : ""}{copies.length ? " · 取回 "+copies.length+" 条" : ""}</summary>
-    {expanded && <><p className="org-hint">每个话题保留最近一笔，只在此浏览器本次工作台会话中有效。已送达表示本机已登记，回复请到话题查看。</p>
+    {expanded && <><p className="org-hint">本次浏览器会话每个话题保留最近一笔。已送达表示本机已登记，回复请到话题查看。</p>
+    <p className="org-hint">{o.delivery.lastScan ? "最近本地巡检 "+time(o.delivery.lastScan) : "本地巡检尚未完成"} · {uncertain} 条送达待核对
+      {!!o.delivery.lastReceiptCheck && <> · 最近查回执 {time(o.delivery.lastReceiptCheck)}</>}</p>
     {o.delivery.problem && <p role="status">{o.delivery.problem}</p>}
     {!rows.length && !copies.length && !o.delivery.problem && <p className="org-hint">暂时没有投递记录。</p>}
     {rows.map(t=><div key={t.post.requestId} className="rc-record">
@@ -228,8 +233,11 @@ function DeliveryLog({m}:Props) {
       </button>
       {isPending(t) && <>
         <p>{phaseNote[t.phase]}</p>
+        {o.delivery.notices[t.stamp] && <p role="status">{o.delivery.notices[t.stamp]}</p>}
         <div className="rc-actions">
-          {t.phase==="dead" && <button type="button" disabled={o.busy} onClick={()=>void o.delivery.retry(t)}>重新排队</button>}
+          {t.phase==="failed" && <button type="button" disabled={o.busy || sending || !!o.delivery.checking}
+            onClick={()=>void o.delivery.inspect(t)}>{o.delivery.checking===t.stamp ? "查询中…" : "只查回执"}</button>}
+          {t.phase==="dead" && <button type="button" disabled={o.busy || !!o.delivery.checking} onClick={()=>void o.delivery.retry(t)}>重新排队</button>}
           <button type="button" onClick={()=>visit(t)}>查看原消息</button>
         </div>
       </>}
@@ -254,7 +262,8 @@ function DeliveryLog({m}:Props) {
         </details>;
       })}
       {note && <p role="status">{note}</p>}</>}
-    <div className="rc-actions"><button type="button" onClick={o.delivery.check}>刷新投递记录</button></div></>}
+    {rows.some(t=>t.phase==="queued") && <p className="org-hint">刷新会尝试投递已到时间的排队消息。</p>}
+    <div className="rc-actions"><button type="button" disabled={!!o.delivery.checking} onClick={o.delivery.check}>刷新投递记录</button></div></>}
   </details>;
 }
 
