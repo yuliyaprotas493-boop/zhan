@@ -1,0 +1,121 @@
+{
+  "case": "offline",
+  "description": "组织名册、笔记、草稿隔离、送达前后中断核对和重启恢复",
+  "runs": [
+    {
+      "phase": "fresh",
+      "width": 390,
+      "passed": true,
+      "posts": [
+        "launch",
+        "dialogue",
+        "dialogue",
+        "dialogue",
+        "dialogue",
+        "dialogue/resolve",
+        "dialogue/resolve",
+        "dialogue/group",
+        "dialogue"
+      ],
+      "errors": [],
+      "blocked": [],
+      "shots": [
+        "org",
+        "directory",
+        "profile",
+        "record",
+        "quoted",
+        "write",
+        "recovered",
+        "preserved",
+        "confirmed",
+        "missing",
+        "group",
+        "trace",
+        "draft-crew",
+        "engine",
+        "draft-guard",
+        "drawer"
+      ],
+      "launchSeconds": 4.57,
+      "liveDispatch": false,
+      "botCount": 14,
+      "seatCount": 7,
+      "viewport": [
+        390,
+        844
+      ],
+      "maxOverflow": 0,
+      "multiDraftRecovered": true,
+      "confirmedCopies": 1,
+      "unsentDraftRetained": true,
+      "rooms": 3,
+      "turns": 6,
+      "usage": {
+        "limit": 0,
+        "used": 0,
+        "remaining": 0,
+        "running": 0,
+        "reserved": 0,
+        "answered": 0,
+        "unknown": 0,
+        "prompt": 0,
+        "completion": 0,
+        "threads": 1,
+        "connected": false,
+        "available": false
+      },
+      "projects": 0,
+      "exit": 0
+    },
+    {
+      "phase": "restart",
+      "width": 1280,
+      "passed": true,
+      "posts": [
+        "launch"
+      ],
+      "errors": [],
+      "blocked": [],
+      "shots": [
+        "reopened",
+        "reopened-group"
+      ],
+      "launchSeconds": 2.61,
+      "liveDispatch": false,
+      "botCount": 14,
+      "seatCount": 7,
+      "viewport": [
+        1280,
+        844
+      ],
+      "maxOverflow": 0,
+      "rooms": 3,
+      "turns": 6,
+      "usage": {
+        "limit": 0,
+        "used": 0,
+        "remaining": 0,
+        "running": 0,
+        "reserved": 0,
+        "answered": 0,
+        "unknown": 0,
+        "prompt": 0,
+        "completion": 0,
+        "threads": 1,
+        "connected": false,
+        "available": false
+      },
+      "projects": 0,
+      "exit": 0
+    }
+  ],
+  "passed": true,
+  "package": {
+    "mode": "linux-project-v1",
+    "revision": "0bba42d6ce0a18ebf41da1d11f28815da27478b3",
+    "manifestSha256": "99e325eb03c799a03fc07d5ec98a9f7fbdfdbe6022149845b3669f3a86695a9c",
+    "files": 279
+  },
+  "chromium": "156.0.8078.79"
+}

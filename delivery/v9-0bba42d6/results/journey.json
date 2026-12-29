@@ -1,0 +1,260 @@
+{
+  "case": "journey",
+  "description": "本机单聊、三人研讨、群聊点名、引用追问和额度耗尽",
+  "runs": [
+    {
+      "phase": "fresh",
+      "width": 390,
+      "passed": true,
+      "posts": [
+        "launch",
+        "dialogue/connection",
+        "dialogue",
+        "dialogue/seen",
+        "dialogue",
+        "dialogue/seen",
+        "dialogue/seen",
+        "dialogue/seen",
+        "dialogue/group",
+        "dialogue",
+        "dialogue/seen",
+        "dialogue",
+        "dialogue/seen"
+      ],
+      "errors": [],
+      "blocked": [],
+      "shots": [
+        "home",
+        "connect",
+        "muse-running",
+        "single",
+        "single-trace",
+        "crew-assignment",
+        "crew-sent",
+        "crews",
+        "active-swarm",
+        "swarm",
+        "swarm-trace",
+        "group-assignment",
+        "group-running",
+        "named",
+        "follow-running",
+        "followed",
+        "history"
+      ],
+      "launchSeconds": 81.0,
+      "liveDispatch": false,
+      "viewport": [
+        390,
+        844
+      ],
+      "maxOverflow": 0,
+      "single": {
+        "limit": 6,
+        "used": 1,
+        "remaining": 5,
+        "running": 0,
+        "reserved": 0,
+        "answered": 1,
+        "unknown": 0,
+        "prompt": 203,
+        "completion": 19,
+        "threads": 4,
+        "connected": true,
+        "available": true,
+        "elapsed": 392.93,
+        "answerMs": [
+          387527
+        ],
+        "replies": [
+          {
+            "name": "Muse（总指挥）",
+            "text": "确定活动时间地点及参与方式。制定安全预案和物资清单。",
+            "model": "Qwen3-4B-Q4_K_M",
+            "contextMeter": {
+              "window": 4096,
+              "included": 0,
+              "required": 0,
+              "shortened": 0,
+              "omitted": 0
+            },
+            "prompt": 203,
+            "completion": 19
+          }
+        ]
+      },
+      "swarm": {
+        "limit": 6,
+        "used": 4,
+        "remaining": 2,
+        "running": 0,
+        "reserved": 0,
+        "answered": 4,
+        "unknown": 0,
+        "prompt": 1425,
+        "completion": 172,
+        "threads": 4,
+        "connected": true,
+        "available": true,
+        "elapsed": 1068.08,
+        "answerMs": [
+          441608,
+          265131,
+          371709
+        ],
+        "replies": [
+          {
+            "name": "户部",
+            "text": "物料预算300元，分项：宣传单50元，横幅20元，签到册10元，装饰带30元，机动金290元。场地免费，无需计入成本。",
+            "model": "Qwen3-4B-Q4_K_M",
+            "assignment": "只核对成本和资源上限，列金额时逐项相加，给出可负担的分配建议。",
+            "totals": {
+              "calculation": "50 + 20 + 10 + 30 + 290 = 400 元",
+              "note": "分项相加超出 300 元预算 100 元。",
+              "attention": true
+            },
+            "contextMeter": {
+              "window": 4096,
+              "included": 0,
+              "required": 0,
+              "shortened": 0,
+              "omitted": 0
+            },
+            "prompt": 335,
+            "completion": 53
+          },
+          {
+            "name": "中书二席（中书省二席）",
+            "text": "场地0元，物料300元含宣传单50元、横幅30元、饮用水100元，机动金50元。",
+            "model": "Qwen3-4B-Q4_K_M",
+            "assignment": "只安排先后顺序和依赖。明确第一步和下一个节点的条件。",
+            "totals": {
+              "calculation": "50 + 30 + 100 + 50 = 230 元",
+              "note": "已列分项相加为 230 元，请核对是否列全及其余金额的用途。",
+              "attention": true
+            },
+            "contextMeter": {
+              "window": 4096,
+              "included": 0,
+              "required": 0,
+              "shortened": 0,
+              "omitted": 0
+            },
+            "prompt": 341,
+            "completion": 38
+          },
+          {
+            "name": "Muse（总指挥）",
+            "text": "物料预算300元，分项：宣传单50元，横幅30元，饮用水100元，机动金120元。场地免费，不计入成本。总预算230元，机动金120元内控。",
+            "model": "Qwen3-4B-Q4_K_M",
+            "assignment": "分别核对各方意见，直接指出分歧或错误，给出自己的建议和下一步。相同意见只说一次。",
+            "contextMeter": {
+              "window": 4096,
+              "included": 2,
+              "required": 2,
+              "shortened": 0,
+              "omitted": 0
+            },
+            "prompt": 546,
+            "completion": 62
+          }
+        ]
+      },
+      "named": {
+        "limit": 6,
+        "used": 5,
+        "remaining": 1,
+        "running": 0,
+        "reserved": 0,
+        "answered": 5,
+        "unknown": 0,
+        "prompt": 1663,
+        "completion": 189,
+        "threads": 4,
+        "connected": true,
+        "available": true,
+        "elapsed": 128.74,
+        "answerMs": [
+          123366
+        ],
+        "replies": [
+          {
+            "name": "礼部",
+            "text": "旧书传情，共享温暖，共筑书香社区。",
+            "model": "Qwen3-4B-Q4_K_M",
+            "contextMeter": {
+              "window": 4096,
+              "included": 0,
+              "required": 0,
+              "shortened": 0,
+              "omitted": 0
+            },
+            "prompt": 238,
+            "completion": 17
+          }
+        ]
+      },
+      "lockedFollow": true,
+      "followed": {
+        "limit": 6,
+        "used": 6,
+        "remaining": 0,
+        "running": 0,
+        "reserved": 0,
+        "answered": 6,
+        "unknown": 0,
+        "prompt": 1957,
+        "completion": 201,
+        "threads": 4,
+        "connected": true,
+        "available": true,
+        "elapsed": 227.92,
+        "answerMs": [
+          219773
+        ],
+        "replies": [
+          {
+            "name": "礼部",
+            "text": "旧书共情，温暖共享。",
+            "model": "Qwen3-4B-Q4_K_M",
+            "contextMeter": {
+              "window": 4096,
+              "included": 2,
+              "required": 1,
+              "shortened": 0,
+              "omitted": 0
+            },
+            "prompt": 294,
+            "completion": 12
+          }
+        ]
+      },
+      "rooms": 3,
+      "turns": 4,
+      "usage": {
+        "limit": 6,
+        "used": 6,
+        "remaining": 0,
+        "running": 0,
+        "reserved": 0,
+        "answered": 6,
+        "unknown": 0,
+        "prompt": 1957,
+        "completion": 201,
+        "threads": 4,
+        "connected": true,
+        "available": true
+      },
+      "projects": 0,
+      "exit": 0
+    }
+  ],
+  "passed": true,
+  "package": {
+    "mode": "linux-project-v1",
+    "revision": "0bba42d6ce0a18ebf41da1d11f28815da27478b3",
+    "manifestSha256": "99e325eb03c799a03fc07d5ec98a9f7fbdfdbe6022149845b3669f3a86695a9c",
+    "files": 279
+  },
+  "chromium": "156.0.8078.79"
+}

@@ -1,0 +1,589 @@
+{
+  "revision": "0bba42d6ce0a18ebf41da1d11f28815da27478b3",
+  "sha256": "db176177b5de9a8da9182f224a78094efb94c6d8750a6f1bb3459cbe4735b4ac",
+  "before": "c8b47480d8f2a3f9c87c57a089e566c29fa81d55",
+  "chromium": "156.0.8078.79",
+  "tests": [
+    "start",
+    "offline",
+    "branches",
+    "departments",
+    "teamwork",
+    "journey",
+    "feedback",
+    "board",
+    "todos",
+    "pending",
+    "receipts",
+    "quoting",
+    "contacts",
+    "files",
+    "writing",
+    "manage",
+    "navigation",
+    "conversation",
+    "learning"
+  ],
+  "organizationTests": 16,
+  "otherBrowserTests": 3,
+  "shots": 173,
+  "browserRuns": 35,
+  "liveDispatch": false,
+  "production": false,
+  "acceptedByUser": false,
+  "recordings": {
+    "journey": {
+      "method": "Unaltered Chromium screencast frames in order. Waits shortened. Some views held. No audio.",
+      "sourceFrames": 2003,
+      "sourceSeconds": 1888.319,
+      "distinctFramesShown": 487,
+      "video": {
+        "codec_name": "h264",
+        "width": 390,
+        "height": 844,
+        "duration": "97.680000",
+        "nb_frames": "2442"
+      },
+      "markers": [
+        {
+          "label": "home",
+          "originalFrame": "f00000.jpg",
+          "originalSeconds": 0.0,
+          "videoAt": 0.0
+        },
+        {
+          "label": "connect",
+          "originalFrame": "f00019.jpg",
+          "originalSeconds": 9.011,
+          "videoAt": 4.8
+        },
+        {
+          "label": "muse-running",
+          "originalFrame": "f00039.jpg",
+          "originalSeconds": 16.794,
+          "videoAt": 9.8
+        },
+        {
+          "label": "single",
+          "originalFrame": "f00856.jpg",
+          "originalSeconds": 407.979,
+          "videoAt": 16.12
+        },
+        {
+          "label": "single-trace",
+          "originalFrame": "f00869.jpg",
+          "originalSeconds": 413.695,
+          "videoAt": 23.08
+        },
+        {
+          "label": "crew-assignment",
+          "originalFrame": "f00892.jpg",
+          "originalSeconds": 421.162,
+          "videoAt": 27.88
+        },
+        {
+          "label": "crew-sent",
+          "originalFrame": "f00909.jpg",
+          "originalSeconds": 428.128,
+          "videoAt": 33.8
+        },
+        {
+          "label": "crews",
+          "originalFrame": "f00918.jpg",
+          "originalSeconds": 431.678,
+          "videoAt": 37.44
+        },
+        {
+          "label": "active-swarm",
+          "originalFrame": "f00919.jpg",
+          "originalSeconds": 433.911,
+          "videoAt": 40.56
+        },
+        {
+          "label": "swarm",
+          "originalFrame": "f01146.jpg",
+          "originalSeconds": 1506.568,
+          "videoAt": 52.48
+        },
+        {
+          "label": "swarm-trace",
+          "originalFrame": "f01161.jpg",
+          "originalSeconds": 1509.668,
+          "videoAt": 60.52
+        },
+        {
+          "label": "group-assignment",
+          "originalFrame": "f01187.jpg",
+          "originalSeconds": 1515.151,
+          "videoAt": 67.04
+        },
+        {
+          "label": "group-running",
+          "originalFrame": "f01205.jpg",
+          "originalSeconds": 1519.368,
+          "videoAt": 70.88
+        },
+        {
+          "label": "named",
+          "originalFrame": "f01476.jpg",
+          "originalSeconds": 1646.546,
+          "videoAt": 76.48
+        },
+        {
+          "label": "follow-running",
+          "originalFrame": "f01498.jpg",
+          "originalSeconds": 1655.345,
+          "videoAt": 82.68
+        },
+        {
+          "label": "followed",
+          "originalFrame": "f01986.jpg",
+          "originalSeconds": 1882.103,
+          "videoAt": 89.0
+        },
+        {
+          "label": "history",
+          "originalFrame": "f01996.jpg",
+          "originalSeconds": 1885.92,
+          "videoAt": 95.08
+        }
+      ],
+      "sha256": "e61f391f0b4f4979f6a0c6341ef0551c10cbca6d361f6ac13dbce1af77cbd115"
+    },
+    "feedback": {
+      "method": "Unaltered Chromium screencast frames in order. Waits shortened. Some views held. No audio.",
+      "sourceFrames": 302,
+      "sourceSeconds": 695.714,
+      "distinctFramesShown": 209,
+      "video": {
+        "codec_name": "h264",
+        "width": 390,
+        "height": 844,
+        "duration": "74.160000",
+        "nb_frames": "1854"
+      },
+      "markers": [
+        {
+          "label": "bound-note",
+          "originalFrame": "f00024.jpg",
+          "originalSeconds": 4.909,
+          "videoAt": 2.24
+        },
+        {
+          "label": "named-selection",
+          "originalFrame": "f00061.jpg",
+          "originalSeconds": 15.392,
+          "videoAt": 6.84
+        },
+        {
+          "label": "named-running",
+          "originalFrame": "f00074.jpg",
+          "originalSeconds": 19.875,
+          "videoAt": 11.92
+        },
+        {
+          "label": "active-members",
+          "originalFrame": "f00083.jpg",
+          "originalSeconds": 21.825,
+          "videoAt": 14.6
+        },
+        {
+          "label": "unread",
+          "originalFrame": "f00107.jpg",
+          "originalSeconds": 607.718,
+          "videoAt": 21.76
+        },
+        {
+          "label": "named-results",
+          "originalFrame": "f00114.jpg",
+          "originalSeconds": 613.734,
+          "videoAt": 26.72
+        },
+        {
+          "label": "from-answer",
+          "originalFrame": "f00120.jpg",
+          "originalSeconds": 619.534,
+          "videoAt": 33.4
+        },
+        {
+          "label": "followup",
+          "originalFrame": "f00135.jpg",
+          "originalSeconds": 627.151,
+          "videoAt": 38.6
+        },
+        {
+          "label": "feedback",
+          "originalFrame": "f00157.jpg",
+          "originalSeconds": 641.483,
+          "videoAt": 44.12
+        },
+        {
+          "label": "contributions",
+          "originalFrame": "f00186.jpg",
+          "originalSeconds": 647.9,
+          "videoAt": 49.32
+        },
+        {
+          "label": "feedback-list",
+          "originalFrame": "f00241.jpg",
+          "originalSeconds": 662.316,
+          "videoAt": 56.04
+        },
+        {
+          "label": "stopped",
+          "originalFrame": "f00272.jpg",
+          "originalSeconds": 682.648,
+          "videoAt": 61.44
+        },
+        {
+          "label": "private-todo",
+          "originalFrame": "f00284.jpg",
+          "originalSeconds": 690.248,
+          "videoAt": 67.64
+        },
+        {
+          "label": "disabled",
+          "originalFrame": "f00300.jpg",
+          "originalSeconds": 695.515,
+          "videoAt": 72.48
+        }
+      ],
+      "sha256": "4c9004c82121fcf5560682afc66abbd85143f7cb802f80d6cbe78b0e325801bf"
+    }
+  },
+  "turnTimesMs": {
+    "single": [
+      387527
+    ],
+    "swarm": [
+      441608,
+      265131,
+      371709
+    ],
+    "named": [
+      123366
+    ],
+    "followed": [
+      219773
+    ]
+  },
+  "separateSingleThreadFeedbackMs": [
+    248518,
+    331691
+  ],
+  "pythonTests": 169,
+  "pythonSuiteSec": 233.515,
+  "uiSuites": 8,
+  "desktopWalk": {
+    "shots": 15,
+    "viewerWidth": 1280,
+    "usage": {
+      "limit": 0,
+      "used": 0,
+      "remaining": 0,
+      "running": 0,
+      "reserved": 0,
+      "answered": 0,
+      "unknown": 0,
+      "prompt": 0,
+      "completion": 0,
+      "threads": 1,
+      "connected": false,
+      "available": false
+    },
+    "recording": {
+      "method": "Unaltered Chromium screencast frames in order. Waits shortened. Some views held. No audio.",
+      "sourceFrames": 167,
+      "sourceSeconds": 112.663,
+      "distinctFramesShown": 159,
+      "video": {
+        "codec_name": "h264",
+        "width": 1280,
+        "height": 844,
+        "duration": "75.120000",
+        "nb_frames": "1878"
+      },
+      "markers": [
+        {
+          "label": "我的组织",
+          "originalFrame": "frame00001.jpg",
+          "originalSeconds": 1.984,
+          "videoAt": 0.56
+        },
+        {
+          "label": "BOT",
+          "originalFrame": "frame00005.jpg",
+          "originalSeconds": 6.068,
+          "videoAt": 3.24
+        },
+        {
+          "label": "找人或话题",
+          "originalFrame": "frame00008.jpg",
+          "originalSeconds": 6.734,
+          "videoAt": 5.36
+        },
+        {
+          "label": "按专长查找",
+          "originalFrame": "frame00013.jpg",
+          "originalSeconds": 9.184,
+          "videoAt": 6.52
+        },
+        {
+          "label": "户部的档案",
+          "originalFrame": "frame00018.jpg",
+          "originalSeconds": 12.267,
+          "videoAt": 8.76
+        },
+        {
+          "label": "发消息",
+          "originalFrame": "frame00021.jpg",
+          "originalSeconds": 12.934,
+          "videoAt": 11.36
+        },
+        {
+          "label": "从成员档案来",
+          "originalFrame": "frame00027.jpg",
+          "originalSeconds": 16.934,
+          "videoAt": 12.96
+        },
+        {
+          "label": "最近",
+          "originalFrame": "frame00031.jpg",
+          "originalSeconds": 18.5,
+          "videoAt": 15.08
+        },
+        {
+          "label": "和Muse对话",
+          "originalFrame": "frame00033.jpg",
+          "originalSeconds": 20.0,
+          "videoAt": 16.48
+        },
+        {
+          "label": "新对话",
+          "originalFrame": "frame00034.jpg",
+          "originalSeconds": 21.134,
+          "videoAt": 17.28
+        },
+        {
+          "label": "发起群聊",
+          "originalFrame": "frame00035.jpg",
+          "originalSeconds": 22.184,
+          "videoAt": 18.08
+        },
+        {
+          "label": "选人入群",
+          "originalFrame": "frame00042.jpg",
+          "originalSeconds": 26.134,
+          "videoAt": 19.68
+        },
+        {
+          "label": "群聊",
+          "originalFrame": "frame00049.jpg",
+          "originalSeconds": 30.033,
+          "videoAt": 22.28
+        },
+        {
+          "label": "点名",
+          "originalFrame": "frame00056.jpg",
+          "originalSeconds": 33.65,
+          "videoAt": 23.76
+        },
+        {
+          "label": "礼部",
+          "originalFrame": "frame00064.jpg",
+          "originalSeconds": 36.65,
+          "videoAt": 26.28
+        },
+        {
+          "label": "本机笔记",
+          "originalFrame": "frame00071.jpg",
+          "originalSeconds": 40.333,
+          "videoAt": 27.8
+        },
+        {
+          "label": "周五前备好一份招募通知，写明可以带几本书。",
+          "originalFrame": "frame00073.jpg",
+          "originalSeconds": 41.116,
+          "videoAt": 29.24
+        },
+        {
+          "label": "记为待办",
+          "originalFrame": "frame00074.jpg",
+          "originalSeconds": 42.933,
+          "videoAt": 30.24
+        },
+        {
+          "label": "待办内容",
+          "originalFrame": "frame00081.jpg",
+          "originalSeconds": 46.349,
+          "videoAt": 31.68
+        },
+        {
+          "label": "原话关联",
+          "originalFrame": "frame00088.jpg",
+          "originalSeconds": 50.849,
+          "videoAt": 34.52
+        },
+        {
+          "label": "交接",
+          "originalFrame": "frame00089.jpg",
+          "originalSeconds": 52.532,
+          "videoAt": 35.48
+        },
+        {
+          "label": "换负责人",
+          "originalFrame": "frame00091.jpg",
+          "originalSeconds": 54.232,
+          "videoAt": 36.44
+        },
+        {
+          "label": "交接记录",
+          "originalFrame": "frame00095.jpg",
+          "originalSeconds": 59.416,
+          "videoAt": 38.16
+        },
+        {
+          "label": "返回",
+          "originalFrame": "frame00097.jpg",
+          "originalSeconds": 60.965,
+          "videoAt": 40.4
+        },
+        {
+          "label": "最近",
+          "originalFrame": "frame00098.jpg",
+          "originalSeconds": 62.799,
+          "videoAt": 41.4
+        },
+        {
+          "label": "和Muse对话",
+          "originalFrame": "frame00099.jpg",
+          "originalSeconds": 64.332,
+          "videoAt": 42.84
+        },
+        {
+          "label": "用原话组队",
+          "originalFrame": "frame00104.jpg",
+          "originalSeconds": 68.315,
+          "videoAt": 44.44
+        },
+        {
+          "label": "按这句话组队",
+          "originalFrame": "frame00106.jpg",
+          "originalSeconds": 69.798,
+          "videoAt": 45.32
+        },
+        {
+          "label": "按专长分工",
+          "originalFrame": "frame00115.jpg",
+          "originalSeconds": 74.615,
+          "videoAt": 47.04
+        },
+        {
+          "label": "研讨计划",
+          "originalFrame": "frame00123.jpg",
+          "originalSeconds": 80.148,
+          "videoAt": 50.36
+        },
+        {
+          "label": "蜂群",
+          "originalFrame": "frame00126.jpg",
+          "originalSeconds": 81.348,
+          "videoAt": 52.32
+        },
+        {
+          "label": "最近",
+          "originalFrame": "frame00127.jpg",
+          "originalSeconds": 83.215,
+          "videoAt": 53.32
+        },
+        {
+          "label": "三类会话",
+          "originalFrame": "frame00128.jpg",
+          "originalSeconds": 87.098,
+          "videoAt": 55.4
+        },
+        {
+          "label": "和Muse对话",
+          "originalFrame": "frame00132.jpg",
+          "originalSeconds": 88.348,
+          "videoAt": 58.24
+        },
+        {
+          "label": "比较资料",
+          "originalFrame": "frame00137.jpg",
+          "originalSeconds": 90.914,
+          "videoAt": 59.44
+        },
+        {
+          "label": "选文件对照",
+          "originalFrame": "frame00140.jpg",
+          "originalSeconds": 92.764,
+          "videoAt": 61.08
+        },
+        {
+          "label": "字面差异",
+          "originalFrame": "frame00143.jpg",
+          "originalSeconds": 97.447,
+          "videoAt": 62.8
+        },
+        {
+          "label": "查看出处",
+          "originalFrame": "frame00149.jpg",
+          "originalSeconds": 101.647,
+          "videoAt": 65.76
+        },
+        {
+          "label": "保留原话",
+          "originalFrame": "frame00152.jpg",
+          "originalSeconds": 104.197,
+          "videoAt": 68.4
+        },
+        {
+          "label": "展开编辑",
+          "originalFrame": "frame00159.jpg",
+          "originalSeconds": 109.03,
+          "videoAt": 70.12
+        },
+        {
+          "label": "收起编辑",
+          "originalFrame": "frame00165.jpg",
+          "originalSeconds": 111.263,
+          "videoAt": 73.24
+        },
+        {
+          "label": "最近",
+          "originalFrame": "frame00166.jpg",
+          "originalSeconds": 112.663,
+          "videoAt": 74.12
+        }
+      ],
+      "sha256": "309cfccee34e74aa5ece05b6374c4e2e25ba94c565b872e13f6d72260d267496"
+    }
+  },
+  "pythonRevision": "d22f93205eac740880f08b287934aabbb2ebbc01",
+  "modules": [
+    "stage_e.test_dialogue",
+    "stage_e.test_dialogue_inference",
+    "stage_e.test_personal_space",
+    "stage_e.test_dialogue_templates",
+    "stage_e.test_dialogue_activity",
+    "stage_e.test_dialogue_totals",
+    "stage_e.test_inference_stop_reasons",
+    "stage_e.test_workspace_switch",
+    "stage_e.test_project_shelf",
+    "stage_e.test_dialogue_device",
+    "stage_e.test_fixed_roster",
+    "stage_e.test_constitution",
+    "stage_e.test_member_activity",
+    "stage_e.test_member_binding",
+    "stage_e.test_member_handoff_activity",
+    "stage_e.test_development_member",
+    "stage_e.test_personal_projection",
+    "stage_e.test_roster_lifecycle",
+    "stage_e.test_discussion_visibility",
+    "stage_e.test_discussion_journal",
+    "stage_e.test_discussion_reply",
+    "stage_e.test_discussion_exploration",
+    "stage_e.test_cost_discussion"
+  ]
+}

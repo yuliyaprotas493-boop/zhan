@@ -1,0 +1,331 @@
+{
+  "source": "e7464beded26355a87b314bf1f74ac6210ab6d71",
+  "buildScriptRevision": "fac3c8db3fabb108b854f66b3f56e7fa23bfcc51",
+  "runtime": {
+    "application": "0bba42d6ce0a18ebf41da1d11f28815da27478b3",
+    "sourceTree": "4d3a851a82f70f2fefad1023d57d2b56a9ec2f14",
+    "sourceFiles": 7305,
+    "runtimeFiles": 279,
+    "originalRuntimeZipSHA256": "db176177b5de9a8da9182f224a78094efb94c6d8750a6f1bb3459cbe4735b4ac",
+    "runtimeManifestSHA256": "99e325eb03c799a03fc07d5ec98a9f7fbdfdbe6022149845b3669f3a86695a9c"
+  },
+  "rebuild": {
+    "localRevision": "0bba42d6ce0a18ebf41da1d11f28815da27478b3",
+    "buildRevision": "33131767b148f747658db85e073191e82324f67b",
+    "publishedSourceCommit": "e7464beded26355a87b314bf1f74ac6210ab6d71",
+    "localZipSha256": "db176177b5de9a8da9182f224a78094efb94c6d8750a6f1bb3459cbe4735b4ac",
+    "buildZipSha256": "520d4d1a538a2695223ff064579dadce40bdb7269a0eeff78fb394b32031544c",
+    "changed": [
+      "zhan-project/backend/genkernel-rust/target/release/genkernel",
+      "zhan-project/backend/runtime-rust/target/release/gen-runtime",
+      "zhan-project/manifest.json"
+    ],
+    "filesCompared": 279,
+    "binaryDigest": {
+      "backend/core-rust/target/release/console-core": "08550268cb3af154f1b84e8a6477167cca2e048c4fcf3acdb1cd5dd61e061bfd",
+      "backend/genkernel-rust/target/release/genkernel": "9906fc9bf33bac2fd4968db0c1da7c6ea4a210bc4d3332646b173f7a4a8da29e",
+      "backend/runtime-rust/target/release/gen-runtime": "28b4048d1d9ba93637d40a212d27866d4f88daeff23550ba74c9697e28227d4c",
+      "backend/text-editor-rust/target/release/zhan-text-edit": "1444c901d27ba2bc2e634efcaca5f63c5c955286a22e29efe4d5ec3a5e03eda8"
+    },
+    "manifestEqualApartFromRevision": false,
+    "filesIdentical": 276,
+    "absolutePathsInDependency": {
+      "backend/genkernel-rust/target/release/genkernel": "temporary checkout",
+      "backend/runtime-rust/target/release/gen-runtime": "temporary checkout"
+    },
+    "manifestEqualExceptRevisionAndTwoDigests": true,
+    "checksPerBuildPair": 10,
+    "publicDiffFromBuildOnlyHistoricalOrReadme": true,
+    "sourceDifferences": 408
+  },
+  "publicationTree": {
+    "parentFiles": 2090,
+    "applicationFiles": 7305,
+    "publicFiles": 7301,
+    "variantsVerified": 404,
+    "sealedLocal": 6,
+    "additionalChanges": 3,
+    "decompressedChecked": 122,
+    "tree": "b79104dcf48dbf005f73f5d52f7bd63ae8e6d812",
+    "runtimeSourcesChanged": false
+  },
+  "rustBehaviour": {
+    "runtime": {
+      "kernelSelftest": true,
+      "schema": "dd78a3576c2441fad57d2d2aef4549137d6a61a676d4b4ac08644357785e467f",
+      "creative_single.request": "8fec88ecdae3ae5267f6434a1337791a2423cb43c936440029db5628cbc98a54",
+      "engineering.request": "dcdb858909a02be348c2fd48a6dbc29e0afee4d4305eeae5017f267dc34ce3ff",
+      "research.request": "72d7a55b32dadd3a474176734ef96064c6d03bb500c54595f5867f07b6aa0266",
+      "withoutAuthority": "3b3c20b3ddbd67a1e271c43c096ab900f1710f6fa492da037a5d501c4b778ce2",
+      "catalog": "92555f984cb45d229bac6100ea1707932188c7b4789842327c3745314eaf9fc7",
+      "twoLineText": {
+        "bytes": 20,
+        "chars": 8,
+        "lines": 2,
+        "words": 2
+      },
+      "receipt": "succeeded",
+      "revokedAccess": "denied"
+    },
+    "build-public-1/extracted/zhan-project": {
+      "kernelSelftest": true,
+      "schema": "dd78a3576c2441fad57d2d2aef4549137d6a61a676d4b4ac08644357785e467f",
+      "creative_single.request": "8fec88ecdae3ae5267f6434a1337791a2423cb43c936440029db5628cbc98a54",
+      "engineering.request": "dcdb858909a02be348c2fd48a6dbc29e0afee4d4305eeae5017f267dc34ce3ff",
+      "research.request": "72d7a55b32dadd3a474176734ef96064c6d03bb500c54595f5867f07b6aa0266",
+      "withoutAuthority": "3b3c20b3ddbd67a1e271c43c096ab900f1710f6fa492da037a5d501c4b778ce2",
+      "catalog": "92555f984cb45d229bac6100ea1707932188c7b4789842327c3745314eaf9fc7",
+      "twoLineText": {
+        "bytes": 20,
+        "chars": 8,
+        "lines": 2,
+        "words": 2
+      },
+      "receipt": "succeeded",
+      "revokedAccess": "denied"
+    },
+    "rustcontrol-original": {
+      "kernelSelftest": true,
+      "schema": "dd78a3576c2441fad57d2d2aef4549137d6a61a676d4b4ac08644357785e467f",
+      "creative_single.request": "8fec88ecdae3ae5267f6434a1337791a2423cb43c936440029db5628cbc98a54",
+      "engineering.request": "dcdb858909a02be348c2fd48a6dbc29e0afee4d4305eeae5017f267dc34ce3ff",
+      "research.request": "72d7a55b32dadd3a474176734ef96064c6d03bb500c54595f5867f07b6aa0266",
+      "withoutAuthority": "3b3c20b3ddbd67a1e271c43c096ab900f1710f6fa492da037a5d501c4b778ce2",
+      "catalog": "92555f984cb45d229bac6100ea1707932188c7b4789842327c3745314eaf9fc7",
+      "twoLineText": {
+        "bytes": 20,
+        "chars": 8,
+        "lines": 2,
+        "words": 2
+      },
+      "receipt": "succeeded",
+      "revokedAccess": "denied"
+    }
+  },
+  "fixedPathsBehaviour": {
+    "runtime": {
+      "kernelSelftest": true,
+      "schema": "dd78a3576c2441fad57d2d2aef4549137d6a61a676d4b4ac08644357785e467f",
+      "creative_single.request": "8fec88ecdae3ae5267f6434a1337791a2423cb43c936440029db5628cbc98a54",
+      "engineering.request": "dcdb858909a02be348c2fd48a6dbc29e0afee4d4305eeae5017f267dc34ce3ff",
+      "research.request": "72d7a55b32dadd3a474176734ef96064c6d03bb500c54595f5867f07b6aa0266",
+      "withoutAuthority": "3b3c20b3ddbd67a1e271c43c096ab900f1710f6fa492da037a5d501c4b778ce2",
+      "catalog": "92555f984cb45d229bac6100ea1707932188c7b4789842327c3745314eaf9fc7",
+      "twoLineText": {
+        "bytes": 20,
+        "chars": 8,
+        "lines": 2,
+        "words": 2
+      },
+      "receipt": "succeeded",
+      "revokedAccess": "denied"
+    },
+    "rustcontrol-public-a": {
+      "kernelSelftest": true,
+      "schema": "dd78a3576c2441fad57d2d2aef4549137d6a61a676d4b4ac08644357785e467f",
+      "creative_single.request": "8fec88ecdae3ae5267f6434a1337791a2423cb43c936440029db5628cbc98a54",
+      "engineering.request": "dcdb858909a02be348c2fd48a6dbc29e0afee4d4305eeae5017f267dc34ce3ff",
+      "research.request": "72d7a55b32dadd3a474176734ef96064c6d03bb500c54595f5867f07b6aa0266",
+      "withoutAuthority": "3b3c20b3ddbd67a1e271c43c096ab900f1710f6fa492da037a5d501c4b778ce2",
+      "catalog": "92555f984cb45d229bac6100ea1707932188c7b4789842327c3745314eaf9fc7",
+      "twoLineText": {
+        "bytes": 20,
+        "chars": 8,
+        "lines": 2,
+        "words": 2
+      },
+      "receipt": "succeeded",
+      "revokedAccess": "denied"
+    },
+    "rustcontrol-public-directory-b": {
+      "kernelSelftest": true,
+      "schema": "dd78a3576c2441fad57d2d2aef4549137d6a61a676d4b4ac08644357785e467f",
+      "creative_single.request": "8fec88ecdae3ae5267f6434a1337791a2423cb43c936440029db5628cbc98a54",
+      "engineering.request": "dcdb858909a02be348c2fd48a6dbc29e0afee4d4305eeae5017f267dc34ce3ff",
+      "research.request": "72d7a55b32dadd3a474176734ef96064c6d03bb500c54595f5867f07b6aa0266",
+      "withoutAuthority": "3b3c20b3ddbd67a1e271c43c096ab900f1710f6fa492da037a5d501c4b778ce2",
+      "catalog": "92555f984cb45d229bac6100ea1707932188c7b4789842327c3745314eaf9fc7",
+      "twoLineText": {
+        "bytes": 20,
+        "chars": 8,
+        "lines": 2,
+        "words": 2
+      },
+      "receipt": "succeeded",
+      "revokedAccess": "denied"
+    }
+  },
+  "byteReproducible": false,
+  "rustBuildCases": {
+    "original": {
+      "gen-runtime": {
+        "sha256": "bde0f06e736fe59b4333ca5068e247b6145ea4fed5adefe86498b8a092bfee98",
+        "size": 798160,
+        "matchesRuntime": false,
+        "pathReferences": 2
+      },
+      "genkernel": {
+        "sha256": "cfa5ec1d0b002c4ff0b7b6cafe3421dd9980652c6e6b8a179afeb889610dcd93",
+        "size": 597392,
+        "matchesRuntime": false,
+        "pathReferences": 2
+      }
+    },
+    "public-a": {
+      "gen-runtime": {
+        "sha256": "6b8dd4b536fc281b09648bace3473b7bad29bdbf2c9eb53c8fb0677b60e1e656",
+        "size": 798160,
+        "matchesRuntime": false,
+        "pathReferences": 2
+      },
+      "genkernel": {
+        "sha256": "4b49cdce75c9d924ef3bd7ec44a9d51ddd4ac63f712206b9b79cac86aa9f2140",
+        "size": 597392,
+        "matchesRuntime": false,
+        "pathReferences": 2
+      }
+    },
+    "public-directory-b": {
+      "gen-runtime": {
+        "sha256": "dd7adcf1fab98093094ff52828bf8da57124b61e154e0ebb82dad016cc7bc4a7",
+        "size": 798160,
+        "matchesRuntime": false,
+        "pathReferences": 2
+      },
+      "genkernel": {
+        "sha256": "74c95a93a5dbb32c2b4544f9e8bc48c1d2537ddffa6ed63d6ef9114f41cac632",
+        "size": 597392,
+        "matchesRuntime": false,
+        "pathReferences": 2
+      }
+    }
+  },
+  "uploadSet": {
+    "schema": "gate-band-scan-evidence/v1",
+    "at": "2026-12-29T14:12:49+00:00",
+    "expect_external": 80,
+    "private_names_dedup_count": 80,
+    "gate_external_count": 80,
+    "gate_total_count": 82,
+    "expected_total_count": 82,
+    "builtin_overlap_count": 0,
+    "canary_dirty_exit": 1,
+    "canary_clean_exit": 0,
+    "formal_exit": 0,
+    "wrapper_exit": 0,
+    "upload_set_file_count": 7301,
+    "upload_set_sha256": "4dbcdc5ab6f0a8bbee984f6da215f85f2cf2d463e3611a87af4656ae8d57ff41",
+    "config_outside_repo": true,
+    "config_owner_only": true,
+    "config_in_upload_set": false,
+    "engine": "rust",
+    "git_head": "0bba42d6ce0a18ebf41da1d11f28815da27478b3"
+  },
+  "browser": {
+    "sha256": "fbf15474887f0ebd6e8fb88c84c047fa9ce3aafcc1b824518487a41a75a02e0c",
+    "transport": "loopback HTTP, single unmodified HTML file",
+    "errors": [],
+    "blocked": [],
+    "cases": [
+      {
+        "width": 1280,
+        "assets": {
+          "keys": 190,
+          "missing": [],
+          "broken": [],
+          "above": 19,
+          "rows": 98
+        },
+        "clips": [
+          [
+            390,
+            844,
+            97.68,
+            null
+          ],
+          [
+            390,
+            844,
+            74.16,
+            null
+          ],
+          [
+            1280,
+            844,
+            75.12,
+            null
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "width": 390,
+        "assets": {
+          "keys": 190,
+          "missing": [],
+          "broken": [],
+          "above": 19,
+          "rows": 98
+        },
+        "clips": [
+          [
+            390,
+            844,
+            97.68,
+            null
+          ],
+          [
+            390,
+            844,
+            74.16,
+            null
+          ],
+          [
+            1280,
+            844,
+            75.12,
+            null
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "width": 320,
+        "assets": {
+          "keys": 190,
+          "missing": [],
+          "broken": [],
+          "above": 19,
+          "rows": 98
+        },
+        "clips": [
+          [
+            390,
+            844,
+            97.68,
+            null
+          ],
+          [
+            390,
+            844,
+            74.16,
+            null
+          ],
+          [
+            1280,
+            844,
+            75.12,
+            null
+          ]
+        ],
+        "overflow": 0
+      }
+    ],
+    "chromium": "156.0.8078.79"
+  },
+  "evidenceZipSha256": "71776a61355a50d7281a01c026f252b028a16505697f9539e403666b6719cd4b",
+  "comments": [
+    "构建试验提交仅在临时检出中使用。先核对公开源码与该检出的差异只涉及说明和历史材料，再与正式运行包校验。",
+    "上传集核验对应公开源码树，工作目录当时仍指向本地运行版，最终交付树另行核验。"
+  ]
+}

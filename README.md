@@ -1,8 +1,12 @@
 # 绽 V9 · 我的组织
 
+[看三段实录和实机截图](delivery/v9-0bba42d6/README.md) · [从旧功能找入口](docs/batch3/maintenance/V9-ORG/legacy.md) · [检查验收结果](docs/batch3/maintenance/V9-ORG/summary.json)
+
 在「对话」页直接找人、发起群聊或组织一次蜂群研讨。单人 BOT 使用独立头像，群聊显示成员组合，蜂群显示蓝色蜂巢。14 位专业成员与 7 项常设职能分开管理。点进话题可以追问、引用、留待办、组队、查用量，也可以把选定文字带到工程工作台。
 
 **这个分支对应本机工程版 `0bba42d6`。** 从 [使用说明](docs/batch3/maintenance/README-project.md) 和 [验收与交接记录](docs/batch3/maintenance/V9-ORG/README.md) 开始。默认停用模型，未连接时可整理本机笔记、组队、对照材料。打开本机推理需要自行准备引擎和明确授权。多席位共享一台本机引擎，按顺序回答。工程派工、独审和主人签收各有单独的权限。
+
+![V9 实机画面，左侧从上到下依次有蜂群、群聊和单人 BOT](delivery/v9-0bba42d6/desktop.png)
 
 ## 从这个分支生成可运行包
 

@@ -1,0 +1,178 @@
+{
+  "case": "feedback",
+  "description": "本机两人回复、反馈、取消队列、占用核对和重启",
+  "runs": [
+    {
+      "phase": "fresh",
+      "width": 390,
+      "passed": true,
+      "posts": [
+        "launch",
+        "dialogue/connection",
+        "dialogue",
+        "dialogue/group",
+        "dialogue",
+        "dialogue/seen",
+        "dialogue/marks",
+        "dialogue/marks",
+        "dialogue/marks",
+        "dialogue/activity",
+        "dialogue/activity",
+        "dialogue/activity",
+        "dialogue/activity",
+        "dialogue/activity",
+        "dialogue/marks",
+        "dialogue/marks",
+        "dialogue",
+        "dialogue/stop",
+        "dialogue/board",
+        "dialogue/board",
+        "dialogue/connection"
+      ],
+      "errors": [],
+      "blocked": [],
+      "shots": [
+        "bound-note",
+        "named-selection",
+        "named-running",
+        "active-members",
+        "unread",
+        "named-results",
+        "from-answer",
+        "followup",
+        "feedback",
+        "contributions",
+        "feedback-list",
+        "stopped",
+        "private-todo",
+        "disabled"
+      ],
+      "launchSeconds": 40.85,
+      "liveDispatch": false,
+      "viewport": [
+        390,
+        844
+      ],
+      "maxOverflow": 0,
+      "activeLinks": true,
+      "named": {
+        "limit": 4,
+        "used": 2,
+        "remaining": 2,
+        "running": 0,
+        "reserved": 0,
+        "answered": 2,
+        "unknown": 0,
+        "prompt": 530,
+        "completion": 23,
+        "threads": 1,
+        "connected": true,
+        "available": true
+      },
+      "namedMs": 594912,
+      "answerMs": [
+        248518,
+        331691
+      ],
+      "stopStates": [
+        "unknown",
+        "cancelled"
+      ],
+      "stopped": {
+        "limit": 4,
+        "used": 3,
+        "remaining": 1,
+        "running": 0,
+        "reserved": 0,
+        "answered": 2,
+        "unknown": 1,
+        "prompt": 530,
+        "completion": 23,
+        "threads": 1,
+        "connected": true,
+        "available": true
+      },
+      "rooms": 2,
+      "turns": 3,
+      "usage": {
+        "limit": 0,
+        "used": 3,
+        "remaining": 0,
+        "running": 0,
+        "reserved": 0,
+        "answered": 2,
+        "unknown": 1,
+        "prompt": 530,
+        "completion": 23,
+        "threads": 1,
+        "connected": false,
+        "available": true
+      },
+      "projects": 0,
+      "exit": 0
+    },
+    {
+      "phase": "restart",
+      "width": 1280,
+      "passed": true,
+      "posts": [
+        "launch",
+        "dialogue/marks",
+        "dialogue/marks"
+      ],
+      "errors": [],
+      "blocked": [],
+      "shots": [
+        "cold-stopped",
+        "cold-marks"
+      ],
+      "launchSeconds": 56.12,
+      "liveDispatch": false,
+      "after_restart": {
+        "limit": 0,
+        "used": 3,
+        "remaining": 0,
+        "running": 0,
+        "reserved": 0,
+        "answered": 2,
+        "unknown": 1,
+        "prompt": 530,
+        "completion": 23,
+        "threads": 1,
+        "connected": false,
+        "available": true
+      },
+      "viewport": [
+        1280,
+        844
+      ],
+      "maxOverflow": 0,
+      "rooms": 2,
+      "turns": 3,
+      "usage": {
+        "limit": 0,
+        "used": 3,
+        "remaining": 0,
+        "running": 0,
+        "reserved": 0,
+        "answered": 2,
+        "unknown": 1,
+        "prompt": 530,
+        "completion": 23,
+        "threads": 1,
+        "connected": false,
+        "available": true
+      },
+      "projects": 0,
+      "exit": 0
+    }
+  ],
+  "passed": true,
+  "package": {
+    "mode": "linux-project-v1",
+    "revision": "0bba42d6ce0a18ebf41da1d11f28815da27478b3",
+    "manifestSha256": "99e325eb03c799a03fc07d5ec98a9f7fbdfdbe6022149845b3669f3a86695a9c",
+    "files": 279
+  },
+  "chromium": "156.0.8078.79"
+}

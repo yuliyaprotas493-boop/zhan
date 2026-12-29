@@ -1,0 +1,93 @@
+{
+  "case": "pending",
+  "description": "读取期间编辑、超长文件保护、撤销清空和筹备草稿续接",
+  "runs": [
+    {
+      "phase": "fresh",
+      "width": 390,
+      "passed": true,
+      "posts": [
+        "launch"
+      ],
+      "errors": [],
+      "blocked": [],
+      "shots": [
+        "kept-390",
+        "resume-writing",
+        "resume-meeting-390"
+      ],
+      "launchSeconds": 7.45,
+      "liveDispatch": false,
+      "viewport": [
+        390,
+        844
+      ],
+      "maxOverflow": 0,
+      "rooms": 0,
+      "turns": 0,
+      "usage": {
+        "limit": 0,
+        "used": 0,
+        "remaining": 0,
+        "running": 0,
+        "reserved": 0,
+        "answered": 0,
+        "unknown": 0,
+        "prompt": 0,
+        "completion": 0,
+        "threads": 1,
+        "connected": false,
+        "available": false
+      },
+      "projects": 0,
+      "exit": 0
+    },
+    {
+      "phase": "restart",
+      "width": 1280,
+      "passed": true,
+      "posts": [
+        "launch"
+      ],
+      "errors": [],
+      "blocked": [],
+      "shots": [
+        "kept-1280",
+        "resume-meeting-1280"
+      ],
+      "launchSeconds": 8.46,
+      "liveDispatch": false,
+      "viewport": [
+        1280,
+        844
+      ],
+      "maxOverflow": 0,
+      "rooms": 0,
+      "turns": 0,
+      "usage": {
+        "limit": 0,
+        "used": 0,
+        "remaining": 0,
+        "running": 0,
+        "reserved": 0,
+        "answered": 0,
+        "unknown": 0,
+        "prompt": 0,
+        "completion": 0,
+        "threads": 1,
+        "connected": false,
+        "available": false
+      },
+      "projects": 0,
+      "exit": 0
+    }
+  ],
+  "passed": true,
+  "package": {
+    "mode": "linux-project-v1",
+    "revision": "0bba42d6ce0a18ebf41da1d11f28815da27478b3",
+    "manifestSha256": "99e325eb03c799a03fc07d5ec98a9f7fbdfdbe6022149845b3669f3a86695a9c",
+    "files": 279
+  },
+  "chromium": "156.0.8078.79"
+}

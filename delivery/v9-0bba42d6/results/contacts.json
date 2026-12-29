@@ -1,0 +1,157 @@
+{
+  "case": "contacts",
+  "description": "七席职责、成员用量、设备读数、触摸与鼠标涂黑、原图保护",
+  "runs": [
+    {
+      "phase": "fresh",
+      "width": 390,
+      "passed": true,
+      "posts": [
+        "launch",
+        "dialogue",
+        "dialogue",
+        "dialogue",
+        "dialogue",
+        "dialogue",
+        "dialogue",
+        "dialogue",
+        "dialogue",
+        "dialogue/activity",
+        "dialogue/activity"
+      ],
+      "errors": [],
+      "blocked": [],
+      "shots": [
+        "contacts-390",
+        "functions-390",
+        "founder-chat",
+        "identity-390",
+        "device-390",
+        "redaction-390"
+      ],
+      "launchSeconds": 6.84,
+      "liveDispatch": false,
+      "viewport": [
+        390,
+        844
+      ],
+      "maxOverflow": 0,
+      "consultations": 7,
+      "deviceFields": [
+        "affinity",
+        "cpu",
+        "current",
+        "memory"
+      ],
+      "redaction": {
+        "original": "2ea4d1feec44f450c26f7cbe9d07c33af2f999a5bd88ce4144ab9d8a703dfdd4",
+        "exported": "0086c5cdfdf4863e795f751a69ef134a986e1d686c7f63105b78b5b06201f7c7",
+        "size": [
+          390,
+          844
+        ],
+        "center": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "outsideUnchanged": true,
+        "posts": 0
+      },
+      "rooms": 7,
+      "turns": 8,
+      "usage": {
+        "limit": 0,
+        "used": 0,
+        "remaining": 0,
+        "running": 0,
+        "reserved": 0,
+        "answered": 0,
+        "unknown": 0,
+        "prompt": 0,
+        "completion": 0,
+        "threads": 1,
+        "connected": false,
+        "available": false
+      },
+      "projects": 0,
+      "exit": 0
+    },
+    {
+      "phase": "restart",
+      "width": 1280,
+      "passed": true,
+      "posts": [
+        "launch",
+        "dialogue/activity",
+        "dialogue/activity"
+      ],
+      "errors": [],
+      "blocked": [],
+      "shots": [
+        "contacts-1280",
+        "functions-1280",
+        "identity-1280",
+        "device-1280",
+        "redaction-1280"
+      ],
+      "launchSeconds": 7.3,
+      "liveDispatch": false,
+      "viewport": [
+        1280,
+        844
+      ],
+      "maxOverflow": 0,
+      "consultations": 7,
+      "deviceFields": [
+        "affinity",
+        "cpu",
+        "current",
+        "memory"
+      ],
+      "redaction": {
+        "original": "076f0ae5cb7ecbce95767fd45a0e34e1062568cc2703d999bdff7b33c77348bc",
+        "exported": "93aee2e236eeecf5c12a6821d3d5df4d800ebba75aa616fa06165f0903ab13fc",
+        "size": [
+          1280,
+          844
+        ],
+        "center": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "outsideUnchanged": true,
+        "posts": 0
+      },
+      "rooms": 7,
+      "turns": 8,
+      "usage": {
+        "limit": 0,
+        "used": 0,
+        "remaining": 0,
+        "running": 0,
+        "reserved": 0,
+        "answered": 0,
+        "unknown": 0,
+        "prompt": 0,
+        "completion": 0,
+        "threads": 1,
+        "connected": false,
+        "available": false
+      },
+      "projects": 0,
+      "exit": 0
+    }
+  ],
+  "passed": true,
+  "package": {
+    "mode": "linux-project-v1",
+    "revision": "0bba42d6ce0a18ebf41da1d11f28815da27478b3",
+    "manifestSha256": "99e325eb03c799a03fc07d5ec98a9f7fbdfdbe6022149845b3669f3a86695a9c",
+    "files": 279
+  },
+  "chromium": "156.0.8078.79"
+}

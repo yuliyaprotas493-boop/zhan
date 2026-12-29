@@ -1,0 +1,104 @@
+{
+  "case": "files",
+  "description": "目录筛选、搜正文、选行、对照、重组群聊和原想法回顾",
+  "runs": [
+    {
+      "phase": "fresh",
+      "width": 320,
+      "passed": true,
+      "posts": [
+        "launch",
+        "dialogue/group",
+        "dialogue",
+        "dialogue/group",
+        "deliberations",
+        "deliberations/events",
+        "deliberations/events",
+        "deliberations/events",
+        "deliberations/events"
+      ],
+      "errors": [],
+      "blocked": [],
+      "shots": [
+        "directory",
+        "files-search",
+        "file-preview",
+        "directory-diff",
+        "regroup",
+        "experience-320"
+      ],
+      "launchSeconds": 4.91,
+      "liveDispatch": false,
+      "viewport": [
+        320,
+        680
+      ],
+      "maxOverflow": 0,
+      "rooms": 2,
+      "turns": 1,
+      "usage": {
+        "limit": 0,
+        "used": 0,
+        "remaining": 0,
+        "running": 0,
+        "reserved": 0,
+        "answered": 0,
+        "unknown": 0,
+        "prompt": 0,
+        "completion": 0,
+        "threads": 1,
+        "connected": false,
+        "available": false
+      },
+      "projects": 0,
+      "exit": 0
+    },
+    {
+      "phase": "restart",
+      "width": 1280,
+      "passed": true,
+      "posts": [
+        "launch"
+      ],
+      "errors": [],
+      "blocked": [],
+      "shots": [
+        "groups-restored",
+        "experience-1280"
+      ],
+      "launchSeconds": 2.76,
+      "liveDispatch": false,
+      "viewport": [
+        1280,
+        844
+      ],
+      "maxOverflow": 0,
+      "rooms": 2,
+      "turns": 1,
+      "usage": {
+        "limit": 0,
+        "used": 0,
+        "remaining": 0,
+        "running": 0,
+        "reserved": 0,
+        "answered": 0,
+        "unknown": 0,
+        "prompt": 0,
+        "completion": 0,
+        "threads": 1,
+        "connected": false,
+        "available": false
+      },
+      "projects": 0,
+      "exit": 0
+    }
+  ],
+  "passed": true,
+  "package": {
+    "mode": "linux-project-v1",
+    "revision": "0bba42d6ce0a18ebf41da1d11f28815da27478b3",
+    "manifestSha256": "99e325eb03c799a03fc07d5ec98a9f7fbdfdbe6022149845b3669f3a86695a9c",
+    "files": 279
+  },
+  "chromium": "156.0.8078.79"
+}
