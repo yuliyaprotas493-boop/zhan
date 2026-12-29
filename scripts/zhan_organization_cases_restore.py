@@ -142,8 +142,9 @@ def updates(ui):
 def guide(ui):
     def trace():
         ui.tap("脉络")
-        ui.p.get_by_text("上下文水位",exact=True).first.click()
         area=ui.p.locator(".room-trace .room-context").first
+        if not area.evaluate("el=>el.open"):
+            area.locator("summary").first.click()
         row=area.locator(".rc-title").first
         if row.get_attribute("aria-expanded")!="true":
             row.click()
@@ -163,6 +164,8 @@ def guide(ui):
         assert meter.get("preferenceUsed") and reply["prompt"]+reply["completion"]<=meter["window"]
         ui.row.setdefault("observations",[]).append(dict(
             prompt=reply["prompt"],completion=reply["completion"],meter=meter))
+        if n==2:
+            ui.row["revisitFreeResource"]=not bool(re.search("买书架|购(买|置)书架|采购书架",reply["text"]))
         ui.shot("answer-"+str(n))
         return meter
 
@@ -212,3 +215,104 @@ def guide(ui):
         expect(ui.log.locator(".room-answer")).to_have_count(2)
     usage=ui.record_usage("settled")
     assert usage["answered"]==usage["used"]==2 and not usage["reserved"] and not usage["unknown"]
+
+
+def delivery(ui):
+    first="小区共享书架，周六到货，接收人小安"
+    second="第二批书架，先核对楼层"
+    ui.start_chat()
+    if not ui.fresh:
+        expect(ui.log).to_contain_text(second,timeout=20000)
+        assert ui.api("dialogue")["rooms"][0]["revision"]==2
+        ui.shot("after-restart")
+        return
+
+    pattern=ui.origin+"/api/stage-e/dialogue/request/*"
+    checks=[]
+    def disconnect(route):
+        assert route.request.method=="GET"
+        checks.append(route.request.url.rsplit("/",1)[-1])
+        route.abort()
+    def write(text):
+        ui.inp.fill(text)
+        ui.tap("存为本机笔记")
+        expect(ui.btn("取回草稿")).to_be_visible(timeout=25000)
+    def entries():
+        ui.tap("历史")
+        box=ui.dialog.locator(".org-delivery")
+        box.locator("summary").click()
+        return box
+    def copies(text):
+        expect(ui.log.get_by_text(text,exact=True)).to_have_count(1,timeout=20000)
+    ui.ctx.route(pattern,disconnect)
+    write(first)
+    assert "dialogue" not in ui.row["posts"]
+    box=entries()
+    expect(box).to_contain_text("等待投递")
+    ui.shot("queued")
+    # The only durable ticket is encrypted; no draft body may leak to Web Storage.
+    proof=ui.p.evaluate("""async text=>{
+      const db=await new Promise((ok,no)=>{const q=indexedDB.open("zhan.v9.delivery.v1");
+        q.onsuccess=()=>ok(q.result);q.onerror=no;});
+      const rows=await new Promise((ok,no)=>{const q=db.transaction("messages").objectStore("messages").getAll();
+        q.onsuccess=()=>ok(q.result);q.onerror=no;});
+      db.close();
+      return rows.length===1 && rows[0].encrypted instanceof ArrayBuffer &&
+        !new TextDecoder().decode(rows[0].encrypted).includes(text) &&
+        !JSON.stringify([localStorage,sessionStorage,rows]).includes(text);
+    }""",first)
+    assert proof
+    ui.row["encryptedTicket"]=True
+    # The browser survives a reload. Two readers race for the same ticket.
+    ui.p.reload(wait_until="commit")
+    ui.btn("和Muse对话").wait_for()
+    if ui.width<880:
+        ui.tap("和Muse对话")
+    sibling=ui.ctx.new_page()
+    try:
+        sibling.goto(ui.p.url,wait_until="commit")
+        sibling.get_by_role("button",name="和Muse对话",exact=True).first.wait_for()
+        ui.ctx.unroute(pattern)
+        sibling.bring_to_front()
+        expect(sibling.get_by_role("button",name="和Muse对话",exact=True).first).to_contain_text(
+            "本机笔记",timeout=70000)
+    finally:
+        sibling.close()
+        ui.p.bring_to_front()
+    copies(first)
+    assert ui.row["posts"].count("dialogue")==1
+    box=entries()
+    expect(box).to_contain_text("已送达",timeout=30000)
+    ui.shot("delivered")
+    ui.tap("返回",ui.dialog)
+    before=len(checks)
+    ui.ctx.route(pattern,disconnect)
+    write(second)
+    expect(ui.btn("重新排队")).to_be_visible(timeout=80000)
+    assert len(checks)-before==4 and len(set(checks[before:]))==1
+    assert ui.row["posts"].count("dialogue")==1
+    ui.shot("stopped")
+    ui.ctx.unroute(pattern)
+    ui.tap("重新排队")
+    expect(ui.inp).to_have_value("",timeout=20000)
+    copies(second)
+    assert ui.row["posts"].count("dialogue")==2
+    assert ui.api("dialogue")["rooms"][0]["revision"]==2
+    ui.row["recoveredPosts"]=2
+    ui.row["stoppedAfter"]=len(checks)-before
+    ui.shot("retried")
+
+
+def evidence(ui):
+    ui.tap("菜单与对话")
+    ui.aside.get_by_role("searchbox",name="搜索工作台").fill("旧版目标")
+    ui.aside.locator("[data-result]").filter(has_text="旧版目标与独审").first.click()
+    area=ui.p.get_by_role("region",name="旧版目标与独审")
+    ui.tap("旧版目标与独审",area)
+    expect(area).to_contain_text("Orca 离线记录", timeout=20000)
+    expect(area).to_contain_text("前置步骤 1")
+    expect(area).to_contain_text("已调度 0 次")
+    expect(area.locator("ol>li")).to_have_count(2)
+    expect(area.locator("details")).to_have_count(0)
+    assert ui.row["posts"].count("dialogue/evidence")==1
+    ui.shot("steps")

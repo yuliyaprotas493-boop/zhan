@@ -25,6 +25,8 @@ CASES = {
     "members": "真实成员的工作偏好、私有笔记、版本恢复、定时例程与重启",
     "guide": "本机模型、成员偏好、话题水位、审批和自动摘录、撤回与重启",
     "inboxes": "同区文件原件、本人取回、逐成员转交、重启及逐字节核对",
+    "delivery": "发件箱连接中断、跨窗口接管、单次补投、死信取回及重启回读",
+    "evidence": "隔离导出的旧版目标、步骤依赖与真实未审状态",
     "updates": "两个对话窗口共享事件更新，服务重启后保留真实记录",
     "offline": "组织名册、笔记、草稿隔离、送达前后中断核对和重启恢复",
     "contacts": "七席职责、成员用量、设备读数、触摸与鼠标涂黑、原图保护",
@@ -57,8 +59,12 @@ def options():
     parser.add_argument("--width", type=int, default=390)
     parser.add_argument("--case", choices=CASES, required=True)
     parser.add_argument("--engine", type=Path)
+    parser.add_argument("--legacy-source", type=Path,help="仅用本次测试自建的脱敏旧版投影目录")
+    parser.add_argument("--orca-evidence-sha256")
     parser.add_argument("--threads",type=int,choices=(1,2,4),default=1,help="journey 案例的本机推理线程")
     args = parser.parse_args()
+    if args.case=="evidence" and not (args.legacy_source and re.fullmatch("[0-9a-f]{64}",args.orca_evidence_sha256 or "")):
+        parser.error("请提供本次自建的隔离目标副本目录和原始摘要。")
     if (args.case in MODEL_CASES) != bool(args.engine):
         parser.error("仅 feedback、guide 和 journey 必须指定 --engine。")
     if args.threads!=1 and args.case!="journey":
@@ -69,12 +75,16 @@ def options():
 
 
 @contextmanager
-def launch(app, home, env, engine, row):
+def launch(app, home, env, engine, row, source=None, pin=None):
     """Keep the one-use handoff in memory and drain no raw child logs into the report."""
     master, slave = pty.openpty()
     started = time.monotonic()
     try:
         args = [app, "start", "--link"]
+        if source:
+            args += ["--legacy-source", source.resolve(strict=True)]
+        if pin:
+            args += ["--orca-evidence-sha256",pin]
         if engine:
             args += ["--chat-engine", engine]
         with os.fdopen(slave, "wb") as terminal:
@@ -120,6 +130,8 @@ class Controls:
         if case in ("members","guide"):
             self.allowed.update(("dialogue/preferences", "dialogue/routines"))
         self.allowed.add("dialogue/context")  # 进入「待我定」时读取候选，不代表批准
+        if case=="evidence":
+            self.allowed.add("dialogue/evidence")
         if case=="inboxes":
             self.allowed.add("dialogue/transfers")
         if case in MODEL_CASES:
@@ -244,7 +256,7 @@ def run_case(browser, args, home, env, row, case):
     width = row["width"]
     dest = args.output / row["phase"]
     dest.mkdir(mode=0o700)
-    with launch(args.app, home, env, args.engine, row) as url:
+    with launch(args.app, home, env, args.engine, row, args.legacy_source, args.orca_evidence_sha256) as url:
         ctx = browser.new_context(service_workers="block", locale="zh-CN", timezone_id="Asia/Shanghai",
                                   viewport=dict(width=width, height=844 if width >= 390 else 680),
                                   is_mobile=width < 880, has_touch=width < 880)
@@ -271,9 +283,9 @@ def exercise(args, result):
     from zhan_organization_cases import board, receipts, departments, quoting, teamwork, todos
     from zhan_organization_cases_tools import contacts, writing, files
     from zhan_organization_cases_model import feedback, journey
-    from zhan_organization_cases_restore import members, inboxes, updates, guide
+    from zhan_organization_cases_restore import members, inboxes, updates, guide, delivery, evidence
 
-    case = {f.__name__: f for f in (members, inboxes, updates, guide, offline, contacts, writing, files, manage, navigation,
+    case = {f.__name__: f for f in (members, inboxes, updates, guide, delivery, evidence, offline, contacts, writing, files, manage, navigation,
                                   branches, pending, board, receipts, feedback, journey, departments, quoting, teamwork, todos)}[args.case]
     args.app = args.app.resolve(strict=True)
     assert args.app.name == "start.py" and args.app.is_file()

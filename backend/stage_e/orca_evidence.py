@@ -58,7 +58,7 @@ def project(data, at, selected=None):
              and isinstance(data["steps"],list) and 0 < len(data["steps"]) <= 256
              and isinstance(data["files"],list) and len(data["files"]) <= 16)
     result = {k:data[k] for k in ("at","expires","phase","planRevision","dispatchCount")}
-    steps, files = [], []
+    steps, files, deliveries = [], [], set()
     for i, step in enumerate(data["steps"]):
         _require(step["action"] in _ACTIONS.get(step["seat"],()) and step["state"] in _STATES and _count(step["revision"])
                  and _count(step["repairs"]) and isinstance(step["depends"],list) and len(step["depends"]) < len(data["steps"])
@@ -76,6 +76,18 @@ def project(data, at, selected=None):
                        ("method","reviewer","decision","revision","outputDigest","evidenceDigest")})
         else:
             _require(review is None and data["phase"] not in ("waiting_user_acceptance","user_accepted","completed"))
+        if "delivery" in step:
+            d = step["delivery"]
+            _require(step["state"] == "accepted" and _digest(d["deliveryId"])
+                     and d["deliveryId"] not in deliveries and len(deliveries) < 4
+                     and _digest(d["patchSha256"]) and d["outputDigest"] == row["outputDigest"]
+                     and _count(d["revision"]) and d["revision"] == row["revision"]
+                     and _count(d["filesVerified"]) and 1 <= d["filesVerified"] <= 32
+                     and re.fullmatch("[a-f0-9]{40}|[a-f0-9]{64}",d["baseCommit"])
+                     and d["phase"] in ("absent","creating","candidate","changed","cleanup"))
+            deliveries.add(d["deliveryId"])
+            row["delivery"] = {k:d[k] for k in
+                ("phase","revision","baseCommit","deliveryId","patchSha256","outputDigest","filesVerified")}
         steps.append(row)
     # Never show an accepted descendant of an unconfirmed or cyclic dependency.
     completed = set()

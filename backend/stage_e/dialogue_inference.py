@@ -45,6 +45,9 @@ def _request(fingerprint, bot, text, history, context, assignment="", *, meter=N
     if assignment and assignment not in SPECIALTIES.values() and assignment != LEAD:
         raise ValueError("invalid discussion duty")
     system = _SYSTEM
+    if history or excerpt or preference or document:
+        system += ("最后一项是用户本次提问，以其中的事实和要求为准。"
+                   "先前的建议已不适用时重新判断，别照搬。已经免费提供的资源不必再购买。")
     if assignment:
         system += "这次的专责是" + assignment + "遵守用户的具体要求。"
     limit = length_limit(text)
@@ -66,7 +69,11 @@ def _request(fingerprint, bot, text, history, context, assignment="", *, meter=N
             system += "不复述他人数字。先说取舍，再以“最终方案：”列一份分项清单，逐项核对余额。"
 
     def build():
-        user = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+        # Keep the current instruction last even when optional history, an excerpt or a
+        # preference is added. Nothing user-authored is promoted to the system role.
+        ordered = data.copy()
+        ordered["用户本次提问"] = ordered.pop("用户本次提问")
+        user = json.dumps(ordered, ensure_ascii=False, separators=(",", ":"))
         user = user.replace("<|", r"\u003c|").replace("|>", r"|\u003e")
         return local.request(system, user, _SCHEMA, _OUTPUT, engine=fingerprint)
 

@@ -21,6 +21,23 @@ class DialogueInference(TestCase):
     def call(self, **kw):
         return answer("test-root", **{**self.args, **kw})
 
+    def test_current_user_text_after_optional_memory(self):
+        from .dialogue_inference import _request
+        prior="先买设备。"
+        question="设备已免费借到，剩下时间怎么用？"
+        excerpt=dict(rounds=[dict(turn=1, lines=[dict(name="甲",text=prior,clipped=False)])])
+        meter={}
+        reply=_request(local.FINGERPRINT,self.args["bot"],question,
+                       [dict(name="甲",text=prior,turn=1)],"",preference="简短些。",excerpt=excerpt,meter=meter)
+        system,user=reply["prompt"].split("<|im_start|>user\n")
+        self.assertNotIn(prior,system)
+        self.assertNotIn(question,system)
+        self.assertNotIn("简短些",system)
+        self.assertTrue(meter["preferenceUsed"] and meter["excerptUsed"])
+        self.assertEqual(user.count(prior),1)
+        data=json.loads(user.split("<|im_end|>")[0])
+        self.assertEqual(list(data.items())[-1],("用户本次提问",question))
+
     def test_attributed_recent_turns_and_meter(self):
         history = [dict(name="旧", text="过早的消息")] + [
             dict(name=f"甲{i}", text=f"正文{i}" + "账"*280, private="secret") for i in range(9)]

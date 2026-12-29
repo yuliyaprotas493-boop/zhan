@@ -1,5 +1,5 @@
 import {useEffect,useState} from "react";
-import {actions,parseEvidence,phases,seats,states,verifyFile} from "./orcaEvidence";
+import {actions,parseEvidence,phases,seats,states,treePhases,verifyFile} from "./orcaEvidence";
 import "./styles/orca-evidence.css";
 
 function Media({file}:{file:Blob}) {
@@ -68,6 +68,13 @@ export function OrcaEvidence({read}:{read:Reader}) {
             <p>原记录通过，绑定本步骤第 {step.revision} 版。仅供核对，未重新签署。</p>
             <p>成果 SHA-256　<code>{step.outputDigest}</code></p>
             <p>审核依据 SHA-256　<code>{step.review.evidenceDigest}</code></p>
+          </details>}
+          {step.delivery && <details>
+            <summary>补丁交付 · {step.delivery.filesVerified} 个文件 · {treePhases[step.delivery.phase]}</summary>
+            <p>原版已验证补丁可应用。导出时只读核对交付文件和工作树记录，未检查 Git 暂存区，未运行项目测试或发布。</p>
+            <p>基准提交　<code>{step.delivery.baseCommit}</code></p>
+            <p>补丁 SHA-256　<code>{step.delivery.patchSha256}</code></p>
+            <p>交付回执　<code>{step.delivery.deliveryId}</code></p>
           </details>}
           {data.files.map((file,j)=>file.step===i && <div key={j}>
             <button type="button" className="org-link" disabled={busy} aria-expanded={preview?.index===j}

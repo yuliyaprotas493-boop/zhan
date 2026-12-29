@@ -234,7 +234,7 @@ export function Conversation({m, close}:BookProps) {
           {t.transfer ? <button type="button" className="org-link" onClick={()=>{
             o.setTool({room:room.id,name:"transfers",initial:t.id}); m.forceBookPage(0);
           }}>核对同区文件</button> :
-            t.mode === "note" && <small>{swarm && t.turn===1 ? "研讨计划 · 本条未发送" : "本机笔记 · 未发送"}</small>}
+            t.mode === "note" && <small>{swarm && t.turn===1 ? "研讨计划 · 尚未启动" : "已存本机 · 未发给成员"}</small>}
           <MarkBadge entry={t.marks?.me}/>
         </div>
         {options(t.id,"me",t.turn)}

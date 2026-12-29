@@ -8,11 +8,15 @@ export const actions = {strategy:"策略",communicate:"沟通",plan:"规划",dec
 export const states = {ready:"待执行",ready_finalize:"待收尾",ready_recover:"待恢复",paused:"已暂停",failed:"失败",
   cancelled:"已取消",review_required:"待独审",review_rejected:"未通过",reconciliation_required:"待核对",
   approval_or_ancestor:"等待批准或前置步骤",accepted:"已通过独审",waiting:"等待处理"};
+export const treePhases = {absent:"未见工作树登记",creating:"创建尚未完成",candidate:"已登记候选工作树",
+  changed:"检测到候选文件或目录变动，请保留并核对",cleanup:"回收尚未完成"};
 const types = {png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",pdf:"application/pdf",
   txt:"text/plain",md:"text/plain",markdown:"text/plain"};
 
 type Envelope = {version:1;actionAllowed:false;connected:boolean};
 type Step = {seat:keyof typeof seats;action:keyof typeof actions;state:keyof typeof states;revision:number;
+  delivery?:{deliveryId:string;patchSha256:string;baseCommit:string;revision:number;outputDigest:string;
+    filesVerified:number;phase:keyof typeof treePhases};
   depends:number[];repairs:number;outputDigest?:string;review?:{method:"model"|"operator";reviewer:string;
     decision:string;outputDigest:string;revision:number;evidenceDigest:string}};
 type FileInfo = {kind:keyof typeof types;step:number;revision:number;size:number;sha256:string;outputDigest:string};
@@ -31,6 +35,7 @@ export function parseEvidence(value:unknown) {
   check(digest(v.snapshot) && count(v.at) && count(v.expires) && v.at<=Date.now() && Date.now()<v.expires &&
     count(v.planRevision) && v.planRevision>0 && count(v.dispatchCount) && Object.hasOwn(phases,v.phase) &&
     Array.isArray(v.steps) && v.steps.length && v.steps.length<=256 && Array.isArray(v.files) && v.files.length<=16);
+  const receipts=new Set<string>();
   v.steps.forEach((s,i)=>{
     check(s && Object.hasOwn(seats,s.seat) && Object.hasOwn(actions,s.action) && Object.hasOwn(states,s.state) &&
       count(s.revision) && count(s.repairs) && Array.isArray(s.depends) &&
@@ -40,6 +45,14 @@ export function parseEvidence(value:unknown) {
       r.outputDigest===s.outputDigest && r.decision==="approve" && digest(r.evidenceDigest) &&
       (r.method==="model" || r.method==="operator"));
     else check(!r && ["ready","waiting","blocked"].includes(v.phase));
+    const d=s.delivery;
+    if (d) {
+      check(r && d.outputDigest===s.outputDigest && d.revision===s.revision && digest(d.deliveryId) &&
+        digest(d.patchSha256) && typeof d.baseCommit==="string" && /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(d.baseCommit) &&
+        count(d.filesVerified) && d.filesVerified>=1 && d.filesVerified<=32 && !receipts.has(d.deliveryId) &&
+        receipts.size<4 && Object.hasOwn(treePhases,d.phase));
+      receipts.add(d.deliveryId);
+    }
   });
   for (const f of v.files) {
     const step=v.steps[f.step];

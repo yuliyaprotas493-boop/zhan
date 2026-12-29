@@ -18,7 +18,7 @@ const range = (box:string) => IDBKeyRange.bound(box+".", box+".\uffff");
 const stamp = () => crypto.randomUUID();
 
 export const phaseText:Record<Phase,string> = {
-  queued:"等待投递", sending:"正在投递", delivered:"已送达", failed:"送达待核", dead:"已停止尝试"
+  queued:"等待投递", sending:"正在投递", delivered:"已送达本机", failed:"送达待核", dead:"已停止尝试"
 };
 export const phaseNote:Record<Phase,string> = {
   queued:"已加密保存在此浏览器，恢复连接后按顺序投递。",

@@ -6,6 +6,7 @@ import { moment, showMember } from "./OrganizationHome";
 import { safeCopyText } from "./storage";
 import { MaterialCompare } from "./MaterialCompare";
 import { RoomTemplates } from "./RoomTemplates";
+import { MemberAudit } from "./MemberAudit.tsx";
 import { elapsedLabel, RoomActivity } from "./RoomActivity";
 import { RoomFiles } from "./RoomFiles";
 import { RoomTransfers } from "./RoomTransfers.tsx";
@@ -242,6 +243,7 @@ export function TracePage({m,close}:BookProps) {
   if (o.tool?.name === "device") return <RoomDevice read={o.device} sources={m.personalSpace ? o.sources : undefined} back={()=>o.setTool(undefined)}/>;
   if (o.tool?.name === "marks") return <RoomMarks m={m} key={o.tool.actor}/>;
   if (o.tool?.name === "activity") return <RoomActivity key={o.tool.actor} bots={o.bots} actor={o.tool.actor} request={o.activity}
+    timeline={m.personalSpace ? <MemberAudit m={m} actor={o.tool.actor}/> : undefined}
     funding={m.personalSpace ? o.funding : undefined}
     sources={m.personalSpace ? o.sources : undefined}
     back={() => o.setTool(undefined)} jump={(id,turn) => {if (o.jump(id,turn)) m.forceBookPage(1);}}/>;

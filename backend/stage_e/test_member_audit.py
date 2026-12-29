@@ -1,0 +1,216 @@
+"""Owner-scoped, disposable databases. No real model, external channel or credentials."""
+from base64 import b64encode
+from hashlib import sha256
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+from unittest.mock import patch
+from uuid import uuid4
+
+from batch2_protocol import digest
+from . import channel_desk, dialogue, dialogue_store as store, member_audit as audit, personal_space
+from . import dialogue_inference, offline_inference, room_handoffs
+from .project_routes import dispatch
+from .roster import bot_id
+from .routes import PREFIX
+
+_PRIVATE = "私密内容不可外露"
+
+
+def uid():
+    return str(uuid4())
+
+
+class Audit(TestCase):
+    def setUp(self):
+        self.home=Path(self.enterContext(TemporaryDirectory()))
+        self.host=personal_space.open_space(self.home,create=True)
+        self.enterContext(dialogue.opened(self.host))
+        self.service=self.host.dialogue
+        self.service.start()
+        self.a,self.b=bot_id("muse"),bot_id("hubu")
+        self.room=uid()
+        self.group=dict(kind="group",title=_PRIVATE,people=[self.a,self.b],room=self.room)
+
+    def call(self, path, body, want=200):
+        status,data,kind=dispatch(self.host,PREFIX+"/dialogue"+path,body)
+        self.assertEqual((status,kind),(want,"json"),data.get("error"))
+        return data
+
+    def page(self, **body):
+        result=self.call("/audit",body)
+        self.assertIs(result["actionAllowed"],False)
+        self.assertFalse(result["partial"])
+        for private in (_PRIVATE, str(self.home), "Bearer ", "example.invalid", "doc:"):
+            self.assertNotIn(private,str(result))
+        return result
+
+    def rows(self,**body):
+        return self.page(**body)["rows"]
+
+    def note(self):
+        self.call("",dict(self.group,text=_PRIVATE+" /home/private Bearer abc",mode="note",requestId=uid(),
+                          revision=0,quote=None,to=None))
+
+    def test_empty_missing_tables_rejected_filters_and_revocation(self):
+        self.assertEqual(self.rows(),[])
+        self.note()
+        self.assertEqual(self.rows(),[])
+        for invalid in [None,["all"],dict(kind="raw"),dict(actor="/private/x"),dict(before=[1,True,2]),
+                        dict(before=1),dict(approve=True),dict(start=-1),dict(start=10,end=10)]:
+            self.call("/audit",invalid,409)
+        with self.host.deliberations._db() as db:
+            self.assertFalse(db.execute("SELECT 1 FROM sqlite_master WHERE name='member_audit_log'").fetchone())
+        with patch.object(self.host,"personal_space",False):
+            self.call("/audit",{},403)
+        (self.home/"desk"/"DELIBERATIONS_REVOKED").touch()
+        self.call("/audit",{},403)
+
+    def test_connection_decisions_and_transaction_rollback(self):
+        self.service.available="测试"
+        self.service.ceiling=8
+        self.service.fingerprint="fixture"
+        allow=dict(model="测试",limit=3,threads=1,revision=self.service.revision)
+        self.call("/connection",dict(allow,limit=9),409)
+        self.assertEqual(self.rows(kind="authorization"),[])
+        with patch.object(dialogue,"verify",return_value={"fingerprint":"fixture"}):
+            self.call("/connection",allow)
+        self.call("/connection",allow,409)
+        self.call("/connection",dict(allow,limit=0,revision=self.service.revision))
+        with self.assertRaises(ValueError):
+            with self.host.deliberations._db(write=True) as db:
+                audit.record_connection(db,5,2,0,0)
+                raise ValueError("rollback")
+        events=self.rows(kind="authorization")
+        self.assertEqual([r["title"] for r in events],["停止本机模型回复授权","授权本机模型回复"])
+        self.assertIn("3 次",events[-1]["detail"])
+        self.assertEqual(self.rows(actor=self.a),[])
+        self.assertIsNone(self.service.thread)
+
+    def test_preference_versions_restore_and_scoped_documents(self):
+        self.note()
+        for field,route,scope in [("note","/preferences",dict(actor=self.a)),
+                                  ("instruction","/preferences",dict(actor=self.b)),
+                                  ("MEMORY.md","/documents",dict(actor=self.a,room=self.room,document="MEMORY.md")),
+                                  ("SOUL.md","/documents",dict(actor=self.b,room=self.room,document="SOUL.md"))]:
+            view=self.call(route,scope)
+            for change in [dict(field=field,text=_PRIVATE),dict(field=field,text=""),dict(restore=1)]:
+                body=dict(scope,version=view["stamp"],requestId=uid(),change=change)
+                view=self.call(route,body)
+                self.call(route,body)
+        self.assertEqual(len(self.rows(kind="memory")),12)
+        for member in (self.a,self.b):
+            rows=self.rows(actor=member)
+            self.assertEqual(len(rows),6)
+            self.assertEqual(sum(r["room"]==self.room for r in rows),3)
+            self.assertEqual(sum("取自版本 1" in r["detail"] for r in rows),2)
+            self.assertTrue(all(r["actor"]==member and r["source"]=="journal" for r in rows))
+
+    def test_room_changes_context_and_tasks(self):
+        self.note()
+        for n,change in enumerate([dict(type="memory",text=_PRIVATE),
+            dict(type="todo",text=_PRIVATE,person=self.a,source=None),dict(type="lead",person=self.b)]):
+            self.call("/board",dict(room=self.room,revision=1,boardVersion=n,requestId=uid(),change=change))
+        self.call("/context",dict(op="policy",room=self.room,revision=1,session=self.service.revision,
+                                 n=0,job=0,auto=True,threshold=61))
+        self.assertIn("61%",self.rows(kind="context")[0]["detail"])
+        self.assertEqual(len(self.rows(actor=self.a)),2)
+        self.assertEqual(self.rows(actor=self.b)[0]["others"],[self.a])
+        self.assertEqual(self.rows(kind="memory")[0]["title"],"更新话题约定")
+
+    def test_real_experience_chain_and_legacy_scope(self):
+        book=self.host.deliberations
+        topic=book.record("",dict(requestId=uid(),text=_PRIVATE,hidePreview=True))["id"]
+        changes=[dict(kind="option",option=_PRIVATE),dict(kind="choose",option=_PRIVATE),
+                 dict(kind="outcome",text=_PRIVATE,impact="confirmed"),
+                 dict(kind="remember",outcomeRevision=4,trigger=_PRIVATE),
+                 dict(kind="forget",outcomeRevision=4)]
+        for n,change in enumerate(changes,1):
+            book.record(topic,dict(change,expectedRevision=n,requestId=uid()))
+        rows=self.rows(kind="memory")
+        self.assertEqual(len(rows),4)
+        self.assertTrue(all(r["topic"]==topic for r in rows))
+        self.assertEqual(self.rows(actor=self.a),[])
+        root=Path(self.enterContext(TemporaryDirectory()))
+        self.host.workbench.legacy_source=root
+        scope=channel_desk._scope(root,book)
+        with book._db(write=True) as db:
+            for kind,choice in [("approval","approve"),("failed","resume")]:
+                issue=dict(id=uid(),kind=kind,title=_PRIVATE,actions=[choice])
+                channel_desk._record(db,scope,[issue],dict(id=issue["id"],choice=choice,note=_PRIVATE))
+        self.assertEqual(len(self.rows(kind="channel")),2)
+        self.host.workbench.legacy_source=Path(self.enterContext(TemporaryDirectory()))
+        self.assertEqual(self.rows(kind="channel"),[])
+        self.host.workbench.legacy_source=None
+        self.assertFalse(self.page(kind="channel")["legacy"])
+
+    def test_rolling_snapshot_is_not_an_append_log(self):
+        read=lambda: self.call("/routines",dict(actor=self.a))["items"]["todos"]["stamp"]
+        save=dict(actor=self.a,kind="todos",action="save",schedule=dict(type="interval",hours=2),
+                  stamp=read(),requestId=uid())
+        self.call("/routines",save)
+        self.call("/routines",save)
+        self.call("/routines",dict(actor=self.a,kind="todos",action="run",stamp=read(),requestId=uid()))
+        rows=self.rows(kind="routine")
+        self.assertEqual([r["source"] for r in rows],["snapshot","journal"])
+        self.assertEqual(self.rows(actor=self.b),[])
+
+    def test_52_simultaneous_events_and_exclusive_day_end(self):
+        with self.host.deliberations._db(write=True) as db:
+            for n in range(52):
+                audit.record_routine(db,self.a,"review","save",n+1,500)
+            audit.record_routine(db,self.b,"lead","pause",1,501)
+        before=None
+        rows=[]
+        while True:
+            page=self.page(actor=self.a,start=500,end=501,**({"before":before} if before else {}))
+            rows.extend(page["rows"])
+            before=page["next"]
+            if before is None:
+                break
+        self.assertEqual(len(rows),52)
+        self.assertEqual(len({tuple(r["cursor"]) for r in rows}),52)
+        self.assertEqual(rows,sorted(rows,key=lambda r:r["cursor"],reverse=True))
+        self.assertEqual(len(self.rows(start=501,end=502)),1)
+
+    def test_real_reservations_and_only_verified_handoffs(self):
+        # Controlled test reply rows through the real prompt builder, no inference.
+        key,connection=uid(),uid()
+        body=dict(self.group,requestId=key,revision=0,connection=connection,mode="relay",text=_PRIVATE,to=None,quote=None)
+        profiles=self.service.profiles()
+        with self.host.deliberations._db(write=True) as db:
+            store.append(db,body,profiles,dict(model="测试",remaining=2,revision=connection),dialogue.describe)
+            for actor in (self.a,self.b):
+                person=profiles[actor]
+                args=dialogue._context(db,self.room,key,1,person,personal=True)
+                meter={}
+                req=dialogue_inference._request(offline_inference.FINGERPRINT,person,meter=meter,**args)
+                result=dict(text=_PRIVATE,prompt=20,completion=10,contextMeter=meter,request=digest(req))
+                stamp=room_handoffs.receipt(req,args["history"],person)
+                if stamp:
+                    result.update(handoff=stamp)
+                db.execute("UPDATE dialogue_work SET status='answered',result=?,finished=? WHERE actor=?",
+                           (store.encode(result),store.now(),actor))
+        self.assertEqual(len(self.rows(kind="work")),4)
+        self.assertEqual(len(self.rows(actor=self.a)),3)
+        self.assertEqual(self.rows(kind="handoff")[0]["others"],[self.a])
+        with self.host.deliberations._db(write=True) as db:
+            db.execute("UPDATE dialogue_work SET result=json_set(result,'$.request','invalid') WHERE actor=?",(self.b,))
+        bad=self.call("/audit",dict(kind="handoff"))
+        self.assertTrue(bad["partial"])
+        self.assertEqual(bad["rows"],[])
+
+    def test_file_receipt_no_names_or_content(self):
+        content=_PRIVATE.encode()
+        file=dict(name="example.invalid.txt",size=len(content),bytes=b64encode(content).decode(),
+                  sha256=sha256(content).hexdigest())
+        key=uid()
+        self.call("/transfers",dict(self.group,op="send",file=file,requestId=key,
+                                    session=self.service.revision,to=[self.a],revision=0))
+        fetch=dict(room=self.room,op="fetch",actor=self.a,id=key,sha256=file["sha256"])
+        proof=self.call("/transfers",fetch)["proof"]
+        self.call("/transfers",dict(fetch,op="confirm",proof=proof))
+        rows=self.rows(kind="handoff")
+        self.assertEqual(len(rows),2)
+        for private in [file["sha256"],file["bytes"],proof,key]:
+            self.assertNotIn(private,str(rows))

@@ -10,7 +10,7 @@ async function reject(fn:()=>unknown) {
   throw Error("错误的导出记录应拒绝");
 }
 for (const update of [{actionAllowed:true},{expires:now},{steps:[{...step,state:"accepted"}]},
-  {phase:"user_accepted"},{files:[{step:0}]},{steps:[{...step,depends:[0]}]}]) {
+  {steps:[{...step,delivery:{}}]}, {phase:"user_accepted"},{files:[{step:0}]},{steps:[{...step,depends:[0]}]}]) {
   await reject(()=>parseEvidence({...data,...update}));
 }
 const raw=new TextEncoder().encode("正文\n<em>测试</em>");

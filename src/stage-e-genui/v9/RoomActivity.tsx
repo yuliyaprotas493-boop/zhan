@@ -6,6 +6,7 @@ import { FundingView } from "./FundingView.tsx";
 import { SourceWatch } from "./SourceWatch.tsx";
 
 type Props = {
+  timeline?:React.ReactNode;
   funding?:(body?:unknown)=>Promise<unknown>;
   sources?:(body?:unknown)=>Promise<unknown>;
   request:(body?:unknown)=>Promise<unknown>; bots:Member[]; actor?:string;
@@ -108,7 +109,7 @@ export async function memberUsage(actor:string,request:Props["request"]) {
   return read(await request(period({...initial,actor}))).summary;
 }
 
-export function RoomActivity({request,bots,back,jump,actor,funding,sources}:Props) {
+export function RoomActivity({request,bots,back,jump,actor,funding,sources,timeline}:Props) {
   const [filters, set] = useState({...initial,actor:actor??""});
   const [returnTo, remember] = useState<Filter>();
   const [page, show] = useState<Page>();
@@ -161,6 +162,7 @@ export function RoomActivity({request,bots,back,jump,actor,funding,sources}:Prop
   return <section className="room-paper room-activity" aria-label="活动与用量">
     <div className="ra-scroll">
       <h3>活动与用量</h3>
+      {timeline}
       {funding && !actor && <FundingView read={funding}/>}
       {sources && !actor && <SourceWatch read={sources} show="search"/>}
       <div className="ra-filters">
