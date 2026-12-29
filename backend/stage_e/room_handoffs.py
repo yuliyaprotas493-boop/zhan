@@ -5,6 +5,7 @@ from batch2_protocol import Refusal, digest
 from .dialogue_store import check, identifier, now, quotation
 
 _PAGE = 10
+_SCAN = 40
 _BROKEN = "转交依据与本话题不符，请重新核对原文。"
 
 
@@ -49,7 +50,8 @@ def _confirmed(work, sources, earliest):
             or type(request) is not str or len(request) != 64 or not result.get("text")):
         return None
     meter = result.get("contextMeter")
-    if not isinstance(meter, dict) or meter.get("required") != len(sources):
+    if (not isinstance(meter, dict) or type(meter.get("required")) is not int
+            or meter["required"] != len(sources)):
         return None
     prompt, completion, window = result.get("prompt"), result.get("completion"), meter.get("window")
     if (not all(type(v) is int and v>0 for v in (prompt, completion, window))
@@ -123,12 +125,62 @@ def _round(db, room, row):
     return dict(turn=number, at=at, mode=mode, question=text[:80], clipped=len(text)>80, members=respondents)
 
 
+def _member_turn(db, key, actor):
+    row = db.execute("""SELECT r.id,r.people,t.id,t.turn,t.at,t.mode,t.text,t.quote
+        FROM dialogue_turns t JOIN dialogue_rooms r ON r.id=t.room
+        WHERE t.id=? AND r.kind IN ('group','swarm')
+        AND NOT EXISTS(SELECT 1 FROM dialogue_links l WHERE l.room=r.id)
+        AND (t.mode IN ('relay','brief') OR
+             (t.mode IN ('ask','named','each') AND t.quote IS NOT NULL))""", (key,)).fetchone()
+    if not row or actor not in (people := loads(row[1])):
+        return {}
+    room = row[0]
+    event = _round(db, room, row[2:])
+    # Verify the complete receipt first. Only then project this member's edges.
+    targets = {}
+    for p in event["members"]:
+        check(p["actor"] in people and all(l["actor"] in people for l in p["links"]), _BROKEN)
+        links = [{k:l[k] for k in ("turn","actor","name","at")} for l in p["links"]
+                 if actor in (l["actor"], p["actor"])]
+        if links:
+            targets[p["actor"]] = dict(room=room, turn=event["turn"], started=event["at"], links=links,
+                                       **{k:p[k] for k in ("actor","name","state","at","received")})
+    return targets
+
+
+def _member(service, actor, before):
+    book = service.check()
+    check(isinstance(actor,str) and actor in service.profiles())
+    rows, cursor, turns = [], None, {}
+    with book._db() as db:
+        # Bound the primary-key scan *before* filtering. A sparse page can be
+        # empty with a cursor. Keep all sources of the same recipient together.
+        jobs = db.execute("""SELECT job,turn,actor FROM dialogue_work
+            WHERE job<? ORDER BY job DESC LIMIT ?""", (before,_SCAN+1)).fetchall()
+        for i,(job,key,target) in enumerate(jobs):
+            if i == _SCAN or len(rows) == _PAGE:
+                cursor = jobs[i-1][0]
+                break
+            if key not in turns:
+                turns[key] = _member_turn(db, key, actor)
+            if target in turns[key]:
+                rows.append(dict(job=job, **turns[key][target]))
+    if service.check() is not book or getattr(service.host, "personal_space", False) is not True:
+        raise Refusal("DISCUSSION_GRANT_REVOKED")
+    return dict(version=1, actionAllowed=False, actor=actor, rows=rows, next=cursor)
+
+
 def handle(service, body):
     if getattr(service.host, "personal_space", False) is not True:
         raise Refusal("PERSONAL_SPACE_REQUIRED")
-    check(isinstance(body,dict) and set(body) <= {"room","before"} and identifier(body.get("room")))
-    room, before = body["room"], body.get("before",2**53-1)
+    check(isinstance(body,dict))
+    before = body.get("before",2**53-1)
     check(type(before) is int and 0 < before < 2**53)
+    if "actor" in body:
+        check(set(body) <= {"actor","before"})
+        return _member(service, body["actor"], before)
+    check(set(body) <= {"room","before"} and identifier(body.get("room")))
+    room = body["room"]
     with service.check()._db() as db:
         check(db.execute("""SELECT 1 FROM dialogue_rooms r WHERE r.id=? AND r.kind IN ('group','swarm')
             AND NOT EXISTS(SELECT 1 FROM dialogue_links l WHERE l.room=r.id)""",(room,)).fetchone(),

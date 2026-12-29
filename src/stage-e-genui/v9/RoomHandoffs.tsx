@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { MuseV9Model } from "./shellModel";
 import type { Quote, Room } from "./conversationClient";
-import { confirmed, destination, draftFor, handoffOrder, readHandoffs, recipients,
-  type Exchange, type HandoffPage } from "./roomHandoffs.ts";
+import { confirmed, destination, draftFor, handoffName, handoffOrder, handoffTitle, readHandoffs, readMemberHandoffs, recipients,
+  type Exchange, type HandoffPage, type MemberPage } from "./roomHandoffs.ts";
 import "./styles/room-handoffs.css";
 
 type Props={m:MuseV9Model};
@@ -73,46 +73,82 @@ function Round({row,jump,people}:{row:Exchange; jump:(turn:number)=>void; people
   </details>;
 }
 
-function History({m,room}:Props & {room:Room}) {
+function MemberRows({m,data,jump}:Props & {data:MemberPage; jump:(room:string,turn:number)=>void}) {
+  const o=m.org;
+  return <>
+    <p>仅看我发起的本机群聊和蜂群。完整意见进入本机调用并取得回复，才算已核对。</p>
+    {data.rows.map(row=>{
+      const room=o.rooms.find(r=>r.id===row.room);
+      if (!room || room.goal!=null || room.kind==="direct" || !room.people.includes(data.actor)) return null;
+      return <div className="rh-destination" key={row.job}>
+        <p><strong><bdi>{handoffTitle(room,data.actor,o.rooms)}</bdi> · 第 {row.turn} 轮</strong>{room.archived && "（已归档）"}</p>
+        <p>{row.actor===data.actor?"转给该成员":"转出该成员的意见"} · {destination(row)}</p>
+        {row.links.map(link=><div className="rh-source" key={link.actor+"-"+link.turn}>
+          <p><bdi>{handoffName(room,link)}</bdi> → <bdi>{handoffName(room,row)}</bdi>{link.at===null && "（尚无完整来源）"}</p>
+          {link.at!==null && link.turn!==row.turn &&
+            <button type="button" onClick={()=>jump(row.room,link.turn)}>看来源 · 第 {link.turn} 轮</button>}
+        </div>)}
+        <p>{date(row.started)} 发起。{row.received!==null && <>{date(row.received)} 开始本机调用，{date(row.at!)} 收到回复。</>}</p>
+        <button type="button" onClick={()=>jump(row.room,row.turn)}>看转交 · 第 {row.turn} 轮</button>
+      </div>;
+    })}
+  </>;
+}
+
+function History({m,room,actor,revision}:Props & {revision?:string} & ({room:Room;actor?:never}|{actor:string;room?:never})) {
   const o=m.org, read=useRef(o.handoffs);
   read.current=o.handoffs;
-  const [data,set]=useState<HandoffPage>();
+  const [result,set]=useState<HandoffPage|MemberPage|Error>();
+  const data=result instanceof Error ? undefined : result;
+  const error=result instanceof Error ? result.message : "";
+  const working=result===undefined;
   const [before,older]=useState<number>();
   const [retry,refresh]=useState(0);
-  const [error,warn]=useState("");
-  const [working,busy]=useState(true);
-  const status=room.jobs.map(j=>j.state).join("/");
+  const status=before ? undefined : revision ?? room?.jobs.map(j=>j.state).join("/");
   useEffect(()=>{
     let live=true;
-    busy(true);
-    warn("");
-    void read.current({room:room.id,before}).then(raw=>{
-      const page=readHandoffs(raw,room,before);
+    set(undefined);
+    void read.current(room ? {room:room.id,before} : {actor,before}).then(raw=>{
+      const page=room ? readHandoffs(raw,room,before) : readMemberHandoffs(raw,actor,o.rooms,before);
       if (live) set(page);
     }).catch(e=>{
-      if(live) warn(e instanceof Error && /[一-龥]/.test(e.message) ? e.message : "暂时无法核对转交记录。");
-    }).finally(()=>{if(live)busy(false);});
+      if(live) set(e instanceof Error && /[一-龥]/.test(e.message) ? e : new Error("暂时无法核对转交记录。"));
+    });
     return ()=>{live=false;};
-  },[room.id,room.updated,room.revision,status,before,retry]);
-  const jump=(turn:number)=>{
-    if (!o.jump(room.id,turn)) return;
+  },[room?.id,room?.updated,room?.revision,status,actor,before,retry]);
+  const jump=(id:string,turn:number)=>{
+    if (!o.jump(id,turn)) return;
     if (m.mode==="ai_book") m.forceBookPage(1);
     else m.enterAiBook(m.space);
   };
   return <div>
-    {error ? <p role="alert">{error}</p> : working && !data ? <p role="status">正在核对…</p> :
-      !data?.rows.length ? <p>还没有成员转交。点一条成员回复可引用并点名交给另一人。</p> :
+    {error ? <p role="alert">{error}</p> : working ? <p role="status">正在核对…</p> :
+      !data?.rows.length ? <p>{actor ? "本页没有该成员的转交记录。" : "还没有成员转交。点一条成员回复可引用并点名交给另一人。"}</p> :
+      "actor" in data ? <MemberRows m={m} data={data} jump={jump}/> :
       <>
         <p>本页已核对 {data.rows.reduce((n,row)=>n+confirmed(row),0)} 次转交。每条意见进入一位成员的本机模型并取得完整回复计一次，均回到本话题。</p>
-        {data.rows.map(row=><Round row={row} jump={jump} people={room.people} key={row.turn}/>)}
+        {data.rows.map(row=><Round row={row} jump={turn=>jump(room.id,turn)} people={room.people} key={row.turn}/>)}
       </>}
     <div className="rh-controls">
-      <button type="button" disabled={working} onClick={()=>{if(before)set(undefined);older(undefined);refresh(n=>n+1);}}>
+      <button type="button" disabled={working} onClick={()=>{set(undefined);older(undefined);refresh(n=>n+1);}}>
         {before?"回到最新":"刷新回执"}
       </button>
       {!error && data?.next && <button type="button" disabled={working} onClick={()=>{set(undefined);older(data.next!);}}>更早的转交</button>}
     </div>
   </div>;
+}
+
+export function MemberHandoffs({m,actor}:Props & {actor:string}) {
+  const [open,show]=useState(false);
+  const rooms=m.org.rooms.filter(r=>r.kind!=="direct" && r.goal==null && r.people.includes(actor));
+  if (!m.personalSpace || !m.org.enabled || !rooms.length) return null;
+  // WorkbenchApp rekeys the entire shell on session change or withdrawal.
+  // The same member's older page must survive unrelated queue updates.
+  const revision=open ? rooms.map(r=>[r.id,r.revision,r.updated,...r.jobs.map(j=>j.state)].join("/")).join("|") : "";
+  return <details className="room-handoffs" onToggle={e=>show(e.currentTarget.open)}>
+    <summary>成员转交记录</summary>
+    {open && <History m={m} actor={actor} key={actor} revision={revision}/>}
+  </details>;
 }
 
 export function RoomHandoffs({m}:Props) {

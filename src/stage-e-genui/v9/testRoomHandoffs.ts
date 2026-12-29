@@ -1,5 +1,5 @@
 import type {Quote,Topic,Turn} from "./conversationClient";
-import {confirmed,destination,draftFor,handoffOrder,readHandoffs,recipients,type Respondent} from "./roomHandoffs.ts";
+import {confirmed,destination,draftFor,handoffName,handoffOrder,handoffTitle,readHandoffs,readMemberHandoffs,recipients,type Respondent} from "./roomHandoffs.ts";
 function check(ok:unknown,why:string) {
   if (!ok) throw Error(why);
 }
@@ -43,4 +43,29 @@ for (const invalid of [{received:14},{state:"running"},{links:[link,link]},{acto
   refused(()=>readHandoffs({...result,rows:[{...row,members:[first,second,{...third,...invalid}]}]},room));
 for (const invalid of [{room:"other"},{actionAllowed:true},{next:3},{rows:[row,row]}])
   refused(()=>readHandoffs({...result,...invalid},room));
+
+const swarm:Topic={...room,id:"s",kind:"swarm"};
+const similar={...room,id:"other"};
+const topics=[room,swarm,similar,{...room,id:"elsewhere",goal:"工单"},{...room,id:"unrelated",people:["b","c"]}];
+check(handoffName(room,first)!==handoffName(room,second),"不同回执的同名成员按话题位置区分");
+check(handoffTitle(room,"a",topics).endsWith("2/2）") &&
+  handoffTitle(room,"a",topics)!==handoffTitle(similar,"a",topics) &&
+  handoffTitle(room,"a",topics)===handoffTitle(room,"a",[...topics].reverse()) &&
+  handoffTitle(swarm,"a",topics)==="蜂群 · 讨论组","同名话题按所属群区分，排除工单与无关群");
+const incoming={job:12,room:"r",turn:2,started:11,actor:"b",name:"同名",state:"answered",at:15,received:13,
+  links:[{turn:1,actor:"a",name:"同名",at:10}]};
+const outgoing={...incoming,room:"s",actor:"c",job:10,links:[{turn:2,actor:"b",name:"同名",at:12}]};
+const personal={version:1,actionAllowed:false,actor:"b",rows:[incoming,outgoing],next:9};
+const page=readMemberHandoffs(personal,"b",[room,swarm]);
+check(page.rows.length===2 && destination(page.rows[0]).includes("已核对"),"跨群核对转入和转出");
+check(readMemberHandoffs({...personal,rows:[]},"b",[room],10).next===9,"空页仍能继续向前查");
+for (const bad of [{actor:"c"},{actionAllowed:true},{rows:[outgoing,incoming]},{rows:[incoming,incoming]},{next:11}])
+  refused(()=>readMemberHandoffs({...personal,...bad},"b",[room,swarm]));
+for (const bad of [{room:"missing"},{turn:3},{actor:"c"},{received:8},{received:16},{state:"unknown"},
+  {links:[link,link]},{links:[{...link,turn:3}]},{links:[{...link,at:null}]},{links:[{...link,actor:"outside"}]}])
+  refused(()=>readMemberHandoffs({...personal,rows:[{...incoming,...bad}]},"b",[room]));
+refused(()=>readMemberHandoffs(personal,"b",[{...room,kind:"direct"},swarm]));
+refused(()=>readMemberHandoffs(personal,"b",[room,{...swarm,goal:"工单"}]));
+refused(()=>readMemberHandoffs(personal,"b",[room,swarm],12));
+refused(()=>readMemberHandoffs({...personal,rows:[]},"b",[room],9));
 console.log("成员转交、点名草稿与回执校验通过");

@@ -22,7 +22,8 @@ class Handoffs(TestCase):
     def setUp(self):
         home = TemporaryDirectory()
         self.addCleanup(home.cleanup)
-        self.host = personal_space.open_space(Path(home.name), create=True)
+        self.home = Path(home.name)
+        self.host = personal_space.open_space(self.home, create=True)
         session = dialogue.opened(self.host)
         session.__enter__()
         self.addCleanup(session.__exit__, None, None, None)
@@ -43,6 +44,16 @@ class Handoffs(TestCase):
         status, value, kind = dispatch(self.host, PREFIX+"/dialogue/handoffs", {"room":self.room, **body})
         self.assertEqual((status,kind), (want,"json"), value.get("error"))
         self.assertIs(value["actionAllowed"], False)
+        return value
+
+    def member(self, actor, want=200, **body):
+        status, value, kind = dispatch(self.host, PREFIX+"/dialogue/handoffs", {"actor":actor, **body})
+        self.assertEqual((status,kind), (want,"json"), value.get("error"))
+        if want==200:
+            self.assertIs(value["actionAllowed"], False)
+            self.assertEqual(value["actor"],actor)
+        else:
+            self.assertNotIn("rows",value)
         return value
 
     def add(self, mode, *, to=None, quote=None, complete=True, remaining=10, text="讨论事项"):
@@ -166,6 +177,12 @@ class Handoffs(TestCase):
         self.assertTrue(prior["members"][0]["received"])
         self.assertIsNone(second["members"][0]["received"])
         with self.host.deliberations._db(write=True) as db:
+            bad = loads(old)
+            bad["contextMeter"]["required"] = True
+            db.execute("UPDATE dialogue_work SET result=? WHERE turn=?",(store.encode(bad),first))
+        self.assertIsNone(self.call()["rows"][-1]["members"][0]["received"])
+        self.assertIsNone(self.member(self.a)["rows"][-1]["received"])
+        with self.host.deliberations._db(write=True) as db:
             result = loads(old)
             result["request"]="0"*64
             db.execute("UPDATE dialogue_work SET result=? WHERE turn=?",(store.encode(result),first))
@@ -212,3 +229,92 @@ class Handoffs(TestCase):
         older=self.call(before=latest["next"])
         self.assertEqual(older["rows"],[row])
         self.assertIsNone(older["next"])
+
+    def test_member_across_rooms_uses_original_evidence_not_names(self):
+        for mid in self.people:
+            self.profiles[mid] = dict(self.profiles[mid], name="同名成员")
+        origin = self.room
+        key = self.add("ask",to=self.a,text="不带出话题原文")
+        self.add("ask",to=self.b,quote=dict(turn=key,actor=self.a))
+        self.add("note",text="私有笔记")
+        original, = self.call()["rows"]
+        self.room, self.kind = uid(), "swarm"
+        self.add("brief")
+        summary = self.call()["rows"][0]["members"][-1]
+        outgoing, incoming = self.member(self.b)["rows"]
+        self.assertEqual((outgoing["room"],outgoing["turn"],outgoing["actor"]),(self.room,1,self.a))
+        self.assertEqual([l["actor"] for l in outgoing["links"]],[self.b])
+        self.assertEqual(outgoing["received"],summary["received"])
+        self.assertEqual((incoming["room"],incoming["turn"],incoming["actor"]),(origin,2,self.b))
+        self.assertEqual(incoming["started"],original["at"])
+        dest = original["members"][0]
+        self.assertEqual((incoming["received"],incoming["at"]),(dest["received"],dest["at"]))
+        self.assertEqual(incoming["links"],[dict(turn=1,actor=self.a,name="同名成员",at=dest["links"][0]["at"])])
+        self.assertEqual(len(self.member(self.a)["rows"][0]["links"]),2)
+        self.assertEqual(len(self.member(self.c)["rows"]),1)
+        for private in ("话题原文","测试回复","私有笔记","assignment","seal","purpose",key):
+            self.assertNotIn(private,str([outgoing,incoming]))
+        self.assertEqual(len(self.calls),5)
+
+    def test_member_scan_budget_and_job_cursor_even_with_empty_pages(self):
+        self.add("relay")
+        full = self.member(self.a)["rows"]
+        self.assertEqual(len(full),2)
+        self.room,self.kind,self.people = uid(),"direct",[self.a]
+        for _ in range(2):
+            self.add("ask",to=self.a)
+        with patch.object(handoffs,"_SCAN",2), patch.object(handoffs,"_PAGE",1), \
+                patch.object(handoffs,"_member_turn",wraps=handoffs._member_turn) as scan:
+            sparse = self.member(self.a)
+            self.assertEqual(sparse["rows"],[])
+            self.assertEqual(scan.call_count,2)
+            first = self.member(self.a,before=sparse["next"])
+            last = self.member(self.a,before=first["next"])
+            self.assertEqual(first["rows"]+last["rows"],full)
+            # First respondent has no source. Only the next scan can know this.
+            tail = self.member(self.a,before=last["next"])
+            self.assertEqual((tail["rows"],tail["next"]),([],None))
+
+    def test_member_requires_complete_receipt_for_full_group_and_rejects_foreign_source(self):
+        key = self.add("relay",complete=False)
+        waiting = self.member(self.a)["rows"][0]
+        self.assertIsNone(waiting["links"][0]["at"])
+        self.assertIsNone(waiting["received"])
+        while self.finish(key):
+            pass
+        self.assertTrue(self.member(self.a)["rows"][0]["received"])
+        with self.host.deliberations._db(write=True) as db:
+            db.execute("UPDATE dialogue_work SET result=json_set(result,'$.text','改动') WHERE actor=?",(self.b,))
+        # A different member's missing evidence invalidates the recipient's entire receipt.
+        last, second = self.member(self.a)["rows"]
+        self.assertIsNone(last["received"])
+        self.assertTrue(second["received"])
+        self.room = uid()
+        source = self.add("ask",to=self.a)
+        target = self.add("ask",to=self.b,quote=dict(turn=source,actor=self.a))
+        with self.host.deliberations._db(write=True) as db:
+            db.execute("UPDATE dialogue_turns SET quote=json_set(quote,'$.turn',?) WHERE id=?",(key,target))
+        self.member(self.a,409)
+
+    def test_member_excludes_linked_and_other_groups_and_requires_current_grant(self):
+        self.add("relay")
+        with self.host.deliberations._db(write=True) as db:
+            db.execute("INSERT INTO dialogue_links VALUES(?,?,?)",(self.room,uid(),self.a))
+        self.room,self.people = uid(),[self.b,self.c]
+        self.add("relay")
+        self.assertEqual(self.member(self.a)["rows"],[])
+        self.assertEqual([r["room"] for r in self.member(self.b)["rows"]],[self.room])
+        for arg in (dict(room=self.room),dict(before=True),dict(before=-1),dict(before=2**53),dict(op="send")):
+            self.member(self.b,409,**arg)
+        for invalid in ("me","",None,[],uid()):
+            self.member(invalid,409)
+        with patch.object(self.host,"personal_space",False):
+            self.member(self.b,403)
+        read = handoffs._member_turn
+        def revoke(*args):
+            result=read(*args)
+            (self.home/"desk"/"DELIBERATIONS_REVOKED").touch()
+            return result
+        with patch.object(handoffs,"_member_turn",side_effect=revoke):
+            self.member(self.b,403)
+        self.member(self.b,403)

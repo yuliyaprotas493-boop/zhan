@@ -13,6 +13,12 @@ export type Exchange = {
   clipped:boolean; members:Respondent[];
 };
 export type HandoffPage={room:string; rows:Exchange[]; next:number|null};
+type MemberRow = Pick<Respondent,"actor"|"name"|"state"|"at"|"received"> & {
+  job:number; room:string; turn:number; started:number;
+  links:Pick<Delivery,"actor"|"name"|"turn"|"at">[];
+};
+type LocalTopic=Topic & {goal?:string|null;alias?:string};
+export type MemberPage={actor:string; rows:MemberRow[]; next:number|null};
 
 export function handoffOrder(people:string[],lead:string,mode:"relay"|"brief") {
   if (people.length<2 || !people.includes(lead) || people.length!==new Set(people).size) return [];
@@ -79,7 +85,56 @@ export function readHandoffs(raw:unknown,room:Topic,before=Number.MAX_SAFE_INTEG
 }
 
 export const confirmed=(row:Exchange)=>row.members.reduce((n,p)=>n+(p.received===null?0:p.links.length),0);
-export function destination(p:Respondent) {
+export function handoffName(room:Topic,p:{actor:string;name:string}) {
+  const i=room.people.indexOf(p.actor);
+  check(i>=0);
+  return p.name+"（话题第 "+(i+1)+" 位）";
+}
+
+export function handoffTitle(room:LocalTopic,actor:string,rooms:LocalTopic[]) {
+  const title=room.alias || room.title;
+  const ids=rooms.filter(r=>r.kind===room.kind && r.goal==null && r.people.includes(actor) &&
+    (r.alias || r.title)===title).map(r=>r.id).sort();
+  const n=ids.indexOf(room.id);
+  check(n>=0 && room.kind!=="direct");
+  return (room.kind==="group"?"群聊":"蜂群")+" · "+title+
+    (ids.length>1?"（同名话题 "+(n+1)+"/"+ids.length+"）":"");
+}
+
+export function readMemberHandoffs(raw:unknown,actor:string,rooms:LocalTopic[],
+                                    before=Number.MAX_SAFE_INTEGER):MemberPage {
+  const page=raw as MemberPage & {version:number;actionAllowed:boolean};
+  check(page?.version===1 && page.actionAllowed===false && word(actor) && actor!=="me" && page.actor===actor &&
+    Array.isArray(page.rows) && page.rows.length<=10);
+  let prior=before;
+  for (const row of page.rows) {
+    const room=rooms.find(r=>r.id===row?.room);
+    check(room && (room.kind==="group" || room.kind==="swarm") && room.goal==null &&
+      positive(row.job) && row.job<prior && positive(row.turn) && row.turn<=room.revision &&
+      positive(row.started) && room.people.includes(row.actor) && word(row.name) &&
+      ["answered","queued","running","unknown","cancelled"].includes(row.state) &&
+      (row.at===null || positive(row.at)) && Array.isArray(row.links) &&
+      row.links.length>0 && row.links.length<=room.people.length);
+    if (row.received!==null) check(row.state==="answered" && positive(row.received) &&
+      row.started<=row.received && row.at!==null && row.received<=row.at);
+    const seen=new Set<string>();
+    for (const link of row.links) {
+      check(room.people.includes(link.actor) && link.actor!==row.actor && word(link.name) &&
+        (link.actor===actor || row.actor===actor) && positive(link.turn) && link.turn<=row.turn &&
+        (link.at===null || positive(link.at)) &&
+        (row.received===null || link.at!==null && link.at<=row.received));
+      const key=link.turn+"-"+link.actor;
+      check(!seen.has(key));
+      seen.add(key);
+    }
+    prior=row.job;
+  }
+  // A scan may pass only unrelated jobs. Its cursor still moves backwards.
+  check(page.next===null || positive(page.next) && page.next<before && page.next<=prior);
+  return page;
+}
+
+export function destination(p:Respondent|MemberRow) {
   switch (p.state) {
     case "cancelled":return "已取消，未取得回复";
     case "unknown":return "回复未确认，无法核实是否送达";
