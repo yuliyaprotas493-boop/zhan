@@ -6,6 +6,7 @@ export type DeliveryScope = {key:CryptoKey; box:string};
 export type Phase = "queued" | "sending" | "delivered" | "failed" | "dead";
 export type Outgoing = {
   post:Post; phase:Phase; created:number; changed:number; attempt:number; due:number;
+  position?:number; // encrypted logical order, including same-millisecond appends across tabs
 };
 export type Ticket = Outgoing & {stamp:string};
 // A return is a local receipt for a cancelled request, never a sendable ticket.
@@ -32,6 +33,14 @@ export const phaseNote:Record<Phase,string> = {
 };
 
 export class Changed extends Error {}
+export class Waiting extends Error {}
+
+const rank=(t:Outgoing)=>t.position ?? t.created;
+export const byPosition=(a:Outgoing,b:Outgoing)=>rank(a)-rank(b) || a.post.requestId.localeCompare(b.post.requestId);
+export function mayDispatch(rows:Ticket[],target:Ticket) {
+  return !rows.some(t=>t.phase==="sending") &&
+    rows.find(t=>t.phase==="queued")?.stamp===target.stamp;
+}
 export const isPending = (entry:Outgoing) => entry.phase!=="delivered";
 
 export function transition(previous:Outgoing, next:Phase, now=Date.now()):Outgoing {
@@ -49,7 +58,7 @@ export function transition(previous:Outgoing, next:Phase, now=Date.now()):Outgoi
     phase==="sending" ? now+30000 : phase==="failed" ? now+45000 : 0;
   const {room,requestId,mode,kind,title,people,revision}=previous.post;
   const post = phase==="delivered" ? {room,requestId,mode,kind,title,people,revision,text:"",to:null,quote:null} : previous.post;
-  return {post,phase,created:previous.created,changed:now,attempt,due};
+  return {post,phase,created:previous.created,position:previous.position,changed:now,attempt,due};
 }
 
 function open():Promise<IDBDatabase> {
@@ -105,7 +114,7 @@ export async function readJournal(scope:DeliveryScope) {
     for (const item of items) {
       if ("requestId" in item) returned.push(item); else active.push(item);
     }
-    return {active:active.sort((a,b)=>a.created-b.created),returned:returned.sort((a,b)=>b.at-a.at)};
+    return {active:active.sort(byPosition),returned:returned.sort((a,b)=>b.at-a.at)};
   } finally { db.close(); }
 }
 
@@ -113,13 +122,45 @@ export async function records(scope:DeliveryScope) {
   return (await readJournal(scope)).active;
 }
 
+// WebCrypto runs outside IDB transactions. Recheck *all* active slot versions
+// in the same transaction as an enqueue or POST lease. An older delayed room
+// therefore cannot be overtaken by a second tab, even across a clock rollback.
 export async function writeTicket(scope:DeliveryScope, item:Outgoing, prior?:Ticket):Promise<Ticket> {
+  const enqueue=item.phase==="queued" && prior?.phase!=="queued";
+  if (!enqueue && item.phase!=="sending") return storeTicket(scope,item,prior);
+  for (let n=0;n<5;n++) {
+    const rows=await records(scope);
+    if (rows.find(t=>t.post.room===item.post.room)?.stamp!==prior?.stamp) throw new Changed();
+    if (enqueue) item={...item,position:rows.reduce((p,t)=>Math.max(p,rank(t)),0)+1};
+    else if (!prior || !mayDispatch(rows,prior)) throw new Waiting();
+    try { return await storeTicket(scope,item,prior,rows); }
+    catch(e) { if (!(e instanceof Changed)) throw e; }
+  }
+  throw new Changed();
+}
+
+async function storeTicket(scope:DeliveryScope,item:Outgoing,prior?:Ticket,rows?:Ticket[]):Promise<Ticket> {
   const id=slot(scope.box,item.post.room);
   const row=await seal(scope,id,item,item.changed);
   const db=await open();
   try {
-    // Compare and swap in a single read-write transaction, across tabs as well.
+    // Encrypted receipts are not in the send queue and do not affect FIFO.
     await transaction<void>(db,"readwrite",(store,done,conflict)=>{
+      if (rows) {
+        const expected=new Map(rows.map(t=>[slot(scope.box,t.post.room),t.stamp]));
+        const all=store.getAll(range(scope.box));
+        all.onsuccess=()=>{
+          for (const entry of all.result as Sealed[]) {
+            if (entry.id.startsWith(scope.box+".return.")) continue;
+            if (expected.get(entry.id)!==entry.stamp) return conflict();
+            expected.delete(entry.id);
+          }
+          if (expected.size) return conflict();
+          store.put(row);
+          done();
+        };
+        return;
+      }
       const req=store.get(id);
       req.onsuccess=()=>{
         if (req.result?.stamp!==prior?.stamp) return conflict();

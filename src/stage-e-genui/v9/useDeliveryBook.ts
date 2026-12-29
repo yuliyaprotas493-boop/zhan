@@ -1,6 +1,6 @@
 import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import {ConversationError,type Post,type conversationClient} from "./conversationClient";
-import {Changed,isPending,phaseNote,pruneExpired,records,readJournal,forgetCopy,releaseTicket,transition,writeTicket,
+import {Changed,Waiting,mayDispatch,isPending,phaseNote,pruneExpired,records,readJournal,forgetCopy,releaseTicket,transition,writeTicket,
   type DeliveryScope,type Ticket,type Returned} from "./deliveryJournal";
 
 type API=ReturnType<typeof conversationClient>;
@@ -56,6 +56,8 @@ export function useDeliveryBook(personal:boolean,scope:DeliveryScope|undefined,a
     if (!api || t.phase!=="queued") throw conflict();
     current(grant);
     if (!navigator.onLine) throw new ConversationError(phaseNote.queued,false,true);
+    if (initial && !mayDispatch(await records(grant),t)) throw new Waiting();
+    current(grant);
     const post=t.post;
     // The check has no side effect. Only failures here may be retried automatically.
     let found=false;
@@ -117,9 +119,15 @@ export function useDeliveryBook(personal:boolean,scope:DeliveryScope|undefined,a
       try {
         const rows=await scan(scope);
         if (!live) return;
+        let blocked=false;
         for (let t of rows) {
           if (!live || !navigator.onLine || t.phase==="delivered" || t.phase==="dead") continue;
-          if (t.due>Date.now()) { delay=Math.min(delay,Math.max(250,t.due-Date.now())); continue; }
+          if (t.phase==="queued" && blocked) continue;
+          if (t.due>Date.now()) {
+            if (t.phase==="queued" || t.phase==="sending") blocked=true;
+            delay=Math.min(delay,Math.max(250,t.due-Date.now()));
+            continue;
+          }
           if (t.phase==="sending") {
             // Expiry is not evidence of nondelivery. Never reclaim an attempted POST.
             t=await advance(scope,t,"failed");
@@ -136,7 +144,7 @@ export function useDeliveryBook(personal:boolean,scope:DeliveryScope|undefined,a
       } catch(e) {
         if (live) {
           if (e instanceof ConversationError && e.denied) ref.current.issue(e);
-          else if (!(e instanceof Changed || e instanceof ConversationError)) report("发件箱暂时无法读取，请重新核对。");
+          else if (!(e instanceof Changed || e instanceof Waiting || e instanceof ConversationError)) report("发件箱暂时无法读取，请重新核对。");
         }
         const rows=live ? await records(scope).catch(()=>[]) : [];
         if (rows.some(t=>t.phase==="queued")) delay=2000;
@@ -188,6 +196,7 @@ export function useDeliveryBook(personal:boolean,scope:DeliveryScope|undefined,a
       return result;
     } catch(e) {
       if (staged) poll.current();
+      if (e instanceof Waiting) throw new ConversationError("已加密排队。前面的消息完成投递或停止尝试后自动继续。",false,true);
       if (e instanceof ConversationError) throw e;
       if (e instanceof Changed || staged) { changed(scope); throw conflict(); }
       throw inaccessible();
