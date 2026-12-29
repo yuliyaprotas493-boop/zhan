@@ -20,11 +20,11 @@ const initial = () => ({state:"waiting" as "waiting"|"streaming"|"retrying"|"sto
 let line = initial();
 export const readLine = () => line;
 
-function stream(emit: Notify) {
+function stream(emit: Notify, personal:boolean) {
   let source: EventSource;
   let timer:number;
   let ended=false;
-  let measured=false;
+  let measured=personal;
   const stop = () => {
     ended=true;
     window.clearTimeout(timer);
@@ -39,6 +39,9 @@ function stream(emit: Notify) {
       emit("offline");
       connect();
     };
+    // Also cover a first connection that hangs before sending any bytes.
+    // A project without readable heartbeats stops the timer on hello.
+    timer=window.setTimeout(stale,48000);
     for (const name of watched) next.addEventListener(name, () => {
       if (ended || next!==source) return;
       window.clearTimeout(timer);
@@ -57,7 +60,7 @@ function stream(emit: Notify) {
         timer=window.setTimeout(connect,20000);
       } else {
         emit("offline");
-        if (measured) timer=window.setTimeout(stale,48000);
+        timer=window.setTimeout(stale,48000);
       }
     };
   };
@@ -65,14 +68,15 @@ function stream(emit: Notify) {
   return stop;
 }
 
-function join(notify: Notify) {
-  if (!navigator.locks || typeof BroadcastChannel === "undefined") return stream(notify);
+function join(notify: Notify,personal:boolean) {
+  if (!navigator.locks || typeof BroadcastChannel === "undefined") return stream(notify,personal);
   let channel: BroadcastChannel;
-  try { channel = new BroadcastChannel(scope); } catch { return stream(notify); }
+  try { channel = new BroadcastChannel(scope); } catch { return stream(notify,personal); }
   const abort = new AbortController();
   let state: Signal | undefined;
   let seen = false;
   channel.onmessage = ({data}) => {
+    if (abort.signal.aborted) return;
     if (data === "query" && state) {
       channel.postMessage(state === "hello" ? "ready" : state);
     } else if (data === "ready" && !seen) {
@@ -94,22 +98,27 @@ function join(notify: Notify) {
         seen = true;
         channel.postMessage(name);
         notify(name);
-      });
+      },personal);
       release = () => { close(); resolve(); };
     });
   }).catch(() => {
     if (!abort.signal.aborted) {
       channel.close();
-      release = stream(notify);
+      release = stream(notify,personal);
     }
   });
   return () => { abort.abort(); release?.(); channel.close(); };
 }
 
-export function onWorkbenchEvent(handle: Notify) {
+export function onWorkbenchEvent(handle: Notify,personal=false) {
   line=initial();
+  let stopped=false;
   const notify:Notify = signal => {
-    if (signal==="retired" || signal==="authorization") line={...initial(),state:"stopped"};
+    if (stopped) return;
+    if (signal==="retired" || signal==="authorization") {
+      stopped=true;
+      line={...initial(),state:"stopped"};
+    }
     else if (signal==="closed" || signal==="offline") {
       line={...line,state:"retrying",interruptions:line.interruptions+Number(line.state!=="retrying")};
     } else {
@@ -121,18 +130,29 @@ export function onWorkbenchEvent(handle: Notify) {
     for (const listener of readers) listener(signal);
     if (signal!=="pulse" && !signal.startsWith("dialogue")) handle(signal);
   };
-  let leave = join(notify);
-  const hide = () => leave();
-  const show = (event: PageTransitionEvent) => {
-    if (event.persisted) {
-      leave();
-      leave = join(notify);
-    }
+  // A frozen tab cannot forward heartbeats or hold the shared stream for
+  // active tabs. A bfcache restore can emit both resume and pageshow.
+  let leave:(()=>void)|undefined = join(notify,personal);
+  let hidden=false, frozen=false;
+  const pause=()=>{leave?.(); leave=undefined;};
+  const rejoin=()=>{
+    if (!leave && !stopped && !hidden && !frozen) leave=join(notify,personal);
   };
+  const hide = () => {hidden=true;pause();};
+  const show = (event: PageTransitionEvent) => {
+    if (event.persisted) {hidden=false;rejoin();}
+  };
+  const freeze=()=>{frozen=true;pause();};
+  const resume=()=>{frozen=false;rejoin();};
+  document.addEventListener("freeze",freeze);
+  document.addEventListener("resume",resume);
   window.addEventListener("pagehide", hide);
   window.addEventListener("pageshow", show);
   return () => {
-    leave();
+    stopped=true;
+    pause();
+    document.removeEventListener("freeze",freeze);
+    document.removeEventListener("resume",resume);
     window.removeEventListener("pagehide", hide);
     window.removeEventListener("pageshow", show);
   };

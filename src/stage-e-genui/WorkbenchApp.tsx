@@ -295,9 +295,9 @@ export function WorkbenchApp() {
             if (!document.hidden && navigator.onLine) sync();
           }, 20000);
           setSse(s => ({ ...s, state: signal === "closed"
-            ? "未能订阅实时消息，请刷新查看" : "实时推送中断，正在重连" }));
+            ? "实时推送中断，20 秒后自动重连" : "实时推送中断，正在重连" }));
       }
-    });
+    },!!personalSpace);
     return () => { leave(); window.clearTimeout(timer); stopFallback(); };
   }, [connection, refresh, discussions, retired, personalSpace, privatePaused]);
 

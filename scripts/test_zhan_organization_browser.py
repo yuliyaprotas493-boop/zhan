@@ -32,6 +32,7 @@ CASES = {
     "guide": "本机模型、成员偏好、话题水位、审批和自动摘录、撤回与重启",
     "inboxes": "同区文件原件、本人取回、逐成员转交、重启及逐字节核对",
     "stream": "双窗口事件连接中断后续读和去重",
+    "freeze": "浏览器冻结窗口后交接实时推送、原窗口接回与逐条对账",
     "lessonflow": "用实际分组结果核对答复，限用一次并撤回个人做法",
     "handovers": "本机模型读取一版席位资料、群内转交另一人及重启核对",
     "carry": "两个独立工作台用收件申请离线传送原件，一次性接收和取消",
@@ -343,14 +344,14 @@ def exercise(args, result):
     from zhan_organization_cases import board, receipts, departments, quoting, teamwork, todos
     from zhan_organization_cases_tools import contacts, writing, files
     from zhan_organization_cases_model import feedback, journey
-    from zhan_organization_cases_stream import stream
+    from zhan_organization_cases_stream import freeze, stream
     from zhan_organization_cases_approval import approvals
     from zhan_organization_cases_sources import snapshots
     from zhan_organization_cases_restore import (delegate, shelves, sleepack, handovers, lessonflow, ordered, reclaimed, members,
         inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, samewords, grantgap)
     from zhan_organization_cases_links import carry, pair, web, intake
 
-    case = {f.__name__: f for f in (snapshots, approvals, delegate, shelves, sleepack, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
+    case = {f.__name__: f for f in (snapshots, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
                                   branches, pending, board, receipts, feedback, journey, departments, quoting, teamwork, todos)}[args.case]
     args.app = args.app.resolve(strict=True)
     assert args.app.name == "start.py" and args.app.is_file()

@@ -92,3 +92,81 @@ def stream(ui):
     finally:
         writer.close()
         devtools.detach()
+
+
+def freeze(ui):
+    """An inactive real Chromium tab must not keep the active tab waiting for the SSE lock."""
+    messages=["首次打开清单","第二窗口接管","原窗口接回"]
+    page=ui.p
+    if not ui.fresh:
+        ui.start_chat()
+        expect(ui.log.locator(".room-balloon")).to_have_text(messages,timeout=40000)
+        ui.shot("persisted")
+        return
+
+    active,standby=page,ui.ctx.new_page()
+    received=[[],[]]
+    opened=[]
+    tools=[ui.ctx.new_cdp_session(t) for t in (active,standby)]
+    for n,t in enumerate((active,standby)):
+        tools[n].send("Network.enable")
+        tools[n].on("Network.eventSourceMessageReceived",lambda e,n=n:received[n].append(
+            e["eventName"]) if e["eventName"].startswith("dialogue") else None)
+        def track(req,n=n):
+            if req.resource_type=="eventsource":
+                opened.append(n)
+        t.on("request",track)
+
+    def connections(t,pending):
+        t.wait_for_function("""async pending=>{
+          const {held,pending:waiting}=await navigator.locks.query()
+          const same=l=>l.name==="zhan.stage-e.events.v1"
+          return held.filter(same).length===1 && waiting.filter(same).length===pending
+        }""",arg=pending, timeout=35000)
+
+    def handoff(old,target,n):
+        target.bring_to_front()
+        start=monotonic()
+        with target.expect_request(lambda req:req.resource_type=="eventsource",timeout=35000):
+            tools[old].send("Page.setWebLifecycleState",{"state":"frozen"})
+        connections(target,0)
+        ui.row.setdefault("switchSeconds",[]).append(round(monotonic()-start,3))
+        assert _write(target,[messages[n]])==n+1
+        expect(target.get_by_role("log",name="消息记录").locator(".room-balloon")).to_have_text(messages[:n+1],timeout=40000)
+        tools[old].send("Page.setWebLifecycleState",{"state":"active"})
+        connections(target,1)
+
+    try:
+        page.bring_to_front()
+        with page.expect_request(lambda req:req.resource_type=="eventsource"):
+            page.reload(wait_until="commit")
+        ui.btn("和Muse对话").wait_for()
+        ui.start_chat()
+        ui.inp.fill(messages[0])
+        ui.tap("存为本机笔记")
+        expect(ui.log.locator(".room-balloon")).to_have_text(messages[:1],timeout=25000)
+        standby.on("pageerror", lambda exc: ui.row["errors"].append(type(exc).__name__))
+        standby.goto(ui.origin+"/stage-e-genui.html",wait_until="commit")
+        standby.get_by_role("button",name="和Muse对话",exact=True).first.click()
+        other=standby.get_by_role("log",name="消息记录").locator(".room-balloon")
+        expect(other).to_have_text(messages[:1],timeout=25000)
+        connections(standby,1)
+        assert opened==[0]
+        handoff(0,standby,1)
+        page.bring_to_front()
+        expect(ui.log.locator(".room-balloon")).to_have_text(messages[:2],timeout=35000)
+        ui.shot("recovered")
+        handoff(1,page,2)
+        standby.bring_to_front()
+        expect(other).to_have_text(messages,timeout=35000)
+        page.bring_to_front()
+        ui.shot("restored")
+        assert opened==[0,1,0] and ui.row["posts"].count("dialogue")==3
+        assert [r.count("dialogue-sync") for r in received]==[2,1]
+        assert [r.count("dialogue") for r in received]==[2,1]
+        ui.row.update(owners=opened,events=received,distinct=3)
+    finally:
+        for t in tools:
+            t.send("Page.setWebLifecycleState",{"state":"active"})
+            t.detach()
+        standby.close()
