@@ -70,7 +70,7 @@ function refusal(card, binding, path) {
 function acknowledged(value) {
   if (value===undefined || value===true) return true;
   if (value===null || typeof value!=="object" || Array.isArray(value) || value.error ||
-      value.data===false || value.data===null || value.success===false || value.ok===false ||
+      ["data","success","ok"].some(key => key in value && value[key]!==true) ||
       value.status!==undefined && (!Number.isInteger(value.status) || value.status<200 || value.status>=300)) return false;
   const response=value.response;
   if (response!==undefined && (response?.ok!==true || response.error || !Number.isInteger(response.status) ||

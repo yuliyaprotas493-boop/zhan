@@ -58,7 +58,7 @@ const ctx={
     yield ask("expired")
     stamp+=86400000
     for(const id of ["failure","native","mixed","invalid","tampered","unclear1","unclear2",
-                      "negative","badHttp","null","empty","badMixed","badStatus","nullData","http","yes"]){
+                      "negative","badHttp","null","empty","badMixed","badStatus","nullData","nested","zero","maybe","http","yes"]){
       stamp+=1000
       yield ask(id)
       yield ask(id)
@@ -84,7 +84,8 @@ const ctx={
     if(requestID==="failure") throw Error("simulated indeterminate response")
     return {negative:{success:false},badHttp:{response:{ok:false,status:500}},null:null,
             empty:{},badMixed:{success:true,response:{ok:false,status:500}},badStatus:{ok:true,status:504},
-            nullData:{data:null,success:true},http:{data:true,response:{ok:true,status:200}},yes:{data:true}}[requestID]
+            nullData:{data:null,success:true},nested:{data:{success:false},ok:true},
+            zero:{ok:true,data:0},maybe:{success:"unconfirmed",data:true},http:{data:true,response:{ok:true,status:200}},yes:{data:true}}[requestID]
   }},
   session:{form:{reply:async ()=>seen.push(["unexpected","form"])}}
 }
@@ -92,7 +93,7 @@ const finished=once(process.stdin,"end")
 const stop=await plugin.setup(ctx)
 await finished
 await stop()
-assert.deepEqual(seen.sort(),["failure","mixed","negative","badHttp","null","empty","badMixed","badStatus","nullData","http","yes"].sort().map(id=>[id,"reject"]))
+assert.deepEqual(seen.sort(),["failure","mixed","negative","badHttp","null","empty","badMixed","badStatus","nullData","nested","zero","maybe","http","yes"].sort().map(id=>[id,"reject"]))
 """
 
 
@@ -210,8 +211,8 @@ class LocalCallbacks(unittest.TestCase):
             try:
                 self.assertEqual(proc.stdout.readline().strip(),"ready")
                 rows = inbox.view(self.root,lambda:None)["rows"]
-                self.assertEqual(len(rows),18)
-                self.assertEqual(sum(r["state"]=="pending" for r in rows),16)
+                self.assertEqual(len(rows),21)
+                self.assertEqual(sum(r["state"]=="pending" for r in rows),19)
                 self.assertEqual(sum(r["state"]=="expired" for r in rows),1)
                 cards = {}
                 for path in (self.root/"pending").glob("*.json"):
@@ -237,7 +238,8 @@ class LocalCallbacks(unittest.TestCase):
                 for name, state in (("native","other"),("failure","sent"),("mixed","archived"),("expired","unconfirmed"),
                                     ("unclear1","native"),("unclear2","native"),("negative","sent"),("badHttp","sent"),
                                     ("null","sent"),("empty","sent"),("badMixed","sent"),("yes","archived"),
-                                    ("badStatus","sent"),("nullData","sent"),("http","archived")):
+                                    ("badStatus","sent"),("nullData","sent"),("http","archived"),
+                                    ("nested","sent"),("zero","sent"),("maybe","sent")):
                     self.assertIn((cards[name]["createdAtMs"],state),
                                   [(r["createdAtMs"],r["state"]) for r in inbox.view(self.root,lambda:None)["rows"]])
             finally:
