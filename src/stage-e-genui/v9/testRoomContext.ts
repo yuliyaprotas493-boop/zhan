@@ -1,4 +1,4 @@
-import { command, contextRows, detail, measured, type ContextRow } from "./roomContext.ts";
+import { command, contextRows, detail, excerptUsage, measured, type ContextRow } from "./roomContext.ts";
 
 function check(ok:boolean,why:string) {
   if (!ok) throw new Error(why);
@@ -19,6 +19,14 @@ check(measured(reading)==="75%（3072 / 4096 词元）","精确提醒线");
 check(measured({...reading,prompt:2999}).startsWith("74.9%"),"不得四舍五入至提醒线");
 check(measured({...reading,window:undefined})==="3072 词元","窗口未知不伪造占比");
 check(measured(null)==="","没有模型回复");
+check(excerptUsage({})==="","旧读数不推测摘录状态");
+check(excerptUsage({excerptUsed:false})==="这次没有带入摘录。","未采用时无虚构收益");
+check(excerptUsage({excerptUsed:true})==="这次带入了摘录。","兼容未记录字节差的回复");
+for (const [delta,phrase] of [[-38,"节省 38 字节"],[0,"大小不变"],[19,"增加 19 字节"]] as const) {
+  const r={...reading,excerptUsed:true,excerptDeltaBytes:delta};
+  const valid=detail({...page,row:{...row,reading:r}},room).row.reading!;
+  check(excerptUsage(valid).includes(phrase) && measured(valid)===measured(reading),"摘录字节差独立于实测词元");
+}
 const result=detail(page,room);
 const approve=command(result,"approve");
 check(approve.room===room && approve.session===base.session && approve.job===8 && approve.revision===4 &&
@@ -27,6 +35,9 @@ const policy=command(result,"policy",{auto:true,threshold:1});
 check(policy.auto===true && policy.threshold===1,"自动压缩低线");
 for (const threshold of [-1,0,0.3,101,NaN]) refused(()=>command(result,"policy",{auto:true,threshold}));
 for (const bad of [{job:0},{prompt:-5},{prompt:2999},{completion:0},{window:undefined},{window:3010},{turn:5}])
+  refused(()=>detail({...page,row:{...row,reading:{...reading,...bad}}},room));
+for (const bad of [{excerptUsed:1},{excerptDeltaBytes:0},{excerptUsed:false,excerptDeltaBytes:-1},
+  {excerptUsed:true,excerptDeltaBytes:1.5},{excerptUsed:true,excerptDeltaBytes:2**53}])
   refused(()=>detail({...page,row:{...row,reading:{...reading,...bad}}},room));
 refused(()=>contextRows({...base,rows:[row,row]}));
 refused(()=>detail(page,crypto.randomUUID()));
@@ -37,4 +48,9 @@ const compacted={...page,row:{...row,pending:false,state:{...state,n:1,active:1,
   current:{rounds:[{turn:3,lines:[{name:"我",text:"原文",clipped:false},{name:"甲",text:"回复",clipped:true}]}]}};
 check(detail(compacted,room).current?.rounds[0].lines[1].clipped===true,"逐字摘录保留裁剪标识");
 refused(()=>detail({...compacted,current:{rounds:[...compacted.current.rounds,...compacted.current.rounds]}},room));
+const withTail=(tail:unknown,clipped=true)=>({...compacted,current:{rounds:[{turn:3,lines:[
+  {name:"我",text:"开头",tail,clipped},{name:"甲",text:"简短的回复",clipped:false}]}]}});
+check(detail(withTail("最后修正"),room).current?.rounds[0].lines[0].tail==="最后修正","保留末尾更正");
+refused(()=>detail(withTail("修正",false),room));
+refused(()=>detail(withTail(1),room));
 console.log("上下文水位与最新证据校验通过");

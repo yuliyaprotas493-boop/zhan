@@ -7,6 +7,7 @@ from unittest import TestCase
 from unittest.mock import patch
 from uuid import uuid4
 
+from batch2_protocol import digest
 from . import dialogue, dialogue_store as store, personal_space, room_context as rc
 from .dialogue_inference import _request
 from .offline_inference import FINGERPRINT
@@ -112,7 +113,9 @@ class Context(TestCase):
         self.assertEqual(saved["events"][0]["op"], "automatic")
         self.assertEqual(len(saved["events"][0]["seal"]), 64)
         self.assertEqual(len(saved["current"]["rounds"]), 3)
-        self.assertTrue(saved["current"]["rounds"][-1]["lines"][1]["clipped"])
+        reply = saved["current"]["rounds"][-1]["lines"][1]
+        self.assertTrue(reply["clipped"])
+        self.assertEqual((reply["text"],reply["tail"]),("原话"*18,"原话"*18))
         self.assertFalse(saved["row"]["pending"])
         with self.host.deliberations._db() as db:
             raw, = db.execute("SELECT original FROM room_context_archive").fetchone()
@@ -123,6 +126,50 @@ class Context(TestCase):
         self.open()
         self.assertEqual(self.view()["current"], saved["current"])
         self.call(stale,409)
+
+    def test_prefix_only_archive_is_verified_without_rewriting(self):
+        question, answer = "旧问"*50, "旧答"*80
+        self.add(question,reply=answer)
+        self.call(self.change("manual"))
+        with self.host.deliberations._db(write=True) as db:
+            raw, = db.execute("SELECT original FROM room_context_archive").fetchone()
+            saved, = db.execute("SELECT event FROM room_context_log").fetchone()
+            event = loads(saved)
+            event.pop("excerptVersion")
+            event["seal"] = digest([self.room,1,loads(raw)])
+            lines = event["excerpt"][0]["lines"]
+            lines[0] = dict(name="我",text=question[:48],clipped=True)
+            lines[1] = dict(name=lines[1]["name"],text=answer[:72],clipped=True)
+            db.execute("UPDATE room_context_archive SET seal=?", (event["seal"],))
+            db.execute("UPDATE room_context_log SET event=?", (store.encode(event),))
+        current = self.view()["current"]
+        self.assertEqual(current, dict(rounds=event["excerpt"]))
+        req = _request(FINGERPRINT,self.profiles[self.people[0]],"继续",[],"",excerpt=current)
+        self.assertIn(answer[:72]+"…",req["prompt"])
+        self.add("新问")
+        self.call(self.change("manual"))
+        with self.host.deliberations._db() as db:
+            self.assertEqual(db.execute("SELECT original,seal FROM room_context_archive WHERE n=1").fetchone(),
+                             (raw,event["seal"]))
+            self.assertEqual(db.execute("SELECT event FROM room_context_log WHERE n=1").fetchone(),
+                             (store.encode(event),))
+
+    def test_tail_and_version_must_match_the_sealed_source(self):
+        self.add("初稿"+"问"*80+"最终更正",reply="初步答复"+"答"*80+"请按新版执行")
+        output = self.call(self.change("manual"))
+        question, reply = output["current"]["rounds"][0]["lines"]
+        self.assertEqual(question["text"],"初稿"+"问"*22)
+        self.assertEqual(question["tail"],"问"*20+"最终更正")
+        self.assertEqual(reply["tail"],"答"*30+"请按新版执行")
+        with self.host.deliberations._db() as db:
+            raw, = db.execute("SELECT event FROM room_context_log").fetchone()
+        for bad in ({"excerptVersion":1},{"excerptVersion":3},{"excerptVersion":True},{}):
+            event = dict(loads(raw),**bad)
+            if not bad:
+                event["excerpt"][0]["lines"][0]["tail"] = "未经确认"
+            with self.host.deliberations._db(write=True) as db:
+                db.execute("UPDATE room_context_log SET event=?", (store.encode(event),))
+            self.assertIsNone(self.view()["current"])
 
     def test_policy_validation_immediate_effect_and_history(self):
         self.add(count=200)
@@ -226,14 +273,63 @@ class Context(TestCase):
         self.assertEqual(meter["included"],1)
         self.assertIn("明确引用", req["prompt"])
         self.assertIn("简短", req["prompt"])
-        self.assertIn("资料"*24, req["prompt"])
-        self.assertNotIn("资料"*25,req["prompt"])
+        self.assertIn("资料"*12+"…"+"资料"*12,req["prompt"])
+        self.assertNotIn("资料"*13,req["prompt"])
+        base=_request(FINGERPRINT,person,**dict(data,excerpt=None),preference="简短")
+        self.assertLess(meter["excerptDeltaBytes"],0)
+        self.assertEqual(meter["excerptDeltaBytes"],len(req["prompt"].encode())-len(base["prompt"].encode()))
         self.assertNotIn(self.room,req["prompt"])
         data["text"]="很"*1080
         candidate=_request(FINGERPRINT,person,**data,meter=meter)
         self.assertFalse(meter["excerptUsed"])
+        self.assertNotIn("excerptDeltaBytes",meter)
+        self.assertNotIn("replaced",meter)
         del data["excerpt"]
         self.assertEqual(candidate,_request(FINGERPRINT,person,**data))
+
+    def test_quote_replaces_only_its_exact_attributed_excerpt_line(self):
+        self.people.append(bot_id("hubu"))
+        key, _, _ = self.add("旧预算"+"数"*100+"以300元为准","each",reply="两人相同答复")
+        current = self.call(self.change("approve"))["current"]
+        person = self.profiles[self.people[0]]
+        for actor in ("me",self.people[0]):
+            item, number, _ = self.add("请核对这一条","each",quote=dict(turn=key,actor=actor))
+            with self.host.deliberations._db() as db:
+                data = dialogue._context(db,self.room,item,number,person,personal=True)
+            lines = data["excerpt"]["rounds"][0]["lines"]
+            self.assertEqual([line["name"] for line in lines],
+                             [line["name"] for i,line in enumerate(current["rounds"][0]["lines"])
+                              if i != (0 if actor=="me" else 1)])
+            meter = {}
+            req = _request(FINGERPRINT,person,**data,meter=meter,answer_depth="brief",preference="给依据")
+            self.assertTrue(meter["excerptUsed"] and meter["preferenceUsed"] and meter["answerDepthUsed"])
+            self.assertEqual(meter["required"],1)
+            prompt = req["prompt"]
+            self.assertEqual(prompt.count("以300元为准"),1)
+            self.assertEqual(prompt.count("两人相同答复"),2)
+            self.assertIn("数"*100 if actor=="me" else "…"+"数"*17+"以300元为准",prompt)
+            base = _request(FINGERPRINT,person,**dict(data,excerpt=None),answer_depth="brief",preference="给依据")
+            self.assertEqual(meter["excerptDeltaBytes"],len(prompt.encode())-len(base["prompt"].encode()))
+            self.assertNotIn(key,prompt)
+            self.assertEqual(self.view()["current"],current)
+
+    def test_added_bytes_include_serialization_and_do_not_change_the_reading(self):
+        self.add('含"引号"和换行\n<|测试|>🙂',reply="简答")
+        excerpt = self.call(self.change("manual"))["current"]
+        args = (FINGERPRINT,self.profiles[self.people[0]],"续问",[],"")
+        meter = {}
+        req = _request(*args,excerpt=excerpt,meter=meter)
+        base = _request(*args)
+        delta = len(req["prompt"].encode())-len(base["prompt"].encode())
+        self.assertGreater(delta,0)
+        self.assertEqual(meter["excerptDeltaBytes"],delta)
+        info = dict(prompt=200,completion=15,contextMeter=meter)
+        for value in (delta,0,-delta,True,1.5,2**53):
+            meter["excerptDeltaBytes"] = value
+            reading,reason = rc._measurement(1,1,10,'{"name":"甲"}',"引擎",store.encode(info))
+            self.assertEqual(reason,"")
+            self.assertEqual(reading.get("excerptDeltaBytes"),value if type(value) is int and value<2**53 else None)
+            self.assertEqual((reading["prompt"],reading["completion"],reading["window"]),(200,15,4096))
 
     def test_full_window_preserves_optional_and_required_verbatim(self):
         # Exactly enough space for the accepted input, none for older extracts.

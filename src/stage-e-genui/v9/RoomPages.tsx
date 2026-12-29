@@ -16,6 +16,7 @@ import { WebViewer } from "./WebViewer.tsx";
 import { DeviceTransfer } from "./DeviceTransfer";
 import { ReplyIncidents } from "./ReplyIncidents.tsx";
 import { RoomContext } from "./RoomContext.tsx";
+import { excerptUsage } from "./roomContext.ts";
 import { SeatDocuments } from "./SeatDocuments.tsx";
 import { RoomHandoffs } from "./RoomHandoffs.tsx";
 import { RoomDevice } from "./RoomDevice";
@@ -200,8 +201,7 @@ function ContextUse({reply}:{reply:Reply}) {
       "本次以你提出的回答要求为准。" : "本次优先保留材料，未带入回答深度偏好。")}
     {info.documentUsed!==undefined && (info.documentUsed ? "已带入" : "空间不足，未带入")+
       info.document+" 第 "+info.documentRevision+" 版。"}
-    {info.excerptUsed===true && "已带入有出处的话题摘录。"}
-    {info.excerptUsed===false && "本次空间不足，未带入旧话题摘录。"}
+    {excerptUsage(info)}
     {info.preferenceUsed===false && "本次优先保留问题和前文，未带入常驻指令。"}
     如需更早的内容，可回到原消息点引用。
   </small>;

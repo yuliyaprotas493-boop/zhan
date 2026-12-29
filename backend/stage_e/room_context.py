@@ -11,6 +11,7 @@ from .dialogue_store import check, encode, identifier, now
 _CHANGED = "话题或整理记录已更新，请刷新后重新核对。"
 _BROKEN = "原文或摘录核对失败，未带入这份摘录。"
 _PAGE = 8
+_EXCERPT_VERSION = 2
 _MODES = ("ask", "named", "each", "relay", "brief")
 
 
@@ -63,6 +64,9 @@ def _measurement(job, turn, at, profile, model, result):
     info.update(prompt=prompt, completion=completion)
     if type(meter.get("excerptUsed")) is bool:
         info["excerptUsed"] = meter["excerptUsed"]
+        delta = meter.get("excerptDeltaBytes")
+        if meter["excerptUsed"] and type(delta) is int and abs(delta) < 2**53:
+            info["excerptDeltaBytes"] = delta
     window = meter.get("window")
     if type(window) is not int or not 0 < window < 2**53:
         return info, "这次回复没记录窗口大小，无法计算占比"
@@ -125,6 +129,12 @@ def _source(db, room, number):
     return dict(id=key, turn=number, at=at, mode=mode, text=text, replies=replies)
 
 
+def _seal(room, n, originals, version):
+    # Old archives predate versioned extraction. Keep their exact seal format.
+    check(type(version) is int and version in (1, 2), _BROKEN)
+    return digest([room, n, originals] if version == 1 else [room, n, version, originals])
+
+
 def _freeze(db, room, n, reading):
     # Read only fully settled model rounds from the already committed owner
     # journal. Never copy quote/record fields, attachments, or model instructions.
@@ -136,24 +146,28 @@ def _freeze(db, room, n, reading):
         ORDER BY t.turn DESC LIMIT 3""", (room, reading["turn"])).fetchall()
     originals = [_source(db, room, i) for i, in reversed(numbers)]
     check(originals and originals[-1]["replies"][-1]["job"] == reading["job"], _CHANGED)
-    seal = digest([room, n, originals])
+    seal = _seal(room, n, originals, _EXCERPT_VERSION)
     db.execute("INSERT INTO room_context_archive VALUES(?,?,?,?)", (room, n, encode(originals), seal))
     saved, = db.execute("SELECT original FROM room_context_archive WHERE room=? AND n=?", (room, n)).fetchone()
-    check(digest([room, n, loads(saved)]) == seal, _BROKEN)
+    check(_seal(room, n, loads(saved), _EXCERPT_VERSION) == seal, _BROKEN)
     return loads(saved), seal
 
 
-def _extract(originals):
-    # Literal prefixes only. Each speaker retains attribution. No invented
-    # decisions, generated summaries or inferred consensus in group discussions.
-    def prefix(name, body, size):
-        return dict(name=name, text=body[:size], clipped=len(body)>size)
+def _extract(originals, version=_EXCERPT_VERSION):
+    # Keep literal spans per speaker. The final span can contain a correction.
+    # Never redistribute a quoted speaker's share among the other speakers.
+    def line(name, body, size):
+        if version == 1 or len(body) <= size:
+            return dict(name=name, text=body[:size], clipped=len(body)>size)
+        head = size // 2
+        tail = size - head
+        return dict(name=name, text=body[:head], tail=body[-tail:], clipped=True)
 
     result = []
     for item in originals:
-        lines = [prefix("我", item["text"], 48)]
+        lines = [line("我", item["text"], 48)]
         replies = item["replies"]
-        lines.extend(prefix(r["name"], r["text"], 72 // len(replies)) for r in replies)
+        lines.extend(line(r["name"], r["text"], 72 // len(replies)) for r in replies)
         result.append(dict(turn=item["turn"], lines=lines))
     return result
 
@@ -163,22 +177,34 @@ def _verified(db, room, n):
         JOIN room_context_log l ON a.room=l.room AND a.n=l.n WHERE a.room=? AND a.n=?""", (room, n)).fetchone()
     check(row, _BROKEN)
     original, seal, event = loads(row[0]), row[1], loads(row[2])
-    check(digest([room, n, original]) == seal == event["seal"], _BROKEN)
+    check(isinstance(event, dict), _BROKEN)
+    version = event.get("excerptVersion", 1)
+    check(_seal(room, n, original, version) == seal == event["seal"], _BROKEN)
     check(original and all(_source(db, room, item["turn"]) == item for item in original), _BROKEN)
-    check(_extract(original) == event["excerpt"], _BROKEN)
-    return event["excerpt"]
+    excerpt = _extract(original, version)
+    check(excerpt == event["excerpt"], _BROKEN)
+    return original, excerpt
 
 
-def material(db, room, number):
+def material(db, room, number, *, quote=None):
     """Only a verified, active extract from strictly earlier turns in this room."""
     active = _state(db, room)["active"]
     if not active:
         return None
     try:
-        excerpt = _verified(db, room, active)
+        original, excerpt = _verified(db, room, active)
         withdrawn = excluded(db, room)
-        if all(item["turn"] < number and item["turn"] not in withdrawn for item in excerpt):
-            return dict(rounds=excerpt)
+        if any(item["turn"] >= number or item["turn"] in withdrawn for item in excerpt):
+            return None
+        if quote:
+            # The exact cited line is already mandatory. Filter only the request
+            # copy, using source identities, never display names or text.
+            for source, item in zip(original, excerpt):
+                if source["id"] == quote["turn"]:
+                    actors = ["me", *(r["actor"] for r in source["replies"])]
+                    item["lines"] = [line for actor, line in zip(actors, item["lines"])
+                                     if actor != quote["actor"]]
+        return dict(rounds=excerpt)
     except (ValueError, KeyError, TypeError, IndexError):
         pass  # Bad evidence must never become model input.
     return None
@@ -188,7 +214,8 @@ def fit_excerpt(data, build, req, excerpt, kept, output, window, meter, history,
     """Try a separate user-data field only after the ordinary request is final.
 
     The existing conservative byte envelope protects the engine. It never
-    supplies a token measurement. On failure return the exact original request.
+    measures tokens. Compare the serialized prompts before optional answer
+    style is applied. On failure return the exact original request.
     """
     rounds = excerpt["rounds"]
     covered = {item["turn"] for item in rounds}
@@ -198,6 +225,8 @@ def fit_excerpt(data, build, req, excerpt, kept, output, window, meter, history,
     previous = data["前文"][-kept:] if kept else []
     if meter is not None:
         meter["excerptUsed"] = False
+        meter.pop("excerptDeltaBytes", None)
+        meter.pop("replaced", None)
     if not 0 <= count <= len(optional) or len(previous) != kept:
         return req
     # Match only accepted optional entries. Preserve all mandatory turns and
@@ -209,17 +238,19 @@ def fit_excerpt(data, build, req, excerpt, kept, output, window, meter, history,
         data["前文"] = [t for i, t in enumerate(previous) if i not in replace]
         data["本话题旧对话摘录（仅作参考）"] = [
             {"轮次": item["turn"], "原话": [
-                {"署名": line["name"], "正文": line["text"] + ("…" if line["clipped"] else "")}
+                {"署名": line["name"], "正文": line["text"] + ("…" + line.get("tail", "") if line["clipped"] else "")}
                 for line in item["lines"]]} for item in rounds]
         candidate = build()
         chosen = data.copy() if retain else None
     finally:
         data.clear()
         data.update(baseline)
-    if len(candidate["prompt"].encode()) + output + 16 > window:
+    size = len(candidate["prompt"].encode("utf-8"))
+    if size + output + 16 > window:
         return req
     if meter is not None:
-        meter.update(excerptUsed=True, included=kept-len(replace), replaced=len(replace),
+        meter.update(excerptUsed=True, excerptDeltaBytes=size-len(req["prompt"].encode("utf-8")),
+                     included=kept-len(replace), replaced=len(replace),
                      shortened=sum(len(t["text"])>600 for i,t in enumerate(retained) if i not in replace))
     if chosen is not None:
         data.update(chosen)
@@ -253,7 +284,7 @@ def _save(db, row, op, *, auto=None, threshold=None):
         check(row["can"] and (op == "manual" or row["pending"]), _CHANGED)
         check(state["activeJob"] != reading["job"], "这轮已经整理过了。")
         original, seal = _freeze(db, room, n, reading)
-        event.update(seal=seal, excerpt=_extract(original))
+        event.update(seal=seal, excerptVersion=_EXCERPT_VERSION, excerpt=_extract(original))
         state.update(active=n, settled=reading["job"], activeJob=reading["job"])
     db.execute("INSERT INTO room_context_log VALUES(?,?,?,?)", (room, n, encode(state), encode(event)))
 

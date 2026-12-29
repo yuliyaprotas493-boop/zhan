@@ -1,7 +1,7 @@
 import {useEffect, useRef, useState} from "react";
 import type { MuseV9Model } from "./shellModel";
 import { titleOf } from "./conversationClient";
-import { command, contextRows, detail, eventTitle, measured, type ContextDetail,
+import { command, contextRows, detail, eventTitle, excerptUsage, measured, type ContextDetail,
   type ContextRow, type Operation } from "./roomContext.ts";
 import "./styles/room-context.css";
 
@@ -21,7 +21,7 @@ function ReadingLine({row}:{row:ContextRow}) {
   return <p>最后活动 {date(row.updated)}。{row.progress && row.progress+"。"}
     {r && <>最近回复来自 <bdi>{r.name}</bdi>，{date(r.at)}。
       {r.prompt && <>输入 {r.prompt}，输出 {r.completion}，共占 {measured(r)}。</>}
-      {r.excerptUsed===true ? "这次带入了摘录。" : r.excerptUsed===false ? "这次没有带入摘录。" : null}</>}
+      {excerptUsage(r)}</>}
     {row.reason && row.reason+"。"}
   </p>;
 }
@@ -102,7 +102,7 @@ function Inspect({m,row,onChange}:{m:MuseV9Model;row:ContextRow;onChange:(row:Co
     {editable && <>
       <Settings key={state.n} row={r} locked={working || r.busy}
         save={(auto,threshold)=>void act("policy",{auto,threshold})}/>
-      <p>先保留原文，再摘取最近三轮完整问答中每个人的开头。仅在本话题后续回复有空间时带入。水位以实际回复为准。</p>
+      <p>先保留原文，再摘取最近三轮完整问答。新摘录保留每个人长发言的开头和结尾，省略处用「…」标出。仅在本话题后续回复有空间时带入。水位以实际回复为准。</p>
       {r.pending ? <>
         <p>{state.auto?"自动压缩尚未完成，请核对后决定。":"本次用量已达到提醒线，要压缩吗？"}</p>
         <p>拒绝只跳过这一次整理，后续压缩仍可能包含本轮。</p>
@@ -120,7 +120,7 @@ function Inspect({m,row,onChange}:{m:MuseV9Model;row:ContextRow;onChange:(row:Co
       <summary>当前摘录</summary>
       {page.current.rounds.map(round=><div key={round.turn} className="rc-text">
         <button type="button" onClick={()=>jump(round.turn)}>第 {round.turn} 轮原文</button>
-        {round.lines.map((line,i)=><p key={i}><bdi>{line.name}</bdi>　<bdi>{line.text}</bdi>{line.clipped?"…":""}</p>)}
+        {round.lines.map((line,i)=><p key={i}><bdi>{line.name}</bdi>　<bdi>{line.text}{line.clipped?"…":""}{line.tail}</bdi></p>)}
       </div>)}
     </details>}
     {!!state.active && <>
@@ -131,7 +131,7 @@ function Inspect({m,row,onChange}:{m:MuseV9Model;row:ContextRow;onChange:(row:Co
       <summary>整理记录与依据</summary>
       {page.events.map(e=><div key={e.n} className="rc-record">
         <p>{date(e.at)}　{eventTitle[e.op]}。当时设置为达到 {e.threshold}% 后{e.auto?"自动压缩":"先问我"}。
-          {e.reading && (measured(e.reading) || "没有可核对的用量")+"。"}</p>
+          {e.reading && (measured(e.reading) || "没有可核对的用量")+"。"}{e.reading && excerptUsage(e.reading)}</p>
         {(e.turns ?? (e.reading?[e.reading.turn]:[])).map(n=>
           <button key={n} type="button" onClick={()=>jump(n)}>第 {n} 轮原文</button>)}
       </div>)}

@@ -28,7 +28,7 @@ def _context(db, room, key, number, profile, *, personal=False):
     withdrawn, excerpt = set(), None
     if personal:
         from .room_context import excluded, material
-        withdrawn, excerpt = excluded(db, room), material(db, room, number)
+        withdrawn, excerpt = excluded(db, room), material(db, room, number, quote=item["quote"])
     history = []
     quote = item["quote"]
     for prior in recent:

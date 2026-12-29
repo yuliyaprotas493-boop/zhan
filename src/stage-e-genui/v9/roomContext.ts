@@ -1,6 +1,6 @@
 export type Reading = {
   job:number; turn:number; at:number; name:string; model:string;
-  prompt?:number; completion?:number; window?:number; excerptUsed?:boolean;
+  prompt?:number; completion?:number; window?:number; excerptUsed?:boolean; excerptDeltaBytes?:number;
 };
 type Policy = {auto:boolean; threshold:number};
 export type ContextRow = {
@@ -18,7 +18,7 @@ export type Event = Policy & {
 };
 export type ContextDetail = {
   session:string; row:ContextRow; warning:string; events:Event[];
-  current:null|{rounds:{turn:number;lines:{name:string;text:string;clipped:boolean}[]}[]};
+  current:null|{rounds:{turn:number;lines:{name:string;text:string;tail?:string;clipped:boolean}[]}[]};
 };
 
 function assert(valid:unknown):asserts valid {
@@ -31,6 +31,8 @@ function validateReading(r:Reading|null,max:number) {
   if (r===null) return;
   assert(positive(r?.job) && positive(r.turn) && r.turn<=max && positive(r.at) &&
     typeof r.name==="string" && typeof r.model==="string");
+  assert(r.excerptUsed===undefined || typeof r.excerptUsed==="boolean");
+  assert(r.excerptDeltaBytes===undefined || r.excerptUsed===true && Number.isSafeInteger(r.excerptDeltaBytes));
   if (r.prompt!==undefined || r.completion!==undefined || r.window!==undefined) {
     assert(positive(r.prompt) && positive(r.completion));
     const used=r.prompt!+r.completion!;
@@ -81,7 +83,8 @@ export function detail(raw:unknown,room:string):ContextDetail {
     assert(Array.isArray(current.rounds) && current.rounds.length && current.rounds.length<=3);
     for (const r of current.rounds) {
       assert(positive(r?.turn) && r.turn>prior && r.turn<=row.revision && Array.isArray(r.lines) && r.lines.length>1 &&
-        r.lines.every(l=>typeof l?.name==="string" && typeof l.text==="string" && typeof l.clipped==="boolean"));
+        r.lines.every(l=>typeof l?.name==="string" && typeof l.text==="string" && typeof l.clipped==="boolean" &&
+          (l.tail===undefined || l.clipped && typeof l.tail==="string" && l.tail.length>0)));
       prior=r.turn;
     }
   }
@@ -100,4 +103,13 @@ export function measured(r:Reading|null) {
   // Truncate instead of rounding into a threshold the request never reached.
   const pct=Math.floor(used*1000/r.window)/10;
   return (pct===0?"<0.1":pct)+"%（"+used+" / "+r.window+" 词元）";
+}
+
+export function excerptUsage({excerptUsed,excerptDeltaBytes:delta}:Pick<Reading,"excerptUsed"|"excerptDeltaBytes">) {
+  if (excerptUsed===false) return "这次没有带入摘录。";
+  if (excerptUsed!==true) return "";
+  const used="这次带入了摘录。";
+  if (delta===undefined || !Number.isSafeInteger(delta)) return used;
+  const change=delta===0 ? "大小不变" : (delta<0?"节省":"增加")+" "+Math.abs(delta)+" 字节";
+  return used+"与未带入时相比，输入文本（UTF-8）"+change+"。";
 }
