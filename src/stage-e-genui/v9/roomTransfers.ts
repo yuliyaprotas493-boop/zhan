@@ -85,7 +85,7 @@ export function confirmed(value:unknown, room:Topic, id:string, expected?:{
   return r;
 }
 
-async function sha(bytes:ArrayBuffer) {
+export async function sha(bytes:ArrayBuffer) {
   check(globalThis.crypto?.subtle, "当前浏览器不支持本机校验，请用本机安全连接。");
   const digest=await crypto.subtle.digest("SHA-256",bytes);
   return [...new Uint8Array(digest)].map(n=>n.toString(16).padStart(2,"0")).join("");

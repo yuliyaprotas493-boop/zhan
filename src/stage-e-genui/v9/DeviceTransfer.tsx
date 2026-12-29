@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from "react";
 import {DeviceLink,type Connection} from "./deviceLink";
 import {accept,typesHint} from "./roomTransfers";
+import {OfflineParcel} from "./OfflineParcel.tsx";
 import "./styles/device-transfer.css";
 
 function Save({file}:{file:File}) {
@@ -20,6 +21,7 @@ export function DeviceTransfer({visible}:{visible:boolean}) {
   const [busy,wait]=useState(false);
   const [file,pick]=useState<File>();
   const [invited,join]=useState(false);
+  const [offline,carry]=useState(false);
   const client=useRef<DeviceLink>(undefined);
   const shown=useRef<HTMLTextAreaElement>(null);
   const active=useRef(false);
@@ -42,6 +44,7 @@ export function DeviceTransfer({visible}:{visible:boolean}) {
     };
   },[]);
   useEffect(()=>{
+    if (!visible) carry(false);
     if (!visible && client.current) reset("已离开互传页，连接已解除。");
   },[visible]);
   async function run(task:(link:DeviceLink)=>void|Promise<void>) {
@@ -75,12 +78,15 @@ export function DeviceTransfer({visible}:{visible:boolean}) {
   }
   const working=!!(view.incoming || view.sending);
   const supported=!!(globalThis.RTCPeerConnection && globalThis.crypto?.subtle);
+  if (visible && offline) return <OfflineParcel close={()=>carry(false)}/>;
   return <section className="device-transfer" aria-label="设备互传">
     <div className="dt-title">
       <h3>设备互传</h3>
       {!starting && <button type="button" onClick={()=>reset()}>断开并清空</button>}
     </div>
     {view.notice && <p role="status">{view.notice}</p>}
+    {starting && !busy && !invited && globalThis.crypto?.subtle &&
+      <button type="button" onClick={()=>{reset();carry(true);}}>不在同一网络？用离线文件互传</button>}
     {!supported ? <p>这个浏览器不支持安全直连。可使用「同区文件」在工作台内传递。</p> : <>
       {starting && <><p>两端分别打开《绽》，连接同一个局域网。只传选定的原件，聊天、成员和权限不会同步。</p>
         <div className="dt-row">
