@@ -50,7 +50,7 @@ function Comparison({view,onIntent}:Props) {
     tell("");
     try {
       const result=await onIntent("project.learning-check",view.capsuleIntegrity);
-      tell(result?.message || "未能完成核对。");
+      tell(result && result.message || "未能完成核对。");
     } catch {
       tell("核对中断，请稍后重试。");
     } finally {setBusy(false)}

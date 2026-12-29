@@ -89,7 +89,7 @@ export function useWorkbenchIntent({
     if (actionId === "project.learning-check") {
       const credential=token.current;
       const missing={status:"failed" as const,message:"本次经验没能核对。请检查签收记录和工程授权后重试。"};
-      if (!view || !canCompare(view) || !development?.localText || !matchesDevelopment(development,view) ||
+      if (!view || !canCompare(view) || !development?.commissioned || !development.localText || !matchesDevelopment(development,view) ||
           submitted!==view.capsuleIntegrity || submitted!==version.current) return missing;
       const response=await req("/api/stage-e/workspaces/"+encodeURIComponent(view.id)+"/learning-check",
         credential,{capsuleSha256:submitted},120000);
