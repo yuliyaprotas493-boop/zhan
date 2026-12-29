@@ -6,6 +6,7 @@ import { searchText } from "./plainText";
 import type { MuseV9Model } from "./shellModel";
 import type { Department, Member } from "./membersClient";
 import { pendingSwarm } from "./useOrganization";
+import { RoomContext } from "./RoomContext.tsx";
 import { RoomBoard, BoardTabs } from "./RoomBoard";
 import { teamOrder } from "./roomRecipients";
 import { RoomTodos } from "./RoomTodos";
@@ -230,6 +231,7 @@ function History({m}:Props) {
     && (b.draft.text || b.draft.page || b.draft.origin) && matches(titleOf(b.topic,o.bots)+(b.draft.origin ? "另聊" : "")));
   return <><input className="org-field" type="search" placeholder="搜索姓名、话题或最近一句" aria-label="查找历史"
     value={q} onChange={e => search(e.target.value)}/>
+    {m.personalSpace && !q && !archived && <RoomContext m={m}/>}
     {(archived || o.rooms.some(r=>r.archived)) && <div className="org-heading">
       <h3>{archived ? "已归档" : "最近话题"}</h3>
       <button type="button" onClick={()=>{choose(!archived);only("all");}}>{archived ? "回到最近" : "查看归档"}</button>

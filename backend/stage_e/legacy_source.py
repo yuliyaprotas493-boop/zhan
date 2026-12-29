@@ -14,6 +14,7 @@ class LegacyInvalid(ValueError):
 _FILES = frozenset({
     "channel-tasks.json", "console-attention.json", "context-live.json", "queue.json",
     "realtime-search-live.json", "freshness-live.json", "quota-live.json", "cost-live.json",
+    "snapshot-loop-live.json",
 })
 
 

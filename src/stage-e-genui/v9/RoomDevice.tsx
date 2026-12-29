@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { observeLine, readLine } from "../workbenchEvents";
 import "./styles/roomDevice.css";
+import { SourceWatch } from "./SourceWatch.tsx";
 
-type Props = {read:()=>Promise<unknown>; back:()=>void};
+type Props = {read:()=>Promise<unknown>; back:()=>void; sources?:(body?:unknown)=>Promise<unknown>};
 type Capacity = {total:number; available:number} | null;
 type Snapshot = {
   version:1; actionAllowed:false; at:number;
@@ -80,7 +81,7 @@ function PushLine() {
   ],"仅统计本次打开工作台后的刷新信号。消息送达以原话题的记录为准。");
 }
 
-export function RoomDevice({read,back}:Props) {
+export function RoomDevice({read,back,sources}:Props) {
   const [snapshot, show] = useState<Snapshot>();
   const [failed, fail] = useState(false);
   const [revision, refresh] = useState(0);
@@ -104,6 +105,7 @@ export function RoomDevice({read,back}:Props) {
     <div className="rd-scroll">
       <h3 onDoubleClick={back}>设备与存储</h3>
       <PushLine/>
+      {sources && <SourceWatch show="health" read={sources} revision={revision}/>}
       {snapshot ? <Details snapshot={snapshot}/> :
         <p className="org-hint" role={failed ? "alert" : "status"}>{failed ?
           "暂时无法核对本机信息，请稍后刷新。" : "正在读取本机信息…"}</p>}

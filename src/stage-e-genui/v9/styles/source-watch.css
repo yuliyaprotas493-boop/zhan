@@ -1,0 +1,17 @@
+.mv9-app .source-watch {
+  width:100%; min-width:0; font-size:14px; color:var(--text-primary); overflow-wrap:anywhere;
+}
+.mv9-app .source-watch button,.mv9-app .source-watch summary {
+  cursor:pointer; min-height:44px; padding:10px 0; font-size:14px; line-height:1.65; color:var(--org-link);
+}
+.mv9-app .source-watch summary {color:var(--text-primary);font-weight:550}
+.mv9-app .source-watch button:disabled {color:var(--text-secondary)}
+.mv9-app .source-watch p {margin:3px 0 7px;font-size:13px;line-height:1.65;color:var(--text-secondary)}
+.mv9-app .source-watch p span {display:block}
+.mv9-app .source-watch .sw-line {display:flex;gap:6px 14px;justify-content:space-between;flex-wrap:wrap;font-size:15px;line-height:1.6}
+.mv9-app .source-watch .sw-line span {margin-inline-start:auto;color:var(--text-secondary);font-size:14px}
+.mv9-app .source-watch ul {padding:0;margin:0;list-style:none}
+.mv9-app .source-watch li {padding-top:7px}
+.mv9-app .source-watch li+li {border-top:1px solid var(--border-hairline)}
+.mv9-app .source-watch details {margin:6px 0}
+.mv9-app .source-watch button:focus-visible,.mv9-app .source-watch summary:focus-visible {outline-offset:-2px}

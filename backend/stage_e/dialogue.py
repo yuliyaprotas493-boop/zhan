@@ -21,13 +21,20 @@ def describe(people, question, budget):
                      for p in people)
 
 
-def _context(db, room, key, number, profile):
+def _context(db, room, key, number, profile, *, personal=False):
     recent = store.turns(db, room, before=number+1, count=7, include_marks=False)
     item = recent.pop()
     store.check(item["id"] == key)
+    withdrawn, excerpt = set(), None
+    if personal:
+        from .room_context import excluded, material
+        withdrawn, excerpt = excluded(db, room), material(db, room, number)
     history = []
     quote = item["quote"]
     for prior in recent:
+        source_turn = prior.get("turn")
+        if source_turn in withdrawn:
+            continue
         # Private notes and record lookups are never fed to the model by default.
         valid = [r for r in prior["replies"] if r["state"] == "answered"]
         if valid:
@@ -36,8 +43,8 @@ def _context(db, room, key, number, profile):
             # another member who happened to use the same wording.
             cited = quote["actor"] if quote and prior["id"] == quote["turn"] else None
             if cited != "me":
-                history.append(dict(name="我", text=prior["text"]))
-            history.extend(dict(name=r["name"], text=r["text"]) for r in valid if r["actor"] != cited)
+                history.append(dict(name="我", text=prior["text"], turn=source_turn))
+            history.extend(dict(name=r["name"], text=r["text"], turn=source_turn) for r in valid if r["actor"] != cited)
     mode = item["mode"]
     assignment = SPECIALTIES.get(profile["id"], "") if mode in ("relay","brief","each","named") else ""
     hint = ""
@@ -63,7 +70,8 @@ def _context(db, room, key, number, profile):
     if quote:
         history.append(dict(name=quote["name"], text=quote["text"], required=True))
         hint += "本次提问引用了前文最后一条。"
-    return dict(text=item["text"], history=history, context=hint, assignment=assignment)
+    return dict(text=item["text"], history=history, context=hint, assignment=assignment,
+                **({"excerpt":excerpt} if excerpt else {}))
 
 
 class Dialogue:
@@ -199,6 +207,15 @@ class Dialogue:
 
     def handle(self, path, body):
         self.start()
+        if path == "context":
+            from .room_context import handle
+            return handle(self, body)
+        if path == "funding":
+            from .funding_view import handle
+            return handle(self, body)
+        if path == "sources":
+            from .source_watch import handle
+            return handle(self, body)
         if path == "transfers":
             from .room_transfers import handle
             return handle(self, body)
@@ -339,8 +356,9 @@ class Dialogue:
             if self.profiles().get(person["id"]) != person:
                 store.interrupt(db, key)
                 return False
-            context = _context(db, room, key, number, person)
-            if getattr(self.host, "personal_space", False) is True:
+            personal = getattr(self.host, "personal_space", False) is True
+            context = _context(db, room, key, number, person, personal=personal)
+            if personal:
                 from .member_preferences import guidance
                 style = guidance(db, person)
                 if style:
@@ -376,6 +394,9 @@ class Dialogue:
             if saved:
                 db.execute("INSERT INTO dialogue_unread(job) VALUES(?)",(job,))
                 db.execute("UPDATE dialogue_rooms SET updated=? WHERE id=?", (at, room))
+        if saved and getattr(self.host, "personal_space", False) is True:
+            from .room_context import after_answer
+            after_answer(self, room, job)
 
     def _run(self):
         while not self.stopping.is_set():

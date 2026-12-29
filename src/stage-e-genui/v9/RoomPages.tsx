@@ -9,6 +9,7 @@ import { RoomTemplates } from "./RoomTemplates";
 import { elapsedLabel, RoomActivity } from "./RoomActivity";
 import { RoomFiles } from "./RoomFiles";
 import { RoomTransfers } from "./RoomTransfers.tsx";
+import { RoomContext } from "./RoomContext.tsx";
 import { RoomDevice } from "./RoomDevice";
 import { RoomImage } from "./RoomImage";
 import { RoomSkills } from "./RoomSkills";
@@ -156,6 +157,8 @@ function ContextUse({reply}:{reply:Reply}) {
     {info.shortened>0 && "，其中 "+info.shortened+" 条仅取首尾"}。
     {info.omitted>0 && "另有 "+info.omitted+" 条近期内容未带入。"}
     {info.preferenceUsed===true && "已带入该成员的常驻指令。"}
+    {info.excerptUsed===true && "已带入有出处的话题摘录。"}
+    {info.excerptUsed===false && "本次空间不足，未带入旧话题摘录。"}
     {info.preferenceUsed===false && "本次优先保留问题和前文，未带入常驻指令。"}
     如需更早的内容，可回到原消息点引用。
   </small>;
@@ -232,9 +235,11 @@ function KeepTranscript({m,room}:{m:MuseV9Model;room:Room}) {
 export function TracePage({m,close}:BookProps) {
   const o = m.org, room = o.current;
   if (!room) return null;
-  if (o.tool?.name === "device") return <RoomDevice read={o.device} back={()=>o.setTool(undefined)}/>;
+  if (o.tool?.name === "device") return <RoomDevice read={o.device} sources={m.personalSpace ? o.sources : undefined} back={()=>o.setTool(undefined)}/>;
   if (o.tool?.name === "marks") return <RoomMarks m={m} key={o.tool.actor}/>;
   if (o.tool?.name === "activity") return <RoomActivity key={o.tool.actor} bots={o.bots} actor={o.tool.actor} request={o.activity}
+    funding={m.personalSpace ? o.funding : undefined}
+    sources={m.personalSpace ? o.sources : undefined}
     back={() => o.setTool(undefined)} jump={(id,turn) => {if (o.jump(id,turn)) m.forceBookPage(1);}}/>;
   if (o.tool?.name === "learning") return <RoomLearning client={m.discussions}
     back={() => o.setTool(undefined)} open={id => {
@@ -248,6 +253,7 @@ export function TracePage({m,close}:BookProps) {
       <span>活动与用量</span><small>成员贡献与每日清单</small><Icon name="chevron" size={15}/></button>
     {m.discussions && <button className="org-forward" type="button" onClick={() => o.setTool({room:room.id,name:"learning"})}>
       <span>选择与经验</span><small>想法、结果与提醒</small><Icon name="chevron" size={15}/></button>}
+    {m.personalSpace && o.saved && <RoomContext m={m} key={room.id} room={room.id}/>}
     <div className="org-heading"><h3>{room.kind === "direct" ? "对话对象" : "参与和分工"}</h3>
       <button type="button" onClick={() => o.setPanel("usage")}>本机用量<Icon name="chevron" size={15}/></button></div>
     {room.people.map(id => {

@@ -5,6 +5,7 @@ import { months, yuan } from "../costs";
 import { DecisionBody } from "./DecisionBody";
 import { TaskNavigator } from "./TaskNavigator";
 import { ChannelDesk } from "./ChannelDesk.tsx";
+import { RoomContext } from "./RoomContext.tsx";
 import { deliveryStages, progressLine } from "./orderProgress";
 import { OrganizationHome } from "./OrganizationHome";
 import { TodoLink } from "./RoomTodos";
@@ -42,6 +43,7 @@ export function SpaceViews({ m }: { m: MuseV9Model }) {
                 {m.decisions.length ? m.frontIdx + 1 : 0} / {m.decisions.length}
               </span>
             </div>}
+            {m.personalSpace && m.org.enabled && <RoomContext m={m} pending/>}
             <WishList m={m} />
             {m.personalSpace && m.members && m.org.enabled && <ChannelDesk client={m.members} mode="待我定"/>}
             <div id="v9GridDecisions" data-space="decisions" data-layout="flow" className={`v9-space-grid${m.decisions.length > 1 ? " is-deck-active" : ""}`}>

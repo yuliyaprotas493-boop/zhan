@@ -1,0 +1,76 @@
+export const stateLabels = {
+  current:"时间正常", missing:"未提供", interrupted:"中断", failed:"上游报告失败", invalid:"无法读取",
+  future:"时钟待核对", stale:"已过期", unknown:"时效待核对", warning:"请核对",
+};
+export const searchLabels = {
+  ok:"上次查到结果", nochange:"上次没有变化", error:"上次搜查失败", never:"尚未搜查",
+  unknown:"状态待核对", future:"时钟待核对", stale:"已过期",
+};
+export const changes = {new_entry:"新增条目",page_changed:"页面变化",hub_push:"收到推送",unknown:"类型待核对"};
+export const levels = {ok:"通过", warn:"提醒", alarm:"异常"};
+type State = keyof typeof stateLabels;
+type Source = {name:string;status:keyof typeof searchLabels;at:number|null;items:number|null;fails:number|null};
+type Event = {name:string;kind:keyof typeof changes;at:number|null};
+export type SnapshotRow = {name:string;key:string;state:State;at:number|null;reason:string;note:string;cycle:number|null};
+export type Search = {sources:Source[];events:Event[];pending:number|null;truncated:boolean};
+type Check = {name:string;level:keyof typeof levels;age:number|null};
+type Transition = {name:string;before:State;after:State;at:number};
+export type Watch = {
+  version:1;actionAllowed:false;liveDispatch:false;readAt:number;watching:boolean;
+} & ({connected:false}|{
+  connected:true;rows:SnapshotRow[];checks:Check[];search:Search|null;history:Transition[];error:string;
+});
+
+const stamp = (n:unknown)=>Number.isSafeInteger(n) && (n as number)>0 && (n as number)<8.64e15;
+const optional = (v:unknown)=>v===null || stamp(v);
+const count = (n:unknown)=>n===null || Number.isSafeInteger(n) && (n as number)>=0;
+const text = (s:unknown)=>typeof s==="string" && s.length<=200;
+const named = (s:unknown)=>text(s) && !!(s as string).trim();
+const known = (map:object, s:unknown)=>typeof s==="string" && Object.hasOwn(map,s);
+
+export function parseWatch(raw:unknown):Watch {
+  const v = raw as Watch;
+  if (v?.version!==1 || v.actionAllowed!==false || v.liveDispatch!==false || !stamp(v.readAt) ||
+      typeof v.connected!=="boolean" || typeof v.watching!=="boolean" || (!v.connected && v.watching))
+    throw Error("无法核对快照来源。");
+  if (!v.connected) return v;
+  if (!text(v.error) || !Array.isArray(v.rows) || v.rows.length>16 ||
+    !v.rows.every(r=>r && named(r.name) && named(r.key) && known(stateLabels,r.state) && optional(r.at) &&
+      (r.state!=="current" || r.at!==null && r.at<=v.readAt) && optional(r.cycle) && text(r.reason) && text(r.note)) ||
+    new Set(v.rows.map(r=>r.key)).size!==v.rows.length ||
+    !Array.isArray(v.checks) || v.checks.length>256 || !v.checks.every(c=>c && named(c.name) &&
+      known(levels,c.level) && (c.age===null || Number.isSafeInteger(c.age))) ||
+    !Array.isArray(v.history) || v.history.length>80 || !v.history.every(h=>h && named(h.name) &&
+      known(stateLabels,h.before) && known(stateLabels,h.after) && stamp(h.at)))
+    throw Error("快照检查记录不完整。");
+  const s = v.search;
+  if (s!==null && (!s || !Array.isArray(s.sources) || s.sources.length>1000 ||
+    !s.sources.every(item=>item && named(item.name) && known(searchLabels,item.status) &&
+      optional(item.at) && count(item.items) && count(item.fails)) ||
+    !Array.isArray(s.events) || s.events.length>100 || !s.events.every(e=>e && text(e.name) &&
+      known(changes,e.kind) && optional(e.at)) || !count(s.pending) || typeof s.truncated!=="boolean"))
+    throw Error("搜查记录不完整。");
+  return v;
+}
+
+export const timeLabel = (ms:number)=>new Date(ms).toLocaleString("zh-CN",{hour12:false});
+
+export function ageLabel(seconds:number) {
+  if (seconds<0) return "时间在未来";
+  if (seconds<60) return seconds+" 秒";
+  if (seconds<3600) return Math.floor(seconds/60)+" 分 "+seconds%60+" 秒";
+  if (seconds<86400) return Math.floor(seconds/3600)+" 小时 "+Math.floor(seconds%3600/60)+" 分";
+  return Math.floor(seconds/86400)+" 天 "+Math.floor(seconds%86400/3600)+" 小时";
+}
+
+export function elapsed(at:number|null, readAt:number) {
+  if (at===null) return "未提供可核对的时间";
+  return timeLabel(at)+"　"+(readAt<at?"记录时间在未来":"距核对时 "+ageLabel(Math.floor((readAt-at)/1000)));
+}
+
+export function eventSummary(events:Event[]) {
+  return (Object.keys(changes) as Event["kind"][]).map(kind=>{
+    const amount = events.filter(e=>e.kind===kind).length;
+    return amount ? changes[kind]+" "+amount+" 条" : "";
+  }).filter(Boolean).join("，");
+}

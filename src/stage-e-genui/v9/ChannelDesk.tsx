@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { MembersClient } from "./membersClient";
 import {
   channelSnapshot, choiceNames, counts, groups, kindNames, stateNames, summary, taskTree,
@@ -56,16 +56,16 @@ function Lines({rows,tree,inspect}:{rows:Row[];tree?:Branch[];inspect:(row:Row)=
 function Decision({item,choose,busy}:{item:Issue;choose:Choose;busy:boolean}) {
   const [choice,pick] = useState<Choice|"">("");
   const [note,edit] = useState("");
-  return <form onSubmit={e=>{
+  return <form data-protect-draft={note.trim() ? "" : undefined} onSubmit={e=>{
     e.preventDefault();
     if (choice && !busy) void choose(item,choice,note);
   }}>
     {item.parts.length>0 && <ul>{item.parts.map((part,i)=><li key={i}>{part}</li>)}</ul>}
     {item.incomplete && <p>有内容未完整显示，请先回原平台核对。</p>}
-    <p>这里只保存本机决定。原平台不会收到指令，任务状态不变。</p>
+    <p>原平台不会收到指令，任务状态不变。这里只保存本机决定。</p>
     <label>我的选择
       <select value={choice} disabled={busy} required onChange={e=>{pick(e.target.value as Choice);edit("");}}>
-        <option value="">请选择</option>
+        <option value="">请选择处理方式</option>
         {item.actions.map(key=><option key={key} value={key}>{choiceNames[key]}</option>)}
       </select>
     </label>
@@ -98,12 +98,16 @@ function Detail({row,view,close,inspect,choose,busy,error}:{row:Row;view:Snapsho
   const label = "choice" in row ? "本机记录" : "kind" in row ? kindNames[row.kind] :
     "sender" in row ? "消息队列" : "频道任务";
   const task = "task" in row && view.tasks?.find(t=>t.id===row.task);
-  const parent = "parent" in row && row.parent && view.tasks?.find(t=>t.id===row.parent);
+  const parent = "parent" in row && row.parent && view.tasks &&
+    !taskTree(view.tasks).some(branch=>branch.row.id===row.id && branch.missing) &&
+    view.tasks.find(t=>t.id===row.parent);
   const pending = view.attention.filter(t=>t.task===row.id);
   const dismiss = ()=>{if (!busy) close();};
   return <dialog className="cd-detail" aria-label={label+"详情"} ref={dialog}
     onCancel={e=>{e.preventDefault();dismiss();}}
-    onDoubleClick={e=>{if (!(e.target as Element).closest("button,form")) dismiss();}}
+    onDoubleClick={e=>{
+      if (!e.currentTarget.querySelector("[data-protect-draft]") && !(e.target as Element).closest("button,form")) dismiss();
+    }}
     onTouchStart={e=>{
       e.stopPropagation();
       const point = e.touches[0];
@@ -112,7 +116,8 @@ function Detail({row,view,close,inspect,choose,busy,error}:{row:Row;view:Snapsho
     }} onTouchEnd={e=>{
       e.stopPropagation();
       const start=gesture.current;
-      if (!start) return;
+      gesture.current=undefined;
+      if (!start || e.currentTarget.querySelector("[data-protect-draft]")) return;
       const dx=e.changedTouches[0].clientX-start.x, dy=e.changedTouches[0].clientY-start.y;
       if ((dx>70 && dx>Math.abs(dy)) || (!start.top && dy>80 && dy>Math.abs(dx))) dismiss();
     }}>
@@ -131,7 +136,7 @@ function Detail({row,view,close,inspect,choose,busy,error}:{row:Row;view:Snapsho
       {"detail" in row && row.detail && <p>{row.detail}</p>}
       {"choice" in row && <>
         <p>我的选择　{choiceNames[row.choice]}</p>
-        {row.note && <p>{row.choice==="reassign"?"接手人　":""}{row.note}</p>}
+        {row.note && <p className="cd-note">{row.choice==="reassign"?"接手人　":""}{row.note}</p>}
         <p>仅保存在本机，未回写原平台。</p>
       </>}
       {"actions" in row && <Decision item={row} choose={choose} busy={busy}/>}
@@ -145,11 +150,11 @@ function Detail({row,view,close,inspect,choose,busy,error}:{row:Row;view:Snapsho
 
 function Sections({view,mode,inspect}:{view:Snapshot;mode:string;inspect:(row:Row)=>void}) {
   const tasks=view.tasks, messages=view.queue, queueFirst=mode==="队列";
-  const tree=taskTree(tasks||[]);
+  const tree=useMemo(()=>taskTree(mode==="待我定"?[]:tasks||[]),[tasks,mode]);
   const pending=view.attention.filter(i=>i.kind!=="reply");
   const replies=view.attention.filter(i=>i.kind==="reply");
   const branches = !!tasks?.length && <Fold title="频道任务树" amount={tasks.length} initial={mode==="谁等谁"}>
-    <p>{counts(tasks)}</p>
+    <p>{counts(tasks,true)}</p>
     {tree.some(branch=>branch.missing) && <p>有上级关系待核对，相关任务已单列。</p>}
     <Lines rows={tree.map(branch=>branch.row)} tree={tree} inspect={inspect}/>
   </Fold>;

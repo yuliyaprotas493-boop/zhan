@@ -33,7 +33,7 @@ def _field(value, limit):
     return value
 
 
-def _request(fingerprint, bot, text, history, context, assignment="", *, meter=None, preference=""):
+def _request(fingerprint, bot, text, history, context, assignment="", *, meter=None, preference="", excerpt=None):
     # Serialize just the public role and attributed turns. Never include record identifiers.
     if type(context) is not str or type(history) is not list:
         raise ValueError("invalid dialogue context")
@@ -90,6 +90,7 @@ def _request(fingerprint, bot, text, history, context, assignment="", *, meter=N
         data["前文"].insert(0, {"署名": _field(turn["name"], 80), "正文": body})
         candidate = build()
         if len(candidate["prompt"].encode()) + _OUTPUT + 16 > local.CONTEXT:
+            data["前文"].pop(0)
             break
         req = candidate
         kept += 1
@@ -97,12 +98,14 @@ def _request(fingerprint, bot, text, history, context, assignment="", *, meter=N
     if preference:
         # A member's optional writing preference is user content. It must not displace
         # the original question, an attributed reply or an explicit quotation.
-        data["前文"] = data["前文"][-kept:] if kept else []
-        data["个人工作偏好（仅供参考，服从本次问题）"] = _field(preference, 240)
+        key = "个人工作偏好（仅供参考，服从本次问题）"
+        data[key] = _field(preference, 240)
         candidate = build()
         fits = len(candidate["prompt"].encode()) + _OUTPUT + 16 <= local.CONTEXT
         if fits:
             req = candidate
+        else:
+            del data[key]
         if meter is not None:
             meter["preferenceUsed"] = fits
     if meter is not None:
@@ -110,14 +113,19 @@ def _request(fingerprint, bot, text, history, context, assignment="", *, meter=N
         # duplicate private history, or change the prompt and its fingerprint.
         meter.update(window=req["context"], included=kept, required=mandatory,
                      shortened=shortened, omitted=len(history)-kept)
+    if excerpt:
+        from .room_context import fit_excerpt
+        req = fit_excerpt(data, build, req, excerpt, kept, _OUTPUT, local.CONTEXT, meter, history)
     return req
 
 
-def answer(root, *, fingerprint: str, bot: dict, text: str, history: list, context: str, current, threads=1, assignment="", preference="") -> dict:
+def answer(root, *, fingerprint: str, bot: dict, text: str, history: list, context: str, current,
+           threads=1, assignment="", preference="", excerpt=None) -> dict:
     if current() is not True:
         raise local.InferenceStopped(local.StopReason.AUTHORITY)
     meter = {}
-    req = _request(fingerprint, bot, text, history, context, assignment, meter=meter, preference=preference)
+    req = _request(fingerprint, bot, text, history, context, assignment, meter=meter, preference=preference,
+                   excerpt=excerpt)
     result = local.generate(root, req, current=current, threads=threads)
     if current() is not True:
         raise local.InferenceStopped(local.StopReason.AUTHORITY)

@@ -4,6 +4,7 @@ import re
 import sqlite3
 
 from batch2_protocol import Refusal, digest
+from verification.review_sources import digest as snapshot_digest
 from .dialogue_store import Conflict, check, now
 from .legacy_source import LegacyInvalid, read_snapshot, source_directory
 
@@ -70,7 +71,7 @@ def _issue(scope, family, row, kind, task=None, channel=None):
     task, channel = task or {}, channel or {}
     title = _text(row.get("title"))
     if kind == "failed" and title.startswith("Task failed:"):
-        title = _text(task.get("instruction"))
+        title = _text(task.get("instruction"), 1500)
     detail = _text(row.get("body"), 1500)
     raw = row.get("items", [])
     _require(isinstance(raw, list) and len(raw) <= 128)
@@ -92,6 +93,11 @@ def _issue(scope, family, row, kind, task=None, channel=None):
     # clock, channel display name and other tasks are intentionally not inputs.
     version = [row.get(f) for f in ("id", "created_at", "revision", "task_id", "channel_id",
                                     "title", "body", "items", "sessionId")]
+    if kind == "compression":
+        # The old guard reuses an id per agent/session, even after the terms
+        # change. Bind the decision to those terms, including fractional cost.
+        version.append(snapshot_digest([row.get(f) for f in (
+            "agent", "contextTokens", "windowTokens", "usedPct", "estAfterTokens", "estCostUsd", "note")]))
     uid = digest([scope, family, kind, version, task.get("created_at")])
     return dict(id=uid, kind=kind, title=title or "原文待核对", detail=detail,
                 parts=[p or "此项内容未显示" for p in parts], incomplete=incomplete,
@@ -128,7 +134,7 @@ def _channels(root, scope):
         _require(parent is None or isinstance(parent, str))
         channel = channels.get(task.get("channel_id"), {})
         state = task.get("state")
-        title = _text(task.get("instruction"))
+        title = _text(task.get("instruction"), 1500)
         reason = _text(task.get("error"), 500)
         rows.append(dict(id=digest([scope, "task", tid]), title=title or "任务标题待核对",
                          parent=digest([scope, "task", parent]) if parent else None,
@@ -154,13 +160,15 @@ def _queue(root, scope):
         state = entry.get("status")
         # QueueBoard's delivered-and-awaiting-reply rule. A queued entry is
         # never counted twice as running, even if a source total says otherwise.
-        if state == "delivered" and entry.get("roomStatus") in ("pending", "delivered"):
+        awaiting = state == "delivered" and entry.get("roomStatus") in ("pending", "delivered")
+        if awaiting:
             state = "running"
         if state not in ("running", "queued", "paused", "failed", "dead", "sending", "delivered", "cancelled"):
             state = "unknown"
         rows.append(dict(id=digest([scope, "queue", uid]), state=state,
                          title=_text(entry.get("text"), 1500) or "消息内容待核对",
                          sender=_person(entry.get("from")), owner=_person(entry.get("to")),
+                         detail="已送到，仍在等回复。" if awaiting else "",
                          at=_at(entry.get("updatedAt") or entry.get("createdAt"))))
     return rows
 
@@ -181,6 +189,16 @@ def _compression(root, scope):
             pending["detail"] = f"当前有 {current:,} 个词元。"
             if type(estimate) is int and 0 < estimate < 2**53:
                 pending["detail"] += f"压缩后预计保留 {estimate:,} 个词元。"
+            cost = row.get("estCostUsd")
+            if type(cost) in (int,float) and 0 <= cost < 2**53:
+                pending["detail"] += f"预计费用 {cost} 美元。"
+            note = _text(row.get("note"),500)
+            if note:
+                pending["detail"] += " "+note
+        else:
+            pending["detail"] = "未取得当前词元数，请先核对原申请。"
+            pending["actions"].remove("compress")
+            pending["incomplete"] = True
         result.append(pending)
     return result
 

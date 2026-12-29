@@ -22,6 +22,9 @@ import traceback
 from urllib.parse import urlsplit
 
 CASES = {
+    "members": "真实成员的工作偏好、私有笔记、版本恢复、定时例程与重启",
+    "inboxes": "同区文件原件、本人取回、逐成员转交、重启及逐字节核对",
+    "updates": "两个对话窗口共享事件流、断开续传、重连与真实记录",
     "offline": "组织名册、笔记、草稿隔离、送达前后中断核对和重启恢复",
     "contacts": "七席职责、成员用量、设备读数、触摸与鼠标涂黑、原图保护",
     "writing": "模板保存、编辑、归档找回、草稿保护、三份材料对照和下载",
@@ -113,6 +116,10 @@ class Controls:
         self.width, self.fresh = row["width"], row["phase"] == "fresh"
         self.origin = "http://" + urlsplit(url).netloc
         self.allowed = POSTS.copy()
+        if case=="members":
+            self.allowed.update(("dialogue/preferences", "dialogue/routines"))
+        if case=="inboxes":
+            self.allowed.add("dialogue/transfers")
         if case in MODEL_CASES:
             self.allowed.update(("dialogue/connection", "dialogue/stop", "dialogue/seen"))
         if case == "files":
@@ -262,8 +269,9 @@ def exercise(args, result):
     from zhan_organization_cases import board, receipts, departments, quoting, teamwork, todos
     from zhan_organization_cases_tools import contacts, writing, files
     from zhan_organization_cases_model import feedback, journey
+    from zhan_organization_cases_restore import members, inboxes, updates
 
-    case = {f.__name__: f for f in (offline, contacts, writing, files, manage, navigation,
+    case = {f.__name__: f for f in (members, inboxes, updates, offline, contacts, writing, files, manage, navigation,
                                   branches, pending, board, receipts, feedback, journey, departments, quoting, teamwork, todos)}[args.case]
     args.app = args.app.resolve(strict=True)
     assert args.app.name == "start.py" and args.app.is_file()

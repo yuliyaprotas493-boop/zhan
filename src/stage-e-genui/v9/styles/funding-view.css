@@ -1,0 +1,9 @@
+.mv9-app .funding-view {min-width:0; overflow-wrap:anywhere; font-size:14px;}
+.mv9-app .funding-view summary {cursor:pointer; min-height:44px; line-height:44px; color:var(--org-link);}
+.mv9-app .funding-view dl {margin:0; font-variant-numeric:tabular-nums;}
+.mv9-app .funding-view dl div {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); gap:4px 8px;
+  padding:9px 0; line-height:1.6; border-bottom:1px solid var(--border-hairline);
+}
+.mv9-app .funding-view dd {margin:0; text-align:end;}
+.mv9-app .funding-view dd.funding-note {grid-column:1/-1; text-align:start; color:var(--text-secondary); font-size:13px;}

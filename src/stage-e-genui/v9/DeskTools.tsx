@@ -75,7 +75,7 @@ export function DeskTools({m,search}:Props) {
     {name:"设备与存储",tags:"资源 数据仪表盘 磁盘 内存 CPU 工作区 本机状态",run:()=>write("device")},
   ] : [];
   const extra:Item[] = [
-    {name:"全部想法与裁决",tags:"待我定 决策",run:()=>go("decisions")},
+    {name:"全部想法与裁决",tags:"待我定 决策 压缩审批 频道审批",run:()=>go("decisions")},
     {name:"任务",tags:"清单 待办 工单 任务列表 任务详情 任务数",run:()=>tasks("清单")},
     {name:"成果",tags:"交付 验收 产出 版本详情 试用 下载 退回",run:()=>go("deliverables")},
     {name:"全局",tags:"我的组织 最近 总览 工作会话",run:()=>{o.setQuery("");o.setLane("最近");go("global");}},
@@ -87,7 +87,11 @@ export function DeskTools({m,search}:Props) {
     run:()=>{o.setLane("BOT");o.setQuery("");go("global");}});
   if (m.personalSpace && o.enabled) shortcuts.push(
     {name:"同区文件",tags:"收件箱 转交 文件互发 下载",run:()=>write("transfers")},
-    {name:"频道任务",tags:"频道任务树 频道工作台 channel_tasks 频道待办",run:()=>tasks("清单")},
+    {name:"频道任务",tags:"频道任务树 频道工作台 channel_tasks 频道待办 任务处置卡 异常处置",run:()=>tasks("清单")},
+    {name:"上下文水位",tags:"上下文占用 整理话题 自动压缩",run:()=>o.setPanel("history")},
+    {name:"额度与费用",tags:"额度 账单 余额 消费 金额 成本 渠道",run:()=>write("activity")},
+    {name:"实时搜查",tags:"搜索源 监视变化 最新消息 搜查记录",run:()=>write("activity")},
+    {name:"数据新鲜度",tags:"巡检 线路 SSE 推送连接 快照保鲜 最近采集",run:()=>write("device")},
   );
   if (m.personalSpace && o.enabled || !m.personalSpace && m.tasks.length) shortcuts.push(
     {name:"任务队列",tags:"队列四类 工作队列 任务状态",run:()=>tasks("队列")},

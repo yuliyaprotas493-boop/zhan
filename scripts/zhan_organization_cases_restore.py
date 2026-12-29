@@ -1,0 +1,139 @@
+"""Acceptance of restored V9 operations against an installed build and private test space."""
+from hashlib import sha256
+import re
+from playwright.sync_api import expect
+
+
+def members(ui):
+    ui.tap("BOT")
+    ui.tap("户部的档案")
+    profile=ui.p.get_by_role("region",name="成员档案")
+    prefs=profile.get_by_role("region",name="成员工作偏好")
+    ui.tap("工作偏好与私有笔记",prefs)
+    style=prefs.get_by_role("textbox",name="常驻指令")
+    identity="先核对固定成本，再列出可调整的支出。"
+    private="家庭预算仅供我查阅。"
+    if ui.fresh:
+        expect(style).to_have_value("")
+        for text in (identity,"先提出三条建议。"):
+            style.fill(text)
+            ui.tap("保存",prefs)
+            expect(ui.btn("保存",prefs)).to_have_count(0,timeout=15000)
+        prefs.get_by_text("记忆变更记录",exact=True).click()
+        prefs.get_by_text(re.compile("^第 1 版.*常驻指令")).click()
+        ui.tap("将常驻指令恢复到第 1 版",prefs)
+        expect(style).to_have_value(identity,timeout=10000)
+        expect(prefs).to_contain_text("我恢复了常驻指令")
+        style.scroll_into_view_if_needed()
+        ui.shot("member-history")
+    expect(style).to_have_value(identity)
+    ui.tap("私有业务笔记",prefs)
+    note=prefs.get_by_role("textbox",name="私有业务笔记")
+    if ui.fresh:
+        note.fill(private)
+        ui.tap("保存",prefs)
+        expect(ui.btn("保存",prefs)).to_have_count(0,timeout=15000)
+    expect(note).to_have_value(private)
+    ui.tap("工作偏好与私有笔记",prefs)
+    routine=profile.get_by_role("region",name="成员例程")
+    ui.tap("定时例程",routine)
+    if ui.fresh:
+        ui.tap("新建例程",routine)
+        ui.tap("保存例程",routine)
+        ui.tap("启用",routine)
+        expect(routine).to_contain_text("下次")
+        ui.tap("暂停",routine)
+        expect(ui.btn("启用",routine)).to_be_enabled()
+        ui.tap("立即运行一次",routine)
+    expect(routine).to_contain_text("手动运行")
+    expect(routine).to_contain_text("已暂停自动运行。")
+    routine.locator("summary").first.scroll_into_view_if_needed()
+    ui.shot("routine")
+    ui.row.update(preferenceRestored=True,routineRuns=routine.locator("summary").count())
+    assert ui.row["routineRuns"]==1
+    ui.tap("发消息",ui.aside)
+    if ui.fresh:
+        ui.tap("查成员职责")
+    expect(ui.log).to_contain_text("账本",timeout=15000)
+    expect(ui.log).not_to_contain_text(private)
+
+
+def inboxes(ui):
+    title="展会物料校对"
+    name="展签清单.txt"
+    raw="展签共 12 张\r\n逐一核对版次。\n".encode()
+    if ui.fresh:
+        ui.start_chat()
+        ui.prepare_group(title,"户部","工部")
+        ui.tap("进入群聊",ui.dialog)
+        ui.tap("对话工具")
+        ui.tap("同区文件")
+    else:
+        ui.tap("进入群聊 "+title)
+        expect(ui.log.get_by_text("核对同区文件")).to_have_count(2)
+        ui.log.get_by_text("核对同区文件").last.click()
+    panel=ui.p.get_by_role("region",name="同区文件")
+    rows=panel.locator(".rt-title")
+    if ui.fresh:
+        field=panel.get_by_label("选择同区文件")
+        expect(field).to_be_enabled(timeout=10000)
+        field.set_input_files(dict(name=name,mimeType="text/plain",buffer=raw))
+        panel.locator("fieldset label").filter(has_text="户部").first.click()
+        ui.shot("select-file")
+        ui.tap("发送到同区",panel)
+        expect(rows).to_have_count(1)
+        if rows.first.get_attribute("aria-expanded")!="true":
+            rows.first.click()
+        expect(panel.locator(".rt-box")).to_have_count(1)
+        expect(panel.locator(".rt-box")).to_contain_text("户部")
+        ui.tap("同区转交",panel)
+        panel.locator("fieldset label").filter(has_text="工部").first.click()
+        ui.tap("确认转交",panel)
+    expect(rows).to_have_count(2,timeout=12000)
+    for i,who in enumerate(("工部","户部")):
+        if rows.nth(i).get_attribute("aria-expanded")!="true":
+            rows.nth(i).click()
+        box=panel.locator(".rt-box")
+        expect(box).to_contain_text(who)
+        if not ui.fresh:
+            expect(box).to_contain_text("本人首次取回并校验")
+        with ui.p.expect_download() as receipt:
+            ui.tap("取回并下载",box)
+        file=receipt.value
+        assert file.suggested_filename==name and file.path().read_bytes()==raw
+        expect(box).to_contain_text("本人首次取回并校验")
+        box.scroll_into_view_if_needed()
+        ui.shot("forwarded" if not i else "original")
+    ui.row.update(checkedDownloads=2,sha256=sha256(raw).hexdigest())
+    state=ui.api("dialogue")
+    thread=next(r for r in state["rooms"] if r["title"]==title)
+    entries=ui.api("dialogue/"+thread["id"])["turns"]
+    assert len(entries)==2 and all(t.get("transfer") and not t["replies"] for t in entries)
+
+
+def updates(ui):
+    ui.start_chat()
+    text="晚间会议改在四点，请保留原议题。"
+    if not ui.fresh:
+        expect(ui.log).to_contain_text(text)
+        return
+    second=ui.ctx.new_page()
+    try:
+        second.goto(ui.origin+"/stage-e-genui.html",wait_until="commit")
+        second.get_by_role("button",name="和Muse对话",exact=True).first.click()
+        box=second.get_by_role("textbox",name="对话草稿")
+        box.fill("核对开会时间")
+        second.get_by_role("button",name="存为本机笔记",exact=True).first.click()
+        expect(second.get_by_role("log")).to_contain_text("核对开会时间")
+        # The first window should observe the committed room before its 30s fallback.
+        ui.leave()
+        expect(ui.p.locator(".org-home")).to_contain_text("核对开会时间",timeout=10000)
+        ui.start_chat()
+        expect(ui.log).to_contain_text("核对开会时间")
+        box.fill(text)
+        second.get_by_role("button",name="存为本机笔记",exact=True).first.click()
+        expect(ui.log).to_contain_text(text,timeout=10000)
+        ui.shot("second-window")
+        ui.row["secondWindow"]=True
+    finally:
+        second.close()

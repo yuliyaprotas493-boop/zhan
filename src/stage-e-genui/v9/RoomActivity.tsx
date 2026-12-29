@@ -2,8 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import type { Member } from "./membersClient";
 import {BotMark} from "./BotMark";
 import "./styles/roomActivity.css";
+import { FundingView } from "./FundingView.tsx";
+import { SourceWatch } from "./SourceWatch.tsx";
 
 type Props = {
+  funding?:(body?:unknown)=>Promise<unknown>;
+  sources?:(body?:unknown)=>Promise<unknown>;
   request:(body?:unknown)=>Promise<unknown>; bots:Member[]; actor?:string;
   back:()=>void; jump:(room:string,turn:number)=>void;
 };
@@ -104,7 +108,7 @@ export async function memberUsage(actor:string,request:Props["request"]) {
   return read(await request(period({...initial,actor}))).summary;
 }
 
-export function RoomActivity({request,bots,back,jump,actor}:Props) {
+export function RoomActivity({request,bots,back,jump,actor,funding,sources}:Props) {
   const [filters, set] = useState({...initial,actor:actor??""});
   const [returnTo, remember] = useState<Filter>();
   const [page, show] = useState<Page>();
@@ -157,6 +161,8 @@ export function RoomActivity({request,bots,back,jump,actor}:Props) {
   return <section className="room-paper room-activity" aria-label="活动与用量">
     <div className="ra-scroll">
       <h3>活动与用量</h3>
+      {funding && !actor && <FundingView read={funding}/>}
+      {sources && !actor && <SourceWatch read={sources} show="search"/>}
       <div className="ra-filters">
         <button type="button" aria-pressed={!filters.date} disabled={busy}
           onClick={() => void load({...filters,date:"",room:""})}>近七天</button>

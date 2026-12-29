@@ -6,7 +6,8 @@ export type ReplyMode = "ask" | "named" | "each" | "relay" | "brief" | "note" | 
 type Job = {actor:string; state:"queued"|"running"|"answered"|"unknown"|"cancelled"};
 export type Reply = Job & {name:string; job:number; model:string; at:number|null; text?:string;unread?:boolean;
   assignment?:string; sameAs?:string; overLength?:string; conflicts?:string[];
-  contextMeter?:{window:number; included:number; required:number; shortened:number; omitted:number;preferenceUsed?:boolean};
+  contextMeter?:{window:number; included:number; required:number; shortened:number; omitted:number;
+    preferenceUsed?:boolean;excerptUsed?:boolean;replaced?:number};
   totals?:{calculation:string;note:string;attention:boolean;scope?:"final"};
   prompt?:number; completion?:number; elapsedMs?:number; threads?:number};
 export type Quote = {turn:string; actor:string; name:string; text:string};
@@ -51,7 +52,7 @@ export class ConversationError extends Error {
   constructor(message:string, readonly denied=false, readonly uncertain=false) { super(message); }
 }
 
-export type RoomTool = "templates"|"activity"|"device"|"skills"|"marks"|"board"|"seen"|"preferences"|"transfers"|"routines";
+export type RoomTool = "templates"|"activity"|"device"|"skills"|"marks"|"board"|"seen"|"preferences"|"transfers"|"routines"|"funding"|"context"|"sources";
 export function conversationClient(token: () => string) {
   async function read<T>(suffix:string, body?:Post|LabelUpdate|{requestId:string}|{room:string;title:string;people:string[]}|
     Pick<Department,"groupKey"|"people">|{goal:string;actor:string}):Promise<T> {

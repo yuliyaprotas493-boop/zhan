@@ -1,0 +1,148 @@
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  ageLabel, changes, elapsed, eventSummary, levels, parseWatch, searchLabels, stateLabels, timeLabel,
+  type Search, type SnapshotRow, type Watch,
+} from "./sourceWatch.ts";
+import "./styles/source-watch.css";
+
+type Connected = Extract<Watch,{connected:true}>;
+type Props = {read:(body?:unknown)=>Promise<unknown>; show:"search"|"health"; revision?:number};
+
+function More<T>({items,render}:{items:T[];render:(value:T,i:number)=>ReactNode}) {
+  const [amount,more] = useState(8);
+  return <>
+    <ul>{items.slice(0,amount).map((item,i)=><li key={i}>{render(item,i)}</li>)}</ul>
+    {amount<items.length && <button type="button" onClick={()=>more(amount+16)}>查看更多</button>}
+  </>;
+}
+
+function Line({title,status,children}:{title:string;status:string;children?:ReactNode}) {
+  return <>
+    <div className="sw-line"><bdi>{title}</bdi><span>{status}</span></div>
+    {children && <p>{children}</p>}
+  </>;
+}
+
+function Source({row,at}:{row:SnapshotRow;at:number}) {
+  return <Line title={row.name} status={stateLabels[row.state]}>
+    {row.at!==null && <span>{row.key==="loop"?"上次成功　":""}{elapsed(row.at,at)}</span>}
+    {row.cycle!==null && row.cycle!==row.at && <span>最近一轮　{timeLabel(row.cycle)}</span>}
+    {(row.reason || row.note) && <span>{row.reason}{row.note}</span>}
+  </Line>;
+}
+
+function SearchReport({search,at}:{search:Search;at:number}) {
+  const {sources,events,truncated,pending} = search;
+  return <>
+    {!!sources.length && <details open>
+      <summary>搜查源　{sources.length}</summary>
+      <More items={sources} render={s=><Line title={s.name} status={searchLabels[s.status]}>
+        {s.at!==null && <span>{elapsed(s.at,at)}</span>}
+        {s.items!==null && <span>记录条目 {s.items} 条</span>}
+        {s.status==="error" && <span>{s.fails ? "失败 "+s.fails+" 次。":""}公开快照未提供详细原因。</span>}
+      </Line>}/>
+    </details>}
+    {events.length ? <details open>
+      <summary>最近变化　{events.length}</summary>
+      <p>{eventSummary(events)}。{truncated && "这里只列最近的部分记录。"}</p>
+      <More items={events} render={e=><Line title={e.name || "来源待核对"} status={changes[e.kind]}>
+        {e.at===null ? "时间待核对" : timeLabel(e.at)}
+      </Line>}/>
+      <p>只展示变化类型和时间，公开记录不含页面改动原文。</p>
+    </details> : <p>这份快照没有列出变化。</p>}
+    {pending!==null && pending>0 && <p>生成快照时有 {pending} 条事件待接收。</p>}
+  </>;
+}
+
+function Health({data}:{data:Connected}) {
+  const missing = data.rows.filter(r=>r.state==="missing");
+  const rows = data.rows.filter(r=>r.state!=="missing");
+  return <>
+    {!!rows.length && <More items={rows} render={r=><Source row={r} at={data.readAt}/>}/>}
+    {!!data.checks.length && <details>
+      <summary>旧版巡检结果　{data.checks.length}</summary>
+      <p>以下为旧版巡检当时的结果。本机没有重新检查这些外部服务。</p>
+      <More items={data.checks} render={c=><Line title={c.name} status={levels[c.level]}>
+        {c.age!==null && (c.age<0 ? "时间在未来" : "巡检时已距生成 "+ageLabel(c.age))}
+      </Line>}/>
+    </details>}
+    {!!data.history.length && <details>
+      <summary>本次服务的状态变化　{data.history.length}</summary>
+      <p>只记录查看期间发现的变化，保留最近八十条，服务重启后清空。</p>
+      <More items={data.history} render={h=><Line title={h.name}
+        status={h.after==="current" ? "已恢复" : stateLabels[h.after]}>
+        {timeLabel(h.at)}　此前{stateLabels[h.before]}
+      </Line>}/>
+    </details>}
+    {!!missing.length && <details>
+      <summary>未提供的记录　{missing.length}</summary>
+      <p>所选目录没有提供{missing.map(m=>m.name).join("、")}。</p>
+    </details>}
+  </>;
+}
+
+function Report({view,show}:{view:Watch;show:Props["show"]}) {
+  if (!view.connected) return <p>尚未选择本机旧版快照目录。</p>;
+  if (view.error) return <p role="alert">{view.error}</p>;
+  const row = view.rows.find(item=>item.key==="search");
+  return <>
+    <p>本机核对于 {timeLabel(view.readAt)}。{view.watching && "展开查看时每 30 秒核对一次。"}
+      只读本机快照，不启动上游采集。</p>
+    {show==="health" ? <Health data={view}/> : <>
+      {row && <Source row={row} at={view.readAt}/>}
+      {view.search && <SearchReport search={view.search} at={view.readAt}/>}
+    </>}
+  </>;
+}
+
+export function SourceWatch({read,show,revision}:Props) {
+  const [open,expand] = useState(false);
+  const [view,display] = useState<Watch>();
+  const [busy,wait] = useState(false);
+  const [failed,fail] = useState(false);
+  const [refresh,again] = useState(0);
+  const reader = useRef(read);
+  reader.current=read;
+  const title=show==="health"?"数据新鲜度":"实时搜查";
+  useEffect(()=>{
+    if (!open) return;
+    let stopped=false, pending=false, watching=false;
+    let timer:ReturnType<typeof setTimeout>|undefined;
+    async function sample() {
+      if (stopped || pending || document.hidden) return;
+      pending=true;
+      wait(true);
+      try {
+        const next=parseWatch(await reader.current());
+        if (stopped) return;
+        watching=next.watching;
+        display(next);fail(false);
+      } catch {
+        if (stopped) return;
+        display(undefined);fail(true);
+      } finally {
+        pending=false;
+        if (!stopped) {
+          wait(false);
+          if (watching && !document.hidden) timer=setTimeout(sample,30000);
+        }
+      }
+    }
+    function focus() {
+      clearTimeout(timer);
+      if (!document.hidden) void sample();
+    }
+    document.addEventListener("visibilitychange",focus);
+    void Promise.resolve().then(sample);
+    return ()=>{stopped=true;clearTimeout(timer);document.removeEventListener("visibilitychange",focus);};
+  },[open,refresh,revision]);
+  return <section className="source-watch" aria-label={title}>
+    <button type="button" className="org-link" aria-expanded={open}
+      onClick={()=>{expand(!open);display(undefined);fail(false);}}>{title}</button>
+    {open && <>
+      {view && <Report view={view} show={show}/>}
+      {failed && <p role="alert">暂时无法核对，请检查个人空间权限与快照目录。</p>}
+      <button type="button" disabled={busy} onClick={()=>again(n=>n+1)}>{busy?"正在核对…":"重新核对来源"}</button>
+    </>}
+  </section>;
+}

@@ -1,0 +1,27 @@
+import { counts, groups, summary, taskTree, type Entry } from "./channelDesk.ts";
+
+function check(pass:boolean, label:string) {
+  if (!pass) throw new Error(label);
+}
+const task = (id:string, parent:string|null=null, state:Entry["state"]="queued"):Entry=>({
+  id, parent, state, title:id, owner:"小夏", at:null,
+});
+const source = [
+  task("孙","子"),task("根"),task("子","根"),task("其余"),
+  task("缺","无"),task("环甲","环乙"),task("环乙","环甲"),task("保留","环乙"),task("自","自"),
+];
+const tree = taskTree(source);
+check(tree.map(t=>t.row.id).join() === "根,子,孙,其余,缺,环甲,环乙,保留,自","按父项派生稳定顺序，孤立项与环没有吞掉子项");
+check(tree.map(t=>t.depth).join() === "0,1,2,0,0,0,0,1,0","断开不可信边");
+check(tree.filter(t=>t.missing).map(t=>t.row.id).join()==="缺,环甲,环乙,自","上级关系待核对");
+check(summary(source[0],true).includes("待核对"),"关系不明时如实标明");
+const deep = Array.from({length:10000},(_,i)=>task(String(i),i?String(i-1):null)).reverse();
+check(taskTree(deep).at(-1)?.depth===9999,"深链无需递归");
+const rows = (["waiting","unknown","dead","running","failed","paused","queued","queued","delivered"] as const)
+  .map((state,i)=>task(String(i),null,state));
+check(groups(rows).slice(0,4).map(g=>g.title).join()==="在跑,排队中,已暂停,失败","四类先列");
+check(groups(rows).reduce((n,g)=>n+g.rows.length,0)===rows.length,"未知与结束的事项也保留");
+check(counts(rows).startsWith("在跑 1　排队中 2　已暂停 1　失败 1"),"排队和执行不混算");
+check(counts(rows,true).includes("状态待核对 1"),"树总数与四类之外的未核对事项一致");
+check(groups([]).length===0,"空分类不出现");
+console.log("频道任务树、孤立项、循环、万级深链与队列分组通过。");

@@ -42,12 +42,15 @@ export function groups(rows:Entry[]) {
   })).filter(g=>g.rows.length);
 }
 
-export function counts(rows:Entry[]) {
+export function counts(rows:Entry[], includeOther=false) {
   const totals = new Map(groups(rows).map(g=>[g.state,g.rows.length]));
   const four = (["running","queued","paused","failed"] as const)
     .map(k=>stateNames[k]+" "+(totals.get(k)??0));
-  const blocked = totals.get("blocked");
-  if (blocked) four.push("卡住 "+blocked);
+  if (includeOther) {
+    for (const [state,total] of totals) {
+      if (!["running","queued","paused","failed"].includes(state)) four.push(stateNames[state]+" "+total);
+    }
+  }
   return four.join("　");
 }
 
@@ -92,7 +95,7 @@ export function taskTree(tasks:Entry[]) {
 }
 
 export function summary(row:Row, missing=false) {
-  if ("choice" in row) return "本机已记下「"+choiceNames[row.choice]+"」。";
+  if ("choice" in row) return row.choice==="answer"?"答复已保存在本机。":"本机已记下「"+choiceNames[row.choice]+"」。";
   if ("kind" in row) return row.kind==="reply" ? "这是一条回复，无需决定。" :
     "待核对的"+kindNames[row.kind]+"，选择只保存在本机。";
   if (missing) return "上级任务关系待核对。";
