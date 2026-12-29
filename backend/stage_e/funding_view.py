@@ -110,8 +110,10 @@ def _quota(doc, at):
             raise LegacyInvalid()
         seen.add(key)
         label = _PROVIDERS.get(key,"其他渠道")
-        if provider.get("ok") is not True or key in pending:
-            status = provider.get("status")
+        # Older snapshots omit status on success. A contradictory explicit
+        # failure must take precedence over a stale ok flag and cached lanes.
+        status = provider.get("status", "ok")
+        if provider.get("ok") is not True or key in pending or status != "ok":
             message = {"pending_registration":"待登记只读凭证", "unavailable":"当前环境缺少可用的只读连接器",
                        "skipped":"已跳过，未读取额度"}.get(status if isinstance(status,str) else None)
             rows.append(_row(label,message or "旧版未读到额度，请核对连接或权限"))

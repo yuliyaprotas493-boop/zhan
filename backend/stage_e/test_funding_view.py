@@ -37,6 +37,15 @@ class Funding(TestCase):
               "已跳过，未读取额度","旧版未读到额度，请核对连接或权限"])
         self.assertNotIn("PRIVATE",str(rows))
 
+    def test_old_snapshots_with_conflicting_status_hide_cached_values(self):
+        for status in ("read_failed","pending_registration","unavailable","skipped",None,{"reason":"PRIVATE"}):
+            self.put("quota",providers=[dict(provider="glm",ok=True,status=status,lanes=[dict(percentage=15)])])
+            rows=self.view()["quota"]["groups"][0]["rows"]
+            self.assertNotIn("%",str(rows))
+            self.assertNotIn("PRIVATE",str(rows))
+        self.put("quota",providers=[dict(provider="glm",ok=True,status="ok",lanes=[dict(percentage=15)])])
+        self.assertIn("85%",str(self.view()["quota"]["groups"]))
+
     def test_quota_windows_units_pending_and_failed_do_not_expose_raw(self):
         providers = [
             dict(provider="minimax",ok=True,endpoint="PRIVATE",lanes=[
