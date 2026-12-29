@@ -23,6 +23,7 @@
 .mv9-app .org-lanes button[aria-pressed=true] { color:var(--text-primary); font-weight:700; }
 .mv9-app .org-lanes button[aria-pressed=true]::after { content:""; position:absolute; bottom:-1px; width:23px; height:3px; border-radius:3px; background:var(--accent-blue); }
 .mv9-app .org-lanes button[aria-label] { color:var(--text-primary); }
+.mv9-app .org-roster-state { margin:0 0 5px; color:var(--text-secondary); font-size:13px; line-height:1.6; overflow-wrap:anywhere; }
 .mv9-app .org-heading { display:flex; justify-content:space-between; align-items:center; gap:6px; min-height:40px; padding-top:7px; }
 .mv9-app .org-heading h3 { font-weight:550; font-size:13px; margin:0; color:var(--text-secondary); overflow-wrap:anywhere; }
 .mv9-app :is(.org-heading button,.org-link,.org-quick-links button,.org-upload,.org-find button) {

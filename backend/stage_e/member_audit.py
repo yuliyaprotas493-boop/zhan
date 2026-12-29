@@ -13,11 +13,12 @@ from .dialogue_store import check, identifier, now
 _LIMIT = 24
 _END = 2**53-1
 _ACTOR = re.compile(r"mem_[0-9a-f]{24}(?:[0-9a-f]{8})?")
-_TYPES = ("work", "handoff", "authorization", "context", "channel", "memory", "routine")
+_TYPES = ("work", "handoff", "authorization", "context", "channel", "memory", "routine", "incident")
 _ROUTINE = {"lead":"负责人清单", "todos":"待办清单", "review":"待核实回复"}
 _RULE = {"save":"保存例程设置", "enable":"启用例程", "pause":"暂停例程"}
 _MODE = {"ask":"指定成员回答", "named":"点名多人回答", "relay":"安排群内接力", "brief":"安排分工汇总", "each":"请成员分别回答"}
 _STATUS = {"answered":"收到完整回复", "cancelled":"取消了排队中的回复", "unknown":"回复中断，结果未确认"}
+_DECISION = {"checked":"本人已查明。", "stopped":"已知停止。", "no_retry":"无需重试。"}
 _FIELD = {"instruction":"常驻指令", "answerDepth":"回答深度", "note":"成员私有笔记",
           "SOUL.md":"席位职责资料", "MEMORY.md":"席位记忆资料", "lesson":"本人核对的成员经验"}
 _CONTEXT = {"policy":"调整压缩设置", "automatic":"自动压缩上下文", "manual":"手动整理上下文",
@@ -92,6 +93,16 @@ def _compression(room,n,op,threshold,auto,turn,actor):
     setting = "自动压缩" if auto else "先问我"
     return _entry("context",_CONTEXT[op],f"整理记录第 {_number(n)} 条。提醒线 {_number(threshold)}%，{setting}。",
                   by="system" if op=="automatic" else "owner",actor=actor,room=room,turn=turn)
+
+
+def _incident(room,turn,revision,people,mode,actor,profile,status,decision):
+    # Resolve the original participant, never today's seat holder or lead.
+    members = loads(people)
+    check(type(members) is list and actor in members and loads(profile)["id"]==actor)
+    check(mode in _MODE and 0<_number(turn)<=_number(revision))
+    check(decision in ("no_retry","checked" if status=="unknown" else "stopped"))
+    title = {"unknown":"处置中断回复", "cancelled":"处置已取消的回复"}[status]
+    return _entry("incident",title,_DECISION[decision],actor=actor,room=room,turn=turn)
 
 
 def _preferences(db):
@@ -218,6 +229,7 @@ class _Page:
                 JOIN room_files f ON f.id=i.file JOIN dialogue_turns t ON t.id=f.id AND t.room=f.room""",file_event)
 
     def history(self, book, scope):
+        from . import dialogue_incidents
         self.collect(7,"member_audit_log",("authorization","routine"),"""
             SELECT at stamp,n seq,actor,kind,action,value,threads,used,reserved FROM member_audit_log""",_setting)
         self.collect(8,"room_context_log dialogue_work",("context",),"""
@@ -252,6 +264,12 @@ class _Page:
                json_extract(result,'$.due') FROM member_routine_runs WHERE :person IS NULL OR actor=:person""",
             lambda actor,kind,total,due:_entry("routine","生成"+_ROUTINE[kind],f"当时共 {_number(total)} 项。",
                                                 actor=actor,source="snapshot",by="system" if due else "owner"))
+        # Only settled jobs still visible to the incident history. The owner's
+        # timestamp and sequence are independent of the original work result.
+        self.collect(13,"dialogue_incident_log dialogue_work dialogue_turns dialogue_rooms",("incident",),f"""
+            SELECT a.at stamp,a.n seq,t.room,t.turn,r.revision,r.people,t.mode,w.actor,w.profile,w.status,a.decision
+            {dialogue_incidents._SOURCE} JOIN dialogue_incident_log a ON a.job=w.job
+            WHERE {dialogue_incidents._INTERRUPTED} AND (:person IS NULL OR w.actor=:person)""",_incident)
 
 
 def _legacy_scope(service, book):

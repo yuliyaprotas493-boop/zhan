@@ -1,6 +1,6 @@
 export const auditKinds={
   work:"派活与回复", handoff:"转交与交接", authorization:"模型授权",
-  context:"上下文整理", channel:"旧频道审批与处置", memory:"记忆与偏好", routine:"本机例程",
+  context:"上下文整理", incident:"中断处置", channel:"旧频道审批与处置", memory:"记忆与偏好", routine:"本机例程",
 };
 export const sourceTypes={journal:"追加记录",result:"结果记录",snapshot:"滚动快照"};
 export type AuditKind=keyof typeof auditKinds;

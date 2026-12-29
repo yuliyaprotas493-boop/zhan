@@ -47,6 +47,7 @@ def offline(ui):
     ui.shot('org')
     ui.tap('BOT')
     expect(ui.p.locator('.org-home .org-contact')).to_have_count(14)
+    expect(ui.p.locator('.org-roster-state')).to_contain_text('尚未连接模型，未连接外部成员')
     ui.shot('directory')
     ui.tap('找人或话题')
     ui.p.get_by_role('searchbox', name='查找组织与对话').fill('额度与账本')

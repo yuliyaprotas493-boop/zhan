@@ -9,10 +9,11 @@ from uuid import uuid4
 
 from batch2_protocol import digest
 from . import channel_desk, dialogue, dialogue_store as store, member_audit as audit, personal_space
-from . import dialogue_inference, offline_inference, room_handoffs
+from . import dialogue_incidents, dialogue_inference, offline_inference, room_handoffs
 from .project_routes import dispatch
 from .roster import bot_id
 from .routes import PREFIX
+from .test_dialogue_incidents import reserve
 
 _PRIVATE = "私密内容不可外露"
 
@@ -183,6 +184,84 @@ class Audit(TestCase):
         self.assertEqual(len({tuple(r["cursor"]) for r in rows}),52)
         self.assertEqual(rows,sorted(rows,key=lambda r:r["cursor"],reverse=True))
         self.assertEqual(len(self.rows(start=501,end=502)),1)
+
+    def interrupted(self):
+        request=reserve(self.service,title=_PRIVATE)
+        self.assertTrue(self.service._take())
+        self.service.handle("stop",dict(requestId=request["requestId"]))
+        return self.call("/incidents",dict(op="list",room=request["room"]))
+
+    def settle(self,page,row,decision):
+        return self.call("/incidents",dict(op="settle",room=row["room"],job=row["job"],
+                         session=page["session"],proof=row["proof"],decision=decision))["row"]
+
+    def test_incident_history_is_owner_scoped_and_survives_restart(self):
+        pending=self.interrupted()
+        self.assertEqual(self.rows(kind="incident"),[])
+        work=self.rows(kind="work")
+        self.assertEqual(len(work),4)
+        cancelled,unknown=pending["rows"]
+        self.assertEqual([cancelled["state"],unknown["state"]],["cancelled","unknown"])
+        first=self.settle(pending,cancelled,"stopped")
+        self.assertEqual(self.rows(kind="incident",actor=self.b),[])
+        second=self.settle(pending,unknown,"checked")
+        events=self.rows(kind="incident")
+        self.assertEqual([r["title"] for r in events],["处置中断回复","处置已取消的回复"])
+        self.assertEqual([r["detail"] for r in events],["本人已查明。","已知停止。"])
+        history=self.call("/incidents",dict(op="list",history=True))["rows"]
+        self.assertEqual(history,[second,first])
+        for event,original in zip(events,history):
+            self.assertEqual(self.rows(kind="incident",actor=original["actor"]),[event])
+            self.assertEqual(event["cursor"],[original["at"],13,original["n"]])
+            self.assertEqual((event["actor"],event["room"],event["turn"]),
+                             (original["actor"],original["room"],original["turn"]))
+            self.assertEqual((event["by"],event["source"]),("owner","journal"))
+        self.assertNotIn("此处不是可展示的历史对话",str(events))
+        self.assertNotIn(cancelled["proof"],str(events))
+        self.assertEqual(self.rows(kind="work"),work)
+        self.service.close()
+        self.host=personal_space.open_space(self.home)
+        self.enterContext(dialogue.opened(self.host))
+        self.service=self.host.dialogue
+        self.service.start()
+        self.assertEqual(self.rows(kind="incident"),events)
+        with self.service.check()._db() as db:
+            self.assertFalse(db.execute("SELECT 1 FROM sqlite_master WHERE name='member_audit_log'").fetchone())
+        (self.home/"desk"/"DELIBERATIONS_REVOKED").touch()
+        self.call("/audit",dict(kind="incident"),403)
+
+    def test_incident_time_and_order_follow_decisions_even_for_equal_timestamps(self):
+        pending=self.interrupted()
+        stamp=max(r["finished"] for r in pending["rows"])
+        with patch.object(dialogue_incidents,"now",return_value=stamp):
+            for row in pending["rows"]:
+                self.settle(pending,row,"no_retry")
+        self.assertEqual(self.rows(kind="incident",end=stamp),[])
+        rows=self.rows(start=stamp,end=stamp+1)
+        self.assertEqual([r["actor"] for r in rows[:2]],[self.b,self.a])
+        self.assertEqual([r["detail"] for r in rows[:2]],["无需重试。"]*2)
+        self.assertEqual([r["kind"] for r in rows[:3]],["incident","incident","work"])
+        with patch.object(audit,"_LIMIT",1):
+            first=self.page()
+            second=self.page(before=first["next"])
+        self.assertEqual(first["rows"]+second["rows"],rows[:2])
+
+    def test_invalid_and_invisible_incidents_are_not_projected(self):
+        pending=self.interrupted()
+        cancelled,unknown=pending["rows"]
+        self.settle(pending,cancelled,"stopped")
+        self.settle(pending,unknown,"checked")
+        valid=self.rows(kind="incident",actor=self.a)
+        with self.service.check()._db(write=True) as db:
+            db.execute("UPDATE dialogue_incident_log SET decision='stopped' WHERE job=?",(unknown["job"],))
+        page=self.call("/audit",dict(kind="incident"))
+        self.assertTrue(page["partial"])
+        self.assertEqual(page["rows"],valid)
+        self.assertEqual(self.rows(kind="incident",actor=self.a),valid)
+        with self.service.check()._db(write=True) as db:
+            db.execute("UPDATE dialogue_rooms SET id=? WHERE id=?",(uid(),unknown["room"]))
+        self.assertEqual(self.call("/incidents",dict(op="list",history=True))["rows"],[])
+        self.assertEqual(self.rows(kind="incident"),[])
 
     def test_real_reservations_and_only_verified_handoffs(self):
         # Controlled test reply rows through the real prompt builder, no inference.

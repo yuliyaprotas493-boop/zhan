@@ -186,6 +186,8 @@ export function OrganizationHome({m}:Props) {
         {!!live.length && <Answering m={m} rows={live}/>}
         <div className="org-heading"><h3>{q ? "搜索结果" : core ? "常驻职能 · "+positions.length+" 席" : "BOT · "+botRows.length+(botRows.length && botRows.every(p => p.status==="candidate") ? " 位候选" : "")}</h3>
           <button type="button" onClick={() => showMember(m,"")}>常设职责与任期<Icon name="chevron" size={14}/></button></div>
+        {!q && !core && o.enabled && m.personalSpace && <p className="org-roster-state">本机预置成员 · {o.usage===undefined ? "正在核对模型" :
+          o.usage?.model ? "共用本机模型" : "尚未连接模型"}，未连接外部成员</p>}
         {!q && !core && o.enabled && !!o.directory.groups?.length &&
           <button type="button" className="org-forward" onClick={()=>o.setPanel("departments")}>
             <span>职能群</span><small>按专长找一组人</small><Icon name="chevron" size={14}/></button>}
