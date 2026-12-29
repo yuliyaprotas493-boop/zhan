@@ -17,21 +17,35 @@ export type Choice = keyof typeof choiceNames;
 type Kind = keyof typeof kindNames;
 type State = keyof typeof stateNames;
 type Base = {id:string; title:string; at:number|null};
-export type Entry = Base & {state:State; owner:string; channel?:string; sender?:string; detail?:string; parent?:string|null};
+export type Entry = Base & {state:State; owner:string; channel?:string; sender?:string; detail?:string; parent?:string|null;
+  attempts?:number|null; maxAttempts?:number|null; deliveredAt?:number|null; nextAttemptAt?:number|null};
+type Line = {name:string;label:string;at:number|null;detail:string};
+export type LineGroup = {title:string;source:string;at:number|null;notice:string;note:string;rows:Line[]};
 export type Issue = Base & {kind:Kind; task:string|null; detail:string; parts:string[]; incomplete:boolean;
   actions:Choice[]; targets:string[]};
 export type RecordLine = Base & {kind:Kind; choice:Choice; note:string};
 export type Row = Entry|Issue|RecordLine;
 export type Snapshot = {
   connected:boolean; tasks:Entry[]|null; queue:Entry[]|null; attention:Issue[]; history:RecordLine[];
-  historyCount?:number; notices:string[];
+  historyCount?:number; notices:string[]; lines?:LineGroup[];
 };
+
+const projectionNames = ["orca-live.json","sessions-live.json","approvals.json","acp-live.json","crewvela-results.json"];
+const label = (s:unknown)=>typeof s==="string" && s.length<=260;
+const stamp = (v:number|null)=>v===null || (Number.isSafeInteger(v) && v>0 && v<8640000000000000);
+export function validLines(lines:unknown):lines is LineGroup[] {
+  return Array.isArray(lines) && lines.length<=5 && lines.every((g:LineGroup)=>g && projectionNames.includes(g.source) &&
+    label(g.title) && label(g.note) && label(g.notice) && stamp(g.at) && Array.isArray(g.rows) && g.rows.length<=10000 &&
+    g.rows.every(r=>r && label(r.name) && label(r.label) && label(r.detail) && stamp(r.at))) &&
+    new Set(lines.map(g=>g.source)).size===lines.length;
+}
 
 export async function channelSnapshot(client:MembersClient, body?:{id:string;choice:Choice;note:string}) {
   const data = await client.channelDesk(body);
   if (data.version !== 1 || data.liveDispatch !== false || data.actionAllowed !== false ||
       typeof data.connected !== "boolean" || ![data.history,data.notices,data.attention].every(Array.isArray) ||
-      [data.queue,data.tasks].some(list => list !== null && !Array.isArray(list)))
+      [data.queue,data.tasks].some(list => list !== null && !Array.isArray(list)) ||
+      (data.lines!==undefined && !validLines(data.lines)))
     throw new Error("旧版记录暂时无法核对。");
   return data as Snapshot;
 }

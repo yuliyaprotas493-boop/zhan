@@ -218,6 +218,9 @@ class Dialogue:
         if path == "audit":
             from .member_audit import handle
             return handle(self, body)
+        if path == "replay":
+            from .orca_replay import handle
+            return handle(self, body)
         if path == "evidence":
             from .orca_evidence import handle
             return handle(self, body)
@@ -233,8 +236,10 @@ class Dialogue:
         if path == "transfers":
             from .room_transfers import handle
             return handle(self, body)
-        if path in ("board", "preferences", "routines", "documents"):
-            if path == "documents":
+        if path in ("board", "preferences", "routines", "documents", "lessons"):
+            if path == "lessons":
+                from .member_lessons import handle
+            elif path == "documents":
                 from .seat_documents import handle
             elif path == "routines":
                 from .member_routines import handle
@@ -330,7 +335,7 @@ class Dialogue:
                     store.interrupt(db, body["requestId"])
             else:
                 store.check(not path)
-                if "document" in body and getattr(self.host, "personal_space", False) is not True:
+                if ("document" in body or "lesson" in body) and getattr(self.host, "personal_space", False) is not True:
                     raise Refusal("PERSONAL_SPACE_REQUIRED")
                 profiles = self.profiles()
                 with self.lock, self.check()._db(write=True) as db:
@@ -387,14 +392,28 @@ class Dialogue:
                 style = guidance(db, person)
                 if style:
                     context["preference"] = style
-                document = material(db, key, person)
-                if document:
-                    context["document"] = document
+                from . import member_lessons
+                if member_lessons.bound(db,key):
+                    lesson=member_lessons.material(db,key,person,self.check())
+                    if not lesson:
+                        store.interrupt(db,key)
+                        return False
+                    context["lesson"]=lesson
+                else:
+                    document = material(db, key, person)
+                    if document:
+                        context["document"] = document
             db.execute("UPDATE dialogue_work SET status='running' WHERE job=?", (job,))
             return job, key, person, context, room
 
     def _respond(self, job, key, person, context, room):
         from .dialogue_inference import answer
+
+        def lesson_valid(db):
+            if not context.get("lesson"):
+                return True
+            from .member_lessons import material
+            return material(db,key,person,self.check()) == context["lesson"]
 
         def current():
             if self.interrupted.is_set() or not self.model:
@@ -402,7 +421,7 @@ class Dialogue:
             if self.profiles().get(person["id"]) != person:
                 return False
             with self.check()._db() as db:
-                return db.execute("SELECT status FROM dialogue_work WHERE job=?", (job,)).fetchone() == ("running",)
+                return lesson_valid(db) and db.execute("SELECT status FROM dialogue_work WHERE job=?", (job,)).fetchone() == ("running",)
 
         try:
             threads = self.threads
@@ -415,6 +434,9 @@ class Dialogue:
                 store.interrupt(db, key)
             return
         with self.check()._db(write=True) as db:
+            if not lesson_valid(db):
+                store.interrupt(db,key)
+                return
             at = store.now()
             saved = db.execute("""UPDATE dialogue_work SET status='answered',result=?,finished=?
                 WHERE job=? AND status='running'""", (store.encode(reply), at, job)).rowcount
@@ -473,7 +495,7 @@ def dispatch(host, path, body):
         result = service.handle(path, body)
         if body is not None and (
             path in ("", "group", "organize", "work", "stop", "connection", "seen")
-            or path in ("board", "preferences", "routines", "marks", "transfers", "documents") and "requestId" in body
+            or path in ("board", "preferences", "routines", "marks", "transfers", "documents", "lessons") and "requestId" in body
         ):
             service.changed()
         return 200, result, "json"

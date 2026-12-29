@@ -1,0 +1,9 @@
+.mv9-app .member-lessons {font-size:14px; line-height:1.65; padding-bottom:8px;}
+.mv9-app .member-lessons .ml-row {display:grid; gap:3px; padding:10px 0; width:100%; text-align:left;
+  border:0; background:none; color:inherit; border-bottom:1px solid var(--border-hairline); white-space:normal;}
+.mv9-app .member-lessons .ml-row[aria-pressed=true] {color:var(--org-link); box-shadow:inset 3px 0 currentColor; padding-left:10px;}
+.mv9-app .member-lessons .org-link {min-height:44px; margin-inline-end:12px;}
+.mv9-app .member-lessons summary {cursor:pointer; color:var(--org-link); padding:10px 0;}
+.mv9-app .member-lessons details p {white-space:pre-wrap; user-select:text;}
+.mv9-app .member-lessons form,.mv9-app .member-lessons .ml-result {padding:10px 0;}
+.mv9-app .member-lessons input {width:100%; margin-top:6px;}

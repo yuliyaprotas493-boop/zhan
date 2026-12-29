@@ -326,7 +326,8 @@ def work_room(db,goal,actor):
 
 def normalize(body):
     fields = {"requestId", "room", "kind", "title", "people", "revision", "mode", "text", "to", "quote"}
-    check(isinstance(body, dict) and fields <= set(body) <= fields | {"connection","origin","planOnly","lead","document"})
+    check(isinstance(body, dict) and fields <= set(body) <= fields | {"connection","origin","planOnly","lead","document","lesson"})
+    check(not ("document" in body and "lesson" in body),"每次只能选用一种参考资料。")
     check(identifier(body["requestId"]) and identifier(body["room"]))
     check(type(body["revision"]) is int and 0 <= body["revision"] < 2**53)
     people, kind, mode = body["people"], body["kind"], body["mode"]
@@ -382,6 +383,9 @@ def append(db, body, profiles, budget, describe):
         check(prev[0] == binding, "该请求已用于另一条消息。")
         return False
     check(all(p in profiles for p in people))
+    if "lesson" in body:
+        from .member_lessons import bind
+        bind(db,body)
     if "document" in body:
         from .seat_documents import bind
         bind(db,body)

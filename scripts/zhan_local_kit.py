@@ -30,6 +30,7 @@ MODULES = {
                   development development_intake development_queue development_view dialogue dialogue_store dialogue_inference dialogue_templates dialogue_activity dialogue_totals dialogue_device dialogue_skills dialogue_roles dialogue_marks dialogue_board
                   event_stream execution handoff interaction_map ledger member_preferences member_routines room_transfers
                   legacy_source channel_desk funding_view room_context source_watch seat_documents room_handoffs orca_evidence member_audit
+                  orca_replay member_lessons channel_lines
                   local_author local_project local_review member_activity offline_assets offline_inference
                   proposal_call proposal_trace source_map guided_author condition_author collection_author intent_route ts_preflight
                   model_bridge model_config model_prompt model_select office orchestrator org_bridge planner

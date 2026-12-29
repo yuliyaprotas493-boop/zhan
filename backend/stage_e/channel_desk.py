@@ -151,6 +151,7 @@ def _channels(root, scope):
 
 
 def _queue(root, scope):
+    from .channel_lines import provider_name
     data = read_snapshot(root, "queue.json")
     if data is None:
         return None
@@ -165,10 +166,24 @@ def _queue(root, scope):
             state = "running"
         if state not in ("running", "queued", "paused", "failed", "dead", "sending", "delivered", "cancelled"):
             state = "unknown"
+        sender, owner = entry.get("from"),entry.get("to")
+        tries, maximum = entry.get("attempts"),entry.get("maxAttempts")
+        reason = "已送到，仍在等回复。" if awaiting else ""
+        if state in ("failed","dead","paused") and entry.get("error"):
+            message = entry["error"][:500].lower() if isinstance(entry["error"],str) else ""
+            reason = next((text for hints,text in (
+                (("待我定","审批"),"原平台等待审批。"),
+                (("timeout","超时"),"投递超时，请核对原平台回执。"),
+                (("未连接","断开"),"原平台未连接。"),
+                (("拒绝","权限","permission"),"原平台拒绝操作，请核对权限。"),
+            ) if any(word in message for word in hints)), "原平台报告异常，详情请回原处核对。")
         rows.append(dict(id=digest([scope, "queue", uid]), state=state,
                          title=_text(entry.get("text"), 1500) or "消息内容待核对",
-                         sender=_person(entry.get("from")), owner=_person(entry.get("to")),
-                         detail="已送到，仍在等回复。" if awaiting else "",
+                         sender=provider_name(sender) or _person(sender), owner=provider_name(owner) or _person(owner),
+                         detail=reason, attempts=tries if type(tries) is int and 0<=tries<2**31 else None,
+                         maxAttempts=maximum if type(maximum) is int and 0<maximum<2**31 else None,
+                         deliveredAt=_at(entry.get("deliveredAt")) if state in ("running","delivered") else None,
+                         nextAttemptAt=_at(entry.get("nextAttemptAt")) if state=="queued" else None,
                          at=_at(entry.get("updatedAt") or entry.get("createdAt"))))
     return rows
 
@@ -204,6 +219,7 @@ def _compression(root, scope):
 
 
 def _project(root, scope):
+    from .channel_lines import project
     notices = []
     try:
         tasks, issues = _channels(root, scope)
@@ -222,7 +238,8 @@ def _project(root, scope):
         notices.append("压缩申请暂时无法核对。")
     issues.extend(requests or [])
     issues.sort(key=lambda i: (_KINDS.index(i["kind"]), i["at"] is None, i["at"] or 0))
-    return dict(connected=any(v is not None for v in (tasks, queue, requests)),
+    lines = project(root, now(), notices)
+    return dict(connected=bool(lines) or any(v is not None for v in (tasks, queue, requests)), lines=lines,
                 tasks=tasks, queue=queue, attention=issues, notices=notices, history=[])
 
 
@@ -287,7 +304,7 @@ def dispatch(host, suffix, body=None):
         root = getattr(host.workbench, "legacy_source", None)
         if root is None:
             check(body is None, "未接入旧版记录。")
-            view = dict(connected=False, tasks=None, queue=None, attention=[], history=[], notices=[])
+            view = dict(connected=False, tasks=None, queue=None, attention=[], history=[], notices=[], lines=[])
         else:
             scope = _scope(root, book)
             # A write transaction serializes conflicting choices across windows.

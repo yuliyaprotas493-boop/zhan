@@ -18,7 +18,7 @@ _ROUTINE = {"lead":"负责人清单", "todos":"待办清单", "review":"待核�
 _RULE = {"save":"保存例程设置", "enable":"启用例程", "pause":"暂停例程"}
 _MODE = {"ask":"指定成员回答", "named":"点名多人回答", "relay":"安排群内接力", "brief":"安排分工汇总", "each":"请成员分别回答"}
 _STATUS = {"answered":"收到完整回复", "cancelled":"取消了排队中的回复", "unknown":"回复中断，结果未确认"}
-_FIELD = {"instruction":"常驻指令", "note":"成员私有笔记", "SOUL.md":"席位职责资料", "MEMORY.md":"席位记忆资料"}
+_FIELD = {"instruction":"常驻指令", "note":"成员私有笔记", "SOUL.md":"席位职责资料", "MEMORY.md":"席位记忆资料", "lesson":"本人核对的成员经验"}
 _CONTEXT = {"policy":"调整压缩设置", "automatic":"自动压缩上下文", "manual":"手动整理上下文",
             "withdraw":"撤回上下文摘录", "approve":"批准压缩上下文", "reject":"本轮拒绝压缩"}
 _CHANNEL = {"approval":"审批申请", "question":"提问", "failed":"失败任务", "takeover":"接管申请",
@@ -104,10 +104,17 @@ def _preferences(db):
                 for field in ("SOUL.md","MEMORY.md"):
                     scopes[_scope(room,actor,field)] = (room,actor,field)
 
+    if db.execute("SELECT 1 FROM member_preferences WHERE actor LIKE 'lesson:%' LIMIT 1").fetchone():
+        from .member_lessons import _scope as lesson_scope
+        # A rating may later be cleared. Resolve the author from the original reply.
+        for room,turn,actor in db.execute("""SELECT t.room,t.id,w.actor FROM dialogue_work w
+                                            JOIN dialogue_turns t ON w.turn=t.id WHERE w.status='answered'"""):
+            scopes[lesson_scope(room,turn,actor)] = (room,actor,"lesson")
+
     def event(actor,n,author,field,empty,restore,previous):
         check(author=="owner")
         room = None
-        if field in ("SOUL.md","MEMORY.md"):
+        if field in ("SOUL.md","MEMORY.md","lesson"):
             room,actor,matched = scopes[actor]
             check(matched==field)
         title = "清空" if empty else "更新" if previous else "首次保存"

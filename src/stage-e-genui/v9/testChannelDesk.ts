@@ -1,4 +1,4 @@
-import { counts, groups, summary, taskTree, type Entry } from "./channelDesk.ts";
+import { counts, groups, summary, taskTree, validLines, type Entry } from "./channelDesk.ts";
 
 function check(pass:boolean, label:string) {
   if (!pass) throw new Error(label);
@@ -24,4 +24,11 @@ check(groups(rows).reduce((n,g)=>n+g.rows.length,0)===rows.length,"未知与结�
 check(counts(rows).startsWith("在跑 1　排队中 2　已暂停 1　失败 1"),"排队和执行不混算");
 check(counts(rows,true).includes("状态待核对 1"),"树总数与四类之外的未核对事项一致");
 check(groups([]).length===0,"空分类不出现");
+const line = {name:"主线", label:"处理中", at:null, detail:""};
+const projection = {source:"orca-live.json",title:"六条线路",at:1800000000000,notice:"",note:"",rows:[line]};
+check(validLines([projection]),"旧版本机线路");
+check(!validLines(null) && !validLines([projection,projection]),"缺失或重复来源");
+check(!validLines([{...projection,source:"unknown"}]),"拒绝未知来源");
+check(!validLines([{...projection,rows:[{...line,at:"0"}]}]),"拒绝无效时间");
+check(!validLines([{...projection,rows:[{...line,label:{}}]}]),"拒绝异常状态");
 console.log("频道任务树、孤立项、循环、万级深链与队列分组通过。");

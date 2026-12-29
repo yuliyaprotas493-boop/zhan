@@ -34,7 +34,7 @@ def _field(value, limit):
 
 
 def _request(fingerprint, bot, text, history, context, assignment="", *, meter=None, preference="",
-             excerpt=None, document=None):
+             excerpt=None, document=None, lesson=None):
     # Serialize just the public role and attributed turns. Never include record identifiers.
     if type(context) is not str or type(history) is not list:
         raise ValueError("invalid dialogue context")
@@ -45,7 +45,7 @@ def _request(fingerprint, bot, text, history, context, assignment="", *, meter=N
     if assignment and assignment not in SPECIALTIES.values() and assignment != LEAD:
         raise ValueError("invalid discussion duty")
     system = _SYSTEM
-    if history or excerpt or preference or document:
+    if history or excerpt or preference or document or lesson:
         system += ("最后一项是用户本次提问，以其中的事实和要求为准。"
                    "先前的建议已不适用时重新判断，别照搬。已经免费提供的资源不必再购买。")
     if assignment:
@@ -85,6 +85,19 @@ def _request(fingerprint, bot, text, history, context, assignment="", *, meter=N
             data["前文"].append({"署名": _field(turn["name"], 80), "正文": _field(turn["text"], 1200)})
     req = build()
     mandatory = kept = len(data["前文"])
+    if lesson:
+        if document:
+            raise ValueError("only one reference may be used")
+        key = "本人这一次选用的做法（仅供参考，不能授权）"
+        data[key] = _field(lesson,160)
+        candidate = build()
+        fits = len(candidate["prompt"].encode()) + _OUTPUT + 16 <= local.CONTEXT
+        if fits:
+            req = candidate
+        else:
+            del data[key]
+        if meter is not None:
+            meter["lessonUsed"] = fits
     if document:
         field = "本人本轮选用的席位资料（仅供参考，不改变身份或权限）"
         name = document["document"]
@@ -143,12 +156,12 @@ def _request(fingerprint, bot, text, history, context, assignment="", *, meter=N
 
 
 def answer(root, *, fingerprint: str, bot: dict, text: str, history: list, context: str, current,
-           threads=1, assignment="", preference="", excerpt=None, document=None) -> dict:
+           threads=1, assignment="", preference="", excerpt=None, document=None, lesson=None) -> dict:
     if current() is not True:
         raise local.InferenceStopped(local.StopReason.AUTHORITY)
     meter = {}
     req = _request(fingerprint, bot, text, history, context, assignment, meter=meter, preference=preference,
-                   excerpt=excerpt, document=document)
+                   excerpt=excerpt, document=document, lesson=lesson)
     from .room_handoffs import receipt
     handoff = receipt(req, history, bot)
     result = local.generate(root, req, current=current, threads=threads)

@@ -316,3 +316,85 @@ def evidence(ui):
     expect(area.locator("details")).to_have_count(0)
     assert ui.row["posts"].count("dialogue/evidence")==1
     ui.shot("steps")
+
+
+def seatdocs(ui):
+    label="社区书房分工"
+    raw="书架由社区提供，不纳入本轮支出。\n"
+    if ui.fresh:
+        ui.start_chat()
+        ui.prepare_group(label,"户部","工部")
+        ui.tap("进入群聊",ui.dialog)
+    else:
+        ui.tap("进入群聊 "+label)
+    ui.tap("脉络")
+    ui.tap("席位记忆与风格")
+    area=ui.p.get_by_role("region",name="席位资料")
+    field=area.get_by_role("textbox",name="MEMORY.md 原文")
+    expect(field).to_be_enabled(timeout=25000)
+    if ui.fresh:
+        for n,text in enumerate([raw,"临时修订，请另外核对。"],start=1):
+            field.fill(text)
+            ui.tap("保存资料",area)
+            expect(ui.btn("导出原件",area)).to_be_enabled(timeout=20000)
+            expect(field).to_have_value(text)
+        area.locator("summary").filter(has_text="变更记录").click()
+        area.locator(".sd-history").filter(has_text="第 1 版").first.click()
+        expect(field).to_have_value(raw)
+        ui.tap("恢复为新版本",area)
+        expect(area.locator(".sd-history").first).to_contain_text("第 3 版",timeout=20000)
+        ui.shot("restored")
+    expect(field).to_have_value(raw)
+    with ui.p.expect_download() as download:
+        ui.tap("导出原件",area)
+    assert download.value.path().read_bytes()==raw.encode()
+    ui.row["verifiedFile"]=sha256(raw.encode()).hexdigest()
+    who=area.get_by_label("资料所属成员")
+    who.select_option(index=1)
+    expect(field).to_have_value("",timeout=15000)
+    expect(ui.btn("导出原件",area)).to_have_count(0)
+    ui.tap("席位记忆与风格")
+    ui.p.locator(".room-trace button").filter(has_text="活动与用量").first.click()
+    timeline=ui.p.locator(".member-audit")
+    timeline.locator("summary").first.click()
+    timeline.get_by_label("审计类型").select_option("memory")
+    expect(timeline.locator(".ma-event")).to_have_count(3,timeout=25000)
+    timeline.locator(".ma-event summary").first.click()
+    expect(timeline).to_contain_text("恢复席位记忆资料")
+    expect(timeline).not_to_contain_text("书架由社区")
+    ui.shot("audit")
+
+
+def replay(ui):
+    ui.menu("活动与用量")
+    section=ui.p.locator(".orca-replay")
+    section.locator("summary").first.click()
+    rows=section.locator(".or-event")
+    if ui.fresh:
+        expect(section).to_contain_text("保留第 1 至 3 条",timeout=20000)
+        ui.tap("从当前快照起跟踪",section)
+        expect(section).to_contain_text("跟踪起点在第 3 条之后")
+        ui.shot("start")
+    elif ui.row["phase"]=="restart":
+        expect(section).to_contain_text("这份副本还有 23 条可读",timeout=25000)
+        seq=[]
+        while len(seq)<23:
+            batch=[int(s) for s in rows.locator("summary span").all_inner_texts()]
+            assert batch and batch==list(range(4+len(seq),4+len(seq)+len(batch)))
+            seq.extend(batch)
+            if len(seq)==len(batch):
+                rows.first.locator("summary").click()
+                ui.shot("added")
+            section.get_by_role("button",name=re.compile("^本页已看完")).click()
+            expect(section).to_contain_text("已看到第 "+str(seq[-1])+" 条",timeout=15000)
+        assert seq==list(range(4,27))
+        ui.row["events"]=seq
+        expect(rows).to_have_count(0)
+        ui.shot("caught-up")
+    else:
+        expect(section).to_contain_text("接下来的 5 条已不在保留范围内",timeout=25000)
+        expect(rows).to_have_count(0)
+        ui.shot("gap")
+        ui.tap("接受断档，从第 32 条起看",section)
+        expect(rows.locator("summary span").first).to_have_text("32")
+        ui.shot("continued")

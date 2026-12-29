@@ -1,0 +1,12 @@
+.mv9-app .orca-replay {min-width:0;max-width:100%;margin-bottom:8px;color:var(--text-primary);overflow-wrap:anywhere;}
+.mv9-app .orca-replay summary {padding:11px 0;line-height:1.5;font-size:15px;cursor:pointer;}
+.mv9-app .orca-replay>summary {font-weight:520;}
+.mv9-app .or-body p {font-size:13px;line-height:1.65;color:var(--text-secondary);margin:5px 0;}
+.mv9-app .or-body p[role=alert] {color:var(--text-primary);}
+.mv9-app .or-body button {min-height:43px;color:var(--org-link);font:inherit;font-size:14px;max-width:100%;text-align:start;}
+.mv9-app .or-actions {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 14px;}
+.mv9-app .or-event {border-bottom:1px solid var(--border-hairline);}
+.mv9-app .or-event summary {display:flex;align-items:baseline;gap:12px;}
+.mv9-app .or-event summary::-webkit-details-marker {display:none;}
+.mv9-app .or-event summary span {color:var(--text-secondary);font-size:13px;font-variant-numeric:tabular-nums;}
+.mv9-app .or-event:not([open]) summary bdi {white-space:nowrap;text-overflow:ellipsis;overflow:hidden;}

@@ -25,6 +25,8 @@ CASES = {
     "members": "真实成员的工作偏好、私有笔记、版本恢复、定时例程与重启",
     "guide": "本机模型、成员偏好、话题水位、审批和自动摘录、撤回与重启",
     "inboxes": "同区文件原件、本人取回、逐成员转交、重启及逐字节核对",
+    "seatdocs": "群内席位资料、版本恢复、成员隔离、记忆审计和重启回读",
+    "replay": "真实 Orca 事件副本三阶段补读与断档保护",
     "delivery": "发件箱连接中断、跨窗口接管、单次补投、死信取回及重启回读",
     "evidence": "隔离导出的旧版目标、步骤依赖与真实未审状态",
     "updates": "两个对话窗口共享事件更新，服务重启后保留真实记录",
@@ -61,8 +63,11 @@ def options():
     parser.add_argument("--engine", type=Path)
     parser.add_argument("--legacy-source", type=Path,help="仅用本次测试自建的脱敏旧版投影目录")
     parser.add_argument("--orca-evidence-sha256")
+    parser.add_argument("--replay-fixture",type=Path,help="自建 baseline、added、gap 事件导出测试组")
     parser.add_argument("--threads",type=int,choices=(1,2,4),default=1,help="journey 案例的本机推理线程")
     args = parser.parse_args()
+    if args.case=="replay" and not args.replay_fixture:
+        parser.error("请提供自建的三阶段回放测试组。")
     if args.case=="evidence" and not (args.legacy_source and re.fullmatch("[0-9a-f]{64}",args.orca_evidence_sha256 or "")):
         parser.error("请提供本次自建的隔离目标副本目录和原始摘要。")
     if (args.case in MODEL_CASES) != bool(args.engine):
@@ -75,7 +80,7 @@ def options():
 
 
 @contextmanager
-def launch(app, home, env, engine, row, source=None, pin=None):
+def launch(app, home, env, engine, row, source=None, pin=None, replay=None):
     """Keep the one-use handoff in memory and drain no raw child logs into the report."""
     master, slave = pty.openpty()
     started = time.monotonic()
@@ -85,6 +90,8 @@ def launch(app, home, env, engine, row, source=None, pin=None):
             args += ["--legacy-source", source.resolve(strict=True)]
         if pin:
             args += ["--orca-evidence-sha256",pin]
+        if replay:
+            args += ["--orca-replay-sha256",replay]
         if engine:
             args += ["--chat-engine", engine]
         with os.fdopen(slave, "wb") as terminal:
@@ -130,6 +137,10 @@ class Controls:
         if case in ("members","guide"):
             self.allowed.update(("dialogue/preferences", "dialogue/routines"))
         self.allowed.add("dialogue/context")  # 进入「待我定」时读取候选，不代表批准
+        if case=="seatdocs":
+            self.allowed.update(("dialogue/documents","dialogue/audit"))
+        if case=="replay":
+            self.allowed.add("dialogue/replay")
         if case=="evidence":
             self.allowed.add("dialogue/evidence")
         if case=="inboxes":
@@ -256,7 +267,17 @@ def run_case(browser, args, home, env, row, case):
     width = row["width"]
     dest = args.output / row["phase"]
     dest.mkdir(mode=0o700)
-    with launch(args.app, home, env, args.engine, row, args.legacy_source, args.orca_evidence_sha256) as url:
+    source=args.legacy_source
+    replay=None
+    if args.case=="replay":
+        from hashlib import sha256
+        name={"fresh":"baseline","restart":"added","gap":"gap"}[row["phase"]]
+        source=home/"replay"
+        source.mkdir(mode=0o700,exist_ok=True)
+        raw=(args.replay_fixture/name/"orca-replay.json").read_bytes()
+        (source/"orca-replay.json").write_bytes(raw)
+        replay=sha256(raw).hexdigest()
+    with launch(args.app, home, env, args.engine, row, source, args.orca_evidence_sha256, replay) as url:
         ctx = browser.new_context(service_workers="block", locale="zh-CN", timezone_id="Asia/Shanghai",
                                   viewport=dict(width=width, height=844 if width >= 390 else 680),
                                   is_mobile=width < 880, has_touch=width < 880)
@@ -283,9 +304,9 @@ def exercise(args, result):
     from zhan_organization_cases import board, receipts, departments, quoting, teamwork, todos
     from zhan_organization_cases_tools import contacts, writing, files
     from zhan_organization_cases_model import feedback, journey
-    from zhan_organization_cases_restore import members, inboxes, updates, guide, delivery, evidence
+    from zhan_organization_cases_restore import members, inboxes, updates, guide, delivery, evidence, seatdocs, replay
 
-    case = {f.__name__: f for f in (members, inboxes, updates, guide, delivery, evidence, offline, contacts, writing, files, manage, navigation,
+    case = {f.__name__: f for f in (members, inboxes, updates, guide, delivery, evidence, seatdocs, replay, offline, contacts, writing, files, manage, navigation,
                                   branches, pending, board, receipts, feedback, journey, departments, quoting, teamwork, todos)}[args.case]
     args.app = args.app.resolve(strict=True)
     assert args.app.name == "start.py" and args.app.is_file()
@@ -308,6 +329,8 @@ def exercise(args, result):
                 phases = [("fresh", args.width)]
                 if args.case != "journey":
                     phases.append(("restart", 1280))
+                if args.case=="replay":
+                    phases.append(("gap",args.width))
                 for phase, width in phases:
                     row = dict(phase=phase, width=width, passed=False, posts=[], errors=[], blocked=[], shots=[])
                     result["runs"].append(row)

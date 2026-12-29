@@ -4,7 +4,7 @@ import { plainLine, searchText } from "./plainText";
 import { findLines, ideas, readLearning, type Line } from "./learningTimeline";
 import "./styles/roomLearning.css";
 
-type Props = {client?:DiscussionClient; back:()=>void; open:(id:string)=>void};
+type Props = {children?:React.ReactNode;client?:DiscussionClient; back:()=>void; open:(id:string)=>void};
 type Review = NonNullable<Awaited<ReturnType<typeof readLearning>>>;
 
 function lines(label:string, rows:Line[]) {
@@ -59,7 +59,7 @@ function hint(t:Topic) {
   return t.selected ? "上次选了「"+plainLine(t.selected)+"」。" : "查看这条想法的选择变化与观察。";
 }
 
-export function RoomLearning({client,back,open}:Props) {
+export function RoomLearning({client,back,open,children}:Props) {
   const [query, search] = useState("");
   const [focus, select] = useState<{owner:DiscussionClient;item:Topic}>();
   const [detail, enter] = useState(false);
@@ -101,6 +101,7 @@ export function RoomLearning({client,back,open}:Props) {
       back={() => {enter(false);select(undefined);}}/> : <>
       <div className="rl-scroll">
         <h3>选择与经验</h3>
+        {children}
         <input type="search" className="org-field" aria-label="搜索想法和选择" autoComplete="off"
           value={query} placeholder="搜想法或已选做法"
           onChange={e => {search(e.target.value);select(undefined);enter(false);}}/>

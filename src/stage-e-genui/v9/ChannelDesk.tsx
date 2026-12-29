@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { MembersClient } from "./membersClient";
+import { ChannelLines } from "./ChannelLines.tsx";
 import {
   channelSnapshot, choiceNames, counts, groups, kindNames, stateNames, summary, taskTree,
   type Branch, type Choice, type Issue, type Row, type Snapshot,
@@ -128,7 +129,13 @@ function Detail({row,view,close,inspect,choose,busy,error}:{row:Row;view:Snapsho
       {"state" in row && <>
         <p>记录状态　{stateNames[row.state]}</p>
         {row.channel && <p>频道　{row.channel}</p>}
-        {"sender" in row ? <p>从{row.sender||"未署名的成员"}发给{row.owner||"未注明的收件人"}</p> :
+        {"sender" in row ? <>
+          <p>从{row.sender||"未署名的成员"}发给{row.owner||"未注明的收件人"}</p>
+          {row.attempts!=null && <p>已尝试 {row.attempts} 次{row.maxAttempts ? "，上限 "+row.maxAttempts+" 次":""}</p>}
+          {row.nextAttemptAt!=null && <p>原定下次尝试　{when(row.nextAttemptAt)}</p>}
+          {row.deliveredAt!=null && <p>原记录送达于 {when(row.deliveredAt)}</p>}
+          <p>这里只查看旧版投递记录。重投、暂停或确认送达请回原平台办理。</p>
+        </> :
           <p>负责人　{row.owner || "姓名待核对"}</p>}
         {row.parent && <p>上级任务　{parent ? parent.title : "关系待核对"}</p>}
       </>}
@@ -160,7 +167,7 @@ function Sections({view,mode,inspect}:{view:Snapshot;mode:string;inspect:(row:Ro
   </Fold>;
   const queues = (rows:typeof tasks,title:string)=>!!rows?.length &&
     <Fold title={title} amount={rows.length} initial={queueFirst}>
-      <p>{counts(rows)}</p>
+      <p>{counts(rows,true)}</p>
       {groups(rows).map(g=><Fold key={g.state} title={g.title} amount={g.rows.length}>
         <Lines rows={g.rows} inspect={inspect}/>
       </Fold>)}
@@ -179,6 +186,7 @@ function Sections({view,mode,inspect}:{view:Snapshot;mode:string;inspect:(row:Ro
       <p>本机决定不会发给原平台。</p>
       <Lines rows={pending} inspect={inspect}/>
     </Fold>}
+    {!!view.lines?.length && <ChannelLines groups={view.lines} approvalsOnly={mode==="待我定"}/>}
     {!!replies.length && <Fold title="频道回复" amount={replies.length}>
       <Lines rows={replies} inspect={inspect}/>
     </Fold>}

@@ -14,7 +14,7 @@ class LegacyInvalid(ValueError):
 _FILES = frozenset({
     "channel-tasks.json", "console-attention.json", "context-live.json", "queue.json",
     "realtime-search-live.json", "freshness-live.json", "quota-live.json", "cost-live.json",
-    "snapshot-loop-live.json", "orca-evidence.json",
+    "snapshot-loop-live.json", "orca-evidence.json", "orca-replay.json",
     "orca-live.json", "sessions-live.json", "acp-live.json", "approvals.json", "crewvela-results.json",
 })
 
@@ -55,7 +55,7 @@ def read_snapshot(root: Path, name: str, *, limit=4*1024*1024, sha256=None):
                     raise LegacyInvalid()
         finally:
             os.close(folder)
-        if (name == "orca-evidence.json" or sha256 is not None) and checksum(raw) != sha256:
+        if (name in ("orca-evidence.json","orca-replay.json") or sha256 is not None) and checksum(raw) != sha256:
             raise LegacyInvalid()
         doc = json.loads(raw.decode("utf-8"), object_pairs_hook=unique, parse_constant=_invalid_number)
         if type(doc) is not dict:

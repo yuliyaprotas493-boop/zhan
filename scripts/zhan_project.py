@@ -91,6 +91,7 @@ def arguments():
     p.add_argument("--data",type=path,help="私人数据目录。省略时只会打开默认个人空间。")
     p.add_argument("--from-personal",type=path,help="本次工程可由本人选取想法的既有个人空间目录")
     p.add_argument("--legacy-source",type=path,help="仅供个人空间只读查看的旧工作台快照目录。默认不接入")
+    p.add_argument("--orca-replay-sha256",help="锁定旧事件导出的 orca-replay.json 摘要，配合 --legacy-source 查看和续读")
     p.add_argument("--orca-evidence-sha256",help="锁定旧目标导出的 orca-evidence.json 文件摘要，配合 --legacy-source 只读查验")
     for name in ("source","engineer","reviewer"):
         p.add_argument("--"+name,type=path)
@@ -207,8 +208,10 @@ def _serve(a,seal,inbox,desktop):
     personal=quick or (a.source is None and (create or os.path.lexists(d/"personal.json")))
     source = getattr(a, "legacy_source", None)
     evidence = getattr(a,"orca_evidence_sha256",None)
-    require(evidence is None or (source is not None and re.fullmatch("[0-9a-f]{64}",evidence)),
-            "请同时指定旧工作台快照目录和导出时的 64 位小写 SHA-256。")
+    replay = getattr(a,"orca_replay_sha256",None)
+    for pin in (evidence,replay):
+        require(pin is None or (source is not None and re.fullmatch("[0-9a-f]{64}",pin)),
+                "请同时指定旧工作台快照目录和导出时的 64 位小写 SHA-256。")
     if source is not None:
         require(personal and inbox is None, "旧工作台资料仅可在个人空间中只读打开。")
         from stage_e.legacy_source import source_directory
@@ -275,6 +278,7 @@ def _serve(a,seal,inbox,desktop):
             host.chat_config=chat
             host.workbench.legacy_source = source
             host.workbench.orca_evidence_sha256 = evidence
+            host.workbench.orca_replay_sha256 = replay
             if seal is not None:
                 host.workbench.trial=seal
             print("个人空间仅记录和讨论。没有工程授权，不派工。按 Ctrl+C 停止。",file=sys.stderr)

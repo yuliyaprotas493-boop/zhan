@@ -3,6 +3,8 @@ import { active, asTopic, ConversationError, newTopic, titleOf, type Post, type 
   type LabelUpdate, type MessageMark, type RoomTool, type Room, type Summary, type Topic, type Turn, type Usage } from "./conversationClient";
 import type { Department, Directory, MembersClient } from "./membersClient";
 import type { DocumentRef } from "./seatDocuments";
+import type { LessonReference } from "./memberLessons";
+import { phaseNote } from "./deliveryJournal";
 import { clearBookDraft, useBookDraft } from "./useWishDraft";
 import { observeLine, readLine } from "../workbenchEvents";
 import {useDeliveryBook} from "./useDeliveryBook";
@@ -54,7 +56,7 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
   const [assembly, assemble] = useState<Assembly>({});
   const [invitations,setInvitations] = useState<Record<string,Invitation>>({});
   const [tool, setTool] = useState<WritingTool>();
-  const [reference, attach] = useState<{room:string;ref:DocumentRef}>();
+  const [reference, attach] = useState<{room:string;ref:DocumentRef|LessonReference}>();
   const restore = useCallback((raw:string) => {
     const snapshot = JSON.parse(raw);
     if (snapshot.version !== 1) return;
@@ -190,7 +192,9 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
     const previous=books[post.room];
     if (post.mode!=="lookup" && previous)
       put(previous.topic,{text:"",quote:undefined,titles:undefined},post);
-    if (post.document) attach(old=>old?.room===post.room && old.ref.seal===post.document?.seal ? undefined : old);
+    const bound=post.document ?? post.lesson;
+    if (bound) attach(old=>old?.room===post.room && old.ref.seal===bound.seal ? undefined : old);
+    if (post.room===current?.id) setError(prev=>Object.values(phaseNote).includes(prev) ? "" : prev);
     if (pendingSwarm(post))
       assemble(old=>old.goal===post.text && (!old.title || old.title.trim()===post.title) &&
         (!old.choice || old.choice.join()===post.people.join()) ? {} : old);
@@ -390,7 +394,8 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
     const {id, ...base} = asTopic(topic);
     const leader = rooms.find(r=>r.id===id)?.lead ?? topic.people[0];
     const post:Post = {...base, room:id, requestId:crypto.randomUUID(), mode, text,
-      ...(mode==="ask" && material?.actor===to && reference?.room===id ? {document:material} : {}),
+      ...(mode==="ask" && material && material.actor===(to ?? leader) && reference?.room===id ?
+        ("document" in material ? {document:material} : {lesson:material}) : {}),
       lead:["brief","each","relay"].includes(mode) || (mode==="ask" && topic.people.length>1 && !to) ? leader : undefined,
       origin:books[id]?.draft.origin,planOnly,
       connection:mode === "note" || mode === "lookup" ? undefined : summary?.usage.revision,
@@ -403,7 +408,7 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
       setSummary({rooms:result.rooms, usage:result.usage});
       setLog(old => combine(old,result));
       settle(id,post.requestId);
-      if (post.document) attach(undefined);
+      if (post.document || post.lesson) attach(undefined);
       if (mode !== "lookup") put(topic,{text:"",quote:undefined,titles:undefined},post);
       return true;
     } catch(e) {
@@ -437,7 +442,7 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
         put(asTopic({...post,id:post.room}),{text:post.text,mode:post.mode,connection:null,origin:post.origin});
       if (found && post.mode !== "lookup" && previous)
         put(previous.topic,{text:"",quote:undefined,titles:undefined},post);
-      if (found && post.document) attach(old=>old?.room===post.room ? undefined : old);
+      if (found && (post.document || post.lesson)) attach(old=>old?.room===post.room ? undefined : old);
       if (pendingSwarm(post) && found) {
         assemble(old => old === assembly && old.goal === post.text && (!old.title || old.title.trim() === post.title) &&
           (!old.choice || old.choice.join() === post.people.join()) ? {} : old);
@@ -594,7 +599,7 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
     templates:requestTool("templates"), activity:requestTool("activity"), device:requestTool("device"), skills:requestTool("skills"),
     transfers:requestTool("transfers"), funding:requestTool("funding"), context:requestTool("context"), sources:requestTool("sources"),
     evidence:requestTool("evidence"),
-    audit:requestTool("audit"),
+    audit:requestTool("audit"), replay:requestTool("replay"), lessons:requestTool("lessons"),
     documents:requestTool("documents"), handoffs:requestTool("handoffs"), material, attach,
     marks:requestTool("marks"),markMessage,board,seen,transcript,
     overview:requestTool("board"),openTodos,todoPerson,locateTodo,todoTarget,

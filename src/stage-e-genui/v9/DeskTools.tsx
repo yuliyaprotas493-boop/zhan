@@ -88,6 +88,7 @@ export function DeskTools({m,search}:Props) {
   if (m.personalSpace && o.enabled) shortcuts.push(
     {name:"同区文件",tags:"收件箱 转交 文件互发 下载",run:()=>write("transfers")},
     {name:"发件箱",tags:"投递记录 历史记录 送达 待核对 未确认 断线 重试",run:()=>o.setPanel("history")},
+    {name:"离线事件回放",tags:"Orca 手机断网 事件补齐 已看位置",run:()=>write("activity")},
     {name:"事件流与记忆审计",tags:"谁改了什么 授权记录 成员偏好 例程变更",run:()=>write("activity")},
     {name:"旧版目标与独审",tags:"Orca 交付 附件 预览 审查 回执",run:()=>go("deliverables")},
     {name:"频道任务",tags:"频道任务树 频道工作台 channel_tasks 频道待办 任务处置卡 异常处置",run:()=>tasks("清单")},

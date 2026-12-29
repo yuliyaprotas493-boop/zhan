@@ -7,6 +7,8 @@ import { safeCopyText } from "./storage";
 import { MaterialCompare } from "./MaterialCompare";
 import { RoomTemplates } from "./RoomTemplates";
 import { MemberAudit } from "./MemberAudit.tsx";
+import { OrcaReplay } from "./OrcaReplay.tsx";
+import { MemberLessons } from "./MemberLessons.tsx";
 import { elapsedLabel, RoomActivity } from "./RoomActivity";
 import { RoomFiles } from "./RoomFiles";
 import { RoomTransfers } from "./RoomTransfers.tsx";
@@ -159,6 +161,7 @@ function ContextUse({reply}:{reply:Reply}) {
     {info.required>0 && "，含指定引用或同轮意见 "+info.required+" 条"}
     {info.shortened>0 && "，其中 "+info.shortened+" 条仅取首尾"}。
     {info.omitted>0 && "另有 "+info.omitted+" 条近期内容未带入。"}
+    {info.lessonUsed!==undefined && (info.lessonUsed ? "已带入你为本轮选用的做法。" : "空间不足，未带入你选用的做法。")}
     {info.preferenceUsed===true && "已带入该成员的常驻指令。"}
     {info.documentUsed!==undefined && (info.documentUsed ? "已带入" : "空间不足，未带入")+
       info.document+" 第 "+info.documentRevision+" 版。"}
@@ -243,7 +246,8 @@ export function TracePage({m,close}:BookProps) {
   if (o.tool?.name === "device") return <RoomDevice read={o.device} sources={m.personalSpace ? o.sources : undefined} back={()=>o.setTool(undefined)}/>;
   if (o.tool?.name === "marks") return <RoomMarks m={m} key={o.tool.actor}/>;
   if (o.tool?.name === "activity") return <RoomActivity key={o.tool.actor} bots={o.bots} actor={o.tool.actor} request={o.activity}
-    timeline={m.personalSpace ? <MemberAudit m={m} actor={o.tool.actor}/> : undefined}
+    timeline={m.personalSpace ? <><MemberAudit m={m} actor={o.tool.actor}/>
+      {!o.tool.actor && <OrcaReplay m={m}/>}</> : undefined}
     funding={m.personalSpace ? o.funding : undefined}
     sources={m.personalSpace ? o.sources : undefined}
     back={() => o.setTool(undefined)} jump={(id,turn) => {if (o.jump(id,turn)) m.forceBookPage(1);}}/>;
@@ -251,7 +255,18 @@ export function TracePage({m,close}:BookProps) {
     back={() => o.setTool(undefined)} open={id => {
       o.setTool(undefined); m.setSpace("decisions");
       m.setSheetTarget({kind:"discussion",id}); m.setMode("sheet");
-    }}/>;
+    }}>
+      {m.personalSpace && o.saved && <MemberLessons key={room.id} room={room.id} request={o.lessons} select={ref=>{
+        if (o.draft.origin || o.pending || o.busy || o.draft.follow) {
+          m.showToast("请先处理未完成的分支、追问或投递。"); return;
+        }
+        if (!o.usage?.model) { m.showToast("请先连接本机模型。"); return; }
+        o.edit({mode:"ask",to:ref.actor,follow:undefined});
+        o.attach({room:room.id,ref});
+        o.setTool(undefined);
+        m.forceBookPage(1);
+      }}/>}
+    </RoomLearning>;
   return <div className="room-paper"><div className="room-trace">
     <button type="button" className="org-forward" onClick={()=>o.setTool({room:room.id,name:"marks"})}>
       <span>我的标记</span><small>收藏与待核实的回复</small><Icon name="chevron" size={15}/></button>

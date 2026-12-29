@@ -1,6 +1,7 @@
 import { stageERequest } from "../stageEClient";
 import type { Department, Member } from "./membersClient";
 import type { DocumentRef } from "./seatDocuments";
+import type { LessonReference } from "./memberLessons";
 
 export type Kind = "direct" | "group" | "swarm";
 export type ReplyMode = "ask" | "named" | "each" | "relay" | "brief" | "note" | "lookup";
@@ -8,7 +9,7 @@ type Job = {actor:string; state:"queued"|"running"|"answered"|"unknown"|"cancell
 export type Reply = Job & {name:string; job:number; model:string; at:number|null; text?:string;unread?:boolean;
   assignment?:string; sameAs?:string; overLength?:string; conflicts?:string[];
   contextMeter?:{window:number; included:number; required:number; shortened:number; omitted:number;
-    preferenceUsed?:boolean;excerptUsed?:boolean;replaced?:number;documentUsed?:boolean;document?:string;documentRevision?:number};
+    preferenceUsed?:boolean;lessonUsed?:boolean;excerptUsed?:boolean;replaced?:number;documentUsed?:boolean;document?:string;documentRevision?:number};
   totals?:{calculation:string;note:string;attention:boolean;scope?:"final"};
   prompt?:number; completion?:number; elapsedMs?:number; threads?:number};
 export type Quote = {turn:string; actor:string; name:string; text:string};
@@ -35,7 +36,7 @@ export type Hit = {room:string; turn:number; at:number; author:string; excerpt:s
 export type Matches = {hits:Hit[];next:number|null};
 type Transcript = {room:string; turns:Turn[]; usage:Usage};
 export type Post = Omit<Topic,"id"> & {room:string; requestId:string; mode:ReplyMode; text:string; connection?:string; lead?:string;
-  to:string|string[]|null; quote:Pick<Quote,"turn"|"actor">|null;origin?:Origin;planOnly?:true;document?:DocumentRef};
+  to:string|string[]|null; quote:Pick<Quote,"turn"|"actor">|null;origin?:Origin;planOnly?:true;document?:DocumentRef;lesson?:LessonReference};
 
 export const active = (job: Job) => job.state === "queued" || job.state === "running";
 export const available = (person:Member) => ["candidate", "active"].includes(person.status);
@@ -53,7 +54,7 @@ export class ConversationError extends Error {
   constructor(message:string, readonly denied=false, readonly uncertain=false) { super(message); }
 }
 
-export type RoomTool = "templates"|"activity"|"device"|"skills"|"marks"|"board"|"seen"|"preferences"|"transfers"|"routines"|"funding"|"context"|"sources"|"documents"|"handoffs"|"evidence"|"audit";
+export type RoomTool = "templates"|"activity"|"device"|"skills"|"marks"|"board"|"seen"|"preferences"|"transfers"|"routines"|"funding"|"context"|"sources"|"documents"|"handoffs"|"evidence"|"audit"|"replay"|"lessons";
 export function conversationClient(token: () => string) {
   async function read<T>(suffix:string, body?:Post|LabelUpdate|{requestId:string}|{room:string;title:string;people:string[]}|
     Pick<Department,"groupKey"|"people">|{goal:string;actor:string}):Promise<T> {
