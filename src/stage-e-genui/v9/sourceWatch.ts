@@ -9,16 +9,20 @@ export const searchLabels = {
 export const changes = {new_entry:"新增条目",page_changed:"页面变化",hub_push:"收到推送",unknown:"类型待核对"};
 export const levels = {ok:"通过", warn:"提醒", alarm:"异常"};
 type State = keyof typeof stateLabels;
-type Source = {name:string;status:keyof typeof searchLabels;at:number|null;items:number|null;fails:number|null};
+type Source = {name:string;status:keyof typeof searchLabels;at:number|null;items:number|null;fails:number|null;reason:string};
 type Event = {name:string;kind:keyof typeof changes;at:number|null};
 export type SnapshotRow = {name:string;key:string;state:State;at:number|null;reason:string;note:string;cycle:number|null};
 export type Search = {sources:Source[];events:Event[];pending:number|null;truncated:boolean};
 type Check = {name:string;level:keyof typeof levels;age:number|null};
-type Transition = {name:string;before:State;after:State;at:number};
+type Transition = {name:string;before:State;after:State;at:number;reason:string};
+export type Monitor = {
+  scope:string|null;active:boolean;intervalSec:number;cycles:number;failures:number;
+  lastAt:number|null;lastOkAt:number|null;recoveredAt:number|null;
+};
 export type Watch = {
   version:1;actionAllowed:false;liveDispatch:false;readAt:number;watching:boolean;
 } & ({connected:false}|{
-  connected:true;rows:SnapshotRow[];checks:Check[];search:Search|null;history:Transition[];error:string;
+  connected:true;rows:SnapshotRow[];checks:Check[];search:Search|null;history:Transition[];error:string;monitor:Monitor;
 });
 
 const stamp = (n:unknown)=>Number.isSafeInteger(n) && (n as number)>0 && (n as number)<8.64e15;
@@ -28,25 +32,35 @@ const text = (s:unknown)=>typeof s==="string" && s.length<=200;
 const named = (s:unknown)=>text(s) && !!(s as string).trim();
 const known = (map:object, s:unknown)=>typeof s==="string" && Object.hasOwn(map,s);
 
+function monitorValid(m:Monitor, error:string) {
+  return m && typeof m.active==="boolean" && m.intervalSec===30 &&
+    (error ? m.scope===null && !m.active : typeof m.scope==="string" && /^[0-9a-f]{32}$/.test(m.scope)) &&
+    Number.isSafeInteger(m.cycles) && Number.isSafeInteger(m.failures) && m.cycles>=m.failures && m.failures>=0 &&
+    optional(m.lastAt) && optional(m.lastOkAt) && optional(m.recoveredAt) &&
+    (m.cycles>0)===(m.lastAt!==null) && (!m.active || m.cycles>0) &&
+    (m.cycles>m.failures)===(m.lastOkAt!==null) && (m.failures>0 || m.lastAt===m.lastOkAt) &&
+    (m.recoveredAt===null || m.lastOkAt!==null && m.cycles>=2);
+}
+
 export function parseWatch(raw:unknown):Watch {
   const v = raw as Watch;
   if (v?.version!==1 || v.actionAllowed!==false || v.liveDispatch!==false || !stamp(v.readAt) ||
       typeof v.connected!=="boolean" || typeof v.watching!=="boolean" || (!v.connected && v.watching))
     throw Error("无法核对快照来源。");
   if (!v.connected) return v;
-  if (!text(v.error) || !Array.isArray(v.rows) || v.rows.length>16 ||
+  if (!text(v.error) || !monitorValid(v.monitor,v.error) || !Array.isArray(v.rows) || v.rows.length>16 ||
     !v.rows.every(r=>r && named(r.name) && named(r.key) && known(stateLabels,r.state) && optional(r.at) &&
       (r.state!=="current" || r.at!==null && r.at<=v.readAt) && optional(r.cycle) && text(r.reason) && text(r.note)) ||
     new Set(v.rows.map(r=>r.key)).size!==v.rows.length ||
     !Array.isArray(v.checks) || v.checks.length>256 || !v.checks.every(c=>c && named(c.name) &&
       known(levels,c.level) && (c.age===null || Number.isSafeInteger(c.age))) ||
     !Array.isArray(v.history) || v.history.length>80 || !v.history.every(h=>h && named(h.name) &&
-      known(stateLabels,h.before) && known(stateLabels,h.after) && stamp(h.at)))
+      known(stateLabels,h.before) && known(stateLabels,h.after) && stamp(h.at) && text(h.reason)))
     throw Error("快照检查记录不完整。");
   const s = v.search;
   if (s!==null && (!s || !Array.isArray(s.sources) || s.sources.length>1000 ||
     !s.sources.every(item=>item && named(item.name) && known(searchLabels,item.status) &&
-      optional(item.at) && count(item.items) && count(item.fails) &&
+      optional(item.at) && count(item.items) && count(item.fails) && text(item.reason) &&
       (!(item.status==="ok" || item.status==="nochange") ||
         item.at!==null && item.at<=v.readAt && !item.fails)) ||
     !Array.isArray(s.events) || s.events.length>100 || !s.events.every(e=>e && text(e.name) &&

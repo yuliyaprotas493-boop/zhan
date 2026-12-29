@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from threading import Event
 from unittest import TestCase
 from unittest.mock import patch
 
@@ -20,6 +21,31 @@ def find(view, key):
     return next(row for row in view["rows"] if row["key"] == key)
 
 
+class ClockedStop(Event):
+    """Drive the real worker without sleeping for successive 30-second deadlines."""
+    def __init__(self):
+        super().__init__()
+        self.idle = Event()
+        self.pulse = Event()
+
+    def wait(self, timeout=None):
+        self.interval = timeout
+        self.idle.set()
+        self.pulse.wait()
+        self.pulse.clear()
+        return self.is_set()
+
+    def set(self):
+        super().set()
+        self.pulse.set()
+
+    def tick(self):
+        if not self.idle.wait(5) or self.interval != 30:
+            raise AssertionError("Expected one sleeping 30-second worker")
+        self.idle.clear()
+        self.pulse.set()
+
+
 class SourceWatch(TestCase):
     def setUp(self):
         self.home = Path(self.enterContext(TemporaryDirectory()))
@@ -29,6 +55,7 @@ class SourceWatch(TestCase):
         self.service = dialogue.Dialogue(self.host)
         self.clock = 1_800_000_000_000
         self.enterContext(patch.object(watch,"now",side_effect=lambda:self.clock))
+        self.addCleanup(self.service.close)
 
     def put(self, key, **doc):
         path = self.root/watch._FILES[key][1]
@@ -40,6 +67,103 @@ class SourceWatch(TestCase):
         self.assertIs(view["actionAllowed"],False)
         self.assertIs(view["liveDispatch"],False)
         return view
+
+    def begin(self):
+        scope = self.sample()["monitor"]["scope"]
+        with patch.object(watch,"Event",ClockedStop):
+            view = watch.handle(self.service,dict(op="start",scope=scope))
+        self.assertTrue(view["monitor"]["active"])
+        return self.service.source_watch
+
+    def test_only_explicit_same_scope_start_and_single_sleeper(self):
+        self.put("cost",generatedAt=iso(self.clock),ledgerRows=1)
+        with patch.object(watch,"read_snapshot",wraps=watch.read_snapshot) as read:
+            m = self.sample()["monitor"]
+            self.assertFalse(m["active"])
+            self.assertIsNone(self.service.source_watch.worker)
+            start = dict(op="start",scope=m["scope"])
+            for body in ({"op":"start"}, dict(start,interval=1), dict(start,scope="wrong"), {"op":"stop","all":True}):
+                with self.assertRaises(dialogue_store.Conflict):
+                    watch.handle(self.service,body)
+            with ThreadPoolExecutor(4) as pool:
+                views = list(pool.map(lambda _:watch.handle(self.service,start),range(4)))
+            self.assertTrue(all(v["monitor"]["active"] and v["monitor"]["cycles"]==1 for v in views))
+            self.assertEqual(read.call_count,1)
+        worker = self.service.source_watch.worker
+        self.assertTrue(worker.is_alive())
+        stopped = watch.handle(self.service,dict(op="stop"))
+        self.assertFalse(stopped["monitor"]["active"])
+        self.assertFalse(worker.is_alive())
+        with self.assertRaises(dialogue_store.Conflict):
+            watch.handle(self.service,start)
+        self.assertFalse(watch.handle(dialogue.Dialogue(self.host),None)["monitor"]["active"])
+
+    def test_background_failure_and_recovery_without_open_view(self):
+        stamp = iso(self.clock)
+        path = self.put("loop",schema="snapshot-loop/v1",lastOkAt=stamp,cycles=1)
+        original = path.read_bytes()
+        monitor = self.begin()
+        with patch.object(self.service,"changed") as changed:
+            self.clock += 30_000
+            path.write_text("PRIVATE")
+            monitor.halt.tick()
+            self.assertTrue(monitor.halt.idle.wait(5))
+            self.assertEqual((monitor.cycles,monitor.failures,monitor.last_ok),(2,1,self.clock-30_000))
+            self.clock += 30_000
+            path.write_bytes(original)
+            monitor.halt.tick()
+            self.assertTrue(monitor.halt.idle.wait(5))
+            self.assertEqual(changed.call_count,2)
+            self.clock += 90_000
+            monitor.halt.tick()
+            self.assertTrue(monitor.halt.idle.wait(5))
+        view = self.sample()
+        health = view["monitor"]
+        self.assertEqual((health["cycles"],health["failures"],health["lastAt"]),(4,0,self.clock))
+        self.assertEqual(health["recoveredAt"],self.clock-90_000)
+        self.assertEqual([h["after"] for h in view["history"]],["stale","current","invalid"])
+        self.assertIn("snapshot-loop-live.json",view["history"][0]["reason"])
+        self.assertIn("120 秒",view["history"][0]["reason"])
+        self.assertEqual(find(view,"loop")["at"],self.clock-150_000)
+        self.assertNotIn("PRIVATE",str(view))
+        self.assertEqual(path.read_bytes(),original)
+        self.assertEqual(list(self.root.iterdir()),[path])
+
+    def test_background_stops_before_reading_replaced_directory(self):
+        self.put("cost",generatedAt=iso(self.clock),ledgerRows=1)
+        monitor = self.begin()
+        with TemporaryDirectory() as other:
+            moved = self.root.rename(Path(other)/"previous")
+            self.root.mkdir(mode=0o700)
+            self.put("cost",generatedAt=iso(self.clock),ledgerRows=2)
+            with patch.object(watch,"_read") as read:
+                monitor.halt.tick()
+                monitor.worker.join(5)
+                self.assertFalse(monitor.worker.is_alive())
+                read.assert_not_called()
+            self.assertTrue(moved.exists())
+            self.assertEqual(self.sample()["monitor"]["cycles"],0)
+            monitor = self.begin()
+            self.host.workbench.legacy_source = moved
+            with patch.object(watch,"_read") as read:
+                monitor.halt.tick()
+                monitor.worker.join(5)
+                self.assertFalse(monitor.worker.is_alive())
+                read.assert_not_called()
+
+    def test_revocation_and_shutdown_wake_sleeping_worker(self):
+        self.put("cost",generatedAt=iso(self.clock),ledgerRows=1)
+        monitor = self.begin()
+        self.assertTrue(monitor.halt.idle.wait(5))
+        with patch.object(self.host.deliberations,"authorize",return_value=False):
+            with self.assertRaises(Refusal):
+                self.service.check()
+        monitor.worker.join(5)
+        self.assertFalse(monitor.worker.is_alive())
+        self.assertFalse(self.sample()["monitor"]["active"])
+        monitor = self.begin()
+        self.service.close()
+        self.assertFalse(monitor.worker.is_alive())
 
     def test_opt_in_scope_checked_before_and_after(self):
         self.host.workbench.legacy_source = None

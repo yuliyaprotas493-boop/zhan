@@ -8,6 +8,8 @@
 .mv9-app .source-watch button:disabled {color:var(--text-secondary)}
 .mv9-app .source-watch p {margin:3px 0 7px;font-size:13px;line-height:1.65;color:var(--text-secondary)}
 .mv9-app .source-watch p span {display:block}
+.mv9-app .source-watch .sw-control {display:flex;gap:0 12px;align-items:center;flex-wrap:wrap}
+.mv9-app .source-watch .sw-control span {flex:1 1 160px;font-size:13px;line-height:1.6;color:var(--text-secondary)}
 .mv9-app .source-watch .sw-line {display:flex;gap:6px 14px;justify-content:space-between;flex-wrap:wrap;font-size:15px;line-height:1.6}
 .mv9-app .source-watch .sw-line span {margin-inline-start:auto;color:var(--text-secondary);font-size:14px}
 .mv9-app .source-watch ul {padding:0;margin:0;list-style:none}

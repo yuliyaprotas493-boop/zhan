@@ -106,6 +106,8 @@ class Dialogue:
             return self._authorized()
         except Exception:
             self.interrupted.set()
+            if watch := getattr(self, "source_watch", None):
+                watch.cancel()
             raise
 
     def changed(self):
@@ -173,6 +175,8 @@ class Dialogue:
         with self.lock:
             self.stopping.set()
             self.wake.set()
+        if watch := getattr(self, "source_watch", None):
+            watch.close()
         if self.routines:
             self.routines.close()
         if self.thread:

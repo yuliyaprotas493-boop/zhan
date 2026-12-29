@@ -7,6 +7,7 @@ import "./styles/source-watch.css";
 
 type Connected = Extract<Watch,{connected:true}>;
 type Props = {read:(body?:unknown)=>Promise<unknown>; show:"search"|"health"; revision?:number};
+type Action = {op:"start";scope:string}|{op:"stop"|"refresh"};
 
 function More<T>({items,render}:{items:T[];render:(value:T,i:number)=>ReactNode}) {
   const [amount,more] = useState(8);
@@ -39,6 +40,7 @@ function SearchReport({search,at}:{search:Search;at:number}) {
       <More items={sources} render={s=><Line title={s.name} status={searchLabels[s.status]}>
         {(s.at!==null || s.status!=="never") && <span>{elapsed(s.at,at)}</span>}
         {s.items!==null && <span>记录条目 {s.items} 条</span>}
+        {s.reason && <span>{s.reason}</span>}
         {s.status==="error" && <span>{s.fails ? "失败 "+s.fails+" 次。":""}公开快照未提供详细原因。</span>}
       </Line>}/>
     </details>}
@@ -68,10 +70,11 @@ function Health({data}:{data:Connected}) {
     </details>}
     {!!data.history.length && <details>
       <summary>本次服务的状态变化　{data.history.length}</summary>
-      <p>只记录查看期间发现的变化，保留最近八十条，服务重启后清空。</p>
+      <p>记录查看和本机保鲜时发现的变化，保留最近八十条，服务重启后清空。</p>
       <More items={data.history} render={h=><Line title={h.name}
         status={h.after==="current" ? "已恢复" : stateLabels[h.after]}>
         {timeLabel(h.at)}　此前{stateLabels[h.before]}
+        {h.reason && <span>{h.reason}</span>}
       </Line>}/>
     </details>}
     {!!missing.length && <details>
@@ -81,13 +84,26 @@ function Health({data}:{data:Connected}) {
   </>;
 }
 
-function Report({view,show}:{view:Watch;show:Props["show"]}) {
+function Report({view,show,busy,run}:{view:Watch;show:Props["show"];busy:boolean;run:(body:Action)=>void}) {
   if (!view.connected) return <p>尚未选择本机旧版快照目录。</p>;
-  if (view.error) return <p role="alert">{view.error}</p>;
+  if (view.error) return <p role="alert">{view.error}本机保鲜已关闭。</p>;
   const row = view.rows.find(item=>item.key==="search");
+  const {active,scope,intervalSec,cycles,failures,lastAt,lastOkAt,recoveredAt}=view.monitor;
   return <>
-    <p>本机核对于 {timeLabel(view.readAt)}。{view.watching && "展开查看时每 30 秒核对一次。"}
-      只读本机快照，不启动上游采集。</p>
+    <p>本机核对于 {timeLabel(view.readAt)}。只读本机快照，不启动上游采集。</p>
+    {show==="health" ? <>
+      {view.watching && scope && <div className="sw-control">
+        <button type="button" disabled={busy} onClick={()=>run(active?{op:"stop"}:{op:"start",scope})}>
+          {active?"停止本机保鲜":"开启本机保鲜"}
+        </button>
+        <span>{active?"保鲜中，离开此页仍会核对。":"开启后可离开此页。"}本次工作台运行期间每 {intervalSec} 秒核对一次。</span>
+      </div>}
+      {lastAt && <p>
+        本机保鲜共 {cycles} 轮，最近一轮 {timeLabel(lastAt)}。
+        {failures>0 ? <span>连续 {failures} 轮未能完整读取。{lastOkAt && "上次读全于 "+timeLabel(lastOkAt)+"。"}
+          {active && "下一轮将重试。"}</span> : recoveredAt && <span>已于 {timeLabel(recoveredAt)} 恢复读取。</span>}
+      </p>}
+    </> : active && <p>本机保鲜中，可在“数据新鲜度”停止。</p>}
     {show==="health" ? <Health data={view}/> : <>
       {row && <Source row={row} at={view.readAt}/>}
       {view.search && <SearchReport search={view.search} at={view.readAt}/>}
@@ -100,7 +116,7 @@ export function SourceWatch({read,show,revision}:Props) {
   const [view,display] = useState<Watch>();
   const [busy,wait] = useState(false);
   const [failed,fail] = useState(false);
-  const [refresh,again] = useState(0);
+  const request = useRef<((body:Action)=>void)|null>(null);
   const reader = useRef(read);
   reader.current=read;
   const title=show==="health"?"数据新鲜度":"实时搜查";
@@ -108,12 +124,13 @@ export function SourceWatch({read,show,revision}:Props) {
     if (!open) return;
     let stopped=false, pending=false, watching=false;
     let timer:ReturnType<typeof setTimeout>|undefined;
-    async function sample() {
+    async function sample(body?:Action) {
       if (stopped || pending || document.hidden) return;
+      clearTimeout(timer);
       pending=true;
       wait(true);
       try {
-        const next=parseWatch(await reader.current());
+        const next=parseWatch(await reader.current(body));
         if (stopped) return;
         watching=next.watching;
         display(next);fail(false);
@@ -124,7 +141,7 @@ export function SourceWatch({read,show,revision}:Props) {
         pending=false;
         if (!stopped) {
           wait(false);
-          if (watching && !document.hidden) timer=setTimeout(sample,30000);
+          if (watching && !document.hidden) timer=setTimeout(()=>void sample(),30000);
         }
       }
     }
@@ -132,17 +149,18 @@ export function SourceWatch({read,show,revision}:Props) {
       clearTimeout(timer);
       if (!document.hidden) void sample();
     }
+    request.current=sample;
     document.addEventListener("visibilitychange",focus);
-    void Promise.resolve().then(sample);
-    return ()=>{stopped=true;clearTimeout(timer);document.removeEventListener("visibilitychange",focus);};
-  },[open,refresh,revision]);
+    void Promise.resolve().then(()=>sample(revision ? {op:"refresh"} : undefined));
+    return ()=>{request.current=null;stopped=true;clearTimeout(timer);document.removeEventListener("visibilitychange",focus);};
+  },[open,revision]);
   return <section className="source-watch" aria-label={title}>
     <button type="button" className="org-link" aria-expanded={open}
       onClick={()=>{expand(!open);display(undefined);fail(false);}}>{title}</button>
     {open && <>
-      {view && <Report view={view} show={show}/>}
+      {view && <Report view={view} show={show} busy={busy} run={body=>request.current?.(body)}/>}
       {failed && <p role="alert">暂时无法核对，请检查个人空间权限与快照目录。</p>}
-      <button type="button" disabled={busy} onClick={()=>again(n=>n+1)}>{busy?"正在核对…":"重新核对来源"}</button>
+      <button type="button" disabled={busy} onClick={()=>request.current?.({op:"refresh"})}>{busy?"正在核对…":"重新核对来源"}</button>
     </>}
   </section>;
 }

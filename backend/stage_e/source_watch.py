@@ -1,8 +1,10 @@
-"""Visible-view sampling of explicitly selected snapshots, with no worker or disk writes."""
+"""Read-only sampling, optionally continued by this personal service until stopped."""
 from collections import deque
+import logging
 import os
 import re
-from threading import Lock
+from secrets import token_hex
+from threading import Event, Lock, Thread
 
 from batch2_protocol import Refusal
 from .channel_desk import _at as _instant, _rows, _text
@@ -34,6 +36,7 @@ _CHECKS = {
 }
 _LEVELS = ("ok", "warn", "alarm")
 _INIT = Lock()
+_INTERVAL = 30
 
 
 def _require(condition):
@@ -185,6 +188,7 @@ def _search_now(doc, at):
     sources = []
     for src in doc["sources"]:
         stamp, status = src["at"], src["status"]
+        reason = ""
         if status not in ("error", "never"):
             if stamp is None:
                 status = "unknown"
@@ -192,7 +196,9 @@ def _search_now(doc, at):
                 status = "future"
             elif src["stale"] or at-stamp > src["ttl"]*1000:
                 status = "stale"
-        sources.append(dict(name=src["name"], status=status, at=stamp, items=src["items"], fails=src["fails"]))
+                reason = "上游标记为过期。" if src["stale"] else f"已超过 {src['ttl']} 秒的搜查时限。"
+        sources.append(dict(name=src["name"], status=status, at=stamp, items=src["items"],
+                            fails=src["fails"], reason=reason))
     return dict(doc, sources=sources)
 
 
@@ -212,8 +218,10 @@ def _row(key, doc, at, seen):
         state, reason = "failed", doc["failure"]
     elif (stamp and stamp>at) or (valid and valid[0]>at) or (cycle and cycle>at):
         state, reason = "future", "记录时间晚于本机时间，请核对时钟。"
-    elif doc["stale"] or valid and valid[1]<at:
-        state, reason = "stale", "上游标记为过期或已超过有效期。"
+    elif doc["stale"]:
+        state, reason = "stale", "上游标记为过期。"
+    elif valid and valid[1]<at:
+        state, reason = "stale", f"已超过生成记录注明的 {(valid[1]-valid[0])//1000} 秒有效期。"
     elif stamp is None:
         state, reason = "unknown", "没有可核对的采集时间。"
     elif limit and at-stamp > limit*1000:
@@ -224,6 +232,8 @@ def _row(key, doc, at, seen):
         state, reason = "warning", "部分搜查源的状态需要核对。"
     if state == "stale" and doc.get("warning"):
         reason += doc["warning"]
+    if state in ("stale", "interrupted", "failed", "invalid", "future"):
+        reason = _FILES[key][1] + "　" + reason
     active = dict(key=key, name=title, state=state, at=stamp, reason=reason, note=doc.get("note",""),
                   cycle=cycle)
     return active, search
@@ -260,22 +270,105 @@ def _read(root, key, previous):
 class _Watch:
     def __init__(self):
         self.lock = Lock()
-        self.scope = None
+        self.worker = None
+        self.halt = Event()
+        self.ticket = None
+        self._reset()
+
+    def _reset(self, scope=None):
+        self.scope = scope
+        self.ticket = token_hex(16) if scope else None
+        self.cycles = self.failures = 0
+        self.last_at = self.last_ok = self.recovered = None
         self.cache = {}
         self.seen = set()
         self.previous = {}
         self.history = deque(maxlen=80)
 
-    def _transition(self, key, name, current, at):
+    def cancel(self):
+        # Dialogue.check can fail inside sample, including on the worker itself.
+        # Never acquire a lock or wait for the worker here.
+        self.halt.set()
+        self.ticket = None
+
+    def close(self):
+        self.cancel()
+        worker = self.worker
+        if worker and worker.ident is not None:
+            worker.join()
+
+    def _active(self):
+        return bool(self.worker and self.worker.is_alive() and not self.halt.is_set())
+
+    def _monitor(self):
+        return dict(scope=self.ticket, active=self._active(), intervalSec=_INTERVAL,
+                    cycles=self.cycles, failures=self.failures, lastAt=self.last_at,
+                    lastOkAt=self.last_ok, recoveredAt=self.recovered)
+
+    def _beat(self, view):
+        # Local readability is independent of the upstream clock and its health.
+        self.cycles += 1
+        self.last_at = view["readAt"]
+        if not view["watching"] or any(row["state"] in ("invalid","interrupted") for row in view["rows"]):
+            self.failures += 1
+        else:
+            if self.failures:
+                self.recovered = self.last_at
+            self.failures = 0
+            self.last_ok = self.last_at
+
+    def _run(self, service, root):
+        try:
+            while not self.halt.wait(_INTERVAL):
+                with self.lock:
+                    if self.halt.is_set():
+                        return
+                    service.check()
+                    before = self.previous.copy()
+                    view = self.sample(service, root, background=True)
+                    if self.halt.is_set():
+                        return
+                    self._beat(view)
+                    changed = before != self.previous
+                if changed:
+                    service.changed()
+        except Exception as exc:
+            # Invalid documents are per-source states and retry next round.
+            # A failed grant or changed directory must end this run instead.
+            self.cancel()
+            logging.warning("Local source watch stopped (%s)", type(exc).__name__)
+
+    def _start(self, service, root, view):
+        check(view["watching"] and not view["error"], "未找到可核对的本机记录。")
+        check(not self.worker or not self.worker.is_alive(), "正在停止本机保鲜，请稍后重新开启。")
+        # Serialize publication and launch with Dialogue.close setting stopping.
+        with service.lock:
+            service.check()
+            self.halt = Event()
+            self.worker = Thread(target=self._run, args=(service,root), name="v9-source-watch", daemon=True)
+            self.worker.start()
+            self._beat(view)
+
+    def _transition(self, key, name, current, at, reason=""):
         prior = self.previous.get(key)
         if prior is not None and prior != current and prior != "missing":
-            self.history.appendleft(dict(name=name, before=prior, after=current, at=at))
+            self.history.appendleft(dict(name=name, before=prior, after=current, at=at, reason=reason))
         self.previous[key] = current
 
-    def sample(self, service, root):
+    def sample(self, service, root, *, background=False, expected=None):
+        if (getattr(service.host,"personal_space",False) is not True or
+                getattr(service.host.workbench,"legacy_source",None) != root):
+            self.cancel()
+            raise Refusal("DISCUSSION_GRANT_REVOKED")
+        if self.scope and self.scope[0] != root:
+            self.cancel()
+            self._reset()
+        if expected is not None:
+            check(expected == self.ticket, "快照目录已变化，请重新核对。")
         try:
             info = source_directory(root).stat()
         except (LegacyInvalid, OSError):
+            self.cancel()
             service.check()
             watching = bool(self.seen and self.scope and self.scope[0] == root)
             if watching:
@@ -283,21 +376,28 @@ class _Watch:
             return dict(readAt=now(), watching=watching, rows=[], checks=[], search=None, history=[],
                         error="无法核对快照目录，请检查目录是否仍存在且仅限本人读取。")
         scope = (root, info.st_dev, info.st_ino)
-        previous = self.cache if scope == self.scope else {}
-        cache = {key:_read(root, key, previous.get(key)) for key in _FILES}
+        if scope != self.scope:
+            self.cancel()
+            check(not background and expected is None, "快照目录发生变化，请重新核对。")
+            self._reset(scope)
+        cache = {}
+        for key in _FILES:
+            if background and self.halt.is_set():
+                raise Refusal("DISCUSSION_GRANT_REVOKED")
+            cache[key] = _read(root, key, self.cache.get(key))
         at = now()
         service.check()
         try:
-            same = (getattr(service.host.workbench,"legacy_source",None)==root and
+            same = (getattr(service.host,"personal_space",False) is True and
+                    getattr(service.host.workbench,"legacy_source",None)==root and
                     os.path.samestat(info, source_directory(root).stat()))
         except (LegacyInvalid, OSError):
             same = False
-        check(same, "快照目录发生变化，请重新核对。")
-        if scope != self.scope:
-            self.seen.clear()
-            self.previous.clear()
-            self.history.clear()
-            self.scope = scope
+        if not same:
+            self.cancel()
+            check(False, "快照目录发生变化，请重新核对。")
+        if not background and not self.ticket:
+            self.ticket = token_hex(16)
         self.cache = cache
         self._transition("root","快照目录","current",at)
         rows, search = [], None
@@ -308,28 +408,52 @@ class _Watch:
                 search = details
             if row["state"] != "missing":
                 self.seen.add(key)
-            self._transition(key,row["name"],row["state"],at)
+            self._transition(key,row["name"],row["state"],at,row["reason"])
         return dict(readAt=at, watching=bool(self.seen), rows=rows, search=search,
                     checks=cache["probe"][1].get("checks",[]), history=list(self.history), error="")
 
 
 def handle(service, body):
+    watch = getattr(service, "source_watch", None)
     if getattr(service.host,"personal_space",False) is not True:
+        if watch:
+            watch.cancel()
         raise Refusal("PERSONAL_SPACE_REQUIRED")
-    check(body is None or body=={}, "只支持读取所选的本机快照。")
+    check(body is None or body in ({},{"op":"stop"},{"op":"refresh"}) or
+          (type(body) is dict and set(body)=={"op","scope"} and body["op"]=="start"
+           and isinstance(body["scope"],str)), "请核对本机保鲜操作。")
+    op = (body or {}).get("op")
     service.check()
     root = getattr(service.host.workbench,"legacy_source",None)
     result = dict(version=1, actionAllowed=False, liveDispatch=False, connected=root is not None)
     if root is None:
+        if watch:
+            with watch.lock:
+                watch.cancel()
+                watch._reset()
+        check(op != "start", "尚未选择本机快照目录。")
         result.update(readAt=now(), watching=False)
     else:
-        # One lock and one reduced cache per running personal service. Multiple
-        # views may request a check concurrently. No timer, subprocess or writer.
+        # All views and the optional worker share the same reduced cache.
         with _INIT:
             if not hasattr(service,"source_watch"):
                 service.source_watch = _Watch()
             watch = service.source_watch
         with watch.lock:
-            result.update(watch.sample(service, root))
+            active = watch._active()
+            if op == "stop":
+                watch.cancel()
+            result.update(watch.sample(service, root, expected=body["scope"] if op=="start" else None))
+            if op == "start":
+                check(watch.ticket == body["scope"], "快照目录已变化，请重新核对。")
+                if not watch._active():
+                    watch._start(service, root, result)
+            result["monitor"] = watch._monitor()
+            changed = active != result["monitor"]["active"]
+            stopped = watch.worker if not result["monitor"]["active"] else None
+        if stopped and stopped.ident is not None:
+            stopped.join()
+        if changed:
+            service.changed()
     service.check()
     return result
