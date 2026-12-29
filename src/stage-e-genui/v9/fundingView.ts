@@ -2,7 +2,7 @@ export type FundingRow = {name:string;value:string;note:string;at:number|null};
 export type FundingGroup = {title:string;rows:FundingRow[]};
 const reasons = {
   snapshot:"", historical:"历史快照，时效待核对", failed:"旧版采集失败，无法核对",
-  missing:"所选目录没有这份快照", invalid:"快照不可用，请核对内容与权限",
+  missing:"所选来源没有这份快照", invalid:"快照不可用，请核对内容与权限",
 };
 export type Source = {state:keyof typeof reasons;at:number|null;groups:FundingGroup[]};
 type Funding = {version:1;actionAllowed:false;readAt:number} &

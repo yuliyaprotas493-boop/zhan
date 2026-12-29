@@ -11,7 +11,7 @@ const limit=4*1024*1024;
 type Entry={name:string;size:number;sha256:string};
 type Status={version:1;actionAllowed:false;liveDispatch:false;mode:"folder"|"none"|"selected";
   stamp:string;allowed:string[];files:Entry[]};
-type Props={read:(body?:unknown)=>Promise<unknown>;changed:()=>void};
+export type SnapshotControls={read:(body?:unknown)=>Promise<unknown>;changed:()=>void};
 const hex=(s:unknown)=>typeof s==="string" && /^[0-9a-f]{64}$/.test(s);
 function checked(value:unknown) {
   const v=value as Status;
@@ -43,7 +43,7 @@ async function encode(files:File[],allowed:string[]) {
   return rows;
 }
 
-export function SnapshotFiles({read,changed}:Props) {
+export function SnapshotFiles({read,changed}:SnapshotControls) {
   const [open,toggle]=useState(false);
   const [view,set]=useState<Status>();
   const [busy,wait]=useState(false);

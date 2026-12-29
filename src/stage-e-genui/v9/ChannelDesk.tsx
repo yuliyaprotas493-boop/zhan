@@ -7,6 +7,7 @@ import {
 } from "./channelDesk";
 import "./styles/taskNavigator.css";
 import "./styles/channel-desk.css";
+import {SnapshotFiles, type SnapshotControls} from "./SnapshotFiles";
 
 type Choose = (item:Issue, choice:Choice, note:string)=>Promise<void>;
 const when = (stamp:number) => new Date(stamp).toLocaleString("zh-CN",{hour12:false});
@@ -198,7 +199,7 @@ function Sections({view,mode,inspect}:{view:Snapshot;mode:string;inspect:(row:Ro
   </>;
 }
 
-export function ChannelDesk({client,mode}:{client:MembersClient;mode:string}) {
+export function ChannelDesk({client,mode,picker}:{client:MembersClient;mode:string;picker?:SnapshotControls}) {
   const [view,show] = useState<Snapshot>();
   const [detail,inspect] = useState<Row>();
   const [error,warn] = useState("");
@@ -233,7 +234,9 @@ export function ChannelDesk({client,mode}:{client:MembersClient;mode:string}) {
   return <section className="task-navigator channel-desk" aria-label="频道记录">
     {view?.connected && <p className="cd-caption">旧版记录　仅供本机核对</p>}
     {view?.notices.map(message=><p key={message} role="alert">{message}</p>)}
-    {view && !view.connected && !view.notices.length && <p>频道任务尚未连接。</p>}
+    {view && !view.connected && !view.notices.length && (picker ?
+      <SnapshotFiles read={picker.read} changed={()=>{picker.changed();void refresh();}}/> :
+      <p>频道任务尚未连接。</p>)}
     {view?.connected && <Sections key={mode} view={view} mode={mode} inspect={inspect}/>}
     {view && detail && <Detail key={detail.id} view={view} row={detail} inspect={inspect}
       close={()=>inspect(undefined)} choose={choose} busy={busy} error={error}/>}

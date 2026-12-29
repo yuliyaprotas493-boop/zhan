@@ -108,7 +108,7 @@ function Health({data}:{data:Connected}) {
     </details>}
     {!!missing.length && <details>
       <summary>未提供的记录　{missing.length}</summary>
-      <p>所选目录没有提供{missing.map(m=>m.name).join("、")}。</p>
+      <p>所选来源没有提供{missing.map(m=>m.name).join("、")}。</p>
     </details>}
   </>;
 }

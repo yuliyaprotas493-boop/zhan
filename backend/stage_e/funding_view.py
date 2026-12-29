@@ -6,7 +6,7 @@ import re
 from batch2_protocol import Refusal
 from .channel_desk import _at, _text
 from .dialogue_store import check, now
-from .legacy_source import LegacyInvalid, Selection, read_snapshot, source_directory
+from .legacy_source import LegacyInvalid, Selection, _sensitive, read_snapshot, source_directory
 
 _PROVIDERS = {"minimax":"MiniMax", "glm":"GLM", "opencode-go":"OpenCode Go", "qoder":"Qoder",
               "qoder-cn":"Qoder 国内版", "kimi":"Kimi", "zcode":"ZCode", "antigravity":"Antigravity"}
@@ -161,6 +161,10 @@ def _amounts(account):
         credits = _number(item.get("creditsUsed"))
         if credits is not None:
             notes.append(_fmt(credits)+" 积分")
+        recorded = _number(item.get("recordedSourceCostUsdPartial"))
+        covered, count = item.get("recordedSourceCostRows"), item.get("rows")
+        if recorded is not None and _count(covered) and _count(count) and 0<covered<=count:
+            notes.append(f"来源记录 USD {_fmt(recorded)}（覆盖 {covered}/{count} 条，不计入渠道小计）")
         rows.append(_row(label,value,"，".join(notes)))
     stated = account.get("totalsByCurrencyComputedOnly")
     if isinstance(stated,dict) and {k:_number(v) for k,v in stated.items()}==totals:
@@ -191,8 +195,60 @@ def _people(doc):
     return rows
 
 
+def _alias(value, fallback):
+    label = _label(value,"")
+    if label.lower() in ("","unknown","none","null","未记录","未知") or _sensitive(label):
+        return fallback
+    return label
+
+
+def _breakdown(account, *, estimate):
+    # Two independent old reports. Even identical display names are not join keys.
+    key = "byMember" if estimate else "byWhoModel"
+    if key not in account:
+        return []
+    kind = "牌价估算" if estimate else "观测用量"
+    invalid = [_row(kind,"明细待核对","请核对原快照的记录、条数和合计")]
+    try:
+        items = _list(account[key],200)
+    except LegacyInvalid:
+        return invalid
+    rows, units, observations, amount = [],0,0,Decimal(0)
+    for i,item in enumerate(items,1):
+        total = item.get("totalTokens" if estimate else "total")
+        n = item.get("days" if estimate else "rows")
+        if not _count(total) or not _count(n) or not n:
+            return invalid
+        units += total
+        observations += n
+        name = _alias(item.get("member" if estimate else "who"),f"代号待核对 {i}")
+        if estimate:
+            price = _number(item.get("estimatedCostUsd"))
+            if price is None:
+                return invalid
+            amount += price
+            value, note = "USD "+_fmt(price),f"{n} 天，{total} 词元，按牌价估算，非实付"
+        else:
+            model = _alias(item.get("model"),"模型待核对")
+            value, note = f"{total} 词元",f"{model}，{n} 条用量记录，不折算费用"
+        rows.append(_row(kind+" · "+name,value,note))
+    if estimate:
+        # cost_ccusage rounds each member and the overall estimate separately.
+        stated = _number(account.get("estimatedCostUsdTotal"))
+        if (not items or observations>account["countedDayModelRows"] or stated is None or
+                abs(amount-stated)>Decimal("0.00005")*(len(items)+1)):
+            return invalid
+        expected = account.get("totalTokens",units)
+    else:
+        count = account.get("countedRows",observations)
+        if not _count(count) or count!=observations:
+            return invalid
+        expected = account["totals"]["total"]
+    return rows if _count(expected) and expected==units else invalid
+
+
 def _cost(doc, at):
-    if not any(k in doc for k in ("ledgerRows","amountAccount","tokenAccount","activity","snapshotTotalsForReconciliation")):
+    if not any(k in doc for k in ("ledgerRows","amountAccount","tokenAccount","costEstimate","activity","snapshotTotalsForReconciliation")):
         raise LegacyInvalid()
     snapshot = _object(doc.get("snapshotTotalsForReconciliation"))
     checked = _at(snapshot.get("checkedAt"))
@@ -204,9 +260,11 @@ def _cost(doc, at):
     if _count(messages):
         usage.append(_row("消息活动",str(messages)+" 条","不折算费用"))
     tokens = _object(doc.get("tokenAccount"))
+    details = []
     total = _object(tokens.get("totals")).get("total")
     if tokens.get("schema")=="token-account/v1" and tokens.get("ok") is not False and _count(total):
         usage.append(_row("已记用量",str(total)+" 词元","累计记录，可能不完整"))
+        details.extend(_breakdown(tokens,estimate=False))
         partial = _object(tokens.get("amount"))
         rows = partial.get("sourceCostUsdRows")
         if _count(rows) and rows:
@@ -217,6 +275,7 @@ def _cost(doc, at):
     if (estimate.get("schema")=="cost-estimate/v1" and estimate.get("cost_source")=="price_map_estimate"
             and _count(count) and count and estimate.get("ok") is not False):
         usage.append(_row("牌价估算",_usd(estimate.get("estimatedCostUsdTotal")),"单独参考，不计入渠道小计"))
+        details.extend(_breakdown(estimate,estimate=True))
     groups = [dict(title="中转与用量", rows=usage)]
     activity_rows = []
     for i,(name,entry) in enumerate(_object(activity.get("byPerson")).items()):
@@ -232,6 +291,8 @@ def _cost(doc, at):
     amounts = _amounts(account)
     if amounts:
         groups.append(dict(title="渠道估算",rows=amounts))
+    if details:
+        groups.append(dict(title="按旧代号看用量与牌价",rows=details))
     return groups
 
 

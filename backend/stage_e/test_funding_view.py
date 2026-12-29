@@ -85,6 +85,63 @@ class Funding(TestCase):
         self.assertEqual([r["name"] for r in rows[:3]],["OpenCode Go/订阅模型","渠道 2","渠道 3"])
         self.assertIn("USD 8",rows[0]["value"])
 
+    def test_old_aliases_are_not_joined_to_bills_or_each_other(self):
+        tokens = dict(schema="token-account/v1",countedRows=3,totals=dict(total=12),
+                      byWhoModel=[dict(who="甲",model="small",total=8,rows=2),
+                                  dict(who="甲",model="large",total=4,rows=1)])
+        estimate = dict(schema="cost-estimate/v1",cost_source="price_map_estimate",
+                        countedDayModelRows=3,estimatedCostUsdTotal=.3333,totalTokens=25,
+                        byMember=[dict(member="甲",days=1,totalTokens=15,estimatedCostUsd=.1111),
+                                  dict(member="乙",days=2,totalTokens=10,estimatedCostUsd=.2222)])
+        channel = dict(label="订阅",billingType="subscription",currency="CNY",amount=5,
+                       recordedSourceCostUsdPartial=.125,recordedSourceCostRows=2,rows=3)
+        self.put("cost",tokenAccount=tokens,costEstimate=estimate,ledgerRows=1,byPersonCostUsd={"甲":2},
+                 activity=dict(byPerson={"甲":dict(messages=9)}),
+                 amountAccount=dict(schema="amount-account/v1",channels=[channel],
+                                    totalsByCurrencyComputedOnly=dict(CNY=5)))
+        overview,activity,bills,amounts,detail = self.view()["cost"]["groups"]
+        self.assertEqual(detail["title"],"按旧代号看用量与牌价")
+        self.assertEqual([(r["name"],r["value"]) for r in detail["rows"]],[
+            ("观测用量 · 甲","8 词元"),("观测用量 · 甲","4 词元"),
+            ("牌价估算 · 甲","USD 0.1111"),("牌价估算 · 乙","USD 0.2222")])
+        self.assertIn("small",detail["rows"][0]["note"])
+        self.assertIn("非实付",detail["rows"][2]["note"])
+        self.assertEqual(bills["rows"][0]["value"],"USD 2")
+        self.assertEqual([r["value"] for r in amounts["rows"]],["CNY 5","CNY 5"])
+        self.assertIn("来源记录 USD 0.125",amounts["rows"][0]["note"])
+        for covered in [0,True,-1,4]:
+            row = funding_view._amounts(dict(schema="amount-account/v1",channels=[
+                dict(channel,recordedSourceCostRows=covered)]))[0]
+            self.assertNotIn("来源记录",row["note"])
+
+    def test_alias_details_reconcile_independently_without_exposing_raw_fields(self):
+        token = dict(who="private/path",model="sk-PRIVATE-EXAMPLE",rows=1,total=9,sessionId="PRIVATE")
+        tokens = dict(schema="token-account/v1",countedRows=1,totals=dict(total=9),
+                      byWhoModel=[token],ledgerFile="/private/PRIVATE")
+        member = dict(member="ghp_PRIVATE_EXAMPLE",days=1,totalTokens=5,estimatedCostUsd=.1234)
+        estimate = dict(schema="cost-estimate/v1",cost_source="price_map_estimate",totalTokens=10,
+                        countedDayModelRows=2,estimatedCostUsdTotal=.2469,
+                        byMember=[member,dict(member,member="乙")])
+        def details(t=tokens,e=estimate):
+            self.put("cost",tokenAccount=t,costEstimate=e)
+            view = self.view()["cost"]
+            self.assertNotIn("PRIVATE",str(view))
+            self.assertNotIn("private/path",str(view))
+            return view["groups"][-1]["rows"]
+        observed,first,second = details()
+        self.assertIn("模型待核对",observed["note"])
+        self.assertIn("代号待核对",first["name"])
+        self.assertEqual(second["value"],"USD 0.1234")
+        for bad in [dict(countedRows=2),dict(totals=dict(total=1)),dict(byWhoModel=[dict(token,total=True)]),
+                    dict(byWhoModel=[token]*201),dict(byWhoModel="invalid")]:
+            self.assertEqual(details(t=dict(tokens,**bad))[0]["value"],"明细待核对")
+        for bad in [dict(estimatedCostUsdTotal=.5),dict(totalTokens=1),dict(countedDayModelRows=1),
+                    dict(byMember=[dict(member,estimatedCostUsd=False)]),dict(byMember=[None])]:
+            self.assertEqual(details(e=dict(estimate,**bad)),[
+                observed,funding_view._row("牌价估算","明细待核对","请核对原快照的记录、条数和合计")])
+        self.assertEqual(details(e=dict(estimate,cost_source="other")),[observed])
+        self.assertEqual(details(t=dict(tokens,ok=False)),[first,second])
+
     def test_no_activity_to_money_or_invalid_total(self):
         self.put("cost",generatedAt="2020-01-01T00:00:00Z",ledgerRows=0,unknownCostUsd=0,activity=dict(totalMessages=1100),
                  amountAccount=dict(schema="amount-account/v1",channels=[

@@ -292,6 +292,7 @@ export function TracePage({m,close}:BookProps) {
     timeline={m.personalSpace ? <><MemberAudit m={m} actor={o.tool.actor}/>
       {!o.tool.actor && <OrcaReplay m={m}/>}</> : undefined}
     funding={m.personalSpace ? o.funding : undefined}
+    picker={m.personalSpace ? {read:o.snapshots,changed:o.refreshNow} : undefined}
     sources={m.personalSpace ? o.sources : undefined}
     back={() => o.setTool(undefined)} jump={(id,turn) => {if (o.jump(id,turn)) m.forceBookPage(1);}}/>;
   if (o.tool?.name === "learning") return <RoomLearning client={m.discussions}

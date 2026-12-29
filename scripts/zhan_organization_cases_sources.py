@@ -22,6 +22,14 @@ def snapshots(ui):
         dict(provider="glm",ok=True,lanes=[dict(unit=6,percentage=61,remain_pct=39)]),
         dict(provider="qoder-cn",ok=False,status="pending_registration",needs="NEVER-DISPLAY-THIS")],
         fetched_at=now,pending={"qoder-cn":"NEVER-DISPLAY-THIS"})
+    cost=dict(generatedAt=now,ledgerRows=1,byPersonCostUsd={"阿林":2},
+              tokenAccount=dict(schema="token-account/v1",countedRows=2,totals=dict(total=12),
+                byWhoModel=[dict(who="阿林",model="本机甲",rows=1,total=8),
+                            dict(who="阿林",model="本机乙",rows=1,total=4)]),
+              costEstimate=dict(schema="cost-estimate/v1",cost_source="price_map_estimate",
+                countedDayModelRows=3,estimatedCostUsdTotal=.3333,totalTokens=25,
+                byMember=[dict(member="阿林",days=1,totalTokens=15,estimatedCostUsd=.1111),
+                          dict(member="阿青",days=2,totalTokens=10,estimatedCostUsd=.2222)]))
     area=p.get_by_role("region",name="接入旧版快照")
 
     def nav(label):
@@ -49,12 +57,13 @@ def snapshots(ui):
     panel()
     expect(ui.btn("选择快照文件",area)).to_be_visible(timeout=30000)
     files={"console-attention.json":json.dumps(source,ensure_ascii=False).encode(),
-           "quota-live.json":json.dumps(quota).encode()+b" "*800000}
+           "quota-live.json":json.dumps(quota).encode()+b" "*800000,
+           "cost-live.json":json.dumps(cost,ensure_ascii=False).encode()}
     choose(files)
     ui.shot("mounted")
     details=ui.api("dialogue/snapshots")
     ui.row["mountedBytes"]=sum(item["size"] for item in details["files"])
-    assert details["mode"]=="selected" and len(details["files"])==2
+    assert details["mode"]=="selected" and len(details["files"])==3
     assert ui.row["mountedBytes"]>800000
     expected={name:(len(raw),sha256(raw).hexdigest()) for name,raw in files.items()}
     assert {r["name"]:(r["size"],r["sha256"]) for r in details["files"]}==expected
@@ -75,7 +84,17 @@ def snapshots(ui):
     for part in ["剩余 19.5%","剩余 39%，已用 61%","待登记只读凭证"]:
         expect(bill).to_contain_text(part,timeout=45000)
     assert "NEVER-DISPLAY-THIS" not in bill.inner_text()
+    bill.get_by_text("订阅额度",exact=True).scroll_into_view_if_needed()
     ui.shot("funding")
+    detail=bill.locator("details").filter(has=p.locator("summary").filter(has_text="按旧代号"))
+    detail.locator("summary").click()
+    expect(detail.locator("dt")).to_have_text(["观测用量 · 阿林","观测用量 · 阿林","牌价估算 · 阿林","牌价估算 · 阿青"])
+    expect(detail.locator("dd:not(.funding-note)")).to_have_text(["8 词元","4 词元","USD 0.1111","USD 0.2222"])
+    expect(detail).to_contain_text("不计入成员实付")
+    expect(bill).to_contain_text("USD 2")
+    detail.scroll_into_view_if_needed()
+    ui.row["separateCharges"]=dict(observations=2,estimates=2,ledger=1)
+    ui.shot("estimates")
     ui.row.update(deniedSensitive=True,providerReadings=2,pendingRegistration=1)
     ui.tap("返回",p.locator(".room-activity"))
     ui.tap("返回",p.locator(".room-paper").filter(has=p.locator(".room-trace")))
@@ -86,6 +105,7 @@ def snapshots(ui):
     if not fold.evaluate("s=>s.parentElement.open"):
         fold.click()
     expect(desk.get_by_label("子任务　核对标题")).to_be_visible()
+    expect(p.get_by_text("在个人空间记下第一个想法")).to_have_count(0)
     ui.shot("channel")
     if ui.fresh:
         desk.locator("summary").filter(has_text="待我定").first.click()
