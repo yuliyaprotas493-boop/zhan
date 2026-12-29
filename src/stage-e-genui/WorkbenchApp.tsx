@@ -55,6 +55,7 @@ export function WorkbenchApp() {
   const bookIdentity = useRef<{session:string; granted:boolean}|undefined>(undefined);
   const [canDiscuss, setCanDiscuss] = useState(false);
   const [personalSpace, setPersonalSpace] = useState(false);
+  const [privatePaused, setPrivatePaused] = useState(false);
   const [bindIntake] = useState(() => intakeSession(() => token.current));
   const [personalIntake, setPersonalIntake] = useState<PersonalIntake>();
   const [probing, setProbing] = useState(true);
@@ -127,6 +128,7 @@ export function WorkbenchApp() {
     setTrialNoSigner(body?.trialNoSigner === true);
     setCanDiscuss(body?.deliberations === true);
     setPersonalSpace(body?.personalSpace === "discussion-only");
+    setPrivatePaused(body?.personalSpace === "discussion-only" && body.deliberations !== true);
     setPersonalIntake(bindIntake(body?.personalIntake, scope));
     setProjectShelf(bindShelf(body?.projectShelf, body?.personalSpace === "discussion-only" && body.deliberations === true, scope));
     setDevelopment(scope ?? undefined);
@@ -198,8 +200,27 @@ export function WorkbenchApp() {
     }
   }, [readWorkspace]);
 
+  // The personal SSE deliberately terminates on a grant withdrawal. Check only
+  // the ordinary owner listing until it grants this session access again. Never
+  // reload drafts, reopen a project, or poll a retired or rejected session here.
   useEffect(() => {
-    if (connection !== "connected" || retired) return;
+    if (!privatePaused || !personalSpace || connection!=="connected" || retired) return;
+    const check=()=>{
+      if (!document.hidden && navigator.onLine && !moving.current && !inFlight.current)
+        void refresh(null);
+    };
+    const timer=window.setInterval(check,10000);
+    document.addEventListener("visibilitychange",check);
+    window.addEventListener("online",check);
+    return ()=>{
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange",check);
+      window.removeEventListener("online",check);
+    };
+  },[connection,personalSpace,privatePaused,refresh,retired]);
+
+  useEffect(() => {
+    if (connection !== "connected" || retired || privatePaused) return;
     const sync = () => {
       if (moving.current) return;
       if (inFlight.current) inFlight.current.changed = true;
@@ -219,6 +240,7 @@ export function WorkbenchApp() {
           break;
         case "authorization":
           stopFallback();
+          if (personalSpace) setPrivatePaused(true);
           clearWishDraft();
           setGeneration(n => n+1);
           setCanDiscuss(false);
@@ -259,7 +281,7 @@ export function WorkbenchApp() {
       }
     });
     return () => { leave(); window.clearTimeout(timer); stopFallback(); };
-  }, [connection, refresh, discussions, retired]);
+  }, [connection, refresh, discussions, retired, personalSpace, privatePaused]);
 
   useEffect(() => {
     if (!retired || switching) return;
