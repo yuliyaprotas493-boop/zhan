@@ -40,6 +40,8 @@ export function Contact({m, person, room, fresh=false}:Props & {person?:Member; 
   const preview = fresh ? person?.purpose : unconfirmed ? (stage ? phaseText[stage] : "送达待核")+"　" + unconfirmed.text
     : working && room ? replyProgress(room.jobs,o.bots)
     : draft?.text ? "草稿　" + draft.text
+    : draft?.page ? "创作文稿　"+draft.page.length+" 字"
+    : draft?.titles?.length ? "草稿　"+draft.titles.join("、")
     : room ? (unknown ? "有结果待核　" : room.plan ? "待研讨　" : room.mode === "note" ? "本机笔记　" : room.mode === "lookup" ? "本机记录　"
       : !id && room.by ? room.by.split("（")[0]+"　" : "") + room.preview : person?.purpose;
   const selected = m.split && !o.panel && topic && o.current?.id === topic.id;

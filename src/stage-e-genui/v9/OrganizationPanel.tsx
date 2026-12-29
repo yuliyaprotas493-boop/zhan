@@ -6,7 +6,7 @@ import { searchText } from "./plainText";
 import { safeCopyText } from "./storage";
 import type { MuseV9Model } from "./shellModel";
 import type { Department, Member } from "./membersClient";
-import { pendingSwarm } from "./useOrganization";
+import { hasWriting, onlyDocument, pendingSwarm } from "./useOrganization";
 import { RoomContext } from "./RoomContext.tsx";
 import { isPending, phaseText, phaseNote, type Ticket } from "./deliveryJournal";
 import { RoomBoard, BoardTabs } from "./RoomBoard";
@@ -286,7 +286,7 @@ function History({m}:Props) {
     r.people.map(mid=>o.bots.find(b=>b.id===mid)?.name).join(" ")));
   const drafts = Object.values(o.books).filter(b => filter==="all" && !archived && !o.rooms.some(r => r.id === b.topic.id)
     && !o.unsettled.some(post=>post.room===b.topic.id)
-    && (b.draft.text || b.draft.page || b.draft.origin) && matches(titleOf(b.topic,o.bots)+(b.draft.origin ? "另聊" : "")));
+    && hasWriting(b.draft) && matches(titleOf(b.topic,o.bots)+(b.draft.origin ? "另聊" : "")));
   return <><input className="org-field" type="search" placeholder="搜索姓名、话题或最近一句" aria-label="查找历史"
     value={q} onChange={e => search(e.target.value)}/>
     {m.personalSpace && !q && !archived && <><DeliveryLog m={m}/><RoomContext m={m}/></>}
@@ -302,8 +302,8 @@ function History({m}:Props) {
         onClick={()=>only("todo")}>有待办</button>}
     </div>}
     {drafts.map(b => <button type="button" className="org-forward" key={b.topic.id} onClick={() => {
-      o.select(b.topic); o.setPanel(undefined); m.enterAiBook(m.space);
-    }}>{b.draft.origin ? "另聊草稿" : "草稿"}　{titleOf(b.topic,o.bots)}<Icon name="chevron"/></button>)}
+      o.select(b.topic); o.setPanel(undefined); m.enterAiBook(m.space,onlyDocument(b.draft) ? 0 : 1);
+    }}>{b.draft.origin ? "另聊草稿" : onlyDocument(b.draft) ? "创作文稿" : "草稿"}　{titleOf(b.topic,o.bots)}<Icon name="chevron"/></button>)}
     {filter==="todo" ? rows.map(r=><button type="button" className="org-forward" key={r.id} onClick={()=>{
       o.select(r);o.setPanel("todos");m.enterAiBook(m.space);
     }}><span>{titleOf(r,o.bots)}</span><small>{r.todoCount} 项待办</small><Icon name="chevron"/></button>) :

@@ -25,6 +25,8 @@ export type WritingTool = {room:string; name:"compare"|"files"|"templates"|"acti
   initial?:string; files?:File[]; actor?:string};
 export const traceTool = (name?:WritingTool["name"]) => name === "activity" || name === "learning" || name === "device" || name==="marks" || name==="pair" || name==="browser";
 type Notebook = {topic:Topic; draft:Editor};
+export const hasWriting=(d:Editor)=>!!(d.text || d.origin || d.page || d.quote || d.titles?.length || d.todo || d.memory);
+export const onlyDocument=(d:Editor)=>!!(d.page && !(d.text || d.titles?.length || d.quote || d.todo || d.memory));
 type Books = Record<string, Notebook>;
 type Log = {room:string; turns:Turn[]};
 export const pendingSwarm = (p:Post) => !p.revision && p.kind==="swarm";
@@ -134,7 +136,7 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
       // belongs to. Only confirmation or the explicit unlink control ends it.
       if (sent) { delete value.expanded; delete value.origin; }
       if (!value.text && !value.quote && !value.titles?.length) delete value.lead;
-      if (value.text || value.origin || value.page || value.quote || value.mode || value.to || value.titles?.length || value.todo || value.memory || value.expanded)
+      if (hasWriting(value) || value.mode || value.to || value.expanded)
         next[id] = {topic:asTopic(topic), draft:value};
       else delete next[id];
       return next;
@@ -150,7 +152,7 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
       patch = {lead:saved?.lead, connection:summary?.usage.model ? summary.usage.revision : null,...patch};
     put(current,patch);
   };
-  const firstDraft = Object.values(books).find(({draft:d}) => d.text || d.origin || d.page || d.quote || d.titles?.length || d.todo || d.memory);
+  const firstDraft = Object.values(books).find(({draft:d}) => hasWriting(d));
   const unsettled = Object.values(outbox);
   // The receipt being checked may belong to a different room from the first
   // unsent draft. Bind the label and the action to the very same object.
@@ -343,7 +345,7 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
       setTool(undefined);
       const d=nextItem.draft;
       if (d.todo || d.memory) setPanel(d.todo ? "todos" : "memory");
-      return d.page && !(d.text || d.titles?.length || d.quote) ? 0 : 1;
+      return onlyDocument(d) ? 0 : 1;
     } else if (preparing) {
       if (preparing.source) select(preparing.source);
       setPanel(preparing.source ? "regroup" : "group");
@@ -379,7 +381,7 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
   const directTopic = (id:string) => {
     const direct = (r:Topic) => r.kind === "direct" && r.people[0] === id &&
       !books[r.id]?.draft.origin && !rooms.some(x => x.id === r.id && (x.goal || x.archived || x.branch));
-    return Object.values(books).find(b => direct(b.topic) && !b.topic.revision && !!b.draft.text)?.topic
+    return Object.values(books).find(b => direct(b.topic) && !b.topic.revision && hasWriting(b.draft))?.topic
       ?? rooms.find(direct) ?? (focus && direct(focus) ? focus : undefined);
   };
   const find = (id:string) => directTopic(id) ?? newTopic([id]);
