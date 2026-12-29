@@ -286,7 +286,7 @@ def build(root, output, *, project=False):
             files[path]=read(path)
         if b"--installed-continued-project" in read("scripts/zhan_project.py"):
             for module in ("project_continuation","continued_projects","continued_worker","project_follow_up",
-                           "project_versions","project_commission","project_git","project_worktrees"):
+                           "project_versions","project_commission","project_git","project_worktrees","learning_check"):
                 path="backend/stage_e/"+module+".py"
                 files[path]=read(path)
     for name in binaries:
@@ -299,6 +299,7 @@ def build(root, output, *, project=False):
         # Keep the pinned, opt-in asset preparation tool. The model itself,
         # network credentials and any local conversations stay outside the kit.
         files["start.py"]=read("scripts/zhan_project.py")
+        files["tools/zhan_feishu_reminder.py"]=read("scripts/zhan_feishu_reminder.py")
         files["README.md"]=read("docs/batch3/maintenance/README-project.md")
         for path in ("stage_e/engineering","stage_e/work_site","stage_e/engineering_memory","stage_e/member_handoff",
                      "stage_e/personal_space","stage_e/personal_intake","stage_e/project_shelf","stage_e/workspace_switch",

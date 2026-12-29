@@ -10,7 +10,7 @@ import type { CostScope } from "./costs";
 import { stageERequest as req, type StageERes as Res } from "./stageEClient";
 import { matchesDevelopment, type DevelopmentScope } from "./development";
 import { downloadChange } from "./changeDownload";
-import { reuseConfirmed, reuseRequest } from "./v9/learning";
+import { canCompare, comparisonResult, reuseConfirmed, reuseRequest } from "./v9/learning";
 import { returnAvailable, validReturnReason } from "./v9/ownerReturn";
 
 type Inputs = {
@@ -85,6 +85,18 @@ export function useWorkbenchIntent({
             choice.reason !== submitted || !!choice.nextGoal !== revise) return unknown;
         return { status: "confirmed", message: revise ? "本版已退回，修改工单已登记。" : "本版已退回。" };
       } finally { returning.current = false; }
+    }
+    if (actionId === "project.learning-check") {
+      const credential=token.current;
+      const missing={status:"failed" as const,message:"本次经验没能核对。请检查签收记录和工程授权后重试。"};
+      if (!view || !canCompare(view) || !development?.localText || !matchesDevelopment(development,view) ||
+          submitted!==view.capsuleIntegrity || submitted!==version.current) return missing;
+      const response=await req("/api/stage-e/workspaces/"+encodeURIComponent(view.id)+"/learning-check",
+        credential,{capsuleSha256:submitted},120000);
+      if (!matchesTarget() || token.current!==credential || submitted!==version.current || response.status!==200)
+        return missing;
+      const message=comparisonResult(view,response.body);
+      return message ? {status:"confirmed",message} : missing;
     }
     if (actionId.startsWith("project.learning.")) {
       const payload = view && reuseRequest(view, actionId, submitted);

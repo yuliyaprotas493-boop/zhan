@@ -3,6 +3,7 @@ import {titleOf} from "./conversationClient";
 import type {MuseV9Model} from "./shellModel";
 import {decisionRequest,decisions,modes,readIncidents,verifyDecision,
   type Decision,type Incident,type IncidentPage} from "./replyIncidents";
+import {FeishuReminder} from "./FeishuReminder";
 import "./styles/reply-incidents.css";
 
 type Props={m:MuseV9Model;room?:string;lead?:string};
@@ -34,6 +35,7 @@ function ReplyLine({m,row,locked,settle}:{m:MuseV9Model;row:Incident;locked:bool
         <button type="button" disabled={locked || !choice} onClick={()=>choice && settle(choice)}>确认并移入历史</button>
       </div>
       <p>只记一次个人决定。不会重试、改动额度或把回复标为已交付。</p>
+      <FeishuReminder kind="interruption" disabled={locked} source={[row.room,row.job,row.registered,row.actor]}/>
     </>}
   </details>;
 }

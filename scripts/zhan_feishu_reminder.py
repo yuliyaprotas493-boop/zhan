@@ -1,0 +1,185 @@
+#!/usr/bin/env python3
+"""《绽》飞书单向提醒，仅本人手动运行。仅用本机个人空间刚导出的文件。
+文件无签名，五分钟内仍须本人确认来源、事项仍待处理、允许外发和目标群。
+
+用安全保管注入 FEISHU_APP_ID、FEISHU_APP_SECRET 和 FEISHU_CHAT_ID。
+先一次性 mkdir -m 700 "$HOME/.zhan-feishu"，始终复用此目录，勿清空或更换。
+离线检查（不联网、不写入，群标签为目标群 ID 的 UTF-8 SHA-256 前 12 位小写 hex）：
+  python3 -IB zhan_feishu_reminder.py --reminder FILE --state "$HOME/.zhan-feishu"
+从可信群配置独立核对标签后，确需发一次才在以上命令末尾追加：
+  --send-once --expect-chat-tag 核对过的12位群标签
+同一事件只占用一次。遇中断、超时或未获确认，请人工查飞书，勿换目录重试。
+平台确认仅指接口接受消息，不代表已读、审批或处理。无入站及后台任务。
+"""
+import argparse
+import hashlib
+import http.client
+import json
+import os
+import re
+import ssl
+import stat
+import sys
+import time
+from contextlib import closing
+from pathlib import Path
+
+
+KINDS = {"approval": "审批", "compression": "话题压缩", "interruption": "中断回件"}
+AUTH = "/open-apis/auth/v3/tenant_access_token/internal"
+SEND = "/open-apis/im/v1/messages?receive_id_type=chat_id"
+
+
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        # argparse 默认会回显传错的参数，可能含凭据。
+        self.exit(2, "参数错误，请用 --help 查看用法。\n")
+
+
+def unique_object(pairs):
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError
+    return obj
+
+
+def read_reminder(path):
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as stream:
+        info = os.fstat(fd)
+        if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid()
+                or info.st_mode & 0o022 or info.st_size > 2048):
+            raise ValueError
+        raw = stream.read(2049)
+    if len(raw) != info.st_size:
+        raise ValueError
+    item = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object)
+    if (type(item) is not dict or set(item) != {"schema", "id", "issuedAt", "expiresAt", "kind"}
+            or item["schema"] != "zhan.feishu-reminder/v1"
+            or type(item["id"]) is not str or not re.fullmatch("[0-9a-f]{64}", item["id"])
+            or type(item["kind"]) is not str or item["kind"] not in KINDS
+            or type(item["issuedAt"]) is not int or type(item["expiresAt"]) is not int
+            or item["expiresAt"] != item["issuedAt"] + 300):
+        raise ValueError
+    check_time(item)
+    return item
+
+
+def check_time(item):
+    if not item["issuedAt"] <= time.time() < item["expiresAt"]:
+        raise ValueError
+
+
+def post(item, path, payload, token=None):
+    # 只直连固定主机。http.client 不读代理、不跟随重定向、不自动重试。
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    context.load_default_certs()
+    headers = {"Content-Type": "application/json"}
+    if token is not None:
+        headers["Authorization"] = "Bearer " + token
+    body = json.dumps(payload, ensure_ascii=False).encode()
+    check_time(item)
+    with closing(http.client.HTTPSConnection("open.feishu.cn", timeout=10, context=context)) as conn:
+        conn.connect()
+        check_time(item)  # TLS 握手期间也可能过期。
+        conn.request("POST", path, body, headers)
+        response = conn.getresponse()
+        if response.status != 200:
+            raise ValueError
+        raw = response.read(65537)
+        if len(raw) > 65536:
+            raise ValueError
+        data = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object)
+        if type(data) is not dict or type(data.get("code")) is not int or data["code"] != 0:
+            raise ValueError
+        return data
+
+
+def send(item, app_id, secret, chat):
+    auth = post(item, AUTH, {"app_id": app_id, "app_secret": secret})
+    token = auth.get("tenant_access_token")
+    if type(token) is not str or not re.fullmatch(r"[!-~]{1,4096}", token):
+        raise ValueError
+    text = f"《绽》有一项{KINDS[item['kind']]}需要你核对。请在本机的「待我定」查看，飞书回复不会触发处理。"
+    # 平台短期去重仅作补充。重新导出的时间戳不参与事件键。
+    result = post(item, SEND, {
+        "uuid": hashlib.sha256(("zhan.feishu.v1/" + item["id"]).encode()).hexdigest()[:48],
+        "receive_id": chat, "msg_type": "text",
+        "content": json.dumps({"text": text}, ensure_ascii=False),
+    }, token)
+    data = result.get("data")
+    if (type(data) is not dict or data.get("chat_id") != chat
+            or type(data.get("message_id")) is not str
+            or not re.fullmatch(r"om_[a-zA-Z0-9_-]{8,128}", data["message_id"])):
+        raise ValueError
+
+
+def report(status, message, code=2, **fields):
+    print(json.dumps(dict(status=status, message=message, **fields), ensure_ascii=False))
+    return code
+
+
+def run(args, directory):
+    info = os.fstat(directory)
+    if info.st_uid != os.geteuid() or stat.S_IMODE(info.st_mode) != 0o700:
+        raise ValueError
+    item = read_reminder(args.reminder)
+    name = item["id"] + ".log"
+    # 移除或切换当前配置不改变上次已占位的事实。
+    try:
+        os.stat(name, dir_fd=directory, follow_symlinks=False)
+    except FileNotFoundError:
+        pass
+    else:
+        return report("reserved", "此项已有发送记录，未重发。请人工核对。")
+    app_id, secret, chat = (os.environ.get("FEISHU_" + key, "")
+                            for key in ("APP_ID", "APP_SECRET", "CHAT_ID"))
+    ready = (app_id.strip() and secret.strip() and re.fullmatch(r"oc_[a-zA-Z0-9_-]{1,128}", chat))
+    if not ready:
+        return report("unbound", "飞书未绑定或群配置无效，未发送。", 2 if args.send_once else 0)
+    tag = hashlib.sha256(chat.encode()).hexdigest()[:12]
+    if not args.send_once:
+        return report("offline", "配置齐全，未联网核验，未发送。", 0, chatTag=tag, kind=item["kind"])
+    if args.expect_chat_tag != tag:
+        return report("mismatch", "请先独立核对目标群标签，未发送。")
+
+    # 独占新建并先落盘，空文件或残行也永久占位。不得依赖最后一行判断能否重试。
+    try:
+        fd = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=directory)
+    except FileExistsError:
+        return report("reserved", "此项已有发送记录，未重发。请人工核对。")
+    try:
+        with os.fdopen(fd, "a", encoding="ascii") as journal:
+            journal.write(f"reserved {int(time.time())} {tag} {item['kind']}\n")
+            journal.flush()
+            os.fsync(fd)
+            os.fsync(directory)
+            send(item, app_id, secret, chat)
+            journal.write(f"confirmed {int(time.time())}\n")
+            journal.flush()
+            os.fsync(fd)
+    except (Exception, KeyboardInterrupt):
+        return report("unknown", "未取得完整确认，已禁止重发。请人工核对飞书。", 3)
+    return report("confirmed", "飞书接口已确认接收提醒，处理结果仍以本机为准。", 0, chatTag=tag)
+
+
+def main(argv=None):
+    parser = Parser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
+                    allow_abbrev=False)
+    parser.add_argument("--reminder", required=True, metavar="FILE")
+    parser.add_argument("--state", required=True, metavar="OWNER_DIR", type=Path)
+    parser.add_argument("--send-once", action="store_true")
+    parser.add_argument("--expect-chat-tag")
+    args = parser.parse_args(argv)
+    try:
+        directory = os.open(args.state, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            return run(args, directory)
+        finally:
+            os.close(directory)
+    except (Exception, KeyboardInterrupt):
+        return report("invalid", "请检查本人私有目录、提醒文件和五分钟有效期，操作未完成。")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,251 @@
+"""仅模拟飞书，不使用本机配置或网络。运行 python3 -IB scripts/test_zhan_feishu_reminder.py。"""
+import contextlib
+import hashlib
+import io
+import json
+import os
+import ssl
+import stat
+import sys
+import tempfile
+import unittest
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import zhan_feishu_reminder as adapter
+
+
+NOW = 1700000000
+CONFIG = {"FEISHU_APP_ID": "cli_test_only", "FEISHU_APP_SECRET": "fake-secret-no-network",
+          "FEISHU_CHAT_ID": "oc_fake_receiver"}
+TOKEN = "fake-token-no-network"
+MESSAGE_ID = "om_" + "ab12" * 8
+TAG = hashlib.sha256(CONFIG["FEISHU_CHAT_ID"].encode()).hexdigest()[:12]
+REMINDER = {"schema": "zhan.feishu-reminder/v1", "id": "ac" * 32, "issuedAt": NOW,
+            "expiresAt": NOW + 300, "kind": "approval"}
+
+
+class TestReminder(unittest.TestCase):
+    def setUp(self):
+        stack = contextlib.ExitStack()
+        self.addCleanup(stack.close)
+        self.root = Path(stack.enter_context(tempfile.TemporaryDirectory()))
+        self.state = self.root / "private"
+        self.state.mkdir(mode=0o700)
+        self.file = self.root / "one.json"
+        self.export()
+        self.args = ["--reminder", str(self.file), "--state", str(self.state)]
+        self.send = ["--send-once", "--expect-chat-tag", TAG]
+        stack.enter_context(patch.dict(os.environ, CONFIG, clear=True))
+        stack.enter_context(patch("socket.getaddrinfo", side_effect=AssertionError("禁用联网")))
+        stack.enter_context(patch("socket.socket.connect", side_effect=AssertionError("禁用联网")))
+        stack.enter_context(patch.object(ssl.SSLContext, "load_default_certs"))
+        self.clock = stack.enter_context(patch.object(adapter.time, "time", return_value=NOW))
+        self.https = stack.enter_context(patch.object(adapter.http.client, "HTTPSConnection"))
+        self.conn = self.https.return_value
+        self.response = self.conn.getresponse.return_value
+        self.response.status = 200
+        self.token = {"code": 0, "tenant_access_token": TOKEN}
+        self.success = {"code": 0, "msg": "success", "data": {
+            "message_id": MESSAGE_ID, "chat_id": CONFIG["FEISHU_CHAT_ID"],
+            "msg_type": "text", "create_time": str(NOW * 1000),
+            "sender": {"id": CONFIG["FEISHU_APP_ID"], "sender_type": "app", "id_type": "app_id"},
+            "body": {"content": json.dumps({"text": "private-text"})},
+        }}
+        self.replies(self.token, self.success)
+
+    def export(self, **changes):
+        self.file.write_text(json.dumps({**REMINDER, **changes}), encoding="utf-8")
+        self.file.chmod(0o644)
+
+    def replies(self, *items):
+        self.response.read.side_effect = [
+            json.dumps(item).encode() if isinstance(item, dict) else item for item in items]
+
+    def call(self, *args, code=2):
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
+            result = adapter.main(self.args + list(args))
+        self.assertEqual(result, code)
+        self.no_leaks(output.getvalue())
+        return json.loads(output.getvalue())
+
+    def no_leaks(self, text):
+        for value in [*CONFIG.values(), TOKEN, MESSAGE_ID, "private-text", str(self.root)]:
+            self.assertNotIn(value, text)
+
+    def test_offline_and_unbound(self):
+        self.assertEqual(self.call(code=0)["chatTag"], TAG)
+        self.assertEqual(self.call("--expect-chat-tag", TAG, code=0)["status"], "offline")
+        for key in CONFIG:
+            with patch.dict(os.environ, {key: ""}):
+                self.assertEqual(self.call(code=0)["status"], "unbound")
+                self.assertEqual(self.call(*self.send)["status"], "unbound")
+        with patch.dict(os.environ, {"FEISHU_CHAT_ID": "ou_not_a_chat"}):
+            self.assertEqual(self.call(*self.send)["status"], "unbound")
+        for tail in [[], ["--expect-chat-tag", "0" * 12], ["--expect-chat-tag", TAG[:11]]]:
+            self.assertEqual(self.call("--send-once", *tail)["status"], "mismatch")
+        self.https.assert_not_called()
+        self.assertEqual(list(self.state.iterdir()), [])
+
+    def test_reject_invalid_files(self):
+        for changes in [{"kind": "private-text"}, {"extra": "private-text"}, {"kind": []},
+                        {"issuedAt": NOW + 1, "expiresAt": NOW + 301},
+                        {"expiresAt": NOW + 301}, {"issuedAt": float(NOW)}, {"expiresAt": False},
+                        {"schema": "old"}, {"id": "A" * 64}, {"id": "../bad"}, {"id": "b" * 63}]:
+            self.export(**changes)
+            self.assertEqual(self.call(*self.send)["status"], "invalid")
+        raw = json.dumps(REMINDER).encode()
+        for bad in [b"[]", b"{}", b"\xff", raw + b" " * 2048, b'{"kind":"approval",' + raw[1:]]:
+            self.file.write_bytes(bad)
+            self.assertEqual(self.call(*self.send)["status"], "invalid")
+        self.export()
+        self.clock.return_value = NOW + 300
+        self.assertEqual(self.call(*self.send)["status"], "invalid")
+        self.https.assert_not_called()
+        self.assertEqual(list(self.state.iterdir()), [])
+
+    def test_private_files_and_directory(self):
+        self.state.chmod(0o755)
+        self.assertEqual(self.call(*self.send)["status"], "invalid")
+        self.state.chmod(0o700)
+        self.file.chmod(0o666)
+        self.assertEqual(self.call(*self.send)["status"], "invalid")
+        self.file.chmod(0o644)
+        for index, path in [(1, self.file), (3, self.state)]:
+            link = self.root / ("link" + str(index))
+            link.symlink_to(path)
+            self.args[index] = str(link)
+            self.assertEqual(self.call(*self.send)["status"], "invalid")
+            self.args[index] = str(path)
+        entry = self.state / (REMINDER["id"] + ".log")
+        entry.symlink_to(self.file)
+        self.assertEqual(self.call(*self.send)["status"], "reserved")
+        self.assertEqual(json.loads(self.file.read_text()), REMINDER)
+        self.https.assert_not_called()
+
+    def test_fixed_text_and_direct_https(self):
+        for i, (kind, title) in enumerate([
+                ("approval", "审批"), ("compression", "话题压缩"), ("interruption", "中断回件")]):
+            self.export(id=str(i) * 64, kind=kind)
+            self.replies(self.token, self.success)
+            self.assertEqual(self.call(*self.send, code=0)["status"], "confirmed")
+            auth, send = self.conn.request.call_args_list[-2:]
+            self.assertEqual(auth.args[:2], ("POST", "/open-apis/auth/v3/tenant_access_token/internal"))
+            self.assertEqual(json.loads(auth.args[2]), {
+                "app_id": CONFIG["FEISHU_APP_ID"], "app_secret": CONFIG["FEISHU_APP_SECRET"]})
+            self.assertNotIn("Authorization", auth.args[3])
+            self.assertEqual(send.args[:2], ("POST", "/open-apis/im/v1/messages?receive_id_type=chat_id"))
+            self.assertEqual(send.args[3]["Authorization"], "Bearer " + TOKEN)
+            payload = json.loads(send.args[2])
+            self.assertEqual(set(payload), {"receive_id", "msg_type", "content", "uuid"})
+            self.assertEqual(payload["receive_id"], CONFIG["FEISHU_CHAT_ID"])
+            self.assertEqual(payload["msg_type"], "text")
+            self.assertRegex(payload["uuid"], "^[a-f0-9]{48}$")
+            self.assertEqual(json.loads(payload["content"]), {
+                "text": f"《绽》有一项{title}需要你核对。请在本机的「待我定」查看，飞书回复不会触发处理。"})
+        for call in self.https.call_args_list:
+            self.assertEqual(call.args, ("open.feishu.cn",))
+            self.assertTrue(call.kwargs["context"].check_hostname)
+            self.assertEqual(call.kwargs["context"].verify_mode, ssl.CERT_REQUIRED)
+        for entry in self.state.iterdir():
+            self.assertEqual(entry.stat().st_mode & 0o777, 0o600)
+            self.assertIn("confirmed", entry.read_text())
+            self.no_leaks(entry.name + entry.read_text())
+
+    def test_strict_receipt_and_no_retry(self):
+        failures = [
+            ({"code": 1, "msg": "private-text"},), ({"code": 0},),
+            (self.token, {"code": False, "data": self.success["data"]}),
+            (self.token, {"code": 1, "data": self.success["data"]}),
+            (self.token, {"code": 0, "data": {}}),
+            (self.token, {"code": 0, "data": {"chat_id": CONFIG["FEISHU_CHAT_ID"]}}),
+            (self.token, {"code": 0, "data": {"message_id": " ", "chat_id": CONFIG["FEISHU_CHAT_ID"]}}),
+            (self.token, {"code": 0, "data": {"message_id": MESSAGE_ID}}),
+            (self.token, {"code": 0, "data": {"message_id": MESSAGE_ID, "chat_id": "oc_other"}}),
+            (self.token, b'{"code":1,' + json.dumps(self.success).encode()[1:]),
+            (self.token, TimeoutError("private-text")), (self.token, b"private-text"),
+        ]
+        for i, replies in enumerate(failures):
+            self.export(id=f"{i:064x}")
+            self.replies(*replies)
+            self.assertEqual(self.call(*self.send, code=3)["status"], "unknown")
+            self.assertEqual(self.call(*self.send)["status"], "reserved")
+        self.assertEqual(self.conn.request.call_count, sum(map(len, failures)))
+        for entry in self.state.iterdir():
+            self.no_leaks(entry.read_text())
+            self.assertNotIn("confirmed", entry.read_text())
+
+    def test_redirect_and_expiry_during_handshake(self):
+        self.response.status = 307
+        self.assertEqual(self.call(*self.send, code=3)["status"], "unknown")
+        self.assertEqual(self.conn.request.call_count, 1)
+        self.export(id="b" * 64)
+        self.response.status = 200
+
+        def advance():
+            if self.conn.connect.call_count == 3:
+                self.clock.return_value = NOW + 300
+        self.conn.connect.side_effect = advance
+        self.assertEqual(self.call(*self.send, code=3)["status"], "unknown")
+        self.assertEqual(self.conn.request.call_count, 2)
+        self.assertEqual(self.conn.request.call_args.args[1], adapter.AUTH)
+
+    def test_crash_windows(self):
+        with patch.object(os, "fsync", side_effect=OSError("private-text")):
+            self.assertEqual(self.call(*self.send, code=3)["status"], "unknown")
+        self.assertEqual(self.call(*self.send)["status"], "reserved")
+        self.https.assert_not_called()
+        self.export(id="b" * 64)
+        self.replies(self.token, SystemExit(99))
+        with self.assertRaises(SystemExit):
+            self.call(*self.send)
+        self.assertEqual(self.call(*self.send)["status"], "reserved")
+        self.assertEqual(self.conn.request.call_count, 2)
+
+    def test_reservation_precedes_removed_config(self):
+        self.assertEqual(self.call(*self.send, code=0)["status"], "confirmed")
+        with patch.dict(os.environ, {}, clear=True):
+            for args in [[], self.send]:
+                result = self.call(*args)
+                self.assertEqual(result["status"], "reserved")
+                self.assertIn("人工核对", result["message"])
+        self.assertEqual(self.conn.request.call_count, 2)
+
+    def test_directory_and_final_sync_failures(self):
+        fsync = os.fsync
+        for failure, expected_requests in [("directory", 0), ("final", 2)]:
+            self.export(id=("a" if failure == "directory" else "b") * 64)
+            stages = []
+
+            def sync(fd):
+                if stat.S_ISDIR(os.fstat(fd).st_mode):
+                    stage = "directory"
+                else:
+                    stage = "final" if self.conn.request.call_count == 2 else "initial"
+                stages.append(stage)
+                if stage == failure:
+                    raise OSError("private-text")
+                fsync(fd)
+
+            with patch.object(os, "fsync", side_effect=sync):
+                self.assertEqual(self.call(*self.send, code=3)["status"], "unknown")
+            self.assertEqual(stages, ["initial", "directory"] + (["final"] if expected_requests else []))
+            self.assertEqual(self.call(*self.send)["status"], "reserved")
+            self.assertEqual(self.conn.request.call_count, expected_requests)
+
+    def test_concurrent_and_reexport(self):
+        with contextlib.redirect_stdout(io.StringIO()), ThreadPoolExecutor(max_workers=8) as pool:
+            codes = list(pool.map(adapter.main, [self.args + self.send] * 16))
+        self.assertEqual(codes.count(0), 1)
+        self.assertEqual(codes.count(2), 15)
+        self.clock.return_value += 1000
+        self.export(issuedAt=NOW + 1000, expiresAt=NOW + 1300)
+        self.assertEqual(self.call(*self.send)["status"], "reserved")
+        self.assertEqual(self.conn.request.call_count, 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

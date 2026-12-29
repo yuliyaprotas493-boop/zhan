@@ -5,6 +5,8 @@ import { command, contextRows, detail, eventTitle, excerptUsage, measured, type 
   type ContextRow, type Operation } from "./roomContext.ts";
 import "./styles/room-context.css";
 
+import {FeishuReminder} from "./FeishuReminder";
+
 type Props={m:MuseV9Model; pending?:boolean; room?:string};
 const date=(at:number)=>new Date(at).toLocaleString("zh-CN",{hour12:false});
 function shortDate(at:number) {
@@ -110,6 +112,7 @@ function Inspect({m,row,onChange}:{m:MuseV9Model;row:ContextRow;onChange:(row:Co
           <button type="button" disabled={working} onClick={()=>void act("approve")}>批准压缩</button>
           <button type="button" disabled={working} onClick={()=>void act("reject")}>本轮拒绝</button>
         </div>
+        {reading && <FeishuReminder kind="compression" disabled={working} source={[room,reading.job,reading.at]}/>}
       </> : r.can && state.activeJob!==reading?.job &&
         <button type="button" disabled={working} onClick={()=>void act("manual")}>手动整理</button>}
     </>}

@@ -172,6 +172,12 @@ def dispatch(host, path, body=None, *, progress=False):
             if op in ("archive","proof","trial-copy") and body is not None:
                 from .change_download import download
                 return 200, download(host,gid,body,proof=op=="proof",trial_copy=op=="trial-copy"), "application/zip"
+            if op == "learning-check" and body is not None and hasattr(host,"changes"):
+                host._check_goal(gid)
+                from .learning_check import compare
+                summary = compare(host,gid,body)
+                host._check_goal(gid)
+                return 200, summary, "json"
             if op == "learning" and body is not None and hasattr(host,"changes"):
                 host._check_goal(gid)
                 from .reuse_grant import change

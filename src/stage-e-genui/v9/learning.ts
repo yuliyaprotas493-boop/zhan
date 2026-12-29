@@ -8,6 +8,28 @@ type Request = { capsuleSha256: string; revision: string; action: Action };
 
 const digest = (s: unknown): s is string => typeof s === "string" && /^[0-9a-f]{64}$/.test(s);
 
+export function canCompare(view:WorkbenchView) {
+  const d=view.projectDelivery;
+  return !!(d?.verified && d.accepted && !d.rehearsal && !d.pending && !d.ownerReturn && !view.paused &&
+    digest(view.capsuleIntegrity) && view.development?.engineerId==="local-text-editor" &&
+    view.development.reviewerId==="local-text-auditor");
+}
+
+export function comparisonResult(view:WorkbenchView, value:unknown) {
+  if (!canCompare(view) || !value || typeof value!=="object") return;
+  const v=value as Record<string,unknown>;
+  if (v.version!==1 || v.goalId!==view.id || v.capsuleSha256!==view.capsuleIntegrity ||
+      ![v.changed,v.groups,v.inside,v.unchanged,v.outside].every(n=>typeof n==="number" &&
+        Number.isSafeInteger(n) && n>=0 && n<=99)) return;
+  const {changed,groups,inside,unchanged,outside}=v as Record<string,number>;
+  if (v.status==="unavailable" && !groups && !inside && !unchanged && !outside)
+    return "本次实改 "+changed+" 份。没有仍获准、又和本次改动有交集的历史联改记录，无法比较。";
+  if (v.status!=="compared" || !inside || !groups || groups>8 || inside+outside!==changed ||
+      inside+unchanged<2 || inside+unchanged>groups*4) return;
+  return "本次实改 "+changed+" 份，其中 "+inside+" 份在 "+groups+" 组获准的历史联改记录里，"+
+    outside+" 份在这些组以外。组内还有 "+unchanged+" 份本次未改。重复文件只算一次。";
+}
+
 export const reuseLabels: Record<Status, string> = {
   available: "还没有允许复用。",
   waiting: "已送独立审查，尚不能复用。",

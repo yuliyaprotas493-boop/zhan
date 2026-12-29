@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { WorkbenchView } from "../workbenchFacts";
 import type { MuseV9ShellProps } from "./shellProps";
-import { describeMethod, reuseChoice, reuseLabels } from "./learning";
+import { canCompare, describeMethod, reuseChoice, reuseLabels } from "./learning";
 
 type Props = { view: WorkbenchView; onIntent?: MuseV9ShellProps["onIntent"] };
 type Choice = NonNullable<ReturnType<typeof reuseChoice>>;
@@ -41,6 +41,30 @@ function ReuseControl({ choice, onIntent, local }: { choice: Choice; onIntent: P
   </div>;
 }
 
+function Comparison({view,onIntent}:Props) {
+  const [busy,setBusy]=useState(false);
+  const [message,tell]=useState("");
+  async function compare() {
+    if (!onIntent || busy) return;
+    setBusy(true);
+    tell("");
+    try {
+      const result=await onIntent("project.learning-check",view.capsuleIntegrity);
+      tell(result?.message || "未能完成核对。");
+    } catch {
+      tell("核对中断，请稍后重试。");
+    } finally {setBusy(false)}
+  }
+  return <details>
+    <summary>这次改动和以往有多少重合？</summary>
+    <p>逐份核对本次签收的文件，再对照派工时允许参考、目前仍获准的联改记录。重合只能说明改过相同的文件，无法证明施工者用了提示或提高了效率。</p>
+    <button type="button" className="btn-touch btn-ghost" disabled={busy} onClick={()=>void compare()}>
+      {busy?"正在核对原件和签收版…":"与历史联改记录核对"}
+    </button>
+    {message && <p role="status">{message}</p>}
+  </details>;
+}
+
 export function LearningRecord({ view, onIntent }: Props) {
   const state = view.projectDelivery;
   if (!state?.accepted) return null;
@@ -57,6 +81,7 @@ export function LearningRecord({ view, onIntent }: Props) {
       <strong>留下的做法</strong>{state.learned != null && state.learned > methods.length && "（相同做法只列一次）"}
       <ol>{methods.map(method => <li key={method}>{describeMethod(method, state.work)}</li>)}</ol>
     </>}
+    {onIntent && canCompare(view) && <Comparison key={view.capsuleIntegrity+":"+(choice?.revision??"")} view={view} onIntent={onIntent}/>}
     {choice && <ReuseControl key={choice.revision} choice={choice} onIntent={onIntent}
       local={view.development?.engineerId==="local-text-editor" && view.development.reviewerId==="local-text-auditor"} />}
   </section>;
