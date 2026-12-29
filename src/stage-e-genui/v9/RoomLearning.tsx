@@ -20,7 +20,7 @@ function lines(label:string, rows:Line[]) {
   </section>;
 }
 
-function Detail({client,item,back,open}:Required<Props> & {item:Topic}) {
+function Detail({client,item,back,open}:Required<Omit<Props,"children">> & {item:Topic}) {
   const [review, show] = useState<Review>();
   const [failed, fail] = useState(false);
   const [query, search] = useState("");
