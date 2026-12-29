@@ -95,6 +95,7 @@ class Context(TestCase):
         self.assertFalse(self.view()["row"]["pending"])
         self.add(count=3000)
         self.assertTrue(self.view()["row"]["pending"])
+        self.assertEqual(dispatch(self.host, PREFIX+"/dialogue/attention", None)[1]["context"],1)
         self.add("本机私记", "note")
         row, = self.call(dict(op="list"))["rows"]
         self.assertEqual(row["reading"]["turn"], row["revision"]-1)

@@ -94,13 +94,13 @@ export function DeskTools({m,search}:Props) {
     {name:"事件流与记忆审计",tags:"谁改了什么 授权记录 成员偏好 例程变更",run:()=>write("activity")},
     {name:"旧版目标与独审",tags:"Orca 交付 附件 预览 审查 回执",run:()=>go("deliverables")},
     {name:"外部工单",tags:"飞书 导入群消息 GitHub Issue 提醒 草稿",run:()=>tasks("清单")},
-    {name:"频道任务",tags:"频道任务树 频道工作台 channel_tasks 频道待办 任务处置卡 异常处置",run:()=>tasks("清单")},
+    {name:"频道任务",tags:(o.attention?.linked ? "频道任务树 " : "")+"频道工作台 channel_tasks 频道待办 任务处置卡 异常处置",run:()=>tasks("清单")},
     {name:"上下文水位",tags:"上下文占用 整理话题 自动压缩",run:()=>o.setPanel("history")},
     {name:"额度与费用",tags:"额度 账单 余额 消费 金额 成本 渠道",run:()=>write("activity")},
     {name:"实时搜查",tags:"搜索源 监视变化 最新消息 搜查记录",run:()=>write("activity")},
     {name:"数据新鲜度",tags:"巡检 线路 SSE 推送连接 快照保鲜 最近采集",run:()=>write("device")},
   );
-  if (m.personalSpace && o.enabled || !m.personalSpace && m.tasks.length) shortcuts.push(
+  if (m.personalSpace && o.enabled && o.attention?.linked || !m.personalSpace && m.tasks.length) shortcuts.push(
     {name:"任务队列",tags:"队列四类 工作队列 任务状态",run:()=>tasks("队列")},
     {name:"谁等谁",tags:"任务树 前置条件 步骤依赖 任务依赖 上下游",run:()=>tasks("谁等谁")},
   );

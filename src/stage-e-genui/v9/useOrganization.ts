@@ -46,6 +46,9 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
   const [query, setQuery] = useState("");
   const [directory, setDirectory] = useState<Directory|null>();
   const [summary, setSummary] = useState<Summary>();
+  const [attention,setAttention] = useState<{
+    context:number; incidents:number; channels:number; linked:boolean; partial:boolean;
+  }>();
   const [focus, setFocus] = useState<Topic>();
   const [log, setLog] = useState<Log>();
   const [target, locate] = useState<{room:string;turn:number}>();
@@ -508,6 +511,24 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
       throw e;
     }
   };
+  useEffect(()=>{
+    if (!personal || !api || !summary) {setAttention(undefined);return;}
+    let alive=true;
+    void api.readTool("attention").then(row=>{
+      if (!alive) return;
+      const {context,incidents,channels,linked,partial}=row;
+      if (row.version!==1 || typeof partial!=="boolean" || typeof linked!=="boolean" ||
+          typeof context!=="number" || typeof incidents!=="number" || typeof channels!=="number" ||
+          ![context,incidents,channels].every(n=>Number.isSafeInteger(n) && n>=0))
+        throw new Error("未能核对待办。");
+      setAttention({context,incidents,channels,linked,partial});
+    }).catch(e=>{
+      if (!alive) return;
+      if (e instanceof ConversationError && e.denied) reload(e);
+      else setAttention({context:0,incidents:0,channels:0,linked:false,partial:true});
+    });
+    return ()=>{alive=false;};
+  },[personal,api,summary,reload]);
   const requestTool = (name:RoomTool) => async (body?:unknown) => {
     if (!api) throw new ConversationError("请重新连接。",true);
     const token = epoch.current;
@@ -626,6 +647,7 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
     unsettled:confirmed ? unsettled : [], assembly:confirmed ? assembly : {} as Assembly, assemble, connect, setTool, jump, pin,
     templates:requestTool("templates"), activity:requestTool("activity"), device:requestTool("device"), skills:requestTool("skills"),
     transfers:requestTool("transfers"), funding:requestTool("funding"), context:requestTool("context"), sources:requestTool("sources"),
+    incidents:requestTool("incidents"), attention:personal && confirmed ? attention : undefined,
     evidence:requestTool("evidence"),
     audit:requestTool("audit"), replay:requestTool("replay"), lessons:requestTool("lessons"),
     documents:requestTool("documents"), handoffs:requestTool("handoffs"), material, attach,

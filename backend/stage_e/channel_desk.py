@@ -105,7 +105,7 @@ def _issue(scope, family, row, kind, task=None, channel=None):
                 task=digest([scope, "task", task["id"]]) if task else None)
 
 
-def _channels(root, scope):
+def _channels(root, scope, *, attention_only=False):
     data = read_snapshot(root, "channel-tasks.json", limit=16 * 1024 * 1024)
     ledger = data is not None
     if ledger:
@@ -132,6 +132,8 @@ def _channels(root, scope):
     for tid, task in tasks.items():
         parent = task.get("parent")
         _require(parent is None or isinstance(parent, str))
+        if attention_only and (task.get("state") not in ("failed","blocked") or tid in failures):
+            continue
         channel = channels.get(task.get("channel_id"), {})
         state = task.get("state")
         title = _text(task.get("instruction"), 1500)
@@ -188,11 +190,9 @@ def _queue(root, scope):
     return rows
 
 
-def _compression(root, scope):
-    data = read_snapshot(root, "context-live.json")
-    if data is None:
+def _compression(data, scope):
+    if data is None or "approvals" not in data:
         return None
-    _require(data.get("schema", "context-live/v1") == "context-live/v1")
     result = []
     for row in _rows(data.get("approvals")).values():
         if row.get("decision") or row.get("status") in ("approved", "skipped"):
@@ -201,7 +201,7 @@ def _compression(root, scope):
         pending = _issue(scope, "compression", row, "compression")
         current, estimate = row.get("contextTokens"), row.get("estAfterTokens")
         if type(current) is int and 0 < current < 2**53:
-            pending["detail"] = f"当前有 {current:,} 个词元。"
+            pending["detail"] = f"原申请列出的占用为 {current:,} 个词元。"
             if type(estimate) is int and 0 < estimate < 2**53:
                 pending["detail"] += f"压缩后预计保留 {estimate:,} 个词元。"
             cost = row.get("estCostUsd")
@@ -218,29 +218,40 @@ def _compression(root, scope):
     return result
 
 
-def _project(root, scope):
-    from .channel_lines import project
+def _project(root, scope, *, attention_only=False):
     notices = []
     try:
-        tasks, issues = _channels(root, scope)
+        tasks, issues = _channels(root, scope, attention_only=attention_only)
     except (TypeError, ValueError, RecursionError):
         tasks, issues = None, []
         notices.append("频道任务与待办暂时无法核对。")
     try:
-        queue = _queue(root, scope)
+        queue = None if attention_only else _queue(root, scope)
     except (TypeError, ValueError, RecursionError):
         queue = None
         notices.append("消息队列暂时无法核对。")
+    # Use the very same owner-checked bytes for usage and compression.
     try:
-        requests = _compression(root, scope)
+        context = read_snapshot(root, "context-live.json")
+        if context is not None:
+            _require(context.get("schema","context-live/v1")=="context-live/v1" and
+                     any(k in context for k in ("sessions","seats","approvals")))
+    except (TypeError, ValueError, RecursionError):
+        context = None
+        notices.append("旧版上下文用量及压缩申请暂时无法核对。")
+    try:
+        requests = _compression(context, scope)
     except (TypeError, ValueError, RecursionError):
         requests = None
         notices.append("压缩申请暂时无法核对。")
     issues.extend(requests or [])
     issues.sort(key=lambda i: (_KINDS.index(i["kind"]), i["at"] is None, i["at"] or 0))
-    lines = project(root, now(), notices)
+    lines = []
+    if not attention_only:
+        from .channel_lines import project
+        lines = project(root, now(), notices, context=context)
     return dict(connected=bool(lines) or any(v is not None for v in (tasks, queue, requests)), lines=lines,
-                tasks=tasks, queue=queue, attention=issues, notices=notices, history=[])
+                tasks=None if attention_only else tasks, queue=queue, attention=issues, notices=notices, history=[])
 
 
 def _record(db, scope, issues, body):
@@ -263,9 +274,10 @@ def _record(db, scope, issues, body):
                        (scope, uid)).fetchone()
     if prior:
         check(prior == (choice, note), "本机已记录其他决定，请刷新核对。")
-        return
+        return False
     db.execute("INSERT INTO channel_desk_choices VALUES(?,?,?,?,?,?,?)",
                (scope, uid, issue["kind"], issue["title"], choice, note, now()))
+    return True
 
 
 def _history(db, scope, view):
@@ -296,11 +308,27 @@ def _scope(root, book):
     return digest(["channel-desk/v1", book.binding, info.st_dev, info.st_ino])
 
 
+def count_pending(db, root, book):
+    """Caller owns personal authorization and the read transaction. Never count replies."""
+    if root is None:
+        return 0, False
+    try:
+        scope = _scope(root,book)
+        view = _project(root,scope,attention_only=True)
+        _history(db,scope,view)
+        if _scope(root,book)!=scope:
+            return 0, True
+        return sum(i["kind"]!="reply" for i in view["attention"]), bool(view["notices"])
+    except (ValueError, OSError, sqlite3.Error):
+        return 0, True
+
+
 def dispatch(host, suffix, body=None):
     if not ((suffix == "" and body is None) or (suffix == "decide" and body is not None)):
         return 404, {"error": "找不到这项操作。"}, "json"
     try:
         book = _authorize(host)
+        changed = False
         root = getattr(host.workbench, "legacy_source", None)
         if root is None:
             check(body is None, "未接入旧版记录。")
@@ -312,11 +340,15 @@ def dispatch(host, suffix, body=None):
             with book._db(write=body is not None) as db:
                 view = _project(root, scope)
                 if body is not None:
-                    _record(db, scope, view["attention"], body)
+                    changed = _record(db, scope, view["attention"], body)
                 _history(db, scope, view)
                 check(getattr(host.workbench, "legacy_source", None) == root and _scope(root, book) == scope,
                       "当前来源已更改，请重新读取。")
         _authorize(host)
+        if changed:
+            hub = getattr(host.workbench, "dialogue_hub", None)
+            if hub is not None:
+                hub.dialogue_changed()
         return 200, dict(version=1, actionAllowed=False, liveDispatch=False, **view), "json"
     except Refusal:
         return 403, {"error": "请从已授权的个人空间查看。"}, "json"

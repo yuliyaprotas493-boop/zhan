@@ -289,9 +289,120 @@ def _notice(doc, stamp, at, ttl, writer):
     return "未提供采集时间。" if ttl and not stamp else ""
 
 
-def project(root, at, notices):
+_UNKNOWN = {
+    "api-error":"上次请求失败，未取得用量", "empty-session":"空会话，尚未产生用量",
+    "window-unknown-ratio-only":"仅有原始占比，窗口未知", "window-unknown":"窗口未知",
+    "no-assistant-yet":"尚无回复", "no-usage":"没有用量记录", "no-usage-rows":"没有用量记录",
+    "no-model-usage-rows":"没有模型用量记录", "no-assistant-tokens":"回复没有词元读数",
+    "usage-zero-no-ratio":"用量字段为零，未提供占比", "token-count-info-null":"用量信息为空",
+    "no-token-count":"没有词元计数", "compacted-awaiting-next-turn":"压缩后等待下一轮读数",
+    "transcript-missing":"找不到会话记录", "rollout-missing":"找不到会话记录",
+    "db-missing":"找不到会话库", "db-read-failed":"会话库读取失败",
+    "unsupported-agent":"尚未接入此平台的用量采集", "unsupported":"尚未接入此平台的用量采集",
+    "api-shell-no-session":"没有持久会话或上次派活的用量记录",
+    "no-seat-session":"未找到归属这个席位的会话", "host-not-exposed":"宿主没有提供用量",
+}
+
+
+def _number(value):
+    return value if type(value) is int and 0 <= value < 2**53 else None
+
+
+def _water(row, index, seat, at):
+    agent = row.get("agent")
+    provider = provider_name(agent)
+    name = _text(row.get("name" if seat else "seatName"),24)
+    if not re.fullmatch(r"[一-龥·]{1,20}",name) or name in (row.get("seatId"),row.get("sessionId"),row.get("id")):
+        name = ""
+    label = (name or f"席位 {index}") if seat else f"会话 {index}"+(" · "+name if name else "")
+    if provider:
+        label += " · "+provider
+
+    # Only the category is public. Suffixes, source strings, titles, paths,
+    # error messages and identifiers can contain private transcript data.
+    reason = row.get("unknownReason")
+    code = reason.split(":",1)[0] if type(reason) is str else ""
+    tokens = _number(row.get("contextTokens"))
+    window = _number(row.get("windowTokens"))
+    pct = row.get("usedPct")
+    if type(pct) not in (int,float) or not 0<=pct<=100:
+        pct = None
+    source = row.get("source" if seat else "contextSource")
+    estimated = row.get("contextEstimated",False) is not False or (
+        isinstance(source,str) and ("估算" in source or "反推" in source))
+    ratio = (code=="window-unknown-ratio-only" or
+             (not code and source=="provider真占比context_usage_ratio×实证窗口反推(估算)"))
+    window_hint = row.get("windowSource")
+    derived_window = isinstance(window_hint,str) and ("反推" in window_hint or "估算" in window_hint)
+    if code:
+        tokens = None
+        if not ratio:
+            pct = None
+    bounds = row.get("fallbackEstimate")
+    lower = row.get("fallbackLowerBound",row.get("tokensLowerBound"))
+    if lower is None and type(bounds) is dict:
+        lower = bounds.get("tokensLowerBound")
+    lower = _number(lower)
+    if tokens is None and lower and not ratio:
+        # A character-count floor never proves the percentage of a window.
+        pct = None
+    if pct is None:
+        usage = "占比未知"
+    elif (estimated or derived_window) and not ratio:
+        usage = f"估算占比 {pct}%"
+    elif ratio:
+        usage = f"原始占比 {pct}%"
+    else:
+        usage = f"占比 {pct}%"
+    parts = []
+    if agent in ("api-shell","antigravity"):
+        parts.append("上次派活记录")
+    if tokens is not None:
+        prefix = "反推约 " if ratio else "估算约 " if estimated else "占用 "
+        parts.append(f"{prefix}{tokens:,} 个词元")
+    else:
+        parts.append(_UNKNOWN.get(code,"未提供占用读数"))
+    if window:
+        parts.append(("窗口反推约 " if derived_window else "窗口 ")+f"{window:,} 个词元")
+    elif code not in ("window-unknown-ratio-only","window-unknown"):
+        parts.append("窗口未知")
+    if lower and tokens is None:
+        parts.append(f"可见下限约 {lower:,} 个词元，不作占比")
+    stamp = _stamp(row.get("lastActivityAt"))
+    if not stamp:
+        parts.append("上次活动时间未知")
+    elif stamp>at:
+        parts.append("活动时间晚于本机时间")
+    return _row(label,usage,stamp,"。".join(parts)+"。")
+
+
+def _context(doc, at):
+    sessions = _list(doc.get("sessions",[]))
+    seats = _list(doc.get("seats",[]))
+    note = "只列旧版上次采集的上下文，不把累计用量计入占比。"
+    if "sessions" not in doc:
+        note += "未提供会话明细。"
+    if "seats" not in doc:
+        note += "未提供席位读数，不按平台推断归属。"
+    total, skipped = _number(doc.get("sessionsTotal")),_number(doc.get("sessionsTruncated"))
+    if skipped or total and total>len(sessions):
+        note += "只包含部分会话。"
+    group = _group("旧版上下文用量",[_water(row,i,False,at) for i,row in enumerate(sessions,1)],
+                   _stamp(doc.get("generatedAt")),note)
+    group["seats"] = [_water(row,i,True,at) for i,row in enumerate(seats,1)]
+    group["source"] = "context-live.json"
+    group["notice"] = _notice(doc,group["at"],at,600,"context_guard")
+    return group
+
+
+def project(root, at, notices, *, context=None):
     """Independently reduce each source. Never forward paths, requests or replies."""
     groups = []
+    if context is not None and ("sessions" in context or "seats" in context):
+        try:
+            groups.append(_context(context,at))
+        except (TypeError, ValueError, RecursionError):
+            notices.append("旧版上下文用量暂时无法核对。")
     for file,title,reduce,ttl,writer in _PROJECTIONS:
         try:
             data = read_snapshot(root,file,limit=16*1024*1024 if writer else 4*1024*1024)

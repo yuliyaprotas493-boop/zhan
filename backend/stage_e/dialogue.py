@@ -154,6 +154,7 @@ class Dialogue:
         try:
             with self.check()._db(write=True) as db:
                 store.interrupt(db)
+            self.revision = str(uuid4())
         except Exception:
             self.interrupted.set()
             raise
@@ -212,6 +213,25 @@ class Dialogue:
 
     def handle(self, path, body):
         self.start()
+        if path == "incidents":
+            from .dialogue_incidents import handle
+            return handle(self, body)
+        if path == "attention" and body is None:
+            from .dialogue_incidents import count_pending
+            from .room_context import _rows
+            from .channel_desk import count_pending as channels_pending
+            if getattr(self.host, "personal_space", False) is not True:
+                raise Refusal("PERSONAL_SPACE_REQUIRED")
+            book = self.check()
+            root = getattr(self.host.workbench, "legacy_source", None)
+            with book._db() as db:
+                context = sum(bool(row["pending"]) for row in _rows(db))
+                incidents = count_pending(db)
+                channels, partial = channels_pending(db, root, book)
+            if self.check() is not book or getattr(self.host.workbench, "legacy_source", None) != root:
+                raise Refusal("DISCUSSION_GRANT_REVOKED")
+            return dict(version=1, actionAllowed=False, context=context, incidents=incidents,
+                        channels=channels, linked=root is not None, partial=partial)
         if path == "context":
             from .room_context import handle
             return handle(self, body)

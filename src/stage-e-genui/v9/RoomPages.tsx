@@ -14,6 +14,7 @@ import { RoomFiles } from "./RoomFiles";
 import { RoomTransfers } from "./RoomTransfers.tsx";
 import { WebViewer } from "./WebViewer.tsx";
 import { DeviceTransfer } from "./DeviceTransfer";
+import { ReplyIncidents } from "./ReplyIncidents.tsx";
 import { RoomContext } from "./RoomContext.tsx";
 import { SeatDocuments } from "./SeatDocuments.tsx";
 import { RoomHandoffs } from "./RoomHandoffs.tsx";
@@ -77,6 +78,17 @@ export function WritingPage({m,close}:BookProps) {
     initial={o.tool.files}/>;
   if (o.tool?.name === "image") return <RoomImage key={room.id} back={back}/>;
   if (m.personalSpace && o.tool?.name === "transfers") return <RoomTransfers key={room.id} room={room}
+    quote={draft=>{
+      if (draft.room!==room.id || draft.revision!==o.saved?.revision || o.saved?.archived ||
+          !o.saved?.people.includes(draft.actor) || !o.bots.some(b=>b.id===draft.actor))
+        return "话题或收件人已有变化，请重新核对。";
+      if (o.pending || o.busy || o.draft.origin || o.draft.follow || o.draft.text || o.draft.quote ||
+          o.draft.titles?.length || o.material) return "对话中已有草稿或待处理内容，请先处理。";
+      o.edit({mode:"ask",to:draft.actor,text:draft.text,follow:undefined,named:undefined});
+      o.setTool(undefined);
+      m.forceBookPage(1);
+      if (!o.usage?.model) o.setError("选段已放入草稿。要请成员回答，请先连接本机模型。");
+    }}
     pair={()=>{o.setTool({room:room.id,name:"pair"});m.forceBookPage(2);}}
     bots={o.bots} request={o.transfers} back={back} refresh={o.refreshNow} initial={o.tool.files?.[0]}
     focus={o.tool.initial} blocked={!!(o.pending || o.busy || o.draft.origin)}/>;
@@ -285,6 +297,7 @@ export function TracePage({m,close}:BookProps) {
       <span>活动与用量</span><small>成员贡献与每日清单</small><Icon name="chevron" size={15}/></button>
     {m.discussions && <button className="org-forward" type="button" onClick={() => o.setTool({room:room.id,name:"learning"})}>
       <span>选择与经验</span><small>想法、结果与提醒</small><Icon name="chevron" size={15}/></button>}
+    {m.personalSpace && o.saved && <ReplyIncidents m={m} key={"incident-"+room.id} room={room.id}/>}
     {m.personalSpace && o.saved && <RoomContext m={m} key={room.id} room={room.id}/>}
     {m.personalSpace && o.saved && room.kind!=="direct" && <>
       <RoomHandoffs m={m}/>

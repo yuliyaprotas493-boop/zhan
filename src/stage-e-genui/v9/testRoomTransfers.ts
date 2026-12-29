@@ -1,5 +1,5 @@
 /** Real browser-compatible File/Blob + WebCrypto primitives. No uploads or model calls. */
-import { confirmed, page, prepare, verifiedBytes, type Receipt } from "./roomTransfers.ts";
+import { confirmed, page, prepare, quotable, transferDraft, transferLines, verifiedBytes, type Receipt } from "./roomTransfers.ts";
 import type { Topic } from "./conversationClient";
 
 function check(ok:boolean, why:string) {
@@ -47,3 +47,37 @@ const binary=new File([Uint8Array.of(137,80,78,71,13,10,26,10),new Uint8Array(51
 const maximum=await prepare(binary);
 check(maximum.size===512*1024 && maximum.bytes.length<900000,"最大文件不会超过单次请求上限");
 console.log("通过：上传前校验、回执绑定、跨话题拒绝、原件取回、摘要校验和规模限制。");
+
+const current={...room,revision:result.revision};
+const lines=await transferLines(transfer,current,receipt,"a",result.session);
+check(lines.join("|")==="原件|含空格  |","按 UTF-8 原始行号读取，BOM 与换行按既有浏览器规则处理");
+check(quotable(receipt) && !quotable({...receipt,name:"照片.png"}),"仅文本支持引用");
+const draft=transferDraft(current,receipt,"a",lines,new Set([1,0]));
+check(draft.actor==="a" && draft.room===current.id && draft.id===receipt.id && draft.revision===current.revision &&
+  draft.text.includes(receipt.sha256) && draft.text.includes("同名（话题第 1 位）") &&
+  draft.text.endsWith("《材料.md》第 1–2 行\n> 原件\n> 含空格  ") && !draft.text.includes(transfer.proof),
+  "引用绑定收件人而非显示名，保留出处、次序和空格，不带取回证明");
+check(recipients.every(p=>p.verified===null),"预览和生成草稿不改变取回状态");
+const another=await prepare(new File(["甲\n未选择\n丙"],"材料.md"));
+const other={...receipt,id:crypto.randomUUID(),size:another.size,sha256:another.sha256};
+const otherLines=await transferLines({...transfer,receipt:other,actor:"b",bytes:another.bytes},current,other,"b",result.session);
+const selection=transferDraft(current,other,"b",otherLines,new Set([2,0]));
+check(selection.text.includes("第 1 行\n> 甲\n\n《材料.md》第 3 行\n> 丙") &&
+  !selection.text.includes("未选择") && selection.text.includes("话题第 2 位"),"不连续选段各有出处，同名收件箱可区分");
+for (const change of [{session:crypto.randomUUID()},{revision:2},{archived:true},{actor:"b"},
+  {receipt:{...receipt,at:500}},{receipt:{...receipt,recipients:recipients.slice(1)}},
+  {receipt:{...receipt,recipients:[...recipients].reverse()}},{receipt:{...receipt,source:{id,actor:"c",name:"别人"}}},
+  {bytes:file.bytes.slice(0,-4)+"AAAA"}])
+  await rejects(()=>transferLines({...transfer,...change},current,receipt,"a",result.session),"拒绝过期会话、归档、换人、转交来源或字节变化");
+for (const bad of [new Set([2]),new Set([0,-1]),new Set([3]),new Set([0.5]),new Set<number>()])
+  await rejects(()=>transferDraft(current,receipt,"a",lines,bad),"拒绝空白及无效行号");
+await rejects(()=>transferDraft(current,receipt,"a",["字".repeat(1200)],new Set([0])),"出处计入 1200 字上限");
+await rejects(()=>transferDraft(current,receipt,"c",lines,new Set([0])),"非收件人不得引用");
+for (const bytes of [new Uint8Array([255,255]),new TextEncoder().encode("password=example")]) {
+  const rawHash=await crypto.subtle.digest("SHA-256",bytes);
+  const sha256=[...new Uint8Array(rawHash)].map(x=>x.toString(16).padStart(2,"0")).join("");
+  const bad={...receipt,sha256,size:bytes.byteLength};
+  await rejects(()=>transferLines({...transfer,receipt:bad,bytes:btoa(String.fromCharCode(...bytes))},
+    current,bad,"a",result.session),"即使摘要正确也不引用无效 UTF-8 或疑似凭据");
+}
+console.log("通过：原件选段、同名收件人、原行号、字节与权限变化、内容和篇幅限制。");

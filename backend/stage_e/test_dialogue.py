@@ -314,6 +314,37 @@ class Conversations(TestCase):
             self.assertEqual(dialogue_store.usage(db,None,2)["reserved"],1)
             self.assertTrue(register(second,second["connection"]))
 
+    def test_home_shows_only_pending_totals_and_tracks_owner_settlement(self):
+        def attention():
+            return self.call(suffix="/attention")
+        self.assertEqual(attention(), dict(version=1,actionAllowed=False,context=0,channels=0,
+                                           incidents=0,linked=False,partial=False))
+        service=self.host.dialogue
+        data=new(kind="swarm", title="本人独有讨论", people=[bot_id("muse"),bot_id("hubu")], mode="brief")
+        with self.host.deliberations._db(write=True) as db:
+            budget=dialogue_store.usage(db,"reservation-only",2)
+            data["connection"]=budget["revision"]=service.revision
+            dialogue_store.append(db,data,service.profiles(),budget,dialogue.describe)
+        self.assertIsNotNone(service._take())
+        self.call(dict(requestId=data["requestId"]),suffix="/stop")
+        self.assertEqual(attention()["incidents"],2)
+        page=self.call(dict(op="list"),suffix="/incidents")
+        self.assertEqual(len(page["rows"]),2)
+        self.assertNotIn("本人独有讨论",str(attention()))
+        marker=self.home/"desk"/"DELIBERATIONS_REVOKED"
+        marker.touch()
+        self.call(suffix="/attention",want=403)
+        marker.unlink()
+        self.assertEqual(attention()["incidents"],2)
+        self.assertNotEqual(service.revision,data["connection"])
+        row=page["rows"][0]
+        settle=dict(op="settle",room=row["room"],job=row["job"],proof=row["proof"],
+                    session=page["session"],decision="no_retry")
+        self.call(settle,suffix="/incidents",want=409)
+        fresh=self.call(dict(op="list"),suffix="/incidents")
+        self.call(dict(settle,session=fresh["session"],proof=fresh["rows"][0]["proof"]),suffix="/incidents")
+        self.assertEqual(attention()["incidents"],1)
+
     def test_restored_grant_cannot_resume_interrupted_queue(self):
         self.call()
         service = self.host.dialogue

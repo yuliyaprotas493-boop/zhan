@@ -1,4 +1,5 @@
-import { listFiles, previewFile } from "./roomFileIndex.ts";
+import { listFiles, previewFile, quoteLines } from "./roomFileIndex.ts";
+import { materialTypes } from "./materialDiff.ts";
 import type { Topic } from "./conversationClient";
 
 export type FileInfo = { name:string; size:number; sha256:string };
@@ -6,7 +7,7 @@ export type Inbox = { actor:string; name:string; verified:number|null };
 export type Source = { id:string; actor:string; name:string };
 export type Receipt = FileInfo & { id:string; at:number; turn:number; recipients:Inbox[]; source:Source|null };
 export type TransferPage = { revision:number; archived:boolean; session:string; rows:Receipt[]; next:number|null; focus?:Receipt };
-export const accept = ".txt,.md,.markdown,.csv,.pdf,.png,.jpg,.jpeg";
+export const accept = materialTypes+",.pdf,.png,.jpg,.jpeg";
 export const typesHint = "文本、Markdown、CSV 最多 256 KB，PNG、JPEG、PDF 最多 512 KB。";
 const uuid = (x:unknown): x is string => typeof x === "string" &&
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(x);
@@ -25,7 +26,7 @@ function format(file: Pick<FileInfo,"name"|"size">) {
     "请避开隐藏文件、凭据、路径和过长的文件名。");
   const ext = n.slice(n.lastIndexOf(".")).toLowerCase();
   check(accept.split(",").includes(ext),"文件格式不支持。"+typesHint);
-  const text = [".txt",".md",".markdown",".csv"].includes(ext);
+  const text = materialTypes.split(",").includes(ext);
   check(positive(file.size) && file.size <= (text ? 256 : 512)*1024,"文件为空或太大。"+typesHint);
   return {ext,text};
 }
@@ -123,4 +124,37 @@ export async function verifiedBytes(value:unknown, room:Topic, original:Receipt,
   const raw=Uint8Array.from(atob(data.bytes),char=>char.charCodeAt(0));
   check(raw.length===r.size && await sha(raw.buffer)===r.sha256,"文件校验失败，没有下载。");
   return {file:new Blob([raw],{type:"application/octet-stream"}),proof:data.proof};
+}
+
+export type TransferDraft = { room:string; revision:number; actor:string; id:string; sha256:string; text:string };
+export const quotable = (item:Receipt) => format(item).text;
+
+export function recipientLabel(room:Topic,item:Receipt,actor:string) {
+  const box=item.recipients.find(p=>p.actor===actor);
+  check(box && room.people.includes(actor));
+  return item.recipients.some(p=>p.actor!==actor && p.name===box.name) ?
+    box.name+"（话题第 "+(room.people.indexOf(actor)+1)+" 位）" : box.name;
+}
+
+// Read-only fetch. Deliberately discard the download proof instead of confirming receipt.
+export async function transferLines(value:unknown,room:Topic,item:Receipt,actor:string,session:string) {
+  const current=response(value,room);
+  check(quotable(item) && !current.archived && current.session===session && current.revision===room.revision,
+    "话题或本机连接已变化，请刷新收件箱。");
+  const record=confirmed(current,room,item.id,{file:item,to:item.recipients.map(p=>p.actor),source:item.source??undefined});
+  check(record && record.turn===item.turn && record.at===item.at && record.source?.name===item.source?.name &&
+    record.recipients.every((p,i)=>p.name===item.recipients[i].name));
+  const {file}=await verifiedBytes(current,room,item,actor);
+  return previewFile(listFiles([new File([file],item.name)]).items[0]);
+}
+
+export function transferDraft(room:Topic,item:Receipt,actor:string,lines:string[],selected:Set<number>):TransferDraft {
+  receipt(item,room);
+  check(quotable(item) && item.turn<=room.revision && selected.size>0 &&
+    [...selected].every(n=>Number.isSafeInteger(n) && n>=0 && n<lines.length) &&
+    [...selected].some(n=>lines[n].trim()),"请至少选一行有文字的内容。");
+  const label=recipientLabel(room,item,actor);
+  const text="同区收件人　"+label+"\n原件 SHA-256　"+item.sha256+"\n\n"+quoteLines(item.name,lines,selected);
+  check(Array.from(text).length<=1200,"连同出处超过 1200 字，请减少所选行数。");
+  return {room:room.id,revision:room.revision,id:item.id,actor,sha256:item.sha256,text};
 }

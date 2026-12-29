@@ -3,11 +3,14 @@ import { available, titleOf, type Topic } from "./conversationClient";
 import type { Member } from "./membersClient";
 import {
   accept, confirmed, page, prepare, response, typesHint, verifiedBytes,
-  type Receipt, type Source, type TransferPage,
+  quotable, recipientLabel, transferDraft, transferLines,
+  type Receipt, type Source, type TransferDraft, type TransferPage,
 } from "./roomTransfers.ts";
+import { TransferQuote, type Excerpt } from "./TransferQuote.tsx";
 import "./styles/room-transfers.css";
 
 type Props = {
+  quote?:(draft:TransferDraft)=>string|void;
   room:Topic; bots:Member[]; request:(body?:unknown)=>Promise<unknown>;
   back:()=>void; pair?:()=>void; refresh:()=>void; blocked?:boolean; initial?:File; focus?:string;
 };
@@ -37,6 +40,7 @@ export function RoomTransfers(props:Props) {
   const serial=useRef(0);
   const scroll=useRef<HTMLDivElement>(null);
   const [data,setData]=useState<TransferPage>();
+  const [excerpt,preview]=useState<Excerpt>();
   const [choice,choose]=useState<Choice|undefined>(initial ? {file:initial} : undefined);
   const [to,choosePeople]=useState<string[]>(room.kind==="direct" ? room.people : []);
   const [expanded,expand]=useState(focus || "");
@@ -50,6 +54,14 @@ export function RoomTransfers(props:Props) {
   const allowed=data && !data.archived && !blocked && room.revision===data.revision &&
     (room.kind!=="swarm" || !!room.revision);
   const canSend=allowed && choice && to.length>0 && to.every(active) && (!source || active(source.actor));
+
+  const excerptActive=!!(excerpt && allowed && active(excerpt.actor) && props.quote);
+  useLayoutEffect(()=>{
+    if (excerpt && !excerptActive) {
+      ++serial.current;
+      preview(undefined);wait("");tell("话题或成员状态已变，请重新核对。");
+    }
+  },[excerpt,excerptActive]);
 
   function remember(id:string) {
     pendingKey(room.id,id);
@@ -68,8 +80,11 @@ export function RoomTransfers(props:Props) {
         return result;
       },valid);
     } catch (error) {
-      if (valid()) tell(error instanceof Error && /[一-龥]/.test(error.message) ? error.message :
-        "暂时未能核对文件，请刷新后重试。");
+      if (valid()) {
+        preview(undefined);
+        tell(error instanceof Error && /[一-龥]/.test(error.message) ? error.message :
+          "暂时未能核对文件，请刷新后重试。");
+      }
     } finally { if (valid()) wait(""); }
   }
 
@@ -83,6 +98,7 @@ export function RoomTransfers(props:Props) {
   }
 
   useLayoutEffect(()=>{
+    preview(undefined);
     expand(focus || "");
     if (!pending) stage(initial ? {file: initial} : undefined);
     list(undefined,focus);
@@ -157,13 +173,34 @@ export function RoomTransfers(props:Props) {
     });
   }
 
+  function readExcerpt(item:Receipt,actor:string,selected?:Set<number>) {
+    if (!data || !allowed || disabled || choice || !active(actor) || !props.quote) return;
+    void run("正在核对原件和收件人…",async (call,valid)=>{
+      const raw=await call({op:"fetch",id:item.id,actor,sha256:item.sha256});
+      const lines=await transferLines(raw,room,item,actor,data.session);
+      if (!valid()) return;
+      const current=latest.current;
+      if (current.blocked || current.room.revision!==room.revision || !current.room.people.includes(actor) ||
+          !current.bots.some(p=>p.id===actor && available(p)) || !current.quote)
+        throw new Error("话题或成员状态已变，请刷新收件箱。");
+      if (!selected) {preview({item,actor,lines});return;}
+      const reason=current.quote(transferDraft(room,item,actor,lines,selected));
+      if (reason) tell(reason);
+      else preview(undefined);
+    });
+  }
+
+  if (excerpt && excerptActive) return <TransferQuote {...excerpt}
+    room={room} busy={busy} notice={notice} take={selection=>readExcerpt(excerpt.item,excerpt.actor,selection)}
+    back={()=>{serial.current++;wait("");tell("");preview(undefined);}}/>;
+
   return <section className="room-paper room-transfers" aria-label="同区文件">
     <div className="room-trace" ref={scroll}>
       <h2 onDoubleClick={back}>同区文件</h2>
       {props.pair && <button type="button" className="org-link" disabled={!!(busy||choice||pending)}
         onClick={props.pair}>传到另一台设备</button>}
       <p className="rt-room"><bdi>{titleOf(room,bots)}</bdi></p>
-      <p>原文件只存入本机个人空间中这个话题的收件箱，不外发，不交给模型。入箱和本人取回都不代表成员已读。</p>
+      <p>原件只存入本机收件箱。入箱、预览和本人取回都不代表成员已读。选段须由你发送后才交给模型。</p>
       <div className="rt-actions">
         <label className="org-upload">{choice ? "换个文件" : "选择文件"}
           <input type="file" aria-label="选择同区文件" accept={accept} disabled={disabled || !allowed}
@@ -203,19 +240,21 @@ export function RoomTransfers(props:Props) {
       {data && <h3>本话题的收件记录</h3>}
       {data && !data.rows.length && <p>还没有同区文件。</p>}
       {data?.rows.map(item=><div className="rt-record" key={item.id}>
-        <button type="button" className="rt-title" aria-expanded={expanded===item.id}
+        <button type="button" className="rt-title" disabled={!!busy} aria-expanded={expanded===item.id}
           onClick={()=>expand(expanded===item.id ? "" : item.id)}>
           <bdi>{item.name}</bdi>
         </button>
         {expanded===item.id && <div className="rt-detail">
           <p>{when(item.at)}　{item.source ? "我从"+item.source.name+"的收件箱转交" : "我发送的文件"}</p>
           {item.recipients.map(box=><div key={box.actor} className="rt-box">
-            <span><bdi>{box.name}</bdi>　已入箱</span>
+            <span><bdi>{recipientLabel(room,item,box.actor)}</bdi>　已入箱</span>
             <p>{box.verified ? "本人首次取回并校验　"+when(box.verified) : "本人尚未确认取回"}</p>
             {!active(box.actor) ? <p>原成员暂不可用，不能取回。</p> :
               <div className="rt-actions">
                 <button type="button" disabled={!!busy || data.archived}
                   onClick={()=>download(item,box.actor)}>取回并下载</button>
+                {props.quote && quotable(item) && <button type="button" disabled={!allowed || disabled || !!choice}
+                  onClick={()=>readExcerpt(item,box.actor)}>查看并引用</button>}
                 {people.some(p=>p.id!==box.actor) && <button type="button" disabled={!allowed || disabled || !!choice}
                   onClick={()=>stage({original:item,source:{id:item.id,actor:box.actor,name:box.name}})}>同区转交</button>}
               </div>}

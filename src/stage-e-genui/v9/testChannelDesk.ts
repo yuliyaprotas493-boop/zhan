@@ -31,4 +31,8 @@ check(!validLines(null) && !validLines([projection,projection]),"缺失或重复
 check(!validLines([{...projection,source:"unknown"}]),"拒绝未知来源");
 check(!validLines([{...projection,rows:[{...line,at:"0"}]}]),"拒绝无效时间");
 check(!validLines([{...projection,rows:[{...line,label:{}}]}]),"拒绝异常状态");
+const water = {...projection,title:"旧版上下文用量",source:"context-live.json",seats:[line]};
+check(validLines([projection,water]),"会话和席位共用原始投影");
+check(!validLines([{...water,seats:[{...line,at:-1}]}]),"席位时间须为有效时间");
+check(!validLines([{...projection,seats:[line]}]),"不将其他投影充作席位");
 console.log("频道任务树、孤立项、循环、万级深链与队列分组通过。");

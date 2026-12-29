@@ -20,3 +20,7 @@
 .mv9-app .rt-box {margin:13px 0 6px; font-size:14px; padding-inline-start:12px; border-inline-start:2px solid var(--border-strong);}
 .mv9-app .rt-detail code {font-size:12px; user-select:text; white-space:normal; overflow-wrap:anywhere;}
 .mv9-app .room-transfers p[role=status] {color:var(--text-primary);}
+.mv9-app .rt-quote .rf-search {padding-bottom:4px; gap:8px;}
+.mv9-app .rt-quote>p {margin:3px 0;}
+.mv9-app .rt-quote>p[role=status] {color:var(--text-primary);}
+.mv9-app .rt-quote .rf-scroll {border-block:1px solid var(--border-hairline);}

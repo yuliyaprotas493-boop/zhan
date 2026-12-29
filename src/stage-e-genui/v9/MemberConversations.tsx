@@ -4,6 +4,7 @@ import { available } from "./conversationClient";
 import { activeReplies } from "./roomRecipients";
 import { moment } from "./OrganizationHome";
 import { MemberPreferences } from "./MemberPreferences.tsx";
+import { ReplyIncidents } from "./ReplyIncidents.tsx";
 import { MemberRoutines } from "./MemberRoutines.tsx";
 import { elapsedLabel, memberUsage } from "./RoomActivity";
 import type { MuseV9Model } from "./shellModel";
@@ -66,6 +67,7 @@ export function MemberConversations({m,id}:Props) {
     </div>
     {stats && <Contribution m={m} id={id}/>}
     {m.personalSpace && m.members && <MemberPreferences key={id} id={id} client={m.members}/>}
+    {m.personalSpace && m.org.enabled && <ReplyIncidents m={m} lead={id}/>}
     {m.personalSpace && m.members && <MemberRoutines key={"routines-"+id} id={id} client={m.members}/>}
     {!!topics.length && <>
       <h3>与你的往来 · {topics.length} 个话题</h3>

@@ -20,7 +20,7 @@ type Base = {id:string; title:string; at:number|null};
 export type Entry = Base & {state:State; owner:string; channel?:string; sender?:string; detail?:string; parent?:string|null;
   attempts?:number|null; maxAttempts?:number|null; deliveredAt?:number|null; nextAttemptAt?:number|null};
 type Line = {name:string;label:string;at:number|null;detail:string};
-export type LineGroup = {title:string;source:string;at:number|null;notice:string;note:string;rows:Line[]};
+export type LineGroup = {title:string;source:string;at:number|null;notice:string;note:string;rows:Line[];seats?:Line[]};
 export type Issue = Base & {kind:Kind; task:string|null; detail:string; parts:string[]; incomplete:boolean;
   actions:Choice[]; targets:string[]};
 export type RecordLine = Base & {kind:Kind; choice:Choice; note:string};
@@ -30,13 +30,15 @@ export type Snapshot = {
   historyCount?:number; notices:string[]; lines?:LineGroup[];
 };
 
-const projectionNames = ["orca-live.json","sessions-live.json","approvals.json","acp-live.json","crewvela-results.json"];
+const projectionNames = ["orca-live.json","sessions-live.json","approvals.json","acp-live.json","crewvela-results.json","context-live.json"];
 const label = (s:unknown)=>typeof s==="string" && s.length<=260;
 const stamp = (v:number|null)=>v===null || (Number.isSafeInteger(v) && v>0 && v<8640000000000000);
+const validRows = (rows?:Line[])=>Array.isArray(rows) && rows.length<=10000 &&
+  rows.every(r=>r && label(r.name) && label(r.label) && label(r.detail) && stamp(r.at));
 export function validLines(lines:unknown):lines is LineGroup[] {
-  return Array.isArray(lines) && lines.length<=5 && lines.every((g:LineGroup)=>g && projectionNames.includes(g.source) &&
-    label(g.title) && label(g.note) && label(g.notice) && stamp(g.at) && Array.isArray(g.rows) && g.rows.length<=10000 &&
-    g.rows.every(r=>r && label(r.name) && label(r.label) && label(r.detail) && stamp(r.at))) &&
+  return Array.isArray(lines) && lines.length<=projectionNames.length && lines.every((g:LineGroup)=>g && projectionNames.includes(g.source) &&
+    label(g.title) && label(g.note) && label(g.notice) && stamp(g.at) && validRows(g.rows) &&
+    (g.source==="context-live.json" ? validRows(g.seats) : g.seats===undefined)) &&
     new Set(lines.map(g=>g.source)).size===lines.length;
 }
 

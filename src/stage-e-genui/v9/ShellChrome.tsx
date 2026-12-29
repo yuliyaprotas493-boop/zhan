@@ -52,7 +52,7 @@ export function ShellChrome({ m }: { m: MuseV9Model }) {
     focusSearch.current = false;
   }, [m.mode]);
   const [connectKey, setConnectKey] = useState("");
-  const onlyIdeas = m.space === "decisions" && m.discussions && m.decisions.length === 0;
+  const onlyIdeas = m.space === "decisions" && m.discussions && m.decisions.length === 0 && !m.waitingForOwner && !m.org.attention?.partial;
   return (
     <>
       <header className="app-header" aria-hidden={m.isMainInert || undefined}>
@@ -62,7 +62,7 @@ export function ShellChrome({ m }: { m: MuseV9Model }) {
             {m.space === "global" && m.members ? m.personalSpace ? "个人空间" : m.projectShelf?.mode === "project" ? m.projectShelf.title : "当前项目"
               : onlyIdeas ? m.mode !== "idle" || m.topics.error ? "" : m.topics.loading ? "正在读取" : `${m.topics.items.length} 条`
               : m.space === "decisions"
-              ? `${m.pendingCount} 项待定`
+              ? m.org.attention?.partial ? m.pendingCount ? `已核对 ${m.pendingCount} 项待定` : "部分未核对" : `${m.pendingCount} 项待定`
               : m.space === "tasks"
                 ? m.personalSpace ? (m.org.todoCount ? "对话 · "+m.org.todoCount+" 项待办" : "个人空间")
                   : m.org.todoCount ? [m.tasks.length ? m.tasks.length+" 张工单" : "", m.org.todoCount+" 项待办"].filter(Boolean).join(" · ") : `${m.tasks.length} 项`

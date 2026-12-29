@@ -54,7 +54,7 @@ export class ConversationError extends Error {
   constructor(message:string, readonly denied=false, readonly uncertain=false) { super(message); }
 }
 
-export type RoomTool = "templates"|"activity"|"device"|"skills"|"marks"|"board"|"seen"|"preferences"|"transfers"|"routines"|"funding"|"context"|"sources"|"documents"|"handoffs"|"evidence"|"audit"|"replay"|"lessons";
+export type RoomTool = "templates"|"activity"|"device"|"skills"|"marks"|"board"|"seen"|"preferences"|"transfers"|"routines"|"funding"|"context"|"sources"|"documents"|"handoffs"|"evidence"|"audit"|"replay"|"lessons"|"attention"|"incidents";
 export function conversationClient(token: () => string) {
   async function read<T>(suffix:string, body?:Post|LabelUpdate|{requestId:string}|{room:string;title:string;people:string[]}|
     Pick<Department,"groupKey"|"people">|{goal:string;actor:string}):Promise<T> {

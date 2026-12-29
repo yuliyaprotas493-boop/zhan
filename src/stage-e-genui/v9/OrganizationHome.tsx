@@ -165,9 +165,9 @@ export function OrganizationHome({m}:Props) {
           onClick={() => m.enterAiBook(m.space,o.resumeDraft())}>
           <span>{o.resumeItem?.pending ? "核对未确认的消息" : o.resumeItem ? "继续编辑草稿" : "继续筹备"}</span>
           {o.resumeItem && <small className="org-resume"><bdi>{o.resumeItem.label}</bdi></small>}<Icon name="chevron" size={15}/></button>}
-        {m.pendingCount > 0 && !q && <button type="button" className="org-forward" onClick={() => {
+        {(m.pendingCount > 0 || o.attention?.partial) && !q && <button type="button" className="org-forward" onClick={() => {
           m.setSpace("decisions"); m.setMode("idle");
-        }}><span>待你决定 · {m.pendingCount}</span><Icon name="chevron" size={15}/></button>}
+        }}><span>{m.pendingCount ? "待你决定 · "+m.pendingCount+(o.attention?.partial ? "（部分未核对）" : "") : "待你决定 · 有记录未能核对"}</span><Icon name="chevron" size={15}/></button>}
         {others.length > 0 && <Rooms m={m} rows={others}/>}
         {suggest.length > 0 && <><div className="org-heading"><h3>{q ? "匹配的成员" : "BOT 成员"}</h3>
           <button type="button" onClick={() => {setCore(false);tab("BOT");}}>全部 {o.directory.bots.length} 位<Icon name="chevron" size={14}/></button></div>
