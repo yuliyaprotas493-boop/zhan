@@ -6,7 +6,9 @@ import { homedir } from "node:os";
 import { isAbsolute, join } from "node:path";
 import { createHash, randomBytes } from "node:crypto";
 
-const V9 = process.env.CONSOLE_V9_DENY_ONLY === "1";
+const bundled = new URL(".",import.meta.url).pathname.endsWith("/tools/") &&
+  existsSync(new URL("../manifest.json",import.meta.url));
+const V9 = bundled || process.env.CONSOLE_V9_DENY_ONLY === "1";
 const INBOX = process.env.CONSOLE_HOOK_INBOX || (V9 ? "" : join(homedir(), ".local/share/console/hook-inbox"));
 const AUTHORIZED = new Set(["用户", "小总", "chief", "频道负责人"]);
 const hash = text => createHash("sha256").update(text).digest("hex");
@@ -63,6 +65,19 @@ function refusal(card, binding, path) {
   if (raw === canonical(expected)) return expected;
 }
 
+// Some adapters resolve a successful void callback. For value-returning
+// clients, never convert a transport error or an unknown shape into a receipt.
+function acknowledged(value) {
+  if (value===undefined || value===true) return true;
+  if (value===null || typeof value!=="object" || Array.isArray(value) || value.error ||
+      value.data===false || value.data===null || value.success===false || value.ok===false ||
+      value.status!==undefined && (!Number.isInteger(value.status) || value.status<200 || value.status>=300)) return false;
+  const response=value.response;
+  if (response!==undefined && (response?.ok!==true || response.error || !Number.isInteger(response.status) ||
+       response.status<200 || response.status>=300)) return false;
+  return value.data===true || value.success===true || value.ok===true;
+}
+
 async function setup(ctx) {
   if (typeof ctx?.event?.subscribe !== "function") return async () => {};
   let binding;
@@ -74,12 +89,12 @@ async function setup(ctx) {
   const active = new Set();
   const controller = new AbortController();
 
-  function settle(card, decision) {
+  function settle(card, decision, uncertain=false) {
     if (V9 && scope() !== binding) return;
     const path = file("pending",card.id);
     if (V9 && readPrivate(path) !== JSON.stringify(card)) return;
     const archive = V9 ? card : {id:card.id, agent:"opencode", kind:card.kind, evidence:"live opencode v2 plugin reply"};
-    publish("done",{...archive, decision, settledAtMs:Date.now()});
+    publish("done",{...archive, decision, ...(uncertain ? {nativeUnclear:true} : {}),settledAtMs:Date.now()});
     unlinkSync(path);
   }
 
@@ -101,7 +116,7 @@ async function setup(ctx) {
         if (!reply || (V9 && reply !== "reject")) return;
         pending.delete(id);
         const result = await ctx.permission.reply({ requestID:requestId, reply });
-        if (result === false || result?.error || result?.data === false) return;
+        if (!acknowledged(result)) return;
       } else if (!V9 && card.kind === "question" && dec.kind === "answer" && ctx.session?.form?.reply) {
         pending.delete(id);
         await ctx.session.form.reply({ id: requestId,
@@ -145,7 +160,7 @@ async function setup(ctx) {
           const card = {
             id,kind,agent:"opencode",sessionId:sid,createdAtMs,expiresAtMs:createdAtMs+86400000,
             answerable:!V9 || !question,evidence:"live opencode plugin "+type,
-            toolName:question ? "question" : p.action || p.permission || "permission"
+            toolName:question ? "question" : V9 ? "permission" : p.action || p.permission || "permission"
           };
           if (V9) {
             Object.assign(card,{v9:"deny-only/v1", requestId, nonce:randomBytes(16).toString("hex")});
@@ -166,11 +181,13 @@ async function setup(ctx) {
         } else if (["permission.replied","permission.v2.replied","form.replied"].includes(type)) {
           const kind = type === "form.replied" ? "question" : "permission";
           const requestId = p.requestID || p.requestId || p.form?.id || p.id;
-          if (sid && requestId) seen.add(key(kind,sid,requestId));
+          const exact=typeof sid==="string" && !!sid && typeof requestId==="string" && !!requestId;
+          if (exact) seen.add(key(kind,sid,requestId));
           for (const [id,req] of pending) {
             if (req.card.kind !== kind || (sid && sid !== req.card.sessionId) || (requestId && requestId !== req.requestId)) continue;
             pending.delete(id);
-            settle(req.card,null);
+            // An uncorrelated client event cannot settle all matching requests.
+            settle(req.card,null,V9 && !exact);
           }
           logEvent(sid,type,"running");
         } else if (type === "session.execution.succeeded" || type === "session.idle") {

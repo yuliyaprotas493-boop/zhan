@@ -124,11 +124,14 @@ def _row(dirs, scope, name):
     decision = _read(dirs["decisions"],name)
     when = now()
     if pending is not None:
-        _require(not any(k in pending for k in ("decision","settledAtMs")))
+        _require(not any(k in pending for k in ("decision","settledAtMs","nativeUnclear")))
         _event(pending,rid)
     # OpenCode's compact acknowledgment omits original terms. Require our
     # matching decision on disk, including the original event digest and dates.
     compact = done is not None and done.get("agent")=="opencode" and "v9" not in done
+    uncertain = done is not None and done.get("nativeUnclear") is True
+    if uncertain:
+        _require(done.get("agent")=="opencode" and done.get("v9")=="deny-only/v1" and done["decision"] is None)
     if done is not None:
         _require(done["id"]==rid and type(done["settledAtMs"]) is int and 0<done["settledAtMs"]<=when)
         if compact:
@@ -136,7 +139,7 @@ def _row(dirs, scope, name):
             card = pending or dict(agent="opencode",kind=done["kind"],createdAtMs=decision["createdAtMs"],
                                   expiresAtMs=decision["expiresAtMs"])
         else:
-            card = {k:v for k,v in done.items() if k not in ("decision","settledAtMs")}
+            card = {k:v for k,v in done.items() if k not in ("decision","settledAtMs","nativeUnclear")}
             _event(card,rid)
         _require(pending is None or compact or digest(card)==digest(pending))
     else:
@@ -175,6 +178,8 @@ def _row(dirs, scope, name):
             state = "archived"
     elif done is not None:
         _require(done.get("decision") is None)
+    if uncertain:
+        state = "native"
     return dict(id=uid,agent=agent,kind=kind,state=state,createdAtMs=created,expiresAtMs=expires), source
 
 

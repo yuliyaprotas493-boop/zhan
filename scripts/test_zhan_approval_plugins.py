@@ -51,13 +51,14 @@ globalThis.setInterval=fn=>{tick=fn;return {}}
 let stamp=Date.now()-30000
 Date.now=()=>stamp
 const seen=[]
-const ask=id=>({type:"permission.asked",data:{id,sessionID:"fixture",action:"synthetic-private"}})
+const ask=id=>({type:"permission.asked",data:{id,sessionID:id.startsWith("unclear")?"ambiguous":"fixture",action:"synthetic-private"}})
 const ctx={
   event:{async *subscribe(){
     stamp-=86400000
     yield ask("expired")
     stamp+=86400000
-    for(const id of ["failure","native","mixed","invalid","tampered"]){
+    for(const id of ["failure","native","mixed","invalid","tampered","unclear1","unclear2",
+                      "negative","badHttp","null","empty","badMixed","badStatus","nullData","http","yes"]){
       stamp+=1000
       yield ask(id)
       yield ask(id)
@@ -68,6 +69,7 @@ const ctx={
     await go
     yield {type:"permission.v2.replied",data:{sessionID:"fixture",requestID:"native"}}
     yield ask("native")
+    yield {type:"permission.replied",data:{sessionID:"ambiguous"}}
     tick()
     await new Promise(resolve=>setImmediate(resolve))
     yield ask("failure")
@@ -80,6 +82,9 @@ const ctx={
   permission:{reply:async ({requestID,reply})=>{
     seen.push([requestID,reply])
     if(requestID==="failure") throw Error("simulated indeterminate response")
+    return {negative:{success:false},badHttp:{response:{ok:false,status:500}},null:null,
+            empty:{},badMixed:{success:true,response:{ok:false,status:500}},badStatus:{ok:true,status:504},
+            nullData:{data:null,success:true},http:{data:true,response:{ok:true,status:200}},yes:{data:true}}[requestID]
   }},
   session:{form:{reply:async ()=>seen.push(["unexpected","form"])}}
 }
@@ -87,7 +92,7 @@ const finished=once(process.stdin,"end")
 const stop=await plugin.setup(ctx)
 await finished
 await stop()
-assert.deepEqual(seen.sort(),[["failure","reject"],["mixed","reject"]])
+assert.deepEqual(seen.sort(),["failure","mixed","negative","badHttp","null","empty","badMixed","badStatus","nullData","http","yes"].sort().map(id=>[id,"reject"]))
 """
 
 
@@ -205,11 +210,12 @@ class LocalCallbacks(unittest.TestCase):
             try:
                 self.assertEqual(proc.stdout.readline().strip(),"ready")
                 rows = inbox.view(self.root,lambda:None)["rows"]
-                self.assertEqual(len(rows),7)
-                self.assertEqual(sum(r["state"]=="pending" for r in rows),5)
+                self.assertEqual(len(rows),18)
+                self.assertEqual(sum(r["state"]=="pending" for r in rows),16)
                 self.assertEqual(sum(r["state"]=="expired" for r in rows),1)
                 cards = {}
                 for path in (self.root/"pending").glob("*.json"):
+                    self.assertNotIn("synthetic-private",path.read_text())
                     item = json.loads(path.read_text())
                     if item["kind"]=="permission":
                         cards[item["requestId"]] = item
@@ -228,7 +234,10 @@ class LocalCallbacks(unittest.TestCase):
                         path.write_bytes(inbox.encode(data))
                 out = proc.communicate("tick",timeout=25)[0]
                 self.assertEqual((proc.returncode,out.strip()),(0,"finished"))
-                for name, state in (("native","other"),("failure","sent"),("mixed","archived"),("expired","unconfirmed")):
+                for name, state in (("native","other"),("failure","sent"),("mixed","archived"),("expired","unconfirmed"),
+                                    ("unclear1","native"),("unclear2","native"),("negative","sent"),("badHttp","sent"),
+                                    ("null","sent"),("empty","sent"),("badMixed","sent"),("yes","archived"),
+                                    ("badStatus","sent"),("nullData","sent"),("http","archived")):
                     self.assertIn((cards[name]["createdAtMs"],state),
                                   [(r["createdAtMs"],r["state"]) for r in inbox.view(self.root,lambda:None)["rows"]])
             finally:

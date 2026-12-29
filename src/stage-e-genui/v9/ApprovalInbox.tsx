@@ -8,7 +8,7 @@ const providers={
 };
 const kinds={permission:"权限申请",question:"提问",plan:"方案"};
 const labels={pending:"待你核对",native:"请在原客户端核对",expired:"已过期",
-  unconfirmed:"已到期，拒绝是否送达待核对",sent:"本机已记录拒绝，等待插件归档",archived:"插件已归档拒绝",other:"已结束，拒绝结果待核对"};
+  unconfirmed:"已到期，拒绝是否送达待核对",sent:"拒绝已写入，尚无插件归档回执",archived:"插件已归档拒绝",other:"已结束，拒绝结果待核对"};
 type Entry={id:string;agent:keyof typeof providers;kind:keyof typeof kinds;state:keyof typeof labels;
   createdAtMs:number;expiresAtMs:number};
 type Inbox={enabled:boolean;rows:Entry[];truncated:boolean;incomplete:boolean};
