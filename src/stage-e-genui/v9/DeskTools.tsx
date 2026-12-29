@@ -74,7 +74,7 @@ export function DeskTools({m,search}:Props) {
     {name:"截图涂黑",tags:"附件 照片 图片 隐私 遮挡",run:()=>write("image")},
     ...(m.personalSpace ? [{name:"浏览网页",tags:"浏览器 多标签 操作授权 只看 HTML 只读",run:()=>write("browser")},
       {name:"设备互传",tags:"跨区文件 WebRTC 配对 同网直传",run:()=>write("pair")}] : []),
-    {name:"设备与存储",tags:"资源 数据仪表盘 磁盘 内存 CPU 工作区 本机状态",run:()=>write("device")},
+    {name:"设备与存储",tags:"接入旧版 选择快照 旧工作台 数据来源 资源 数据仪表盘 磁盘 内存 CPU 工作区 本机状态",run:()=>write("device")},
   ] : [];
   const extra:Item[] = [
     {name:"全部想法与裁决",tags:"待我定 决策 压缩审批 频道审批",run:()=>go("decisions")},

@@ -9,7 +9,7 @@ from threading import Event, Lock, Thread
 from batch2_protocol import Refusal
 from .channel_desk import _at as _instant, _rows, _text
 from .dialogue_store import check, now
-from .legacy_source import LegacyInvalid, read_snapshot, source_directory
+from .legacy_source import LegacyInvalid, Selection, read_snapshot, source_directory
 
 
 # The age limit concerns the document, not a person or a request in its history.
@@ -374,6 +374,8 @@ def _row(key, doc, at, seen):
 
 
 def _fingerprint(root, name):
+    if type(root) is Selection:
+        return root.fingerprint(name)
     # Metadata is a cache invalidator only. Content timestamps above establish age.
     try:
         info = os.stat(root/name, follow_symlinks=False)
@@ -527,7 +529,7 @@ class _Watch:
         if expected is not None:
             check(expected == self.ticket, "快照目录已变化，请重新核对。")
         try:
-            info = source_directory(root).stat()
+            info = None if type(root) is Selection else source_directory(root).stat()
         except (LegacyInvalid, OSError):
             self.cancel()
             service.check()
@@ -537,7 +539,7 @@ class _Watch:
                 self._transition("root","快照目录","interrupted",now())
             return dict(readAt=now(), watching=watching, rows=[], checks=[], lines=[], search=None, history=[],
                         error="无法核对快照目录，请检查目录是否仍存在且仅限本人读取。")
-        scope = (root, info.st_dev, info.st_ino)
+        scope = (root, root.stamp) if info is None else (root, info.st_dev, info.st_ino)
         if scope != self.scope:
             self.cancel()
             check(not background and expected is None, "快照目录发生变化，请重新核对。")
@@ -552,7 +554,7 @@ class _Watch:
         try:
             same = (getattr(service.host,"personal_space",False) is True and
                     getattr(service.host.workbench,"legacy_source",None)==root and
-                    os.path.samestat(info, source_directory(root).stat()))
+                    (info is None or os.path.samestat(info, source_directory(root).stat())))
         except (LegacyInvalid, OSError):
             same = False
         if not same:
@@ -605,6 +607,8 @@ def handle(service, body):
         check(op != "start", "尚未选择本机快照目录。")
         result.update(readAt=now(), watching=False)
     else:
+        if type(root) is Selection:
+            result["selection"] = True
         # All views and the optional worker share the same reduced cache.
         with _INIT:
             if not hasattr(service,"source_watch"):

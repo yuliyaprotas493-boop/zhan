@@ -6,7 +6,7 @@ import sqlite3
 from batch2_protocol import Refusal, digest
 from verification.review_sources import digest as snapshot_digest
 from .dialogue_store import Conflict, check, now
-from .legacy_source import LegacyInvalid, read_snapshot, source_directory
+from .legacy_source import LegacyInvalid, Selection, read_snapshot, source_directory
 
 # Match channel_tasks_base. Replies are informational and do not count as decisions.
 _KINDS = ("approval", "question", "failed", "takeover", "compression", "reply")
@@ -304,6 +304,10 @@ def _authorize(host):
 
 
 def _scope(root, book):
+    # Events already include their own source, version and original terms in
+    # _issue. Updating an unrelated quota snapshot must not revive them.
+    if type(root) is Selection:
+        return digest(["channel-desk/selected/v1", book.binding])
     info = source_directory(root).stat()
     return digest(["channel-desk/v1", book.binding, info.st_dev, info.st_ino])
 

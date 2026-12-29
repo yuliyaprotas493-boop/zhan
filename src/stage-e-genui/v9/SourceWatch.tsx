@@ -114,12 +114,14 @@ function Health({data}:{data:Connected}) {
 }
 
 function Report({view,show,busy,run}:{view:Watch;show:Props["show"];busy:boolean;run:(body:Action)=>void}) {
-  if (!view.connected) return <p>尚未选择本机旧版快照目录。</p>;
+  if (!view.connected) return <p>尚未接入旧版记录。可在「设备与存储」选择快照文件。</p>;
   if (view.error) return <p role="alert">{view.error}本机保鲜已关闭。</p>;
   const row = view.rows.find(item=>item.key==="search");
   const {active,scope,intervalSec,cycles,failures,lastAt,lastOkAt,recoveredAt}=view.monitor;
   return <>
-    <p>本机核对于 {timeLabel(view.readAt)}。只读本机快照，不启动上游采集。</p>
+    <p>本机核对于 {timeLabel(view.readAt)}。{view.selection ?
+      "这批快照由你选入，只核对内容和时效。要看新数据，请重新选择文件。" :
+      "只读本机快照，不启动上游采集。"}</p>
     {show==="health" ? <>
       {view.watching && scope && <div className="sw-control">
         <button type="button" disabled={busy} onClick={()=>run(active?{op:"stop"}:{op:"start",scope})}>

@@ -285,7 +285,8 @@ export function TracePage({m,close}:BookProps) {
       <div className="room-actions"><button type="button" onClick={()=>o.setTool(undefined)}>返回</button></div>
     </div>;
   }
-  if (o.tool?.name === "device") return <RoomDevice read={o.device} sources={m.personalSpace ? o.sources : undefined} back={()=>o.setTool(undefined)}/>;
+  if (o.tool?.name === "device") return <RoomDevice read={o.device} sources={m.personalSpace ? o.sources : undefined}
+    snapshots={m.personalSpace ? o.snapshots : undefined} changed={o.refreshNow} back={()=>o.setTool(undefined)}/>;
   if (o.tool?.name === "marks") return <RoomMarks m={m} key={o.tool.actor}/>;
   if (o.tool?.name === "activity") return <RoomActivity key={o.tool.actor} bots={o.bots} actor={o.tool.actor} request={o.activity}
     timeline={m.personalSpace ? <><MemberAudit m={m} actor={o.tool.actor}/>

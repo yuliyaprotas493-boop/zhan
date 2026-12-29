@@ -286,7 +286,7 @@ def build(root, output, *, project=False):
             files[path]=read(path)
         if b"--installed-continued-project" in read("scripts/zhan_project.py"):
             for module in ("project_continuation","continued_projects","continued_worker","project_follow_up",
-                           "project_versions","project_commission","project_git","project_worktrees","learning_check","approval_inbox"):
+                           "project_versions","project_commission","project_git","project_worktrees","learning_check","approval_inbox","snapshot_selection"):
                 path="backend/stage_e/"+module+".py"
                 files[path]=read(path)
     for name in binaries:

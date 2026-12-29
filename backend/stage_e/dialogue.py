@@ -177,6 +177,9 @@ class Dialogue:
             self.wake.set()
         if watch := getattr(self, "source_watch", None):
             watch.close()
+        if hasattr(self,"_snapshot_owner"):
+            from .snapshot_selection import close
+            close(self)
         if self.routines:
             self.routines.close()
         if self.thread:
@@ -234,6 +237,12 @@ class Dialogue:
 
     def handle(self, path, body):
         self.start()
+        if path == "snapshots":
+            from .snapshot_selection import handle
+            result = handle(self, body)
+            if body is not None:
+                self.changed()
+            return result
         if path == "approvals":
             return self._approvals(body)
         if path == "incidents":

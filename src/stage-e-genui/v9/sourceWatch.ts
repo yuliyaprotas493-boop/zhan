@@ -50,7 +50,7 @@ export type Monitor = {
 export type Watch = {
   version:1;actionAllowed:false;liveDispatch:false;readAt:number;watching:boolean;
 } & ({connected:false}|{
-  connected:true;rows:SnapshotRow[];checks:Check[];lines?:ReportLine[];search:Search|null;history:Transition[];error:string;monitor:Monitor;
+  connected:true;selection?:boolean;rows:SnapshotRow[];checks:Check[];lines?:ReportLine[];search:Search|null;history:Transition[];error:string;monitor:Monitor;
 });
 
 const stamp = (n:unknown)=>Number.isSafeInteger(n) && (n as number)>0 && (n as number)<8.64e15;

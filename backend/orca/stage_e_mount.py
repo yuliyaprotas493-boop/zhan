@@ -185,7 +185,7 @@ def handle_post(handler) -> bool:
         # in base64. Preserve the lower ceiling on every other request.
         turn=getattr(handler.server,"desktop_turn",None)
         importing=(getattr(turn,"personal",False) and not u.query and
-                   (u.path==routes.PREFIX+"/project-shelf/create" or
+                   (u.path in (routes.PREFIX+"/project-shelf/create",routes.PREFIX+"/dialogue/snapshots") or
                     (getattr(turn,"info",{}).get("commission") is True and
                      u.path in (routes.PREFIX+"/project-shelf/commissions/prepare",
                                 routes.PREFIX+"/project-shelf/commissions/create")) or

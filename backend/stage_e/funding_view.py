@@ -6,7 +6,7 @@ import re
 from batch2_protocol import Refusal
 from .channel_desk import _at, _text
 from .dialogue_store import check, now
-from .legacy_source import LegacyInvalid, read_snapshot, source_directory
+from .legacy_source import LegacyInvalid, Selection, read_snapshot, source_directory
 
 _PROVIDERS = {"minimax":"MiniMax", "glm":"GLM", "opencode-go":"OpenCode Go", "qoder":"Qoder",
               "qoder-cn":"Qoder 国内版", "kimi":"Kimi", "zcode":"ZCode", "antigravity":"Antigravity"}
@@ -268,11 +268,11 @@ def handle(service, body):
     root = getattr(service.host.workbench,"legacy_source",None)
     result = dict(version=1,actionAllowed=False,connected=root is not None,readAt=now())
     if root is not None:
-        folder = source_directory(root).stat()
+        folder = None if type(root) is Selection else source_directory(root).stat()
         at = result["readAt"]
         result["quota"] = _source(root,"quota-live.json","fetched_at",_quota,at)
         result["cost"] = _source(root,"cost-live.json","generatedAt",_cost,at)
-        check(root==getattr(service.host.workbench,"legacy_source",None) and samestat(folder,source_directory(root).stat()),
+        check(root==getattr(service.host.workbench,"legacy_source",None) and (folder is None or samestat(folder,source_directory(root).stat())),
               "旧版来源已变更，请重新读取。")
     service.check()
     return result
