@@ -26,6 +26,17 @@ class Funding(TestCase):
     def view(self):
         return funding_view.handle(self.service,{})
 
+    def test_quota_source_failure_is_not_unregistered_or_zero(self):
+        self.put("quota",providers=[
+            dict(provider="minimax",ok=False,status="unavailable",lanes=[dict(remain_week_pct=0)]),
+            dict(provider="glm",ok=False,status="pending_registration"),
+            dict(provider="antigravity",ok=False,status="skipped"),
+            dict(provider="qoder",ok=False,status={"message":"PRIVATE"})])
+        rows=self.view()["quota"]["groups"][0]["rows"]
+        self.assertEqual([r["value"] for r in rows],["当前环境缺少可用的只读连接器","待登记只读凭证",
+              "已跳过，未读取额度","旧版未读到额度，请核对连接或权限"])
+        self.assertNotIn("PRIVATE",str(rows))
+
     def test_quota_windows_units_pending_and_failed_do_not_expose_raw(self):
         providers = [
             dict(provider="minimax",ok=True,endpoint="PRIVATE",lanes=[

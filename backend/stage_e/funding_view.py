@@ -111,8 +111,10 @@ def _quota(doc, at):
         seen.add(key)
         label = _PROVIDERS.get(key,"其他渠道")
         if provider.get("ok") is not True or key in pending:
-            waiting = provider.get("status")=="pending_registration"
-            rows.append(_row(label, "待登记只读凭证" if waiting else "旧版未读到额度，请核对连接或权限"))
+            status = provider.get("status")
+            message = {"pending_registration":"待登记只读凭证", "unavailable":"当前环境缺少可用的只读连接器",
+                       "skipped":"已跳过，未读取额度"}.get(status if isinstance(status,str) else None)
+            rows.append(_row(label,message or "旧版未读到额度，请核对连接或权限"))
             continue
         lanes = _list(provider.get("lanes",[]),16)
         if not lanes:

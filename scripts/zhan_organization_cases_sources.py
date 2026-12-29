@@ -8,6 +8,12 @@ from playwright.sync_api import expect
 
 def snapshots(ui):
     p=ui.p
+    def observe(response):
+        if response.status>=400:
+            tail=response.url.rsplit("/",1)[-1]
+            ui.row.setdefault("failedReads",[]).append([response.status,
+                tail if tail in {"snapshots","attention","dialogue","funding","device","sources"} else "other"])
+    p.on("response",observe)
     # Deliberately generated records, no real account data or charges.
     when="2026-12-28T11:00:00Z"
     source=dict(schema="console-attention/v1",

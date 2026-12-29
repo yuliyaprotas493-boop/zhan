@@ -299,6 +299,8 @@ def build(root, output, *, project=False):
         # Keep the pinned, opt-in asset preparation tool. The model itself,
         # network credentials and any local conversations stay outside the kit.
         files["start.py"]=read("scripts/zhan_project.py")
+        files["tools/zhan_quota_snapshot.py"]=read("scripts/zhan_quota_snapshot.py")
+        files["backend/hud/quota.py"]=read("backend/hud/quota.py")
         files["tools/zhan_feishu_reminder.py"]=read("scripts/zhan_feishu_reminder.py")
         files["tools/hook_receiver.py"]=read("backend/collector/hook_receiver.py")
         files["tools/console-approval-plugin.mjs"]=read("backend/collector/console-approval-plugin.js")
