@@ -46,7 +46,23 @@ function exportText(text:string,name="绽-文稿.txt",json=false) {
   setTimeout(() => URL.revokeObjectURL(a.href),30000);
 }
 
+function useVisiblePage(m:MuseV9Model,index:number) {
+  const slot=m.split ? m.crewSlot : null;
+  const [covered,set]=useState(false);
+  useLayoutEffect(()=>{
+    const check=()=>set(!!slot?.hasChildNodes());
+    check();
+    if (!slot) return;
+    const observer=new MutationObserver(check);
+    observer.observe(slot,{childList:true});
+    return ()=>observer.disconnect();
+  },[slot]);
+  return !covered && m.bookPage===index && !m.org.panel && !m.activeShelf && !m.profileReturn &&
+    (m.mode==="ai_book" || (m.split && m.mode==="idle"));
+}
+
 export function WritingPage({m,close}:BookProps) {
+  const visible=useVisiblePage(m,0);
   const editor = useRef<HTMLTextAreaElement>(null);
   const [reading, setReading] = useState(false);
   const [removed, remember] = useState("");
@@ -78,6 +94,7 @@ export function WritingPage({m,close}:BookProps) {
     initial={o.tool.files}/>;
   if (o.tool?.name === "image") return <RoomImage key={room.id} back={back}/>;
   if (m.personalSpace && o.tool?.name === "transfers") return <RoomTransfers key={room.id} room={room}
+    visible={visible} archived={!!o.saved?.archived} responding={!!o.saved?.jobs.some(active)} connection={o.usage?.revision}
     quote={draft=>{
       if (draft.room!==room.id || draft.revision!==o.saved?.revision || o.saved?.archived ||
           !o.saved?.people.includes(draft.actor) || !o.bots.some(b=>b.id===draft.actor))
@@ -256,11 +273,10 @@ function KeepTranscript({m,room}:{m:MuseV9Model;room:Room}) {
 }
 
 export function TracePage({m,close}:BookProps) {
+  const visible=useVisiblePage(m,2);
   const o = m.org, room = o.current;
   if (!room) return null;
   if (m.personalSpace && (o.tool?.name==="pair" || o.tool?.name==="browser")) {
-    const visible=m.bookPage===2 && !o.panel && !m.activeShelf && !m.profileReturn &&
-      (m.mode==="ai_book" || (m.split && m.mode==="idle"));
     return <div className="room-paper dt-surface">
       {o.tool.name==="browser" ? <WebViewer/> : <DeviceTransfer visible={visible}/>}
       <div className="room-actions"><button type="button" onClick={()=>o.setTool(undefined)}>返回</button></div>

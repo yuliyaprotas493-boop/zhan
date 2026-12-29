@@ -1,18 +1,9 @@
 import {useEffect,useRef,useState} from "react";
 import {DeviceLink,type Connection} from "./deviceLink";
 import {accept,typesHint} from "./roomTransfers";
+import {TransferSave,transferSize} from "./TransferSave.tsx";
 import {OfflineParcel} from "./OfflineParcel.tsx";
 import "./styles/device-transfer.css";
-
-function Save({file}:{file:File}) {
-  const [url,show]=useState("");
-  useEffect(()=>{
-    const href=URL.createObjectURL(file);
-    show(href);
-    return ()=>URL.revokeObjectURL(href);
-  },[file]);
-  return url ? <a href={url} download={file.name}>下载原件</a> : null;
-}
 
 export function DeviceTransfer({visible}:{visible:boolean}) {
   const [view,set]=useState<Connection>({phase:"ready"});
@@ -45,7 +36,7 @@ export function DeviceTransfer({visible}:{visible:boolean}) {
   },[]);
   useEffect(()=>{
     if (!visible) carry(false);
-    if (!visible && client.current) reset("已离开互传页，连接已解除。");
+    if (!visible) reset("已离开互传页，连接已解除。");
   },[visible]);
   async function run(task:(link:DeviceLink)=>void|Promise<void>) {
     if (busy || !visible) return;
@@ -82,7 +73,6 @@ export function DeviceTransfer({visible}:{visible:boolean}) {
   return <section className="device-transfer" aria-label="设备互传">
     <div className="dt-title">
       <h3>设备互传</h3>
-      {!starting && <button type="button" onClick={()=>reset()}>断开并清空</button>}
     </div>
     {view.notice && <p role="status">{view.notice}</p>}
     {starting && !busy && !invited && globalThis.crypto?.subtle &&
@@ -119,23 +109,23 @@ export function DeviceTransfer({visible}:{visible:boolean}) {
       {confirmed && <>
         <p className="dt-ready">已连接 · 同网直传</p>
         {view.incoming && <section className="dt-incoming" aria-label="收到文件申请">
-          <bdi>{view.incoming.name}</bdi>　{view.incoming.size} 字节
-          <small>SHA-256　{view.incoming.sha256}</small>
+          <bdi>{view.incoming.name}</bdi>　{transferSize(view.incoming.size)}
+          <details><summary>核对文件指纹</summary><small>SHA-256　{view.incoming.sha256}</small></details>
           {view.progress===undefined && <div className="dt-row">
             <button type="button" onClick={()=>void run(c=>c.accept(true))}>接收并校验</button>
             <button type="button" onClick={()=>void run(c=>c.accept(false))}>拒绝接收</button>
           </div>}
         </section>}
-        {view.progress!==undefined && <p role="status">已传 {view.progress} 字节</p>}
+        {view.progress!==undefined && <p role="status">已传 {transferSize(view.progress)}</p>}
         {view.received && <div>
-          <p>已收到 <bdi>{view.received.name}</bdi>　{view.received.size} 字节</p>
+          <p>已收到 <bdi>{view.received.name}</bdi>　{transferSize(view.received.size)}</p>
           <div className="dt-row">
-            <Save file={view.received}/>
+            <TransferSave file={view.received}/>
             <button type="button" onClick={()=>client.current?.forget()}>移除副本</button>
           </div>
         </div>}
         {view.sent && <details><summary>上次送达回执</summary>
-          <p><bdi>{view.sent.name}</bdi>　{view.sent.size} 字节</p><small>SHA-256　{view.sent.sha256}</small>
+          <p><bdi>{view.sent.name}</bdi>　{transferSize(view.sent.size)}</p><small>SHA-256　{view.sent.sha256}</small>
         </details>}
         {!working && <>
           <p>{typesHint} 发出前请确认内容可以分享。</p>
@@ -154,5 +144,6 @@ export function DeviceTransfer({visible}:{visible:boolean}) {
       {note && <p role="status">{note}</p>}
       {view.until && <small>{confirmed?"连接":"邀请"}在 {new Date(view.until).toLocaleTimeString("zh-CN",{hour12:false})} 前有效。离开互传页即断开，未保存的文件会清空。</small>}
     </>}
+    {!starting && <button type="button" onClick={()=>reset()}>断开并清空</button>}
   </section>;
 }

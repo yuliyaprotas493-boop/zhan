@@ -1,18 +1,18 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { available, titleOf, type Topic } from "./conversationClient";
+import { available, titleOf } from "./conversationClient";
 import type { Member } from "./membersClient";
 import {
-  accept, confirmed, page, prepare, response, typesHint, verifiedBytes,
-  quotable, recipientLabel, transferDraft, transferLines,
-  type Receipt, type Source, type TransferDraft, type TransferPage,
+  accept, confirmed, page, prepare, response, typesHint, downloadOriginal,
+  quotable, memberLabel, recipientLabel, transferAccess, transferDraft, transferLines,
+  type Receipt, type Source, type TransferDraft, type TransferPage, type TransferScope,
 } from "./roomTransfers.ts";
 import { TransferQuote, type Excerpt } from "./TransferQuote.tsx";
 import "./styles/room-transfers.css";
 
-type Props = {
+type Props = TransferScope & {
   quote?:(draft:TransferDraft)=>string|void;
-  room:Topic; bots:Member[]; request:(body?:unknown)=>Promise<unknown>;
-  back:()=>void; pair?:()=>void; refresh:()=>void; blocked?:boolean; initial?:File; focus?:string;
+  bots:Member[]; request:(body?:unknown)=>Promise<unknown>;
+  back:()=>void; pair?:()=>void; refresh:()=>void; initial?:File; focus?:string;
 };
 type Call = (fields:Record<string,unknown>)=>Promise<unknown>;
 type Choice = {file:File} | {original:Receipt;source:Source};
@@ -34,7 +34,7 @@ function pendingKey(room:string, value?:string) {
 }
 
 export function RoomTransfers(props:Props) {
-  const {room,bots,back,refresh,blocked,initial,focus}=props;
+  const {room,bots,back,refresh,blocked,initial,focus,visible,archived,responding,connection}=props;
   const latest=useRef(props);
   latest.current=props;
   const serial=useRef(0);
@@ -49,13 +49,13 @@ export function RoomTransfers(props:Props) {
   const [notice,tell]=useState("");
   const people=room.people.map(id=>bots.find(p=>p.id===id)).filter((p):p is Member=>!!p && available(p));
   const active=(actor:string)=>people.some(p=>p.id===actor);
+  const currentName=(actor:string)=>bots.find(p=>p.id===actor)?.name;
   const source=choice && "source" in choice ? choice.source : undefined;
   const disabled=!!busy || !!pending;
-  const allowed=data && !data.archived && !blocked && room.revision===data.revision &&
-    (room.kind!=="swarm" || !!room.revision);
+  const {read,send:allowed}=transferAccess(props,data);
   const canSend=allowed && choice && to.length>0 && to.every(active) && (!source || active(source.actor));
 
-  const excerptActive=!!(excerpt && allowed && active(excerpt.actor) && props.quote);
+  const excerptActive=!!(excerpt && read && !blocked && active(excerpt.actor) && props.quote);
   useLayoutEffect(()=>{
     if (excerpt && !excerptActive) {
       ++serial.current;
@@ -68,8 +68,9 @@ export function RoomTransfers(props:Props) {
     setPending(id);
   }
   async function run(label:string, work:(call:Call,valid:()=>boolean)=>Promise<void>) {
+    if (!latest.current.visible) return;
     const ticket=++serial.current;
-    const valid=()=>ticket===serial.current && latest.current.room.id===room.id;
+    const valid=()=>ticket===serial.current && latest.current.visible && latest.current.room.id===room.id;
     wait(label);
     tell("");
     try {
@@ -89,11 +90,12 @@ export function RoomTransfers(props:Props) {
   }
 
   function list(before?:number, target?:string) {
-    void run("正在核对收件箱…",async call=>{
+    void run("正在核对收件箱…",async (call,valid)=>{
       const result=page(await call({op:"list",before,focus:target}),room,before,target);
+      if (!valid()) return;
       setData(old=>({...result,rows:merge([...(result.focus?[result.focus]:[]),
         ...(before && old ? old.rows : []),...result.rows])}));
-      if (result.revision!==room.revision) refresh();
+      if (result.revision!==room.revision || result.archived!==archived || result.session!==connection) refresh();
     });
   }
 
@@ -101,9 +103,16 @@ export function RoomTransfers(props:Props) {
     preview(undefined);
     expand(focus || "");
     if (!pending) stage(initial ? {file: initial} : undefined);
-    list(undefined,focus);
-    return ()=>{ serial.current++; };
   },[room.id,focus,initial]);
+
+  // The desk keeps all book pages mounted. Never resume a prior operation on
+  // return, or discard the pending id of a send already submitted.
+  useLayoutEffect(()=>{
+    wait("");
+    if (!visible) preview(undefined);
+    else list(undefined,focus);
+    return ()=>{ ++serial.current; };
+  },[room.id,focus,initial,visible,archived,connection]);
 
   function stage(next?:Choice) {
     choose(next);
@@ -117,7 +126,7 @@ export function RoomTransfers(props:Props) {
     stage();
     expand(item.id);
     setData(old=>old && {...old,revision:Math.max(old.revision,item.turn),rows:merge([item,...old.rows])});
-    tell("已存入 "+item.recipients.map(p=>p.name).join("、")+" 的本机收件箱。");
+    tell("已存入 "+item.recipients.map(p=>recipientLabel(room,item,p.actor,currentName(p.actor))).join("、")+" 的本机收件箱。");
     refresh();
   }
 
@@ -126,21 +135,25 @@ export function RoomTransfers(props:Props) {
     void run("正在校验并投递…",async (call,valid)=>{
       const file="file" in choice ? await prepare(choice.file) : choice.original;
       if (!valid()) return;
-      if (latest.current.blocked || latest.current.room.revision!==room.revision)
-        throw new Error("话题已变化，请刷新核对收件人。");
+      const current=latest.current;
+      if (!transferAccess(current,data).send || ![...to,...(source?[source.actor]:[])].every(actor=>
+          current.room.people.includes(actor) && current.bots.some(p=>p.id===actor && available(p))))
+        throw new Error("话题、连接或成员状态已变化，请刷新核对收件人。");
       const requestId=crypto.randomUUID();
       const {people,kind,title,revision}=room;
       remember(requestId);
       const payload=source ? {source:{id:source.id,actor:source.actor,sha256:file.sha256}} : {file};
       const raw=await call({op:"send",requestId,people,kind,title,revision,session:data.session,to,...payload});
+      if (!valid()) return;
       const receipt=confirmed(raw,room,requestId,{file,to,source});
       if (receipt) saved(receipt);
     });
   }
 
   function resolve() {
-    void run("正在核对原请求…",async call=>{
+    void run("正在核对原请求…",async (call,valid)=>{
       const status=response(await call({op:"resolve",id:pending}),room);
+      if (!valid()) return;
       const found=confirmed(status,room,pending);
       setData(old=>old && {...old,session:status.session,archived:status.archived,revision:status.revision});
       if (found) saved(found);
@@ -153,14 +166,13 @@ export function RoomTransfers(props:Props) {
   }
 
   function download(item:Receipt,actor:string) {
+    if (!data || !read || disabled || !active(actor)) return;
     void run("正在取回并核对文件…",async (call,valid)=>{
-      const box={id:item.id,actor,sha256:item.sha256};
-      const {proof,file}=await verifiedBytes(await call({...box,op:"fetch"}),room,item,actor);
-      if (!valid()) return;
-      const entry=confirmed(await call({...box,op:"confirm",proof}),room,item.id,
-        {file:item,to:item.recipients.map(p=>p.actor),source:item.source ?? undefined});
-      if (!entry?.recipients.find(p=>p.actor===actor)?.verified || entry.sha256!==item.sha256)
-        throw new Error("还不能确认取回记录，请刷新后重试。");
+      const current=()=>valid() && transferAccess(latest.current,data).read &&
+        latest.current.room.people.includes(actor) && latest.current.bots.some(p=>p.id===actor && available(p));
+      const download=await downloadOriginal(call,current,room,item,actor,data.session);
+      if (!current() || !download) return;
+      const {entry,file}=download;
       setData(old=>old && {...old,rows:old.rows.map(r=>r.id===entry.id ? entry : r)});
       const url=URL.createObjectURL(file);
       try {
@@ -174,24 +186,24 @@ export function RoomTransfers(props:Props) {
   }
 
   function readExcerpt(item:Receipt,actor:string,selected?:Set<number>) {
-    if (!data || !allowed || disabled || choice || !active(actor) || !props.quote) return;
+    if (!data || !read || blocked || disabled || choice || !active(actor) || !props.quote) return;
     void run("正在核对原件和收件人…",async (call,valid)=>{
       const raw=await call({op:"fetch",id:item.id,actor,sha256:item.sha256});
       const lines=await transferLines(raw,room,item,actor,data.session);
       if (!valid()) return;
       const current=latest.current;
-      if (current.blocked || current.room.revision!==room.revision || !current.room.people.includes(actor) ||
+      if (!transferAccess(current,data).read || current.blocked || !current.room.people.includes(actor) ||
           !current.bots.some(p=>p.id===actor && available(p)) || !current.quote)
         throw new Error("话题或成员状态已变，请刷新收件箱。");
       if (!selected) {preview({item,actor,lines});return;}
-      const reason=current.quote(transferDraft(room,item,actor,lines,selected));
+      const reason=current.quote(transferDraft(room,item,actor,lines,selected,current.bots.find(p=>p.id===actor)?.name));
       if (reason) tell(reason);
       else preview(undefined);
     });
   }
 
   if (excerpt && excerptActive) return <TransferQuote {...excerpt}
-    room={room} busy={busy} notice={notice} take={selection=>readExcerpt(excerpt.item,excerpt.actor,selection)}
+    room={room} currentName={currentName(excerpt.actor)} busy={busy} notice={notice} take={selection=>readExcerpt(excerpt.item,excerpt.actor,selection)}
     back={()=>{serial.current++;wait("");tell("");preview(undefined);}}/>;
 
   return <section className="room-paper room-transfers" aria-label="同区文件">
@@ -212,21 +224,23 @@ export function RoomTransfers(props:Props) {
         </label>
         <button type="button" disabled={!!busy} onClick={()=>list(undefined,expanded || undefined)}>刷新收件箱</button>
       </div>
-      {data?.archived ? <p>恢复话题后可以继续收发。</p> :
+      {archived || data?.archived ? <p>话题已归档，请恢复后刷新收件箱。</p> :
+        data && data.session!==connection ? <p>本机连接已变化，请刷新收件箱后核对。</p> :
+        responding ? <p>成员正在回复，请等本轮结束后再送件。</p> :
         room.kind==="swarm" && !room.revision ? <p>请先建立蜂群话题。</p> :
         blocked ? <p>请先处理本话题中未完成的发言或分支。</p> :
         data && room.revision!==data.revision ? <p>话题已有变化，请刷新收件箱后核对。</p> :
         !choice && <p>{typesHint}</p>}
       {choice && <div className="rt-stage">
         <strong><bdi>{"file" in choice ? choice.file.name : choice.original.name}</bdi></strong>
-        {source && <p>由我从{source.name}的收件箱转交原件。</p>}
+        {source && <p>由我从{memberLabel(room,source.actor,source.name,currentName(source.actor))}的收件箱转交原件。</p>}
         {room.kind==="direct" ? <p>收件人　{people[0]?.name || "该成员暂不可用"}</p> :
-          <fieldset disabled={disabled}>
+          <fieldset disabled={disabled || !allowed}>
             <legend>收件成员</legend>
             {people.filter(p=>p.id!==source?.actor).map(person=><label key={person.id}>
               <input type="checkbox" checked={to.includes(person.id)}
                 onChange={e=>choosePeople(e.target.checked ? [...to,person.id] : to.filter(id=>id!==person.id))}/>
-              <bdi>{person.name}</bdi>
+              <bdi>{memberLabel(room,person.id,person.name)}</bdi>
             </label>)}
           </fieldset>}
         <p>原件可能带有照片位置或其他私密信息，请确认后再发。</p>
@@ -245,15 +259,15 @@ export function RoomTransfers(props:Props) {
           <bdi>{item.name}</bdi>
         </button>
         {expanded===item.id && <div className="rt-detail">
-          <p>{when(item.at)}　{item.source ? "我从"+item.source.name+"的收件箱转交" : "我发送的文件"}</p>
+          <p>{when(item.at)}　{item.source ? "我从"+memberLabel(room,item.source.actor,item.source.name,currentName(item.source.actor))+"的收件箱转交" : "我发送的文件"}</p>
           {item.recipients.map(box=><div key={box.actor} className="rt-box">
-            <span><bdi>{recipientLabel(room,item,box.actor)}</bdi>　已入箱</span>
+            <span><bdi>{recipientLabel(room,item,box.actor,currentName(box.actor))}</bdi>　已入箱</span>
             <p>{box.verified ? "本人首次取回并校验　"+when(box.verified) : "本人尚未确认取回"}</p>
             {!active(box.actor) ? <p>原成员暂不可用，不能取回。</p> :
               <div className="rt-actions">
-                <button type="button" disabled={!!busy || data.archived}
+                <button type="button" disabled={disabled || !read}
                   onClick={()=>download(item,box.actor)}>取回并下载</button>
-                {props.quote && quotable(item) && <button type="button" disabled={!allowed || disabled || !!choice}
+                {props.quote && quotable(item) && <button type="button" disabled={!read || !!blocked || disabled || !!choice}
                   onClick={()=>readExcerpt(item,box.actor)}>查看并引用</button>}
                 {people.some(p=>p.id!==box.actor) && <button type="button" disabled={!allowed || disabled || !!choice}
                   onClick={()=>stage({original:item,source:{id:item.id,actor:box.actor,name:box.name}})}>同区转交</button>}

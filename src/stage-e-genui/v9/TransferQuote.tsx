@@ -4,10 +4,10 @@ import {recipientLabel,transferDraft,type Receipt} from "./roomTransfers.ts";
 import "./styles/roomFiles.css";
 
 export type Excerpt = {item:Receipt; actor:string; lines:string[]};
-type Props = Excerpt & {room:Topic; busy:string; notice:string; back:()=>void; take:(selected:Set<number>)=>void};
+type Props = Excerpt & {room:Topic; currentName?:string; busy:string; notice:string; back:()=>void; take:(selected:Set<number>)=>void};
 const size=20;
 
-export function TransferQuote({item,actor,lines,room,busy,notice,back,take}:Props) {
+export function TransferQuote({item,actor,lines,room,currentName,busy,notice,back,take}:Props) {
   const [selected,select]=useState(new Set<number>());
   const [term,find]=useState("");
   const [review,reviewOnly]=useState(false);
@@ -20,14 +20,14 @@ export function TransferQuote({item,actor,lines,room,busy,notice,back,take}:Prop
   let summary="",ok=false;
   if (selected.size) {
     try {
-      const draft=transferDraft(room,item,actor,lines,selected);
+      const draft=transferDraft(room,item,actor,lines,selected,currentName);
       summary="已选 "+selected.size+" 行 · 含出处 "+Array.from(draft.text).length+" / 1200 字";
       ok=true;
     } catch (e) {summary=e instanceof Error ? e.message : "请重新选择。";}
   }
   return <section className="room-files rt-quote" aria-label="引用同区原件">
     <h2><bdi>{item.name}</bdi></h2>
-    <p>收件人　<bdi>{recipientLabel(room,item,actor)}</bdi> · 原件已核对</p>
+    <p>收件人　<bdi>{recipientLabel(room,item,actor,currentName)}</bdi> · 原件已核对</p>
     <div className="rf-bar rf-search">
       {!review && <input type="search" value={term} aria-label="查找原件内容" placeholder="查找原件内容" autoComplete="off"
         maxLength={120} onChange={e=>{find(e.target.value);turn(0);}}/>}

@@ -129,31 +129,68 @@ export async function verifiedBytes(value:unknown, room:Topic, original:Receipt,
 export type TransferDraft = { room:string; revision:number; actor:string; id:string; sha256:string; text:string };
 export const quotable = (item:Receipt) => format(item).text;
 
-export function recipientLabel(room:Topic,item:Receipt,actor:string) {
-  const box=item.recipients.find(p=>p.actor===actor);
-  check(box && room.people.includes(actor));
-  return item.recipients.some(p=>p.actor!==actor && p.name===box.name) ?
-    box.name+"（话题第 "+(room.people.indexOf(actor)+1)+" 位）" : box.name;
+export function memberLabel(room:Topic,actor:string,original:string,current?:string) {
+  const index=room.people.indexOf(actor);
+  check(index>=0 && name(original));
+  const position=room.people.length>1 ? "（话题第 "+(index+1)+" 位）" : "";
+  return original+position+(current && current!==original ? "，现名 "+current : "");
 }
 
-// Read-only fetch. Deliberately discard the download proof instead of confirming receipt.
-export async function transferLines(value:unknown,room:Topic,item:Receipt,actor:string,session:string) {
+export function recipientLabel(room:Topic,item:Receipt,actor:string,current?:string) {
+  const box=item.recipients.find(p=>p.actor===actor);
+  check(box);
+  return memberLabel(room,actor,box.name,current);
+}
+
+export type TransferScope = {room:Topic;visible:boolean;archived:boolean;responding:boolean;connection:string|undefined;blocked?:boolean};
+export function transferAccess(scope:TransferScope,data?:Pick<TransferPage,"revision"|"archived"|"session">) {
+  const read=!!(scope.visible && data && !scope.archived && !data.archived && scope.connection &&
+    scope.connection===data.session && scope.room.revision===data.revision);
+  return {read,send:read && !scope.blocked && !scope.responding && (scope.room.kind!=="swarm" || !!scope.room.revision)};
+}
+
+function currentReceipt(value:unknown,room:Topic,item:Receipt,session:string) {
   const current=response(value,room);
-  check(quotable(item) && !current.archived && current.session===session && current.revision===room.revision,
+  check(!current.archived && current.session===session && current.revision===room.revision,
     "话题或本机连接已变化，请刷新收件箱。");
   const record=confirmed(current,room,item.id,{file:item,to:item.recipients.map(p=>p.actor),source:item.source??undefined});
   check(record && record.turn===item.turn && record.at===item.at && record.source?.name===item.source?.name &&
     record.recipients.every((p,i)=>p.name===item.recipients[i].name));
-  const {file}=await verifiedBytes(current,room,item,actor);
+  return record;
+}
+
+// A tab switch may happen while fetching, hashing or confirming. A confirmation
+// already submitted can finish on the server, but can never trigger a late download.
+export async function downloadOriginal(call:(fields:Record<string,unknown>)=>Promise<unknown>,current:()=>boolean,
+    room:Topic,item:Receipt,actor:string,session:string) {
+  const box={id:item.id,actor,sha256:item.sha256};
+  if (!current()) return;
+  const raw=await call({...box,op:"fetch"});
+  if (!current()) return;
+  currentReceipt(raw,room,item,session);
+  const {proof,file}=await verifiedBytes(raw,room,item,actor);
+  if (!current()) return;
+  const confirmation=await call({...box,op:"confirm",proof});
+  if (!current()) return;
+  const entry=currentReceipt(confirmation,room,item,session);
+  check(entry.recipients.find(p=>p.actor===actor)?.verified,"还不能确认取回记录，请刷新后重试。");
+  return {entry,file};
+}
+
+// Read-only fetch. Deliberately discard the download proof instead of confirming receipt.
+export async function transferLines(value:unknown,room:Topic,item:Receipt,actor:string,session:string) {
+  check(quotable(item));
+  currentReceipt(value,room,item,session);
+  const {file}=await verifiedBytes(value,room,item,actor);
   return previewFile(listFiles([new File([file],item.name)]).items[0]);
 }
 
-export function transferDraft(room:Topic,item:Receipt,actor:string,lines:string[],selected:Set<number>):TransferDraft {
+export function transferDraft(room:Topic,item:Receipt,actor:string,lines:string[],selected:Set<number>,current?:string):TransferDraft {
   receipt(item,room);
   check(quotable(item) && item.turn<=room.revision && selected.size>0 &&
     [...selected].every(n=>Number.isSafeInteger(n) && n>=0 && n<lines.length) &&
     [...selected].some(n=>lines[n].trim()),"请至少选一行有文字的内容。");
-  const label=recipientLabel(room,item,actor);
+  const label=recipientLabel(room,item,actor,current);
   const text=quoteLines(item.name,lines,selected)+"\n\n同区收件人　"+label+"\n原件 SHA-256　"+item.sha256;
   check(Array.from(text).length<=1200,"连同出处超过 1200 字，请减少所选行数。");
   return {room:room.id,revision:room.revision,id:item.id,actor,sha256:item.sha256,text};

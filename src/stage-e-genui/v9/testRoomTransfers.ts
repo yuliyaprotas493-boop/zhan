@@ -1,5 +1,5 @@
 /** Real browser-compatible File/Blob + WebCrypto primitives. No uploads or model calls. */
-import { confirmed, page, prepare, quotable, transferDraft, transferLines, verifiedBytes, type Receipt } from "./roomTransfers.ts";
+import { confirmed, downloadOriginal, memberLabel, recipientLabel, transferAccess, page, prepare, quotable, transferDraft, transferLines, verifiedBytes, type Receipt } from "./roomTransfers.ts";
 import type { Topic } from "./conversationClient";
 
 function check(ok:boolean, why:string) {
@@ -81,3 +81,43 @@ for (const bytes of [new Uint8Array([255,255]),new TextEncoder().encode("passwor
     current,bad,"a",result.session),"即使摘要正确也不引用无效 UTF-8 或疑似凭据");
 }
 console.log("通过：原件选段、同名收件人、原行号、字节与权限变化、内容和篇幅限制。");
+
+const sole={...receipt,recipients:[recipients[0]]};
+check(memberLabel(current,"a","同名")==="同名（话题第 1 位）" &&
+  recipientLabel(current,sole,"b")==="同名（话题第 2 位）" &&
+  recipientLabel(current,sole,"b","新名字")==="同名（话题第 2 位），现名 新名字" &&
+  transferDraft(current,sole,"b",lines,new Set([0]),"新名字").text.includes("同名（话题第 2 位），现名 新名字"),
+  "勾选、单收件回执、改名后的选段均按话题原位次标识");
+const scope={room:current,visible:true,archived:false,responding:false,connection:result.session};
+check(transferAccess(scope,result).send && transferAccess(scope,result).read,"当前收件箱允许读写");
+for (const changes of [{archived:true},{visible:false},{connection:undefined},{connection:crypto.randomUUID()},
+                       {room:{...current,revision:2}}]) {
+  const state=transferAccess({...scope,...changes},result);
+  check(!state.read && !state.send,"归档、隐藏、连接或话题变化禁用收发");
+}
+check(!transferAccess({...scope,responding:true},result).send && !transferAccess({...scope,blocked:true},result).send &&
+  !transferAccess(scope,{...result,archived:true}).read,"回复过程中禁止投递，已归档回执不可读取");
+
+const confirmation={...result,receipt:{...receipt,recipients:recipients.map(r=>r.actor==="a" ? {...r,verified:5678} : r)}};
+for (const hideAt of ["fetch","confirm","never"]) {
+  let visible=true;
+  const requests:string[]=[];
+  const download=await downloadOriginal(async fields=>{
+    const op=String(fields.op);
+    requests.push(op);
+    await Promise.resolve();
+    if (op===hideAt) visible=false;
+    return op==="fetch" ? transfer : confirmation;
+  },()=>visible,current,receipt,"a",result.session);
+  check(!!download===(hideAt==="never"),"切页后不得触发下载");
+  check(requests.join(",")===(hideAt==="fetch" ? "fetch" : "fetch,confirm"),"切页后不发新的确认、不重发已提交动作");
+}
+for (const changes of [{session:crypto.randomUUID()},{archived:true},{revision:2}]) {
+  const calls:unknown[]=[];
+  await rejects(()=>downloadOriginal(async fields=>{calls.push(fields.op);return {...transfer,...changes};},
+    ()=>true,current,receipt,"a",result.session),"取回响应的会话、归档和版本也须核对");
+  check(calls.join(",")==="fetch","过期原件不提交确认");
+  await rejects(()=>downloadOriginal(async fields=>fields.op==="fetch" ? transfer : {...confirmation,...changes},
+    ()=>true,current,receipt,"a",result.session),"过期确认不能继续下载");
+}
+console.log("通过：切页停用、回复中禁投递、归档与会话变化拦截、单收件人与改名消歧。");
