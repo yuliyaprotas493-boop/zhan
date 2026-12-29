@@ -39,9 +39,9 @@ export type Profile = Member & {
 
 const base = "/api/stage-e/members";
 
-export function membersClient(token: () => string) {
+export function membersClient(token: () => string, discussionView?:string) {
   return {
-    rooms: conversationClient(token),
+    rooms: conversationClient(token,discussionView),
     async channelDesk(body?:unknown) {
       const path = "/api/stage-e/channel-desk" + (body === undefined ? "" : "/decide");
       const r = await stageERequest(path, token(), body, 15000);

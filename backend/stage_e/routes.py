@@ -10,6 +10,13 @@ from . import control, handoff
 PREFIX = "/api/stage-e"
 
 
+def current_view(headers, wb):
+    """An optional optimistic precondition, never a replacement for authorization."""
+    view = headers.get("X-Zhan-Discussion-View")
+    return view is None or (getattr(getattr(wb, "project_host", None), "personal_space", False) is True
+                            and view == wb.session)
+
+
 def is_stage_e(path: str) -> bool:
     return path == PREFIX or path.startswith(PREFIX + "/")
 

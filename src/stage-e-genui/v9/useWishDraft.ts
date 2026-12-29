@@ -28,9 +28,9 @@ function erase(slot:string) {
   try { sessionStorage.removeItem(slot); } catch { /* Browser storage may be disabled. */ }
 }
 
-async function currentKey(): Promise<DeliveryScope | null> {
+async function currentKey(discussionView?:string): Promise<DeliveryScope | null> {
   if (!globalThis.crypto?.subtle) return null;
-  const reply = await stageERequest("/api/stage-e/session/draft-key", "", undefined, 5000);
+  const reply = await stageERequest("/api/stage-e/session/draft-key", "", undefined, 5000,discussionView);
   const raw = reply.body?.key;
   if (reply.status !== 200 || typeof raw !== "string" || !/^[0-9a-f]{64}$/.test(raw)) return null;
   const bytes = Uint8Array.from(raw.match(/../g)!, b => parseInt(b, 16));
@@ -53,19 +53,19 @@ export function useWishDraft(enabled: boolean, hidden: boolean, text: string, se
   return useSealedDraft(wish,4096,enabled,hidden,text,setText).saved;
 }
 
-export function useBookDraft(enabled:boolean, text:string, restore:(state:string)=>void) {
-  return useSealedDraft(book,120000,enabled,false,text,restore);
+export function useBookDraft(enabled:boolean, text:string, restore:(state:string)=>void,discussionView?:string) {
+  return useSealedDraft(book,120000,enabled,false,text,restore,discussionView);
 }
 
 function useSealedDraft(slot:string, limit:number, enabled:boolean, hidden:boolean, text:string,
-                        setText:(state:string)=>void) {
+                        setText:(state:string)=>void,discussionView?:string) {
   const [scope, setKey] = useState<DeliveryScope | null>(null);
   const key=scope?.key;
   const [saved, setSaved] = useState("");
   // The book is one envelope containing many rooms and unknown receipts.
   // Editing a different room before opening it could replace the whole envelope.
   const [recovery,status] = useState<"ready"|"reading"|"failed">(()=>
-    slot===book && hasReloadBook() ? "reading" : "ready");
+    slot===book && (discussionView || hasReloadBook()) ? "reading" : "ready");
   const [attempt,bump] = useState(0);
   const retry = () => { status("reading"); bump(n=>n+1); };
   const pristine = useRef(true);
@@ -75,14 +75,14 @@ function useSealedDraft(slot:string, limit:number, enabled:boolean, hidden:boole
   }, [text, hidden,slot]);
 
   useLayoutEffect(() => {
-    if (!enabled) { setKey(null); return; }
+    if (!enabled) { setKey(null); if (discussionView) status("reading"); return; }
     let alive = true;
     const unavailable = () => {
-      if (alive && slot===book) status(pristine.current && hasReloadBook() ? "failed" : "ready");
+      if (alive && slot===book) status(discussionView || (pristine.current && hasReloadBook()) ? "failed" : "ready");
     };
-    void currentKey().then(async next => {
+    void currentKey(discussionView).then(async next => {
       if (!alive) return;
-      if (!next) { unavailable(); return; }
+      if (!next || (discussionView && !next.box)) { unavailable(); return; }
       let restored = "";
       if (pristine.current) {
         try { restored = await recover(next.key,slot,limit); } catch { /* A different session cannot read this draft. */ }
@@ -94,7 +94,7 @@ function useSealedDraft(slot:string, limit:number, enabled:boolean, hidden:boole
       setKey(next);
     }).catch(unavailable);
     return () => { alive = false; };
-  }, [enabled, setText, slot, limit,attempt]);
+  }, [enabled, setText, slot, limit,attempt,discussionView]);
 
   useLayoutEffect(() => {
     if (!enabled || !key) return;

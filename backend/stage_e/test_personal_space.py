@@ -8,7 +8,7 @@ from batch2_protocol import Refusal
 from .browser_launch import _eligible
 from .project_routes import dispatch
 from .routes import PREFIX
-from . import personal_space
+from . import personal_space, session_reuse
 
 
 class PersonalSpace(TestCase):
@@ -102,6 +102,32 @@ class PersonalSpace(TestCase):
         self.action("workspaces", status=403)
         with self.assertRaises((Refusal, ValueError)):
             personal_space.open_space(self.root)
+
+    def test_observed_revoke_rotates_all_local_draft_partitions_once(self):
+        wb=self.host.workbench
+        previous=self.action("workspaces")["session"]
+        def open_box():
+            key=session_reuse.issue()
+            self.addCleanup(session_reuse.revoke,key)
+            headers={"Cookie":session_reuse.COOKIE+"="+key}
+            self.assertTrue(session_reuse.draft_key(headers,wb) is not None)
+            return headers,session_reuse.delivery_box(headers,wb)
+        boxes=[open_box(),open_box()]
+        self.assertTrue(boxes[0][1] and boxes[0][1]!=boxes[1][1])
+        revoked=self.host.root.parent/"DELIBERATIONS_REVOKED"
+        revoked.touch()
+        self.assertFalse(self.action("workspaces")["deliberations"])
+        after=wb.session
+        self.assertNotEqual(after,previous)
+        self.assertEqual(self.action("workspaces")["session"],after)
+        for headers,_ in boxes:
+            self.assertIsNone(session_reuse.delivery_box(headers,wb))
+        revoked.unlink()
+        self.assertTrue(self.action("workspaces")["deliberations"])
+        self.assertEqual(self.action("workspaces")["session"],after)
+        for headers,old in boxes:
+            self.assertTrue(session_reuse.draft_key(headers,wb) is not None)
+            self.assertTrue(session_reuse.delivery_box(headers,wb)!=old)
 
     def test_existing_unrelated_directory_is_not_a_new_space(self):
         when = (self.root/"personal.json").read_bytes()

@@ -88,7 +88,8 @@ export function WorkbenchApp() {
   const [handoverObjective, setHandoverObjective] = useState("");
   const [remainingObjectives, setRemaining] = useState<string[] | undefined>();
   const [duplicateObjective, setDuplicateObjective] = useState("");
-  const members = useMemo(() => membersClient(() => token.current), []);
+  const [discussionView,setDiscussionView]=useState<string>();
+  const members = useMemo(() => membersClient(() => token.current,discussionView), [discussionView]);
   const [approved, setApproved] = useState("");
   const previous = useRef<ResolvedNode | null>(null);
   const goalRef = useRef<string | null>(null);
@@ -128,6 +129,7 @@ export function WorkbenchApp() {
     setTrialNoSigner(body?.trialNoSigner === true);
     setCanDiscuss(body?.deliberations === true);
     setPersonalSpace(body?.personalSpace === "discussion-only");
+    setDiscussionView(body?.personalSpace==="discussion-only" && typeof body.session==="string" ? body.session : undefined);
     setPrivatePaused(body?.personalSpace === "discussion-only" && body.deliberations !== true);
     setPersonalIntake(bindIntake(body?.personalIntake, scope));
     setProjectShelf(bindShelf(body?.projectShelf, body?.personalSpace === "discussion-only" && body.deliberations === true, scope));
@@ -141,7 +143,18 @@ export function WorkbenchApp() {
     // 密钥只在内存；刷新后可用同源会话 cookie 继续只读（请求不带 Authorization）。
     const l = await req("/api/stage-e/workspaces", token.current);
     if (request !== reading.current) return outdated;
+    if (l.status === null && personalSpace && !id) {
+      // A local server outage is not a logout. Keep the personal shell, hide
+      // private contents and retry only its listing, never the submitted action.
+      setView(null);
+      setPrivatePaused(true);
+      setCanDiscuss(false);
+      setConnection("unreachable");
+      setNote("工作台暂时不可达，正在重新核对权限。");
+      return {status:"unknown",message:"暂时未能核对个人空间。"};
+    }
     if (l.status !== 200) {
+      if (personalSpace) {clearWishDraft(); setGeneration(n=>n+1);}
       setView(null); applyListing(null);
       refreshTarget.current = null;
       if (l.body?.grantStopped) {
@@ -179,7 +192,7 @@ export function WorkbenchApp() {
     } else setView(null);
     setReadAt(Date.now());
     return { status: "confirmed", message: id ? "现场已打开。" : "已刷新。" };
-  }, [applyListing]);
+  }, [applyListing,personalSpace]);
 
   // 目标在发起读取时即确定。React 提交可能晚于推送，不能让上一帧的目标覆盖本次选择。
   const refresh = useCallback(async function refresh(id = refreshTarget.current): Promise<V9IntentResult> {
@@ -200,11 +213,16 @@ export function WorkbenchApp() {
     }
   }, [readWorkspace]);
 
+  const recheckPersonal=useCallback(()=>{
+    if (personalSpace && !retired && !moving.current && !inFlight.current &&
+        (connection==="connected" || connection==="unreachable")) void refresh(null);
+  },[connection,personalSpace,refresh,retired]);
+
   // The personal SSE deliberately terminates on a grant withdrawal. Check only
   // the ordinary owner listing until it grants this session access again. Never
   // reload drafts, reopen a project, or poll a retired or rejected session here.
   useEffect(() => {
-    if (!privatePaused || !personalSpace || connection!=="connected" || retired) return;
+    if (!privatePaused || !personalSpace || (connection!=="connected" && connection!=="unreachable") || retired) return;
     const check=()=>{
       if (!document.hidden && navigator.onLine && !moving.current && !inFlight.current)
         void refresh(null);
@@ -378,7 +396,7 @@ export function WorkbenchApp() {
       "此工作区已关闭。请回到发起切换的窗口，或在本机终端重新打开应用。"}
   </p></main>;
   if (useV9 || personalSpace) {
-    return <MuseV9Shell key={generation} projectShelf={connection === "connected" ? projectShelf : undefined} personalIntake={connection === "connected" ? personalIntake : undefined} personalSpace={personalSpace} development={development} discussions={canDiscuss && connection === "connected" ? discussions : undefined} members={inventorySize || development || personalSpace ? members : undefined} costScope={budget} trialNoSigner={trialNoSigner} handoverObjective={handoverObjective} reviewObjective={reviewObjective} reviewQuestions={reviewQuestions} remainingObjectives={remainingObjectives} duplicateObjective={duplicateObjective} inventorySize={inventorySize} approved={approved} facts={facts} view={view} onIntent={onIntent} onConnect={connectWithKey} onDisconnect={disconnectSession} onExitV9={personalSpace ? undefined : () => { setUseV9(false); const u = new URL(location.href); u.searchParams.set("ui", "standard"); history.replaceState(null, "", u); }} />;
+    return <MuseV9Shell key={generation} discussionView={discussionView} recheckPersonal={recheckPersonal} projectShelf={connection === "connected" ? projectShelf : undefined} personalIntake={connection === "connected" ? personalIntake : undefined} personalSpace={personalSpace} development={development} discussions={canDiscuss && connection === "connected" ? discussions : undefined} members={inventorySize || development || personalSpace ? members : undefined} costScope={budget} trialNoSigner={trialNoSigner} handoverObjective={handoverObjective} reviewObjective={reviewObjective} reviewQuestions={reviewQuestions} remainingObjectives={remainingObjectives} duplicateObjective={duplicateObjective} inventorySize={inventorySize} approved={approved} facts={facts} view={view} onIntent={onIntent} onConnect={connectWithKey} onDisconnect={disconnectSession} onExitV9={personalSpace ? undefined : () => { setUseV9(false); const u = new URL(location.href); u.searchParams.set("ui", "standard"); history.replaceState(null, "", u); }} />;
 
   }
 

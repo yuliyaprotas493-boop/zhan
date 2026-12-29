@@ -68,7 +68,7 @@ export function useMuseV9State(props: MuseV9ShellProps) {
   const split = space === "global" && wide && !!members && !!discussions && adapted.isLiveBackend;
   const [crewSlot,setCrewSlot] = useState<HTMLDivElement|null>(null);
   const org = useOrganization(adapted.isLiveBackend ? members : undefined, !!discussions,
-    mode === "ai_book" || (split && mode === "idle"),!!personalSpace);
+    mode === "ai_book" || (split && mode === "idle"),!!personalSpace,props.recheckPersonal,props.discussionView);
   useEffect(() => {
     if (personalSpace) setSpace("global");
   },[personalSpace]);

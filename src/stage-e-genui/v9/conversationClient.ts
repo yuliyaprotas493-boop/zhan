@@ -55,10 +55,11 @@ export class ConversationError extends Error {
 }
 
 export type RoomTool = "templates"|"activity"|"device"|"skills"|"marks"|"board"|"seen"|"preferences"|"transfers"|"routines"|"funding"|"context"|"sources"|"documents"|"handoffs"|"evidence"|"audit"|"replay"|"lessons"|"attention"|"incidents";
-export function conversationClient(token: () => string) {
+export function conversationClient(token: () => string, discussionView?:string) {
+  const request=(path:string,auth:string,body?:unknown,ms?:number)=>stageERequest(path,auth,body,ms,discussionView);
   async function read<T>(suffix:string, body?:Post|LabelUpdate|{requestId:string}|{room:string;title:string;people:string[]}|
     Pick<Department,"groupKey"|"people">|{goal:string;actor:string}):Promise<T> {
-    const r = await stageERequest("/api/stage-e/dialogue"+suffix, token(), body, 15000);
+    const r = await request("/api/stage-e/dialogue"+suffix, token(), body, 15000);
     if (r.status === 403 || r.status === 401)
       throw new ConversationError("当前空间的对话权限已失效。",true,!!body && "mode" in body);
     if (r.status === 409 && typeof r.body?.error === "string" && /[一-龥]/.test(r.body.error))
@@ -70,27 +71,27 @@ export function conversationClient(token: () => string) {
   }
   return {
     async search(query:string, before?:number, room?:string):Promise<Matches> {
-      const r = await stageERequest("/api/stage-e/dialogue/search",token(),{query,before,room},15000);
+      const r = await request("/api/stage-e/dialogue/search",token(),{query,before,room},15000);
       if (r.status === 200 && r.body?.version === 1 && r.body.actionAllowed === false &&
           Array.isArray(r.body.hits) && (r.body.next === null || typeof r.body.next === "number"))
         return {hits:r.body.hits,next:typeof r.body.next === "number" ? r.body.next : null};
       throw new ConversationError("暂时查不到对话记录，请重试。",r.status === 403 || r.status === 401);
     },
     async readTool(tool:RoomTool, body?:unknown) {
-      const r = await stageERequest("/api/stage-e/dialogue/"+tool,token(),body,15000);
+      const r = await request("/api/stage-e/dialogue/"+tool,token(),body,15000);
       if (r.status === 200 && r.body?.actionAllowed === false) return r.body;
       throw new ConversationError(r.status === 409 && r.body?.error && /[一-龥]/.test(r.body.error) ?
         r.body.error : "暂时无法核对记录，请刷新查看。",r.status === 403 || r.status === 401);
     },
     async connect(usage:Usage, limit:number) {
-      const r = await stageERequest("/api/stage-e/dialogue/connection",token(),
+      const r = await request("/api/stage-e/dialogue/connection",token(),
         {model:usage.available,revision:usage.revision,limit,threads:usage.threads},30000);
       if (r.status !== 200 || !r.body?.usage || r.body.actionAllowed !== false)
         throw new ConversationError("连接设置未确认，请重新核对本机模型和可用额度。",r.status === 403);
       return r.body.usage as Usage;
     },
     async resolve(post:Post) {
-      const r = await stageERequest("/api/stage-e/dialogue/resolve",token(),
+      const r = await request("/api/stage-e/dialogue/resolve",token(),
         {requestId:post.requestId, room:post.room},15000);
       if (r.status !== 200 || typeof r.body?.registered !== "boolean" || r.body.actionAllowed !== false)
         throw new ConversationError("暂时无法核对，未重发。",r.status === 403);
@@ -104,7 +105,7 @@ export function conversationClient(token: () => string) {
     view: (room:string) => read<Summary & Transcript>("/view/"+encodeURIComponent(room)),
     open: (room:string, before?:number) => read<Transcript>("/"+encodeURIComponent(room)+(before ? "/"+before : "")),
     async registered(post:Post) {
-      const r=await stageERequest("/api/stage-e/dialogue/request/"+encodeURIComponent(post.requestId),token(),undefined,6000);
+      const r=await request("/api/stage-e/dialogue/request/"+encodeURIComponent(post.requestId),token(),undefined,6000);
       const body=r.body;
       if (r.status!==200 || body?.version!==1 || body.actionAllowed!==false)
         throw new ConversationError("未能核对原请求。",r.status===401 || r.status===403);

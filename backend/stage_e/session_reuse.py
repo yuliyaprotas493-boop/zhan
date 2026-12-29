@@ -75,6 +75,14 @@ def session_valid(headers) -> bool:
         return bool(session and session.expires >= time.time())
 
 
+def forget_drafts(workspace) -> None:
+    """Keep each cookie bound to its workspace, discard the old draft generation."""
+    with _LOCK:
+        for session in _SESSIONS.values():
+            if session.workspace is not None and session.workspace() is workspace:
+                session.draft = session.delivery_box = None
+
+
 def draft_key(headers, workspace) -> str | None:
     """A separate ephemeral key for one authorized page reload. Never a login credential."""
     sid = cookie_session(headers)
@@ -84,6 +92,7 @@ def draft_key(headers, workspace) -> str | None:
             return None
         if session.workspace is None:
             session.workspace = ref(workspace)
+        if session.workspace() is workspace and session.draft is None:
             session.draft = secrets.token_hex(32)
             session.delivery_box = secrets.token_hex(16)
         return session.draft if session.workspace() is workspace else None

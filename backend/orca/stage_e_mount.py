@@ -128,6 +128,9 @@ def handle_get(handler) -> bool:
     if not _loopback(handler) or not (_token_ok(handler, q, allow_query=ev) or _cookie_ok(handler, ev, "GET")):
         _reply(handler, 403, {"error": "forbidden"})
         return True
+    if not routes.current_view(handler.headers, wb):
+        _reply(handler, 403, {"error": "discussion_changed"})
+        return True
     if ev:
         turn = getattr(handler.server, "desktop_turn", None)
         serve(handler, wb, handler.server.stage_e_hub,
@@ -155,6 +158,9 @@ def handle_get(handler) -> bool:
             _reply(handler, 200, data)
         return True
     code, payload, ctype = routes.get(wb, u.path, built, q)
+    if not routes.current_view(handler.headers, wb):
+        _reply(handler, 403, {"error": "discussion_changed"})
+        return True
     _reply(handler, code, payload, ctype)
     return True
 
@@ -194,6 +200,9 @@ def handle_post(handler) -> bool:
         _reply(handler, 400, {"error": "invalid_request"})
         return True
     wb = workbench(handler.server)
+    if not routes.current_view(handler.headers, wb):
+        _reply(handler, 403, {"error": "discussion_changed"})
+        return True
     code, payload, ctype = routes.post(wb, u.path, body)
     _reply(handler, code, payload, ctype)
     return True

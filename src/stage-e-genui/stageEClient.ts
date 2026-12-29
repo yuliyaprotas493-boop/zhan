@@ -12,12 +12,13 @@ export type StageEBody = Record<string, unknown> & {
 export type StageERes = { status: number | null; body: StageEBody | null };
 
 /** 有令牌时带 Bearer；没有令牌时不带 Authorization，让浏览器自动携带同源会话 cookie。 */
-export async function stageERequest(path: string, token: string, body?: unknown, timeoutMs = 120000): Promise<StageERes> {
+export async function stageERequest(path: string, token: string, body?: unknown, timeoutMs = 120000, discussionView?:string): Promise<StageERes> {
   const c = new AbortController();
   const t = setTimeout(() => c.abort(), timeoutMs);
   try {
     const headers: Record<string, string> = {};
     if (token) headers.Authorization = "Bearer " + token;
+    if (discussionView) headers["X-Zhan-Discussion-View"] = discussionView;
     if (body !== undefined) headers["Content-Type"] = "application/json";
     const r = await fetch(path, {
       method: body === undefined ? "GET" : "POST",

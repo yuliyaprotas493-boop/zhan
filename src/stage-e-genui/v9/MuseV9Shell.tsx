@@ -40,7 +40,9 @@ export function MuseV9Shell(props: MuseV9ShellProps) {
         : m.registeredBook ? m.mode === "ai_book" &&
           <section className="ai-book org-book" aria-label="对话空间">
             <div className="room-paper"><p role="status" className="org-hint">{m.org.error || "正在核对对话权限，暂时隐藏私人内容。"}</p>
-              <button type="button" className="org-link" onClick={m.org.refreshNow}>重新核对</button>
+              {m.org.recovery==="failed" ?
+                <button type="button" className="org-link" onClick={m.org.retryRecovery}>重试恢复草稿</button> :
+                <button type="button" className="org-link" onClick={m.org.refreshNow}>重新核对</button>}
               <button type="button" className="org-link" onClick={() => m.setMode("idle")}>返回</button></div>
           </section>
         : <AiBook m={m} />}

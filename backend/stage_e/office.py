@@ -2,6 +2,9 @@
 import json
 import os
 
+from threading import Lock
+from uuid import uuid4
+
 from batch2_protocol import Refusal
 from members.office import office, change_office
 
@@ -29,7 +32,33 @@ def bind_office(host, authority):
 def bind_discussions(host, authority, *, create):
     if authority.get("deliberations") == host.scope:
         from .deliberations import Deliberations
-        host.check_discussion_grant = _gate(host, authority, "DELIBERATIONS_REVOKED")
+        gate = _gate(host, authority, "DELIBERATIONS_REVOKED")
+        if getattr(host, "personal_space", False) is True:
+            # Rotate the public view once per observed withdrawal. A disconnected
+            # window can miss a revoke/regrant. Organization identity stays put.
+            from .session_reuse import forget_drafts
+            lock, granted = Lock(), True
+
+            def personal_grant():
+                nonlocal granted
+                with lock:
+                    try:
+                        granted = gate()
+                    except Exception:
+                        if granted:
+                            granted = False
+                            host.workbench.session = uuid4().hex
+                            forget_drafts(host.workbench)
+                            service = getattr(host, "dialogue", None)
+                            if service is not None:
+                                service.interrupted.set()
+                                if watch := getattr(service, "source_watch", None):
+                                    watch.cancel()
+                        raise
+                    return granted
+            host.check_discussion_grant = personal_grant
+        else:
+            host.check_discussion_grant = gate
         host.deliberations = Deliberations(host, create=create)
 
 

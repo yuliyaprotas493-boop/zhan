@@ -20,6 +20,8 @@ export interface MuseV9ShellProps {
   facts?: WorkbenchFacts | null;
   view?: WorkbenchView | null;
   onIntent?: (actionId: string, text?: string) => void | Promise<V9IntentResult>;
+  discussionView?:string;
+  recheckPersonal?:()=>void;
   onConnect?: (key: string) => Promise<void>;
   onDisconnect?: () => Promise<void>;
   onExitV9?: () => void;

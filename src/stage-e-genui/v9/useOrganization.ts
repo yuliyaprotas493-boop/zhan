@@ -15,11 +15,11 @@ export type BoardTab = "members"|"todos"|"memory"|"handoff";
 export type Panel = "new" | "group" | "regroup" | "swarm" | "history" | "usage" | "departments" | "overview" | BoardTab;
 type BoardWriting = {text:string;version:number;token:string};
 type TodoWriting = BoardWriting & {person:string|null;key?:string;source?:Pick<Quote,"turn"|"actor">};
-type Editor = {text?:string; quote?:Quote; page?:string; to?:string; mode?:ReplyMode; titles?:string[];
+type Editor = {submission?:{id:string;edited?:boolean}; text?:string; quote?:Quote; page?:string; to?:string; mode?:ReplyMode; titles?:string[];
   connection?:string|null; named?:string[];origin?:Post["origin"];lead?:string;
   expanded?:boolean; follow?:boolean; todo?:TodoWriting; memory?:BoardWriting};
 type FeishuDraft={group:string;actor:string;text:string};
-type Assembly = {title?:string; goal?:string; choice?:string[]};
+type Assembly = {title?:string; goal?:string; choice?:string[]; submitted?:string};
 type Invitation = {id:string; title:string; choice:string[]; source?:Topic};
 export type WritingTool = {room:string; name:"compare"|"files"|"templates"|"activity"|"learning"|"device"|"image"|"skills"|"marks"|"transfers"|"browser"|"pair";
   initial?:string; files?:File[]; actor?:string};
@@ -36,7 +36,7 @@ function combine(prior:Log|undefined, next:Log):Log {
   return {room:next.room,turns:[...all.values()].sort((a,b) => a.turn-b.turn)};
 }
 
-export function useOrganization(client:MembersClient|undefined, allowed:boolean, visible:boolean,personal=false) {
+export function useOrganization(client:MembersClient|undefined, allowed:boolean, visible:boolean,personal=false, recheck?:()=>void,discussionView?:string) {
   const [lane, setLane] = useState<Lane>("最近");
   const [panel, setPanel] = useState<Panel>();
   const [todoPerson,setTodoPerson] = useState("");
@@ -57,7 +57,11 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [outbox, setOutbox] = useState<Record<string,Post>>({});
-  const [assembly, assemble] = useState<Assembly>({});
+  const [assembly, setAssembly] = useState<Assembly>({});
+  const assemble:typeof setAssembly=patch=>setAssembly(old=>{
+    const next=typeof patch==="function" ? patch(old) : patch;
+    return next===old || !next.submitted ? next : {...next,submitted:undefined};
+  });
   const [feishuDraft,setFeishuDraft]=useState<FeishuDraft>();
   const [invitations,setInvitations] = useState<Record<string,Invitation>>({});
   const [tool, setTool] = useState<WritingTool>();
@@ -67,7 +71,7 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
     if (snapshot.version !== 1) return;
     setBooks(snapshot.books);
     setOutbox(snapshot.outbox);
-    assemble(snapshot.assembly);
+    setAssembly(snapshot.assembly);
     setInvitations(snapshot.invitations ?? {});
     const draft=snapshot.feishuDraft;
     if (draft && typeof draft.group==="string" && draft.group.length<=160 &&
@@ -77,7 +81,12 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
     if (snapshot.active) setFocus(old => old ?? snapshot.active);
   },[]);
   const [refresh, bump] = useState(0);
-  const refreshNow = () => bump(n => n+1);
+  const checkWorkspace=useRef(recheck);
+  checkWorkspace.current=recheck;
+  const refreshNow = () => {
+    if (personal && !api) checkWorkspace.current?.();
+    bump(n => n+1);
+  };
   const api = allowed ? client?.rooms : undefined;
   const seq = useRef(0);
   const saving = useRef(false);
@@ -103,18 +112,23 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
       if (sent) {
         // Reconciliation may finish after the user has edited or quoted a new message.
         const at = old[id]?.draft;
-        if (!at) return old;
+        if (at?.submission?.id!==sent.requestId) return old;
         const content = [at.titles?.map(t=>"「"+t+"」").join(" "),at.text].filter(Boolean).join("\n");
-        if (content !== sent.text || at.quote?.turn !== sent.quote?.turn ||
+        if (at.submission.edited || content !== sent.text || at.quote?.turn !== sent.quote?.turn ||
             at.quote?.actor !== sent.quote?.actor || at.origin?.room !== sent.origin?.room ||
             at.origin?.turn !== sent.origin?.turn || at.origin?.actor !== sent.origin?.actor) {
           // This is new writing in a branch whose first turn is now confirmed.
           // Keep it intact, but never send the one-time origin on the next turn.
-          if (!sent.origin || !at.origin) return old;
-          return {...old,[id]:{...old[id],draft:{...at,origin:undefined}}};
+          const origin=sent.origin && at.origin?.room===sent.origin.room &&
+            at.origin.turn===sent.origin.turn && at.origin.actor===sent.origin.actor ? undefined : at.origin;
+          return {...old,[id]:{...old[id],draft:{...at,submission:undefined,origin}}};
         }
       }
       const value = {...old[id]?.draft, ...patch};
+      if (sent) delete value.submission;
+      else if (value.submission && !patch.submission &&
+               ["text","titles","quote","origin","to","named","mode","connection","lead","follow"].some(field=>field in patch))
+        value.submission={...value.submission,edited:true};
       if (!value.quote) delete value.follow;
       // Clearing the field to rewrite a passage doesn't change which room it
       // belongs to. Only confirmation or the explicit unlink control ends it.
@@ -164,7 +178,7 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
   // routing on reload without advertising an empty message as unfinished.
   const hasRoute = Object.values(books).some(({draft:d})=>d.mode || d.to);
   const {saved:encrypted,recovery,retry,scope} = useBookDraft(confirmed,hasDraft || hasRoute || feishuDraft ?
-    JSON.stringify({version:1, books, outbox, assembly, invitations, feishuDraft, active:current && asTopic(current)}) : "",restore);
+    JSON.stringify({version:1, books, outbox, assembly, invitations, feishuDraft, active:current && asTopic(current)}) : "",restore,discussionView);
   const enabled=confirmed && recovery==="ready";
   const settle = (room:string,requestId:string) => setOutbox(old => {
     if (old[room]?.requestId!==requestId) return old;
@@ -177,6 +191,7 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
       // A dialogue request can observe withdrawal before the shell's event
       // stream does. A fast regrant must not bring back private local edits.
       clearBookDraft();
+      checkWorkspace.current?.();
       attach(undefined);
       setBooks({});
       setOutbox({});
@@ -204,10 +219,10 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
     if (post.mode!=="lookup" && previous)
       put(previous.topic,{text:"",quote:undefined,titles:undefined},post);
     const bound=post.document ?? post.lesson;
-    if (bound) attach(old=>old?.room===post.room && old.ref.seal===bound.seal ? undefined : old);
+    if (bound && previous?.draft.submission?.id===post.requestId) attach(old=>old?.room===post.room && old.ref.seal===bound.seal ? undefined : old);
     if (post.room===current?.id) setError(prev=>Object.values(phaseNote).includes(prev) ? "" : prev);
     if (pendingSwarm(post))
-      assemble(old=>old.goal===post.text && (!old.title || old.title.trim()===post.title) &&
+      setAssembly(old=>old.submitted===post.requestId && old.goal===post.text && (!old.title || old.title.trim()===post.title) &&
         (!old.choice || old.choice.join()===post.people.join()) ? {} : old);
     settle(post.room,post.requestId);
     refreshNow();
@@ -303,7 +318,7 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
   };
   const selectPending = (post:Post) => {
     if (pendingSwarm(post)) {
-      assemble(old=>old.goal ? old : {goal:post.text,choice:post.people,title:post.title});
+      setAssembly(old=>old.goal ? old : {goal:post.text,choice:post.people,title:post.title,submitted:post.requestId});
       setPanel("swarm");
     }
     else { select({...post,id:post.room}); setPanel(undefined); }
@@ -420,6 +435,10 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
       connection:mode === "note" || mode === "lookup" ? undefined : summary?.usage.revision,
       to: mode === "ask" ? to ?? leader : mode === "named" ? to ?? null : null,
       quote: quote ? {turn:quote.turn, actor:quote.actor} : null};
+    // A receipt confirms this editor's submission only. Sibling tabs may
+    // coincidentally have the same text addressed to a different person.
+    if (pendingSwarm(post)) setAssembly(old=>({...old,submitted:post.requestId}));
+    else if (mode!=="lookup") put(topic,{submission:{id:post.requestId}});
     setOutbox(old => ({...old,[id]:post}));
     try {
       const result = await delivery.send(post);
@@ -428,6 +447,7 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
       setLog(old => combine(old,result));
       settle(id,post.requestId);
       if (post.document || post.lesson) attach(undefined);
+      if (pendingSwarm(post)) setAssembly(old=>old.submitted===post.requestId ? {} : old);
       if (mode !== "lookup") put(topic,{text:"",quote:undefined,titles:undefined},post);
       return true;
     } catch(e) {
@@ -471,9 +491,10 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
       }
       if (found && post.mode !== "lookup" && previous)
         put(previous.topic,{text:"",quote:undefined,titles:undefined},post);
-      if (found && (post.document || post.lesson)) attach(old=>old?.room===post.room ? undefined : old);
+      if (found && previous?.draft.submission?.id===post.requestId && (post.document || post.lesson))
+        attach(old=>old?.room===post.room && old.ref.seal===(post.document ?? post.lesson)?.seal ? undefined : old);
       if (pendingSwarm(post) && found) {
-        assemble(old => old === assembly && old.goal === post.text && (!old.title || old.title.trim() === post.title) &&
+        setAssembly(old => old.submitted===post.requestId && old.goal === post.text && (!old.title || old.title.trim() === post.title) &&
           (!old.choice || old.choice.join() === post.people.join()) ? {} : old);
         select({...post,id:post.room});
         setPanel(undefined);

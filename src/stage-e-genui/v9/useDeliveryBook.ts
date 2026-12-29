@@ -133,7 +133,16 @@ export function useDeliveryBook(personal:boolean,scope:DeliveryScope|undefined,a
             t=await advance(scope,t,"failed");
           }
           if (t.phase==="failed") {
-            if (await api.registered(t.post)) {
+            let registered=false;
+            try { registered=await api.registered(t.post); }
+            catch(e) {
+              // An unavailable old receipt is not a new POST or a send lease.
+              // Keep checking it periodically without starving unrelated rooms.
+              if (e instanceof ConversationError && e.denied) throw e;
+              report("有旧回执暂时无法核对。稍后只查原消息，不会重发。");
+              continue;
+            }
+            if (registered) {
               await advance(scope,t,"delivered");
               ref.current.complete(t.post);
             }

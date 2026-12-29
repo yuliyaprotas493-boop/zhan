@@ -8,6 +8,7 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from orca import stage_e_mount
+from batch2_protocol import Refusal
 from . import dialogue, event_stream, personal_space, server
 from .routes import PREFIX
 from .test_dialogue import new
@@ -56,6 +57,15 @@ class PersonalEvents(TestCase):
         self.assertEqual(frame.pop("data"), "{}")
         return frame["event"],frame.get("id")
 
+    def next_update(self):
+        # An idle heartbeat may interleave with a real commit under CPU load.
+        # It carries no id and must never hide or reorder another event.
+        for _ in range(12):
+            frame=self.frame()
+            if frame!=("pulse",None):
+                return frame
+        self.fail("no event within twelve test heartbeats")
+
     def post(self, body):
         con = http.client.HTTPConnection(*self.srv.server_address, timeout=3)
         try:
@@ -75,8 +85,8 @@ class PersonalEvents(TestCase):
         original = new(text="仅限作者的话")
         self.post(original)
         # The shared discussion partition also invalidates the owner's notes.
-        self.assertEqual(self.frame(), ("notes", None))
-        kind, seen = self.frame()
+        self.assertEqual(self.next_update(), ("notes", None))
+        kind, seen = self.next_update()
         self.assertEqual((kind,seen), ("dialogue", first[:-1]+"1"))
         self.response.close()
         self.post(new())
@@ -100,10 +110,33 @@ class PersonalEvents(TestCase):
         for last in (seen[:-1]+"99", seen[:-1]+"0"*4500, seen[:-1]+"-1", "invalid"):
             self.assertIn(b"event: dialogue-sync", self.hub.resume(last)[1])
 
+    def test_late_request_from_before_regrant_cannot_post_or_read(self):
+        old = self.host.workbench.session
+        marker = self.root/"desk"/"DELIBERATIONS_REVOKED"
+        marker.touch()
+        with self.assertRaises(Refusal):
+            self.host.check_discussion_grant()
+        marker.unlink()
+        self.assertTrue(self.host.check_discussion_grant())
+        self.assertNotEqual(self.host.workbench.session, old)
+        for method in ("GET","POST"):
+            conn=http.client.HTTPConnection(*self.srv.server_address,timeout=5)
+            try:
+                conn.request(method,PREFIX+"/dialogue",json.dumps(new()) if method=="POST" else None,
+                             {"Content-Type":"application/json","Authorization":"Bearer local",
+                              "X-Zhan-Discussion-View":old})
+                response=conn.getresponse()
+                self.assertEqual(response.status,403)
+                self.assertEqual(json.load(response)["error"],"discussion_changed")
+            finally:
+                conn.close()
+        self.assertEqual(self.host.dialogue.handle("",None)["rooms"],[])
+        self.assertEqual(len(self.post(new())["turns"]),1)
+
     def test_space_revocation_does_not_release_another_hint(self):
         self.connect()
         self.assertEqual(self.frame()[0], "dialogue-sync")
         (self.root/"desk"/"REVOKED").touch()
         self.hub.dialogue_changed()
-        self.assertEqual(self.frame(), ("authorization", None))
+        self.assertEqual(self.next_update(), ("authorization", None))
         self.assertEqual(self.response.readline(),b"")

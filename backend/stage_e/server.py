@@ -82,12 +82,16 @@ def make_handler(wb: Workbench, token: str, hub: Hub):
                 return self._static(p)
             if not self._authed(q):
                 return self._send(403, {"error": "forbidden"})
+            if not routes.current_view(self.headers, wb):
+                return self._send(403, {"error": "discussion_changed"})
             if p == routes.PREFIX + "/events":
                 return serve(self, wb, hub, lambda: self._authed(q))
             try:
                 code, payload, ctype = routes.get(wb, p, (STATIC / "stage-e-genui.html").is_file())
             except KeyError:
                 return self._send(404, {"error": "workspace not found"})
+            if not routes.current_view(self.headers, wb):
+                return self._send(403, {"error": "discussion_changed"})
             return self._send(code, payload, "application/json; charset=utf-8" if ctype == "json" else ctype)
 
         def do_POST(self):
@@ -99,6 +103,8 @@ def make_handler(wb: Workbench, token: str, hub: Hub):
             body = self._body()
             if body is None:
                 return self._send(400, {"error": "invalid_request"})
+            if not routes.current_view(self.headers, wb):
+                return self._send(403, {"error": "discussion_changed"})
             code, payload, _ = routes.post(wb, p, body)
             return self._send(code, payload)
 
