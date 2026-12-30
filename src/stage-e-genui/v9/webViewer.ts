@@ -3,6 +3,31 @@ export const maxTabs=6;
 export const duration=60_000;
 export type Operator="owner"|"reader";
 export type Grant={tab:number;operator:Operator;until:number;deadline:number};
+
+// Local to one tab, with no free-text fields for a URL, anchor, title or identity.
+export const activityLimit=8;
+export const revocations={
+  withdraw:"主窗口撤回操作权",return:"已交还操作权",expire:"授权到期",blur:"窗口失焦，已撤回",
+  hidden:"窗口隐藏，已撤回",switch:"切换标签，已撤回",leave:"切换页面，已撤回",
+  replace:"重新载入，已撤回",share:"开启共读，已撤回",end:"共读结束，已撤回",
+};
+const activityLabels={...revocations,grant:"获得 60 秒操作权",up:"已上翻",down:"已下翻",
+  top:"上翻时已到页首",bottom:"下翻时已到页尾",fits:"整页已可见",failed:"未能翻页",
+  jump:"已跳到页内位置",missing:"未能定位页内位置"};
+export type ActivityKey=keyof typeof activityLabels;
+export type Activity={operator:Operator;key:ActivityKey;at:number};
+export function recent(history:Activity[],operator:Operator,key:ActivityKey,at=Date.now()):Activity[] {
+  return [{operator,key,at},...history.slice(0,activityLimit-1)];
+}
+export function describe({operator,key}:Activity) {
+  return (operator==="reader" ? "共读窗口" : "主窗口")+" · "+activityLabels[key];
+}
+export function turnResult(step:number,before:number,after:number,height:number,total:number):ActivityKey {
+  if (height<=0) return "failed";
+  if (total<=height) return "fits";
+  if (step<0) return after<before ? "up" : after<=0 ? "top" : "failed";
+  return after>before ? "down" : after+height>=total-1 ? "bottom" : "failed";
+}
 export function grant(tab:number,operator:Operator="owner"):Grant {
   return {tab,operator,until:Date.now()+duration,deadline:performance.now()+duration};
 }

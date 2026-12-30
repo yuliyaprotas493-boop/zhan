@@ -168,7 +168,7 @@ function History({m,room,actor,revision}:Props & {revision?:string} & ({room:Roo
       !data?.rows.length ? <p>{actor ? "本页没有该成员的转交记录。" : "还没有成员转交。点一条成员回复可引用并点名交给另一人。"}</p> :
       "actor" in data ? <MemberRows m={m} data={data} jump={jump}/> :
       <>
-        <p>本页已核对 {data.rows.reduce((n,row)=>n+confirmed(row),0)} 次转交。每条意见进入一位成员的本机模型并取得完整回复计一次。请原作者查看只会填入草稿，发送并核对回复后才显示已回传。</p>
+        <p>本页已核对 {data.rows.reduce((n,row)=>n+confirmed(row),0)} 次转交。每条意见进入一位成员的本机模型并取得完整回复计一次。回传先填入草稿，发送并取得原作者的完整回复后再核对。</p>
         {data.rows.map(row=><Round row={row} jump={turn=>jump(room.id,turn)} room={room}
           prepare={prepare} checking={checking} key={row.turn}/>)}
       </>}
