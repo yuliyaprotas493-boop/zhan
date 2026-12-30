@@ -1,0 +1,133 @@
+import {useEffect, useRef, useState} from "react";
+import {balances, BillError, money, readFocus, type FocusBill} from "./focusBill.ts";
+import type {Member} from "./membersClient";
+
+function labels(members:Member[]) {
+  const names=new Map<string,string>();
+  members.forEach(({id,name},i)=>{
+    if (id && name && members.filter(m=>m.id===id).length===1) {
+      const same=members.some(m=>m.id!==id && m.name===name);
+      names.set(id,same ? name+"（名册第 "+(i+1)+" 位）" : name);
+    }
+  });
+  return names;
+}
+
+function Bill({bill,members}:{bill:FocusBill;members:Member[]}) {
+  const [links,assign]=useState(new Map<number,string>());
+  const [index,pick]=useState(0);
+  const [limit,extend]=useState(20);
+  const [shown,more]=useState(12);
+  const names=labels(members);
+  const totals=balances(bill,links,new Set(names.keys()));
+  const groups=bill.groups, group=groups[index];
+  const current=links.get(index)??"";
+  const offset=Math.floor(index/100)*100;
+  function choose(i:number) {pick(i);extend(20);}
+  function link(id:string) {
+    const next=new Map(links);
+    if (!id) next.delete(index);
+    else if (names.has(id)) next.set(index,id);
+    assign(next);
+  }
+  function nextUnmatched() {
+    for (let j=1;j<=groups.length;j++) {
+      const i=(index+j)%groups.length;
+      if (!links.has(i)) return choose(i);
+    }
+  }
+  return <>
+    <p role="status">{bill.count} 行 · {groups.length} 组 · 已手工归属 {links.size} 组</p>
+    {bill.identical>0 && <p role="alert">有 {bill.identical} 行和前面的记录完全相同。已逐行计入，未自动去重，请核对原件。</p>}
+    <section aria-label="按账期与成员核对">
+      <dl>{totals.slice(0,shown).map(t=><div key={t.period+t.currency}>
+        <dt>{t.period}</dt><dd>{money(t.currency,t.amount)}</dd>
+        <dd className="funding-note">未匹配 {t.unmatched.count} 行 · {money(t.currency,t.unmatched.amount)}</dd>
+        {Array.from(t.members,([id,m])=><dd key={id} className="funding-note">
+          <bdi>{names.get(id)}</bdi> {m.count} 行 · {money(t.currency,m.amount)}
+        </dd>)}
+      </div>)}</dl>
+      {totals.length>shown && <button type="button" className="org-link"
+        onClick={()=>more(shown+12)}>继续查看账期</button>}
+      <p className="org-hint">按币种和账期分别合计。账期采用 UTC，结束时刻不计入。负数按原值冲减。</p>
+    </section>
+    <label className="statement-person">选择要核对的一组
+      <select className="org-field" value={index} onChange={e=>choose(Number(e.target.value))}>
+        {groups.slice(offset,offset+100).map((g,i)=><option key={i+offset} value={i+offset}>
+          第 {i+offset+1} 组 · 第 {g.rows[0].line} 行起 · {money(g.currency,g.amount)} · {names.get(links.get(i+offset)??"")??"未匹配"}
+        </option>)}
+      </select>
+    </label>
+    {offset>0 && <button type="button" className="org-link" onClick={()=>choose(offset-100)}>上一页分组</button>}
+    {offset+100<groups.length && <button type="button" className="org-link" onClick={()=>choose(offset+100)}>下一页分组</button>}
+    {groups.length>1 && links.size<groups.length && <button type="button" className="org-link"
+      onClick={nextUnmatched}>下一个未匹配组</button>}
+    <section aria-label="所选账单组">
+      <p><strong>第 {index+1} 组</strong>　{group.source}<br/>{group.period} · {group.rows.length} 行 · {money(group.currency,group.amount)}</p>
+      <details key={index}>
+        <summary>查看原件行号与计费</summary>
+        <dl>{group.rows.slice(0,limit).map(r=><div key={r.line}>
+          <dt>第 {r.line} 行 · {r.type}{r.correction && " · 前期更正"}</dt><dd>{money(group.currency,r.amount)}</dd>
+          <dd className="funding-note">计费区间　{r.start} 至 {r.end}</dd>
+        </div>)}</dl>
+        {group.rows.length>limit && <button type="button" className="org-link"
+          onClick={()=>extend(limit+20)}>继续查看计费行</button>}
+      </details>
+      <p className="org-hint">账户编号仅供本次区分。同一来源、开票方、账户、子账户、账期和币种才合组。缺少子账户时逐行列出。</p>
+      <p className="org-hint">请先对照原件。选择成员即将本组全部明细归给该成员，选回「未匹配」可撤销。共享费用请留在未匹配。</p>
+      <label className="statement-person">第 {index+1} 组归属
+        <select className="org-field" value={current} onChange={e=>link(e.target.value)}>
+          <option value="">未匹配</option>
+          {Array.from(names,([id,name])=><option key={id} value={id}>{name}</option>)}
+        </select>
+      </label>
+      {!names.size && <p className="org-hint">当前没有可选成员，保留全部未匹配金额。</p>}
+    </section>
+  </>;
+}
+
+export function BillReconciliation({members}:{members:Member[]}) {
+  const [open,toggle]=useState(false);
+  const [bill,show]=useState<FocusBill>();
+  const [message,tell]=useState("");
+  const field=useRef<HTMLInputElement>(null);
+  const pending=useRef<AbortController|null>(null);
+  const sequence=useRef(0);
+  useEffect(()=>()=>pending.current?.abort(),[]);
+  function clear() {
+    pending.current?.abort();pending.current=null;
+    show(undefined);tell("");
+  }
+  async function load(file:File) {
+    clear();
+    sequence.current++;
+    const job=new AbortController();
+    pending.current=job;
+    tell("正在本页核对…");
+    try {
+      const result=await readFocus(file,job.signal);
+      if (!job.signal.aborted) {show(result);tell("");}
+    } catch (e) {
+      if (!job.signal.aborted) tell(e instanceof BillError ? e.message : "无法读取这份账单，请核对原件。");
+    } finally {if (pending.current===job) pending.current=null;}
+  }
+  return <section className="funding-compare focus-bill" aria-label="核对云账单">
+    <button type="button" className="org-link" aria-expanded={open}
+      onClick={()=>{clear();toggle(!open);}}>核对云账单</button>
+    {open && <>
+      <p className="org-hint">从云服务商导出 FOCUS 1.0 费用明细，选择 UTF-8 CSV。限 12 MiB、10,000 行，请先移除凭据和私密资料。</p>
+      <p className="org-hint">只核对开票计费金额 BilledCost，不含牌价或摊销估算。手工归属仅供对账，不能证明实际扣款。</p>
+      <p className="org-hint">只在本页处理，不上传或保存。收起、更换或重读来源会清除账单与归属。</p>
+      <input hidden type="file" ref={field} accept=".csv" aria-label="选择云账单文件" onChange={e=>{
+        const file=e.currentTarget.files?.[0]; e.currentTarget.value="";
+        if (file) void load(file);
+      }}/>
+      <button type="button" className="btn-touch btn-ghost" onClick={()=>field.current?.click()}>
+        {bill ? "更换账单" : "选择 FOCUS 账单"}
+      </button>
+      {bill && <button type="button" className="org-link" onClick={clear}>移除本次账单</button>}
+      {message && <p role="status">{message}</p>}
+      {bill && <Bill key={sequence.current} bill={bill} members={members}/>}
+    </>}
+  </section>;
+}

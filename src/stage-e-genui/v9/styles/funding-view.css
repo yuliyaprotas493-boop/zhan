@@ -12,3 +12,6 @@
 .mv9-app .funding-compare .btn-touch {min-height:44px; margin-right:10px;}
 .mv9-app .statement-person {display:block; line-height:1.6; margin-top:14px;}
 .mv9-app .statement-person select {display:block; margin-top:5px; box-sizing:border-box; min-height:44px;}
+.mv9-app .focus-bill select {width:100%; min-width:0; max-width:100%; text-overflow:ellipsis;}
+.mv9-app .focus-bill summary {padding-block:10px; line-height:1.6;}
+.mv9-app .focus-bill [role=alert] {font-weight:600;}

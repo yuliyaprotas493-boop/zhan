@@ -1,5 +1,7 @@
 import {useEffect,useRef,useState} from "react";
 import {SnapshotFiles,type SnapshotControls} from "./SnapshotFiles";
+import {BillReconciliation} from "./BillReconciliation";
+import type {Member} from "./membersClient";
 import {LedgerError,parseFunding,prepareLedger,sourceInfo,stamp,type FundingRow,type Ledger,type Source} from "./fundingView";
 import "./styles/funding-view.css";
 
@@ -54,7 +56,7 @@ function Statement({ledger}:{ledger:Ledger}) {
   </>;
 }
 
-export function FundingView({read,picker,initial=false}:{initial?:boolean;read:(body?:unknown)=>Promise<unknown>;picker?:SnapshotControls}) {
+export function FundingView({read,picker,initial=false,bots=[]}:{initial?:boolean;read:(body?:unknown)=>Promise<unknown>;picker?:SnapshotControls;bots?:Member[]}) {
   const [open,expand] = useState(initial);
   const [data,show] = useState<ReturnType<typeof parseFunding>>();
   const [busy,wait] = useState(false);
@@ -88,6 +90,7 @@ export function FundingView({read,picker,initial=false}:{initial?:boolean;read:(
       onClick={()=>{expand(!open);show(undefined);compare(false);warn("");}}>额度与费用</button>
     {open && <>
       {(busy || error) && <p role="status" className="org-hint">{busy ? "正在读取本机记录…" : error}</p>}
+      {data && <BillReconciliation members={bots} key={JSON.stringify(bots.map(b=>[b.id,b.name,b.status]))}/>}
       <section aria-label="核对费用明细" className="funding-compare">
         <button type="button" className="org-link" disabled={busy} aria-expanded={comparing}
           onClick={()=>{compare(!comparing);if(comparing && (data?.ledger || error)) void load();}}>核对费用明细</button>
@@ -113,7 +116,7 @@ export function FundingView({read,picker,initial=false}:{initial?:boolean;read:(
         <Snapshot source={data.quota} label="额度快照"/>
         <p className="org-hint">本机读取时间　{stamp(data.readAt)}</p>
       </> : <>
-        <p className="org-hint">尚未读入额度或费用。请选择 quota-live.json 或 cost-live.json，不需要提供账号或密钥。</p>
+        <p className="org-hint">尚未读入旧版额度或费用。请选择 quota-live.json 或 cost-live.json，不需要提供账号或密钥。</p>
       </>)}
       {picker && <SnapshotFiles read={picker.read} changed={()=>{picker.changed();void load();}}/>}
       {data?.ledger && <p className="org-hint">更换或重读快照后需重新选择明细。</p>}

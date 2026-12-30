@@ -50,6 +50,7 @@ CASES = {
     "ownerwork": "真实本机任务从一句话交给成员办理，原生审查、用量、原稿和隔离测试用户签收",
     "approvalbreakdown": "超过可见 48 行的按线路与状态核对，原插件拒绝回执与重启",
     "freshprobe": "五段保鲜核对、导出和重新选入",
+    "bills": "在浏览器核对 FOCUS 账单并手工归属成员，分币种与冲减记账",
     "localusage": "原生办理与审查用量逐笔核对后手选导入",
     "orcalanes": "六条本机原生线路分别领取、暂停、复核、恢复及重启后核账",
     "crewresults": "从旧 CrewVela 原生对话与回执按问题和成员核对实际回答、拒绝或缺件",
@@ -217,7 +218,7 @@ class Controls:
             self.allowed.add("dialogue/audit")
         if case=="shortcuts":
             self.allowed.add("dialogue/replay")
-        if case in ("fundingcheck","freshprobe","localusage"):
+        if case in ("fundingcheck","freshprobe","localusage","bills"):
             self.allowed.update(("dialogue/snapshots","dialogue/funding","dialogue/sources","dialogue/device"))
         if case in ("snapshots","shortcuts","ownertabs"):
             self.allowed.update(("dialogue/snapshots","dialogue/funding","dialogue/sources","dialogue/device",
@@ -438,6 +439,7 @@ def exercise(args, result):
     from zhan_organization_cases_queue import queue
     from zhan_organization_cases_work import ownerwork, ownerlearn, ownercontrol
     from zhan_organization_cases_approval_breakdown import approvalbreakdown
+    from zhan_organization_cases_bill import bills
     from zhan_organization_cases_usage import localusage
     from zhan_organization_cases_freshprobe import freshprobe
     from zhan_organization_cases_orca_lanes import orcalanes
@@ -460,7 +462,7 @@ def exercise(args, result):
         inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, samewords, grantgap)
     from zhan_organization_cases_links import carry, pair, web, intake
 
-    case = {f.__name__: f for f in (freshprobe, localusage, autohandoff, ownerwork, ownerlearn, ownercontrol, approvalbreakdown, orcalanes, crewresults, localcrew, localacp, qwenacp, roundtrip, reviewrepair, queue, reviewfile, intakeflow, modelroute, ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
+    case = {f.__name__: f for f in (freshprobe, bills, localusage, autohandoff, ownerwork, ownerlearn, ownercontrol, approvalbreakdown, orcalanes, crewresults, localcrew, localacp, qwenacp, roundtrip, reviewrepair, queue, reviewfile, intakeflow, modelroute, ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
                                   branches, pending, board, receipts, feedback, journey, departments, quoting, teamwork, todos)}[args.case]
     args.app = args.app.resolve(strict=True)
     assert args.app.name == "start.py" and args.app.is_file()
