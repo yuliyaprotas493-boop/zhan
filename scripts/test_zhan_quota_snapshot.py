@@ -43,9 +43,10 @@ class OfflineQuota(TestCase):
         self.enterContext(patch.object(export,"_reader",return_value=module))
         return module
 
-    def run_cli(self, args, code):
+    def run_cli(self, args, code, tty=False):
         out = StringIO()
-        with redirect_stdout(out),redirect_stderr(out):
+        out.isatty = lambda: tty
+        with redirect_stdout(out),redirect_stderr(out),patch.object(sys,"stdin",out):
             self.assertEqual(export.main(args),code)
         self.assertNotIn("PRIVATE",out.getvalue())
         self.assertNotIn(str(self.root),out.getvalue())
@@ -64,6 +65,130 @@ class OfflineQuota(TestCase):
         doc = json.loads(raw)
         self.assertEqual([p["provider"] for p in doc["providers"]],list(providers))
         return doc,output
+
+    def manual_args(self,source="glm"):
+        return ["--read-once","--prompt-key","--provider",source,"--output",str(self.file)]
+
+    def test_manual_needs_explicit_request_one_supported_region_and_new_folder(self):
+        args = self.manual_args()
+        invalid = [args[1:],args+["--provider","kimi"],args+["--read-once"],args+["--prompt-key"],
+                   args+["--json"],args[:-2]+["--json"],args[:-2],args+["--url","https://PRIVATE"],
+                   args+["PRIVATE"],args[:-1]+[str(self.root/"fresh"/"PRIVATE.json")],
+                   args[:-1]+[str(self.root/"parent"/".."/"fresh"/"quota-live.json")]]
+        invalid.extend(self.manual_args(p) for p in ("qoder","qoder-cn","zcode","antigravity","https://PRIVATE"))
+        with patch.object(export.getpass,"getpass") as prompt,patch.object(export,"_adapter") as adapter:
+            for invalid_args in invalid:
+                self.run_cli(invalid_args,2,tty=True)
+            self.assertFalse(self.file.parent.exists())
+            self.file.parent.mkdir()
+            self.file.write_text("original")
+            self.run_cli(args,2,tty=True)
+            self.assertEqual(self.file.read_text(),"original")
+            prompt.assert_not_called()
+            adapter.assert_not_called()
+
+    def test_manual_never_accepts_pipes_visible_entry_or_session_material(self):
+        args = self.manual_args()
+        with patch.object(export.getpass,"getpass") as prompt,patch.object(export,"_adapter") as adapter:
+            self.run_cli(args,2)
+            prompt.assert_not_called()
+            for invalid in ("","PRIVATE","Bearer SOME-PRIVATE-KEY","PRIVATE\r\nX: OTHER-VALUE",
+                            "Cookie=PRIVATE-SESSION","eyJPRIVATE.header.body","PRIVATE-邮件地址@example.com"):
+                prompt.return_value = invalid
+                self.run_cli(args,2,tty=True)
+            def unsafe_tty(*args):
+                export.warnings.warn("PRIVATE",export.getpass.GetPassWarning)
+                return "PRIVATE-SHOULD-NOT-BE-USED"
+            for failure in (unsafe_tty,KeyboardInterrupt(),EOFError()):
+                prompt.side_effect = failure
+                self.assertIn("私有终端",self.run_cli(args,2,tty=True))
+            self.assertFalse(self.file.parent.exists())
+            adapter.assert_not_called()
+
+    def manual_result(self,source,response,code):
+        self.file = self.root/("result-"+str(len(list(self.root.iterdir()))))/"quota-live.json"
+        observed = []
+        def read(request,timeout):
+            observed.append((request.full_url,request.get_method(),request.data,request.get_header("Authorization"),
+                             request.headers.get("Authorization"),timeout))
+            if isinstance(response,Exception):
+                raise response
+            status,body = response
+            stream = BytesIO(body if isinstance(body,bytes) else json.dumps(body).encode())
+            stream.status = status
+            return stream
+        with (patch("urllib.request.build_opener") as builder,
+              patch.object(export.getpass,"getpass",return_value="PRIVATE-TEST-ONLY-VALUE") as prompt,
+              patch.object(export,"_reader",side_effect=AssertionError("no fallback")) as reader,
+              patch.dict(os.environ,ANTHROPIC_AUTH_TOKEN="PRIVATE-IGNORED",SSLKEYLOGFILE=str(self.root/"log"))):
+            builder.return_value.open.side_effect = read
+            self.run_cli(self.manual_args(source),code,tty=True)
+            prompt.assert_called_once()
+            self.assertIn(export._ACCESS[source][0],prompt.call_args.args[0])
+            reader.assert_not_called()
+            self.assertNotIn("dynamic_credentials",sys.modules)
+            builder.assert_called_once()
+            redirect,https = builder.call_args.args
+            with self.assertRaises(RuntimeError):
+                redirect.redirect_request(None,None,302,None,None,"https://PRIVATE")
+            self.assertTrue(https._context.check_hostname)
+            self.assertEqual(https._context.verify_mode,export.ssl.CERT_REQUIRED)
+            self.assertFalse((self.root/"log").exists())
+            builder.return_value.open.assert_called_once()
+            self.assertIsNone(builder.return_value.open.call_args.args[0].get_header("Authorization"))
+        self.assertEqual(list(self.file.parent.iterdir()),[self.file])
+        self.assertEqual(self.file.parent.stat().st_mode&0o077,0)
+        self.assertEqual(self.file.stat().st_mode&0o077,0)
+        raw = self.file.read_text()
+        for word in ("PRIVATE","Bearer","Authorization","https://","cookie","user_id"):
+            self.assertNotIn(word,raw)
+        row, = json.loads(raw)["providers"]
+        self.assertEqual(row.get("source",row["provider"]),source)
+        request, = observed
+        return row,request
+
+    def test_manual_exact_headers_and_no_environment_or_connector(self):
+        mm = {"model_remains":[dict(model_name="PRIVATE",current_interval_remaining_percent=1)]}
+        glm = {"data":{"limits":[dict(unit=6,percentage=50)]}}
+        endpoints = [
+            ("minimax","api.minimax.cn/backend/account/token_plan/remains_percent",mm,"Bearer "),
+            ("minimax-io","api.minimax.io/backend/account/token_plan/remains_percent",mm,"Bearer "),
+            ("glm","api.z.ai/api/monitor/usage/quota/limit",glm,""),
+            ("glm-cn","open.bigmodel.cn/api/monitor/usage/quota/limit",glm,""),
+            ("opencode-go","opencode.ai/inference/go/v1/usage",{"usage":{"weekly":{"percent":0}}},"Bearer "),
+            ("kimi","api.kimi.com/coding/v1/usages",{"usage":{"limit":10,"used":5}},"Bearer ")]
+        self.assertEqual(set(export._PROMPT_KEYS),{source for source,*_ in endpoints})
+        for source,path,body,prefix in endpoints:
+            with self.subTest(source=source):
+                row,request = self.manual_result(source,(200,dict(body,user_id="PRIVATE",cookie="PRIVATE")),0)
+                self.assertEqual(request,("https://"+path,"GET",None,prefix+"PRIVATE-TEST-ONLY-VALUE",None,6))
+                self.assertEqual(row["status"],"ok")
+                self.assertTrue(row["lanes"])
+
+    def test_manual_refusals_timeouts_and_errors_never_repeat_or_fall_back(self):
+        for response,status in [
+            ((200,b" "*65536+b"{}"),"read_failed"),((200,b'{"data":{},"data":{}}'),"read_failed"),
+            ((200,{"base_resp":{"status_code":1016}}),"denied"),((302,{}),"read_failed"),
+            ((200,{"model_remains":[{"current_interval_remaining_percent":5}],
+                    "info":"PRIVATE-TEST-ONLY-VALUE"}),"read_failed"),
+            ((401,{}),"denied"),((403,{}),"denied"),((429,{}),"limited"),
+            (urllib.error.HTTPError("PRIVATE",403,"PRIVATE",{},BytesIO()),"denied"),
+            (RuntimeError("PRIVATE"),"read_failed"),(urllib.error.URLError(TimeoutError()),"timeout")]:
+            row,_ = self.manual_result("minimax",response,1)
+            self.assertEqual(row,dict(provider="minimax",ok=False,status=status,lanes=[]))
+
+    def test_legacy_still_requires_connector_and_converts_unregistered_status(self):
+        module = export._adapter()
+        self.assertNotIn("dynamic_credentials",sys.modules)
+        self.proxy.mkdir()
+        (self.proxy/"dynamic_credentials.py").write_text(
+            "class DynamicCredentialError(Exception): pass\n"
+            "def add_surrogate_to_request(*args,**kwargs): raise DynamicCredentialError('PRIVATE')\n")
+        original = sys.path[:]
+        doc,_ = self.snapshot(["glm"],1)
+        self.assertEqual(sys.path,original)
+        self.assertEqual(doc["providers"][0]["status"],"pending_registration")
+        self.assertEqual(module.glm()["status"],"pending_registration")
 
     def test_default_offline_and_rejected_arguments_never_load_reader(self):
         with patch.object(export,"_reader") as reader:

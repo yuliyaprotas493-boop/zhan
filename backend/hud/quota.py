@@ -23,13 +23,21 @@ import os
 import re
 import shutil
 import subprocess
-sys.path.insert(0, os.environ.get("CONNECTOR_PROXY_BIN", "/opt/muse/skills/custom-connector-setup/bin"))
-from dynamic_credentials import (  # noqa: E402
-    DynamicCredentialError,
-    add_surrogate_to_request,
-    dynamic_credential_entry,
-    read_json_response,
-)
+
+
+class DynamicCredentialError(Exception):
+    """Keep parser-only use independent of the optional Muse connector."""
+
+
+def _connector():
+    original = sys.path[:]
+    try:
+        sys.path.insert(0, os.environ.get("CONNECTOR_PROXY_BIN", "/opt/muse/skills/custom-connector-setup/bin"))
+        import dynamic_credentials as proxy
+        return proxy
+    finally:
+        sys.path[:] = original
+
 
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/130 Safari/537.36"
 
@@ -42,7 +50,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 def _open(req):
     try:
         with urllib.request.build_opener(NoRedirect()).open(req, timeout=20) as r:
-            return r.status, read_json_response(r)
+            return r.status, _connector().read_json_response(r)
     except urllib.error.HTTPError as e:
         return e.code, e.read().decode("utf-8", "replace")[:300]
     except Exception as e:  # 网络/代理错误，不含密钥
@@ -55,7 +63,11 @@ def get_via_connector(url, connector, hosts, extra_headers=None):
     if extra_headers:
         headers.update(extra_headers)
     req = urllib.request.Request(url, headers=headers)
-    add_surrogate_to_request(req, connector, allowed_hosts=hosts)
+    proxy = _connector()
+    try:
+        proxy.add_surrogate_to_request(req, connector, allowed_hosts=hosts)
+    except proxy.DynamicCredentialError as exc:
+        raise DynamicCredentialError(str(exc)) from exc
     return _open(req)
 
 
@@ -206,7 +218,7 @@ def _qoder_parse(body):
 
 def _qoder_exchange_and_read(host, connector):
     """PAT 直读失败时：用 surrogate 换短期 job token 再读。job token 只在内存。"""
-    entry = dynamic_credential_entry(connector)
+    entry = _connector().dynamic_credential_entry(connector)
     surrogate = str(entry["surrogate"])
     payload = json.dumps({"personal_token": surrogate}).encode("utf-8")
     req = urllib.request.Request(
@@ -397,6 +409,7 @@ def antigravity():
 
 
 def main():
+    _connector()  # As before, standalone legacy reads require Muse.
     providers = []
     for name, reader in (("minimax", minimax), ("glm", glm), ("opencode-go", opencode_go),
                          ("qoder-cn", qoder_cn), ("qoder", qoder), ("zcode", zcode),

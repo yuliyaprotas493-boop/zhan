@@ -1,16 +1,31 @@
-"""Explicit one-shot legacy quota import. No scheduled work or login flow."""
+"""绽 · 一次读取本人套餐额度。默认离线，不登录、不换令牌、不自动重试。
+
+使用已登记的 Muse 连接器，可为多家各选一个地区。缺少连接器不会改用其他授权。
+也可在 Linux 私有终端明确指定 --prompt-key，隐藏输入所选平台本区套餐 API 密钥。
+只向提示中列出的官方主机读取一次。不要提供浏览器会话、Cookie 或登录令牌。
+
+  python3 -IB zhan_quota_snapshot.py --read-once --prompt-key --provider minimax --output fresh/quota-live.json
+
+手工模式限一个来源。MiniMax 国内 minimax、国际 minimax-io，GLM 国际 glm、
+国内 glm-cn，另有 opencode-go 和 kimi（Kimi Code）。只把生成的 quota-live.json
+作为本机快照导入绽。更新读数请另选新目录重新运行。
+"""
 import argparse
 from contextlib import redirect_stderr, redirect_stdout
 from datetime import datetime, timezone
 from decimal import Decimal
+import getpass
 import importlib.util
 import json
 import os
 from pathlib import Path
 import re
+import signal
+import ssl
 import sys
 import urllib.error
 import urllib.request
+import warnings
 
 _PROXY = "/opt/muse/skills/custom-connector-setup/bin"
 _READERS = {"minimax":"minimax", "glm":"glm", "opencode-go":"opencode_go",
@@ -31,6 +46,11 @@ _ACCESS = {
     "qoder": ("openapi.qoder.sh", "/api/v2/quota/usage", "custom.qoder"),
     "qoder-cn": ("openapi.qoder.com.cn", "/api/v2/quota/usage", "custom.qoder-cn"),
 }
+# Only published API key headers are allowed. The Z.ai GLM plan plugin sends
+# the unprefixed token on both hosts. No alternative header is tried on failure.
+_PROMPT_KEYS = {"minimax":"MiniMax M Plan", "minimax-io":"MiniMax M Plan",
+                "glm":"GLM Coding Plan", "glm-cn":"GLM Coding Plan",
+                "opencode-go":"OpenCode Go", "kimi":"Kimi Code"}
 _STATUS = {"pending_registration":"连接器提示此来源尚未登记",
            "unavailable":"本机 Muse 连接器或读取组件不可用",
            "read_failed":"读取失败或数据无法核对，未重试",
@@ -42,21 +62,23 @@ _STATUS = {"pending_registration":"连接器提示此来源尚未登记",
            "ok":"已读取额度"}
 
 
+def _adapter():
+    # Parsing a reply must work without importing or locating a connector.
+    path = Path(__file__).resolve().parents[1]/"backend/hud/quota.py"
+    spec = importlib.util.spec_from_file_location("_zhan_quota_reader", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def _reader():
-    # The historical module imports its connector at module load. Never search
-    # for a substitute in the work directory or a user-supplied module path.
+    # Never substitute a connector from the work directory or a user path.
     if (os.environ.get("CONNECTOR_PROXY_BIN", _PROXY) != _PROXY or
             not (Path(_PROXY)/"dynamic_credentials.py").is_file() or
             "dynamic_credentials" in sys.modules):
         return None
-    path = Path(__file__).resolve().parents[1]/"backend/hud/quota.py"
-    spec = importlib.util.spec_from_file_location("_zhan_quota_reader", path)
-    module = importlib.util.module_from_spec(spec)
-    original = sys.path[:]
-    try:
-        spec.loader.exec_module(module)
-    finally:
-        sys.path[:] = original
+    module = _adapter()
+    module._connector()
     return module
 
 
@@ -287,14 +309,57 @@ def _unique(pairs):
     return obj
 
 
-def _open(module, url, request):
+class _PromptError(Exception):
+    pass
+
+
+def _prompted_request(source):
+    if source not in _PROMPT_KEYS or not sys.stdin.isatty() or not sys.stderr.isatty():
+        raise _PromptError
+    host, path, _ = _ACCESS[source]
+    with warnings.catch_warnings():
+        # getpass otherwise falls back to visible stdin when termios fails.
+        warnings.simplefilter("error",getpass.GetPassWarning)
+        key = getpass.getpass(f"仅向 {host} 读取一次。请输入本人获准使用的 {_PROMPT_KEYS[source]} 套餐 API 密钥（隐藏输入） ")
+    if not re.fullmatch(r"[A-Za-z0-9_.~+/-]{16,1024}={0,2}",key) or key.count(".")>1:
+        raise _PromptError
+    header = key if source in ("glm","glm-cn") else "Bearer "+key
+    request = urllib.request.Request("https://"+host+path,headers={"Accept":"application/json"},method="GET")
+    request.add_unredirected_header("Authorization",header)
+    return request
+
+
+def _manual_read(module,url,request):
+    def expire(*_):
+        raise TimeoutError
+    # Linux CLI only. The UI has a separate subprocess deadline and cannot
+    # request this mode. Keep system proxy policy and certificate validation,
+    # but never enable TLS session-key logging through the environment.
+    previous = signal.signal(signal.SIGALRM,expire)
+    try:
+        signal.alarm(8)
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        context.load_default_certs()
+        result = _open(module,url,request,urllib.request.HTTPSHandler(context=context))
+        # Never offer an echoed key to a provider parser, even in a plausible
+        # model label or other normally safe field.
+        if request.get_header("Authorization").removeprefix("Bearer ") in json.dumps(result):
+            raise ValueError
+        return result
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM,previous)
+        request.remove_header("Authorization")
+
+
+def _open(module, url, request, *handlers):
     # Keep the Muse transport (including its system proxy) and never follow
     # redirects. Inspect the final request *after* the connector prepared it.
     if (request.full_url!=url or request.get_method()!="GET" or request.data is not None or
             request.get_header("Host",request.host)!=request.host):
         raise ValueError
     try:
-        with urllib.request.build_opener(module.NoRedirect()).open(request,timeout=6) as response:
+        with urllib.request.build_opener(module.NoRedirect(),*handlers).open(request,timeout=6) as response:
             if response.status!=200:
                 return response.status,None
             raw = response.read(65537)
@@ -306,7 +371,7 @@ def _open(module, url, request):
         return e.code,None
 
 
-def _one(module, source):
+def _one(module, source, *, manual=None):
     if source=="zcode":
         return "unsupported", []
     if source not in _ACCESS:
@@ -324,7 +389,7 @@ def _one(module, source):
         if attempted:
             raise ValueError
         attempted = True
-        status, body = original(url,connector,[host])
+        status, body = original(url,connector,[host]) if manual is None else reply
         # Stop before the old code can try another URL or exchange a token.
         if status!=200:
             failure = {401:"denied",403:"denied",429:"limited"}.get(status,failure)
@@ -337,9 +402,19 @@ def _one(module, source):
         payload, extras = _payload(provider,body)
         return status,payload
 
-    module._open = lambda req: _open(module,url,req)
+    def via_proxy(req):
+        if manual is not None:
+            raise ValueError
+        return _open(module,url,req)
+
+    module._open = via_proxy
     module.get_via_connector = once
     try:
+        if manual is not None:
+            if source not in _PROMPT_KEYS:
+                raise ValueError
+            # End credential use before the old provider code sees the reply.
+            reply = _manual_read(module,url,manual)
         row = getattr(module,_READERS[provider])()
         if row.get("status")=="pending_registration" and failure=="read_failed":
             return "pending_registration", []
@@ -358,17 +433,20 @@ def _one(module, source):
         module.get_via_connector, module._open = original, original_open
 
 
-def _snapshot(providers):
+def _snapshot(providers, *, manual=None):
     at = datetime.now(timezone.utc).isoformat()
     rows, pending = [], {}
     with open(os.devnull,"w") as sink, redirect_stdout(sink), redirect_stderr(sink):
         try:
-            module = _reader() if any(p in _ACCESS for p in providers) else None
+            if manual is not None:
+                module = _adapter()
+            else:
+                module = _reader() if any(p in _ACCESS for p in providers) else None
         except (Exception,SystemExit):
             module = None
         for source in providers:
             provider = _REGIONS.get(source,source)
-            status, lanes = _one(module,source)
+            status, lanes = _one(module,source,manual=manual)
             rows.append(dict(provider=provider,ok=status=="ok",status=status,lanes=lanes,
                              **({"source":source} if source!=provider else {})))
             if status!="ok":
@@ -383,8 +461,9 @@ class _Parser(argparse.ArgumentParser):
 
 def main(argv=None):
     parser = _Parser(prog="zhan_quota_snapshot.py",allow_abbrev=False,
-                     description="默认离线。仅用已有系统 Muse 连接器，每个指定来源最多一次只读 GET，不登录、不换取令牌。")
-    parser.add_argument("--read-once",action="store_true",help="明确请求本次读取，任何失败都不自动重试")
+                     description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--prompt-key",action="count",default=0,help="单平台私有终端模式，参数里不要写密钥")
+    parser.add_argument("--read-once",action="count",default=0,help="明确请求本次读取，任何失败都不自动重试")
     parser.add_argument("--provider",action="append",choices=[*_ACCESS,"zcode","antigravity"],help="同一品牌一次限一区。ZCode 和 Antigravity 不发起请求")
     parser.add_argument("--output",action="append",help="新目录中的 quota-live.json，上级须已存在")
     parser.add_argument("--json",action="store_true",help="仅向本机进程输出单个来源的脱敏 JSON，不建文件")
@@ -394,7 +473,9 @@ def main(argv=None):
         return 0
     try:
         opt = parser.parse_args(args)
-        if (not opt.read_once or not opt.provider or len({_REGIONS.get(p,p) for p in opt.provider})!=len(opt.provider)
+        if (opt.read_once!=1 or not opt.provider or opt.prompt_key>1
+                or opt.prompt_key and (opt.json or len(opt.provider)!=1 or opt.provider[0] not in _PROMPT_KEYS)
+                or len({_REGIONS.get(p,p) for p in opt.provider})!=len(opt.provider)
                 or ((len(opt.provider)!=1 or opt.output) if opt.json else len(opt.output or [])!=1)):
             raise ValueError
         if opt.json:
@@ -402,23 +483,34 @@ def main(argv=None):
             print(json.dumps(doc,allow_nan=False))
             return 1 if doc["pending"] else 0
         path = Path(opt.output[0]).absolute()
-        if path.name!="quota-live.json" or path.parent.parent.resolve(strict=True)!=path.parent.parent:
+        if (path.name!="quota-live.json" or path.parent.parent.resolve(strict=True)!=path.parent.parent
+                or os.path.lexists(path.parent)):
             raise ValueError
+        manual = _prompted_request(opt.provider[0]) if opt.prompt_key else None
         path.parent.mkdir(mode=0o700)
-        fd = os.open(path,os.O_CREAT|os.O_EXCL|os.O_WRONLY|os.O_NOFOLLOW,0o600)
+        folder = os.open(path.parent,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+        try:
+            fd = os.open(path.name,os.O_CREAT|os.O_EXCL|os.O_WRONLY|os.O_NOFOLLOW,0o600,dir_fd=folder)
+        finally:
+            os.close(folder)
+    except (KeyboardInterrupt,EOFError,getpass.GetPassWarning,_PromptError):
+        print("未读取。请在私有终端隐藏输入本区套餐 API 密钥，不接受管道或登录会话。",file=sys.stderr)
+        return 2
     except (OSError,ValueError,RuntimeError):
-        print("未读取。请明确指定 --read-once、不同的 --provider 和 --output 新目录/quota-live.json。",file=sys.stderr)
+        print("未读取。请指定 --read-once、--provider 和 --output 新目录/quota-live.json。--prompt-key 仅限一个受支持来源，详见 --help。",file=sys.stderr)
         return 2
     try:
         with os.fdopen(fd,"w",encoding="utf-8") as out:
-            doc = _snapshot(opt.provider)
+            doc = _snapshot(opt.provider,manual=manual)
             json.dump(doc,out,ensure_ascii=False,allow_nan=False)
             out.write("\n")
-    except (Exception,SystemExit):
+    except (Exception,SystemExit,KeyboardInterrupt):
         print("无法完成快照，请勿使用本次文件。",file=sys.stderr)
         return 2
     for item in doc["providers"]:
         print(item["provider"],_STATUS[item["status"]])
+    if opt.prompt_key and not doc["pending"]:
+        print("请在绽的「额度与费用」中选择新目录里的 quota-live.json 快照。")
     return 1 if doc["pending"] else 0
 
 
