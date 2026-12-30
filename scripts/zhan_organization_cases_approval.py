@@ -33,6 +33,27 @@ def check_reminder(ui, area, pending):
         result=subprocess.run([sys.executable,"-IB",cli,"--reminder",record,"--state",state,*args],
                               capture_output=True,timeout=25,env=dict(PATH=os.defpath,HOME=str(ui.home)))
         assert result.returncode==0 and json.loads(result.stdout)["status"]==expected
+    # Compare the installed helper's unsigned, offline projection to
+    # this specific approval. Never contact a tenant or issue a reminder.
+    projection=ui.home/("local-status-"+ui.row["phase"]+".json")
+    status=subprocess.run([sys.executable,"-IB",cli,"--reminder",record,"--state",state,
+                           "--status","--report",projection], capture_output=True,timeout=20,
+                          env=dict(PATH=os.defpath,HOME=str(ui.home)))
+    assert status.returncode==0 and json.loads(status.stdout)["status"]=="unknown"
+    assert projection.read_bytes()==status.stdout and data["id"].encode() not in status.stdout
+    area.get_by_text("核对提醒记录",exact=True).click()
+    def compare(path):
+        with ui.p.expect_file_chooser() as picked:
+            ui.tap("选入提醒记录",area)
+        picked.value.set_files(path)
+    compare(record)
+    expect(area).to_contain_text("无法核对此提醒")
+    if not ui.fresh:
+        compare(ui.home/"local-status-fresh.json")
+        expect(area).to_contain_text("无法核对此提醒")
+    compare(projection)
+    expect(area).to_contain_text("没有可核对的发送结果")
+    ui.row["reminderReceipt"]="unknown"
     assert not list(state.iterdir())
     assert data["expiresAt"]-data["issuedAt"]<=240
     ui.row["reminder"]=dict(sameEvent=True,offline="unbound",written=0,localStatus="unknown",

@@ -333,6 +333,7 @@ def build(root, output, *, project=False):
         files["tools/zhan_intake_export.py"]=read("scripts/zhan_intake_export.py")
         files["backend/hud/quota.py"]=read("backend/hud/quota.py")
         files["tools/zhan_feishu_reminder.py"]=read("scripts/zhan_feishu_reminder.py")
+        files["tools/zhan_feishu_binding.py"]=read("scripts/zhan_feishu_binding.py")
         files["tools/hook_receiver.py"]=read("backend/collector/hook_receiver.py")
         files["tools/console-approval-plugin.mjs"]=read("backend/collector/console-approval-plugin.js")
         files["README.md"]=read("docs/batch3/maintenance/README-project.md")

@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import {readFeishuStatus,reminderId} from "./externalIntake";
 
 type Props = {
   kind:"approval"|"compression"|"interruption";
@@ -11,14 +12,27 @@ export function FeishuReminder({kind,source,disabled,expiresAtMs}:Props) {
   const [message,tell]=useState("");
   const [busy,setBusy]=useState(false);
   const version=useRef(0);
+  const [receipt,show]=useState("");
+  const picker=useRef<HTMLInputElement>(null);
+  const load=useRef(0);
   const schema="zhan.feishu-reminder/v1";
   const local=JSON.stringify([schema,kind,...source]);
   const deadline=kind!=="approval" ? Infinity : typeof expiresAtMs==="number" && Number.isSafeInteger(expiresAtMs)
     ? Math.floor(expiresAtMs/1000) : 0;
   useLayoutEffect(()=>{
-    tell("");setBusy(false);
-    return ()=>{version.current++;};
+    tell("");show("");setBusy(false);
+    return ()=>{version.current++;load.current++;};
   },[local,deadline,disabled]);
+  async function read(file:File) {
+    const ticket=++load.current;
+    show("");
+    try {
+      const result=await readFeishuStatus(file,await reminderId(local));
+      if (ticket===load.current) show("导出于 "+new Date(result.checkedAt*1000).toLocaleString("zh-CN")+"。"+result.message);
+    } catch {
+      if (ticket===load.current) show("无法核对此提醒，请选本事项的脱敏发送记录。");
+    }
+  }
   const expired="申请已到截止时间或无法核实有效期，未下载。请回原客户端核对。";
   async function download() {
     if (busy || disabled) return;
@@ -26,9 +40,8 @@ export function FeishuReminder({kind,source,disabled,expiresAtMs}:Props) {
     const token=version.current;
     setBusy(true);
     try {
-      const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(local));
+      const id=await reminderId(local);
       if (token!==version.current) return;
-      const id=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,"0")).join("");
       const issuedAt=Math.floor(Date.now()/1000);
       const expiresAt=Math.min(deadline,issuedAt+300);
       if (issuedAt>=expiresAt) {tell(expired);return;}
@@ -49,11 +62,22 @@ export function FeishuReminder({kind,source,disabled,expiresAtMs}:Props) {
       if (token===version.current) tell("无法生成文件，请检查浏览器下载权限。");
     } finally { if (token===version.current) setBusy(false) }
   }
-  return <details>
+  return <details onToggle={e=>{
+    if (e.target===e.currentTarget && !e.currentTarget.open) {load.current++;show("");}
+  }}>
     <summary>飞书提醒</summary>
-    <p>文件只含事项类型、时间和识别码，最长有效 5 分钟{kind==="approval" && "，不超过审批截止时间"}。发送前须用随包工具核对目标群。飞书回复不能审批。</p>
-    <p>随包提醒工具加 <code>--status</code> 可离线查看本机发送记录，不会补发。</p>
+    <p>文件只含事项类型、时间和识别码，最长有效 5 分钟{kind==="approval" && "，不超过审批截止时间"}。请在外部工单中查看绑定步骤。飞书回复不能审批。</p>
     <button type="button" disabled={disabled || busy} onClick={()=>void download()}>下载提醒文件</button>
     {message && <p role="status">{message}</p>}
+    <details onToggle={e=>{if (!e.currentTarget.open) {load.current++;show("");}}}>
+      <summary>核对提醒记录</summary>
+      <p>用随包工具加 <code>--status --report</code> 导出脱敏记录。记录无签名，仅在本机核对，不会补发。</p>
+      <input hidden ref={picker} type="file" accept=".json" onChange={e=>{
+        const file=e.currentTarget.files?.[0];e.currentTarget.value="";
+        if (file) void read(file);
+      }}/>
+      <button type="button" onClick={()=>picker.current?.click()}>选入提醒记录</button>
+      {receipt && <p role="status">{receipt}</p>}
+    </details>
   </details>;
 }

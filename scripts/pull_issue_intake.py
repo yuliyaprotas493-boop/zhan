@@ -120,11 +120,17 @@ def pull_once(policy_path, credential_path):
     def authorized():
         require(policy(policy_path, True) == p and credentials(credential_path) == keys)
 
+    return consume(p, keys["webhookSecret"], authorized,
+                   lambda db, action, payload: post(p, keys["queueToken"], action, payload))
+
+
+def consume(p, secret, authorized, transport, visibility_ms=60000):
+    """The transport never chooses receipts. Recheck signatures and commit before ACK."""
     with store(p, True) as (db, fd):
         identity = private(Path(p["store"]) / DB)
         authorized()
         started = time.monotonic()
-        result = post(p, keys["queueToken"], "pull", {"batch_size": BATCH, "visibility_timeout_ms": 60000})
+        result = transport(db, "pull", {"batch_size": BATCH, "visibility_timeout_ms": visibility_ms})
         messages = result["messages"]
         require(isinstance(messages, list) and len(messages) <= BATCH)
         leases = [m.get("lease_id") if isinstance(m, dict) else None for m in messages]
@@ -134,7 +140,7 @@ def pull_once(policy_path, credential_path):
             if not isinstance(lease, str) or not re.fullmatch(r"[!-~]{1,2048}", lease) or counts[lease] != 1:
                 continue
             try:
-                row, until = verify(msg, p, keys["webhookSecret"])
+                row, until = verify(msg, p, secret)
             except (ValueError, TypeError, KeyError, AttributeError, OverflowError, RecursionError, IndexError):
                 continue
             candidates.append((lease, row, until))
@@ -174,10 +180,10 @@ def pull_once(policy_path, credential_path):
         acks = [{"lease_id": lease} for lease,_ in current]
         if acks:
             authorized()
-            require(time.monotonic() - started < 48
+            require(time.monotonic() - started < visibility_ms * 0.0008
                     and os.path.samestat(private(Path(p["store"]), True), os.fstat(fd))
                     and os.path.samestat(private(Path(p["store"]) / DB), identity))
-            status = post(p, keys["queueToken"], "ack", {"acks": acks, "retries": []})
+            status = transport(db, "ack", {"acks": acks, "retries": []})
             # The Queues wire format uses camelCase. An empty/ambiguous
             # response is never evidence of successful acknowledgement.
             require(isinstance(status, dict) and status.get("warnings") in (None, {})

@@ -17,6 +17,7 @@ import time
 
 DB = "github-received-v1.sqlite3"
 SCHEMA = "zhan.github-received/v1"
+LOCAL = "zhan.github-local-policy/v1"
 
 
 def require(valid):
@@ -48,25 +49,28 @@ def private(path, directory=False):
     return st
 
 
-def read_private(path):
+def read_private(path, *, limit=16384):
     private(path.parent, True)
     info = private(path)
-    require(0 < info.st_size <= 16384)
+    require(0 < info.st_size <= limit)
     fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     with os.fdopen(fd, "rb") as file:
         require(os.path.samestat(info, os.fstat(fd)))
-        data = file.read(16385)
+        data = file.read(limit+1)
         require(len(data) == info.st_size and os.fstat(fd).st_ctime_ns == info.st_ctime_ns)
     return decode(data)
 
 
 def policy(path, online):
     p = read_private(path)
-    require(set(p) == {"schema", "accountId", "queueId", "repository", "store",
-                       "expiresAt", "ttlSeconds", "allowPull", "includeTitles"}
-            and p["schema"] == "zhan.github-pull-policy/v1"
-            and all(re.fullmatch("[0-9a-f]{32}", p[k]) for k in ("accountId", "queueId"))
-            and re.fullmatch(r"[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}", p["repository"])
+    common = {"schema", "repository", "store", "expiresAt", "ttlSeconds", "allowPull", "includeTitles"}
+    if p["schema"] == LOCAL:
+        # A local spool can never opt in to the Cloudflare transport.
+        require(not online and set(p) == common | {"allowQueue"} and type(p["allowQueue"]) is bool)
+    else:
+        require(set(p) == common | {"accountId", "queueId"} and p["schema"] == "zhan.github-pull-policy/v1"
+                and all(re.fullmatch("[0-9a-f]{32}", p[k]) for k in ("accountId", "queueId")))
+    require(re.fullmatch(r"[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}", p["repository"])
             and not any(s in (".", "..") for s in p["repository"].split("/"))
             and type(p["expiresAt"]) is int and time.time() < p["expiresAt"] <= 253402300799
             and type(p["ttlSeconds"]) is int and 60 <= p["ttlSeconds"] <= 604800
@@ -97,6 +101,8 @@ def lock_store(p):
 
 
 def scope_for(p):
+    if p.get("schema") == LOCAL:
+        return sha256(json.dumps([LOCAL, p["repository"]]).encode()).hexdigest()
     return sha256(json.dumps([p[k] for k in ("accountId", "queueId", "repository")]).encode()).hexdigest()
 
 
@@ -126,6 +132,7 @@ def export(policy_path, output, page=1, *, confirmations=False):
     p = policy(policy_path, False)
     require(type(page) is int and 1 <= page <= 1000000 and output.is_absolute()
             and output.suffix == ".json" and output.parent != Path(p["store"]))
+    confirmations = confirmations or p["schema"] == LOCAL
     parent = private(output.parent, True)
     tag = sha256(p["repository"].lower().encode("ascii")).hexdigest()
     with read_store(p) as (db, _):
@@ -142,7 +149,11 @@ def export(policy_path, output, page=1, *, confirmations=False):
                 rows[-1]["queue"]=_queue(db,key) if tracked else None
         if not rows:
             return 0
-        data = json.dumps({"schema": "zhan.github-received/v2" if confirmations else SCHEMA, "items": rows}, ensure_ascii=False).encode()
+        schema = "zhan.github-received/v2" if confirmations else SCHEMA
+        if p["schema"] == LOCAL:
+            # Never export a local broker receipt as a cloud acknowledgement.
+            schema = "zhan.github-local-received/v1"
+        data = json.dumps({"schema": schema, "items": rows}, ensure_ascii=False).encode()
         require(policy(policy_path, False) == p)
         fd = os.open(output.parent, os.O_DIRECTORY | os.O_NOFOLLOW | os.O_RDONLY)
         try:

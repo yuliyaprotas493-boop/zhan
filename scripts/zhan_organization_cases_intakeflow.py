@@ -68,19 +68,23 @@ def issue_flow(folder, app, env):
     fixture = Intake()
     try:
         fixture.setUp()
-        fixture.save(fixture.policy, dict(fixture.p, includeTitles=True))
-        fixture.p["includeTitles"] = True
-        payload = dict(source=base64.b64encode(source).decode(), secret=fixture.c["webhookSecret"], raw=raw)
-        envelope = subprocess.check_output([shutil.which("node"), "--input-type=module", "-e", _WORKER],
-                                           cwd=folder, env=env, input=json.dumps(payload).encode(),
-                                           stderr=subprocess.DEVNULL, timeout=15)
-        fixture.messages = [dict(lease_id="local1", metadata={"CF-Content-Type":"json"},
-                                 body=base64.b64encode(envelope).decode())]
-        assert fixture.pull() == (1, 1, 1)
-        fixture.messages[0]["lease_id"] = "local2"
-        assert fixture.pull() == (1, 0, 1)
-        assert [step for step,_ in fixture.calls] == ["pull","ack","pull","ack"]
-        fixture.save(fixture.policy, dict(fixture.p, allowPull=False))
+        if os.environ.get("ZHAN_TEST_MINIFLARE") == "1":
+            from test_local_issue_intake import runtime_flow
+            runtime_flow(fixture, raw)
+        else:
+            fixture.save(fixture.policy, dict(fixture.p, includeTitles=True))
+            fixture.p["includeTitles"] = True
+            payload = dict(source=base64.b64encode(source).decode(), secret=fixture.c["webhookSecret"], raw=raw)
+            envelope = subprocess.check_output([shutil.which("node"), "--input-type=module", "-e", _WORKER],
+                                               cwd=folder, env=env, input=json.dumps(payload).encode(),
+                                               stderr=subprocess.DEVNULL, timeout=15)
+            fixture.messages = [dict(lease_id="local1", metadata={"CF-Content-Type":"json"},
+                                     body=base64.b64encode(envelope).decode())]
+            assert fixture.pull() == (1, 1, 1)
+            fixture.messages[0]["lease_id"] = "local2"
+            assert fixture.pull() == (1, 0, 1)
+            assert [step for step,_ in fixture.calls] == ["pull","ack","pull","ack"]
+            fixture.save(fixture.policy, dict(fixture.p, allowPull=False))
         fixture.keys.unlink()
         database = fixture.store / "github-received-v1.sqlite3"
         before = sha256(database.read_bytes()).digest()
@@ -169,11 +173,37 @@ def feishu_check(ui, folder, area):
     assert good["chatTag"]==known
     write(check_root/"older.json",dict(good,checkedAt=good["checkedAt"]-400))
     write(check_root/"tampered.json",dict(good,sent=True,other="never-share-private"))
+    # Real, owner-only local registration, restart and revocation. Never run
+    # --bind or --send-once here. No simulated verified state enters the UI.
+    state=check_root/"bindings"
+    state.mkdir(mode=0o700)
+    def manage(*args, register=False):
+        result=subprocess.run([sys.executable, "-IB", ui.app.parent/"tools/zhan_feishu_reminder.py",
+            "--state", state, *args], env=dict(env, **synthetic) if register else env,
+            cwd=check_root, capture_output=True, timeout=10)
+        assert result.returncode==0 and not result.stderr
+        assert all(value.encode() not in result.stdout for value in synthetic.values())
+        return json.loads(result.stdout)
+    def snapshot(status):
+        target=check_root/(status+".json")
+        row=manage("--binding-status","--report",target)
+        assert row==json.loads(target.read_bytes()) and row["status"]==status
+        assert row["verifiedAt"] is None and target.stat().st_mode & 0o777==0o600
+        return row
+    snapshot("unbound")
+    assert manage("--prepare-binding","--valid-minutes","60","--expect-chat-tag",known,
+                  register=True)["status"]=="pending"
+    pending=snapshot("pending")
+    assert pending["chatTag"]==known and pending["expiresAt"]-pending["preparedAt"]==3600
+    assert manage("--revoke")["status"]=="revoked"
+    revoked=snapshot("revoked")
+    assert revoked["revokedAt"]>=pending["preparedAt"]
+    write(check_root/"bad-binding.json",dict(revoked,secret="never-share-private"))
     p=ui.p
     exposed=[]
     def inspect(request):
         if request.method=="POST" and any(marker in (request.post_data or "") for marker in
-            [*synthetic.values(),known,"never-share-private","zhan.feishu-config-check/v1"]):
+            [*synthetic.values(),known,"never-share-private","zhan.feishu-config-check/v1","zhan.feishu-binding/v1"]):
             exposed.append(True)
     p.on("request",inspect)
     try:
@@ -224,6 +254,38 @@ def feishu_check(ui, folder, area):
         summary.click()
         expect(result).to_have_count(0)
         summary.click()
+        link=area.get_by_text("飞书绑定与撤销",exact=True)
+        link.click()
+        guide=area.get_by_text("如何绑定、撤销和核对",exact=True)
+        guide.click()
+        expect(area).to_contain_text("--binding-status --report")
+        guide.click()
+        record=area.get_by_role("region",name="飞书绑定记录")
+        def choose_binding(name):
+            with p.expect_file_chooser() as picked:
+                ui.tap("选入绑定记录",area)
+            picked.value.set_files(check_root/(name+".json"))
+        choose_binding("unbound")
+        expect(record).to_contain_text("没有本机登记")
+        choose_binding("pending")
+        expect(record).to_contain_text("不能发送提醒")
+        record.get_by_role("textbox").fill(known)
+        expect(record).to_contain_text("群标签与这份记录一致")
+        record.evaluate("el=>el.scrollIntoView({block:'center'})")
+        ui.shot("feishu-registration")
+        choose_binding("bad-binding")
+        expect(record).to_have_count(0)
+        expect(area.get_by_role("alert")).to_contain_text("无法读取绑定记录")
+        choose_binding("revoked")
+        expect(record).to_contain_text("本机已撤销绑定")
+        expect(record.get_by_role("textbox")).to_have_value("")
+        assert all(marker not in area.inner_text() for marker in [*synthetic.values(),"never-share-private"])
+        record.evaluate("el=>el.scrollIntoView({block:'center'})")
+        ui.shot("feishu-revoked")
+        ui.tap("清除绑定预览",area)
+        expect(record).to_have_count(0)
+        link.click()
+        ui.row["feishuBinding"]=dict(localRegistration=True,localRevocation=True,verified=False,sent=False)
         assert not exposed
         ui.row["feishuPreflight"]=dict(masked=True,missing=True,invalid=True,outdated=True,
                                        compared=True,connected=False,sent=False)
@@ -304,6 +366,9 @@ def intakeflow(ui):
         select("received.json")
         expect(preview).to_contain_text("仅记录收到的新工单")
     expect(preview).to_contain_text("自本机开始记录后，收到投递 2 次，队列确认 2 次")
+    if os.environ.get("ZHAN_TEST_MINIFLARE") == "1":
+        expect(preview).to_contain_text("确认只在本机有效")
+        ui.row["nativeQueue"] = "Miniflare 5.20261217.1"
     expect(preview).to_contain_text(TITLE)
     assert not any(x in area.inner_text() for x in ["offline-private-body","Example/qa","sha256="])
     capture("issue")

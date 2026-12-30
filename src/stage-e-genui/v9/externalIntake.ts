@@ -3,7 +3,7 @@
 type IssueEvent={kind:string;at?:number;closed?:boolean};
 type Confirmation={deliveries:number;confirmed:number;lastConfirmedAt:number|null};
 export type IntakeRow={confirmation?:Confirmation;key:string;from:string;text:string;at?:number;closed?:boolean;ambiguous?:boolean;
-  received?:boolean;issueId?:string;message?:boolean;receivedAt?:number;events?:IssueEvent[];unchecked?:boolean};
+  received?:boolean;localQueue?:boolean;issueId?:string;message?:boolean;receivedAt?:number;events?:IssueEvent[];unchecked?:boolean};
 type Fields=Record<string,unknown>;
 type Issue=IntakeRow & {id:string;kind:string};
 export class IntakeError extends Error {}
@@ -84,7 +84,8 @@ async function issues(docs:Fields[]) {
   const unchecked=new Set<string>();
   let skipped=0,total=0;
   for (const doc of docs) {
-    const counted=doc.schema==="zhan.github-received/v2";
+    const localQueue=doc.schema==="zhan.github-local-received/v1";
+    const counted=localQueue || doc.schema==="zhan.github-received/v2";
     const fresh=counted||doc.schema==="zhan.github-received/v1";
     fields(doc,fresh ? "schema items" : "enabled limit items");
     if (!fresh && doc.enabled===false) throw new IntakeError("这份旧版收件箱未启用，无法读取工单。");
@@ -102,7 +103,8 @@ async function issues(docs:Fields[]) {
         const {id,key,from,at}=await issue({...row,kind:"issue",title:""});
         const text=clean(row.title,512);
         valid([...text].length<=256);
-        const next={key,from,text,at,received:true,issueId:id,confirmation:counted?confirmation(row.queue):undefined};
+        const next={key,from,text,at,received:true,issueId:id,localQueue,confirmation:counted?confirmation(row.queue):undefined};
+        if (localQueue) valid(next.confirmation);
         const prior=receipts.get(key);
         if ((prior && JSON.stringify(prior)!==JSON.stringify(next)) || (byId.has(id) && byId.get(id)!==key))
           throw new IntakeError("收件摘要存在编号或内容冲突，请重新导出。");
@@ -147,6 +149,7 @@ async function issues(docs:Fields[]) {
       group.received=true;
       group.receivedAt=row.at;
       group.confirmation=row.confirmation;
+      group.localQueue=row.localQueue;
     }
   }
   // Event identity is not a clock. Contrary states without a clear order
@@ -219,11 +222,15 @@ export type FeishuCheck={
   chatState:ConfigurationState;chatTag:string|null;
 };
 
-export async function readFeishuCheck(file:File):Promise<FeishuCheck> {
+async function readProjection(file:File) {
   valid(/\.json$/i.test(file.name) && file.size>0 && file.size<=1024);
   const data=await file.arrayBuffer();
   valid(data.byteLength===file.size);
-  const row=object(decode(new TextDecoder("utf-8",{fatal:true}).decode(data)));
+  return object(decode(new TextDecoder("utf-8",{fatal:true}).decode(data)));
+}
+
+export async function readFeishuCheck(file:File):Promise<FeishuCheck> {
+  const row=await readProjection(file);
   fields(row,"schema checkedAt connected sent appState secretState chatState chatTag");
   const {schema,checkedAt,connected,sent,appState,secretState,chatState,chatTag}=row;
   const isState=(v:unknown):v is ConfigurationState=>typeof v==="string" && Object.hasOwn(feishuStates,v);
@@ -240,6 +247,69 @@ export function feishuCheckHint(check:FeishuCheck,now:number) {
   if (now-check.checkedAt*1000>300000) return "这份自查已超过 5 分钟，配置可能已变，请重新核对。";
   return check.appState==="present" && check.secretState==="present" && check.chatState==="present" ?
     "自查时三项已注入。尚未联网核验凭据或群权限。" : "配置未齐或编号格式待核对。";
+}
+
+const bindingLabels={
+  unbound:"导出时没有本机登记。",
+  pending:"只在本机登记，尚未核验机器人是否在群，不能发送提醒。",
+  verified:"记录显示核验时机器人在目标群。发送权限仍需另行确认。",
+  revoked:"这份记录显示本机已撤销绑定，企业权限请向管理员核对。",
+  expired:"登记已过期，不能用于发送提醒。"
+};
+export type FeishuBinding={
+  checkedAt:number;status:keyof typeof bindingLabels;chatTag:string|null;
+  preparedAt:number|null;expiresAt:number|null;verifiedAt:number|null;revokedAt:number|null;
+};
+const timeField=(v:unknown):v is number=>typeof v==="number" && Number.isSafeInteger(v) && v>0 && v<=253402300799;
+const tagField=(v:unknown):v is string=>typeof v==="string" && /^[a-f0-9]{12}$/.test(v);
+
+export async function readFeishuBinding(file:File):Promise<FeishuBinding> {
+  const row=await readProjection(file);
+  fields(row,"schema checkedAt status appTag chatTag preparedAt expiresAt verifiedAt revokedAt");
+  const {schema,checkedAt,status,appTag,chatTag,preparedAt,expiresAt,verifiedAt,revokedAt}=row;
+  valid(schema==="zhan.feishu-binding/v1" && timeField(checkedAt) &&
+    typeof status==="string" && Object.hasOwn(bindingLabels,status));
+  if (status==="unbound") {
+    valid([appTag,chatTag,preparedAt,expiresAt,verifiedAt,revokedAt].every(v=>v===null));
+    return {status,checkedAt,chatTag:null,preparedAt:null,expiresAt:null,verifiedAt:null,revokedAt:null};
+  }
+  valid(tagField(chatTag) && tagField(appTag) && timeField(preparedAt) && timeField(expiresAt) &&
+    preparedAt<=checkedAt && preparedAt<expiresAt && expiresAt-preparedAt<=86400);
+  valid(verifiedAt===null || timeField(verifiedAt) && verifiedAt>=preparedAt && verifiedAt<expiresAt && verifiedAt<=checkedAt);
+  if (status==="revoked") {
+    valid(timeField(revokedAt) && revokedAt>=(typeof verifiedAt==="number"?verifiedAt:preparedAt) && revokedAt<=checkedAt);
+  } else {
+    valid(revokedAt===null && (status==="expired" ? expiresAt<=checkedAt :
+      expiresAt>checkedAt && (status==="verified")===(verifiedAt!==null)));
+  }
+  return {status:status as keyof typeof bindingLabels,checkedAt,chatTag,preparedAt,expiresAt,
+    verifiedAt:verifiedAt as number|null,revokedAt:revokedAt as number|null};
+}
+
+export function feishuBindingHint(record:FeishuBinding,now:number) {
+  if (record.checkedAt*1000>now) return "导出时间在未来，请先核对本机时钟。";
+  if (record.status!=="revoked" && record.expiresAt && record.expiresAt*1000<=now) return bindingLabels.expired;
+  if (now-record.checkedAt*1000>300000) return "这份记录已超过 5 分钟，请重新导出核对。";
+  return bindingLabels[record.status];
+}
+
+export function reminderId(local:string) {
+  return hash(local);
+}
+
+const reminderLabels={
+  unknown:"本机记录中没有可核对的发送结果，请人工确认，勿补发。",
+  reserved:"此提醒已占位，尚未取得接口确认，请人工核对，勿重发。",
+  confirmed:"本机记录显示飞书接口曾接收此提醒，不代表已读、审批或处理。"
+};
+
+export async function readFeishuStatus(file:File,id:string) {
+  const row=await readProjection(file);
+  fields(row,"schema checkedAt eventTag status");
+  const {schema,checkedAt,eventTag,status}=row;
+  valid(schema==="zhan.feishu-status/v1" && timeField(checkedAt) && checkedAt*1000<=Date.now() &&
+    typeof status==="string" && Object.hasOwn(reminderLabels,status) && eventTag===await hash(schema+"/"+id));
+  return {checkedAt,message:reminderLabels[status as keyof typeof reminderLabels]};
 }
 
 export async function readIntake(selection:File|readonly File[]) {
@@ -284,7 +354,7 @@ export function checkBoard(room:{id:string;boardVersion:number;revision:number},
 }
 
 export function todoText(row:IntakeRow) {
-  const full=row.from+(row.text ? "\n"+row.text : "");
+  const full=(row.localQueue?"本机队列 · ":"")+row.from+(row.text ? "\n"+row.text : "");
   if (full.length<=1200) return full;
   return full.slice(0,1194).replace(/[\uD800-\uDBFF]$/,"")+"…（节选）";
 }

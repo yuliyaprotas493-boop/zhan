@@ -85,6 +85,152 @@ class TestReminder(unittest.TestCase):
         self.https.assert_not_called()
         return json.loads(output.getvalue())
 
+    def manage(self, *args, code=0):
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
+            result = adapter.main(["--state", str(self.state), *map(str, args)])
+        self.assertEqual(result, code)
+        self.no_leaks(output.getvalue())
+        return json.loads(output.getvalue())
+
+    def prepare(self, minutes=60):
+        result = self.manage("--prepare-binding", "--expect-chat-tag", TAG, "--valid-minutes", minutes)
+        self.assertEqual(result["status"], "pending")
+
+    def simulate_membership(self):
+        self.prepare()
+        self.replies(self.token, {"code":0, "data":{"is_in_chat":True}})
+        self.assertEqual(self.manage("--bind", "--expect-chat-tag", TAG)["status"], "verified")
+        auth, check = self.conn.request.call_args_list
+        self.assertEqual(auth.args[:2], ("POST", adapter.AUTH))
+        self.assertEqual(check.args[:3], ("GET", "/open-apis/im/v1/chats/" + CONFIG["FEISHU_CHAT_ID"]
+                                          + "/members/is_in_chat", None))
+        self.assertEqual(check.args[3]["Authorization"], "Bearer " + TOKEN)
+        self.https.reset_mock()
+        self.replies(self.token, self.success)
+
+    def test_offline_binding_and_revocation_do_not_authorize_sending(self):
+        self.assertEqual(self.manage("--binding-status")["status"], "unbound")
+        self.assertEqual(self.call(*self.send)["status"], "unbound")
+        self.assertEqual(self.manage("--bind", "--expect-chat-tag", TAG, code=2)["status"], "unbound")
+        self.prepare()
+        self.assertEqual(self.call(*self.send)["status"], "unbound")
+        snapshot = self.state / "snapshot.json"
+        with patch.object(adapter, "configuration", side_effect=AssertionError("不得读配置")):
+            doc = self.manage("--binding-status", "--report", snapshot)
+            self.assertEqual((doc["status"], doc["chatTag"], doc["expiresAt"]), ("pending", TAG, NOW+3600))
+            self.assertEqual(json.loads(snapshot.read_bytes()), doc)
+            self.assertEqual(snapshot.stat().st_mode & 0o777, 0o600)
+            self.manage("--binding-status", "--report", snapshot, code=2)
+            self.assertEqual(self.manage("--revoke")["status"], "revoked")
+            self.assertEqual(self.manage("--revoke")["status"], "inactive")
+            self.assertEqual(self.manage("--binding-status")["status"], "revoked")
+        self.assertEqual(self.call(*self.send)["status"], "unbound")
+        self.assertEqual(self.manage("--bind", "--expect-chat-tag", TAG, code=2)["status"], "unbound")
+        self.https.assert_not_called()
+        self.assertFalse(list(self.state.glob("*.log")))
+        for entry in self.state.iterdir():
+            self.no_leaks(entry.read_text())
+
+    def test_no_network_for_bad_registration_or_mixed_actions(self):
+        for args in [
+            ("--bind",), ("--binding-status", "--expect-chat-tag", TAG), ("--revoke", "--send-once"),
+            ("--prepare-binding", "--expect-chat-tag", TAG),
+            ("--prepare-binding", "--expect-chat-tag", TAG, "--valid-minutes", 0),
+            ("--prepare-binding", "--expect-chat-tag", TAG, "--valid-minutes", 1441),
+            ("--prepare-binding", "--expect-chat-tag", "000000000000", "--valid-minutes", 1),
+            ("--bind", "--expect-chat-tag", TAG, "--revoke"), ("--bind", "--reminder", self.file),
+            ("--bind", "--expect-chat-tag", TAG, "--report", self.state/"blocked.json"),
+            ("--bind", "--expect-chat-tag", TAG, "--send-once"),
+        ]:
+            self.manage(*args, code=2)
+        self.assertFalse(list(self.state.iterdir()))
+        self.prepare(minutes=1)
+        for changes in ({"FEISHU_APP_ID":"cli_other"}, {"FEISHU_CHAT_ID":"oc_other"},
+                        {"FEISHU_APP_SECRET":""}):
+            with patch.dict(os.environ, changes):
+                self.manage("--bind", "--expect-chat-tag", TAG, code=2)
+        self.clock.return_value = NOW+60
+        self.assertEqual(self.manage("--binding-status")["status"], "expired")
+        self.assertEqual(self.manage("--bind", "--expect-chat-tag", TAG, code=2)["status"], "unbound")
+        self.https.assert_not_called()
+
+    def test_rejected_membership_has_no_send_right(self):
+        self.prepare()
+        for reply, code in [
+            ({"code":0, "data":{"is_in_chat":False}}, 2),
+            ({"code":0, "data":{"is_in_chat":1}}, 2),
+            ({"code":0, "data":{}}, 2),
+            ({"code":1, "data":{"is_in_chat":True}}, 3),
+            (b'{"code":0,"data":{"is_in_chat":false,"is_in_chat":true}}', 3),
+            (TimeoutError("private-text"), 3),
+        ]:
+            self.replies(self.token, reply)
+            self.manage("--bind", "--expect-chat-tag", TAG, code=code)
+            self.assertEqual(self.manage("--binding-status")["status"], "pending")
+            self.assertEqual(self.call(*self.send)["status"], "unbound")
+        self.assertFalse(any(call.args[1] == adapter.SEND for call in self.conn.request.call_args_list))
+
+    def test_checked_pair_expiry_revocation_and_replacement(self):
+        self.simulate_membership()
+        self.assertTrue(self.call(code=0)["matched"])
+        self.assertEqual(self.manage("--binding-status")["verifiedAt"], NOW)
+        self.manage("--prepare-binding", "--expect-chat-tag", TAG, "--valid-minutes", 60, code=2)
+        with patch.dict(os.environ, {"FEISHU_APP_ID":"cli_other"}):
+            self.assertEqual(self.call(*self.send)["status"], "unbound")
+        with patch.dict(os.environ, {"FEISHU_CHAT_ID":"oc_other"}):
+            other = adapter.target_tag("oc_other")
+            self.assertEqual(self.call("--send-once", "--expect-chat-tag", other)["status"], "unbound")
+        self.clock.return_value = NOW+3600
+        self.export(issuedAt=NOW+3600, expiresAt=NOW+3700)
+        self.assertEqual(self.call(*self.send)["status"], "unbound")
+        self.assertEqual(self.manage("--binding-status")["status"], "expired")
+        self.prepare()
+        self.assertEqual(self.manage("--binding-status")["status"], "pending")
+        self.assertEqual(self.call(*self.send)["status"], "unbound")
+        self.https.assert_not_called()
+
+    def test_revocation_while_verifying_does_not_replace_newer_record(self):
+        self.prepare()
+        def during_read(*args):
+            if self.response.read.call_count == 1:
+                return json.dumps(self.token).encode()
+            self.manage("--revoke")
+            self.prepare()
+            return b'{"code":0,"data":{"is_in_chat":true}}'
+        self.response.read.side_effect = during_read
+        self.assertEqual(self.manage("--bind", "--expect-chat-tag", TAG, code=3)["status"], "unknown")
+        self.assertEqual(self.manage("--binding-status")["status"], "pending")
+        self.assertEqual(self.call(*self.send)["status"], "unbound")
+
+    def test_revoke_while_connecting_stops_next_request_and_retains_reservation(self):
+        self.simulate_membership()
+        def revoke():
+            if self.conn.connect.call_count == 2:
+                self.manage("--revoke")
+        self.conn.connect.side_effect = revoke
+        self.assertEqual(self.call(*self.send, code=3)["status"], "unknown")
+        self.assertEqual(self.call(*self.send)["status"], "reserved")
+        self.assertEqual(self.manage("--binding-status")["status"], "revoked")
+        self.assertEqual(self.conn.request.call_count, 1)
+        self.assertEqual(self.conn.request.call_args.args[1], adapter.AUTH)
+
+    def test_bad_binding_file_never_authorizes(self):
+        self.simulate_membership()
+        journal, = self.state.iterdir()
+        self.no_leaks(journal.read_text())
+        journal.chmod(0o644)
+        self.assertEqual(self.call(*self.send)["status"], "invalid")
+        journal.chmod(0o600)
+        with journal.open("ab") as f:
+            f.write(b'{"op":"verify"')
+        self.assertEqual(self.call(*self.send)["status"], "invalid")
+        self.assertEqual(self.manage("--binding-status", code=2)["status"], "invalid")
+        target = journal.rename(self.root/"saved")
+        journal.symlink_to(target)
+        self.assertEqual(self.call(*self.send)["status"], "invalid")
+        self.https.assert_not_called()
+
     def test_check_configuration_does_not_need_a_reminder_or_send(self):
         with patch.object(adapter,"read_reminder",side_effect=AssertionError("未选择提醒")), \
              patch.object(adapter,"local_status",side_effect=AssertionError("不应读记录")), \
@@ -211,6 +357,23 @@ class TestReminder(unittest.TestCase):
         self.assertEqual(self.call(*self.send)["status"],"invalid")
         self.https.assert_not_called()
 
+    def test_status_export_reports_only_a_private_event_tag_and_observed_state(self):
+        tag = hashlib.sha256(("zhan.feishu-status/v1/" + REMINDER["id"]).encode()).hexdigest()
+        for status in ("unknown", "reserved", "confirmed"):
+            output = self.root / (status + ".json")
+            if status != "unknown":
+                entry = self.state / (REMINDER["id"]+".log")
+                tail = "" if status == "reserved" else f"confirmed {NOW}\n"
+                entry.write_text(f"reserved {NOW} {TAG} approval\n" + tail)
+                entry.chmod(0o600)
+            with patch.object(adapter, "configuration", side_effect=AssertionError("不得读取配置")):
+                doc = self.call("--status", "--report", str(output), code=0)
+            self.assertEqual(doc, dict(schema="zhan.feishu-status/v1", eventTag=tag, status=status, checkedAt=NOW))
+            self.assertEqual(doc, json.loads(output.read_bytes()))
+            self.assertEqual(output.stat().st_mode & 0o777, 0o600)
+            self.call("--status", "--report", str(output), code=2)
+        self.https.assert_not_called()
+
     def test_local_status_only_matches_complete_private_journal(self):
         entry=self.state/(REMINDER["id"]+".log")
         start=f"reserved {NOW} {TAG} approval\n"
@@ -233,6 +396,7 @@ class TestReminder(unittest.TestCase):
         self.https.assert_not_called()
 
     def test_short_approval_expires_during_connection_and_stays_reserved(self):
+        self.simulate_membership()
         self.export(expiresAt=NOW+2)
         def advance():
             if self.conn.connect.call_count==2:
@@ -264,6 +428,7 @@ class TestReminder(unittest.TestCase):
         self.https.assert_not_called()
 
     def test_fixed_text_and_direct_https(self):
+        self.simulate_membership()
         for i, (kind, title) in enumerate([
                 ("approval", "审批"), ("compression", "话题压缩"), ("interruption", "中断回件")]):
             self.export(id=str(i) * 64, kind=kind)
@@ -287,12 +452,13 @@ class TestReminder(unittest.TestCase):
             self.assertEqual(call.args, ("open.feishu.cn",))
             self.assertTrue(call.kwargs["context"].check_hostname)
             self.assertEqual(call.kwargs["context"].verify_mode, ssl.CERT_REQUIRED)
-        for entry in self.state.iterdir():
+        for entry in self.state.glob("*.log"):
             self.assertEqual(entry.stat().st_mode & 0o777, 0o600)
             self.assertIn("confirmed", entry.read_text())
             self.no_leaks(entry.name + entry.read_text())
 
     def test_strict_receipt_and_no_retry(self):
+        self.simulate_membership()
         failures = [
             ({"code": 1, "msg": "private-text"},), ({"code": 0},),
             (self.token, {"code": False, "data": self.success["data"]}),
@@ -316,6 +482,7 @@ class TestReminder(unittest.TestCase):
             self.assertNotIn("confirmed", entry.read_text())
 
     def test_redirect_and_expiry_during_handshake(self):
+        self.simulate_membership()
         self.response.status = 307
         self.assertEqual(self.call(*self.send, code=3)["status"], "unknown")
         self.assertEqual(self.conn.request.call_count, 1)
@@ -331,6 +498,7 @@ class TestReminder(unittest.TestCase):
         self.assertEqual(self.conn.request.call_args.args[1], adapter.AUTH)
 
     def test_crash_windows(self):
+        self.simulate_membership()
         with patch.object(os, "fsync", side_effect=OSError("private-text")):
             self.assertEqual(self.call(*self.send, code=3)["status"], "unknown")
         self.assertEqual(self.call(*self.send)["status"], "reserved")
@@ -343,6 +511,7 @@ class TestReminder(unittest.TestCase):
         self.assertEqual(self.conn.request.call_count, 2)
 
     def test_reservation_precedes_removed_config(self):
+        self.simulate_membership()
         self.assertEqual(self.call(*self.send, code=0)["status"], "confirmed")
         with patch.dict(os.environ, {}, clear=True):
             for args in [[], self.send]:
@@ -352,6 +521,7 @@ class TestReminder(unittest.TestCase):
         self.assertEqual(self.conn.request.call_count, 2)
 
     def test_directory_and_final_sync_failures(self):
+        self.simulate_membership()
         fsync = os.fsync
         for failure, expected_requests in [("directory", 0), ("final", 2)]:
             self.export(id=("a" if failure == "directory" else "b") * 64)
@@ -374,6 +544,7 @@ class TestReminder(unittest.TestCase):
             self.assertEqual(self.conn.request.call_count, expected_requests)
 
     def test_concurrent_and_reexport(self):
+        self.simulate_membership()
         with contextlib.redirect_stdout(io.StringIO()), ThreadPoolExecutor(max_workers=8) as pool:
             codes = list(pool.map(adapter.main, [self.args + self.send] * 16))
         self.assertEqual(codes.count(0), 1)

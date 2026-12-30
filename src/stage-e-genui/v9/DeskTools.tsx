@@ -97,7 +97,7 @@ export function DeskTools({m,search}:Props) {
     {name:"成员办理记录",tags:"工作记录 办理进度 本机交付 独审记录 待签收 我签收 已签收 办理历史 六线复核 常用写法 经验沉淀",run:()=>go("deliverables")},
     {name:"交办一件事",tags:"交给成员 下达任务 委派任务 提出愿望 记一件事 自动办理 核算预算 撰写文稿 行动计划 风险分析",run:m.openOrder},
     {name:"旧版目标与独审",tags:"Orca 交付 附件 预览 审查 回执",run:()=>go("deliverables")},
-    {name:"外部工单",tags:"飞书 导入群消息 GitHub Issue 提醒 草稿",run:()=>tasks("清单")},
+    {name:"外部工单",tags:"飞书 飞书绑定 撤销绑定 导入群消息 GitHub Issue 本机队列 Cloudflare 提醒 草稿",run:()=>tasks("清单")},
     {name:"频道任务",tags:(o.attention?.linked ? "频道任务树 " : "")+"频道工作台 channel_tasks 频道待办 任务处置卡 异常处置",run:()=>tasks("谁等谁")},
     {name:"上下文水位",tags:"上下文占用 整理话题 自动压缩",run:()=>o.setPanel("water")},
     {name:"额度与费用",tags:"额度 账单 余额 消费 金额 成本 渠道",run:()=>write("activity","funding")},
