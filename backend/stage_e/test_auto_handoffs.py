@@ -209,6 +209,26 @@ class AutoHandoffs(TestCase):
         self.assertEqual(self.call()["usage"]["reserved"],0)
         self.assertEqual(len(self.call(suffix="/"+self.room)["turns"]),1)
 
+    def pause_other_after_claim(self, *, returning):
+        self.call(self.intent)
+        if returning:
+            self.finish()
+        claim=self.service._take()
+        count=len(self.prompts)
+        registry=self.host.ports["C"].target.registry(self.host.scope["org_id"])
+        registry.pause_member(self.b if returning else self.a)
+        self.service._respond(*claim)
+        self.assertEqual(self.states(),["answered","unknown"] if returning else ["unknown","cancelled"])
+        self.assertIsNone(self.service._take())
+        self.assertEqual(self.call()["usage"]["reserved"],0)
+        self.assertEqual(len(self.prompts),count)
+
+    def test_author_paused_after_first_claim_stops_pair(self):
+        self.pause_other_after_claim(returning=False)
+
+    def test_recipient_paused_after_return_claim_stops_pair(self):
+        self.pause_other_after_claim(returning=True)
+
     def test_stop_before_first_answer_cancels_remaining_and_does_not_redeliver(self):
         self.call(self.intent)
         first = self.service._take()

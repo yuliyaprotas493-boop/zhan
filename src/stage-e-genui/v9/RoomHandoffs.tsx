@@ -23,8 +23,8 @@ export function HandOffTo({m,source,disabled,done}:Props & {source:Quote; disabl
       if (!draft || disabled || o.draft.quote || o.draft.origin) return;
       o.edit(draft);
       done();
-      m.showToast(!o.usage?.model ? "已放入草稿，尚未发送。请先连接本机模型。" :
-        draft.mode==="roundtrip" ? "仅这一次自动回传，发送后共用 2 次回复。" : "已引用并点名，核对草稿后发送。");
+      if(!o.usage?.model)m.showToast("已放入草稿，尚未发送。请先连接本机模型。");
+      else if(draft.mode!=="roundtrip")m.showToast("已引用并点名，核对草稿后发送。");
     }}>
     <option value="" disabled>我点名交给…</option>
     <optgroup label="只请对方回答">

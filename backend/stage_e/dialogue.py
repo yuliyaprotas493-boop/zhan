@@ -511,6 +511,10 @@ class Dialogue:
                     store.interrupt(db,key)
                     return False
             context = _context(db, room, key, number, person, personal=personal)
+            if mode=="roundtrip":
+                # Keep both identities pinned even while the other member is responding.
+                context["_handoff"] = [loads(row[0]) for row in db.execute(
+                    "SELECT profile FROM dialogue_work WHERE turn=? ORDER BY job", (key,))]
             if chosen and chosen == self.allowed_alternate:
                 context["_alternate"] = True
             if personal:
@@ -539,6 +543,7 @@ class Dialogue:
     def _respond(self, job, key, person, context, room):
         from .dialogue_inference import answer
 
+        team = context.pop("_handoff", None)
         another = context.pop("_alternate", False)
         root = self.alternate_root if another else self.root
         fingerprint = self.alternate_fingerprint if another else self.fingerprint
@@ -549,15 +554,25 @@ class Dialogue:
             from .member_lessons import material
             return material(db,key,person,self.check()) == context["lesson"]
 
+        def handoff_valid(db):
+            if team is None:
+                return True
+            from .auto_handoffs import may_start
+            return may_start(self,db,key,room,person,running=True)
+
         def current():
             if self.interrupted.is_set() or not self.model or (another and not self.allowed_alternate):
                 return False
-            if self.profiles().get(person["id"]) != person:
+            profiles = self.profiles()
+            if any(profiles.get(p["id"]) != p for p in (team or [person])):
                 return False
             with self.check()._db() as db:
                 return lesson_valid(db) and db.execute("SELECT status FROM dialogue_work WHERE job=?", (job,)).fetchone() == ("running",)
 
         try:
+            if team is not None:
+                with self.check()._db() as db:
+                    store.check(handoff_valid(db))
             threads = self.threads
             reply = answer(root, fingerprint=fingerprint, bot=person, current=current, threads=threads, **context)
             reply["threads"] = threads
@@ -568,7 +583,7 @@ class Dialogue:
                 store.interrupt(db, key)
             return
         with self.check()._db(write=True) as db:
-            if not lesson_valid(db):
+            if not lesson_valid(db) or not handoff_valid(db):
                 store.interrupt(db,key)
                 return
             at = store.now()

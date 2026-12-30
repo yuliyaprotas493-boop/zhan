@@ -215,7 +215,7 @@ def intakeflow(ui):
     else:
         select("received.json")
         expect(preview).to_contain_text("仅记录收到的新工单")
-    expect(preview).to_contain_text("本机记录投递 2 次，队列确认 2 次")
+    expect(preview).to_contain_text("自本机开始记录后，收到投递 2 次，队列确认 2 次")
     expect(preview).to_contain_text(TITLE)
     assert not any(x in area.inner_text() for x in ["offline-private-body","Example/qa","sha256="])
     capture("issue")

@@ -27,7 +27,7 @@ def targets_for(db, body, quote):
     return [recipient, quote["actor"]]
 
 
-def may_start(service, db, key, room, person):
+def may_start(service, db, key, room, person, *, running=False):
     """A stale grant or a broken dependency cancels just this turn before dispatch."""
     if (getattr(service.host,"personal_space",False) is not True or not service.model
             or service.interrupted.is_set() or service.stopping.is_set()):
@@ -57,11 +57,10 @@ def may_start(service, db, key, room, person):
                     or profiles.get(actor)!=loads(profile) or profiles[actor]["status"] not in ("active","candidate")):
                 return False
         first, last = jobs
-        if last[3]!="queued":
-            return False
+        expected = "running" if running else "queued"
         if person["id"]==first[0]:
-            return first[3]=="queued"
-        if person["id"]!=last[0] or first[3]!="answered":
+            return first[3]==expected and last[3]=="queued"
+        if person["id"]!=last[0] or first[3]!="answered" or last[3]!=expected:
             return False
         # Use exactly the same input proof as the owner's receipt view. A
         # completed flag or an unverified reply never unlocks the second job.
