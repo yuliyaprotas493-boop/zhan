@@ -330,6 +330,8 @@ def build(root, output, *, project=False):
         files["start.py"]=read("scripts/zhan_project.py")
         files["tools/zhan_quota_snapshot.py"]=read("scripts/zhan_quota_snapshot.py")
         files["tools/zhan_cost_receipt.py"]=read("scripts/zhan_cost_receipt.py")
+        files["tools/zhan_crew_setup.py"]=read("scripts/zhan_crew_setup.py")
+        files["README-crew.md"]=read("docs/batch3/maintenance/README-crew.md")
         files["tools/zhan_freshness_probe.py"]=read("scripts/zhan_freshness_probe.py")
         for name in ("zhan_intake_export","local_issue_intake","pull_issue_intake"):
             files[f"tools/{name}.py"]=read(f"scripts/{name}.py")
