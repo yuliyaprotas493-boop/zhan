@@ -108,7 +108,7 @@ export function LocalIssues({m,render}:{render:Ready}&Props) {
   const [error,tell]=useState("");
   const generation=useRef(0);
   function clear() {generation.current++;show(undefined);pick(0);tell("");wait(false);}
-  function expired() {clear();tell("读取授权、收件库或内容有变化，请从第一页重新查看。");}
+  function expired() {clear();tell("读取授权、收件库或内容有变化。新增工单请重读第一页。策略有变更或重新授权后，请用有效策略重新打开个人空间。");}
   const until=data?.validUntil;
   useEffect(()=>{
     if(!until)return;
@@ -126,7 +126,7 @@ export function LocalIssues({m,render}:{render:Ready}&Props) {
       const next=await currentIssues(await m.org.issues({op:"issues",page,revision}),page,revision);
       if(id===generation.current)show(next);
     } catch {
-      if(id===generation.current)tell("未读到本机收件。请核对策略和期限。如有新工单或正被占用，请稍后从第一页重读。");
+      if(id===generation.current)tell("未读到本机收件。收件库正被占用时，稍后重读第一页。策略已换、已过期或曾撤权时，需用有效策略重新打开个人空间。");
     } finally {if(id===generation.current)wait(false);}
   }
   async function verify() {

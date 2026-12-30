@@ -155,6 +155,7 @@ def directinbox(ui):
         expect(desk).to_contain_text("授权、收件库或内容有变化",timeout=15000)
         expect(desk).not_to_contain_text(_TITLE)
         expect(ui.btn("填入待办草稿",desk)).to_have_count(0)
+        expect(desk).to_contain_text("用有效策略重新打开个人空间")
         ui.shot("policy-expired")
         ui.row["revokedPolicyClearedBeforeDraft"]=True
     assert len(writes)==int(ui.fresh)
