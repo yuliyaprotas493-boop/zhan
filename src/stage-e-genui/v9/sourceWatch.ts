@@ -35,7 +35,14 @@ type Source = Reading & {
 type Event = {
   name:string;kind:keyof typeof changes;at:number|null;diffCounts?:{added:number;removed:number}|null;
 };
-export type SnapshotRow = {name:string;key:string;state:State;at:number|null;reason:string;note:string;cycle:number|null};
+const queueCounts={running:"在跑",queued:"排队中",sending:"发送中",delivered:"已送到",paused:"已暂停",
+  failed:"失败",dead:"待重投",cancelled:"已取消",unknown:"状态不明"};
+const sessionCounts={running:"在跑",waiting:"等待中",queued:"排队中",active:"有活动",unverified:"尚未核实",
+  idle:"空闲",failed:"异常",unknown:"状态不明"};
+const probeCounts={sessionsRunning:"会话在跑",workersRunningAsof:"同刻在岗",workersRunning:"巡检时在岗",
+  expired:"心跳过期",active:"近期活动",unmatched:"未匹配的活动",writers:"采集进程"};
+type Amounts=Partial<Record<keyof typeof queueCounts | keyof typeof sessionCounts | keyof typeof probeCounts,number>>;
+export type SnapshotRow = {name:string;key:string;state:State;at:number|null;reason:string;note:string;cycle:number|null;counts?:Amounts};
 export type Search = {sources:Source[];events:Event[];pending:number|null;truncated:boolean};
 type Check = {name:string;level:keyof typeof levels;age:number|null;estimated?:number|null;limit?:number|null};
 type ReportLine = {
@@ -59,6 +66,51 @@ const count = (n:unknown)=>n===null || Number.isSafeInteger(n) && (n as number)>
 const text = (s:unknown)=>typeof s==="string" && s.length<=200;
 const named = (s:unknown)=>text(s) && !!(s as string).trim();
 const known = (map:object, s:unknown)=>typeof s==="string" && Object.hasOwn(map,s);
+
+function amountsValid(row:SnapshotRow) {
+  const nums=row.counts;
+  if (nums===undefined) return true;
+  const labels=row.key==="queue" ? queueCounts : row.key==="sessions" ? sessionCounts :
+    row.key==="probe" ? probeCounts : undefined;
+  if (!labels || !nums || typeof nums!=="object" || Array.isArray(nums) ||
+      ["missing","invalid","interrupted"].includes(row.state)) return false;
+  const entries=Object.entries(nums);
+  if (!entries.length || !entries.every(([k,n])=>known(labels,k) && Number.isSafeInteger(n) && n>=0)) return false;
+  if (row.key==="probe") return true;
+  return entries.length===Object.keys(labels).length && entries.reduce((sum,[,n])=>sum+n,0)<=10000;
+}
+
+export function runningFigures(rows:SnapshotRow[]) {
+  const figures=[];
+  let difference="";
+  for (const key of ["probe","sessions","queue"]) {
+    const row=rows.find(r=>r.key===key);
+    const counts=row?.counts;
+    if (!row || !counts || !amountsValid(row)) continue;
+    const parts:string[]=[];
+    if (key==="probe") {
+      const sessions=counts.sessionsRunning, workers=counts.workersRunningAsof;
+      if (sessions!=null && workers!=null && row.at!==null && row.state!=="future") {
+        const gap=sessions-workers;
+        difference=!gap ? "同刻数字相同" : "会话比同刻在岗"+(gap>0?"多":"少")+" "+Math.abs(gap);
+        parts.push("会话在跑 "+sessions+" · 同刻在岗 "+workers);
+      } else if (sessions!=null) {
+        parts.push("会话在跑 "+sessions+" · 同刻在岗数待核对");
+      }
+      const other=(["workersRunning","expired","active","unmatched","writers"] as const)
+        .filter(k=>counts[k]!=null).map(k=>probeCounts[k]+" "+counts[k]);
+      if (other.length) parts.push(other.join(" · "));
+    } else {
+      const labels=key==="sessions" ? sessionCounts : queueCounts;
+      parts.push(Object.entries(labels).flatMap(([k,label])=>{
+        const n=counts[k as keyof Amounts];
+        return n || k==="running" ? [label+" "+n] : [];
+      }).join(" · "));
+    }
+    if (parts.length) figures.push({row,parts});
+  }
+  return {figures,difference};
+}
 
 function sourceValid(item:Source, readAt:number) {
   if (!item || !named(item.name) || !known(searchLabels,item.status) || !text(item.reason) ||
@@ -143,7 +195,7 @@ export function parseWatch(raw:unknown):Watch {
     throw Error("无法核对快照来源。");
   if (!v.connected) return v;
   if (!text(v.error) || !monitorValid(v.monitor,v.error) || !Array.isArray(v.rows) || v.rows.length>16 ||
-    !v.rows.every(r=>r && named(r.name) && named(r.key) && known(stateLabels,r.state) && optional(r.at) &&
+    !v.rows.every(r=>r && named(r.name) && named(r.key) && known(stateLabels,r.state) && optional(r.at) && amountsValid(r) &&
       (r.state!=="current" || r.at!==null && r.at<=v.readAt) && optional(r.cycle) && text(r.reason) && text(r.note)) ||
     new Set(v.rows.map(r=>r.key)).size!==v.rows.length ||
     !Array.isArray(v.checks) || v.checks.length>256 || !v.checks.every(checkValid) ||

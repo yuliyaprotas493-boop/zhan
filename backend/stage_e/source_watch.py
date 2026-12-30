@@ -18,6 +18,7 @@ _FILES = {
     "ledger": ("频道任务账本", "channel-tasks.json", None, None, None),
     "export": ("频道任务导出", "console-attention.json", "generated_at", 120, None),
     "queue": ("消息队列", "queue.json", "generatedAt", 120, None),
+    "sessions": ("会话明细", "sessions-live.json", "generatedAt", 120, "collector"),
     "context": ("会话用量", "context-live.json", "generatedAt", 600, "context_guard"),
     "quota": ("额度", "quota-live.json", "fetched_at", 900, "refresh"),
     "cost": ("费用", "cost-live.json", "generatedAt", 900, "cost_refresh"),
@@ -226,12 +227,105 @@ def _probe(data):
     return checks, worst
 
 
+def _probe_counts(data):
+    # Do not scrape numbers out of detail: it contains names, paths and PIDs.
+    # Never add a worker list to a session count, even if the clocks match.
+    rows = data["checks"]
+    samples = {}
+    invalid = False
+    def one(name):
+        nonlocal invalid
+        items = [r for r in rows if r["name"]==name]
+        if len(items)>1:
+            invalid = True
+        return items[0] if len(items)==1 else {}
+
+    def size(item, field, dest, kind=str):
+        nonlocal invalid
+        if field not in item:
+            return
+        entries = item[field]
+        if type(entries) is list and len(entries)<=10000 and all(type(v) is kind for v in entries):
+            samples[dest] = len(entries)
+        else:
+            invalid = True
+
+    size(data,"writers","writers",dict)
+    workers = one("workers")
+    size(workers,"expired","expired")
+    size(workers,"running","workersRunning")
+    size(one("unregisteredActivity"),"unmatched","unmatched")
+    activity = one("zeroRunningWithActivity")
+    if "active" in activity:
+        count = _count(activity["active"])
+        if count is not None:
+            samples["active"] = count
+        else:
+            invalid = True
+    pair = one("workersVsSessions")
+    if pair:
+        for key in ("sessionsRunning","workersRunningAsof","workersRunning"):
+            n = _count(pair.get(key))
+            if n is None or key in samples and samples[key]!=n:
+                invalid = True
+                samples.pop(key,None)
+            else:
+                samples[key] = n
+        # Without a session timestamp the old checker substitutes the current
+        # workers count. A warning on this clock also permits file mtime.
+        session = one("sessions")
+        age = session.get("ageSec")
+        if (type(age) not in (int,float) or not 0<=age<2**50 or session["level"]=="warn"
+                or one("sessionsFormat").get("level")!="ok"):
+            samples.pop("workersRunningAsof",None)
+        elif "workersRunningAsof" in samples and "sessionsRunning" in samples:
+            equal = samples["sessionsRunning"]==samples["workersRunningAsof"]
+            if equal != (pair["level"]=="ok"):
+                invalid = True
+                samples.pop("workersRunningAsof")
+    return samples,invalid
+
+
+def _queue_counts(data):
+    # getQueue may be filtered or capped, and its legacy running counter
+    # repeats queued. Use the same row-level rule as channel_desk._queue.
+    counts = dict.fromkeys(("running","queued","sending","delivered","paused","failed","dead","cancelled","unknown"),0)
+    for entry in _rows(data.get("entries")).values():
+        status = entry.get("status")
+        if status=="delivered" and entry.get("roomStatus") in ("pending","delivered"):
+            status = "running"
+        counts[status if type(status) is str and status in counts else "unknown"] += 1
+    return counts
+
+
+def _session_counts(data):
+    _require(data.get("schema")=="console-sessions-live/v1")
+    entries = _list(data.get("sessions"),10000)
+    counts = dict.fromkeys(("running","waiting","queued","active","unverified","idle","failed","unknown"),0)
+    for item in entries:
+        state = item.get("state")
+        if state=="error":
+            state = "failed"
+        counts[state if type(state) is str and state in counts else "unknown"] += 1
+    declared = data.get("counts",{})
+    expected = {k:counts[k] for k in ("running","waiting","active","unverified","idle")}
+    expected["sessions"] = len(entries)
+    warning = ""
+    if type(declared) is not dict or any(k in declared and _count(declared[k])!=n for k,n in expected.items()):
+        warning = "原汇总和会话明细未能核对，按明细列出。"
+    elif declared.get("truncated"):
+        warning = "原采集仅列出部分会话。"
+    elif counts["unknown"]:
+        warning = "部分会话状态不明。"
+    return counts,warning
+
+
 def _document(key, data):
     """Reduce once per changed file. Never cache the input document itself."""
     _, _, clock, _, writer = _FILES[key]
     stamp = _at(data.get(clock))
     note, failure, warning = "", "", ""
-    search, checks, lines = None, [], []
+    search, checks, lines, counts = None, [], [], {}
     if key in ("ledger", "export"):
         mapping = key == "ledger"
         _require((type(data.get("schema_version")) is int and data["schema_version"] == 1)
@@ -241,8 +335,13 @@ def _document(key, data):
         tasks = _rows(data.get("tasks"), mapping=mapping)
         note = f"记录了 {len(tasks)} 项任务。"
     elif key == "queue":
-        count = len(_rows(data.get("entries")))
-        note = f"记录了 {count} 条消息。"
+        counts = _queue_counts(data)
+        note = f"记录了 {sum(counts.values())} 条消息。"
+        if counts["unknown"]:
+            warning = "部分消息状态不明。"
+    elif key == "sessions":
+        counts, warning = _session_counts(data)
+        note = f"记录了 {sum(counts.values())} 条会话。"
     elif key == "context":
         _require(data.get("schema", "context-live/v1") == "context-live/v1")
         _require(isinstance(data.get("sessions"), list) or isinstance(data.get("approvals"), list))
@@ -284,12 +383,15 @@ def _document(key, data):
             warning = "总结果未通过，请核对原报告。"
     elif key == "probe":
         checks, worst = _probe(data)
+        counts, ambiguous = _probe_counts(data)
         issues = sum(item["level"]!="ok" for item in checks)
         note = f"巡检时共 {len(checks)} 项，{issues} 项需核对。" if checks else "未提供具体检查项。"
         if worst == "alarm":
             failure = "原报告有异常。"
         elif worst == "warn":
             warning = "请查看下方检查明细。" if issues else "请核对原报告。"
+        if ambiguous:
+            warning += "部分运行数缺失或相互矛盾，请核对原报告。"
     # Watchdog ok refers to the inspected lines, not the report's production.
     if data.get("refreshFailed") or (key!="watchdog" and data.get("ok") is False):
         failure = "上游报告采集失败。"
@@ -309,7 +411,8 @@ def _document(key, data):
         else:
             envelope_until = (updated, updated + ttl*1000)
     return dict(at=stamp, note=note, failure=failure, warning=warning, stale=bool(data.get("stale")),
-                valid=envelope_until, search=search, checks=checks, lines=lines, cycle=_at(data.get("lastCycleAt")))
+                valid=envelope_until, search=search, checks=checks, lines=lines, cycle=_at(data.get("lastCycleAt")),
+                counts=counts)
 
 
 def _search_now(doc, at):
@@ -386,6 +489,8 @@ def _row(key, doc, at, seen):
         reason = _FILES[key][1] + "　" + reason
     active = dict(key=key, name=title, state=state, at=stamp, reason=reason, note=doc.get("note",""),
                   cycle=cycle)
+    if doc.get("counts"):
+        active["counts"] = doc["counts"]
     return active, search
 
 

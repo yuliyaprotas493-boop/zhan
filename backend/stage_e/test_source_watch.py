@@ -346,6 +346,66 @@ class SourceWatch(TestCase):
         for secret in ("PRIVATE", "5687", "cmd"):
             self.assertNotIn(secret,str(view))
 
+    def test_running_figures_are_separate_read_only_counts(self):
+        stamp = iso(self.clock)
+        report = self.put("probe",schema="freshness-probe/v1",at=stamp,level="warn",writers=[
+            dict(pid=742635,cmd="/PRIVATE/collector")],checks=[
+            dict(name="sessions",level="ok",ageSec=12),
+            dict(name="sessionsFormat",level="ok"),
+            dict(name="workers",level="warn",running=["私人名","未展示"],expired=["PRIVATE"]),
+            dict(name="workersVsSessions",level="warn",sessionsRunning=3,
+                 workersRunningAsof=1,workersRunning=2,detail="/PRIVATE/混合描述"),
+            dict(name="unregisteredActivity",level="warn",unmatched=["私人标题"]),
+            dict(name="runningConsistency",level="alarm",detail="sessions=742635 feed=443388")])
+        sessions = self.put("sessions",schema="console-sessions-live/v1",generatedAt=iso(self.clock-9000),
+            sessions=[dict(state=v,sourceFile="/PRIVATE",title="私人标题")
+                      for v in ("running","waiting","active","unverified","idle")],
+            counts=dict(sessions=5,running=1,active=1))
+        queue = self.put("queue",running=443388,entries=[dict(id=str(i),status=s,roomStatus=r,text="私人消息")
+            for i,(s,r) in enumerate([("delivered","pending"),("delivered","delivered"),("delivered","done"),
+                                     ("queued","pending"),("sending",None),("dead",None),("other",None)])])
+        expected = {f:f.read_bytes() for f in (report,sessions,queue)}
+        view = self.sample()
+        self.assertEqual(find(view,"probe")["counts"],dict(sessionsRunning=3,workersRunningAsof=1,
+            workersRunning=2,expired=1,writers=1,unmatched=1))
+        self.assertEqual(find(view,"sessions")["counts"],dict(running=1,waiting=1,active=1,unverified=1,
+            idle=1,queued=0,failed=0,unknown=0))
+        self.assertEqual(find(view,"sessions")["at"],self.clock-9000)
+        self.assertEqual(find(view,"queue")["counts"],dict(running=2,queued=1,sending=1,delivered=1,
+            failed=0,paused=0,dead=1,cancelled=0,unknown=1))
+        self.assertEqual(find(view,"queue")["state"],"unknown")
+        for private in ("私人","PRIVATE","742635","443388","sourceFile","未展示"):
+            self.assertNotIn(private,str((view,self.service.source_watch.cache)))
+        self.assertEqual(expected,{f:f.read_bytes() for f in expected})
+        sessions.rename(self.root/"unselected")
+        self.assertNotIn("counts",find(self.sample(),"sessions"))
+        self.root.chmod(0o750)
+        self.assertEqual(self.sample()["rows"],[])
+        self.assertFalse(self.service.source_watch.cache)
+
+    def test_probe_never_substitutes_current_workers_or_activity_for_same_time_figures(self):
+        pair = dict(name="workersVsSessions",level="ok",workersRunningAsof=0,workersRunning=1,sessionsRunning=0)
+        session = dict(name="sessions",level="ok",ageSec=4.2)
+        def read(*checks):
+            self.put("probe",schema="freshness-probe/v1",at=iso(self.clock),level="warn",
+                     checks=[dict(name="sessionsFormat",level="ok"),
+                             dict(name="zeroRunningWithActivity",level="warn",active=3),*checks])
+            return find(self.sample(),"probe")["counts"]
+        self.assertEqual(read(pair,session),dict(workersRunningAsof=0,workersRunning=1,sessionsRunning=0,active=3))
+        for inputs in ((pair,), (pair,pair,session), (pair,dict(session,level="warn")),
+                       (pair,dict(session,ageSec=-1)),(pair,dict(session,ageSec=True)),
+                       (dict(pair,workersRunningAsof=2),session)):
+            self.assertNotIn("workersRunningAsof",read(*inputs))
+        for value in (True,2.5,-1,2**53,"0",["PRIVATE"]):
+            self.assertEqual(read(dict(pair,workersRunningAsof=value,sessionsRunning=value,
+                                       workersRunning=value),session),dict(active=3))
+        self.assertNotIn("workersRunning",read(pair,session,dict(name="workers",level="ok",running=[])))
+        self.put("sessions",schema="console-sessions-live/v1",generatedAt=iso(self.clock),
+                 counts=dict(running=True),sessions=[dict(state="running")])
+        self.assertEqual(find(self.sample(),"sessions")["state"],"warning")
+        self.put("sessions",schema="future",generatedAt=iso(self.clock),sessions=[])
+        self.assertNotIn("counts",find(self.sample(),"sessions"))
+
     def test_watchdog_lines_are_read_only_and_only_public_fields_are_cached(self):
         stamp = iso(self.clock)
         lines = {key:dict(ok=True,state="RUNNING",heartbeatAt=stamp,fails=0) for key in watch._LINES}

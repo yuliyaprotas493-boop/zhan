@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } fro
 import { observeLine, readLine } from "../workbenchEvents";
 import {
   changes, checkEstimate, comparison, elapsed, eventSummary, failureHints, freshnessPath, levels,
-  lineNames, lineStates, parseWatch, searchLabels, stateLabels, timeLabel,
+  lineNames, lineStates, parseWatch, runningFigures, searchLabels, stateLabels, timeLabel,
   type Search, type SnapshotRow, type Watch,
 } from "./sourceWatch.ts";
 import "./styles/source-watch.css";
@@ -92,11 +92,25 @@ function Health({data}:{data:Connected}) {
   const missing = data.rows.filter(r=>r.state==="missing");
   const rows = data.rows.filter(r=>r.state!=="missing");
   const {path,rest}=freshnessPath(data.checks);
+  const {figures,difference}=runningFigures(rows);
   const alerts=path.filter(r=>r.status!=="推算未超限");
   return <>
     {rows.some(r=>r.key==="watchdog") && <PushStatus data={data}/>}
     {!!path.length && <p className="sw-path" role="status">会话到发布的五段时效　
       {alerts.length ? alerts.map(r=>r.name+" "+r.status).join("、") : "按原报告推算均未超限"}</p>}
+    {!!figures.length && <details>
+      <summary>运行数核对　{difference}</summary>
+      <p>各项取自不同时间的旧版记录，不能相加。会话包含外部会话，在岗数只认登记心跳。</p>
+      <ol aria-label="各来源运行数">{figures.map(({row,parts})=><li key={row.key}>
+        <Line title={row.key==="probe" ? "巡检报告" : row.name} status={stateLabels[row.state]}>
+          <span>{row.at===null ? "未提供采集时间" : timeLabel(row.at)}</span>
+          {parts.map((part,i)=><span key={i}>{part}</span>)}
+          {row.key==="queue" ? <span>按所列消息计数。已送到仍等回复的消息只计入在跑。</span> :
+            row.key==="sessions" ? <span>按所列会话计数，只有活动的会话不计入在跑。</span> :
+            <span>同刻指会话采集时。巡检时的登记可能已变化，活动条数不计入人数。</span>}
+        </Line>
+      </li>)}</ol>
+    </details>}
     {!!rows.length && <More items={rows} render={r=><Source row={r} at={data.readAt}/>}/>}
     {!!data.lines?.length && <details>
       <summary>旧版线路巡检明细　{data.lines.length}</summary>
