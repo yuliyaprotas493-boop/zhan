@@ -45,7 +45,7 @@ CASES = {
     "members": "真实成员的工作偏好、私有笔记、版本恢复、定时例程与重启",
     "savings": "长文实际输入对照、原文归档与重启撤回",
     "intakeflow": "原版 Worker 经隔离队列、只读工单分页导出和飞书解析器接入",
-    "ownercontrol": "发起并停止本机计划，改交礼部起草通知，按经核对原稿验收，中断单不重发",
+    "ownercontrol": "点名户部并停止本机核算，改交礼部起草通知，按经核对原稿验收，中断单不重发",
     "ownerlearn": "签收个人原稿后选用写法，再办不同任务，核对两位长期成员各自的贡献和撤回记录",
     "ownerwork": "真实本机任务从一句话交给成员办理，原生审查、用量、原稿和隔离测试用户签收",
     "approvalbreakdown": "超过可见 48 行的按线路与状态核对，原插件拒绝回执与重启",
@@ -233,7 +233,7 @@ class Controls:
         if case=="delegate":
             self.allowed.update(("dialogue/handoffs","dialogue/routines"))
         if case in ("ownerwork","ownerlearn","ownercontrol"):
-            self.allowed.update(("dialogue/goals","dialogue/jobs","dialogue/board"))
+            self.allowed.update(("dialogue/goals","dialogue/jobs","dialogue/board","dialogue/lanes"))
         if case=="orcalanes":
             self.allowed.add("dialogue/lanes")
         if case in ("localacp","qwenacp","localcrew","crewresults","orcalanes"):

@@ -1,7 +1,8 @@
 import {useEffect,useRef,useState} from "react";
+import type {LocalOrder} from "./localGoals";
 import type {MembersClient} from "./membersClient";
 import {copyBody,CopyError,copyName,phases} from "./orcaEvidence.ts";
-import {laneCounts,lanes,laneStates,readLanes,type Action,type Lane,type Row,type View} from "./orca_lanes.ts";
+import {laneCounts,lanes,laneStates,readLanes,type Action,type Lane,type Order,type Review,type Row,type View} from "./orca_lanes.ts";
 import "./styles/orca-lanes.css";
 
 const when=(at:number)=>new Date(at).toLocaleString("zh-CN",{hour12:false});
@@ -11,7 +12,7 @@ function Receipt({row}:{row:Row}) {
   const report=row.report;
   return <details>
     <summary>{lanes[row.key][0]}收件与成果</summary>
-    <p>本机任务 {row.task} · 第 {row.revision} 版 · 领取 {row.attempts} 次</p>
+    <p>本机任务 {row.task} · 记录版本 {row.revision} · 领取 {row.attempts} 次</p>
     {row.receivedAt && <p>最近领取　{when(row.receivedAt)}</p>}
     {row.finishedAt && <p>交回　{when(row.finishedAt)}</p>}
     {report?.details.slice(0,limit).map((text,i)=><p key={i}>{text}</p>)}
@@ -98,14 +99,18 @@ export function OrcaLanes({read}:{read:MembersClient["orcaLanes"]}) {
     {!!error && <p role="alert">{error}</p>}
     {!data && !busy && button("重新读取六线任务","inspect")}
     {data && !data.connected && <div className="orca-select">
-      <p>选择原版导出的 {copyName} 和另存的摘要。每次操作只把这一份交给本机核对，收起后需重选。</p>
-      <input type="file" aria-label="选择六线复核原件" disabled={busy} ref={field} accept=".json"
-        onChange={e=>{pick(e.currentTarget.files?.[0]);edit("");warn("");}}/>
+      <p>选择原版导出的 {copyName}，大小不超过 16 MiB。每次操作只把这一份交给本机核对，收起后需重选。</p>
+      <input hidden type="file" aria-label="选择六线复核原件" disabled={busy} ref={field} accept=".json"
+        onChange={e=>{pick(e.currentTarget.files?.[0]);edit("");warn("");e.target.value="";}}/>
+      <button type="button" className="org-link" disabled={busy} onClick={()=>field.current?.click()}>
+        {file ? "重新选择原件" : "选择复核原件"}
+      </button>
+      {file && <p>{file.name===copyName ? "已选 "+copyName+" · "+file.size.toLocaleString()+" 字节" : "文件名不符，请选择 "+copyName}</p>}
       <label>导出时的 SHA-256
-        <input type="text" className="org-field" autoComplete="off" spellCheck={false} value={pin}
+        <textarea className="org-field" rows={3} autoComplete="off" spellCheck={false} value={pin}
           onChange={e=>edit(e.target.value)} disabled={busy} maxLength={64}/>
       </label>
-      <button type="button" className="org-link" disabled={busy || !file || !pin.trim()}
+      <button type="button" className="org-link" disabled={busy || file?.name!==copyName || !pin.trim()}
         onClick={()=>void submit("inspect",undefined,true)}>核对六线原件</button>
     </div>}
     {current && <>
@@ -134,4 +139,78 @@ export function OrcaLanes({read}:{read:MembersClient["orcaLanes"]}) {
       <p>回执用于核对本机处理经过，无法据此核实原件签名或外部 Orca 服务是否在线。</p>
     </>}
   </details>;
+}
+
+// Same channel claims as the file picker. No file upload, consent inferred from opening a goal, or acceptance action.
+export function OrderLanes({item,read,busy}:{item:LocalOrder;read:MembersClient["orcaLanes"];busy:boolean}) {
+  const [current,show]=useState<Review>();
+  const [error,warn]=useState("");
+  const [working,wait]=useState(false);
+  const request=useRef<AbortController|null>(null);
+  const snapshot=item.proof?.snapshot;
+  useEffect(()=>{
+    request.current=null;show(undefined);warn("");wait(false);
+    return ()=>request.current?.abort();
+  },[snapshot,item.id,item.state,item.accepted]);
+  useEffect(()=>{
+    if (!current) return;
+    const timer=window.setTimeout(()=>{
+      request.current?.abort();request.current=null;wait(false);
+      show(undefined);warn("本单核对期限已过，请重新查看本机办理记录。");
+    },Math.max(0,current.expires-Date.now()));
+    return ()=>clearTimeout(timer);
+  },[current]);
+  if (!snapshot || !item.proof?.text || item.proof.expired || !(item.state==="ready" ||
+      (item.state==="accepted" && item.proof.ownerVerified))) return null;
+  const order:Order={id:item.id,snapshot,state:item.state,accepted:item.accepted};
+  const counts=laneCounts(current?.lanes??[]);
+  async function review(resume=false) {
+    if (request.current || busy) return;
+    const controller=new AbortController();
+    request.current=controller;wait(true);warn("");
+    async function load(op:string, previous?:Review) {
+      if (controller.signal.aborted) throw Error();
+      const result=await read({op,ownerOrder:{id:order.id,snapshot:order.snapshot},seal:previous?.seal});
+      if (controller.signal.aborted || result.status!==200) throw Error();
+      const data=readLanes(result.body,undefined,previous,order);
+      if (!data.connected) throw Error();
+      return data;
+    }
+    try {
+      let opened=await load("inspect");
+      if (resume) {
+        if (current?.seal!==opened.seal) throw Error();
+        opened=await load("resume",opened);
+      }
+      const result=await load("review",opened);
+      if (!controller.signal.aborted) show(result);
+    } catch {
+      if (!controller.signal.aborted) {
+        show(undefined);
+        warn("无法核实本单的当前状态，请重新打开本机办理记录。已交回的任务会保留。");
+      }
+    } finally {
+      if (request.current===controller) {request.current=null;wait(false);}
+    }
+  }
+  return <section className="lg-lanes" aria-label="本机目标六线复核">
+    <button className="org-link" type="button" disabled={busy||working} onClick={()=>void review()}>核对本单六条工作线</button>
+    {working ? <p role="status">正在核对本单原账…</p> :
+      !current && <p>只读本单原件与签收记录，不追加推理，不改变签收状态。</p>}
+    {error && <p role="alert">{error}</p>}
+    {current && <>
+      <p role="status">本机六线已交回 {counts.completed} 项 · 导出时{phases[current.phase]}</p>
+      <p>{current.ownerOrder?.state==="accepted"?"当前本人签收已核实":"当前尚未签收"} · 原件导出于 {when(current.at)}</p>
+      {!!(counts.blocked+counts.paused) && <>
+        <p role="alert">有暂停或未能交回的任务。仅恢复这些工作线，已交回的成果保留。</p>
+        <button className="org-link" type="button" disabled={busy||working} onClick={()=>void review(true)}>恢复并核对未办任务</button>
+      </>}
+      {!!counts.active && <p>有工作线仍在办理，请稍后再核对。</p>}
+      <ul>{current.lanes.map(row=><li key={row.key} data-lane={row.key}>
+        <p><bdi>{lanes[row.key][0]}</bdi>　{row.key==="console" && row.report?"导出时":""}{row.report?.summary??laneStates[row.state]}</p>
+        {row.report?.issues.map((issue,i)=><p className="lane-issue" key={i} role="alert">{issue}</p>)}
+        {row.task && <Receipt row={row}/>}
+      </li>)}</ul>
+    </>}
+  </section>;
 }

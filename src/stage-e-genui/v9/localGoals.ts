@@ -23,7 +23,8 @@ export type LocalOrder={
   id:string;at:number;kind:Kind;text:string;state:"running"|"ready"|"blocked"|"stopped"|"interrupted"|"accepted"|"checking";
   accepted:number|null;models:ModelPair;seal?:string;maxCalls:number;meter?:Meter;proof?:Proof;decision?:string|null;repairs?:number;
 };
-export type GoalPage={preferences?:Partial<Record<Kind,string>>;revision:string;enabled:boolean;models:ModelPair;rows:LocalOrder[];more:boolean;item?:LocalOrder};
+export type OrderTarget={kind:Kind;member:string;name:string};
+export type GoalPage={assignment?:OrderTarget;preferences?:Partial<Record<Kind,string>>;revision:string;enabled:boolean;models:ModelPair;rows:LocalOrder[];more:boolean;item?:LocalOrder};
 export type GoalReader=(body?:unknown)=>Promise<unknown>;
 
 export function summary(row:LocalOrder){
@@ -100,6 +101,9 @@ export async function validated(value:unknown,key?:string):Promise<GoalPage>{
   check(v?.version===1&&v.liveDispatch===false&&v.actionAllowed===false&&id(v.revision)&&typeof v.enabled==="boolean"&&
     pair(v.models)&&(!v.enabled||v.models.author&&v.models.review&&v.models.author!==v.models.review)&&
     typeof v.more==="boolean"&&Array.isArray(v.rows)&&v.rows.length<=20&&new Set(v.rows.map(r=>r.id)).size===v.rows.length);
+  if(v.assignment!==undefined)check(v.enabled&&v.assignment&&Object.hasOwn(assignments,v.assignment.kind)&&
+    /^mem_[0-9a-f]{24}$/.test(v.assignment.member)&&typeof v.assignment.name==="string"&&
+    v.assignment.name.trim()&&v.assignment.name.length<=100);
   if(v.preferences!==undefined)check(v.preferences&&typeof v.preferences==="object"&&!Array.isArray(v.preferences)&&
     Object.entries(v.preferences).every(([kind,source])=>Object.hasOwn(assignments,kind)&&id(source)));
   for(const r of v.rows)await validate(r,false);

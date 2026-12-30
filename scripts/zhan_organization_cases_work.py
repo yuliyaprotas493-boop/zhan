@@ -8,6 +8,40 @@ from playwright.sync_api import expect
 QUESTION="读书会有 120 元预算，先买 3 本、再加 1 本，每本 25 元。请列出算式、总支出、结余，说明是否超支。只交付这一份中文核算说明。"
 
 
+def verify_lanes(ui,item):
+    """Re-read the current native order, never use a mounted or exported replacement."""
+    area=ui.p.get_by_role("region",name="本机目标六线复核",exact=True)
+    with ui.p.expect_response(lambda r:r.url.endswith("/dialogue/lanes") and r.request.method=="POST" and
+                              r.request.post_data_json.get("op")=="review",timeout=34000) as checked:
+        ui.tap("核对本单六条工作线",area)
+    result=checked.value.json()
+    assert checked.value.status==200 and result["liveDispatch"] is result["actionAllowed"] is False
+    assert result["mode"]=="order" and result["connected"] and result["phase"]=="waiting_user_acceptance"
+    assert result["ownerOrder"]==dict(id=item["id"],snapshot=item["proof"]["snapshot"],
+                                      state=item["state"],accepted=item["accepted"])
+    expect(area).to_contain_text("本机六线已交回 6 项")
+    expect(area).to_contain_text("导出时等待本人验收")
+    accepted=item["state"]=="accepted"
+    expect(area).to_contain_text("当前本人签收已核实" if accepted else "当前尚未签收")
+    lines=area.locator("li[data-lane]")
+    expect(lines).to_have_count(6)
+    assert [row["key"] for row in result["lanes"]]==["main","research","kernel","stream","console","infra"]
+    receipts=[]
+    for row in result["lanes"]:
+        assert row["attempts"]==1 and row["state"]=="completed" and row["receivedAt"]<=row["finishedAt"]
+        assert re.fullmatch("[0-9a-f]{64}",row["receipt"]) and row["report"]["summary"]
+        receipts.append(row["receipt"])
+    assert len(set(receipts))==6
+    area.scroll_into_view_if_needed()
+    ui.shot("lanes-"+item["state"])
+    lines.nth(2).locator("summary").click()
+    expect(lines.nth(2)).to_contain_text(receipts[2])
+    if "orderReceipts" in ui.row:
+        assert ui.row["orderReceipts"]==receipts
+    ui.row["orderReceipts"]=receipts
+    ui.row.setdefault("verifiedStates",[]).append(item["state"])
+
+
 def ownerwork(ui):
     page=ui.p
     area=page.get_by_role("region",name="成员办理",exact=True)
@@ -100,6 +134,7 @@ def ownerwork(ui):
     assert re.search(r"(?:没[有]?|不[会]?|未[有]?|无|没有出现)超[出支]|预算[之以]?内",output)
     if ui.fresh:
         assert observed[-1]["text"]==QUESTION
+        verify_lanes(ui,observed[-1])
         ui.tap("签收这版成果",area)
         expect(area).to_contain_text("本人签收记录已核实",timeout=35000)
         ui.row["explicitAcceptance"]=True
@@ -107,6 +142,7 @@ def ownerwork(ui):
         ui.shot("signed")
     assert observed[-1]["proof"].get("ownerVerified") is True and observed[-1]["accepted"]>0
     assert not ui.btn("签收这版成果").count()
+    verify_lanes(ui,observed[-1])
     entries=list(ui.home.glob("**/owner-orders/*/ledger/local-usage.jsonl"))
     assert len(entries)==1
     entries=[json.loads(line) for line in entries[0].read_bytes().splitlines()]
@@ -281,11 +317,24 @@ def ownercontrol(ui):
     status=ui.api("dialogue/goals")
     if ui.fresh:
         assert status["enabled"] and not status["rows"]
-        ui.tap("记一件事")
-        page.locator("#wish").fill("请排一个校对文稿的行动计划，列三步。")
-        page.get_by_label("办理内容",exact=True).select_option("plan")
-        ui.tap("交给成员办理")
-        expect(area).to_contain_text("行动计划",timeout=25000)
+        ui.tap("BOT")
+        ui.tap("户部的档案")
+        ui.aside.locator("summary").filter(has_text="办理与独审记录").click()
+        expect(ui.btn("请户部办理 · 核算预算",ui.aside)).to_be_enabled(timeout=18000)
+        ui.shot("profile-start")
+        ui.tap("请户部办理 · 核算预算",ui.aside)
+        page.locator("#wish").fill("请核算这份预算，列三步。预算 45 元，借书 8 元，复印 12 元。")
+        expect(page.locator(".lg-assign")).to_contain_text("已点名 · 户部")
+        expect(page.get_by_label("办理内容",exact=True)).to_have_value("budget")
+        expect(page.get_by_label("办理内容",exact=True)).to_be_disabled()
+        ui.shot("named")
+        with page.expect_response(lambda r:r.url.endswith("/dialogue/goals") and r.request.method=="POST" and
+                                  r.request.post_data_json.get("op")=="start",timeout=30000) as start:
+            ui.tap("交给成员办理")
+        author=start.value.json()["item"]["team"]["author"]
+        assert author["id"]==start.value.request.post_data_json["assignedTo"] and author["name"]=="户部"
+        ui.row["namedAuthor"]=author["name"]
+        expect(area).to_contain_text("核算预算",timeout=25000)
         expect(area).to_contain_text("已登记 1 / 4",timeout=90000)
         ui.shot("before-stop")
         ui.tap("停止办理",area)
@@ -339,6 +388,7 @@ def ownercontrol(ui):
     ui.row.update(documentBytes=len(output.encode()),characters=len(output),meter=current["meter"],
                   documentDigest=step["outputDigest"],accepted=False)
     ui.shot("notice")
+    verify_lanes(ui,current)
     if not ui.fresh:
         with page.expect_response(lambda r:r.url.endswith("/dialogue/goals") and r.request.method=="POST" and
                                   r.request.post_data_json.get("op")=="read") as stopped:

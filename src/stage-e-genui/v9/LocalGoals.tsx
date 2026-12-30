@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { OrderLanes } from "./OrcaLanes";
 import type { MuseV9Model } from "./shellModel";
 import { assignments, suggestKind, summary, validated, type GoalPage, type LocalOrder, type PrivateMethod, type Kind } from "./localGoals";
 import { ConversationError } from "./conversationClient";
@@ -20,7 +21,7 @@ export function Commission({m,ready,setBusy,lock,composing}:Composer){
   const [saved,setSaved]=useState<PrivateMethod>();
   const [skip,setSkip]=useState(false);
   const [unavailable,setUnavailable]=useState<string>();
-  const kind=chosen??m.orderMethod?.kind??suggestKind(m.quickText);
+  const kind=m.orderTarget?.kind??chosen??m.orderMethod?.kind??suggestKind(m.quickText);
   const source=!skip&&!m.orderMethod?page?.preferences?.[kind]:undefined;
   const guide=m.orderMethod??(source&&saved?.source===source&&saved.kind===kind?saved:undefined);
   const pending=!!source&&!guide;
@@ -58,6 +59,7 @@ export function Commission({m,ready,setBusy,lock,composing}:Composer){
       let receipt:GoalPage;
       try{
         receipt=await validated(await reader.current({op:"start",requestId,text,kind,revision:page.revision,maxCalls:4,
+          ...(m.orderTarget?{assignedTo:m.orderTarget.member}:{}),
           ...(guide&&guide.kind===kind?{method:{source:guide.source,seal:guide.seal}}:{})}),requestId);
       }catch(e){
         if(e instanceof ConversationError && e.conflict){
@@ -82,7 +84,10 @@ export function Commission({m,ready,setBusy,lock,composing}:Composer){
         }
       }
       if(!active.current)return;
-      if(receipt.item?.text!==text||receipt.item.kind!==kind){handoff(requestId);return}
+      if(receipt.item?.text!==text||receipt.item.kind!==kind||
+          (m.orderTarget&&receipt.item.team?.author.id!==m.orderTarget.member)){
+        fail("返回的办理记录与本次委托不一致。");handoff(requestId);return
+      }
       m.setQuickText("");
       m.setSubmittedOrder(requestId);
       go();
@@ -96,6 +101,8 @@ export function Commission({m,ready,setBusy,lock,composing}:Composer){
   if(page.rows.some(r=>r.state==="running"))return <p className="lg-issue">还有一份文字正在办理。
     <button type="button" className="org-link" onClick={go}>查看进度</button></p>;
   return <div className="lg-assign">
+    {m.orderTarget&&<div className="lg-line"><span>已点名 · {m.orderTarget.name}</span>
+      <button type="button" className="org-link" disabled={lock.current} onClick={()=>m.setOrderTarget(undefined)}>取消点名</button></div>}
     {pending&&<div className="lg-return" role="status">{unavailable===source?"这条常用写法暂时无法核实。":"正在核实常用写法…"}
       <button className="org-link" type="button" onClick={()=>setSkip(true)}>本次不用</button>
     </div>}
@@ -105,13 +112,13 @@ export function Commission({m,ready,setBusy,lock,composing}:Composer){
       }}>{m.orderMethod?"移除这次参考":"本次不用"}</button>
     </div>}
     <div className="lg-line">
-      <select aria-label="办理内容" disabled={!ready} value={kind} onChange={e=>{choose(e.target.value as Kind);m.setOrderMethod(undefined)}}>
+      <select aria-label="办理内容" disabled={!ready||!!m.orderTarget} value={kind} onChange={e=>{choose(e.target.value as Kind);m.setOrderMethod(undefined)}}>
         {Object.entries(assignments).map(([key,value])=><option key={key} value={key}>{value.label}</option>)}
       </select>
       <button type="button" className="org-link" aria-describedby="lg-scope" disabled={!ready||pending}
         onClick={()=>void submit()}>交给成员办理</button>
     </div>
-    <small id="lg-scope">{assignments[kind].author}起草，门下独审，最多返工一次。此按钮单独授权本机推理最多 4 次，只交付文字，不用外部账号。</small>
+    <small id="lg-scope">{m.orderTarget?.name??assignments[kind].author}起草，门下独审，最多返工一次。此按钮单独授权本机推理最多 4 次，只交付文字，不用外部账号。</small>
   </div>;
 }
 
@@ -177,6 +184,7 @@ function OrderBody({item,busy,decide,m,actor}:{item:LocalOrder;busy:boolean;deci
       {returned.map(r=><p key={r.revision}>修订号 {r.revision} 退回的原件摘要<br/>{r.outputDigest}<br/>审查摘要<br/>{r.evidenceDigest}</p>)}
       {proof&&<p>交付记录摘要<br/>{proof.snapshot}</p>}
     </details>
+    {m.members&&proof?.text&&<OrderLanes key={item.id+item.state+proof.snapshot} item={item} read={m.members.orcaLanes} busy={busy}/>}
     <div className="lg-actions">
       {state==="running"&&item.seal&&<button type="button" disabled={busy} className="org-link" onClick={()=>decide("stop")}>停止办理</button>}
       {proof?.text&&<button type="button" className="org-link" onClick={()=>download(item)}>下载原稿 TXT</button>}
@@ -229,6 +237,7 @@ export function LocalOrders({m,actor}:{m:MuseV9Model;actor?:string}){
       if(mode==="latest"||mode==="older"){
         const cursor=mode==="older"?{requestId:key}:{};
         const v=await validated(await api.current(actor?{op:"member",member:actor,...cursor}:mode==="older"?{op:"older",...cursor}:undefined));
+        if(v.assignment&&v.assignment.member!==actor)throw Error();
         if(actor&&!v.rows.every(r=>r.team&&(actor===r.team.author.id||actor===r.team.review.id)))throw Error();
         if(ticket!==epoch.current)return;
         setPage(v);older(mode==="older");setItem(undefined);
@@ -259,13 +268,23 @@ export function LocalOrders({m,actor}:{m:MuseV9Model;actor?:string}){
     const timer=window.setTimeout(()=>void load("read",item.id,true),2000);
     return ()=>clearTimeout(timer);
   },[item,busy,error]);
-  if(!page?.rows.length&&!error)return actor?<p className="lg-muted">{busy?"正在核对…":"这位成员还没有本机文字任务。"}</p>:null;
+  const target=page?.assignment;
+  function appoint(){
+    if(!target||busy)return;
+    if(m.quickText||m.hidePreview){m.showToast("请先处理当前草稿或取消隐藏预览。");return}
+    m.setOrderTarget(target);
+    m.setMode("input");
+  }
+  if(!page?.rows.length&&!error&&!target)return actor?<p className="lg-muted">{busy?"正在核对…":"这位成员还没有本机文字任务。"}</p>:null;
   return <section className="local-orders" aria-label="成员办理">
     <div className="lg-line">
       <h3>成员办理</h3>
       <button className="org-link" type="button" disabled={busy} onClick={()=>void load("latest")}>刷新进度</button>
     </div>
     {error&&<p role="alert">{error}</p>}
+    {target&&!error&&<button className="org-link lg-start" disabled={busy} type="button" onClick={appoint}>
+      请{target.name}办理 · {assignments[target.kind].label}</button>}
+    {target&&!page?.rows.length&&<p className="lg-muted">还没有办理记录。写下要求后，由这位成员起草、门下复核。</p>}
     {page?.rows.map(r=>{
       const open=item?.id===r.id;
       return <div className="lg-entry" key={r.id}>

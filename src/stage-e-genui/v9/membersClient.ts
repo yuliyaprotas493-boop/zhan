@@ -43,7 +43,7 @@ export function membersClient(token: () => string, discussionView?:string) {
   return {
     rooms: conversationClient(token,discussionView),
     async orcaLanes(body:unknown) {
-      return stageERequest("/api/stage-e/dialogue/lanes",token(),body,30000);
+      return stageERequest("/api/stage-e/dialogue/lanes",token(),body,30000,discussionView);
     },
     async channelDesk(body?:unknown) {
       const path = "/api/stage-e/channel-desk" + (body === undefined ? "" : "/decide");

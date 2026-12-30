@@ -20,8 +20,9 @@ export type Row = {
   state:keyof typeof laneStates;report?:Report;receipt?:string;
 };
 type Envelope = {version:1;actionAllowed:false;liveDispatch:false};
+export type Order = {id:string;snapshot:string;state:"ready"|"accepted";accepted:number|null};
 export type Review = Envelope & {
-  connected:true;mode:"mounted"|"copy";snapshot:string;at:number;expires:number;seal:string;
+  connected:true;mode:"mounted"|"copy"|"order";ownerOrder?:Order;snapshot:string;at:number;expires:number;seal:string;
   phase:keyof typeof phases;lanes:Row[];
 };
 export type View = Review | Envelope & {connected:false};
@@ -46,16 +47,21 @@ function validateRow(row:Row, index:number) {
 }
 
 // A stale result can never become the next action's authority, even if the file name is identical.
-export function readLanes(value:unknown, copyPin?:string, previous?:Review):View {
+export function readLanes(value:unknown, copyPin?:string, previous?:Review, order?:Order):View {
   const v=value as View;
   check(v?.version===1 && v.liveDispatch===false && v.actionAllowed===false && typeof v.connected==="boolean");
   if (!v.connected) {
-    check(!copyPin && !previous);
+    check(!copyPin && !previous && !order);
     return v;
   }
   check(hash(v.snapshot) && hash(v.seal) && count(v.at) && count(v.expires) && v.at<=Date.now() && Date.now()<v.expires &&
-    (copyPin ? v.mode==="copy" && v.snapshot===copyPin : v.mode==="mounted") &&
     Object.hasOwn(phases,v.phase) && Array.isArray(v.lanes) && v.lanes.length===6);
+  if (order) {
+    check(!copyPin && v.mode==="order" && v.phase==="waiting_user_acceptance" &&
+      v.ownerOrder?.id===order.id && v.ownerOrder.state===order.state && v.ownerOrder.accepted===order.accepted &&
+      v.ownerOrder.snapshot===order.snapshot && v.snapshot===order.snapshot &&
+      (order.state==="ready"?order.accepted===null:count(order.accepted??undefined) && !!order.accepted));
+  } else check(!v.ownerOrder && (copyPin ? v.mode==="copy" && v.snapshot===copyPin : v.mode==="mounted"));
   v.lanes.forEach(validateRow);
   check(v.lanes.every(r=>r.state==="new") || v.lanes.every(r=>r.state!=="new"));
   if (previous) {

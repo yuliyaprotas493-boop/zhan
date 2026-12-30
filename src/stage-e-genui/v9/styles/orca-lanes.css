@@ -1,8 +1,14 @@
 .mv9-app .channel-desk .orca-lanes code {font-size:12px;white-space:normal;overflow-wrap:anywhere}
 .mv9-app .channel-desk .orca-lanes .orca-select {min-width:0}
-.mv9-app .channel-desk .orca-lanes input {max-width:100%;width:100%;box-sizing:border-box}
+.mv9-app .channel-desk .orca-lanes textarea.org-field {font-family:monospace;max-width:100%;overflow-wrap:anywhere;word-break:break-all;resize:vertical}
 .mv9-app .channel-desk .orca-lanes button:disabled {opacity:.55}
-.mv9-app .channel-desk .orca-lanes li>summary,
 .mv9-app .channel-desk .orca-lanes li details>summary {font-size:13px;color:var(--org-link);padding-inline:2px}
 .mv9-app .channel-desk .orca-lanes li details>p {margin:5px 0}
 .mv9-app .channel-desk .orca-lanes li .lane-issue {margin:8px 0;padding-inline-start:10px;border-inline-start:3px solid var(--accent-orange,#b45309);color:var(--text-primary)}
+.mv9-app .lg-lanes {margin:8px 0;overflow-wrap:anywhere}
+.mv9-app .lg-lanes button {min-height:44px}
+.mv9-app .lg-lanes ul {list-style:none;padding:0;margin:4px 0}
+.mv9-app .lg-lanes li {padding:8px 0;border-bottom:1px solid var(--border-hairline)}
+.mv9-app .lg-lanes li bdi {font-weight:600;color:var(--text-primary)}
+.mv9-app .lg-lanes summary {cursor:pointer;padding:8px 0;color:var(--org-link);font-size:13px}
+.mv9-app .lg-lanes code {font-size:12px;white-space:normal;overflow-wrap:anywhere}

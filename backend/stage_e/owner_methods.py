@@ -14,10 +14,14 @@ _STALE="成员、任务或做法已有变化，请重新核对。"
 _IDS=frozenset(bot_id(name) for name in SEATS)
 
 
+def responsible(seat):
+    return bot_id(_SEATS[seat])
+
+
 def participants(service,seat):
     profiles=service.profiles()
     def member(key):
-        mid=bot_id(_SEATS[key])
+        mid=responsible(key)
         row=profiles.get(mid)
         check(row and row["status"] in ("candidate","active"),"接手人或审查人已停用，本次不派工。")
         return dict(id=mid,name=row["name"],status=row["status"],duty=digest(row["purpose"]))
@@ -122,7 +126,7 @@ def method(record,proof,db,session):
     data["preferred"]=current[1]==key
     if not data["withdrawn"]:
         data["seal"]=digest(["owner-method-v2",session,record["request"],record["accepted"],
-                             record["receipt"]["attachmentSha256"],text,current])
+                             record["receipt"]["attachmentSha256"],text,list(current)])
         data["choiceSeal"]=choice_seal(data,current)
     return data
 
@@ -147,7 +151,7 @@ def selection(db, kind):
 
 def choice_seal(guide, current):
     return digest(["owner-format-choice",guide["source"],guide["kind"],guide["author"],
-                   guide["seal"],current,"clear" if guide["preferred"] else "prefer"])
+                   guide["seal"],list(current),"clear" if guide["preferred"] else "prefer"])
 
 
 def choose(db, guide, op, seal, at):

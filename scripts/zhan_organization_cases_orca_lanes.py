@@ -71,17 +71,50 @@ def orcalanes(ui):
             else:
                 title.click()
         sent=response.value.request.post_data_json
+        if not ui.pin:
+            copy=sent.pop("selected")
+            assert copy["name"]==path.name and copy["size"]==len(raw) and copy["snapshot"]==pin
+            assert b64decode(copy["data"],validate=True)==raw and set(copy)=={"name","size","snapshot","data"}
         assert sent["op"]==op and set(sent)==({"op"} if op=="inspect" else
             {"op","seal","lane"} if op=="run" else {"op","seal"})
         body=response.value.json()
-        assert response.value.ok and body["snapshot"]==pin and body["mode"]=="mounted"
+        assert response.value.ok and body["snapshot"]==pin and body["mode"]==("mounted" if ui.pin else "copy")
         assert body["liveDispatch"] is False and body["actionAllowed"] is False
         assert [r["key"] for r in body["lanes"]]==_LINES
         expect(area).to_contain_text(pin)
         expect(area.locator("[data-lane]")).to_have_count(6)
         return body
 
-    initial=action("inspect")
+    def choose(wrong):
+        with p.expect_file_chooser() as chosen:
+            ui.tap("选择复核原件",area)
+        chosen.value.set_files(dict(name=path.name,mimeType="application/json",buffer=raw))
+        expect(area).to_contain_text("已选 orca-evidence.json")
+        digest=area.get_by_label("导出时的 SHA-256")
+        if wrong:
+            before=ui.row["posts"].count("dialogue/lanes")
+            digest.fill("0"*64)
+            ui.tap("核对六线原件",area)
+            expect(area.get_by_role("alert")).to_contain_text("与导出摘要不一致")
+            expect(area.locator("[data-lane]")).to_have_count(0)
+            assert ui.row["posts"].count("dialogue/lanes")==before
+            area.evaluate("el => el.scrollIntoView({block:'center',behavior:'instant'})")
+            ui.shot("wrong-pin")
+        digest.fill(pin)
+        return action("inspect","核对六线原件")
+
+    if ui.pin:
+        assert ui.pin==pin
+        initial=action("inspect")
+    else:
+        with p.expect_response(lambda r:r.url.endswith("/dialogue/lanes") and r.request.method=="POST") as empty:
+            title.click()
+        assert empty.value.ok and empty.value.request.post_data_json=={"op":"inspect"}
+        assert empty.value.json()["connected"] is False
+        expect(area.locator("[data-lane]")).to_have_count(0)
+        initial=choose(True)
+        ui.row.update(manual=True,rejectedBeforeUpload=True)
+
     kernel=area.locator('[data-lane="kernel"]')
     if ui.fresh:
         assert not folder.exists() and all(r["state"]=="new" for r in initial["lanes"])
@@ -130,6 +163,16 @@ def orcalanes(ui):
     ui.shot("receipts")
     before={p.name:(p.stat().st_mtime_ns,p.read_bytes()) for p in folder.glob("*.json")}
     assert action("inspect","重新读取六线任务")==result
+    if not ui.pin:
+        ui.tap("换一份原件",area)
+        expect(area.locator("[data-lane]")).to_have_count(0)
+        expect(area).not_to_contain_text(pin)
+        expect(area.get_by_label("导出时的 SHA-256")).to_have_value("")
+        assert choose(False)==result
+        title.click()
+        expect(area).not_to_contain_text(pin)
+        expect(area.locator("[data-lane]")).to_have_count(0)
+        ui.row.update(cleared=True,reselectedWithoutDispatch=True)
     assert before=={p.name:(p.stat().st_mtime_ns,p.read_bytes()) for p in folder.glob("*.json")}
     assert path.read_bytes()==raw
     ui.row.update(snapshot=pin,localLanes=6,received=6,completed=6,attempts=6,ownerAccepted=False,

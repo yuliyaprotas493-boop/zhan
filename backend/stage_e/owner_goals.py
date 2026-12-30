@@ -59,9 +59,11 @@ def _validate(body):
         return
     check(identifier(body.get("requestId")))
     if op=="start":
-        check(set(body)-{"method"}=={"op","requestId","text","kind","revision","maxCalls"} and
+        check(set(body)-{"method","assignedTo"}=={"op","requestId","text","kind","revision","maxCalls"} and
               isinstance(body["kind"],str) and body["kind"] in _KINDS and identifier(body["revision"]) and
               type(body["maxCalls"]) is int and body["maxCalls"]==_LIMIT)
+        if "assignedTo" in body:
+            check(body["assignedTo"]==methods.responsible(_KINDS[body["kind"]][0]),_STALE)
         if "method" in body:
             source=body["method"]
             check(isinstance(source,dict) and set(source)=={"source","seal"} and identifier(source["source"])
@@ -456,6 +458,7 @@ class Orders:
         check(not self.busy(),_BUSY)
         seat=_KINDS[body["kind"]][0]
         team=methods.participants(self.service,seat)
+        check("assignedTo" not in body or team["author"]["id"]==body["assignedTo"],_STALE)
         source=None
         if chosen:=body.get("method"):
             source=chosen["source"]
@@ -600,6 +603,16 @@ class Orders:
                 if key:
                     record=_get(db,key)
                     result["item"]=self._summary(record,detail=True)
+            if member and self.available:
+                for kind,(seat,*_) in _KINDS.items():
+                    if methods.responsible(seat)==member:
+                        try:
+                            author=methods.participants(self.service,seat)["author"]
+                            result["assignment"]=dict(kind=kind,member=author["id"],name=author["name"])
+                        except Conflict:
+                            # Paused members remain visible as past contributors.
+                            pass
+                        break
             # A previous browser response (or a copied export) cannot prove acceptance.
             if key and record["state"]=="accepted":
                 proof=result["item"]["proof"]

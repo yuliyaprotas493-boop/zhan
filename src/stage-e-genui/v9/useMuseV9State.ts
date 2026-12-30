@@ -192,9 +192,10 @@ export function useMuseV9State(props: MuseV9ShellProps) {
   const [drawerQuery, setDrawerQuery] = useState("");
   const [quickText, setQuickText] = useState("");
   const [submittedOrder,setSubmittedOrder]=useState<string>();
+  const [orderTarget,setOrderTarget]=useState<import("./localGoals").OrderTarget>();
   const [orderMethod,setOrderMethod]=useState<import("./localGoals").PrivateMethod>();
   const [hidePreview, setHidePreview] = useState(false);
-  useEffect(()=>{if(mode!=="input"||hidePreview)setOrderMethod(undefined)},[mode,hidePreview]);
+  useEffect(()=>{if(mode!=="input"||hidePreview){setOrderMethod(undefined);setOrderTarget(undefined)}},[mode,hidePreview]);
   const draftSaved = useWishDraft(!!discussions, hidePreview, quickText, setQuickText);
   const normQuery = searchText(drawerQuery);
   const search = mode === "drawer" && memberFocus === null && adapted.isLiveBackend ? normQuery : "";
@@ -524,7 +525,7 @@ export function useMuseV9State(props: MuseV9ShellProps) {
     shelfCommission:shelf?.commission, startVersion, gitVersion:startVersion ? accepted : undefined, shelfVersion:shelf?.version,
     personalSpace, personalIntake, intakePicker, choosePersonal, closePersonal,
     menuButton, openDockMenu, hidePreview, setHidePreview, draftSaved,
-    setFromBook, profileReturn,taskMode,setTaskMode,orderMethod,setOrderMethod,submittedOrder,setSubmittedOrder,
+    setFromBook, profileReturn,taskMode,setTaskMode,orderMethod,setOrderMethod,orderTarget,setOrderTarget,submittedOrder,setSubmittedOrder,
     discussions, topics, waitingForOwner, ideasPending, memberFocus, setMemberFocus, members, lastRead: facts?.readAt, connectionNote: facts?.connection.note, view, onIntent, approved, duplicateObjective, handoverObjective, reviewObjective, reviewQuestions, trialNoSigner, costScope, remainingObjectives, development, inventorySize, adapted, mode, setMode, space, setSpace, prefs, setPrefs, decisions, setDecisions, tasks, setTasks, deliverables, setDeliverables, expandedId, setExpandedId, bloomId, setBloomId, deckFrontId, setDeckFrontId, sheetTarget, setSheetTarget, returnOrigin, setReturnOrigin, drawerQuery, setDrawerQuery, quickText, setQuickText, bookPage, setBookPage, bookPagerRef, bookUserSwipedRef, scrollRef, threads, setThreads, activeThreadId, setActiveThreadId, chatInput, setChatInput, pendingQuotes, setPendingQuotes, replyTarget, setReplyTarget, showTimestamps, setShowTimestamps, cardCtx, setCardCtx, msgCtx, setMsgCtx, pressTimerRef, pressStartRef, pendingTapRef, modeSeqRef, toast, setToast, toastTimerRef, showToast, activeThread, forceBookPage, enterAiBook, quoteIntoChat, cancelPress, startCardLongPress, moveCardLongPress, handleCardTap, toggleClause, commitDecision, holdDecision, submitQuickInput, openGoal, runTaskAction, sendChatMessage, toggleReaction, orderedDecisions, frontIdx, pendingCount, normQuery, searchMatches, activeSheetDecision, activeSheetTask, activeSheetDel,
   };
 }

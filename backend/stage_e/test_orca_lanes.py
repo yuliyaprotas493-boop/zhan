@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 from time import time
 from unittest import TestCase
 from unittest.mock import patch
+from uuid import uuid4
 
 from batch2_protocol import Refusal
 from . import dialogue, orca_lanes as app, orca_lanes_store as store, personal_space
@@ -211,3 +212,38 @@ class Lanes(TestCase):
                                                    revision=2,base64=b64encode(raw).decode())]))
             self.assertEqual(len(result["issues"]),n)
             self.assertNotIn("通过",result["summary"])
+
+    def test_revoked_grant_stops_an_inflight_worker_and_invalidates_prior_views(self):
+        self.host.dialogue=self.service
+        first=self.dispatch("run",self.queue(),lane="main")
+        path=self.host.root.parent/"DELIBERATIONS_REVOKED"
+        worker=store.work
+        def revoke(*args):
+            result=worker(*args)
+            path.touch(exist_ok=False)
+            return result
+        with patch.object(store,"work",revoke),self.assertRaises(Refusal):
+            self.dispatch("run",first,lane="research")
+        bridge=store._bridge(self.folder)
+        self.assertEqual(bridge.channel.list_tasks(owner="main")[0]["state"],"completed")
+        self.assertIsNone(bridge.channel.list_tasks(owner="research")[0]["result"])
+        path.rename(path.with_name("test-revocation-record"))
+        with self.assertRaises(Conflict):
+            self.dispatch("run",first,lane="stream")
+        self.assertEqual(self.inspect()["lanes"][0]["receipt"],first["lanes"][0]["receipt"])
+
+    def test_explicit_order_requires_actual_owner_ledger_and_exclusive_input(self):
+        self.host.dialogue=self.service
+        self.service.handle("goals",None)
+        order=dict(id=str(uuid4()),snapshot=self.pin)
+        with self.assertRaises(Conflict):
+            self.inspect(ownerOrder=order)
+        self.wb.orca_evidence_sha256=None
+        for attempted in (dict(ownerOrder=order),dict(ownerOrder=dict(order,id="../outside")),
+                          dict(ownerOrder=dict(order,path=str(self.out))),
+                          dict(ownerOrder=order,selected=selected(self.raw))):
+            with self.assertRaises(Conflict):
+                self.inspect(**attempted)
+        with self.assertRaises(Conflict):
+            app.handle(self.service,dict(op="review",selected=selected(self.raw),seal=self.order["seal"]))
+        self.assertFalse(self.folder.exists())

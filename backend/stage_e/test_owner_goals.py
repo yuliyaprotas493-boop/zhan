@@ -93,6 +93,22 @@ class OrderAdmission(TestCase):
         self.api(stop,409)
         self.api(dict(stop,op="withdraw"),409)
 
+    def test_assign_from_member_profile_never_redirects_to_a_different_writer(self):
+        member=bot_id("libu-li2")
+        result=self.api(dict(op="member",member=member))
+        self.assertEqual(result["assignment"]["kind"],"document")
+        self.assertEqual(result["assignment"]["member"],member)
+        self.assertNotIn("assignment",self.api(dict(op="member",member=bot_id("menxia"))))
+        self.api(self.request(kind="plan",assignedTo=member),409)
+        self.assertFalse(self.work.called)
+        row=self.api(self.request(kind="document",assignedTo=member))["item"]
+        self.assertEqual(row["team"]["author"]["id"],member)
+        self.end()
+        self.registry.pause_member(member)
+        old=self.api(dict(op="member",member=member))
+        self.assertNotIn("assignment",old)
+        self.assertEqual(len(old["rows"]),1)
+
     def test_paused_reviewer_and_authors_cannot_be_commissioned(self):
         for kind,(seat,*_) in goals._KINDS.items():
             person=methods.participants(self.service,seat)["author"]["id"]
@@ -164,6 +180,25 @@ class EvidenceRules(TestCase):
             with self.assertRaises(Conflict):
                 goals._run(Path(path),dict(op="start"),lambda:next(states))
             self.assertTrue((Path(path)/"STOP").is_file())
+
+    def test_preference_uses_json_and_rejects_replayed_choice(self):
+        # Exercise the preference journal in isolation. No native approval is created.
+        import sqlite3
+        from contextlib import closing
+        with closing(sqlite3.connect(":memory:")) as db:
+            goals._setup(db)
+            key=uid()
+            methods.save(db,key,{},None)
+            current=methods.selection(db,"budget")
+            self.assertEqual((0,None),current)
+            guide=dict(kind="budget",source=key,author="actor",withdrawn=None,
+                       preferred=False,seal=digest(["format",list(current)]))
+            choice=methods.choice_seal(guide,current)
+            methods.choose(db,guide,"prefer",choice,1)
+            self.assertEqual(methods.selection(db,"budget"),(1,None))
+            with self.assertRaises(Conflict):
+                methods.choose(db,guide,"prefer",choice,2)
+            self.assertEqual(db.execute("SELECT count(*) FROM owner_goal_preference").fetchone()[0],1)
 
     def test_derive_only_format_from_two_consistent_equations(self):
         exact="总支出：3 * 25 + 25 = 100 元\n结余：120 - 100 = 20 元"

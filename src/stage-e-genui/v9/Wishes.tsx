@@ -214,7 +214,7 @@ export function WishComposer({ m }: Props) {
           <code>python3 -IB start.py start --browser --chat-engine /绝对路径/审查模型 --chat-alternate /绝对路径/起草模型</code>
           <p>回到这里写下要求，点「交给成员办理」才会开始。每件最多用 4 次本机推理。</p>
         </details>}
-      {m.personalSpace && m.org.enabled && m.org.usage?.alternate && !m.hidePreview && (!!brief || !!m.orderMethod) &&
+      {m.personalSpace && m.org.enabled && m.org.usage?.alternate && !m.hidePreview && (!!brief || !!m.orderMethod || !!m.orderTarget) &&
         <Commission m={m} ready={!!ready} setBusy={setBusy} lock={sending} composing={composing}/>}
       {wordClient && <div className="wish-actions">
         <button type="button" className="btn-ghost" disabled={busy}
