@@ -18,3 +18,8 @@
 .mv9-app .ei-actions {display:flex; align-items:center; flex-wrap:wrap; gap:0 18px;}
 .mv9-app .ei-preview {padding-block:5px 12px; border-bottom:1px solid var(--border-hairline);}
 .mv9-app .ei-preview bdi {display:block; white-space:pre-wrap; line-height:1.6; max-height:10em; overflow:auto;}
+.mv9-app .ei-history ol {list-style:none; max-height:14rem; overflow:auto; padding:0; margin:6px 0;}
+.mv9-app .ei-history li {display:flex; justify-content:space-between; gap:0 10px; flex-wrap:wrap; padding:6px 0;}
+.mv9-app .ei-history small {font-size:13px; color:var(--text-secondary); font-variant-numeric:tabular-nums;}
+.mv9-app .ei-export pre {padding:12px; background:var(--bg-card); border-radius:10px; font:13px/1.6 monospace;
+  white-space:pre-wrap; overflow-wrap:anywhere; user-select:text; -webkit-user-select:text;}

@@ -1,6 +1,8 @@
 // Only local, user-selected projections. Never interpret a row as an instruction,
 // credentials, a permission or proof that an external service accepted anything.
-export type IntakeRow={key:string;from:string;text:string;at?:number;closed?:boolean;ambiguous?:boolean;received?:boolean;issueId?:string};
+type IssueEvent={kind:string;at?:number;closed?:boolean};
+export type IntakeRow={key:string;from:string;text:string;at?:number;closed?:boolean;ambiguous?:boolean;
+  received?:boolean;issueId?:string;message?:boolean;receivedAt?:number;events?:IssueEvent[]};
 type Fields=Record<string,unknown>;
 type Issue=IntakeRow & {id:string;kind:string};
 export class IntakeError extends Error {}
@@ -39,7 +41,7 @@ async function message(row:Fields):Promise<IntakeRow> {
   const text=clean(row.text,4000).replace(/@_user_\d+\s*/g,"").trim();
   valid(text);
   const key=await hash("feishu:"+id);
-  return {key,from:"飞书消息 "+key.slice(0,8),text};
+  return {key,from:"飞书消息 "+key.slice(0,8),text,message:true};
 }
 
 async function issue(row:Fields):Promise<Issue> {
@@ -64,94 +66,146 @@ async function issue(row:Fields):Promise<Issue> {
     closed:kind==="issue_status" ? ticketStatus==="closed" : undefined};
 }
 
-async function issues(doc:Fields) {
-  fields(doc,"enabled limit items");
-  if (doc.enabled===false) throw new IntakeError("这份旧版收件箱未启用，无法读取工单。");
-  valid(doc.enabled===true && doc.limit===100 && Array.isArray(doc.items) && doc.items.length<=100);
-  const events=new Map<string,Issue>();
-  let skipped=0;
-  for (const item of doc.items) {
-    const row=object(item);
-    if (row.source!=="github" || row.queue!=="github_issues" || row.status!=="processed") {
-      skipped++;continue;
+async function issues(docs:Fields[]) {
+  const events=new Map<string,Issue>(), receipts=new Map<string,IntakeRow>();
+  const byId=new Map<string,string>();
+  let skipped=0,total=0;
+  for (const doc of docs) {
+    const fresh=doc.schema==="zhan.github-received/v1";
+    fields(doc,fresh ? "schema items" : "enabled limit items");
+    if (!fresh && doc.enabled===false) throw new IntakeError("这份旧版收件箱未启用，无法读取工单。");
+    valid(fresh || doc.enabled===true && doc.limit===100);
+    valid(Array.isArray(doc.items) && doc.items.length>0 && doc.items.length<=100);
+    total+=doc.items.length;
+    let tag="";
+    for (const item of doc.items) {
+      const row=object(item);
+      if (fresh) {
+        fields(row,"id repositoryTag reference receivedAt title status");
+        valid(row.status==="received" && typeof row.repositoryTag==="string" &&
+          (!tag || row.repositoryTag===tag) && Number.isSafeInteger(row.receivedAt));
+        tag=row.repositoryTag;
+        const {id,key,from,at}=await issue({...row,kind:"issue",title:""});
+        const text=clean(row.title,512);
+        valid([...text].length<=256);
+        const next={key,from,text,at,received:true,issueId:id};
+        const prior=receipts.get(key);
+        if ((prior && JSON.stringify(prior)!==JSON.stringify(next)) || (byId.has(id) && byId.get(id)!==key))
+          throw new IntakeError("收件摘要存在编号或内容冲突，请重新导出。");
+        byId.set(id,key);receipts.set(key,next);
+        continue;
+      }
+      if (row.source!=="github" || row.queue!=="github_issues" || row.status!=="processed") {
+        skipped++;continue;
+      }
+      const entry=await issue(row), old=events.get(entry.id);
+      if (old && JSON.stringify(entry)!==JSON.stringify(old))
+        throw new IntakeError("同一工单事件出现不同摘要，请核对旧版副本。");
+      events.set(entry.id,entry);
     }
-    const entry=await issue(row), old=events.get(entry.id);
-    if (old && JSON.stringify(entry)!==JSON.stringify(old))
-      throw new IntakeError("同一工单事件出现不同摘要，请核对旧版副本。");
-    events.set(entry.id,entry);
   }
   const groups=new Map<string,IntakeRow>();
-  const states=new Map<string,Issue[]>();
   for (const e of [...events.values()].sort((a,b)=>(b.at ?? 0)-(a.at ?? 0) || b.id.localeCompare(a.id))) {
-    if (e.closed!==undefined) states.set(e.key,[...(states.get(e.key)??[]),e]);
-    const group=groups.get(e.key);
-    if (!group) groups.set(e.key,{key:e.key,from:e.from,text:e.text,at:e.at,closed:e.closed});
-    else if (group.closed===undefined) group.closed=e.closed;
+    if (byId.has(e.id) && (byId.get(e.id)!==e.key || e.kind!=="issue"))
+      throw new IntakeError("收件编号与旧版处理记录不一致，请核对原件。");
+    if (!groups.has(e.key)) groups.set(e.key,{key:e.key,from:e.from,text:e.text,at:e.at,events:[]});
+    const group=groups.get(e.key)!;
+    group.events!.push({kind:e.kind,at:e.at,closed:e.closed});
+    if (group.closed===undefined) group.closed=e.closed;
     if (e.kind==="issue") {
-      const current=groups.get(e.key)!;
-      if (current.issueId && current.issueId!==e.id)
+      if (group.issueId && group.issueId!==e.id)
         throw new IntakeError("同一仓库编号对应不同工单，请核对来源。");
-      current.issueId=e.id;
+      group.issueId=e.id;
     }
   }
-  // Event identity is not a clock. Never infer a reopening from hash order
-  // when opposite states share a timestamp or one of them is undated.
-  for (const [key,changes] of states) {
-    const newest=changes[0];
-    if (changes.some(c=>c.closed!==newest.closed && (c.at===undefined || c.at===newest.at)))
-      groups.get(key)!.ambiguous=true;
+  // The initial receipt only covers issues.opened. Never let a later pull
+  // timestamp overrule a closure in the processed event history.
+  for (const [key,row] of receipts) {
+    const group=groups.get(key);
+    if (!group) groups.set(key,row);
+    else {
+      if (group.issueId && group.issueId!==row.issueId)
+        throw new IntakeError("同一仓库编号的收件与旧版工单身份不同，请核对原件。");
+      group.received=true;
+      group.receivedAt=row.at;
+    }
+  }
+  // Event identity is not a clock. Contrary states without a clear order
+  // remain read-only, even when a receipt exists in another file.
+  for (const group of groups.values()) {
+    const changes=group.events?.filter(e=>e.closed!==undefined)??[];
+    if (changes.some(c=>c.closed!==changes[0].closed && (c.at===undefined || c.at===changes[0].at)))
+      group.ambiguous=true;
   }
   if (!groups.size) throw new IntakeError("没有已处理的 GitHub 工单摘要。待处理、失败和其它来源未导入。");
-  const rows=[...groups.values()].sort((a,b)=>Number(!!a.closed)-Number(!!b.closed));
-  return {rows,skipped,merged:doc.items.length-skipped-groups.size};
+  const rows=[...groups.values()].sort((a,b)=>Number(!!draftBlock(a))-Number(!!draftBlock(b)));
+  return {rows,skipped,merged:total-skipped-groups.size};
 }
 
-async function received(doc:Fields) {
-  fields(doc,"schema items");
-  valid(Array.isArray(doc.items) && doc.items.length>0 && doc.items.length<=100);
-  const groups=new Map<string,IntakeRow>(),ids=new Map<string,string>();
-  let tag="";
-  for (const item of doc.items) {
-    const row=object(item);
-    fields(row,"id repositoryTag reference receivedAt title status");
-    valid(row.status==="received" && typeof row.repositoryTag==="string" &&
-      (!tag || row.repositoryTag===tag) && Number.isSafeInteger(row.receivedAt));
-    tag=row.repositoryTag;
-    const {id,key,from,at}=await issue({...row,kind:"issue",title:""});
-    const text=clean(row.title,512);
-    valid([...text].length<=256);
-    const next={key,from,text,at,received:true,issueId:id};
-    const prior=groups.get(key);
-    if ((prior && JSON.stringify(prior)!==JSON.stringify(next)) ||
-        (ids.has(id) && ids.get(id)!==key) || (prior && !ids.has(id)))
-      throw new IntakeError("收件摘要存在编号或内容冲突，请重新导出。");
-    ids.set(id,key);
-    groups.set(key,next);
-  }
-  return {rows:[...groups.values()] as IntakeRow[],skipped:0,merged:doc.items.length-groups.size};
+export function draftBlock(row:IntakeRow) {
+  if (row.ambiguous) return "工单开关记录的时间缺失或冲突，无法判定先后。请在仓库核实当前状态。";
+  if (row.closed) return "这份副本显示工单已关闭，仅供回看。";
+  if (!row.message && !row.issueId) return "缺少最初的工单记录，无法核对身份。请同时选入包含初次处理记录的旧版摘要。";
+  return "";
 }
 
-export async function parseIntake(value:unknown) {
-  if (!Array.isArray(value) && "items" in object(value)) {
-    const doc=object(value);
-    return doc.schema==="zhan.github-received/v1" ? received(doc) : issues(doc);
+async function parseBatch(values:unknown[]) {
+  const docs=values.filter(v=>!Array.isArray(v) && "items" in object(v));
+  if (docs.length) {
+    if (docs.length!==values.length) throw new IntakeError("请分开选择飞书消息和 GitHub 工单。");
+    return issues(docs.map(object));
   }
-  const list=Array.isArray(value) ? value : [value];
-  valid(list.length>0 && list.length<=100);
   const messages=new Map<string,IntakeRow>();
-  for (const item of list) {
-    const row=await message(object(item)),prior=messages.get(row.key);
-    if (prior && prior.text!==row.text) throw new IntakeError("同一飞书消息出现不同正文，请核对副本。");
-    messages.set(row.key,row);
+  let total=0;
+  for (const value of values) {
+    const list=Array.isArray(value) ? value : [value];
+    valid(list.length>0 && list.length<=100);
+    total+=list.length;
+    for (const item of list) {
+      const row=await message(object(item)),prior=messages.get(row.key);
+      if (prior && prior.text!==row.text) throw new IntakeError("同一飞书消息出现不同正文，请核对副本。");
+      messages.set(row.key,row);
+    }
   }
-  return {rows:[...messages.values()],skipped:0,merged:list.length-messages.size};
+  return {rows:[...messages.values()],skipped:0,merged:total-messages.size};
 }
 
-export async function readIntake(file:File) {
-  if (!/\.json$/i.test(file.name) || !file.size || file.size>512*1024)
-    throw new IntakeError("请选择不超过 512 KB 的非空 JSON 副本。");
-  const text=new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
-  return parseIntake(JSON.parse(text));
+export function parseIntake(value:unknown) {
+  return parseBatch([value]);
+}
+
+// JSON.parse silently overwrites duplicate fields. Count the property separators
+// outside quoted strings against the keys that survived parsing.
+function decode(text:string) {
+  let keys=0,quoted=false;
+  const value=JSON.parse(text,(_,v)=>{
+    if (v && typeof v==="object" && !Array.isArray(v)) keys+=Object.keys(v).length;
+    return v;
+  });
+  for (let i=0;i<text.length;i++) {
+    if (quoted && text[i]==="\\") i++;
+    else if (text[i]==='"') quoted=!quoted;
+    else if (!quoted && text[i]===":") keys--;
+  }
+  if (keys!==0) throw new IntakeError("副本有重复字段，请核对后重新导出。");
+  return value;
+}
+
+export async function readIntake(selection:File|readonly File[]) {
+  const files=Array.isArray(selection) ? selection : [selection];
+  if (!files.length || files.length>5 || files.some(file=>!file.size || !/\.(json|jsonl)$/i.test(file.name)) ||
+      files.reduce((n,file)=>n+file.size,0)>512*1024)
+    throw new IntakeError("请选择 1 至 5 份 JSON 或飞书 JSONL 副本，合计不超过 512 KB。");
+  const values=[];
+  for (const file of files) {
+    const text=new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
+    if (/\.jsonl$/i.test(file.name)) {
+      const lines=text.split(/\r?\n/).filter(line=>line.trim());
+      if (!lines.length || lines.length>100) throw new IntakeError("每份飞书副本应有 1 至 100 行文字消息。");
+      values.push(lines.map(line=>object(decode(line))));
+    } else values.push(decode(text));
+  }
+  return {...await parseBatch(values),files:files.length};
 }
 
 // The board checks a UUID-shaped request id and retains its original receipt

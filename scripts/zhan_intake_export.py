@@ -1,0 +1,169 @@
+"""Read one page of a pre-existing, authorized private GitHub receipt store.
+No network, credentials, queue acknowledgement or writes to the receipt store.
+"""
+import argparse
+from contextlib import closing, contextmanager
+import fcntl
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import re
+import sqlite3
+import stat
+import sys
+import time
+
+
+DB = "github-received-v1.sqlite3"
+SCHEMA = "zhan.github-received/v1"
+
+
+def require(valid):
+    if not valid:
+        raise ValueError("invalid intake")
+
+
+def unique(pairs):
+    result = {}
+    for key, value in pairs:
+        require(key not in result)
+        result[key] = value
+    return result
+
+
+def decode(data):
+    obj = json.loads(data.decode("utf-8"), object_pairs_hook=unique,
+                     parse_constant=lambda _: require(False))
+    require(isinstance(obj, dict))
+    return obj
+
+
+def private(path, directory=False):
+    st = path.lstat()
+    require(path.is_absolute() and path.resolve() == path and st.st_uid == os.getuid()
+            and not st.st_mode & 0o077 and
+            (stat.S_ISDIR(st.st_mode) if directory else
+             stat.S_ISREG(st.st_mode) and st.st_nlink == 1))
+    return st
+
+
+def read_private(path):
+    private(path.parent, True)
+    info = private(path)
+    require(0 < info.st_size <= 16384)
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as file:
+        require(os.path.samestat(info, os.fstat(fd)))
+        data = file.read(16385)
+        require(len(data) == info.st_size and os.fstat(fd).st_ctime_ns == info.st_ctime_ns)
+    return decode(data)
+
+
+def policy(path, online):
+    p = read_private(path)
+    require(set(p) == {"schema", "accountId", "queueId", "repository", "store",
+                       "expiresAt", "ttlSeconds", "allowPull", "includeTitles"}
+            and p["schema"] == "zhan.github-pull-policy/v1"
+            and all(re.fullmatch("[0-9a-f]{32}", p[k]) for k in ("accountId", "queueId"))
+            and re.fullmatch(r"[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}", p["repository"])
+            and not any(s in (".", "..") for s in p["repository"].split("/"))
+            and type(p["expiresAt"]) is int and time.time() < p["expiresAt"] <= 253402300799
+            and type(p["ttlSeconds"]) is int and 60 <= p["ttlSeconds"] <= 604800
+            and type(p["includeTitles"]) is bool and type(p["allowPull"]) is bool
+            and (not online or p["allowPull"]))
+    root = Path(p["store"])
+    require(root != path.parent and ".github-issue-inbox" not in root.parts)
+    private(root, True)
+    return p
+
+
+@contextmanager
+def lock_store(p):
+    # One owner/process at a time, including the pull and lease acknowledgement.
+    root = Path(p["store"])
+    info = private(root, True)
+    fd = os.open(root, os.O_RDONLY | os.O_NOFOLLOW | os.O_DIRECTORY)
+    try:
+        require(os.path.samestat(info, os.fstat(fd)))
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        names = set(os.listdir(fd))
+        require(not names or DB in names and names <= {DB, DB + "-journal"})
+        for name in names:
+            private(root / name)
+        yield root, fd, bool(names)
+    finally:
+        os.close(fd)
+
+
+def scope_for(p):
+    return sha256(json.dumps([p[k] for k in ("accountId", "queueId", "repository")]).encode()).hexdigest()
+
+
+@contextmanager
+def read_store(p):
+    with lock_store(p) as (root, fd, present):
+        require(present)
+        uri = (root / DB).as_uri() + "?mode=ro"
+        with closing(sqlite3.connect(uri, uri=True, timeout=0)) as db:
+            db.execute("PRAGMA trusted_schema=OFF")
+            db.execute("PRAGMA query_only=ON")
+            require(db.execute("SELECT scope FROM owner").fetchall() == [(scope_for(p),)])
+            yield db, fd
+
+
+def export(policy_path, output, page=1):
+    p = policy(policy_path, False)
+    require(type(page) is int and 1 <= page <= 1000000 and output.is_absolute()
+            and output.suffix == ".json" and output.parent != Path(p["store"]))
+    parent = private(output.parent, True)
+    tag = sha256(p["repository"].lower().encode("ascii")).hexdigest()
+    with read_store(p) as (db, _):
+        rows = []
+        for key, ref, received, title in db.execute(
+                "SELECT id,reference,received,title FROM receipts ORDER BY rowid DESC LIMIT 100 OFFSET ?",
+                ((page-1)*100,)):
+            require(re.fullmatch("[0-9a-f]{64}", key) and re.fullmatch("#[1-9][0-9]{0,19}", ref)
+                    and type(received) is int and 0 <= received <= 253402300799 and len(title) <= 256)
+            rows.append(dict(id=key, repositoryTag=tag, reference=ref, receivedAt=received,
+                             title=title if p["includeTitles"] else "", status="received"))
+        if not rows:
+            return 0
+        data = json.dumps({"schema": SCHEMA, "items": rows}, ensure_ascii=False).encode()
+        require(policy(policy_path, False) == p)
+        fd = os.open(output.parent, os.O_DIRECTORY | os.O_NOFOLLOW | os.O_RDONLY)
+        try:
+            require(os.path.samestat(parent, os.fstat(fd)))
+            target = os.open(output.name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=fd)
+            with os.fdopen(target, "wb") as stream:
+                stream.write(data)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+    return len(rows)
+
+
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        self.exit(2, "参数错误。只接受策略、输出文件和页码，请用 --help 查看用法。\n")
+
+
+def main():
+    parser = Parser(description="从已授权的本机工单收件库只读导出。不联网、不确认租约、不需要凭据。", allow_abbrev=False)
+    parser.add_argument("--policy", required=True, type=Path, help="已有的私有收件策略文件")
+    parser.add_argument("--output", required=True, type=Path, help="私有目录下的全新 JSON 文件")
+    parser.add_argument("--page", type=int, default=1, help="从 1 开始，每页最多 100 条")
+    args = parser.parse_args()
+    try:
+        count = export(args.policy, args.output, args.page)
+    except (OSError, ValueError, TypeError, KeyError, RecursionError, OverflowError, sqlite3.Error):
+        print("未能导出。请核对授权期限、私有目录、原收件库和全新输出位置。", file=sys.stderr)
+        return 1
+    print(f"已导出 {count} 条本机收件摘要。" if count else "本页没有收件，未写入文件。")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
