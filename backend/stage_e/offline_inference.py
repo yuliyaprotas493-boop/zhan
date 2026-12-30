@@ -102,6 +102,17 @@ def generate(root, req, *, current, threads=4):
     return _generate(root,req,current,CONTEXT,threads)
 
 
+def _generate_acp_text(root, system, user, *, current, threads=4):
+    """One short, tool-free ACP answer. Preserve both OpenCode message bodies."""
+    if (not isinstance(system,str) or len(system.encode())>12000 or _role(system)!=system
+            or not isinstance(user,str) or len(user.encode())>256 or _role(user)!=user
+            or verify(root)["fingerprint"]!=FINGERPRINT):
+        raise ValueError("invalid ACP prompt or engine")
+    req=request(system,user,{"type":"object"},64,engine=FINGERPRINT)
+    del req["schema"]
+    return _generate(root,req,current,CONTEXT,threads,acp_text=True)
+
+
 def generate_review(root,req,*,current):
     """Only the pinned local reviewer can use an expressly budgeted whole-patch window."""
     context=req["context"]
@@ -111,7 +122,7 @@ def generate_review(root,req,*,current):
     return _generate(root,req,current,context)
 
 
-def _generate(root, req, current, context, threads=4):
+def _generate(root, req, current, context, threads=4, *, acp_text=False):
     if type(threads) is not int or threads not in (1,2,4):
         raise ValueError("invalid CPU thread count")
     assets = verify(root)
@@ -123,14 +134,15 @@ def _generate(root, req, current, context, threads=4):
         source = Path(private) / "request"
         form = Path(private) / "schema"
         source.write_text(req["prompt"], encoding="utf-8")
-        form.write_text(_encode(req["schema"]), encoding="utf-8")
+        if not acp_text:
+            form.write_text(_encode(req["schema"]), encoding="utf-8")
         args = [assets["binary"], "--offline", "-m", assets["model"], "-ngl", "0",
                 "-t", str(threads), "-tb", str(threads), "--poll", "0", "--poll-batch", "0",
                 "-c", str(context), "-b", "512",
                 "--no-context-shift", "--no-display-prompt", "--no-conversation", "--no-warmup",
                 "--no-escape", "--simple-io", "--color", "off", "--log-colors", "off",
                 "--temp", "0", "--seed", "41", "--perf", "-n", str(req["tokens"]),
-                "-jf", str(form), "-f", str(source)]
+                *([] if acp_text else ["-jf", str(form)]), "-f", str(source)]
         started = monotonic()
         env = {"LANG":"C.UTF-8", "HOME":private, "TMPDIR":private, "OMP_NUM_THREADS":str(threads)}
         try:

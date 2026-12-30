@@ -1,4 +1,5 @@
 import type { MembersClient } from "./membersClient";
+import { validLocalACP, type LocalACP } from "./channelLines.ts";
 
 export const stateNames = {
   running:"在跑", queued:"排队中", paused:"已暂停", failed:"失败", blocked:"卡住",
@@ -19,7 +20,7 @@ type State = keyof typeof stateNames;
 type Base = {id:string; title:string; at:number|null};
 export type Entry = Base & {state:State; owner:string; channel?:string; sender?:string; detail?:string; parent?:string|null;
   attempts?:number|null; maxAttempts?:number|null; deliveredAt?:number|null; nextAttemptAt?:number|null};
-type Line = {name:string;label:string;at:number|null;detail:string};
+type Line = {name:string;label:string;at:number|null;detail:string;local?:LocalACP};
 export type LineGroup = {title:string;source:string;at:number|null;notice:string;note:string;rows:Line[];seats?:Line[]};
 export type Issue = Base & {kind:Kind; task:string|null; detail:string; parts:string[]; incomplete:boolean;
   actions:Choice[]; targets:string[]};
@@ -36,11 +37,12 @@ export type Snapshot = {
 const projectionNames = ["orca-live.json","sessions-live.json","approvals.json","acp-live.json","crewvela-results.json","context-live.json"];
 const label = (s:unknown)=>typeof s==="string" && s.length<=260;
 const stamp = (v:number|null)=>v===null || (Number.isSafeInteger(v) && v>0 && v<8640000000000000);
-const validRows = (rows?:Line[])=>Array.isArray(rows) && rows.length<=10000 &&
-  rows.every(r=>r && label(r.name) && label(r.label) && label(r.detail) && stamp(r.at));
+const validRows = (rows?:Line[],acp=false)=>Array.isArray(rows) && rows.length<=10000 &&
+  rows.every(r=>r && label(r.name) && label(r.label) && label(r.detail) && stamp(r.at) &&
+    (r.local===undefined || acp && r.name==="OpenCode" && validLocalACP(r.local,r.label)));
 export function validLines(lines:unknown):lines is LineGroup[] {
   return Array.isArray(lines) && lines.length<=projectionNames.length && lines.every((g:LineGroup)=>g && projectionNames.includes(g.source) &&
-    label(g.title) && label(g.note) && label(g.notice) && stamp(g.at) && validRows(g.rows) &&
+    label(g.title) && label(g.note) && label(g.notice) && stamp(g.at) && validRows(g.rows,g.source==="acp-live.json") &&
     (g.source==="context-live.json" ? validRows(g.seats) : g.seats===undefined)) &&
     new Set(lines.map(g=>g.source)).size===lines.length;
 }

@@ -45,6 +45,7 @@ CASES = {
     "members": "真实成员的工作偏好、私有笔记、版本恢复、定时例程与重启",
     "savings": "长文实际输入对照、原文归档与重启撤回",
     "intakeflow": "原版 Worker 经隔离队列、只读工单分页导出和飞书解析器接入",
+    "localacp": "四种真实本机 OpenCode 结果、限额拒绝及原文匹配",
     "roundtrip": "两个成员按同一条转交来回核对，正文未丢，真实回执定位",
     "queue": "任务队列按成员核对状态、优先与暂停、真实多人回复和停止",
     "modelroute": "分成员选用已核验本机模型、共用上限、重启后按明确偏好切换",
@@ -99,6 +100,7 @@ def options():
     parser.add_argument("--width", type=int, default=390)
     parser.add_argument("--case", choices=CASES, required=True)
     parser.add_argument("--engine", type=Path)
+    parser.add_argument("--acp-reports",nargs=4,type=Path)
     parser.add_argument("--alternate-engine", type=Path)
     parser.add_argument("--legacy-source", type=Path,help="仅用本次测试自建的脱敏旧版投影目录")
     parser.add_argument("--orca-evidence-sha256")
@@ -106,6 +108,8 @@ def options():
     parser.add_argument("--replay-fixture",type=Path,help="自建 baseline、added、gap 事件导出测试组")
     parser.add_argument("--threads",type=int,choices=(1,2,4),default=1,help="journey 案例的本机推理线程")
     args = parser.parse_args()
+    if (args.case=="localacp")!=bool(args.acp_reports):
+        parser.error("仅 localacp 需要四份真实本机报告。")
     if args.case=="intake" and not args.intake_fixture:
         parser.error("请提供自建工单测试组。")
     if args.case=="replay" and not args.replay_fixture:
@@ -205,6 +209,8 @@ class Controls:
             self.allowed.add("dialogue/jobs")
         if case=="delegate":
             self.allowed.update(("dialogue/handoffs","dialogue/routines"))
+        if case=="localacp":
+            self.allowed.update(("dialogue/snapshots","dialogue/device","dialogue/jobs","dialogue/board"))
         if case=="roundtrip":
             self.allowed.update(("dialogue/handoffs","dialogue/jobs"))
         if case=="handovers":
@@ -369,6 +375,7 @@ def run_case(browser, args, home, env, row, case, *, native=False):
                 assert ui.p.evaluate("innerWidth")==width
             ui.threads=args.threads
             ui.app=args.app
+            ui.acp_reports=args.acp_reports
             ui.intake=args.intake_fixture
             ui.export=args.legacy_source
             ui.start(url)
@@ -399,6 +406,7 @@ def exercise(args, result):
     from zhan_organization_cases_owner import ownertabs
     from zhan_organization_cases_routing import modelroute
     from zhan_organization_cases_queue import queue
+    from zhan_organization_cases_acp import localacp
     from zhan_organization_cases_roundtrip import roundtrip
     from zhan_organization_cases_intakeflow import intakeflow
     from zhan_organization_cases_replay import replaycopy
@@ -415,7 +423,7 @@ def exercise(args, result):
         inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, samewords, grantgap)
     from zhan_organization_cases_links import carry, pair, web, intake
 
-    case = {f.__name__: f for f in (roundtrip, reviewrepair, queue, reviewfile, intakeflow, modelroute, ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
+    case = {f.__name__: f for f in (localacp, roundtrip, reviewrepair, queue, reviewfile, intakeflow, modelroute, ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
                                   branches, pending, board, receipts, feedback, journey, departments, quoting, teamwork, todos)}[args.case]
     args.app = args.app.resolve(strict=True)
     assert args.app.name == "start.py" and args.app.is_file()

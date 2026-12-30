@@ -212,12 +212,72 @@ def _approvals(doc, now):
         note += "MiniMax 无审批插件，权限请求走 ACP。"
     return _group("审批插件与授权",rows,_stamp(doc.get("generatedAt")),note)
 
+_ACP_LOCAL_FIELDS = {
+    "schema","mode","model","network","requests","calls","limit","maxOutput","firstChunkMs",
+    "elapsedMs","inferenceMs","usage","error","requestDigest","replyDigest",
+}
+_ACP_LOCAL_LABELS = {"check":"本机已建会话，未提问", "denied":"零额度，已拒绝提问", "prompt":"本机记录收到回复"}
+
+
+def _local_acp(probe):
+    """Accept only the public, metered export. A private receipt is never a snapshot."""
+    data = probe["local"]
+    _require(probe["provider"]=="opencode" and type(data) is dict and set(data)==_ACP_LOCAL_FIELDS
+             and data["schema"]=="zhan-acp-local/v1" and data["network"]=="loopback"
+             and data["model"]=="Qwen3-4B-Q4_K_M" and data["mode"] in _ACP_LOCAL_LABELS
+             and all(_number(data[key]) is not None for key in ("requests","calls","limit","maxOutput","elapsedMs"))
+             and data["maxOutput"]==64 and 0<data["elapsedMs"]<=1200000)
+    mode = data["mode"]
+    asked, answered = mode!="check", mode=="prompt"
+    _require(data["limit"]==int(answered) and data["calls"]<=data["limit"]
+             and data["calls"]<=data["requests"]<=1)
+    if probe.get("ok") is False and data["error"]!="budget_denied":
+        # No free-form provider errors and no partial response digests on failure.
+        stage = probe.get("stage")
+        _require(stage in _STAGE and stage!="done" and isinstance(data["error"],str) and data["error"])
+        return _row("OpenCode","本机"+_STAGE[stage]+"失败",detail="请在隔离目录中核对原回执。")
+    _require(probe.get("agent")=={"name":"OpenCode","version":"1.19.6"}
+             and _number(probe.get("protocolVersion"))==1 and _number(probe.get("permissionRequests"))==0
+             and probe.get("ok") is (mode!="denied")
+             and probe.get("stage")=={"check":"done-no-prompt","denied":"session/prompt","prompt":"done"}[mode]
+             and probe["stopReason"]==("end_turn" if answered else None)
+             and data["error"]==("budget_denied" if mode=="denied" else None)
+             and data["requests"]==int(asked) and data["calls"]==int(answered))
+    for key,available in (("requestDigest",asked),("replyDigest",answered)):
+        digest = data[key]
+        _require(isinstance(digest,str) and re.fullmatch("[0-9a-f]{64}",digest) if available else digest is None)
+    first,elapsed,usage = data["firstChunkMs"],data["inferenceMs"],data["usage"]
+    if answered:
+        _require(_number(first) is not None and _number(elapsed) is not None
+                 and 0<elapsed<=first<=data["elapsedMs"] and type(usage) is dict
+                 and set(usage)=={"prompt","completion","total"} and all(_number(v) is not None for v in usage.values())
+                 and 0<usage["prompt"]<=4096-64 and 0<usage["completion"]<=64
+                 and usage["prompt"]+usage["completion"]==usage["total"])
+    else:
+        _require(first is None and elapsed is None and usage is None)
+    row = _row("OpenCode",_ACP_LOCAL_LABELS[mode],detail="1.19.6 · ACP v1 · 仅本机回环 · 权限请求 0 次")
+    row["local"] = {key:data[key] for key in sorted(_ACP_LOCAL_FIELDS)}
+    return row
+
+
 def _acp(doc, now):
     rows, seen = [], set()
+    stamp = _stamp(doc.get("generatedAt"))
+    has_local = False
     for probe in _list(doc.get("providers"),64):
         key, stage = probe.get("provider"), probe.get("stage")
         _require(isinstance(key,str) and key and key not in seen and isinstance(stage,str))
         seen.add(key)
+        if "local" in probe:
+            has_local = True
+            try:
+                _require(stamp and stamp<=now)
+                rows.append(_local_acp(probe))
+            except (TypeError,KeyError,ValueError):
+                # Never fall back to a successful legacy label on an inconsistent local result.
+                rows.append(_row(_NAMES.get(key,"其他线路"),"本机回执待核对",
+                                 detail="请核对原报告中的模型、调用次数、用量和摘要。"))
+            continue
         label = "结果待核对"
         if probe.get("ok") is False:
             label = _STAGE.get(stage,"探测")+"失败"
@@ -229,8 +289,10 @@ def _acp(doc, now):
         count = probe.get("permissionRequests")
         note = f"上次探测遇到权限请求 {count} 次" if type(count) is int and 0<count<2**31 else ""
         rows.append(_row(_NAMES.get(key,f"其他线路 {len(rows)+1}"),label,detail=note))
-    return _group("ACP 会话探测",rows,_stamp(doc.get("generatedAt")),
-                  "报告可能合并多次探测，生成时间不代表每家的测试时间。探测不授予工具权限。")
+    note = ("本机回执只反映当次隔离运行，未核实签名或当前可用性。" if has_local else "")
+    if not has_local or len(rows)>1:
+        note += "报告可能合并多次探测，生成时间不代表每家的测试时间。探测不授予工具权限。"
+    return _group("ACP 会话探测",rows,stamp,note)
 
 
 def _crew(doc, now):

@@ -294,7 +294,7 @@ export function ChannelDesk({client,mode,picker,changed,attention,onProblem}:{cl
   };
   if (view && !mismatch && !detail && !view.connected && !view.notices.length && mode==="待我定") return null;
   return <section className="task-navigator channel-desk" aria-label="频道记录">
-    {view?.connected && <p className="cd-caption">旧版记录　仅供本机核对</p>}
+    {view?.connected && <p className="cd-caption">{view.lines?.some(g=>g.rows.some(r=>r.local))?"所选记录":"旧版记录"}　仅供本机核对</p>}
     {view?.notices.map(message=><p key={message} role="alert">{message}</p>)}
     {view && !mismatch && !view.connected && !view.notices.length && (picker ?
       <SnapshotFiles read={picker.read} changed={()=>{picker.changed();void updates.current?.run();}}/> :
