@@ -5,22 +5,16 @@
 //    经投影→生成→渲染，并真实执行一次暂停/恢复命令，核对状态确实改变。不调用模型，费用 $0。
 import assert from "node:assert/strict";
 import test, { after, before } from "node:test";
-import { spawn, execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { spawn } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { stageETestModule } from "./stage-e-test-bundle.mjs";
 
 const root = resolve(import.meta.dirname, "..");
-const out = mkdtempSync(join(root, "node_modules/.stage-e-genui-test-"));
-execFileSync(join(root, "node_modules/.bin/rolldown"), [join(root, "src/stage-e-genui/index.ts"), "--format", "esm", "--platform", "node", "--file", join(out, "lib.mjs")], { stdio: "pipe" });
-execFileSync(join(root, "node_modules/.bin/rolldown"), [join(root, "src/stage-e-genui/renderer.tsx"), "--format", "esm", "--platform", "node", "-e", "react", "-e", "react/jsx-runtime", "--file", join(out, "renderer.mjs")], { stdio: "pipe" });
-const lib = await import(pathToFileURL(join(out, "lib.mjs")).href);
-const renderer = await import(pathToFileURL(join(out, "renderer.mjs")).href);
+const lib = await stageETestModule("index.ts");
+const renderer = await stageETestModule("renderer.tsx");
 const React = await import("react");
 const { renderToStaticMarkup } = await import("react-dom/server");
-
-after(() => rmSync(out, { recursive: true, force: true }));
 
 const render = (tree, local = {}) => renderToStaticMarkup(React.createElement(renderer.GenNode, { node: tree, env: { local, setLocal() {}, onIntent() {}, busy: null } }));
 const text = (html) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");

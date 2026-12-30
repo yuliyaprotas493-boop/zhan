@@ -1,26 +1,14 @@
 // Stage E 前端产品化测试：新原语、无歧义规范化、安全降级、无障碍与手机端布局结构（node --test）。
 import assert from "node:assert/strict";
-import test, { after } from "node:test";
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
-import { join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import test from "node:test";
+import { stageETestModule } from "./stage-e-test-bundle.mjs";
 
-const root = resolve(import.meta.dirname, "..");
-const out = mkdtempSync(join(root, "node_modules/.stage-e-fe-test-"));
-execFileSync(join(root, "node_modules/.bin/rolldown"), [join(root, "src/stage-e-genui/index.ts"), "--format", "esm", "--platform", "node", "--file", join(out, "lib.mjs")], { stdio: "pipe" });
-execFileSync(join(root, "node_modules/.bin/rolldown"), [join(root, "src/stage-e-genui/protocol.ts"), "--format", "esm", "--platform", "node", "--file", join(out, "proto.mjs")], { stdio: "pipe" });
-execFileSync(join(root, "node_modules/.bin/rolldown"), [join(root, "src/stage-e-genui/workbenchFacts.ts"), "--format", "esm", "--platform", "node", "--file", join(out, "wb.mjs")], { stdio: "pipe" });
-execFileSync(join(root, "node_modules/.bin/rolldown"), [join(root, "src/stage-e-genui/renderer.tsx"), "--format", "esm", "--platform", "node", "-e", "react,react/jsx-runtime", "--file", join(out, "renderer.mjs")], { stdio: "pipe" });
-
-const lib = await import(pathToFileURL(join(out, "lib.mjs")).href);
-const proto = await import(pathToFileURL(join(out, "proto.mjs")).href);
-const wb = await import(pathToFileURL(join(out, "wb.mjs")).href);
-const renderer = await import(pathToFileURL(join(out, "renderer.mjs")).href);
+const lib = await stageETestModule("index.ts");
+const proto = await stageETestModule("protocol.ts");
+const wb = await stageETestModule("workbenchFacts.ts");
+const renderer = await stageETestModule("renderer.tsx");
 const React = await import("react");
 const { renderToStaticMarkup } = await import("react-dom/server");
-
-after(() => rmSync(out, { recursive: true, force: true }));
 
 const render = (tree, local = {}) =>
   renderToStaticMarkup(React.createElement(renderer.GenNode, { node: tree, env: { local, setLocal() {}, onIntent() {}, busy: null } }));
