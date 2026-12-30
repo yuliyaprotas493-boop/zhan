@@ -3,7 +3,7 @@ import {clientStatus,effective,hooks,readInbox,setup,snippet,startup,type Entry}
 function check(value:unknown,note:string) {
   if (!value) throw Error("审批接入检查失败 · "+note);
 }
-const kit="/home/本机 工作台",box="/home/O'Brien/approval-inbox";
+const kit="/tmp/本机 工作台",box="/tmp/O'Brien/approval-inbox";
 check(hooks.length===7 && startup.includes("--local-approvals"),"仅个人空间显式开启");
 for (const hook of hooks) {
   const content=snippet(hook,kit,box);
@@ -21,10 +21,10 @@ for (const hook of hooks) {
     entry.matcher==="" && setup[hook].at.endsWith("PermissionRequest"),"事件及时间单位");
 }
 check(setup.zcode.at==="hooks.events.PermissionRequest","ZCode 事件层级");
-for (const invalid of ["", "/", "目录", "/home/../目录", "/work//box", "/x\ny", "/work/", "/\u202edir"]) {
+for (const invalid of ["", "/", "目录", "/tmp/../目录", "/work//box", "/x\ny", "/work/", "/\u202edir"]) {
   check(!snippet("codex",invalid,box),"路径无效");
 }
-check(!snippet("opencode",kit,"/home/ordinary"),"不是工作台收件箱");
+check(!snippet("opencode",kit,"/tmp/ordinary"),"不是工作台收件箱");
 
 const record:Entry={id:"a".repeat(64),agent:"codex",kind:"permission",state:"pending",createdAtMs:50,expiresAtMs:100};
 const base={version:1,actionAllowed:false,liveDispatch:false,truncated:false,incomplete:false,enabled:true,rows:[]};

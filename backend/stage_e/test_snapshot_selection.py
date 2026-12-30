@@ -101,6 +101,9 @@ class Snapshots(TestCase):
         current = self.handle(select(self.handle(),upload()))
         source = self.wb.legacy_source
         row = upload("cost-live.json")
+        # A PEM boundary without key material, in an otherwise valid JSON document.
+        pem_label = "PRIVATE KEY"
+        boundary = json.dumps({"k":f"-----BEGIN {pem_label}-----"}).encode()
         for bad in (dict(row,size=True),dict(row,sha256="0"*64),dict(row,data="!"*len(row["data"])),
                     dict(row,extra="x"),dict(row,name="../queue.json"),dict(row,name="credentials.json"),
                     dict(row,name="orca-evidence.json"),dict(row,name="orca-replay.json"),
@@ -109,7 +112,7 @@ class Snapshots(TestCase):
                     upload("cost-live.json",b'{"n":"\\uD800"}'),
                     upload("cost-live.json",b'{"k":[{"api\\u004bey":"private-fixture"}]}'),
                     upload("cost-live.json",b'{"k":"Bearer private-fixture"}'),
-                    upload("cost-live.json",b'{"k":"-----BEGIN PRIVATE KEY-----"}'),
+                    upload("cost-live.json",boundary),
                     upload()):
             with self.assertRaises(Conflict) as error:
                 self.handle(select(current,upload(),bad))

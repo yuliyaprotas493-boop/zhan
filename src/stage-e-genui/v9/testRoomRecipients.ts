@@ -12,7 +12,7 @@ const participants:Member[]=["全局决策","财政与账本","文案","战略�
 }));
 const ids=participants.map(p=>p.id);
 same(suggested(participants,"预算和海报"),["0","1","2"]);
-same(groupAdvisers(ids,"0",participants,"不超过300元的活动海报和验收"),["1","4"]);
+same(groupAdvisers(ids,"0",participants,"不超过三百元的活动海报和验收"),["1","4"]);
 same(groupAdvisers(ids,"1",participants,"预算和文案"),["2"]);
 same(groupAdvisers(ids,"0",participants,"明天出发"),["3"]);
 same(groupAdvisers(["0","2"],"0",participants,"预算"),["2"]);

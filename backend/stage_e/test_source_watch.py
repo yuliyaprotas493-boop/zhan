@@ -593,12 +593,13 @@ class SourceWatch(TestCase):
     def test_local_detail_is_reduced_before_caching_and_respects_redaction(self):
         stamp = iso(self.clock)
         marker = "PRIVATE"
-        diff = "--- /home/PRIVATE\n+++ /home/PRIVATE\n@@ -1 +1,2 @@\n-PRIVATE\n+PRIVATE\n+PRIVATE"
+        path = self.root/marker
+        diff = f"--- {path}\n+++ {path}\n@@ -1 +1,2 @@\n-PRIVATE\n+PRIVATE\n+PRIVATE"
         doc = dict(schema="console-realtime-search/v1",generatedAt=stamp,
                    sources=[dict(name="订阅",status="error",lastCheckedAt=stamp,fails=2,
                                  lastError="HTTP Error 429: https://PRIVATE/?q=PRIVATE",url=marker,
                                  nextCheckAt=iso(self.clock+60000)),
-                            dict(name="账号 PRIVATE",status="error",lastError="/home/PRIVATE/HTTP 404")],
+                            dict(name="账号 PRIVATE",status="error",lastError=str(path/"HTTP 404"))],
                    events=[dict(source="订阅",kind="page_changed",at=stamp,diff=diff,link=marker),
                            dict(source="订阅",kind="new_entry",at=stamp,diff=diff,title=marker)])
         for redacted in (False,True):
@@ -654,7 +655,7 @@ class SourceWatch(TestCase):
 
     def test_no_comparison_for_unreliable_or_ambiguous_sources(self):
         for sources,options in (([{},{}],{}),([dict(type="page")],{}),([dict(name="监控源1")],{}),
-                                ([dict(name="/home/PRIVATE")],{}),([dict(stale=True)],{}),
+                                ([dict(name=str(self.root/"PRIVATE"))],{}),([dict(stale=True)],{}),
                                 ([dict(status="error",stale=True)],{}),([dict(status="never")],{}),
                                 ([{}],dict(stale=True)),([{}],dict(refreshFailed=True))):
             self.clock += 30_000

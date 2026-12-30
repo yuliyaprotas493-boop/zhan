@@ -75,7 +75,8 @@ def snapshots(ui):
     assert {r["name"]:(r["size"],r["sha256"]) for r in details["files"]}==expected
     pending=ui.api("dialogue/attention")
     assert pending["linked"] and pending["channels"]==(1 if ui.fresh else 0)
-    choose({"quota-live.json":b'{"password":"not-a-secret"}'},False)
+    invalid=json.dumps({"password":quota["pending"]["qoder-cn"]}).encode()
+    choose({"quota-live.json":invalid},False)
     assert ui.api("dialogue/snapshots")["stamp"]==details["stamp"]
     ui.tap("重新读取来源",area)
     expect(ui.btn("断开本批",area)).to_be_visible(timeout=35000)

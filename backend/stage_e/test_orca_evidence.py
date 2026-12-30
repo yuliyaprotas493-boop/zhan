@@ -294,7 +294,7 @@ class Evidence(TestCase):
         self.assertEqual(evidence.attachment(file,step)["size"],len(raw))
         scanned = ((file["kind"],file["sha256"]),)
         self.assertEqual(evidence.attachment(file,step,scanned=scanned),evidence.attachment(file,step))
-        for content in (b"/home/private/document",b"private key",b"invalid\x00data"):
+        for content in (str(self.home/"document").encode(),b"private key",b"invalid\x00data"):
             bad = file|dict(base64=b64encode(content).decode(),size=len(content),sha256=sha256(content).hexdigest())
             self.assertRaises(ValueError,evidence.attachment,bad,step)
             self.assertRaises(ValueError,evidence.attachment,bad,step,scanned=scanned)

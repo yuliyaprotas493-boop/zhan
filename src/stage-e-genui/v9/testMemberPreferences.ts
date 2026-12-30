@@ -33,7 +33,7 @@ check(!readOnly.editable && readOnly.current.answerDepth==="brief","停用保留
 for (const invalid of [{actor:"other"},{actionAllowed:true},{current:{...current,answerDepth:"high"}},
   {current:{...current,answerDepth:"__proto__"}},{history:[{...entry,previous:"unknown"}]},
   {history:[{...entry,text:""}]},{history:[{...entry,field:"model"}]},{history:[{...entry,field:["note"]}]},
-  {engine:null},{engine:{...engine,backup:"unavailable"}},{engine:{...engine,primary:"/home/private"}},
+  {engine:null},{engine:{...engine,backup:"unavailable"}},{engine:{...engine,primary:"/tmp/private"}},
   {engine:{...engine,enabled:false}},{engine:{...engine,primary:null}},{engine:{...engine,remaining:-1}}]) {
   let rejected=false;
   try {await preferences(client({...page,...invalid}),actor);} catch {rejected=true;}

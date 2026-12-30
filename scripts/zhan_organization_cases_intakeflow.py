@@ -172,7 +172,8 @@ def feishu_check(ui, folder, area):
     good=create("complete", synthetic)
     assert good["chatTag"]==known
     write(check_root/"older.json",dict(good,checkedAt=good["checkedAt"]-400))
-    write(check_root/"tampered.json",dict(good,sent=True,other="never-share-private"))
+    canary="never-share-private"
+    write(check_root/"tampered.json",dict(good,sent=True,other=canary))
     # Real, owner-only local registration, restart and revocation. Never run
     # --bind or --send-once here. No simulated verified state enters the UI.
     state=check_root/"bindings"
@@ -198,12 +199,12 @@ def feishu_check(ui, folder, area):
     assert manage("--revoke")["status"]=="revoked"
     revoked=snapshot("revoked")
     assert revoked["revokedAt"]>=pending["preparedAt"]
-    write(check_root/"bad-binding.json",dict(revoked,secret="never-share-private"))
+    write(check_root/"bad-binding.json",dict(revoked,secret=canary))
     p=ui.p
     exposed=[]
     def inspect(request):
         if request.method=="POST" and any(marker in (request.post_data or "") for marker in
-            [*synthetic.values(),known,"never-share-private","zhan.feishu-config-check/v1","zhan.feishu-binding/v1"]):
+            [*synthetic.values(),known,canary,"zhan.feishu-config-check/v1","zhan.feishu-binding/v1"]):
             exposed.append(True)
     p.on("request",inspect)
     try:
@@ -246,7 +247,7 @@ def feishu_check(ui, folder, area):
         choose("tampered")
         expect(result).to_have_count(0)
         expect(area.get_by_role("alert")).to_contain_text("无法读取自查文件")
-        assert all(marker not in area.inner_text() for marker in [*synthetic.values(),"never-share-private"])
+        assert all(marker not in area.inner_text() for marker in [*synthetic.values(),canary])
         choose("complete")
         expect(field).to_have_value("")
         summary.click()
@@ -279,7 +280,7 @@ def feishu_check(ui, folder, area):
         choose_binding("revoked")
         expect(record).to_contain_text("本机已撤销绑定")
         expect(record.get_by_role("textbox")).to_have_count(0)
-        assert all(marker not in area.inner_text() for marker in [*synthetic.values(),"never-share-private"])
+        assert all(marker not in area.inner_text() for marker in [*synthetic.values(),canary])
         record.evaluate("el=>el.scrollIntoView({block:'center'})")
         ui.shot("feishu-revoked")
         ui.tap("清除绑定预览",area)

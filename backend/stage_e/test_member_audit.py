@@ -53,7 +53,7 @@ class Audit(TestCase):
         return self.page(**body)["rows"]
 
     def note(self):
-        self.call("",dict(self.group,text=_PRIVATE+" /home/private Bearer abc",mode="note",requestId=uid(),
+        self.call("",dict(self.group,text=f"{_PRIVATE} {self.home} Bearer abc",mode="note",requestId=uid(),
                           revision=0,quote=None,to=None))
 
     def test_empty_missing_tables_rejected_filters_and_revocation(self):

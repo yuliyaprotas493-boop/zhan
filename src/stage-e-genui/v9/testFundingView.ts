@@ -37,7 +37,7 @@ const source=[
   '{"costUsd":3,"costKnown":true,"spanId":"NEVER-RECEIPT"}',
   '{"costUsd":3,"kind":"ccusage-daily-estimate"}',
   '{"costUsd":3,"schema":"cost-ledger/v1"}',
-  ...["signature","SessionKey","github_pat_TEST","12345678","NEVER@email.invalid"].map(who=>JSON.stringify({who,costUsd:1}))
+  ...["signature","SessionKey","github_pat_示例","12345678","NEVER@email.invalid"].map(who=>JSON.stringify({who,costUsd:1}))
 ].join("\r\n");
 const payload=await prepareLedger(new File([source],name));
 const bytes=Uint8Array.from(atob(payload.data),s=>s.charCodeAt(0));

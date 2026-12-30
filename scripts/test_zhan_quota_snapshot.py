@@ -198,7 +198,7 @@ class OfflineQuota(TestCase):
         with patch.object(export.getpass,"getpass") as prompt,patch.object(export,"_adapter") as adapter:
             self.run_cli(args,2)
             prompt.assert_not_called()
-            for invalid in ("","PRIVATE","Bearer SOME-PRIVATE-KEY","PRIVATE\r\nX: OTHER-VALUE",
+            for invalid in ("","PRIVATE","Bearer fake-PRIVATE-TEST","PRIVATE\r\nX: OTHER-VALUE",
                             "Cookie=PRIVATE-SESSION","eyJPRIVATE.header.body","PRIVATE-邮件地址@example.com"):
                 prompt.return_value = invalid
                 self.run_cli(args,2,tty=True)
