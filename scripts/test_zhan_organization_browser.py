@@ -46,6 +46,7 @@ CASES = {
     "members": "真实成员的工作偏好、私有笔记、版本恢复、定时例程与重启",
     "savings": "长文实际输入对照、原文归档与重启撤回",
     "intakeflow": "原版 Worker 经隔离队列、只读工单分页导出和飞书解析器接入",
+    "directinbox": "本机飞书登记与撤销，真实 Worker 和本机收件库直接进入 V9",
     "firstwork": "新账户从七席到承办 BOT，经工作记录打开交办，无本机模型也能解释准备步骤，从不偷偷执行",
     "ownercontrol": "点名户部并停止本机核算，改交礼部起草通知，按经核对原稿验收，中断单不重发",
     "evolve": "本机模型按席逐条独审写法，核对真实回填、同类任务效果与撤回",
@@ -167,6 +168,10 @@ def launch(app, home, env, engine, row, source=None, pin=None, replay=None, *, a
     started = time.monotonic()
     try:
         args = [app, "start", "--link"]
+        if row.get("directInboxes"):
+            from zhan_organization_cases_direct import connections
+            more,env=connections(app,home,env,row)
+            args+=more
         if approvals:
             args += ["--local-approvals"]
         if source:
@@ -236,7 +241,9 @@ class Controls:
             self.allowed.update(("dialogue/device","dialogue/sources","dialogue/audit","dialogue/snapshots"))
         if case in ("approvals","hookguide","approvalbreakdown"):
             self.allowed.add("dialogue/approvals")
-        if case in ("intake","intakeflow"):
+        if case=="directinbox":
+            self.allowed.update(("dialogue/feishu","dialogue/issues"))
+        if case in ("intake","intakeflow","directinbox"):
             self.allowed.add("dialogue/board")
         if case in ("delegate","journey","shortcuts","snapshots","feedback","handovers","queue","navigation"):
             self.allowed.add("dialogue/jobs")
@@ -397,6 +404,8 @@ def run_case(browser, args, home, env, row, case, *, native=False):
         raw=(args.replay_fixture/name/"orca-replay.json").read_bytes()
         (source/"orca-replay.json").write_bytes(raw)
         replay=sha256(raw).hexdigest()
+    if args.case=="directinbox":
+        row["directInboxes"]=True
     with launch(args.app, home, env, args.engine, row, source, args.orca_evidence_sha256, replay,
                 alternate=args.alternate_engine if row["phase"]=="fresh" else None,
                 approvals=args.case in ("approvals","approvalbreakdown") or
@@ -459,6 +468,7 @@ def exercise(args, result):
     from zhan_organization_cases_roundtrip import roundtrip
     from zhan_organization_cases_autohandoff import autohandoff
     from zhan_organization_cases_intakeflow import intakeflow
+    from zhan_organization_cases_direct import directinbox
     from zhan_organization_cases_replay import replaycopy
     from zhan_organization_cases_hookguide import hookguide
     from zhan_organization_cases_funding import fundingcheck
@@ -473,7 +483,7 @@ def exercise(args, result):
         inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, samewords, grantgap)
     from zhan_organization_cases_links import carry, pair, web, intake
 
-    case = {f.__name__: f for f in (freshprobe, bills, payments, costsplit, quotaaccess, firstwork, localusage, autohandoff, ownerwork, ownerlearn, evolve, ownercontrol, approvalbreakdown, orcalanes, crewresults, localcrew, localacp, qwenacp, roundtrip, reviewrepair, queue, reviewfile, intakeflow, modelroute, ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
+    case = {f.__name__: f for f in (freshprobe, bills, payments, costsplit, quotaaccess, firstwork, localusage, autohandoff, ownerwork, ownerlearn, evolve, ownercontrol, approvalbreakdown, orcalanes, crewresults, localcrew, localacp, qwenacp, roundtrip, reviewrepair, queue, reviewfile, intakeflow, directinbox, modelroute, ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
                                   branches, pending, board, receipts, feedback, journey, departments, quoting, teamwork, todos)}[args.case]
     args.app = args.app.resolve(strict=True)
     assert args.app.name == "start.py" and args.app.is_file()
