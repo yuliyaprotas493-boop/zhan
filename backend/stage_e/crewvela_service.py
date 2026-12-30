@@ -65,11 +65,16 @@ def _validate(body):
     check(set(body) == {"op","requestId","revision","choice","text","maxCalls"} and body["op"] == "start"
           and type(body["choice"]) is str and body["choice"] in pair.CHOICES
           and type(body["maxCalls"]) is int and body["maxCalls"] == len(pair.CHOICES[body["choice"]]), _STALE)
+    _question(body["text"])
+
+
+def _question(value):
     try:
-        text = pair._question(body["text"])
+        text = pair._question(value)
     except (TypeError, ValueError):
         raise Conflict(_QUESTION) from None
     check(not _sensitive(text) and not any(c in text for c in "`$;&"), _QUESTION)
+    return text
 
 
 def _run(config, body, current):
@@ -116,10 +121,8 @@ def _binding(book, body, at, raw):
     return digest(["crewvela/v1", book.binding, body, at, pair.sha256(raw).hexdigest() if raw else None])
 
 
-def _checks(question, answers):
-    """Closed single-purchase arithmetic only. Never replace either client's actual text."""
-    from .dialogue_math import discrepancies
-    from .dialogue_totals import cross_check, purchase
+def _purchase(question):
+    from .dialogue_totals import purchase
     normalized = question
     # The shared parser expects quantity and unit price in separate clauses.
     # Split only one closed purchase. Mixed units, optional costs or discounts
@@ -129,7 +132,29 @@ def _checks(question, answers):
         r"(?:一句话)?说明结余和是否超支。?",question)
     if match:
         normalized = "，".join(match.groups())+"，余额多少元？"
-    order = purchase(normalized)
+    return normalized, purchase(normalized)
+
+
+def _calculate(body, revision):
+    """One owner-requested calculation. No execution, ledger row or automatic follow-on."""
+    from .dialogue_totals import display
+    check(set(body)=={"op","revision","text"} and body["revision"]==revision, _STALE)
+    _, order = _purchase(_question(body["text"]))
+    answer = None
+    if order:
+        spent = order.count*order.price
+        left = order.cap-spent
+        summary = ("结余 "+display(left)+" 元" if left>0 else
+                   "超支 "+display(-left)+" 元" if left<0 else "正好用完预算")
+        answer = "支出 "+display(spent)+" 元，"+summary+"。"+order.calculation()+"。"
+    return dict(version=1, revision=revision, calls=0, actionAllowed=False, liveDispatch=False, calculation=answer)
+
+
+def _checks(question, answers):
+    """Closed single-purchase arithmetic only. Never replace either client's actual text."""
+    from .dialogue_math import discrepancies
+    from .dialogue_totals import cross_check
+    normalized, order = _purchase(question)
     notes = []
     if order:
         notes.append("按提问复算，"+order.calculation()+"。")
@@ -273,6 +298,9 @@ class _Crew:
 
     def handle(self, body):
         with self.lock:
+            if type(body) is dict and body.get("op")=="calculate":
+                self._book()
+                return _calculate(body,self.revision)
             if body is not None:
                 _validate(body)
                 self._submit(body)

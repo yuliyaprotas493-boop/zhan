@@ -24,6 +24,15 @@ const hash=(v:unknown)=>typeof v==="string" && /^[0-9a-f]{64}$/.test(v);
 const count=(n:number,lo=0,hi=1000)=>Number.isSafeInteger(n) && n>=lo && n<=hi;
 const plain=(text:unknown)=>typeof text==="string" && text.trim() && !/[\u0000\ud800-\udfff]/u.test(text);
 
+export function localCalculation(raw:unknown,revision:string):string|null {
+  const v=raw as Pick<CrewView,"version"|"revision"|"liveDispatch"|"actionAllowed">&{calculation:string|null;calls:0};
+  if (v?.version!==1 || !uuid(revision) || v.revision!==revision || v.liveDispatch!==false ||
+      v.actionAllowed!==false || v.calls!==0 || v.calculation!==null &&
+      (!plain(v.calculation) || v.calculation.length>196 || !/^支出 [0-9.]+ 元，(正好用完预算|(结余|超支) [0-9.]+ 元)。[0-9.]+ − [0-9.]+ × [0-9.]+ = -?[0-9.]+ 元。$/.test(v.calculation)))
+    throw Error("无法核对计算结果");
+  return v.calculation;
+}
+
 export function crewView(raw:unknown):CrewView {
   const data=raw as CrewView;
   const bad=()=>{throw new Error("请重新核对群答原件。");};

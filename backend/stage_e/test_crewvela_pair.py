@@ -55,6 +55,25 @@ class CrewOwner(TestCase):
             with self.assertRaises(ValueError):
                 service.configure({}, [], n)
 
+    def test_local_calculation_needs_no_clients_and_cannot_create_a_grant(self):
+        before=self.call()
+        body=dict(op="calculate",revision=before["revision"],text="预算100.25元，买4本，每本25元，余额多少元？")
+        with patch.object(service,"_run") as invoke:
+            ans=self.call(body)
+            self.assertEqual(ans["calculation"],"支出 100 元，结余 0.25 元。100.25 − 4 × 25 = 0.25 元。")
+            self.assertIs(ans["liveDispatch"],False)
+            self.assertIs(ans["actionAllowed"],False)
+            self.assertEqual(ans["calls"],0)
+            self.assertIn("超支 16 元",self.call(dict(body,text="预算100元，买4本，每本29元，余额多少元？"))["calculation"])
+            self.assertIn("正好用完预算",self.call(dict(body,text="预算100元，买4本，每本25元，余额多少元？"))["calculation"])
+            for extra in ("买4本或6本","实际买了3本，原来买4本","买4套","买4本后退1本"):
+                self.assertIsNone(self.call(dict(body,text=body["text"].replace("买4本",extra)))["calculation"])
+            for extra in (dict(revision="other"),dict(choice="group"),dict(maxCalls=0),dict(text="@gemini")):
+                with self.assertRaises(Conflict):
+                    self.call(dict(body,**extra))
+            self.assertFalse(invoke.called)
+        self.assertEqual(self.call(),before)
+
     def test_unstarted_cap_declines_before_worker(self):
         self.dialogue.close()
         self.open(limit=1)

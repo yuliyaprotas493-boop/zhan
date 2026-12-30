@@ -1,5 +1,5 @@
 /** Synthetic UI contract only. Live CLI assertions belong to test_zhan_crewvela_browser.py. */
-import {crewView,type CrewView} from "./crew_pair.ts";
+import {crewView,localCalculation,type CrewView} from "./crew_pair.ts";
 
 const revision="12345678-1234-4123-8123-123456789abc";
 const requestId="12345678-1234-4123-8123-123456789abd";
@@ -12,6 +12,14 @@ function rejects(data:unknown) {
   throw new Error("无效的群答记录被展示");
 }
 crewView(pending);
+const direct={version:1,revision,calculation:"支出 116 元，超支 16 元。100 − 4 × 29 = -16 元。",calls:0,actionAllowed:false,liveDispatch:false};
+if(localCalculation(direct,revision)!==direct.calculation || localCalculation({...direct,calculation:null},revision)!==null)
+  throw Error("复算显示有误");
+for(const change of [{calls:1},{revision:requestId},{calculation:"外部输入"},{actionAllowed:true},{liveDispatch:true}]) {
+  let accepted=false;
+  try {localCalculation({...direct,...change},revision);accepted=true;}catch{}
+  if (accepted)throw Error("未验证的本机计算被显示");
+}
 for (const fields of [{liveDispatch:true},{actionAllowed:true},{used:1},{remaining:2},{revision:0},{reserved:true}])
   rejects({...pending,...fields});
 const original=pending.items[0];

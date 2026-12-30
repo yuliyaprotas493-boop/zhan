@@ -84,11 +84,28 @@ def exercise(ui, expected):
         assert post(dict(op="start",requestId=str(uuid4()),revision=original["revision"],
                          choice="group",text=TEXT,maxCalls=2))[0] == 409
         ui.shot("disabled")
+        area.locator("summary").filter(has_text="不用模型也能核算预算").click()
+        field=area.get_by_label("本机核算问题",exact=True)
+        field.fill(TEXT)
+        ui.tap("只在本机算，不用模型",area)
+        expect(area).to_contain_text("支出 100 元，结余 20 元。120 − 4 × 25 = 20 元。")
+        area.get_by_role("status").filter(has_text="未消耗群答").scroll_into_view_if_needed()
+        ui.shot("no-client-calculation")
+        field.fill(TEXT.replace("每本","每件"))
+        expect(area).not_to_contain_text("结余 20 元")
+        ui.tap("只在本机算，不用模型",area)
+        expect(area).to_contain_text("单位不一致时无法判断")
+        assert ui.api("dialogue/crew")==original
+        ui.row.update(calculationWithoutModel=True,ambiguousDeclined=True,executions=0)
         return
     if ui.fresh:
         assert original["limit"] == 2 and original["remaining"] == 2 and not original["items"]
         draft = area.get_by_label("本机群答问题")
         draft.fill(TEXT)
+        ui.tap("只在本机算，不用模型",area)
+        expect(area).to_contain_text("支出 100 元，结余 20 元。")
+        assert ui.api("dialogue/crew")==original
+        ui.row.update(verifiedBeforeDispatch=True)
         area.evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
         ui.shot("ready")
         with p.expect_request(lambda r:r.method=="POST" and r.url.endswith("/dialogue/crew")) as sent:

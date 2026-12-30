@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from "react";
-import {crewView,routes,type Choice,type CrewView,type Item,type ReadCrew} from "./crew_pair.ts";
+import {crewView,localCalculation,routes,type Choice,type CrewView,type Item,type ReadCrew} from "./crew_pair.ts";
 import "./styles/crew-pair.css";
 
 const labels={group:"OpenCode 和 Codex 依次回答",opencode:"只问 OpenCode",codex:"只问 Codex"};
@@ -29,6 +29,9 @@ function Answer({item,close}:{item:Item;close:()=>void}) {
     <div>
       <p>{new Date(item.at).toLocaleString("zh-CN",{hour12:false})}</p>
       <h3><bdi>{item.text}</bdi></h3>
+      {!!item.checks?.length && <section aria-label="本机复算"><strong>本机复算</strong>
+        {item.checks.map((note,i)=><p key={i}>{note}</p>)}
+      </section>}
       {item.answers?.map(({client,model,text,version,usage,elapsedMs})=>
         <section key={client} aria-label={client+" 的答复"}>
           <strong>{client}</strong>
@@ -37,9 +40,6 @@ function Answer({item,close}:{item:Item;close:()=>void}) {
           <p>输入 {usage.prompt}，输出 {usage.completion}，合计 {usage.total} 个词元。问答耗时 {(elapsedMs/1000).toFixed(1)} 秒。</p>
         </section>)}
       {item.state==="answered" ? <>
-        {!!item.checks?.length && <section aria-label="本机复算"><strong>本机复算</strong>
-          {item.checks.map((note,i)=><p key={i}>{note}</p>)}
-        </section>}
         <p>已核对提问、消息日志、结果原件和模型回执。内容仍需本人判断。</p>
         {item.choice==="group" && <p>两个客户端使用同系列的不同模型，分别回答同一问题，未互审。</p>}
       </> : <p>{states[item.state]}已预留 {item.maxCalls} 次，不会自动重发。</p>}
@@ -53,6 +53,7 @@ function Session({read}:{read:ReadCrew}) {
   const [choice,pick]=useState<Choice>("group");
   const [text,edit]=useState("");
   const [focus,choose]=useState("");
+  const [sum,report]=useState("");
   const [detail,open]=useState("");
   const [busy,wait]=useState(false);
   const [error,warn]=useState("");
@@ -61,6 +62,27 @@ function Session({read}:{read:ReadCrew}) {
   const running=data?.items.find(i=>i.state==="running");
   const selected=data?.items.find(i=>i.requestId===detail);
   const calls=routes[choice].length;
+  async function calculate() {
+    if (!data||!text||busy)return;
+    const seq=++revision.current;
+    wait(true);report("");warn("");
+    try {
+      const response=await read({op:"calculate",text,revision:data.revision});
+      if (seq!==revision.current)return;
+      if (response.status!==200)throw Error();
+      const answer=localCalculation(response.body,data.revision);
+      report(answer ?? "需要明确的总额、一项数量和单价。含优惠、多种价格或单位不一致时无法判断。");
+    } catch {
+      if(seq===revision.current)warn("本机未能核对，请检查问题或刷新记录。没有发给任何客户端。");
+    } finally {if(seq===revision.current)wait(false);}
+  }
+  function calculator() {
+    return <>
+      <button className="org-link" type="button" disabled={busy||!text.trim()} onClick={()=>void calculate()}>
+        只在本机算，不用模型</button>
+      {sum&&<p className="cd-note" role="status">{sum} 未消耗群答次数。</p>}
+    </>;
+  }
   async function submit(body?:{op:"start"|"stop";requestId:string;revision:string;text?:string;choice?:Choice;maxCalls?:number}) {
     const seq=++revision.current;
     wait(true);warn("");
@@ -75,7 +97,7 @@ function Session({read}:{read:ReadCrew}) {
       const next=crewView(result.body);
       show(next);
       if (body?.op==="start" && next.items.some(i=>i.requestId===body.requestId && i.text===body.text && i.choice===body.choice)) {
-        edit("");
+        edit("");report("");
         choose(body.requestId);
       }
     } catch {
@@ -109,7 +131,8 @@ function Session({read}:{read:ReadCrew}) {
           </select>
           <textarea className="org-field" aria-label="本机群答问题" placeholder="用一句中文提问，不含空格，最多 80 字"
             rows={3} maxLength={80} value={text} disabled={busy} data-protect-draft={text?"":undefined}
-            onChange={e=>edit(e.target.value)}/>
+            onChange={e=>{edit(e.target.value);report("");warn("");}}/>
+          {/预算|余额|剩|超支/.test(text)&&calculator()}
           <p>只发送上面这句话。{choice==="group"?"两套 Qwen 模型分别作答。":"使用本机 Qwen 模型。"}不连接外网，不执行工具。</p>
           {calls>data.remaining ? <p>剩余次数不足，请只选一个客户端。</p> :
             <button className="org-link" type="button" disabled={busy || !text.trim()} onClick={()=>void submit({
@@ -117,6 +140,14 @@ function Session({read}:{read:ReadCrew}) {
             })}>授权 {calls} 次本机回复</button>}
         </> : <p>本机群答已达上限，不再发送。</p>}
       </> : <p>本机群答未启用。启动时需指定两套模型、官方客户端、推理程序和累计上限。</p>}
+      {(!data.enabled||data.remaining===0)&&!running&&<details>
+        <summary>不用模型也能核算预算</summary>
+        <p>写一笔采购的总额、数量与单价，按算式核对余额。只在本机处理，不登记为群答记录。</p>
+        <textarea className="org-field" aria-label="本机核算问题" placeholder="预算120元，买4本，每本25元，余额多少元？"
+          rows={3} maxLength={80} value={text} disabled={busy} data-protect-draft={text?"":undefined}
+          onChange={e=>{edit(e.target.value);report("");warn("");}}/>
+        {calculator()}
+      </details>}
       {!!data.items.length && <p>最近的提问，最多显示 12 条</p>}
       {data.items.map(row=><article key={row.requestId} className="tn-entry">
         <button type="button" className="tn-line" aria-expanded={focus===row.requestId} onClick={e=>{
