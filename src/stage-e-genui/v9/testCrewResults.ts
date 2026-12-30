@@ -1,4 +1,4 @@
-import {addCrewFiles,crewCounts,crewQuestion,crewQuestions} from "./crew_results.ts";
+import {addCrewFiles,crewCounts,crewQuestion,crewQuestions,crewReply} from "./crew_results.ts";
 
 function check(ok:unknown,why:string):asserts ok {if (!ok) throw Error(why);}
 async function rejects(f:()=>Promise<unknown>) {
@@ -46,4 +46,28 @@ for (const file of [new File([doubled],"messages.jsonl"),new File(["{}"],"messag
   log({...denied,id:"bad-id"}),log({...denied,message:"\ud800"}),log({...denied,extra:{}})])
   await rejects(()=>addCrewFiles(undefined,[file]));
 await rejects(()=>addCrewFiles(undefined,[log(denied)],()=>false));
-console.log("CrewVela 原件配对、未回复、缺件、重复和冲突核对通过。");
+// Structural checks only. These extra record kinds deliberately have no
+// successful reply. The browser check uses the original two CLI receipts.
+const steps=[
+  ["handoff-draft","交接初稿","qoder-cn",{}],
+  ["handoff-review","交接复核","gemini",{handoff_from:"qoder-cn"}],
+  ["handoff-revise","交接修订","qoder-cn",{handoff_review_by:"gemini"}],
+  ["template","模板提问","claude-code",{}],
+  ["queue-bridge","队列问答","minimax-mcode",{queue_id:"private-queue",queue_from:"private-owner"}],
+] as const;
+for (const [kind,method,member,meta] of steps) {
+  const sample={...denied,kind,member,...meta};
+  const pair=await addCrewFiles(undefined,[log(sample),result(sample)]);
+  const row=crewQuestions(pair).questions.get(hash)![0];
+  check(row.method===method && row.status==="未回复" && !row.local && !row.answer,"历史步骤仅按原件核对");
+  check(!JSON.stringify([...pair.pairs]).includes("private-"),"队列身份不能暴露");
+  await rejects(()=>crewReply(row,new File([sample.reply],"reply.txt")));
+  if (Object.keys(meta).length) {
+    const missing={...denied,kind,member};
+    const incomplete=await addCrewFiles(undefined,[log(missing),result(missing)]);
+    check(crewQuestions(incomplete).questions.get(hash)![0].status==="待核对","缺交接或队列来源需核对");
+  }
+}
+const skipped=await addCrewFiles(undefined,[log({...denied,kind:"unknown"})]);
+check(skipped.excluded===1 && !skipped.pairs.size,"未知类型不计作回复");
+console.log("CrewVela 配对、交接步骤、模板、队列、缺件、重复和冲突核对通过。");

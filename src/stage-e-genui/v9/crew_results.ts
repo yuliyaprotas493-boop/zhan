@@ -3,7 +3,12 @@ const members={
   "opencode-free":"OpenCode","qoder-cn":"Qoder 国内版","qoder-intl":"Qoder 国际版",
   gemini:"Gemini","minimax-mcode":"MiniMax",glm:"GLM",zcode:"ZCode",codex:"Codex","claude-code":"Claude Code",
 };
-const methods={ask:"单问","group-sequential":"顺序群答","group-parallel":"并行群答"};
+const methods={
+  ask:"单问","group-sequential":"顺序群答","group-parallel":"并行群答",
+  "handoff-draft":"交接初稿","handoff-review":"交接复核","handoff-revise":"交接修订",
+  template:"模板提问","queue-bridge":"队列问答",
+};
+const knownMember=(name:unknown)=>typeof name==="string" && Object.hasOwn(members,name);
 const limit=4*1024*1024;
 const maxRecords=1024;
 const encoder=new TextEncoder();
@@ -32,8 +37,14 @@ async function read(file:File) {
   return bytes;
 }
 
+// Compare the exact bytes, including newlines and any UTF-8 BOM.
 export async function crewQuestion(file:File) {
   return digest(await read(file));
+}
+
+export async function crewReply(row:CrewEntry,file:File) {
+  required(row.status==="有回复" && row.answer && /^[a-f0-9]{64}$/.test(row.answer));
+  return row.answer===await digest(await read(file));
 }
 
 async function fields(line:string,filename?:string):Promise<Fields|null> {
@@ -49,7 +60,7 @@ async function fields(line:string,filename?:string):Promise<Fields|null> {
   if (!Object.hasOwn(methods,row.kind)) return null;
   required(keys.every(key=>row[key]===null || typeof row[key]==="boolean" || Number.isFinite(row[key])
     || typeof row[key]==="string" && !/[\ud800-\udfff]/u.test(row[key])));
-  required(typeof row.member==="string" && Object.hasOwn(members,row.member)
+  required(knownMember(row.member)
     && typeof row.ts==="string" && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:Z|[+-]\d\d:\d\d)$/.test(row.ts)
     && typeof row.message==="string" && row.message.trim());
   const at=Date.parse(row.ts);
@@ -60,12 +71,19 @@ async function fields(line:string,filename?:string):Promise<Fields|null> {
   const failed=row.ok===false && typeof row.dispatchStarted==="boolean" && typeof row.reply==="string" &&
     (row.exit===null || sent && Number.isSafeInteger(row.exit)) &&
     (!sent ? row.reply==="" : row.exit!==0 || !row.reply.trim() || row.reply.startsWith("[error]"));
-  const valid=at>0 && at<=Date.now() && (success || failed);
+  // Native handoffs are separate prompts without a shared transaction id.
+  // Queue metadata can identify a question, never receipt by its addressee.
+  const valid=at>0 && at<=Date.now() && (success || failed) &&
+    (row.kind!=="handoff-review" || knownMember(row.handoff_from)) &&
+    (row.kind!=="handoff-revise" || knownMember(row.handoff_review_by)) &&
+    (row.kind!=="queue-bridge" || typeof row.queue_id==="string" && !!row.queue_id.trim());
   const [key,signature,question,answer]=await Promise.all([
     digest(encoder.encode(row.id)),digest(encoder.encode(JSON.stringify(keys.map(k=>[k,row[k]])))),
     digest(encoder.encode(row.message)),valid && success ? digest(encoder.encode(row.reply)) : null,
   ]);
-  return {key,signature,question,answer,at,sent,valid,local:row.model==="zhan/Qwen3-4B-Q4_K_M",
+  const local=(row.member==="opencode-free" && row.model==="zhan/Qwen3-4B-Q4_K_M") ||
+    (row.member==="codex" && row.model==="Qwen2.5-Coder-7B-Instruct-Q4_K_M" && row.funding==="本机离线推理，不使用平台账号");
+  return {key,signature,question,answer,at,sent,valid,local,
     member:members[row.member as keyof typeof members],method:methods[row.kind as keyof typeof methods]};
 }
 

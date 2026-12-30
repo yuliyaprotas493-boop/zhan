@@ -1,7 +1,36 @@
 import {useEffect,useMemo,useRef,useState} from "react";
 import {CrewPair} from "./CrewPair";
 import type {ReadCrew} from "./crew_pair";
-import {addCrewFiles,crewCounts,crewQuestion,crewQuestions,type CrewEntry,type CrewSelection} from "./crew_results.ts";
+import {addCrewFiles,crewCounts,crewQuestion,crewQuestions,crewReply,type CrewEntry,type CrewSelection} from "./crew_results.ts";
+
+function ReplyCheck({row}:{row:CrewEntry}) {
+  const input=useRef<HTMLInputElement>(null);
+  const version=useRef(0);
+  const [busy,wait]=useState(false);
+  const [status,tell]=useState("");
+  useEffect(()=>()=>{version.current++;},[]);
+  async function compare(file:File) {
+    const seq=++version.current;
+    wait(true);tell("");
+    try {
+      const same=await crewReply(row,file);
+      if (seq===version.current) tell(same ? "回复原文摘要一致。" : "与此条回复不符，请核对空格和换行。");
+    } catch {
+      if (seq===version.current) tell("无法核对，请选择 4 MiB 内的非空文本。");
+    } finally {if (seq===version.current) wait(false);}
+  }
+  return <>
+    <input hidden type="file" ref={input} accept=".txt,text/plain" aria-label="选择回复文本" onChange={e=>{
+      const file=e.currentTarget.files?.[0];
+      e.currentTarget.value="";
+      if (file) void compare(file);
+    }}/>
+    <button type="button" className="org-link" disabled={busy} onClick={()=>input.current?.click()}>
+      用回复原文核对
+    </button>
+    {(busy || status) && <p role="status">{busy?"正在核对回复…":status}</p>}
+  </>;
+}
 
 function Entries({rows}:{rows:CrewEntry[]}) {
   const [member,choose]=useState("");
@@ -16,11 +45,17 @@ function Entries({rows}:{rows:CrewEntry[]}) {
       <option value="">全部成员</option>
       {members.map(name=><option key={name}>{name}</option>)}
     </select>}
+    {filtered.some(r=>r.method.startsWith("交接")) && <p>按每步的提问分别核对，无法据此认定交接已完成。</p>}
+    {filtered.some(r=>r.method==="队列问答") && <p>队列有回复不代表已经送达。</p>}
+    {filtered.some(r=>r.answer) && <p>核对回复时请选择与保存内容完全相同的 UTF-8 文本，含空格与换行。</p>}
     <ul>{filtered.slice(0,limit).map(row=><li key={row.key}>
       <div><bdi>{row.member}</bdi><span>{row.status}</span></div>
       <p>{row.method}{row.local?" · 本机模型":""}{row.status==="未回复" && !row.sent?" · 未发出":""}
         {" · "}{new Date(row.at).toLocaleString("zh-CN",{hour12:false})}</p>
-      {row.answer && <p>回复 SHA-256　<code>{row.answer}</code></p>}
+      {row.answer && <>
+        <p>回复 SHA-256　<code>{row.answer}</code></p>
+        <ReplyCheck row={row}/>
+      </>}
     </li>)}</ul>
     {filtered.length>limit && <button type="button" className="org-link" onClick={()=>more(limit+20)}>查看更多记录</button>}
   </>;
@@ -74,7 +109,7 @@ function ArchiveResults() {
   }}>
     <summary>CrewVela 原件核对{selection && <span>{questions.length} 个提问</span>}</summary>
     <p>选择 messages.jsonl 和 results 里的对应 JSON 文件，可分批加入。最多 1,024 条，合计 4 MiB。</p>
-    <p>只在此页核对单问和群答，不上传正文，不计费。收起即清除。</p>
+    <p>可核对单问、群答、交接、模板和队列问答。只在此页处理，不上传正文，不计费。收起即清除。</p>
     <input hidden multiple ref={input} type="file" accept=".jsonl,.json" aria-label="选择会话日志或结果文件"
       onChange={event=>{const files=Array.from(event.currentTarget.files??[]);event.currentTarget.value="";void read(files);}}/>
     <input hidden ref={original} type="file" accept=".txt" aria-label="选择提问文本"
