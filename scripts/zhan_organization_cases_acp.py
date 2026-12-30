@@ -106,6 +106,7 @@ def _reports(ui,*,crew,qwen=False):
         row,=group["rows"]
         assert group["source"]==filename and row["local"]==data and row["label"]==label
         item=desk.locator("li").filter(has=p.get_by_text("OpenCode 本机" if crew else client,exact=True))
+        expect(desk.locator(".cd-connections > summary").filter(has_text="线路与审批")).to_have_count(1)
         expect(item).to_have_count(1)
         if crew:
             assert row["at"]==int(datetime.fromisoformat(probe["ts"]).timestamp()*1000)
