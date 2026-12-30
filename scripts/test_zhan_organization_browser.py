@@ -22,9 +22,12 @@ import traceback
 from urllib.parse import urlsplit
 
 CASES = {
+    "routinesindex": "任务页例程汇总、设置及重启恢复",
+    "shortcuts": "从工作台搜索直接进入目标、原地选择数据、断开及重启",
     "snapshots": "本人选择真实文件、两类读数、处置留存、拒绝危险输入与断开释放",
     "approvals": "本机插件权限收件、飞书离线提醒、拒绝一次与重启归档",
     "shelves": "四个话题长稿与浏览器真实存储配额不足恢复",
+    "inspectmail": "丢掉登记前后两种回包，原请求单次只查回执，不重发",
     "sleepack": "窗口休眠期间后续消息替换回执，恢复后核对第一笔",
     "delegate": "群内按职责分派、负责人汇总、追踪水位和保留主人决定",
     "members": "真实成员的工作偏好、私有笔记、版本恢复、定时例程与重启",
@@ -157,11 +160,13 @@ class Controls:
         self.width, self.fresh = row["width"], row["phase"] == "fresh"
         self.origin = "http://" + urlsplit(url).netloc
         self.allowed = POSTS.copy()
-        if case in ("members","guide","savings"):
+        if case in ("members","guide","savings","routinesindex"):
             self.allowed.update(("dialogue/preferences", "dialogue/routines"))
         self.allowed.add("dialogue/incidents")
         self.allowed.add("dialogue/context")  # 进入「待我定」时读取候选，不代表批准
-        if case=="snapshots":
+        if case=="shortcuts":
+            self.allowed.update(("dialogue/audit","dialogue/replay"))
+        if case in ("snapshots","shortcuts"):
             self.allowed.update(("dialogue/snapshots","dialogue/funding","dialogue/sources","dialogue/device",
                                  "channel-desk/decide"))
         if case=="approvals":
@@ -351,12 +356,12 @@ def exercise(args, result):
     from zhan_organization_cases_model import feedback, journey
     from zhan_organization_cases_stream import freeze, stream
     from zhan_organization_cases_approval import approvals
-    from zhan_organization_cases_sources import snapshots
+    from zhan_organization_cases_sources import snapshots, shortcuts, inspectmail, routinesindex
     from zhan_organization_cases_restore import (delegate, shelves, sleepack, handovers, lessonflow, ordered, reclaimed, members,
         inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, samewords, grantgap)
     from zhan_organization_cases_links import carry, pair, web, intake
 
-    case = {f.__name__: f for f in (snapshots, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
+    case = {f.__name__: f for f in (snapshots, shortcuts, inspectmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
                                   branches, pending, board, receipts, feedback, journey, departments, quoting, teamwork, todos)}[args.case]
     args.app = args.app.resolve(strict=True)
     assert args.app.name == "start.py" and args.app.is_file()
