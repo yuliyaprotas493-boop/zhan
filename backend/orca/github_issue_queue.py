@@ -812,11 +812,7 @@ def _identity(policy, raw):
         identity = (policy["repository"] + "\0issue_status\0" + str(object_id) + "\0"
                     + event["action"] + "\0" + hashlib.sha256(raw).hexdigest())
     else:
-        object_id = event["issue"]["id"]
-        if type(object_id) is not int or object_id < 1:
-            raise ValueError("invalid issue identity")
-        # Keep existing issue queue names stable across upgrades.
-        identity = policy["repository"] + "\0" + str(object_id)
+        return issue_event.github_issue_opened_identity(policy, event)
     return hashlib.sha256(identity.encode()).hexdigest()
 
 

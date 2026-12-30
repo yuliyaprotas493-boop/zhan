@@ -16,7 +16,6 @@ import time
 
 backend = Path(__file__).resolve().parents[1] / "backend"
 sys.path[:0] = [str(backend), str(backend / "orca"), str(Path(__file__).resolve().parent)]
-import github_issue_queue
 import issue_event
 
 
@@ -108,7 +107,7 @@ def verify(message, p, secret):
     if p["includeTitles"]:
         title = re.sub(r"[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]", " ", issue["title"]).strip()
         title.encode("utf-8")
-    row = (github_issue_queue._identity(rules, raw), sha256(raw).hexdigest(),
+    row = (issue_event.github_issue_opened_identity(rules, event), sha256(raw).hexdigest(),
            "#" + str(issue["number"]), int(now), title)
     return row, min(now, created) + p["ttlSeconds"]
 
@@ -207,8 +206,14 @@ def consume(p, secret, authorized, transport, visibility_ms=60000):
         return len(messages), added, len(acks)
 
 
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        # Bad arguments can contain credentials. Never quote them.
+        self.exit(2, "参数错误，请用 --help 查看用法。\n")
+
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser = Parser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--policy", required=True, type=Path)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--output", type=Path)
