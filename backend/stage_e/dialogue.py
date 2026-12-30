@@ -78,7 +78,7 @@ def _context(db, room, key, number, profile, *, personal=False):
 
 class Dialogue:
     """One CPU worker for the owner's currently open space. The journal owns reservations."""
-    def __init__(self, host, *, root=None, limit=0, ceiling=None):
+    def __init__(self, host, *, root=None, limit=0, ceiling=None, alternate=None):
         self.host, self.root, self.limit = host, root, limit
         bound = (limit or 10000) if ceiling is None else ceiling
         personal = getattr(host, "personal_space", False) is True
@@ -89,6 +89,12 @@ class Dialogue:
                     and (not root or personal or (local_project and limit == 0)))
         self.fingerprint = verify(root)["fingerprint"] if root else None
         self.available = MODEL_NAMES.get(self.fingerprint)
+        store.check(alternate is None or (root and personal and not limit))
+        self.alternate_root = alternate
+        self.alternate_fingerprint = verify(alternate)["fingerprint"] if alternate else None
+        self.alternate = MODEL_NAMES.get(self.alternate_fingerprint)
+        store.check(alternate is None or (self.alternate and self.available and self.alternate != self.available))
+        self.allowed_alternate = None
         self.model = self.available if limit else None
         self.threads = 1
         self.ceiling = bound if self.available else 0
@@ -186,13 +192,32 @@ class Dialogue:
             self.thread.join()
 
     def _usage(self, db):
-        return dict(store.usage(db,self.model,self.limit), available=self.available, threads=self.threads,
+        view = dict(store.usage(db,self.model,self.limit), available=self.available, threads=self.threads,
                     ceiling=self.ceiling, revision=self.revision)
+        if getattr(self.host, "personal_space", False) is True:
+            from .member_preferences import routes
+            mapping = routes(db, self.model, self.allowed_alternate)
+            if mapping:
+                view["routes"] = mapping
+            if self.alternate:
+                view.update(alternate=self.alternate, dual=bool(self.allowed_alternate))
+        return view
+
+    def _verify_models(self, names):
+        for name in names:
+            if name and name == self.model:
+                root, expected = self.root, self.fingerprint
+            else:
+                store.check(name and name == self.allowed_alternate)
+                root, expected = self.alternate_root, self.alternate_fingerprint
+            store.check(verify(root)["fingerprint"] == expected)
 
     def _connect(self, body):
-        store.check(self.available and set(body) in ({"model","limit","revision"},{"model","limit","revision","threads"})
+        store.check(self.available and set(body)-{"alternate"} in ({"model","limit","revision"},{"model","limit","revision","threads"})
                     and body["model"] == self.available and type(body["limit"]) is int)
         limit = body["limit"]
+        extra = body.get("alternate")
+        store.check("alternate" not in body or (limit > 0 and extra and extra == self.alternate))
         threads = body.get("threads",self.threads)
         store.check(type(threads) is int and threads in (1,2,4))
         with self.lock:
@@ -200,6 +225,8 @@ class Dialogue:
             if limit:
                 store.check(not self.model and 1 <= limit <= self.ceiling)
                 store.check(verify(self.root)["fingerprint"] == self.fingerprint)
+                if extra:
+                    store.check(verify(self.alternate_root)["fingerprint"] == self.alternate_fingerprint)
             with self.check()._db(write=True) as db:
                 counts = self._usage(db)
                 if not limit:
@@ -208,10 +235,11 @@ class Dialogue:
                     store.check(limit > counts["used"]+counts["reserved"],"累计上限需大于已用和预留的次数。")
                 if getattr(self.host,"personal_space",False) is True:
                     from .member_audit import record_connection
-                    record_connection(db,limit,threads,counts["used"],counts["reserved"])
+                    record_connection(db,limit,threads,counts["used"],counts["reserved"], dual=bool(extra))
                 self.check()
             self.check()
             self.model = self.available if limit else None
+            self.allowed_alternate = extra
             self.threads = threads
             self.limit = limit
             self.revision = str(uuid4())
@@ -405,14 +433,13 @@ class Dialogue:
                 profiles = self.profiles()
                 with self.lock, self.check()._db(write=True) as db:
                     budget = self._usage(db)
-                    if self.model and body.get("mode") not in ("note", "lookup"):
-                        store.check(verify(self.root)["fingerprint"] == self.fingerprint)
-                    wake = store.append(db, body, profiles, budget, describe)
+                    wake = store.append(db, body, profiles, budget, describe,
+                                        check_models=self._verify_models if self.model else None)
                     self.check()
                 if wake:
                     self.wake.set()
                 path = body["room"]
-        with self.check()._db() as db:
+        with self.lock, self.check()._db() as db:
             result = dict(version=1, actionAllowed=False, usage=self._usage(db))
             if body is not None and "mode" in body and "requestId" in body:
                 registered = db.execute("SELECT room,turn FROM dialogue_turns WHERE id=?",
@@ -439,18 +466,23 @@ class Dialogue:
             with self.lock:
                 self._reconcile()
         with self.check()._db(write=True) as db:
-            row = db.execute("""SELECT j.job,j.turn,j.profile,t.room,t.turn
+            row = db.execute("""SELECT j.job,j.turn,j.profile,t.room,t.turn,j.model
                 FROM dialogue_work j JOIN dialogue_turns t ON j.turn=t.id
                 WHERE j.status='queued' ORDER BY j.job LIMIT 1""").fetchone()
             if not row:
                 return None
-            job, key, raw, room, number = row
+            job, key, raw, room, number, chosen = row
+            if self.root and (not chosen or chosen not in (self.model, self.allowed_alternate)):
+                store.interrupt(db, key)
+                return False
             person = loads(raw)
             if self.profiles().get(person["id"]) != person:
                 store.interrupt(db, key)
                 return False
             personal = getattr(self.host, "personal_space", False) is True
             context = _context(db, room, key, number, person, personal=personal)
+            if chosen and chosen == self.allowed_alternate:
+                context["_alternate"] = True
             if personal:
                 from .member_preferences import answer_depth, guidance
                 from .seat_documents import material
@@ -477,6 +509,10 @@ class Dialogue:
     def _respond(self, job, key, person, context, room):
         from .dialogue_inference import answer
 
+        another = context.pop("_alternate", False)
+        root = self.alternate_root if another else self.root
+        fingerprint = self.alternate_fingerprint if another else self.fingerprint
+
         def lesson_valid(db):
             if not context.get("lesson"):
                 return True
@@ -484,7 +520,7 @@ class Dialogue:
             return material(db,key,person,self.check()) == context["lesson"]
 
         def current():
-            if self.interrupted.is_set() or not self.model:
+            if self.interrupted.is_set() or not self.model or (another and not self.allowed_alternate):
                 return False
             if self.profiles().get(person["id"]) != person:
                 return False
@@ -493,7 +529,7 @@ class Dialogue:
 
         try:
             threads = self.threads
-            reply = answer(self.root, fingerprint=self.fingerprint, bot=person, current=current, threads=threads, **context)
+            reply = answer(root, fingerprint=fingerprint, bot=person, current=current, threads=threads, **context)
             reply["threads"] = threads
             store.check(current())
         except Exception:

@@ -42,6 +42,7 @@ CASES = {
     "delegate": "群内按职责分派、负责人汇总、追踪水位和保留主人决定",
     "members": "真实成员的工作偏好、私有笔记、版本恢复、定时例程与重启",
     "savings": "长文实际输入对照、原文归档与重启撤回",
+    "modelroute": "分成员选用已核验本机模型、共用上限、重启后按明确偏好切换",
     "guide": "本机模型、成员偏好、话题水位、审批和自动摘录、撤回与重启",
     "inboxes": "同区文件原件、本人取回、逐成员转交、重启及逐字节核对",
     "stream": "双窗口事件连接中断后续读和去重",
@@ -79,7 +80,7 @@ CASES = {
     "feedback": "本机两人回复、反馈、取消队列、占用核对和重启",
     "journey": "本机单聊、三人研讨、群聊点名、引用追问和额度耗尽",
 }
-MODEL_CASES = {"feedback", "journey", "guide", "savings", "handovers", "lessonflow", "delegate"}
+MODEL_CASES = {"modelroute","feedback", "journey", "guide", "savings", "handovers", "lessonflow", "delegate"}
 API = "/api/stage-e/"
 LINK = re.compile(rb"http://127[.]0[.]0[.]1:[0-9]+/stage-e-genui.html#launch=[A-Za-z0-9_-]{43}")
 POSTS = {"launch", "dialogue", "dialogue/group", "dialogue/resolve", "dialogue/search",
@@ -93,6 +94,7 @@ def options():
     parser.add_argument("--width", type=int, default=390)
     parser.add_argument("--case", choices=CASES, required=True)
     parser.add_argument("--engine", type=Path)
+    parser.add_argument("--alternate-engine", type=Path)
     parser.add_argument("--legacy-source", type=Path,help="仅用本次测试自建的脱敏旧版投影目录")
     parser.add_argument("--orca-evidence-sha256")
     parser.add_argument("--intake-fixture",type=Path,help="含本轮自建外部工单和飞书副本")
@@ -107,6 +109,8 @@ def options():
         parser.error("请提供本次自建的隔离目标副本目录和原始摘要。")
     if (args.case in MODEL_CASES) != bool(args.engine):
         parser.error("仅本机模型场景须指定 --engine。")
+    if (args.case=="modelroute") != bool(args.alternate_engine):
+        parser.error("仅 modelroute 需要第二个本机模型目录。")
     if args.threads!=1 and args.case!="journey":
         parser.error("只有 journey 可选本机推理线程数。")
     if not __debug__ or args.width <= 0:
@@ -115,7 +119,7 @@ def options():
 
 
 @contextmanager
-def launch(app, home, env, engine, row, source=None, pin=None, replay=None, *, approvals=False):
+def launch(app, home, env, engine, row, source=None, pin=None, replay=None, *, approvals=False, alternate=None):
     """Keep the one-use handoff in memory and drain no raw child logs into the report."""
     master, slave = pty.openpty()
     started = time.monotonic()
@@ -131,6 +135,8 @@ def launch(app, home, env, engine, row, source=None, pin=None, replay=None, *, a
             args += ["--orca-replay-sha256",replay]
         if engine:
             args += ["--chat-engine", engine]
+        if alternate:
+            args += ["--chat-alternate", alternate.resolve(strict=True)]
         with os.fdopen(slave, "wb") as terminal:
             proc = subprocess.Popen(args, cwd=home, env=env, stdin=subprocess.DEVNULL,
                                     stdout=terminal, stderr=subprocess.DEVNULL)
@@ -171,7 +177,7 @@ class Controls:
         self.width, self.fresh = row["width"], row["phase"] == "fresh"
         self.origin = "http://" + urlsplit(url).netloc
         self.allowed = POSTS.copy()
-        if case in ("members","guide","savings","routinesindex"):
+        if case in ("members","guide","savings","routinesindex","modelroute"):
             self.allowed.update(("dialogue/preferences", "dialogue/routines"))
         self.allowed.add("dialogue/incidents")
         self.allowed.add("dialogue/context")  # 进入「待我定」时读取候选，不代表批准
@@ -341,7 +347,9 @@ def run_case(browser, args, home, env, row, case, *, native=False):
         raw=(args.replay_fixture/name/"orca-replay.json").read_bytes()
         (source/"orca-replay.json").write_bytes(raw)
         replay=sha256(raw).hexdigest()
-    with launch(args.app, home, env, args.engine, row, source, args.orca_evidence_sha256, replay, approvals=args.case=="approvals" or
+    with launch(args.app, home, env, args.engine, row, source, args.orca_evidence_sha256, replay,
+                alternate=args.alternate_engine if row["phase"]=="fresh" else None,
+                approvals=args.case=="approvals" or
                 args.case=="hookguide" and row["phase"]=="restart") as url:
         ctx = browser.contexts[0] if native else browser.new_context(service_workers="block", locale="zh-CN", timezone_id="Asia/Shanghai",
                                   viewport=dict(width=width, height=844 if width >= 390 else 680),
@@ -381,6 +389,7 @@ def exercise(args, result):
     from zhan_organization_cases_approval import approvals
     from zhan_organization_cases_sources import snapshots, shortcuts, inspectmail, patrolmail, routinesindex
     from zhan_organization_cases_owner import ownertabs
+    from zhan_organization_cases_routing import modelroute
     from zhan_organization_cases_replay import replaycopy
     from zhan_organization_cases_hookguide import hookguide
     from zhan_organization_cases_funding import fundingcheck
@@ -394,7 +403,7 @@ def exercise(args, result):
         inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, samewords, grantgap)
     from zhan_organization_cases_links import carry, pair, web, intake
 
-    case = {f.__name__: f for f in (ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
+    case = {f.__name__: f for f in (modelroute, ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
                                   branches, pending, board, receipts, feedback, journey, departments, quoting, teamwork, todos)}[args.case]
     args.app = args.app.resolve(strict=True)
     assert args.app.name == "start.py" and args.app.is_file()

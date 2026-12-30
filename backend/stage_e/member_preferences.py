@@ -1,10 +1,16 @@
 """Owner-edited preferences, scoped to one permanent identity in the personal journal."""
+from uuid import uuid4
+
 from batch2_protocol import Refusal, digest
-from .dialogue_store import check, identifier, now
+from .dialogue_store import check, identifier, now, usage as store_usage
+from .offline_assets import FINGERPRINT, CODER_FINGERPRINT, MODEL_NAMES
 
 _LIMITS = {"instruction": 240, "note": 2000}
 _DEPTHS = ("auto", "brief", "detailed")
-_DEFAULTS = dict.fromkeys(_LIMITS, "") | {"answerDepth": "auto"}
+_CHAT, _CODE = MODEL_NAMES[FINGERPRINT], MODEL_NAMES[CODER_FINGERPRINT]
+_ROUTES = {"auto": (), "chat": (_CHAT,), "code": (_CODE,),
+           "chat-first": (_CHAT,_CODE), "code-first": (_CODE,_CHAT)}
+_DEFAULTS = dict.fromkeys(_LIMITS, "") | {"answerDepth": "auto", "modelRoute":"auto"}
 _PAGE = 8
 _EDITABLE = ("active", "candidate")
 _CHANGED = "档案已有更新，请核对最新版本再保存。"
@@ -45,6 +51,24 @@ def answer_depth(db, person):
     return depth if depth in _DEPTHS else "auto"
 
 
+def _resolve(route,primary,extra):
+    check(isinstance(route,str) and route in _ROUTES, "成员的本机模型设置需要重新核对。")
+    order = _ROUTES[route] or (primary,)
+    chosen = next((model for model in order if model and model in (primary,extra)),None)
+    return dict(model=chosen,backupUsed=bool(chosen and chosen!=order[0]))
+
+
+def routes(db,primary,extra):
+    # Model preferences can narrow an existing grant, never grant another
+    # engine. A fallback is selected before registration, not after a call.
+    if not _exists(db):
+        return {}
+    return {actor:_resolve(route,primary,extra) for actor,route in db.execute("""
+        SELECT p.actor,p.text FROM member_preferences p WHERE p.field='modelRoute'
+          AND p.revision=(SELECT max(q.revision) FROM member_preferences q
+              WHERE q.actor=p.actor AND q.field=p.field) AND p.text<>'auto'""")}
+
+
 def _positive(n):
     return type(n) is int and 0 < n < 2**53
 
@@ -62,6 +86,9 @@ def _validate(body):
         check(set(change) == {"restore"} and _positive(change["restore"]))
         return
     check(set(change) == {"field", "text"} and isinstance(change["field"], str) and change["field"] in _DEFAULTS)
+    if change["field"]=="modelRoute":
+        check(isinstance(change["text"],str) and change["text"] in _ROUTES,"请选择已核验的成员模型设置。")
+        return
     if change["field"] == "answerDepth":
         check(change["text"] in _DEPTHS, "请选择按需、简洁或详细。")
         return
@@ -85,6 +112,8 @@ def _save(db, actor, body, version, revision, *, preserve=False):
                            (actor, source)).fetchone()
         check(entry, "找不到这个版本，请刷新核对。")
         field, text = entry
+        if field=="modelRoute":
+            check(text in _ROUTES,"该版本的模型设置无法核对。")
         if field == "answerDepth":
             check(text in _DEPTHS, "这个版本的回答深度无法核对。")
     else:
@@ -126,6 +155,7 @@ def handle(service, body):
     with book._db(write=write) as db:
         if write:
             _setup(db)
+            prior_route = _latest(db, actor, "modelRoute")
         revision, current, history, cursor = 0, _DEFAULTS.copy(), [], None
         if write or _exists(db):
             revision = db.execute("SELECT max(revision) FROM member_preferences WHERE actor=?", (actor,)).fetchone()[0] or 0
@@ -135,9 +165,25 @@ def handle(service, body):
             history, cursor = _history(db, actor, body.get("before", revision+1))
         if write:
             check(service.profiles().get(actor) == person, "成员状态已变化，请刷新核对。")
-        # The dialogue service owns one verified engine and a shared reservation budget.
-        # Inspect the current grant only. Opening a profile never starts or probes an engine.
-        engine = dict(primary=service.available, enabled=bool(service.model), backup=None,
-                      remaining=service._usage(db)["remaining"] if service.model else 0)
-        return dict(version=1, actionAllowed=False, actor=actor, revision=revision, stamp=stamp(revision), engine=engine,
-                    editable=editable, current=current, history=history, next=cursor)
+        # Inspect only the current grant. Opening a profile never starts a model.
+        route=current["modelRoute"]
+        resolved=_resolve(route,service.model,service.allowed_alternate)
+        order=_ROUTES[route]
+        installed=[e for e in (service.available,service.alternate) if e]
+        if write and order and body["change"].get("field")=="modelRoute":
+            check(all(e in installed for e in order),"请先配置所选的本机模型。")
+        enabled=bool(resolved["model"])
+        engine=dict(primary=order[0] if order else service.available,enabled=enabled,
+                    backup=order[1] if len(order)>1 else None,
+                    remaining=store_usage(db,service.model,service.limit)["remaining"] if enabled else 0)
+        extra={}
+        if service.alternate or route!="auto" or any(r["field"]=="modelRoute" for r in history):
+            extra=dict(installed=installed,selected=resolved["model"],backupUsed=resolved["backupUsed"])
+        else:
+            del current["modelRoute"]  # Preserve the original single-engine contract.
+        result = dict(version=1, actionAllowed=False, actor=actor, revision=revision, stamp=stamp(revision), engine=engine,
+                      editable=editable,current=current,history=history,next=cursor,**extra)
+    if write and prior_route != route:
+        # A delayed send may not silently pick up a different engine.
+        service.revision = str(uuid4())
+    return result

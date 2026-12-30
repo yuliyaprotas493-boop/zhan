@@ -1,13 +1,13 @@
 import {useRef, useState} from "react";
 import {ConversationError} from "./conversationClient";
-import {depths, engineSummary, historyText, limits, preferences, type Depth, type Field, type Change, type Preferences} from "./memberPreferences";
+import {choices, routeLabels, type Route, depths, engineSummary, historyText, limits, preferences, type Depth, type Field, type Change, type Preferences} from "./memberPreferences";
 import type {MembersClient} from "./membersClient";
 import "./styles/member-preferences.css";
 
-const labels = {instruction:"常驻指令",note:"私有业务笔记",answerDepth:"回答深度"};
+const labels = {instruction:"常驻指令",note:"私有业务笔记",answerDepth:"回答深度",modelRoute:"模型选择"};
 const content = (text:string) => text.trim() ? text : "";
 
-export function MemberPreferences({client,id}:{client:MembersClient;id:string}) {
+export function MemberPreferences({client,id,changed}:{client:MembersClient;id:string;changed:()=>void}) {
   const [open,expand] = useState(false);
   const [view,show] = useState<Preferences>();
   const [field,choose] = useState<Field>("instruction");
@@ -36,7 +36,9 @@ export function MemberPreferences({client,id}:{client:MembersClient;id:string}) 
       if (change || !dirty || next.current[field] === content(value)) {
         edit(undefined); compare(false);
       } else compare(next.current[field] !== saved);
+      if (change && next.current.modelRoute!==view?.current.modelRoute) changed();
       if (change) tell("restore" in change ? "已恢复为新版本，其他内容未改动。" :
+        change.field==="modelRoute" ? "后续提问使用"+routeLabels[change.text]+"，已派发的回复保持原设置。" :
         change.field==="answerDepth" ? "回答深度已改为"+depths[next.current.answerDepth]+"。" :
         change.text ? "已保存。" : "已清空，可在变更记录中恢复。");
       else if (dirty) tell(next.current[field] === content(value) ? "最新版本已包含这份内容。" :
@@ -70,7 +72,13 @@ export function MemberPreferences({client,id}:{client:MembersClient;id:string}) 
           </select>
         </label>
         <small>只调整回答详略，以你当次的要求为准。上下文不足时会略过。</small>
-        <small>{engineSummary(view.engine)}</small>
+        {view.current.modelRoute!==undefined && <label className="mp-route">这位成员的模型
+          <select value={view.current.modelRoute} disabled={busy || dirty || !view.editable}
+            onChange={e=>void load({field:"modelRoute",text:e.target.value as Route})}>
+            {choices(view).map(key=><option key={key} value={key}>{routeLabels[key]}</option>)}
+          </select>
+        </label>}
+        <small>{engineSummary(view.engine,view.backupUsed)}</small>
         <div className="member-actions" role="group" aria-label="档案内容">
           {(["instruction","note"] as const).map(f=>
             <button type="button" key={f} aria-pressed={field===f} disabled={busy || dirty}
@@ -104,7 +112,7 @@ export function MemberPreferences({client,id}:{client:MembersClient;id:string}) 
           <h3>修改后</h3><p className="mp-text">{historyText(row.field,row.text)}</p>
           {view.editable && row.text !== view.current[row.field] &&
             <button type="button" className="member-link" disabled={busy || dirty} onClick={()=>{
-              if (row.field!=="answerDepth") choose(row.field);
+              if (row.field!=="answerDepth" && row.field!=="modelRoute") choose(row.field);
               void load({restore:row.revision});
             }}>将{labels[row.field]}恢复到第 {row.revision} 版</button>}
         </details>)}

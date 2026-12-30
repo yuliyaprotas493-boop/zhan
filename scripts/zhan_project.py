@@ -98,6 +98,7 @@ def arguments():
         p.add_argument("--"+name,type=path)
     p.add_argument("--orders",type=int,help="首批可提工单总数，默认 1，最多 64")
     p.add_argument("--chat-engine", type=path, help="预选已核验的本机模型目录。省略次数时在 V9 各空间分别连接")
+    p.add_argument("--chat-alternate",type=path,help="个人空间第二套已核验本机模型。需配合 --chat-engine，在 V9 明确启用后才可使用")
     p.add_argument("--chat-calls", type=int, help="本空间累计本机回复次数上限，含在途与结果待核的次数。重启不重置")
     p.add_argument("--port",type=int,default=0,help="仅监听 127.0.0.1，默认自动选端口")
     opening=p.add_mutually_exclusive_group()
@@ -224,6 +225,10 @@ def _serve(a,seal,inbox,desktop):
         apart(source, d)
         apart(source, ROOT)
     chat = {}
+    alternate = getattr(a,"chat_alternate",None)
+    if alternate is not None:
+        require(personal and a.chat_engine is not None and a.chat_calls is None,
+                "请在个人空间同时指定两套本机模型，进入 V9 后再授权回复次数。")
     if getattr(a,"chat_engine",None) is not None or getattr(a,"chat_calls",None) is not None:
         require(a.chat_engine is not None and (a.chat_calls is None or 1 <= a.chat_calls <= 10000),
                 "请指定本机对话模型目录，累计上限可设为 1 至 10000 次。")
@@ -232,11 +237,18 @@ def _serve(a,seal,inbox,desktop):
             from stage_e.offline_assets import verify
             from stage_e.work_site import apart
             apart(a.chat_engine, d)
-            verify(a.chat_engine)
+            primary = verify(a.chat_engine)
+            if alternate is not None:
+                apart(alternate,d)
+                apart(alternate,a.chat_engine)
+                apart(alternate,ROOT)
+                require(verify(alternate)["fingerprint"]!=primary["fingerprint"],"请选择两套不同的已核验本机模型。")
             if a.chat_calls and desktop and desktop.pending:
                 chat = dict(root=a.chat_engine, limit=0, ceiling=a.chat_calls)
             else:
                 chat = dict(root=a.chat_engine, limit=a.chat_calls or 0)
+                if alternate is not None:
+                    chat["alternate"] = alternate
     elif (personal and (quick or desktop and d == desktop.profile)) or (desktop and inbox and seal):
         # Only a fixed, sibling folder. No browser-supplied paths and no network lookup.
         candidate = (desktop.profile if desktop else d).parent/"chat-engine"

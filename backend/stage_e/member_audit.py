@@ -25,7 +25,7 @@ _RULE = {"save":"保存例程设置", "enable":"启用例程", "pause":"暂停�
 _MODE = {"ask":"指定成员回答", "named":"点名多人回答", "relay":"安排群内接力", "brief":"安排分工汇总", "each":"请成员分别回答"}
 _STATUS = {"answered":"收到完整回复", "cancelled":"取消了排队中的回复", "unknown":"回复中断，结果未确认"}
 _DECISION = {"checked":"本人已查明。", "stopped":"已知停止。", "no_retry":"无需重试。"}
-_FIELD = {"instruction":"常驻指令", "answerDepth":"回答深度", "note":"成员私有笔记",
+_FIELD = {"modelRoute":"成员模型选择", "instruction":"常驻指令", "answerDepth":"回答深度", "note":"成员私有笔记",
           "SOUL.md":"席位职责资料", "MEMORY.md":"席位记忆资料", "lesson":"本人核对的成员经验"}
 _CONTEXT = {"policy":"调整压缩设置", "automatic":"自动压缩上下文", "manual":"手动整理上下文",
             "withdraw":"撤回上下文摘录", "approve":"批准压缩上下文", "reject":"本轮拒绝压缩"}
@@ -48,12 +48,12 @@ def _number(value):
     return value
 
 
-def record_connection(db, limit, threads, used, reserved):
+def record_connection(db, limit, threads, used, reserved, *, dual=False):
     """Record the owner's grant decision, not a claim that a model ran."""
     _setup(db)
     db.execute("""INSERT INTO member_audit_log(at,kind,action,value,threads,used,reserved)
                   VALUES(?,'connection',?,?,?,?,?)""",
-               (now(), "allow" if limit else "stop", _number(limit), _number(threads), _number(used), _number(reserved)))
+               (now(), ("dual" if dual else "allow") if limit else "stop", _number(limit), _number(threads), _number(used), _number(reserved)))
 
 
 def record_routine(db, actor, kind, action, revision, at):
@@ -77,8 +77,10 @@ def _entry(kind, title, detail="", *, by="owner", source="journal", actor=None, 
 def _setting(actor,kind,action,value,threads,used,reserved):
     n = _number(value)
     if kind=="connection":
-        check(action in ("allow","stop"))
+        check(action in ("allow","stop","dual"))
         change = f"累计上限 {n} 次，{_number(threads)} 线程。" if n else ""
+        if action=="dual":
+            change += "两套已核验本机模型共用该上限。"
         return _entry("authorization", "授权本机模型回复" if n else "停止本机模型回复授权",
                       change+f"当时已用 {_number(used)} 次，预留 {_number(reserved)} 次。")
     return _entry("routine",_RULE[action],f"{_ROUTINE[kind]}，设置版本 {n}。",actor=actor)

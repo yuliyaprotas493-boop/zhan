@@ -30,7 +30,8 @@ export function labels(room:Room, changes:Partial<Pick<Room,"alias"|"pinned"|"ar
   return {room:room.id,revision:room.revision,labelVersion:room.labelVersion,
     alias:room.alias,pinned:room.pinned,archived:room.archived,...changes};
 }
-export type Usage = {model:string|null; available:string|null; ceiling:number; revision:string; threads:number;
+export type Usage = {alternate?:string; dual?:boolean; routes?:Record<string,{model:string|null; backupUsed:boolean}>;
+  model:string|null; available:string|null; ceiling:number; revision:string; threads:number;
   limit:number; used:number; remaining:number; reserved:number;
   unknown:number; running:number; answered:number; prompt:number; completion:number};
 export type Summary = {rooms:Room[]; usage:Usage};
@@ -87,7 +88,8 @@ export function conversationClient(token: () => string, discussionView?:string) 
     },
     async connect(usage:Usage, limit:number) {
       const r = await request("/api/stage-e/dialogue/connection",token(),
-        {model:usage.available,revision:usage.revision,limit,threads:usage.threads},30000);
+        {model:usage.available,revision:usage.revision,limit,threads:usage.threads,
+          ...(limit && usage.dual && usage.alternate ? {alternate:usage.alternate} : {})},30000);
       if (r.status !== 200 || !r.body?.usage || r.body.actionAllowed !== false)
         throw new ConversationError("连接设置未确认，请重新核对本机模型和可用额度。",r.status === 403);
       return r.body.usage as Usage;

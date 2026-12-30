@@ -23,25 +23,33 @@ export function UsageView({m}: Props) {
   const u = m.org.usage;
   const [amount, setAmount] = useState("");
   const [workers, changeWorkers] = useState<number>();
+  const [extra, allowSecond] = useState<string>();
   const [done,saved] = useState("");
   const offered = u ? Math.max(0,u.ceiling-u.used-u.reserved) : 0;
   const turns = Number(amount || Math.min(10,offered));
   const valid = Number.isInteger(turns) && turns > 0 && turns <= offered;
   const change = async () => {
     if (!u || m.org.busy || (!u.model && !valid)) return;
-    const ok = await m.org.connect({...u,threads:u.model ? u.threads : workers ?? u.threads},
+    const ok = await m.org.connect({...u,dual:!!u.alternate && extra===u.revision,threads:u.model ? u.threads : workers ?? u.threads},
       u.model ? 0 : u.used+u.reserved+turns);
+    if (ok) allowSecond(undefined);
     if (ok) saved(u.model ? "已停用。新消息不会调用模型。" : "已连接。只有你点发送才会开始回复。");
   };
   return !u ? <p className="org-hint">正在核对当前空间的权限和用量…</p> :
     <section className="org-usage">
       <h3>{u.model || (u.available ? u.available + " · 未启用" : "当前没有连接模型")}</h3>
-      <p>{u.model ? "在这台电脑上运行。多人依次使用同一个模型，回复供讨论，不会执行工程或签署验收。"
+      <p>{u.model ? (u.dual ? "本机同时授权了 "+u.alternate+"。在 BOT 档案中选择模型，所有人依次回复，共用上限。" : "在这台电脑上运行。多人依次使用同一个模型。") +
+        "回复供讨论，不会执行工程或签署验收。"
         : u.available ? (m.personalSpace ? "模型已在本机核验。" : "仅此工程的对话。用量独立核算，不会带入个人私聊。") +
-          "设定本次可用的回复次数，只有发送时才会使用。多人共用一个本机模型。"
+          "设定本次可用的回复次数，只有发送时才会使用。默认共用一个本机模型。"
         : m.personalSpace ? "可以查职责、看工作记录和存笔记。要让 BOT 回答，请先在运行绽的电脑上按安装包里的「准备本机模型」说明安装。安装后重新打开绽，在这里启用。"
           : "工程对话和个人空间各自保密。在工程中可记笔记、查看任务。回到个人空间使用已连接的本机模型。"}</p>
       {u.available && !u.model && (offered ? <>
+        {u.alternate && <label className="org-extra-engine">
+          <input type="checkbox" aria-label="同时启用第二个本机模型" checked={extra===u.revision}
+            onChange={e=>allowSecond(e.target.checked ? u.revision : undefined)}/>
+          同时启用 {u.alternate}，共用次数上限。仅分配给在档案中选用它的成员。
+        </label>}
         <label>此次可用次数
           <input className="org-field" type="number" min="1" max={offered} step="1"
             value={amount} placeholder={String(Math.min(10,offered))} onChange={e => setAmount(e.target.value)}/>
@@ -63,7 +71,7 @@ export function UsageView({m}: Props) {
         "在解压出的 zhan-project 目录下操作，需要 Linux x86_64。应用不会自行联网。\n已有引擎目录时，直接指定原目录后回到「本机模型与用量」启用：\npython3 -IB start.py start --chat-engine /绝对路径/已核验引擎 --browser\n\n" +
         "如需准备模型，可选择把固定版本的引擎和 Qwen3-4B 放在默认个人空间旁边。先正常启动过一次绽，再停止它。以下命令会联网下载约 2.5 GB，请自行决定是否执行。\n" +
         'python3 -IB engine-setup/prepare.py --download --output "${XDG_DATA_HOME:-$HOME/.local/share}/zhan/chat-engine"\npython3 -IB start.py start --browser\n\n' +
-        "已有安装归档与权重时，用 --archive 引擎归档 --model 权重文件 替换 --download。选用全新的引擎目录，勿覆盖现有数据。设定上限前不会自动推理。"
+        "已有两套不同的已核验引擎时，可在个人空间启动命令中加 --chat-alternate /另一引擎目录，再在本机模型与用量中选择是否同时启用。\n已有安装归档与权重时，用 --archive 引擎归档 --model 权重文件 替换 --download。选用全新的引擎目录，勿覆盖现有数据。设定上限前不会自动推理。"
       )}>下载准备说明</a>}
       {u.model && <p>本机推理使用 {u.threads} 线程</p>}
       <dl>{([["还可回复",u.remaining+" 次"],["累计上限",u.limit+" 次"],["已回件",u.answered+" 次"],

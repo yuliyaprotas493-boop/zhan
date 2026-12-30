@@ -1,3 +1,6 @@
+.mv9-app .member-preferences .mp-route {display:block; margin:10px 0 6px;}
+.mv9-app .member-preferences .mp-route select {display:block; width:100%; min-width:0; margin:6px 0;}
+.mv9-app .member-preferences small {overflow-wrap:anywhere;}
 .mv9-app .member-preferences .mp-depth {
   display:flex; align-items:center; justify-content:space-between; gap:8px;
 }

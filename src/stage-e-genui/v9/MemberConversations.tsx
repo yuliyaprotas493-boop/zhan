@@ -37,6 +37,7 @@ export function MemberConversations({m,id}:Props) {
   const o = m.org;
   const person = o.bots.find(p=>p.id===id);
   if (!person) return null;
+  const route = o.usage?.routes?.[id];
   const topics = o.rooms.filter(t=>t.people.includes(id));
   const pending=activeReplies(topics).filter(row=>row.actor===id);
   const running=pending.filter(row=>row.state==="running").length;
@@ -51,7 +52,8 @@ export function MemberConversations({m,id}:Props) {
     {role?.incumbent && <p>现任{role.name}</p>}
     <p>{pending.length ? "正在回复 "+running+" 条，排队 "+(pending.length-running)+" 条。" :
       !available(person) ? "该成员暂不接受新提问。" :
-      o.usage?.model ? "共用本机模型 "+o.usage.model+(o.usage.remaining>0 ? "。" : "，当前没有可用次数。") : "可先记笔记，连接本机模型后再咨询。"}</p>
+      o.usage?.model && route && !route.model ? "这位成员指定的模型未启用，可调整工作偏好。" :
+      o.usage?.model ? (route ? (route.backupUsed ? "此次可用备用模型 " : "本机模型 ")+route.model : "共用本机模型 "+o.usage.model)+(o.usage.remaining>0 ? "。" : "，当前没有可用次数。") : "可先记笔记，连接本机模型后再咨询。"}</p>
     <div className="member-actions">
       <button type="button" aria-expanded={stats} onClick={()=>display(!stats)}>近七天用量</button>
       {o.current && <button type="button" onClick={()=>{
@@ -68,7 +70,7 @@ export function MemberConversations({m,id}:Props) {
     </div>
     {stats && <Contribution m={m} id={id}/>}
     <MemberHandoffs key={"handoffs-"+id} m={m} actor={id}/>
-    {m.personalSpace && m.members && <MemberPreferences key={"preferences-"+id} id={id} client={m.members}/>}
+    {m.personalSpace && m.members && <MemberPreferences key={"preferences-"+id} id={id} client={m.members} changed={o.refreshNow}/>}
     {m.personalSpace && m.org.enabled && <ReplyIncidents key={"incidents-"+id} m={m} lead={id}/>}
     {m.personalSpace && m.members && <MemberRoutines m={m} key={"routines-"+id} id={id} client={m.members}/>}
     {!!topics.length && <>

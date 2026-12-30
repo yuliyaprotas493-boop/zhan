@@ -379,7 +379,7 @@ def _source(db, origin, recipient):
     return row[0], actor
 
 
-def append(db, body, profiles, budget, describe):
+def append(db, body, profiles, budget, describe, *, check_models=None):
     people, kind, mode = normalize(body)
     key, room, revision = body["requestId"], body["room"], body["revision"]
     binding = digest(body)
@@ -432,6 +432,12 @@ def append(db, body, profiles, budget, describe):
         check(all(profiles[p]["status"] in ("active", "candidate") for p in targets), "有成员已停用，请重新选择。")
         check(budget["model"], "尚未连接本机模型。文字仍在草稿中。")
         check(len(targets) <= budget["remaining"], "本机回复额度不足。本轮未派发。")
+    # Freeze every selected model with the original jobs. No partial reservation
+    # if even one participant has no compatible model in the current grant.
+    selected={p:budget.get("routes",{}).get(p,{}).get("model",budget["model"]) for p in targets}
+    check(all(selected.values()),"部分成员指定的模型未启用，请在成员档案或本机模型与用量中核对。")
+    if selected and check_models:
+        check_models(set(selected.values()))
     record = describe([profiles[p] for p in people], body["text"], budget) if mode == "lookup" else None
     at = now()
     db.execute("""INSERT INTO dialogue_rooms VALUES(?,?,?,?,?,?)
@@ -443,5 +449,5 @@ def append(db, body, profiles, budget, describe):
         db.execute("INSERT INTO dialogue_origins VALUES(?,?,?)", (room,*source))
     for mid in targets:
         db.execute("""INSERT INTO dialogue_work(turn,actor,status,profile,model)
-            VALUES(?,?,'queued',?,?)""", (key, mid, encode(profiles[mid]), budget["model"]))
+            VALUES(?,?,'queued',?,?)""", (key, mid, encode(profiles[mid]), selected[mid]))
     return bool(targets)

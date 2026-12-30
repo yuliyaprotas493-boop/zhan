@@ -85,7 +85,9 @@
 .mv9-app .org-panel-action small { color:var(--text-secondary); }
 .mv9-app .org-panel-action .btn-primary { margin-left:auto; min-height:42px; }
 .mv9-app .org-close { min-height:48px; font-size:15px; color:var(--text-secondary); }
-.mv9-app .org-usage :is(h3,p) {margin:12px 0;}
+.mv9-app .org-usage :is(h3,p) {margin:12px 0; overflow-wrap:anywhere;}
+.mv9-app .org-usage .org-extra-engine {display:block; margin:8px 0 14px; overflow-wrap:anywhere; font-size:14px; line-height:1.65;}
+.mv9-app .org-usage .org-extra-engine input {width:18px; height:18px; vertical-align:middle; margin:0 6px 0 0;}
 .mv9-app .org-usage p,.mv9-app .org-panel details {font-size:14px; line-height:1.7; color:var(--text-secondary); overflow-wrap:anywhere;}
 .mv9-app .org-usage dl div {display:flex; justify-content:space-between; font-size:14px; padding:10px 0; border-bottom:1px solid var(--border-hairline);}
 .mv9-app .org-usage dd {margin:0; font-variant-numeric:tabular-nums;}

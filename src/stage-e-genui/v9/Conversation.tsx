@@ -108,7 +108,10 @@ export function Conversation({m, close}:BookProps) {
   const reassigned = !!draft.lead && draft.lead!==lead && (mode==="each" || mode==="relay" ||
     mode==="brief" || (mode==="ask" && !to));
   const asking = connected && !changed && !reassigned;
-  const insufficient = asking && o.usage!.remaining < cost;
+  const recipients = mode==="ask" ? [to ?? lead] : mode==="named" ? named : advisers ? advisers.concat(lead) : room.people;
+  const missing = asking ? recipients.filter(id=>o.usage?.routes?.[id]?.model===null) : [];
+  const custom = asking && recipients.length===1 ? o.usage?.routes?.[recipients[0]] : undefined;
+  const insufficient = asking && (o.usage!.remaining < cost || missing.length>0);
   const incomplete = asking && (mode === "named" || !!advisers) && cost < 2;
   const transferred=!!(o.material && "source" in o.material && o.material.source);
   const canSend = !!text.trim() && !busy && !mention && length <= 1200;
@@ -392,7 +395,10 @@ export function Conversation({m, close}:BookProps) {
         </div>
       </div>
       {length > 1200 && <p role="alert" className="org-hint">一次最多 1200 字，请分段发送。</p>}
-      {!busy && insufficient && !!text.trim() && !mention && <p role="status" className="org-hint">
+      {!busy && !!missing.length && <p role="status" className="org-hint">
+        {missing.map(id=>o.bots.find(b=>b.id===id)?.name || "成员").join("、")}指定的模型未启用。请调整成员工作偏好或在「本机模型与用量」中启用。</p>}
+      {!busy && custom?.model && <p className="org-hint">{custom.backupUsed ? "主用未启用，将用备用模型 " : "将用 "}{custom.model}</p>}
+      {!busy && !missing.length && insufficient && !!text.trim() && !mention && <p role="status" className="org-hint">
         {o.usage!.remaining ? "次数不够，请减少回答人数或在「＋」中存笔记。" :
           "本次授权的次数已用完。可在「＋」中存笔记，或查看模型与用量。"}</p>}
       {incomplete && <p role="status" className="org-hint">{advisers ? "负责人或其他成员暂不可用，请先交接或单独点名。" : "请选择至少两位，或从「谁来回答」中单独点名。"}</p>}
