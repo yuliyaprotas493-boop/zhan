@@ -65,23 +65,32 @@ class Binding:
         self.path = path
         self.fd = directory
 
+    def check_directory(self):
+        info = os.fstat(self.fd)
+        require(self.path.is_absolute() and self.path.resolve(strict=True) == self.path
+                and os.path.samestat(self.path.lstat(), info) and stat.S_ISDIR(info.st_mode)
+                and info.st_uid == os.geteuid() and stat.S_IMODE(info.st_mode) == 0o700)
+        return info
+
     @contextmanager
-    def locked(self, *, write=False):
-        fcntl.flock(self.fd, fcntl.LOCK_EX if write else fcntl.LOCK_SH)
+    def locked(self, *, write=False, wait=True):
+        lock = fcntl.LOCK_EX if write else fcntl.LOCK_SH
+        fcntl.flock(self.fd, lock if wait else lock | fcntl.LOCK_NB)
         try:
-            info = os.fstat(self.fd)
-            require(self.path.is_absolute() and self.path.resolve(strict=True) == self.path
-                    and os.path.samestat(self.path.lstat(), info)
-                    and info.st_uid == os.geteuid() and stat.S_IMODE(info.st_mode) == 0o700)
+            self.check_directory()
             yield
         finally:
             fcntl.flock(self.fd, fcntl.LOCK_UN)
 
     def _read(self):
+        return self.read_locked()[:2]
+
+    def read_locked(self):
+        """Caller holds the directory lock. Preserve bytes for revision checks."""
         try:
             before = os.stat(FILE, dir_fd=self.fd, follow_symlinks=False)
         except FileNotFoundError:
-            return None, None
+            return None, None, b""
         require(stat.S_ISREG(before.st_mode) and before.st_uid == os.geteuid()
                 and stat.S_IMODE(before.st_mode) == 0o600 and before.st_nlink == 1
                 and 0 < before.st_size <= MAX_SIZE)
@@ -95,7 +104,7 @@ class Binding:
         record = None
         for line in raw.splitlines():
             record = transition(record, json.loads(line.decode("ascii"), object_pairs_hook=unique))
-        return record, before
+        return record, before, raw
 
     def _append(self, previous, info, event):
         current = transition(previous, event)
@@ -106,6 +115,7 @@ class Binding:
         flags = os.O_WRONLY | os.O_NOFOLLOW | os.O_APPEND | os.O_NONBLOCK
         if info is None:
             flags |= os.O_CREAT | os.O_EXCL
+        self.check_directory()
         fd = os.open(FILE, flags, 0o600, dir_fd=self.fd)
         try:
             if info:
@@ -115,32 +125,38 @@ class Binding:
             os.fsync(self.fd)
         finally:
             os.close(fd)
+        self.check_directory()
         require(self._read()[0] == current)
 
-    def prepare(self, app, chat, minutes):
+    def prepare_locked(self, previous, info, app_digest, chat_digest, minutes, now):
         require(type(minutes) is int and 1 <= minutes <= 1440)
+        self._append(previous, info, dict(op="prepare", at=now, until=now+60*minutes,
+                                          app=app_digest, chat=chat_digest, generation=secrets.token_hex(16)))
+
+    def prepare(self, app, chat, minutes):
         with self.locked(write=True):
-            previous, info = self._read()
-            now = int(time.time())
-            self._append(previous, info, dict(op="prepare", at=now, until=now+60*minutes,
-                                              app=digest(app), chat=digest(chat), generation=secrets.token_hex(16)))
+            self.prepare_locked(*self._read(), digest(app), digest(chat), minutes, int(time.time()))
+
+    def revoke_locked(self, previous, info, now):
+        if not previous or previous["op"] == "revoke":
+            return False
+        self._append(previous, info, dict(op="revoke", at=now))
+        return True
 
     def revoke(self):
         with self.locked(write=True):
-            previous, info = self._read()
-            if not previous or previous["op"] == "revoke":
-                return False
-            self._append(previous, info, dict(op="revoke", at=int(time.time())))
-            return True
+            return self.revoke_locked(*self._read(), int(time.time()))
+
+    @staticmethod
+    def projection(r, now):
+        return dict(schema="zhan.feishu-binding/v1", checkedAt=now, status=status(r, now),
+                    appTag=r["app"][:12] if r else None, chatTag=r["chat"][:12] if r else None,
+                    preparedAt=r and r["prepared"], expiresAt=r and r["until"],
+                    verifiedAt=r and r["verified"], revokedAt=r and r["revoked"])
 
     def snapshot(self):
         with self.locked():
-            r, _ = self._read()
-            now = int(time.time())
-            return dict(schema="zhan.feishu-binding/v1", checkedAt=now, status=status(r, now),
-                        appTag=r["app"][:12] if r else None, chatTag=r["chat"][:12] if r else None,
-                        preparedAt=r and r["prepared"], expiresAt=r and r["until"],
-                        verifiedAt=r and r["verified"], revokedAt=r and r["revoked"])
+            return self.projection(self._read()[0], int(time.time()))
 
     def match(self, app, chat, expected):
         with self.locked():
