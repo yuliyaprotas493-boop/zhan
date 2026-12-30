@@ -377,6 +377,29 @@ def journey(ui):
     trace.locator('.context-usage').scroll_into_view_if_needed()
     ui.shot('swarm-trace')
     ui.tap('对话')
+    suspected=[r for r in ui.row["swarm"]["replies"] if
+        r.get("conflicts") or r.get("totals",{}).get("attention") or r.get("overLength")]
+    if suspected:
+        ui.menu("选择与经验")
+        area=ui.p.get_by_role("region",name="本话题的成员经验")
+        ui.tap("本话题的成员经验",area)
+        flags=area.locator(".ml-row").filter(has_text="自动发现差异")
+        expect(flags).to_have_count(len(suspected),timeout=20000)
+        ui.shot("discovered")
+        flags.first.click()
+        expect(area).to_contain_text("本机核对发现差异")
+        expect(area.locator(".ml-issue").first).to_be_visible()
+        assert not ui.btn("仅本次使用",area).count() and not ui.btn("我已核实并保存",area).count()
+        ui.shot("objection")
+        reason="这次回复有未核对的差异，先不要作为以后办理的依据。"
+        area.get_by_label("记录原因").fill(reason)
+        ui.tap("否决候选",area)
+        expect(area).to_contain_text("已否决",timeout=20000)
+        expect(area).to_contain_text(reason)
+        assert ui.usage()["used"]==4 and ui.usage()["remaining"]==2
+        ui.shot("withheld")
+        ui.row.update(flagged=len(suspected),rejected=1,extraCallsForObservation=0)
+        ui.tap("返回",ui.dialog)
     ui.prepare_group('活动宣传', '礼部')
     ui.shot('group-assignment')
     ui.tap('进入群聊', ui.dialog)

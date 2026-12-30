@@ -229,7 +229,7 @@ class Controls:
             self.allowed.add("dialogue/transfers")
         if case in MODEL_CASES:
             self.allowed.update(("dialogue/connection", "dialogue/stop", "dialogue/seen"))
-        if case == "lessonflow":
+        if case in ("lessonflow","journey"):
             self.allowed.add("dialogue/lessons")
         if case in ("files","lessonflow"):
             self.allowed.update(("deliberations", "deliberations/events"))

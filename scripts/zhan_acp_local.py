@@ -25,10 +25,11 @@ MOUNTS=("backend/orca/acp_client.py","backend/orca/acp_pipes.py","backend/orca/a
         "backend/batch2_protocol.py","backend/stage_e/batch2_host.py","docs/batch2/ports.json")
 
 
-def options():
-    parser=argparse.ArgumentParser(description=__doc__,allow_abbrev=False)
+def options(*,crew=False,description=__doc__):
+    parser=argparse.ArgumentParser(description=description,allow_abbrev=False)
     action=parser.add_mutually_exclusive_group(required=True)
-    action.add_argument("--check",dest="mode",action="store_const",const="check")
+    if not crew:
+        action.add_argument("--check",dest="mode",action="store_const",const="check")
     action.add_argument("--denied",dest="mode",action="store_const",const="denied")
     action.add_argument("--enable-local",dest="mode",action="store_const",const="prompt")
     action.add_argument("--verify",dest="mode",action="store_const",const="verify")
@@ -37,7 +38,8 @@ def options():
     parser.add_argument("--question-file",type=Path,help="私有 UTF-8 单行中文问题，限 80 字，不改原文")
     parser.add_argument("--out",type=Path,required=True,help="新建私有输出目录，--verify 仅核对已有目录")
     parser.add_argument("--threads",type=int,choices=(1,2,4),default=4)
-    parser.add_argument("--seconds",type=int,default=780,help="本次推理的更短期限，最多 780 秒")
+    parser.add_argument("--seconds",type=int,default=220 if crew else 780,
+                        help="本次推理的更短期限，最多 220 秒" if crew else "本次推理的更短期限，最多 780 秒")
     return parser.parse_args()
 
 
@@ -78,10 +80,11 @@ def _inspect(args):
     return dict(consistent=True,receiptSha256=digest,exportSha256=checksum)
 
 
-def _call(args):
+def _call(args,*,crew=False):
     from stage_e.acp_local_provider import require,assets
     from stage_e.acp_local_session import PIN
-    require(args.opencode and (args.mode=="prompt")==(args.engine is not None) and 1<=args.seconds<=780)
+    require(args.opencode and (args.mode=="prompt")==(args.engine is not None)
+            and 1<=args.seconds<=(220 if crew else 780))
     root=args.out
     require(root.is_absolute() and root.resolve()==root and root.parent.is_dir()
             and not os.path.lexists(root) and not root.is_relative_to(REPO))
@@ -97,6 +100,12 @@ def _call(args):
         cmd+=["--ro-bind-fd",str(fds[0]),"/bin/opencode"]
         for source in MOUNTS:
             cmd+=["--ro-bind",str(REPO/source),"/kit/"+source]
+        entry="acp_local_session"
+        if crew:
+            require(args.mode in ("denied","prompt"))
+            for source in ("backend/crewvela/crewvela_adapter.py","backend/stage_e/crewvela_local.py"):
+                cmd+=["--ro-bind",str(REPO/source),"/kit/"+source]
+            entry="crewvela_local"
         if args.question_file:
             require(args.mode!="check")
             params["question"]=_question(stack,args.question_file)
@@ -112,18 +121,18 @@ def _call(args):
             fds.append(fd)
             cmd+=["--ro-bind-fd",str(fd),"/weights"]
         cmd+=["/usr/bin/python3","-IB","-c",
-              "import sys,json;sys.path.insert(0,'/kit/backend');from stage_e.acp_local_session import run;"
+              f"import sys,json;sys.path.insert(0,'/kit/backend');from stage_e.{entry} import run;"
               "print(json.dumps(run(json.load(sys.stdin)),ensure_ascii=False))"]
         root.mkdir(mode=0o700)
         proc=subprocess.run(cmd,cwd="/",env={"PATH":"/usr/bin"},pass_fds=tuple(fds),capture_output=True,
-                            input=json.dumps(params).encode(),timeout=990 if args.mode=="prompt" else 150)
+                            input=json.dumps(params).encode(),timeout=300 if crew else (990 if args.mode=="prompt" else 150))
         if proc.returncode or not proc.stdout:
             sys.exit(f"隔离进程未给出回执，退出码 {proc.returncode}。请检查本机沙箱与依赖。")
         return json.loads(proc.stdout)
 
 
 def _write(path,value):
-    raw=json.dumps(value,ensure_ascii=False,separators=(",",":"),allow_nan=False).encode()
+    raw=value if type(value) is bytes else json.dumps(value,ensure_ascii=False,separators=(",",":"),allow_nan=False).encode()
     with path.open("xb") as stream:
         stream.write(raw)
         stream.flush()

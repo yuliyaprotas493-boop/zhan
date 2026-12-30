@@ -216,21 +216,44 @@ _ACP_LOCAL_FIELDS = {
     "schema","mode","model","network","requests","calls","limit","maxOutput","firstChunkMs",
     "elapsedMs","inferenceMs","usage","error","requestDigest","replyDigest",
 }
+_CREW_LOCAL_FIELDS = (_ACP_LOCAL_FIELDS-{"firstChunkMs"})|{"version","resultDigest"}
 _ACP_LOCAL_LABELS = {"check":"本机已建会话，未提问", "denied":"零额度，已拒绝提问", "prompt":"本机记录收到回复"}
+
+
+def _local_bounds(data):
+    _require(data["network"]=="loopback" and data["model"]=="Qwen3-4B-Q4_K_M"
+             and data["mode"] in _ACP_LOCAL_LABELS
+             and all(_number(data[key]) is not None for key in ("requests","calls","limit","maxOutput","elapsedMs"))
+             and data["maxOutput"]==64 and 0<data["elapsedMs"]<=1200000)
+    mode = data["mode"]
+    _require(data["limit"]==int(mode=="prompt") and data["calls"]<=data["limit"]
+             and data["calls"]<=data["requests"]<=1)
+    return mode
+
+
+def _local_metrics(data,mode):
+    asked, answered = mode!="check", mode=="prompt"
+    _require(data["error"]==("budget_denied" if mode=="denied" else None)
+             and data["requests"]==int(asked) and data["calls"]==int(answered))
+    for key,available in (("requestDigest",asked),("replyDigest",answered)):
+        digest = data[key]
+        _require(isinstance(digest,str) and re.fullmatch("[0-9a-f]{64}",digest) if available else digest is None)
+    elapsed,usage = data["inferenceMs"],data["usage"]
+    if answered:
+        _require(_number(elapsed) is not None and 0<elapsed<=data["elapsedMs"] and type(usage) is dict
+                 and set(usage)=={"prompt","completion","total"} and all(_number(v) is not None for v in usage.values())
+                 and 0<usage["prompt"]<=4096-64 and 0<usage["completion"]<=64
+                 and usage["prompt"]+usage["completion"]==usage["total"])
+    else:
+        _require(elapsed is None and usage is None)
 
 
 def _local_acp(probe):
     """Accept only the public, metered export. A private receipt is never a snapshot."""
     data = probe["local"]
     _require(probe["provider"]=="opencode" and type(data) is dict and set(data)==_ACP_LOCAL_FIELDS
-             and data["schema"]=="zhan-acp-local/v1" and data["network"]=="loopback"
-             and data["model"]=="Qwen3-4B-Q4_K_M" and data["mode"] in _ACP_LOCAL_LABELS
-             and all(_number(data[key]) is not None for key in ("requests","calls","limit","maxOutput","elapsedMs"))
-             and data["maxOutput"]==64 and 0<data["elapsedMs"]<=1200000)
-    mode = data["mode"]
-    asked, answered = mode!="check", mode=="prompt"
-    _require(data["limit"]==int(answered) and data["calls"]<=data["limit"]
-             and data["calls"]<=data["requests"]<=1)
+             and data["schema"]=="zhan-acp-local/v1")
+    mode = _local_bounds(data)
     if probe.get("ok") is False and data["error"]!="budget_denied":
         # No free-form provider errors and no partial response digests on failure.
         stage = probe.get("stage")
@@ -240,21 +263,11 @@ def _local_acp(probe):
              and _number(probe.get("protocolVersion"))==1 and _number(probe.get("permissionRequests"))==0
              and probe.get("ok") is (mode!="denied")
              and probe.get("stage")=={"check":"done-no-prompt","denied":"session/prompt","prompt":"done"}[mode]
-             and probe["stopReason"]==("end_turn" if answered else None)
-             and data["error"]==("budget_denied" if mode=="denied" else None)
-             and data["requests"]==int(asked) and data["calls"]==int(answered))
-    for key,available in (("requestDigest",asked),("replyDigest",answered)):
-        digest = data[key]
-        _require(isinstance(digest,str) and re.fullmatch("[0-9a-f]{64}",digest) if available else digest is None)
-    first,elapsed,usage = data["firstChunkMs"],data["inferenceMs"],data["usage"]
-    if answered:
-        _require(_number(first) is not None and _number(elapsed) is not None
-                 and 0<elapsed<=first<=data["elapsedMs"] and type(usage) is dict
-                 and set(usage)=={"prompt","completion","total"} and all(_number(v) is not None for v in usage.values())
-                 and 0<usage["prompt"]<=4096-64 and 0<usage["completion"]<=64
-                 and usage["prompt"]+usage["completion"]==usage["total"])
-    else:
-        _require(first is None and elapsed is None and usage is None)
+             and probe["stopReason"]==("end_turn" if mode=="prompt" else None))
+    _local_metrics(data,mode)
+    first = data["firstChunkMs"]
+    _require((_number(first) is not None and data["inferenceMs"]<=first<=data["elapsedMs"])
+             if mode=="prompt" else first is None)
     row = _row("OpenCode",_ACP_LOCAL_LABELS[mode],detail="1.19.6 · ACP v1 · 仅本机回环 · 权限请求 0 次")
     row["local"] = {key:data[key] for key in sorted(_ACP_LOCAL_FIELDS)}
     return row
@@ -295,19 +308,45 @@ def _acp(doc, now):
     return _group("ACP 会话探测",rows,stamp,note)
 
 
+def _local_crew(item,at,count):
+    data = item["local"]
+    _require(set(item)=={"id","member","ts","ok","dispatchStarted","exit","local"}
+             and item["member"]=="opencode-free" and re.fullmatch("[0-9a-f]{64}",item["id"])
+             and type(data) is dict and set(data)==_CREW_LOCAL_FIELDS and data["schema"]=="zhan-crewvela-local/v1"
+             and data["version"]=="1.19.6" and re.fullmatch("[0-9a-f]{64}",data["resultDigest"]))
+    mode = _local_bounds(data)
+    _require(mode in ("prompt","denied") and item["dispatchStarted"] is True and data["elapsedMs"]<=300000
+             and item["ok"] is (mode=="prompt") and _number(item["exit"])==int(mode=="denied"))
+    _local_metrics(data,mode)
+    row = _row("OpenCode 本机",_ACP_LOCAL_LABELS[mode],at,f"选中 {count} 条 · 1.19.6 命令行 · 仅本机回环")
+    row["local"] = {key:data[key] for key in sorted(_CREW_LOCAL_FIELDS)}
+    return row
+
+
 def _crew(doc, now):
     members, seen = defaultdict(list), set()
     for item in _list(doc.get("records",[doc])):
         uid, key = item.get("id"), item.get("member")
         _require(isinstance(uid,str) and uid and uid not in seen and isinstance(key,str) and key)
         seen.add(uid)
-        members[key].append(item)
+        # The native adapter key is historical. Never attribute an offline generation
+        # to a free plan, including when someone selects a private result by mistake.
+        local = "local" in item or item.get("model")=="zhan/Qwen3-4B-Q4_K_M"
+        members[key,local].append(item)
     rows = []
-    for key,records in members.items():
+    for (key,local),records in members.items():
         times = [_stamp(r.get("ts")) or 0 for r in records]
         at = max(times) or None
+        selected = at and at<=now and min(times)>0 and times.count(at)==1
+        if local:
+            try:
+                _require(selected)
+                rows.append(_local_crew(records[times.index(at)],at,len(records)))
+            except (TypeError,KeyError,ValueError):
+                rows.append(_row("本机命令行","本机回执待核对",detail="请核对导出文件、调用次数、用量和摘要。"))
+            continue
         label = "结果待核对"
-        if at and at<=now and min(times)>0 and times.count(at)==1:
+        if selected:
             item = records[times.index(at)]
             if item.get("dispatchStarted") is False:
                 label = "未发出"
@@ -317,7 +356,10 @@ def _crew(doc, now):
                   type(item.get("exit")) is int and item["exit"]==0):
                 label = "旧版记录收到回复"
         rows.append(_row(_NAMES.get(key,f"其他线路 {len(rows)+1}"),label,at,f"选中 {len(records)} 条"))
-    return _group("CrewVela 会话结果",rows,None,"只显示所选副本中每家的最近结果和发起时间。")
+    note = "只显示所选副本中每条线路的最近结果和发起时间。"
+    if any(local for _,local in members):
+        note += "本机回执只反映当次隔离运行，未核实签名或线上额度。"
+    return _group("CrewVela 会话结果",rows,None,note)
 
 
 _PROJECTIONS = (

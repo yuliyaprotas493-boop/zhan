@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import type { LineGroup } from "./channelDesk";
-import { matchesOriginal, seconds, type LocalACP } from "./channelLines.ts";
+import { matchesOriginal, seconds, type LocalACP, type LocalCrew } from "./channelLines.ts";
 
 const when = (time:number)=>new Date(time).toLocaleString("zh-CN",{hour12:false});
 
@@ -31,20 +31,24 @@ function Digest({question=false,expected}:{question?:boolean;expected:string}) {
   </>;
 }
 
-function LocalReceipt({data}:{data:LocalACP}) {
-  const {firstChunkMs,inferenceMs,usage}=data;
+function LocalReceipt({data}:{data:LocalACP|LocalCrew}) {
+  const {inferenceMs,usage}=data;
   return <>
     <p>{data.model} · 请求 {data.requests} 次 · 推理 {data.calls} / {data.limit} 次</p>
     {data.mode==="denied" && <p>本机端点在推理前拒绝了请求，没有生成回复。</p>}
     {usage && <p>输入 {usage.prompt} · 输出 {usage.completion} · 合计 {usage.total} 个词元</p>}
     <p>会话总耗时 {seconds(data.elapsedMs)}
-      {firstChunkMs!==null && inferenceMs!==null &&
-        <> · 首段回复 {seconds(firstChunkMs)} · 推理 {seconds(inferenceMs)}</>}</p>
+      {"firstChunkMs" in data && data.firstChunkMs!==null && <> · 首段回复 {seconds(data.firstChunkMs)}</>}
+      {inferenceMs!==null && <> · 推理 {seconds(inferenceMs)}</>}</p>
     {data.requestDigest && <details>
       <summary>核对原文摘要</summary>
       <p>选择对应的 UTF-8 文本原件。仅在浏览器中逐字节核对，保留空格和换行，不上传原件。</p>
       <Digest expected={data.requestDigest} question/>
       {data.replyDigest && <Digest expected={data.replyDigest}/>}
+      {"resultDigest" in data && <>
+        {data.replyDigest && <p>回复以 CrewVela 保存的文本为准。它会去掉开头和结尾的空白。</p>}
+        <p>CrewVela 结果文件 SHA-256　<code>{data.resultDigest}</code></p>
+      </>}
     </details>}
   </>;
 }
@@ -55,7 +59,7 @@ function Rows({rows,activity=false}:{rows:LineGroup["rows"];activity?:boolean}) 
     {rows.length ? <ul>{rows.slice(0,limit).map((row,i)=><li key={i}>
       <div><bdi>{row.name}</bdi><span>{row.label}</span></div>
       {row.detail && <p>{row.detail}</p>}
-      {row.local && <LocalReceipt key={[row.local.mode,row.local.requestDigest,row.local.replyDigest].join(":")} data={row.local}/>}
+      {row.local && <LocalReceipt key={JSON.stringify(row.local)} data={row.local}/>}
       {row.at!==null && <p>{activity?"上次活动　":""}{when(row.at)}</p>}
     </li>)}</ul> : <p>快照中没有可核对的条目。</p>}
     {limit<rows.length && <button type="button" onClick={()=>more(limit+24)}>查看更多</button>}
@@ -93,6 +97,8 @@ export function ChannelLines({groups,approvalsOnly}:{groups:LineGroup[];approval
       <p>读取所选目录或本次接入的文件。本次读到 {selected.map(g=>g.source).join("、")}。</p>
       {selected.some(g=>g.source==="acp-live.json") &&
         <p>本机 OpenCode 导出与旧版报告均用 acp-live.json。请勿选择含原文的私有回执。</p>}
+      {selected.some(g=>g.source==="crewvela-results.json") &&
+        <p>本机 CrewVela 请仅选用导出的 crewvela-results.json。结果原件与消息日志含原文，请留在本机。</p>}
       <p>旧版派活、会话与探测报告保留原文件名。单条审批归档的副本用 approvals.json，单条 CrewVela 结果的副本用 crewvela-results.json。</p>
       <p>多条可用 JSON 对象里的 records 数组逐条保留原记录。请只放本人选定的副本。</p>
     </details>
