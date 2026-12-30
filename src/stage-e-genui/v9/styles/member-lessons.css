@@ -7,3 +7,6 @@
 .mv9-app .member-lessons details p {white-space:pre-wrap; user-select:text;}
 .mv9-app .member-lessons form,.mv9-app .member-lessons .ml-result {padding:10px 0;}
 .mv9-app .member-lessons input {width:100%; margin-top:6px;}
+.mv9-app .member-lessons .ml-note {display:block; margin-block:10px; color:var(--text-secondary);}
+.mv9-app .member-lessons .ml-issue {border-inline-start:3px solid var(--accent-orange,#b45309);
+  padding-inline-start:10px; overflow-wrap:anywhere;}

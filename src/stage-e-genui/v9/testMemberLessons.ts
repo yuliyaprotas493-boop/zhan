@@ -31,3 +31,13 @@ reject(()=>parseMethods({...library,methods:[{...entry,answer:"不应出现"}]},
 reject(()=>methodReference({...entry,seal:"2".repeat(64)},verified));
 reject(()=>methodReference({...entry,method:"不同做法"},verified));
 reject(()=>read({...confirmed,usage:{used:1,other:2}}));
+
+const flagged={...row,rating:"automatic",blocked:"存在差异"};
+if (parseCandidates({...page,rows:[],next:null,findings:[flagged],scanNext:null},room).findings?.length!==1)
+  throw Error("自动差异应单列");
+reject(()=>parseCandidates({...page,rows:[row],next:null,findings:[flagged],scanNext:null},room));
+reject(()=>read({...candidate,...flagged,findings:[]}));
+reject(()=>read({...confirmed,findings:["合计有误"]}));
+reject(()=>read({...confirmed,usage:{used:1,other:1,ratings:{useful:1,check:1,unrated:0}}}));
+const updated=read({...confirmed,usage:{used:2,other:1,ratings:{useful:1,check:0,unrated:1}}});
+if (updated.usage?.ratings?.useful!==1) throw Error("显示真实评价数");

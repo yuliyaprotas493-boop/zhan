@@ -398,7 +398,7 @@ export function Conversation({m, close}:BookProps) {
       {length > 1200 && <p role="alert" className="org-hint">一次最多 1200 字，请分段发送。</p>}
       {!busy && !!missing.length && <p role="status" className="org-hint">
         {missing.map(id=>o.bots.find(b=>b.id===id)?.name || "成员").join("、")}指定的模型未启用。请调整成员工作偏好或在「本机模型与用量」中启用。</p>}
-      {!busy && custom?.model && <p className="org-hint">{custom.backupUsed ? "主用未启用，将用备用模型 " : "将用 "}{custom.model}</p>}
+      {!busy && !!o.usage?.remaining && custom?.model && <p className="org-hint">{custom.backupUsed ? "主用未启用，将用备用模型 " : "将用 "}{custom.model}</p>}
       {!busy && !missing.length && insufficient && !!text.trim() && !mention && <p role="status" className="org-hint">
         {o.usage!.remaining ? "次数不够，请减少回答人数或在「＋」中存笔记。" :
           "本次授权的次数已用完。可在「＋」中存笔记，或查看模型与用量。"}</p>}

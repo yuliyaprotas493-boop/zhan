@@ -4,10 +4,10 @@ import "./styles/member-lessons.css";
 
 type Props={room:string;request:(body:unknown)=>Promise<unknown>;select:(ref:LessonReference)=>void};
 type Detail=ReturnType<typeof parseLesson>;
-type Change={kind:"rejected"|"stopped"|"reported"} |
+type Change={kind:"rejected"|"stopped"|"reported";reason?:string} |
   {kind:"confirmed";source:Pick<Observation,"topic"|"revision"|"head">;method:string};
 const time=(at:number)=>new Date(at).toLocaleString("zh-CN",{hour12:false});
-const mark=(row:Candidate)=>row.rating==="useful" ? "有帮助" : "待核实";
+const mark=(row:Candidate)=>row.rating==="useful" ? "有帮助" : row.rating==="automatic" ? "自动发现差异" : "待核实";
 
 function Result({item}:{item:Observation}) {
   return <><small>{time(item.at)} · 原想法第 {item.revision} 条</small>
@@ -20,28 +20,35 @@ export function MemberLessons({room,request,select}:Props) {
   const [detail,show]=useState<Detail>();
   const [source,pick]=useState<Observation>();
   const [method,write]=useState("");
+  const [reason,explain]=useState("");
   const [busy,wait]=useState(false);
   const [error,warn]=useState("");
   const generation=useRef(0);
   const item=detail?.item;
+  const cursor=useRef<{before?:number;scanBefore?:number}>({});
   const eligible=item && !item.blocked && ["pending","stale","stopped"].includes(item.state);
-  function clear() {pick(undefined);write("");show(undefined);}
+  function clear() {pick(undefined);write("");explain("");show(undefined);}
+  function decision(kind:"reported"|"rejected"|"stopped") {
+    if(item) void load(item,{change:{kind,...(reason.trim() && {reason:reason.trim()})}});
+  }
   function close() {++generation.current; expand(false);clear();list(undefined);wait(false);warn("");}
   useEffect(()=>{
     const hide=()=>{if (document.hidden) close();};
     document.addEventListener("visibilitychange",hide);
     return ()=>{++generation.current; document.removeEventListener("visibilitychange",hide);};
   },[room]);
-  async function load(row?:Candidate,options?:{before?:number;options?:true;change?:Change;use?:true}) {
+  async function load(row?:Candidate,options?:{before?:number;scanBefore?:number;options?:true;change?:Change;use?:true}) {
     if (busy) return;
     const check=++generation.current;
     wait(true);warn("");
     try {
       const {before,change,use}=options ?? {};
       if (!row) {
-        const pageData=parseCandidates(await request({room,...(before && {before})}),room);
+        const nextCursor=options?.scanBefore ? {...cursor.current,scanBefore:options.scanBefore} :
+          before ? {...cursor.current,before} : item ? cursor.current : {};
+        const pageData=parseCandidates(await request({room,...nextCursor}),room);
         if (check!==generation.current) return;
-        clear();list(pageData);
+        cursor.current=nextCursor;clear();list(pageData);
       } else {
         const data=await request({room,turn:row.turn,actor:row.actor,...(before && {before}),
           ...(options?.options && {options:true}),...(change && {requestId:crypto.randomUUID(),version:item?.seal,change})});
@@ -52,6 +59,7 @@ export function MemberLessons({room,request,select}:Props) {
         pick(undefined);show(current);
       }
     } catch {
+      if (check!==generation.current) return;
       clear();list(undefined);
       warn("暂时无法核对。请刷新查看最新标记、实际结果和权限。");
     } finally {if (check===generation.current) wait(false);}
@@ -61,11 +69,20 @@ export function MemberLessons({room,request,select}:Props) {
       if (open) close(); else {expand(true);void load();}
     }}>本话题的成员经验</button>
     {open && <>
-      <p className="org-hint">来自你标记过的回复。仅本人核实，未经独立审核，不会自动影响成员。</p>
+      <p className="org-hint">这里保留你的标记，也会列出本机复算和核对发现的问题。待核实的回复不会作为做法使用。本人核实不代表独立审核。</p>
       {busy && <p role="status">正在核对…</p>}
       {error && <p role="alert">{error}</p>}
       {!item && <>
-        {!page?.rows.length && page && <p>在成员回复上标记「有帮助」或「待核实」后，可在这里查看。</p>}
+        {!!page?.findings?.length && <h4>本机发现的差异</h4>}
+        {page?.findings?.map(row=><button type="button" className="ml-row" key={row.turn+row.actor} disabled={busy}
+          onClick={()=>void load(row)}>
+          <span>{row.name} · 第 {row.number} 轮 · {mark(row)}</span>
+          <small>{time(row.at)}　{labels[row.state]}</small>
+        </button>)}
+        {page?.scanNext && <button type="button" className="org-link" disabled={busy}
+          onClick={()=>void load(undefined,{scanBefore:page.scanNext!})}>核对更早的回复</button>}
+        {!!page?.rows.length && !!page.findings?.length && <h4>我标记过的回复</h4>}
+        {!page?.rows.length && !page?.findings?.length && page && <p>在成员回复上标记「有帮助」或「待核实」后，可在这里查看。</p>}
         {page?.rows.map(row=><button type="button" className="ml-row" key={row.turn+row.actor} disabled={busy}
           onClick={()=>void load(row)}>
           <span>{row.name} · 第 {row.number} 轮 · {mark(row)}</span>
@@ -78,14 +95,15 @@ export function MemberLessons({room,request,select}:Props) {
         <h4>{item.name} · 第 {item.number} 轮 · {mark(item)} · {labels[item.state]}</h4>
         <details><summary>查看原问题和回复</summary><p>我　{item.question}</p><p>{item.name}　{item.answer}</p></details>
         {item.blocked && <p>{item.blocked}，暂不能使用。</p>}
+        {item.findings?.map((finding,n)=><p key={n} className="ml-issue">{finding}</p>)}
+        {item.reason && <p>我记录的原因　{item.reason}</p>}
         {item.observation && <div className="ml-result"><Result item={item.observation}/></div>}
         {item.method && <><p>我核实的做法　{item.method}</p>
           {item.usage && <p>这版做法已用于 {item.usage.used} 次回复，其中其他话题 {item.usage.other} 次。</p>}
+          {item.usage?.ratings && <p className="org-hint">后续回复中，你标记了 {item.usage.ratings.useful} 条有帮助、{item.usage.ratings.check} 条待核实，另有 {item.usage.ratings.unrated} 条未评价。实际效果仍需单独核对。</p>}
           <p className="org-hint">只给这位成员本次参考。回复可能提及做法。可在发送前取消。</p>
           <button type="button" className="org-link" disabled={busy}
             onClick={()=>void load(item,{use:true})}>仅本次使用</button>
-          <button type="button" className="org-link" disabled={busy}
-            onClick={()=>void load(item,{change:{kind:"stopped"}})}>撤回做法</button>
         </>}
         {eligible && <>
           {!detail.options && <button type="button" disabled={busy} className="org-link"
@@ -111,10 +129,16 @@ export function MemberLessons({room,request,select}:Props) {
             </form>}
           </>}
         </>}
+        {item.state!=="reported" && <label className="ml-note">否决、报错或撤回的原因（可选）
+          <input type="text" className="org-field" aria-label="记录原因" disabled={busy} maxLength={160} value={reason}
+            autoComplete="off" placeholder="下次应当核对什么？" onChange={e=>explain(e.target.value)}/>
+        </label>}
+        {item.state==="confirmed" && <button type="button" className="org-link" disabled={busy}
+          onClick={()=>decision("stopped")}>撤回做法</button>}
         {["pending","stale","stopped"].includes(item.state) && <button type="button" className="org-link"
-          disabled={busy} onClick={()=>void load(item,{change:{kind:"rejected"}})}>否决候选</button>}
+          disabled={busy} onClick={()=>decision("rejected")}>否决候选</button>}
         {item.state!=="reported" && <button type="button" className="org-link" disabled={busy}
-          onClick={()=>void load(item,{change:{kind:"reported"}})}>报错并停用</button>}
+          onClick={()=>decision("reported")}>报错并停用</button>}
       </>}
       <button type="button" className="org-link" disabled={busy} onClick={()=>void load()}>
         {item ? "返回候选" : "刷新候选"}

@@ -110,6 +110,9 @@ class DiscussionTotals(TestCase):
             self.assertIsNone(purchase(q.replace("买3本每本25元的书后",bad)),bad)
         next_q = "上回列的书如果再买一本，还余多少？只用一句话回答。"
         self.assertIsNone(purchase(next_q))
+        self.assertFalse(cross_check(q,"余额算式为 120 − 3 × 25 = 45 元。")["attention"])
+        self.assertFalse(cross_check(next_q,"预算为120元，买4本每本25元的书后，还剩20元。",previous=q)["attention"])
+        self.assertIsNone(cross_check(next_q,"预算为120元，买4本每本25元的杂志后，还剩20元。",previous=q))
         self.assertEqual(purchase(next_q,q).calculation(),"120 − 4 × 25 = 20 元")
         self.assertFalse(cross_check(next_q,"还余20元。",previous=q)["attention"])
         for bad in ("再买二盒","再买两本杂志","再买一本，另加邮费","退一本","再买0本"):

@@ -51,6 +51,42 @@ def _head(db, scope):
     return 0,{}
 
 
+def _findings(reply):
+    issues = list(reply.get("conflicts",()))
+    if reply.get("totals",{}).get("attention"):
+        issues.append(reply["totals"]["note"])
+    if reply.get("overLength"):
+        issues.append(reply["overLength"])
+    return list(dict.fromkeys(issues))[:6]
+
+
+def _scan(db,room,people,before):
+    """A bounded read of the owner's actual replies. Never cast a rating."""
+    if db.execute("SELECT 1 FROM dialogue_labels WHERE room=? AND archived=1",(room,)).fetchone():
+        return dict(findings=[],scanNext=None)
+    hidden = excluded(db,room)
+    rows = db.execute("""SELECT w.job,t.id,t.turn,w.actor FROM dialogue_work w
+        JOIN dialogue_turns t ON t.id=w.turn
+        LEFT JOIN dialogue_marks m ON m.turn=w.turn AND m.actor=w.actor
+        WHERE t.room=? AND w.job<? AND w.status='answered' AND coalesce(m.rating,'')=''
+        ORDER BY w.job DESC LIMIT ?""",(room,before,_PAGE+1)).fetchall()
+    found, cache = [], {}
+    for _,turn,number,actor in rows[:_PAGE]:
+        if number in hidden or people.get(actor,{}).get("status") not in versions._EDITABLE:
+            continue
+        if turn not in cache:
+            cache[turn], = store.turns(db,room,before=number+1,count=1,include_marks=False)
+        reply = next(r for r in cache[turn]["replies"] if r["actor"]==actor)
+        if not _findings(reply):
+            continue
+        _,prior = _head(db,_scope(room,turn,actor))
+        state = prior.get("kind","pending")
+        found.append(dict(turn=turn,actor=actor,number=number,name=reply["name"],at=reply["at"],
+                          rating="automatic",blocked="本机核对发现差异",
+                          state="stale" if state=="confirmed" else state))
+    return dict(findings=found,scanNext=rows[_PAGE-1][0] if len(rows)>_PAGE else None)
+
+
 def _status(db, room, turn, actor, book=None, *, enabled=True):
     check(identifier(turn) and isinstance(actor,str) and 0<len(actor)<=128 and actor!="me")
     row = db.execute("""SELECT t.turn,r.people,l.archived FROM dialogue_turns t
@@ -60,15 +96,21 @@ def _status(db, room, turn, actor, book=None, *, enabled=True):
     message, = store.turns(db,room,before=row[0]+1,count=1)
     mark = message.get("marks",{}).get(actor)
     reply = next((r for r in message["replies"] if r["actor"]==actor and r["state"]=="answered"),None)
-    check(message["id"]==turn and mark and mark["rating"] in ("useful","check") and reply
-          and versions._positive(reply["at"]),_CHANGED)
+    check(message["id"]==turn and reply and versions._positive(reply["at"]),_CHANGED)
+    findings = _findings(reply)
+    if not mark or not mark["rating"]:
+        check(findings and not row[2] and enabled and message["turn"] not in excluded(db,room), _CHANGED)
+        mark = dict(rating="automatic",rule="checks-v1",findings=findings,prior=mark)
+    else:
+        check(mark["rating"] in ("useful","check"),_CHANGED)
     origin = digest([room,turn,actor,message["text"],reply["text"],reply["at"],reply["model"],mark])
     scope = _scope(room,turn,actor)
     rev, prior = _head(db,scope)
     blocked = ("话题已归档" if row[2] else "成员不可用" if not enabled else
                "原回复已从上下文撤回" if message["turn"] in excluded(db,room) else
                "仍标为待核实" if mark["rating"]=="check" else
-               "原回复存在待核对的数值" if reply.get("conflicts") or reply.get("totals",{}).get("attention") else "")
+               "原回复存在待核对的数值" if reply.get("conflicts") or reply.get("totals",{}).get("attention")
+               else "原回复未满足字数要求" if findings else "")
     state = prior.get("kind","pending")
     observation = method = None
     if state=="confirmed":
@@ -85,6 +127,10 @@ def _status(db, room, turn, actor, book=None, *, enabled=True):
     detail = dict(turn=turn,actor=actor,name=reply["name"],number=message["turn"],at=reply["at"],
                   rating=mark["rating"],state=state,blocked=blocked,seal=seal,question=message["text"],
                   answer=reply["text"],method=method,observation=observation)
+    if findings:
+        detail["findings"] = findings
+    if prior.get("reason") and state in ("rejected","reported","stopped"):
+        detail["reason"] = prior["reason"]
     return detail,scope,rev,origin
 
 
@@ -112,7 +158,11 @@ def _change(book,db,body,item,scope,rev,origin):
         observed = _observation(book,db,source["topic"],item["at"])
         check(observed and all(observed[k]==v for k,v in source.items()),_CHANGED)
     else:
-        check(set(change)=={"kind"} and (kind=="reported" and item["state"]!="reported" or
+        if "reason" in change:
+            reason = change["reason"]
+            check(isinstance(reason,str) and 1<=len(reason)<=160 and reason.strip()==reason and
+                  reason.isprintable() and not _SECRET.search(reason),"请简述原因，限160字且不含凭据。")
+        check(set(change)<={"kind","reason"} and (kind=="reported" and item["state"]!="reported" or
               kind=="rejected" and item["state"] in ("pending","stale","stopped") or
               kind=="stopped" and item["state"]=="confirmed"))
     record = dict(origin=origin,request=digest(body),**change)
@@ -169,19 +219,22 @@ def _uses(db,room,item):
         return dict(used=0,other=0)
     # A selected method can be omitted by the context budget. Only a completed
     # answer with positive input evidence counts, and only for this revision.
-    rows=db.execute("""SELECT t.room,d.seal FROM member_lesson_refs d
+    rows=db.execute("""SELECT t.room,d.seal,m.rating FROM member_lesson_refs d
         JOIN dialogue_turns t ON t.id=d.message
         JOIN dialogue_work w ON w.turn=t.id AND w.actor=d.actor
+        LEFT JOIN dialogue_marks m ON m.turn=w.turn AND m.actor=w.actor
         WHERE d.turn=? AND d.actor=? AND t.mode='ask' AND w.status='answered'
           AND json_type(w.result,'$.contextMeter.lessonUsed')='true'""",(item["turn"],item["actor"]))
     used=other=0
-    for target,seal in rows:
-        if target==room and seal==item["seal"]:
-            used+=1
-        elif target!=room and seal==_transfer_seal(item["seal"],room,target,item["actor"]):
-            used+=1
-            other+=1
-    return dict(used=used,other=other)
+    outcomes = dict(useful=0,check=0,unrated=0)
+    for target,seal,rating in rows:
+        expected=item["seal"] if target==room else _transfer_seal(item["seal"],room,target,item["actor"])
+        if seal!=expected:
+            continue
+        used+=1
+        other+=int(target!=room)
+        outcomes[rating if rating in ("useful","check") else "unrated"]+=1
+    return dict(used=used,other=other,**({"ratings":outcomes} if used else {}))
 
 
 def handle(service, body):
@@ -202,7 +255,8 @@ def handle(service, body):
         if "op" in body:
             return dict(result,**_library(book,db,body,people,before))
         if "turn" not in body:
-            check(set(body)<={"room","before"})
+            check(set(body)<={"room","before","scanBefore"} and versions._positive(body.get("scanBefore",1)))
+            result.update(_scan(db,room,people,body.get("scanBefore",2**53-1)))
             rows = db.execute("""SELECT m.id,m.turn,m.actor FROM dialogue_marks m
                 JOIN dialogue_work w ON w.turn=m.turn AND w.actor=m.actor JOIN dialogue_turns t ON t.id=m.turn
                 WHERE m.id<? AND t.room=? AND m.rating IN ('useful','check') AND w.status='answered'

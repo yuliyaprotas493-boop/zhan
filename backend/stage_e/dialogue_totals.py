@@ -259,7 +259,9 @@ def purchase(question, previous=None):
 def price_equation(line):
     if re.search(r"[0-9.]\s+[0-9.]",line):
         return None
-    expr = _EQUATION.fullmatch("".join(line.split()).removesuffix("。"))
+    statement = "".join(line.split()).removesuffix("。")
+    statement = re.sub(r"^(?:余额)?算式(?:为|是|[：:])","",statement)
+    expr = _EQUATION.fullmatch(statement)
     if (not expr or (expr[2],expr[7]) not in (("", ""), ("(", ")"), ("（","）"))
             or (expr[4] and expr[6] and expr[4]!=expr[6])):
         return None
@@ -271,6 +273,12 @@ def _balance(order, reply):
         return None
     subject, item, unit, cap, count, price = order
     answers = _CLOSED.split("".join(reply.split()).removesuffix("。"))
+    if len(answers)==3:
+        # A full restatement is allowed only when every input, the item and
+        # the requested unit still match this exact purchase.
+        if purchase("，".join(answers[:2])+"，还剩多少钱？") != order:
+            return None
+        answers = answers[2:]
     if len(answers)==2:
         # Accept a single restatement of this purchase only, never another
         # member's estimate, an additional expense or a different quantity.

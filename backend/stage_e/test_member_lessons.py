@@ -149,6 +149,57 @@ class Lessons(TestCase):
                        (store.encode(dict(text="印刷200元，纸张150元。")),self.turn))
         self.assertIn("数值",self.load()["item"]["blocked"])
 
+    def test_unrated_conflict_has_a_separate_read_only_origin_and_no_promotion(self):
+        question="预算为120元，买3本每本25元的书后，还剩多少钱？给出算式。"
+        with self.book._db(write=True) as db:
+            db.execute("UPDATE dialogue_turns SET text=? WHERE id=?",(question,self.turn))
+            db.execute("UPDATE dialogue_work SET result=? WHERE turn=?",
+                       (store.encode(dict(text="120元 - (3本 × 25元/本) = 30元")),self.turn))
+        self.mark("",1)
+        page=self.service.handle("lessons",{"room":self.room})
+        self.assertFalse(page["rows"])
+        self.assertEqual(len(page["findings"]),1)
+        self.assertEqual(page["findings"][0]["rating"],"automatic")
+        self.assertEqual(page,self.service.handle("lessons",{"room":self.room}))
+        item=self.load()["item"]
+        self.assertIn("45 元",item["findings"][0])
+        self.assertFalse(item["method"])
+        with self.assertRaises(store.Conflict):
+            self.service.handle("lessons",self.confirm())
+        with self.assertRaises(store.Conflict):
+            self.service.handle("lessons",self.request("reported",reason=" 多余空格"))
+        action=self.request("reported",reason="计算后再做逆算，不能只看文字。")
+        cleared=self.service.handle("lessons",action)
+        self.assertEqual(cleared,self.service.handle("lessons",action))
+        self.assertEqual(cleared["item"]["state"],"reported")
+        self.assertEqual(cleared["item"]["reason"],action["change"]["reason"])
+        self.mark("useful",2)
+        page=self.service.handle("lessons",{"room":self.room})
+        self.assertEqual(page["rows"][0]["state"],"reported")
+        self.assertFalse(page["findings"])
+        self.assertFalse(self.library(key())["methods"])
+
+    def test_reuse_counts_current_feedback_not_private_destination_text(self):
+        self.service.handle("lessons",self.confirm())
+        req=self.transfer(key())
+        with self.book._db(write=True) as db:
+            self.append(db,req)
+            db.execute("UPDATE dialogue_work SET status='answered',result=?,finished=? WHERE turn=?",
+                       (store.encode(dict(text="另一话题的私密原文",contextMeter=dict(lessonUsed=True))),
+                        store.now(),req["requestId"]))
+        for rating,version in [("",0),("useful",1),("check",2),("",3)]:
+            if version:
+                self.service.handle("marks",dict(room=req["room"],turn=req["requestId"],actor=self.actor,
+                    rating=rating,saved=False,version=version-1))
+            current=self.load()["item"]
+            usage=current["usage"]
+            self.assertEqual(usage["used"],1)
+            self.assertEqual(usage["other"],1)
+            self.assertEqual(usage["ratings"][rating or "unrated"],1)
+            self.assertEqual(sum(usage["ratings"].values()),1)
+            self.assertNotIn("另一话题",str(current))
+            self.assertNotIn(req["room"],str(current))
+
     def test_changed_result_and_hidden_idea_stop_use(self):
         lessons.handle(self.service,self.confirm())
         self.record(kind="visibility",hidePreview=True)
