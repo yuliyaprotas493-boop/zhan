@@ -2,7 +2,7 @@
 // credentials, a permission or proof that an external service accepted anything.
 type IssueEvent={kind:string;at?:number;closed?:boolean};
 export type IntakeRow={key:string;from:string;text:string;at?:number;closed?:boolean;ambiguous?:boolean;
-  received?:boolean;issueId?:string;message?:boolean;receivedAt?:number;events?:IssueEvent[]};
+  received?:boolean;issueId?:string;message?:boolean;receivedAt?:number;events?:IssueEvent[];unchecked?:boolean};
 type Fields=Record<string,unknown>;
 type Issue=IntakeRow & {id:string;kind:string};
 export class IntakeError extends Error {}
@@ -34,7 +34,7 @@ async function message(row:Fields):Promise<IntakeRow> {
   if (bot) fields(row,"kind text chatId messageId chatType senderOpenId");
   else {
     fields(row,"message_id chat_id chat_type msg_type text sender_open_id sender_type");
-    valid(row.msg_type==="text" && (!row.sender_type || row.sender_type==="user"));
+    valid(row.msg_type==="text" && (row.sender_type===undefined || row.sender_type==="" || row.sender_type==="user"));
   }
   const id=bot ? row.messageId : row.message_id;
   valid(typeof id==="string" && /^[a-zA-Z0-9_-]{1,200}$/.test(id));
@@ -69,6 +69,7 @@ async function issue(row:Fields):Promise<Issue> {
 async function issues(docs:Fields[]) {
   const events=new Map<string,Issue>(), receipts=new Map<string,IntakeRow>();
   const byId=new Map<string,string>();
+  const unchecked=new Set<string>();
   let skipped=0,total=0;
   for (const doc of docs) {
     const fresh=doc.schema==="zhan.github-received/v1";
@@ -96,6 +97,10 @@ async function issues(docs:Fields[]) {
         continue;
       }
       if (row.source!=="github" || row.queue!=="github_issues" || row.status!=="processed") {
+        // A queued or failed status update is not proof of closure or reopening,
+        // but it does make the status of this ticket uncertain.
+        if (row.source==="github" && row.queue==="github_issues" && row.kind==="issue_status")
+          unchecked.add((await issue(row)).key);
         skipped++;continue;
       }
       const entry=await issue(row), old=events.get(entry.id);
@@ -133,6 +138,7 @@ async function issues(docs:Fields[]) {
   // Event identity is not a clock. Contrary states without a clear order
   // remain read-only, even when a receipt exists in another file.
   for (const group of groups.values()) {
+    if (unchecked.has(group.key)) group.unchecked=true;
     const changes=group.events?.filter(e=>e.closed!==undefined)??[];
     if (changes.some(c=>c.closed!==changes[0].closed && (c.at===undefined || c.at===changes[0].at)))
       group.ambiguous=true;
@@ -145,6 +151,7 @@ async function issues(docs:Fields[]) {
 export function draftBlock(row:IntakeRow) {
   if (row.ambiguous) return "工单开关记录的时间缺失或冲突，无法判定先后。请在仓库核实当前状态。";
   if (row.closed) return "这份副本显示工单已关闭，仅供回看。";
+  if (row.unchecked) return "还有未处理或失败的工单状态变动，请在仓库核实后重新导出。";
   if (!row.message && !row.issueId) return "缺少最初的工单记录，无法核对身份。请同时选入包含初次处理记录的旧版摘要。";
   return "";
 }

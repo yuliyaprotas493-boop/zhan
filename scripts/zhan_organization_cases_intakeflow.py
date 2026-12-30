@@ -1,6 +1,6 @@
 """Exercise the original Worker and parsers offline, then import only exported projections."""
 import base64
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 import json
 import os
@@ -62,7 +62,7 @@ def issue_flow(folder, app, env):
     event = dict(action="opened", repository={"full_name":"Example/qa"},
                  issue=dict(id=73, number=17, title=TITLE, body="offline-private-body",
                             html_url="https://github.com/Example/qa/issues/17",
-                            created_at=datetime.now(timezone.utc).isoformat()))
+                            created_at=(datetime.now(timezone.utc)-timedelta(minutes=1)).isoformat()))
     raw = json.dumps(event, ensure_ascii=False, indent=2)
     # Reuse the project's disposable random test material and HTTPS prohibition.
     fixture = Intake()
@@ -108,7 +108,7 @@ def issue_flow(folder, app, env):
         copy.mkdir(mode=0o700)
         data = json.dumps(dict(event, action=action), ensure_ascii=False, indent=2).encode()
         key = queue._identity(dict(repository="Example/qa"), data)
-        summary = queue._event_summary("github", data, "issues", int(time.time())-10)
+        summary = queue._event_summary("github", data, "issues", int(time.time())-(20 if action=="opened" else 10))
         row = dict(version=1,status="processed",digest=sha256(data).hexdigest(),inbox=summary)
         if action=="opened":
             assert key==item["id"]
@@ -177,6 +177,10 @@ def intakeflow(ui):
     def select(*files):
         imports.set_input_files([folder/name for name in files])
 
+    def capture(name):
+        preview.evaluate("el=>el.scrollIntoView({block:'center'})")
+        ui.shot(name)
+
     def save(text):
         area.get_by_label("放到哪个话题").select_option(index=1)
         ui.tap("填入待办草稿",area)
@@ -197,7 +201,8 @@ def intakeflow(ui):
         expect(preview).to_contain_text("初次登记")
         expect(preview).to_contain_text("已关闭")
         expect(area).to_contain_text("3 份副本，1 条可查看")
-        ui.shot("closed")
+        capture("closed")
+        ui.row["closedBlocked"]=True
         select("closed.json")
         expect(area).to_contain_text("1 份副本，1 条可查看")
         expect(draft).to_have_count(0)
@@ -211,7 +216,7 @@ def intakeflow(ui):
         expect(preview).to_contain_text("仅记录收到的新工单")
     expect(preview).to_contain_text(TITLE)
     assert not any(x in area.inner_text() for x in ["offline-private-body","Example/qa","sha256="])
-    ui.shot("issue")
+    capture("issue")
     save(TITLE)
     if ui.fresh:
         p.reload(wait_until="commit")
@@ -224,13 +229,13 @@ def intakeflow(ui):
         expect(area).to_contain_text("1 份副本，1 条可查看")
     expect(preview).to_contain_text(MESSAGE)
     assert not any(x in area.inner_text() for x in ["om_private","oc_private","ou_private","@_user_"])
-    ui.shot("message")
+    capture("message")
     save(MESSAGE)
     if not ui.fresh:
-        ui.shot("deduplicated")
+        capture("deduplicated")
+        ui.row["duplicatePrevented"]=True
         ui.tap("清除预览",area)
         expect(preview).to_have_count(0)
     assert len(writes)==(2 if ui.fresh else 0)
     assert ui.api("dialogue")["rooms"][0]["todoCount"]==2
-    ui.row.update(localQueue=True, externalAccounts=False, boardWrites=len(writes), todos=2,
-                  closedBlocked=ui.fresh, duplicatePrevented=not ui.fresh)
+    ui.row.update(localQueue=True, externalAccounts=False, boardWrites=len(writes), todos=2)

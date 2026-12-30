@@ -94,6 +94,9 @@ const reopenedBatch=await readIntake([json(doc(closed,issue)),incoming,json(doc(
 check(!draftBlock(reopenedBatch.rows[0]) && reopenedBatch.rows[0].closed===false,"按有序状态记录核对重开");
 check(draftBlock((await readIntake([incoming,json(doc(reopened))])).rows[0]),"缺少对照用的原工单身份只可查看");
 check(draftBlock((await readIntake(json(doc(updated)))).rows[0]),"孤立工单更新不能生成待办");
+check(draftBlock((await readIntake([incoming,json(doc({...closed,status:"pending"}))])).rows[0]),
+  "另一份摘要含未处理的关闭事件时不能把收件视为可用");
+await refuse(()=>readIntake(lines({...sdk,sender_type:false})));
 check(draftBlock((await readIntake([json(doc(issue,closed)),json(doc({...reopened,receivedAt:50}))])).rows[0]),
   "跨文件同一时间状态冲突保持只读");
 await refuse(()=>readIntake([incoming,json(doc({...issue,id:"f".repeat(64)}))]));
