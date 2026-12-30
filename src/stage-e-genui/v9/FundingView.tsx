@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from "react";
 import {SnapshotFiles,type SnapshotControls} from "./SnapshotFiles";
 import {BillReconciliation} from "./BillReconciliation";
+import type {LocalActivity} from "./focusBill";
 import type {Member} from "./membersClient";
 import {LedgerError,parseFunding,prepareLedger,sourceInfo,stamp,type FundingRow,type Ledger,type Source} from "./fundingView";
 import "./styles/funding-view.css";
@@ -56,7 +57,9 @@ function Statement({ledger}:{ledger:Ledger}) {
   </>;
 }
 
-export function FundingView({read,picker,initial=false,bots=[]}:{initial?:boolean;read:(body?:unknown)=>Promise<unknown>;picker?:SnapshotControls;bots?:Member[]}) {
+export function FundingView({read,picker,initial=false,bots=[],activity}:{
+  initial?:boolean;read:(body?:unknown)=>Promise<unknown>;picker?:SnapshotControls;bots?:Member[];activity?:LocalActivity;
+}) {
   const [open,expand] = useState(initial);
   const [data,show] = useState<ReturnType<typeof parseFunding>>();
   const [busy,wait] = useState(false);
@@ -90,7 +93,7 @@ export function FundingView({read,picker,initial=false,bots=[]}:{initial?:boolea
       onClick={()=>{expand(!open);show(undefined);compare(false);warn("");}}>额度与费用</button>
     {open && <>
       {(busy || error) && <p role="status" className="org-hint">{busy ? "正在读取本机记录…" : error}</p>}
-      {data && <BillReconciliation members={bots} key={JSON.stringify(bots.map(b=>[b.id,b.name,b.status]))}/>}
+      {data && <BillReconciliation members={bots} activity={activity} key={JSON.stringify(bots.map(b=>[b.id,b.name,b.status]))}/>}
       <section aria-label="核对费用明细" className="funding-compare">
         <button type="button" className="org-link" disabled={busy} aria-expanded={comparing}
           onClick={()=>{compare(!comparing);if(comparing && (data?.ledger || error)) void load();}}>核对费用明细</button>

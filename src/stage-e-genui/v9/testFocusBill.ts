@@ -1,5 +1,5 @@
 /** Synthetic FOCUS 1.0 billing fields. No vendor, account or payment. */
-import {balances,BillError,money,readFocus} from "./focusBill.ts";
+import {activityHint,balances,BillError,locateCharge,memberLabels,money,readFocus} from "./focusBill.ts";
 
 function check(ok:unknown, why:string) {
   if (!ok) throw new Error(why);
@@ -35,7 +35,28 @@ const bill=await readFocus(file(sample([{}, {BilledCost:"-2E-1",ChargeClass:"Cor
 check(bill.count===7 && bill.groups.length===5 && !bill.identical,"缺子账户、跨币种或跨账期误合并");
 check(!JSON.stringify(bill,(_,v)=>typeof v==="bigint"?String(v):v).includes(source),"私有账单字段残留");
 check(bill.groups[0].rows.map(r=>r.line).join()==="2,4,6" && bill.groups[0].rows[1].correction,"行号或前期更正错误");
-const members=new Set(["member1","member2"]);
+const correction=locateCharge(bill,"4");
+check(correction?.index===0 && correction.row.correction && locateCharge(bill,"10")?.index===2,"跨行原件定位组错误");
+for(const line of ["1","3","0","5","1e1","1.0","-1","","99999999"])
+  check(!locateCharge(bill,line),"表头、跨行续文或非行号误选");
+const many=await readFocus(file(sample(Array.from({length:123},()=>({SubAccountId:""})))));
+check(locateCharge(many,"246")?.index===122,"跨页定位错误");
+const summary={queued:2,running:1,answered:3,cancelled:4,unknown:1,measured:2,prompt:23,completion:9,elapsedMs:77};
+const active={actor:"member1",date:"2024-09-10",topic:true,summary};
+const hint=activityHint(active);
+for (const term of ["2024-09-10","所选话题","排队预留 2","回复中 1","已答 3","已取消 4","结果待核 1",
+  "已核 2 次回复","输入 23、输出 9 词元","1 次回复用量待核"]) check(hint.includes(term),"本机活动口径偏差 "+term);
+check(!hint.includes("USD") && !hint.includes("CNY") && !hint.includes("member1"),"用量和账单须分开");
+const incomplete=activityHint({...active,date:"",topic:false,summary:{...summary,completion:null}});
+check(incomplete.includes("近七天 · 全部话题") && incomplete.includes("3 次回复用量待核") &&
+  !incomplete.includes("词元"),"缺件不能当作实测");
+const none={queued:0,running:0,answered:0,cancelled:0,unknown:0,measured:0,prompt:null,completion:null,elapsedMs:null};
+check(activityHint({...active,summary:none}).includes("没有分配"),"空记录不能当作零用量");
+check(activityHint({...active,summary:{...none,measured:1}}).includes("待核"),"异常汇总不可当作实测");
+const names=memberLabels([{id:"member1",name:"同名"},{id:"member2",name:"同名"},
+  {id:"dup",name:"重复一"},{id:"dup",name:"重复二"}]);
+check(names.size===2 && names.get("member1")!==names.get("member2") && !names.has("dup"),"同名或重号成员未区分");
+const members=new Set(names.keys());
 const totals=balances(bill,new Map([[0,"member1"],[1,"member1"],[2,"member2"],[3,"absent"]]),members);
 check(totals.length===3 && totals[0].count===5 && totals[0].unmatched.count===2,"归属分组错误");
 check(money("USD",totals[0].members.get("member1")!.amount)==="USD 1.00000000001","丢失小数精度");

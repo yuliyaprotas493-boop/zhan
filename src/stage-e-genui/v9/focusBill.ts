@@ -14,6 +14,38 @@ export type BillGroup = {source:string; period:string; currency:string; amount:b
 export type FocusBill = {groups:BillGroup[]; count:number; identical:number};
 const limit = 12 * 1024 * 1024;
 
+// Physical start lines are unique even when one quoted cell spans several lines.
+export function locateCharge(bill:FocusBill, input:string) {
+  if (!/^[0-9]{1,8}$/.test(input)) return;
+  const line=Number(input);
+  for (const [index,group] of bill.groups.entries()) {
+    const row=group.rows.find(r=>r.line===line);
+    if (row) return {index,row};
+  }
+}
+
+type Counts = Record<"queued"|"running"|"answered"|"cancelled"|"unknown"|"measured",number> &
+  {prompt:number|null; completion:number|null; elapsedMs:number|null};
+export type LocalActivity = {actor:string; date:string; topic:boolean; summary:Counts};
+
+// Same read-only dialogue/activity summary as the member filter. Never derive a cost from it.
+export function activityHint({date,topic,summary:s}:LocalActivity) {
+  const scope=(date || "近七天")+" · "+(topic ? "所选话题" : "全部话题");
+  const states=[s.queued,s.running,s.answered,s.cancelled,s.unknown];
+  const total=states.reduce((n,v)=>n+v,0);
+  if (![...states,total,s.measured].every(v=>Number.isSafeInteger(v) && v>=0) || s.measured>s.answered)
+    return scope+" · 本机用量待核。";
+  if (!total) return scope+" · 没有分配给这位成员的回复。";
+  const parts=["排队预留 "+s.queued,"回复中 "+s.running,"已答 "+s.answered];
+  if (s.unknown) parts.push("结果待核 "+s.unknown);
+  if (s.cancelled) parts.push("已取消 "+s.cancelled);
+  const measured=s.measured && [s.prompt,s.completion].every(v=>v!==null && Number.isSafeInteger(v) && v>0)
+    && s.elapsedMs!==null && Number.isSafeInteger(s.elapsedMs) && s.elapsedMs>=0 ? s.measured : 0;
+  if (measured) parts.push("已核 "+measured+" 次回复，输入 "+s.prompt+"、输出 "+s.completion+" 词元");
+  if (s.answered>measured) parts.push((s.answered-measured)+" 次回复用量待核");
+  return scope+" · "+parts.join("，")+"。";
+}
+
 function fail(line:number, reason:string):never {
   throw new BillError("原件第 "+line+" 行"+reason+"，本次未计入任何金额。");
 }
@@ -167,6 +199,17 @@ export async function readFocus(file:File,signal?:AbortSignal):Promise<FocusBill
 type Bucket={count:number;amount:bigint};
 type Period=Bucket & {currency:string;period:string;unmatched:Bucket;members:Map<string,Bucket>};
 const empty=():Bucket=>({count:0,amount:0n});
+export function memberLabels(members:ReadonlyArray<{id:string;name:string}>) {
+  const names=new Map<string,string>();
+  members.forEach(({id,name},i)=>{
+    if (id && name && members.filter(m=>m.id===id).length===1) {
+      const same=members.some(m=>m.id!==id && m.name===name);
+      names.set(id,same ? name+"（名册第 "+(i+1)+" 位）" : name);
+    }
+  });
+  return names;
+}
+
 export function balances(bill:FocusBill, links:ReadonlyMap<number,string>, members:ReadonlySet<string>) {
   const periods=new Map<string,Period>();
   bill.groups.forEach(({currency,period,rows,amount},index)=>{

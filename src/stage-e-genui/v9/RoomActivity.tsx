@@ -166,7 +166,10 @@ export function RoomActivity({request,bots,back,jump,actor,funding,sources,timel
     <div className="ra-scroll">
       <h3>活动与用量</h3>
       {timeline}
-      {funding && !actor && <FundingView read={funding} picker={picker} bots={bots} initial={section==="funding"}/>}
+      {funding && !actor && <FundingView read={funding} picker={picker} bots={bots} initial={section==="funding"}
+        activity={!busy && !error && page && filters.actor ? {
+          actor:filters.actor,date:filters.date,topic:!!filters.room,summary:page.summary,
+        } : undefined}/>}
       {sources && !actor && <SourceWatch read={sources} show="search" initial={section==="search"}/>}
       <div className="ra-filters">
         <button type="button" aria-pressed={!filters.date} disabled={busy}

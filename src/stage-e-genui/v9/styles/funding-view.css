@@ -15,3 +15,6 @@
 .mv9-app .focus-bill select {width:100%; min-width:0; max-width:100%; text-overflow:ellipsis;}
 .mv9-app .focus-bill summary {padding-block:10px; line-height:1.6;}
 .mv9-app .focus-bill [role=alert] {font-weight:600;}
+.mv9-app .bill-locate {display:flex; align-items:center; gap:8px;}
+.mv9-app .bill-locate input {flex:1; min-width:0; min-height:44px;}
+.mv9-app .bill-locate button {flex:none; margin:0;}

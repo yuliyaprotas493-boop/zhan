@@ -1,30 +1,34 @@
 import {useEffect, useRef, useState} from "react";
-import {balances, BillError, money, readFocus, type FocusBill} from "./focusBill.ts";
+import {activityHint, balances, BillError, locateCharge, memberLabels, money, readFocus,
+  type FocusBill, type LocalActivity} from "./focusBill.ts";
 import type {Member} from "./membersClient";
 
-function labels(members:Member[]) {
-  const names=new Map<string,string>();
-  members.forEach(({id,name},i)=>{
-    if (id && name && members.filter(m=>m.id===id).length===1) {
-      const same=members.some(m=>m.id!==id && m.name===name);
-      names.set(id,same ? name+"（名册第 "+(i+1)+" 位）" : name);
-    }
-  });
-  return names;
-}
+type Context={members:Member[];activity?:LocalActivity};
 
-function Bill({bill,members}:{bill:FocusBill;members:Member[]}) {
+function Bill({bill,members,activity}:Context & {bill:FocusBill}) {
   const [links,assign]=useState(new Map<number,string>());
   const [index,pick]=useState(0);
   const [limit,extend]=useState(20);
   const [shown,more]=useState(12);
-  const names=labels(members);
+  const [line,enter]=useState("");
+  const [located,mark]=useState<ReturnType<typeof locateCharge>>();
+  const [missing,warn]=useState(false);
+  const pendingLine=!!line && !located;
+  const names=memberLabels(members);
+  const chosen=activity && names.get(activity.actor);
   const totals=balances(bill,links,new Set(names.keys()));
   const groups=bill.groups, group=groups[index];
   const current=links.get(index)??"";
   const offset=Math.floor(index/100)*100;
-  function choose(i:number) {pick(i);extend(20);}
+  function clearLine() {enter("");mark(undefined);warn(false);}
+  function choose(i:number) {pick(i);extend(20);clearLine();}
+  function find() {
+    const hit=locateCharge(bill,line);
+    if (hit) {pick(hit.index);extend(20);}
+    mark(hit);warn(!hit);
+  }
   function link(id:string) {
+    if (pendingLine) return;
     const next=new Map(links);
     if (!id) next.delete(index);
     else if (names.has(id)) next.set(index,id);
@@ -62,9 +66,24 @@ function Bill({bill,members}:{bill:FocusBill;members:Member[]}) {
     {offset+100<groups.length && <button type="button" className="org-link" onClick={()=>choose(offset+100)}>下一页分组</button>}
     {groups.length>1 && links.size<groups.length && <button type="button" className="org-link"
       onClick={nextUnmatched}>下一个未匹配组</button>}
+    <details onToggle={e=>{if (!e.currentTarget.open && pendingLine) clearLine();}}>
+      <summary>按原件行号定位</summary>
+      <p className="org-hint">从 CSV 文件首行开始数。遇到跨行明细，输入它的起始行号。</p>
+      <div className="bill-locate">
+        <input className="org-field" aria-label="原件行号" inputMode="numeric" maxLength={8}
+          placeholder="原件行号" value={line} autoComplete="off"
+          onChange={e=>{enter(e.target.value);mark(undefined);warn(false);}}
+          onKeyDown={e=>{if (e.key==="Enter" && !e.nativeEvent.isComposing) {e.preventDefault();find();}}}/>
+        <button type="button" className="btn-touch btn-ghost" disabled={!line} onClick={find}>定位</button>
+      </div>
+      {pendingLine && <p role="status">{missing ? "这一行没有明细起始记录，当前组和归属未变。" : "请先定位。"}清空行号可继续核对当前组。</p>}
+    </details>
     <section aria-label="所选账单组">
       <p><strong>第 {index+1} 组</strong>　{group.source}<br/>{group.period} · {group.rows.length} 行 · {money(group.currency,group.amount)}</p>
-      <details key={index}>
+      {located && <p role="status">已定位到第 {located.row.line} 行 · {located.row.type}
+        {located.row.correction && " · 前期更正"} · {money(group.currency,located.row.amount)}
+        <br/>计费区间　{located.row.start} 至 {located.row.end}</p>}
+      <details key={index+":"+(located?.row.line??"")}>
         <summary>查看原件行号与计费</summary>
         <dl>{group.rows.slice(0,limit).map(r=><div key={r.line}>
           <dt>第 {r.line} 行 · {r.type}{r.correction && " · 前期更正"}</dt><dd>{money(group.currency,r.amount)}</dd>
@@ -75,8 +94,14 @@ function Bill({bill,members}:{bill:FocusBill;members:Member[]}) {
       </details>
       <p className="org-hint">账户编号仅供本次区分。同一来源、开票方、账户、子账户、账期和币种才合组。缺少子账户时逐行列出。</p>
       <p className="org-hint">请先对照原件。选择成员即将本组全部明细归给该成员，选回「未匹配」可撤销。共享费用请留在未匹配。</p>
+      {activity && chosen ? <section aria-label="对照本机用量">
+        <p><strong>本机活动　<bdi>{chosen}</bdi></strong><br/>{activityHint(activity)}</p>
+        <p className="org-hint">按本机发起时间统计，仅供对照，不能据此认定费用归属。</p>
+        {!current && <button type="button" className="org-link" disabled={pendingLine}
+          onClick={()=>link(activity.actor)}>将本组归给<bdi>{chosen}</bdi></button>}
+      </section> : names.size>0 && <p className="org-hint">可在下方筛选成员，回到这里对照本机用量。</p>}
       <label className="statement-person">第 {index+1} 组归属
-        <select className="org-field" value={current} onChange={e=>link(e.target.value)}>
+        <select className="org-field" value={current} disabled={pendingLine} onChange={e=>link(e.target.value)}>
           <option value="">未匹配</option>
           {Array.from(names,([id,name])=><option key={id} value={id}>{name}</option>)}
         </select>
@@ -86,7 +111,7 @@ function Bill({bill,members}:{bill:FocusBill;members:Member[]}) {
   </>;
 }
 
-export function BillReconciliation({members}:{members:Member[]}) {
+export function BillReconciliation({members,activity}:Context) {
   const [open,toggle]=useState(false);
   const [bill,show]=useState<FocusBill>();
   const [message,tell]=useState("");
@@ -127,7 +152,7 @@ export function BillReconciliation({members}:{members:Member[]}) {
       </button>
       {bill && <button type="button" className="org-link" onClick={clear}>移除本次账单</button>}
       {message && <p role="status">{message}</p>}
-      {bill && <Bill key={sequence.current} bill={bill} members={members}/>}
+      {bill && <Bill key={sequence.current} bill={bill} members={members} activity={activity}/>}
     </>}
   </section>;
 }

@@ -44,10 +44,14 @@ def bills(ui):
     expect(totals).to_have_count(0)
     assert not p.evaluate("Object.values(localStorage).some(v=>v.includes('NEVER-'))")
     leaks=[]
+    activity=[]
     def guard(request):
-        if ("NEVER-" in request.url or b"NEVER-" in (request.post_data_buffer or b"")
+        body=request.post_data_buffer or b""
+        if ("NEVER-" in request.url or any(v in body for v in (b"NEVER-",b"1.25000000001",b"1.00000000001",b"BilledCost"))
                 or request.url.endswith("/dialogue/funding")):
             leaks.append("unexpected bill request")
+        if request.url.endswith("/dialogue/activity") and request.method=="POST":
+            activity.append(request.post_data_json)
     p.on("request",guard)
 
     def choose(label="选择 FOCUS 账单",**values):
@@ -70,9 +74,53 @@ def bills(ui):
     who=selected.get_by_role("combobox")
     labels=who.locator("option").all_text_contents()
     assert labels[0]=="未匹配" and len(labels)>2
-    who.select_option(index=1)
+    p.get_by_text("按原件行号定位",exact=True).click()
+    line=panel.get_by_label("原件行号",exact=True)
+    line.fill("3")  # Physical continuation of line 2.
+    ui.tap("定位",panel)
+    expect(panel).to_contain_text("当前组和归属未变")
+    expect(who).to_be_disabled()
+    line.fill("5")
+    line.press("Enter")
+    expect(selected).to_contain_text("第 2 组")
+    expect(selected).to_contain_text("已定位到第 5 行")
+    expect(who).to_have_value("")
+    line.fill("4")
+    ui.tap("定位",panel)
+    expect(selected).to_contain_text("第 1 组")
+    expect(selected).to_contain_text("已定位到第 4 行 · 调整 · 前期更正 · USD -0.25")
+    expect(who).to_be_enabled()
+    assert not activity
+    compare=selected.get_by_role("region",name="对照本机用量")
+    expect(compare).to_have_count(0)
+    actor=p.get_by_label("筛选成员",exact=True)
+    first,second=[who.locator("option").nth(i).get_attribute("value") for i in (1,2)]
+    actor.select_option(first)
+    expect(compare).to_contain_text(labels[1])
+    expect(compare).to_contain_text("近七天 · 全部话题 · 没有分配给这位成员的回复")
+    expect(compare).not_to_contain_text("词元")
+    expect(compare).not_to_contain_text("USD")
+    expect(who).to_have_value("")
+    expect(totals).to_contain_text("未匹配 4 行 · USD 1.50000000001")
+    compare.evaluate("el => el.scrollIntoView({block:'center',behavior:'instant'})")
+    ui.shot("local-comparison")
+    compare.get_by_role("button").click()
+    expect(who).to_have_value(first)
     expect(totals).to_contain_text(labels[1]+" 2 行 · USD 1.00000000001")
     expect(totals).to_contain_text("未匹配 2 行 · USD 0.5")
+    actor.select_option(second)
+    expect(compare).to_contain_text(labels[2])
+    expect(compare.get_by_role("button")).to_have_count(0)
+    expect(who).to_have_value(first)
+    actor.select_option("")
+    expect(compare).to_have_count(0)
+    expect(actor).to_be_enabled()
+    expect(selected).to_contain_text("已定位到第 4 行")
+    expect(who).to_have_value(first)
+    assert [x.get("actor") for x in activity]==[first,second,None]
+    assert all(set(x)<={"actor","start","end"} for x in activity)
+    line.fill("")
+    selected.locator("summary").click()
     selected.scroll_into_view_if_needed()
     ui.shot("group-correction")
     ui.tap("下一个未匹配组",panel)
@@ -112,10 +160,11 @@ def bills(ui):
     assert not p.evaluate("""[localStorage,sessionStorage].some(s=>Object.values(s)
                              .some(v=>v.includes('NEVER-')||v.includes('1.50000000001')))""")
     p.remove_listener("request",guard)
-    assert not leaks
+    assert not leaks and len(activity)==3
     ui.tap("重新读取快照",area)
     expect(ui.btn("核对云账单",panel)).to_have_attribute("aria-expanded","false")
     expect(totals).to_have_count(0)
     assert "NEVER-" not in area.inner_text()
     ui.row.update(syntheticFocus=True,actualPaymentsVerified=False,billedRows=6,billedGroups=5,
-                  currencies=["CNY","USD"],selectedMembers=2,upload=False,reset=True)
+                  currencies=["CNY","USD"],selectedMembers=2,upload=False,reset=True,
+                  sourceLine=4,filteredAssignment=True,activityFilters=len(activity),automaticAssignments=0)
