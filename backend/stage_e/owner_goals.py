@@ -376,6 +376,10 @@ class Orders:
             except Exception as exc:
                 LOG.warning("Local work paused: %s",type(exc).__name__)
             with self.guard:
+                # A withdrawn discussion grant can also deny the next database
+                # read. Preserve cancellation before opening the book again.
+                if not self.authorized(book,seat,team,source):
+                    _publish(self.folder(key)/"STOP",dict(stop=True))
                 self._settle(key,book)
         except Exception:
             LOG.warning("Local work pending authorized reconciliation")

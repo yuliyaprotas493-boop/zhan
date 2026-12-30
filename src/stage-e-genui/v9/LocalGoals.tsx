@@ -96,6 +96,7 @@ type Change="accept"|"stop"|"check"|"withdraw";
 function OrderBody({item,busy,decide,m,actor}:{item:LocalOrder;busy:boolean;decide:(op:Change)=>void;m:MuseV9Model;actor?:string}){
   const {meter,proof,state}=item;
   const step=proof?.step, a=assignments[item.kind];
+  const uncertain=!proof&&(state==="interrupted"||state==="stopped");
   const returned=step?.returns??[];
   const guide=item.method, team=item.team;
   const who=actor&&team?(actor===team.author.id?"author":"review"):null;
@@ -107,11 +108,13 @@ function OrderBody({item,busy,decide,m,actor}:{item:LocalOrder;busy:boolean;deci
   }
   return <div className="lg-body">
     <p className="lg-route">{team?.author.name||a.author}起草　→　{team?.review.name.split("（")[0]||"门下"}独审　→　本人签收</p>
-    {who&&<p className="lg-muted">{who==="author"?"负责起草与返工":"负责独立审查"}{own?" · 本人用量 "+own.calls+" 次，输入 "+own.prompt+"、输出 "+own.completion+" 个词元":""}</p>}
+    {who&&<p className="lg-muted">{who==="author"?"负责起草与返工":"负责独立审查"}{own&&!uncertain?" · 本人用量 "+own.calls+" 次，输入 "+own.prompt+"、输出 "+own.completion+" 个词元":""}</p>}
     {item.origin&&<p className="lg-muted">本次按你选择的个人写法办理，未带入上次原文。</p>}
     <p className="lg-muted">原话 · {clock(item.at)}</p>
     <p className="lg-original">{item.text}</p>
-    <p role="status" className="lg-status">{summary(item)}{meter&&" · 已用 "+meter.calls+" / 4 次本机推理"}</p>
+    <p role="status" className="lg-status">{summary(item)}{meter&&(uncertain
+      ? (meter.calls?" · 已登记 "+meter.calls+" 次":"")+" · 完整用量待核"
+      : (state==="running"?" · 已登记 ":" · 已用 ")+meter.calls+" / 4 次本机推理")}</p>
     {state==="running"&&<p className="lg-muted">同一任务最多返工一次。可以离开本页，办理期间请保持本机服务运行。</p>}
     {state==="stopped"&&<p>本次授权已停止。已经开始的推理仍计入用量。</p>}
     {state==="interrupted"&&<p>没有取得可核实的完整结果。原话已保留，系统不会自动重发。</p>}
@@ -131,9 +134,10 @@ function OrderBody({item,busy,decide,m,actor}:{item:LocalOrder;busy:boolean;deci
       <summary>核对模型、用量与记录</summary>
       <p>{a.author}　{item.models.author}<br/>门下　{item.models.review}</p>
       <p>同系列的两个本机模型分工，非人工或跨模型家族审核。用量与聊天分开计算。</p>
-      {meter&&<p>已返回 {meter.completed} 次 · 输入 {meter.prompt}，输出 {meter.completion} 个词元
+      {uncertain&&<p>办理记录不完整，仅列出已登记的用量。缺少记录时无法判断实际消耗。</p>}
+      {meter&&(!uncertain||meter.measured>0)&&<p>已记录生成 {meter.completed} 次 · 输入 {meter.prompt}，输出 {meter.completion} 个词元
         {meter.measured<meter.calls&&" · 另有 "+(meter.calls-meter.measured)+" 次用量待核"}</p>}
-      {meter?.roles&&(["author","review"] as const).map(role=>{const count=meter.roles![role];return <p key={role}>{role==="author"?"起草与返工":"独立审查"} {count.calls} 次 · 输入 {count.prompt}，输出 {count.completion} 个词元</p>})}
+      {meter?.roles&&(["author","review"] as const).map(role=>{const count=meter.roles![role];if(uncertain&&!count.measured)return null;return <p key={role}>{role==="author"?"起草与返工":"独立审查"} {count.calls} 次 · 输入 {count.prompt}，输出 {count.completion} 个词元</p>})}
       {step?.review&&<p>原账修订号 {step.revision}<br/>原件 SHA-256<br/>{step.outputDigest}<br/>门下复核摘要<br/>{step.review.evidenceDigest}</p>}
       {returned.map(r=><p key={r.revision}>修订号 {r.revision} 退回的原件摘要<br/>{r.outputDigest}<br/>审查摘要<br/>{r.evidenceDigest}</p>)}
       {proof&&<p>交付记录摘要<br/>{proof.snapshot}</p>}
