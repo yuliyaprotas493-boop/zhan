@@ -120,7 +120,7 @@ export function FundingView({read,picker,initial=false,bots=[],activity}:{
     {open && <>
       {(busy || error) && <p role="status" className="org-hint">{busy ? "正在读取本机记录…" : error}</p>}
       <SubscriptionQuota read={read} render={rows=><Rows rows={rows}/>}/>
-      {data && <BillReconciliation {...{scope:data.matchScope}} members={bots} activity={activity} key={JSON.stringify(bots.map(b=>[b.id,b.name,b.status]))}/>}
+      {data && <BillReconciliation scope={data.matchScope} members={bots} activity={activity} key={JSON.stringify(bots.map(b=>[b.id,b.name,b.status]))}/>}
       <section aria-label="核对费用明细" className="funding-compare">
         <button type="button" className="org-link" disabled={busy} aria-expanded={comparing}
           onClick={()=>{compare(!comparing);if(comparing && (data?.ledger || error)) void load();}}>核对费用明细</button>

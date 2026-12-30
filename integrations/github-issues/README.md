@@ -2,6 +2,8 @@
 
 **目前只通过离线验收。** 未部署 Worker，未连接真实 GitHub 仓库、Cloudflare 队列或账户。V9 读取的是本机导出的收件副本。收到工单不代表已规划、已派发、已完成或已获得执行授权。
 
+使用 Linux 项目包时请从[本机说明](local.md)开始。打包后的 Python 工具在 `tools/`，运行时、策略、凭据和收件库请保存在项目包以外。
+
 ## 先离线验证
 
 在仓库根目录，以 Node.js 24 和带 SQLite 的 Python 3.12 在 Linux 上运行。测试使用本机随机测试密钥、临时目录和模拟队列，禁止访问真实服务。
@@ -17,7 +19,7 @@ python3 -IB scripts/test_pull_issue_intake.py -v
 - GitHub 向 Worker 的 `POST /github/issues` 发送 JSON。绑定名为 `ISSUES`，精确填写 `GITHUB_REPOSITORY`，在 Worker Secret 中设置 `GITHUB_WEBHOOK_SECRET`。GitHub webhook 和本机持有同一密钥，至少 32 字符。示例见 [wrangler.example.toml](wrangler.example.toml)。不要把凭据写进仓库、命令参数、截图或浏览器。
 - 只收 `issues.opened`。Worker 验证原始请求体的 HMAC-SHA256，正文上限 65,536 字节，拒绝 BOM 和非法 UTF-8。工单 ID 和编号须为 JS 安全正整数，标题至多 256 个 Unicode 码点。创建时间须带时区，不能超前 300 秒或早于 7 天前。部署后应只订阅 Issues，其他动作及 ping 不入队。编辑、评论、关闭或重开不会同步到这份收件。
 - 队列中暂存原始事件及其签名，包括正文和可能存在的个人资料。Worker 仅在入队成功后返回 202。本机每次至多拉取 5 条，租约 60 秒。只向固定的 `api.cloudflare.com` 发出一次 Pull 和至多一次 ACK，不跟随重定向，不使用代理，不自动重试。
-- 本机沿用 Orca 的 `issue_event.verify` 和 `github_issue_queue._identity`。只保存收件标识、内容指纹、编号、时间及明确获准的标题。独立数据库不会唤起旧版规划器。不要将它放入旧版队列或将网页控制端口开放到公网。
+- 本机沿用 Orca 的 `issue_event.verify` 和 `issue_event.github_issue_opened_identity`。只保存收件标识、内容指纹、编号、时间及明确获准的标题。独立数据库不会唤起旧版规划器。不要将它放入旧版队列或将网页控制端口开放到公网。
 
 ## 本机私有配置
 

@@ -54,7 +54,7 @@ ORDER_MODULES = {
                      capacity_slots decision_rooms decision_tradeoff delegated_goal delegated_repair
                      delivery_evidence dispatch_fence dispatch_receipts dispatch_routes elastic_host elastic_schedule
                      goal_engineering goal_planner goal_queue goal_response goal_review goal_runner goal_wakeup
-                     intent_constraints intent_entry mobile_goal mobile_images model_resources organization_graph
+                     intent_constraints intent_entry issue_event mobile_goal mobile_images model_resources organization_graph
                      organization_leases organization_policy organization_upgrade owner_session plan_proof
                      pool_capacity receipt_recovery repair_evidence resource_config result_scope review_execution
                      review_families review_receipt seat_files snapshot_reader snapshot_writer spend_intent
@@ -331,7 +331,11 @@ def build(root, output, *, project=False):
         files["tools/zhan_quota_snapshot.py"]=read("scripts/zhan_quota_snapshot.py")
         files["tools/zhan_cost_receipt.py"]=read("scripts/zhan_cost_receipt.py")
         files["tools/zhan_freshness_probe.py"]=read("scripts/zhan_freshness_probe.py")
-        files["tools/zhan_intake_export.py"]=read("scripts/zhan_intake_export.py")
+        for name in ("zhan_intake_export","local_issue_intake","pull_issue_intake"):
+            files[f"tools/{name}.py"]=read(f"scripts/{name}.py")
+        for name in ("worker.mjs","local_queue.mjs","wrangler.example.toml","README.md","local.md"):
+            path="integrations/github-issues/"+name
+            files[path]=read(path)
         files["backend/hud/quota.py"]=read("backend/hud/quota.py")
         files["tools/zhan_feishu_reminder.py"]=read("scripts/zhan_feishu_reminder.py")
         files["tools/zhan_feishu_binding.py"]=read("scripts/zhan_feishu_binding.py")
