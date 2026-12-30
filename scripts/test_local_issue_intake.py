@@ -102,6 +102,40 @@ q.pull_once(Path(sys.argv[2]),Path(sys.argv[3]))
     return result
 
 
+class ReceiptIdentity(unittest.TestCase):
+    def test_original_issue_identity_and_distinct_event_namespaces(self):
+        import github_issue_queue as legacy  # source-only compatibility oracle
+        from issue_event import github_issue_opened_identity
+        p = dict(source="github", repository="Example/qa")
+        for identifier in [1, 73, 2**53-1]:
+            event = dict(action="opened", issue={"id":identifier, "number":17})
+            expected = sha256(b"Example/qa\0"+str(identifier).encode()).hexdigest()
+            self.assertEqual(github_issue_opened_identity(p, event), expected)
+            self.assertEqual(legacy._identity(p, json.dumps(event, indent=2).encode()), expected)
+            self.assertNotEqual(github_issue_opened_identity(dict(p, repository="example/qa"), event), expected)
+        for invalid in [0, -1, True, False, None, "73", 73.0]:
+            event = dict(action="opened", issue={"id":invalid})
+            with self.assertRaises(ValueError):
+                github_issue_opened_identity(p, event)
+            with self.assertRaises(ValueError):
+                legacy._identity(p, json.dumps(event).encode())
+        issue = dict(id=73)
+        for event, prefix in [
+            (dict(issue=issue, comment=issue), "issue_comment"),
+            (dict(review=issue), "pull_request_review"),
+            (dict(check_run=issue), "check_run"),
+        ]:
+            expected = sha256(b"Example/qa\0"+prefix.encode()+b"\0"+b"73").hexdigest()
+            self.assertEqual(legacy._identity(p, json.dumps(event).encode()), expected)
+        for action in ("edited", "closed", "reopened"):
+            raw = json.dumps(dict(action=action, issue=issue)).encode()
+            key = ["Example/qa", "issue_update" if action=="edited" else "issue_status", "73"]
+            if action != "edited":
+                key.append(action)
+            key.append(sha256(raw).hexdigest())
+            self.assertEqual(legacy._identity(p, raw), sha256("\0".join(key).encode()).hexdigest())
+
+
 class LocalQueue(unittest.TestCase):
     def setUp(self):
         f = self.f = fixtures.Intake()

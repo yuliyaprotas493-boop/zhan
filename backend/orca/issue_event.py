@@ -512,6 +512,16 @@ def github_issue_update_time(policy, event, *, now=None):
                                   expired_message="GitHub issue update has expired")
 
 
+def github_issue_opened_identity(policy, event):
+    """Stable queue key for an already verified new issue, independent of planning."""
+    object_id = event["issue"]["id"]
+    if type(object_id) is not int or object_id < 1:
+        raise ValueError("invalid issue identity")
+    # Existing receipts use the case-sensitive repository, NUL and decimal ID.
+    identity = policy["repository"] + "\0" + str(object_id)
+    return hashlib.sha256(identity.encode()).hexdigest()
+
+
 def github_issue_opened_time(policy, event, *, now=None):
     """Return the signed Issue creation time only while its proposal TTL is fresh."""
     issue = event.get("issue") if isinstance(event, dict) else None

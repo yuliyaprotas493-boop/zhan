@@ -1,10 +1,10 @@
-"""Run one signed GitHub request through workerd and its native Queue consumer.
-Local-only, manual, no Cloudflare transport, no planners. Requires Node 24 and
-the pinned Miniflare in integrations/github-issues/ for --receive only.
+"""本机处理 GitHub 新工单。仅 --receive 和 --self-test 需要 Node 24 与指定版本的 Miniflare。
+不连接云端、不启动规划器。操作说明见 integrations/github-issues/local.md。
 """
 import argparse
 import base64
 from hashlib import sha256
+import hmac
 import json
 import os
 from pathlib import Path
@@ -184,6 +184,44 @@ def audit(path, page=1):
             for ref, key, at, action, n in events])
 
 
+def self_test():
+    """One signed synthetic event. No input from or output to an owner's store."""
+    with tempfile.TemporaryDirectory(prefix="zhan-intake-test-") as tmp:
+        root = Path(tmp)
+        store = root / "store"
+        store.mkdir(mode=0o700)
+
+        def write(name, value):
+            path = root / name
+            fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
+            with os.fdopen(fd, "w", encoding="utf-8") as out:
+                json.dump(value, out, ensure_ascii=False)
+            return path
+
+        repository = "Local/installation-test"
+        secret = secrets.token_hex(32)
+        raw = json.dumps(dict(repository=dict(full_name=repository), action="opened",
+                              issue=dict(id=1, number=1, title="仅限本机安装自测",
+                                         created_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))),
+                         ensure_ascii=False)
+        signature = "sha256=" + hmac.new(secret.encode(), raw.encode(), sha256).hexdigest()
+        source = write("request.json", dict(event="issues", signature=signature, raw=raw))
+        keys = write("key.json", dict(webhookSecret=secret))
+        path = write("policy.json", dict(schema=LOCAL, repository=repository, store=str(store),
+                     expiresAt=int(time.time())+300, ttlSeconds=300, allowQueue=True, allowPull=True,
+                     includeTitles=False))
+        require(receive(path, keys, source) == 202)
+        require(audit(path)["states"] == {"pending": 1})
+        require(pull_once(path, keys) == (1, 1, 1) and pull_once(path, keys) == (0, 0, 0))
+        require(audit(path)["states"] == {"confirmed": 1})
+        target = root / "export.json"
+        require(inbox.export(path, target) == 1)
+        doc = read_private(target)
+        item, = doc["items"]
+        require(doc["schema"] == "zhan.github-local-received/v1" and item["reference"] == "#1"
+                and item["title"] == "" and item["queue"]["confirmed"] == item["queue"]["deliveries"] == 1)
+
+
 class Parser(argparse.ArgumentParser):
     def error(self, message):
         self.exit(2, "参数错误，请用 --help 查看用法。\n")
@@ -191,14 +229,27 @@ class Parser(argparse.ArgumentParser):
 
 def main():
     parser = Parser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("--policy", required=True, type=Path)
+    parser.add_argument("--policy", type=Path, help="本机队列策略的绝对路径，除自测外必填")
     mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--self-test", action="store_true", help="仅在临时目录试收一条合成工单，无须账号和策略")
     mode.add_argument("--receive", type=Path, help="本机已签名请求的私有 JSON 副本")
-    mode.add_argument("--pull-once", action="store_true")
-    mode.add_argument("--audit", action="store_true")
-    parser.add_argument("--page", type=int)
-    parser.add_argument("--credentials", type=Path)
+    mode.add_argument("--pull-once", action="store_true", help="从本机持久队列取一批，收件落盘后确认本机租约")
+    mode.add_argument("--audit", action="store_true", help="只读查看本机队列记录，无须密钥")
+    parser.add_argument("--page", type=int, help="审计页码，从 1 开始，每页最多 100 条")
+    parser.add_argument("--credentials", type=Path, help="仅接收或取件时提供私有密钥文件的绝对路径")
     args = parser.parse_args()
+    if args.self_test:
+        if any(arg is not None for arg in (args.policy, args.credentials, args.page)):
+            parser.error("isolated test")
+        try:
+            self_test()
+        except Exception:
+            print("本机自测未通过。请核对安装包、私有临时目录、Node 24 及指定版本的 Miniflare。", file=sys.stderr)
+            return 1
+        print("本机自测通过。合成工单已入队、确认并导出，未写入个人收件库，未连接 GitHub 或 Cloudflare 云端。")
+        return 0
+    if args.policy is None:
+        parser.error("missing policy")
     try:
         if args.audit:
             require(args.credentials is None)
