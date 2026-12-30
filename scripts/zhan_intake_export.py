@@ -25,6 +25,11 @@ def require(valid):
         raise ValueError("invalid intake")
 
 
+def outside_kit(path):
+    tools = Path(__file__).resolve().parent
+    require(tools.name != "tools" or not path.is_relative_to(tools.parent))
+
+
 def unique(pairs):
     result = {}
     for key, value in pairs:
@@ -77,6 +82,7 @@ def policy(path, online):
             and type(p["includeTitles"]) is bool and type(p["allowPull"]) is bool
             and (not online or p["allowPull"]))
     root = Path(p["store"])
+    outside_kit(root)
     require(root != path.parent and ".github-issue-inbox" not in root.parts)
     private(root, True)
     return p
@@ -172,6 +178,7 @@ def project_page(db, p, page, *, confirmations=False):
 
 
 def export(policy_path, output, page=1, *, confirmations=False):
+    outside_kit(output)
     p = policy(policy_path, False)
     require(type(page) is int and 1 <= page <= 1000000 and output.is_absolute()
             and output.suffix == ".json" and output.parent != Path(p["store"]))
@@ -202,16 +209,19 @@ class Parser(argparse.ArgumentParser):
 
 
 def main():
-    parser = Parser(description="从已授权的本机工单收件库只读导出。不联网、不确认租约、不需要凭据。", allow_abbrev=False)
+    parser = Parser(description="从已授权的本机工单收件库只读导出。不联网、不确认租约、不需要凭据。",
+                    epilog="在安装包根目录 zhan-project 运行，源码版将 tools/ 换成 scripts/。\n"
+                           "python3 -IB tools/zhan_intake_export.py --policy /个人目录/策略.json --output /个人目录/本次工单.json",
+                    formatter_class=argparse.RawDescriptionHelpFormatter, allow_abbrev=False)
     parser.add_argument("--policy", required=True, type=Path, help="已有的私有收件策略文件")
-    parser.add_argument("--output", required=True, type=Path, help="私有目录下的全新 JSON 文件")
+    parser.add_argument("--output", required=True, type=Path, help="安装包外私有目录下的全新 JSON 文件，须绝对路径")
     parser.add_argument("--page", type=int, default=1, help="从 1 开始，每页最多 100 条")
     parser.add_argument("--confirmations",action="store_true",help="附带本机记录的投递次数和队列确认次数，旧记录保留未知")
     args = parser.parse_args()
     try:
         count = export(args.policy, args.output, args.page, confirmations=args.confirmations)
     except (OSError, ValueError, TypeError, KeyError, RecursionError, OverflowError, sqlite3.Error):
-        print("未能导出。请核对授权期限、私有目录、原收件库和全新输出位置。", file=sys.stderr)
+        print("未能导出。请核对授权期限，确认收件库和全新输出文件均在安装包外的私有目录。", file=sys.stderr)
         return 1
     print(f"已导出 {count} 条本机收件摘要。" if count else "本页没有收件，未写入文件。")
     return 0

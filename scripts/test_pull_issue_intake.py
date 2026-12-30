@@ -15,6 +15,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pull_issue_intake as inbox
+import zhan_intake_export as exporter
 
 
 class Intake(unittest.TestCase):
@@ -70,6 +71,25 @@ class Intake(unittest.TestCase):
 
     def pull(self):
         return inbox.pull_once(self.policy, self.keys)
+
+    def test_installed_export_and_store_stay_outside_the_kit(self):
+        kit = self.root / "zhan-project"
+        kit.mkdir(mode=0o700)
+        tools = kit / "tools"
+        tools.mkdir(mode=0o700)
+        with patch.object(exporter, "__file__", str(tools / "zhan_intake_export.py")):
+            self.assertEqual(self.pull(), (1, 1, 1))
+            self.calls.clear()
+            with patch.object(exporter, "policy", side_effect=AssertionError("must reject before reading")):
+                for directory in (kit, tools):
+                    with self.assertRaises(ValueError):
+                        inbox.export(self.policy, directory / "summary.json")
+            self.assertEqual(inbox.export(self.policy, self.out), 1)
+            self.save(self.policy, dict(self.p, store=str(tools)))
+            with self.assertRaises(ValueError):
+                self.pull()
+            self.assertEqual(list(kit.rglob("*")), [tools])
+            self.assertEqual(self.calls, [])
 
     def test_export_minimal_private_repeatable_never_calls_cloud(self):
         self.assertEqual(self.pull(), (1, 1, 1))

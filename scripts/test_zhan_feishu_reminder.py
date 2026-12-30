@@ -255,6 +255,28 @@ class TestReminder(unittest.TestCase):
             self.assertEqual(self.call("--report",str(self.state/"extra.json"))["status"],"invalid")
         self.assertFalse(list(self.state.iterdir()))
 
+    def test_installed_reports_and_registration_cannot_write_into_kit(self):
+        kit = self.root / "zhan-project"
+        kit.mkdir(mode=0o700)
+        tools = kit / "tools"
+        tools.mkdir(mode=0o700)
+        with patch.object(adapter, "__file__", str(tools / "zhan_feishu_reminder.py")):
+            with patch.object(adapter, "configuration", side_effect=AssertionError("不能取配置")):
+                for directory in (kit, tools):
+                    result = self.self_check("--report", directory / "check.json", code=2)
+                    self.assertIn("安装包外", result["message"])
+                self.manage("--binding-status", "--report", tools / "binding.json", code=2)
+                self.call("--status", "--report", str(kit / "status.json"))
+                with patch.object(self, "state", tools):
+                    result = self.manage("--prepare-binding", "--valid-minutes", 5,
+                                         "--expect-chat-tag", TAG, code=2)
+                    self.assertIn("安装包外", result["message"])
+            self.prepare()
+            self.self_check("--report", self.state / "check.json")
+            self.assertTrue((self.state / "check.json").is_file())
+            self.assertEqual(list(kit.rglob("*")), [tools])
+            self.https.assert_not_called()
+
     def test_check_configuration_explicit_export_is_private_and_never_overwritten(self):
         path=self.state/"check.json"
         first=self.self_check("--report",path)

@@ -3,11 +3,13 @@
 文件无签名，最长有效五分钟，审批提醒还受原申请截止时间限制。
 仍须本人确认来源、事项仍待处理、允许外发和目标群。
 
+从安装包根目录 zhan-project 运行。源码版将 tools/ 换成 scripts/。
+报告和登记记录请保存在安装包外，使用本人独占的 0700 目录和绝对路径。
 用安全保管注入 FEISHU_APP_ID、FEISHU_APP_SECRET 和 FEISHU_CHAT_ID。
 没有待办也可先查这三个变量是否已注入、编号格式和目标群标签。只查当前进程，
 不查历史、不联网、不验证凭据。可选 --report 在私有目录新建供工作台查看的 JSON。
-  python3 -IB zhan_feishu_reminder.py --check-config
-  python3 -IB zhan_feishu_reminder.py --check-config --report /个人目录/feishu-check.json
+  python3 -IB tools/zhan_feishu_reminder.py --check-config
+  python3 -IB tools/zhan_feishu_reminder.py --check-config --report /个人目录/feishu-check.json
 先一次性 mkdir -m 700 "$HOME/.zhan-feishu"，始终复用此目录，勿清空或更换。
 用可信配置独立核对群标签（群编号 UTF-8 的 SHA-256 前 12 位小写十六进制）。
 下面均需加 --state "$HOME/.zhan-feishu"。旧版手动发送前也须先完成绑定。
@@ -17,10 +19,10 @@
   --revoke  在本机停止后续核验和发送，保留记录，不改变飞书的企业权限
 绑定不自动续期。到期或撤销后如获新授权，重新登记和核验。已发出的请求无法收回。
 只读核对本机占位和接口确认记录，无需飞书配置，文件过期后也可查询。
-  python3 -IB zhan_feishu_reminder.py --status --reminder FILE --state "$HOME/.zhan-feishu"
+  python3 -IB tools/zhan_feishu_reminder.py --status --reminder /个人目录/提醒.json --state "$HOME/.zhan-feishu"
 要在原事项中核对，可给 --status 加 --report /个人目录/新提醒记录.json，仅写这份新文件。
 离线检查（不联网、不写入）：
-  python3 -IB zhan_feishu_reminder.py --reminder FILE --state "$HOME/.zhan-feishu"
+  python3 -IB tools/zhan_feishu_reminder.py --reminder /个人目录/提醒.json --state "$HOME/.zhan-feishu"
 从可信群配置独立核对标签后，确需发一次才在以上命令末尾追加：
   --send-once --expect-chat-tag 核对过的12位群标签
 同一事件只占用一次。遇中断、超时或未获确认，请人工查飞书，勿换目录重试。
@@ -39,6 +41,8 @@ import time
 from contextlib import closing
 from pathlib import Path
 
+if __name__ == "__main__" and Path(__file__).resolve().parent.name == "tools":
+    sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from zhan_feishu_binding import Binding
 
@@ -332,18 +336,25 @@ def main(argv=None):
     parser = Parser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
                     allow_abbrev=False)
     parser.add_argument("--check-config", action="store_true", help="仅核对本次注入的配置，不联网，不发送")
-    parser.add_argument("--report", type=Path, help="供 --check-config、--status 或 --binding-status 使用，须绝对路径")
+    parser.add_argument("--report", type=Path, help="供 --check-config、--status 或 --binding-status 使用，指定安装包外全新 JSON 的绝对路径")
     parser.add_argument("--prepare-binding", action="store_true", help="仅登记本机应用及目标群，尚未绑定")
     parser.add_argument("--valid-minutes", type=int, help="明确登记有效期，1 到 1440 分钟")
     parser.add_argument("--bind", action="store_true", help="获准后联网核验机器人在群状态，不发送消息")
     parser.add_argument("--binding-status", action="store_true", help="离线查本机绑定记录")
     parser.add_argument("--revoke", action="store_true", help="撤销本机登记或绑定，不撤销飞书权限")
     parser.add_argument("--reminder", metavar="FILE")
-    parser.add_argument("--state", metavar="OWNER_DIR", type=Path)
+    parser.add_argument("--state", metavar="OWNER_DIR", type=Path, help="安装包外的固定私有登记目录，须绝对路径")
     parser.add_argument("--status", action="store_true", help="仅查本机记录，不读飞书配置、联网或补发")
     parser.add_argument("--send-once", action="store_true")
     parser.add_argument("--expect-chat-tag")
     args = parser.parse_args(argv)
+    tools = Path(__file__).resolve().parent
+    if tools.name == "tools":
+        if args.report is not None and args.report.is_relative_to(tools.parent):
+            return report("invalid", "请在安装包外的私有目录新建 JSON 报告。")
+        if (args.prepare_binding or args.bind or args.revoke or args.send_once) and (
+                args.state is not None and args.state.is_relative_to(tools.parent)):
+            return report("invalid", "登记目录须在安装包外。已有记录请保留，勿换空目录重发。")
     managing = sum((args.prepare_binding, args.bind, args.binding_status, args.revoke))
     if args.prepare_binding != (args.valid_minutes is not None):
         return report("invalid", "请仅在登记时明确指定有效分钟数。")
