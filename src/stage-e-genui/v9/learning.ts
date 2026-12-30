@@ -50,6 +50,34 @@ export function reuseChoice(view?: WorkbenchView | null) {
   return {status: item.status, revision: item.revision, action, files: view.development?.commissioned === true};
 }
 
+const tag = (v: unknown) => typeof v === "string" && /^[0-9a-f]{12}$/.test(v);
+const name = (v: unknown) => typeof v === "string" && v.length <= 128 && !!v.trim() && !/[\p{Cc}\p{Cf}]/u.test(v);
+const instant = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v) && v > 0 && v < 253402300800000;
+const verdicts: Record<Status, string[]> = {
+  available:["unasked"], waiting:["waiting","unverified"], enabled:["confirmed"],
+  disabled:["confirmed","unverified"], rejected:["rejected"],
+};
+
+/** Details are informational. Never derive a permission or a new action from them. */
+export function reuseEvidence(view: WorkbenchView) {
+  const choice = reuseChoice(view);
+  const e = view.projectDelivery?.learningEvidence;
+  if (!choice || !e || e.version !== 1 || e.goalId !== view.id || e.capsuleSha256 !== view.capsuleIntegrity ||
+      e.revision !== choice.revision || !verdicts[choice.status].includes(e.verdict) ||
+      !name(e.custodian) || !name(e.reviewer) || !instant(e.termStartMs) ||
+      ![e.keyTag,e.candidateTag,e.receiptTag].every(tag) ||
+      (choice.status === "available" ? e.requestTag !== undefined : !tag(e.requestTag)) ||
+      (e.verdict === "confirmed" ? !instant(e.confirmedMs) || e.confirmedMs < e.termStartMs : e.confirmedMs !== undefined)) return null;
+  const text = choice.files && view.development?.engineerId === "local-text-editor" &&
+    view.development.reviewerId === "local-text-auditor";
+  if (e.signer !== (text ? "text" : "project")) return null;
+  if (choice.files) {
+    if (typeof e.files !== "number" || !Number.isInteger(e.files) || e.files < 2 || e.files > 4 ||
+        typeof e.priorGroups !== "number" || !Number.isInteger(e.priorGroups) || e.priorGroups < 0 || e.priorGroups > 8) return null;
+  } else if (e.files !== undefined || e.priorGroups !== undefined) return null;
+  return e;
+}
+
 export function reuseRequest(view: WorkbenchView, intent: string, revision?: string): Request | null {
   const choice = reuseChoice(view);
   if (!choice?.action || intent !== "project.learning." + choice.action || choice.revision !== revision) return null;

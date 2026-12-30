@@ -49,6 +49,13 @@ export type WorkbenchView = Record<string, unknown> & {
     automatic?: boolean; attention?: boolean; verified: boolean; accepted: boolean; rehearsal: boolean;
     trialNoSigner?: boolean; learned?: number; authorLearned?: number; handoffLearned?: number; methods?: string[]; pending?: boolean;
     learning?: {status: "available" | "waiting" | "enabled" | "disabled" | "rejected"; revision: string};
+    learningEvidence?: {
+      version: 1; goalId: string; capsuleSha256: string; revision: string;
+      verdict: "unasked" | "waiting" | "confirmed" | "rejected" | "unverified";
+      custodian: string; reviewer: string; termStartMs: number; confirmedMs?: number;
+      signer: "text" | "project"; keyTag: string; candidateTag: string; receiptTag: string; requestTag?: string;
+      files?: number; priorGroups?: number;
+    };
     releaseChanged?: boolean; checkFailed?: boolean;
   };
   capsuleIntegrity?: string;

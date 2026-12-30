@@ -17,7 +17,7 @@ from batch2_protocol import Refusal, digest
 from . import development_recall, experience_verdict
 from .development_intake import _db
 from .development_queue import serialized
-from .local_project import _publish
+from .local_project import _publish, read_only_records
 from .local_review import _verified
 from .project_sources import read_source
 from .request_identity import Busy, command
@@ -109,16 +109,105 @@ def _decision(manager, request, revision, identifier, *, apply=False):
     return "enabled"
 
 
+def _confirmation(manager, request, identifier):
+    """Look up the local confirmation time, not a purported signer timestamp."""
+    kind = "engineering" if manager.commissioned else "control"
+    source = "independent-review://" + kind + "-reuse/" + identifier
+    with closing(manager.registry._connect()) as db:
+        db.execute("PRAGMA query_only=ON")
+        row, = db.execute("""SELECT f.fact_id,r.at FROM experience_reviews r
+            JOIN experiences e USING(experience_id)
+            JOIN responsibility_facts f ON f.fact_id=r.evidence_fact_id
+            JOIN assignments a ON a.assignment_id=f.assignment_id
+            WHERE e.experience_id=? AND e.status='confirmed' AND r.decision='confirm'
+              AND f.source_ref=? AND f.source_system='independent-review' AND f.goal_ref=?
+              AND f.member_id=? AND f.outcome='accepted' AND a.status='ended'""",
+            (request["experience"],source,request["goal"],request["seat"]["holder"]))
+    _require(0 < row["at"] < 253402300800)
+    return row["fact_id"], int(row["at"]*1000)
+
+
+def _stopped_confirmation(manager, request, revision, identifier):
+    """Read an already closed record in this accepted project. Never authorize use or backfill."""
+    fact, recorded = _confirmation(manager,request,identifier)
+    folder, goal = _folder(manager), request["goal"]
+    stamp = _stamp(folder,identifier)
+    _require(stamp[0] and stamp[1] and stamp[2] is None)
+    raw = serialized(request)
+    _require(read_source(folder,dict(path=identifier+".json",sha256=identifier),len(raw))==raw)
+
+    def still_stopped():
+        return (manager.check() is True and _head(manager,goal)==(revision,identifier,request["grant"],0)
+                and _stamp(folder,identifier)==stamp)
+
+    # This callback is restricted to verify(). The live _authorized gate still requires enabled=1.
+    checked = experience_verdict.verify(manager,request,_signature(folder/(identifier+".sig")),
+                                        authorize=still_stopped)
+    _require(checked==fact and still_stopped())
+    return recorded
+
+
+def _tag(value):
+    _require(re.fullmatch("[a-f0-9]{64}",value))
+    return value[:12]
+
+
+def _evidence(manager, request, revision, identifier, status, verdict):
+    """Only the owner's accepted goal. No raw text, file names, keys or internal member IDs."""
+    from . import text_scope, work_order
+    mandate = manager.mandate(request["goal"])
+    seat = request["seat"]
+    custodian = mandate["team"]["engineering" if manager.commissioned else "decision"]
+    signer = request["reviewer"]
+    _require(request["mandate"]==digest(mandate) and seat==mandate["team"]["review"]
+             and seat["seat"]=="core.review" and seat["term"] and seat["available"] is True
+             and request["author"]==custodian["holder"]!=seat["holder"]
+             and signer==manager.host.trusted_reviewer and digest(signer)==manager.config["reviewer"])
+    evidence = dict(version=1, goalId=request["goal"], capsuleSha256=request["capsule"], revision=revision,
+                    verdict=verdict, custodian=custodian["name"], reviewer=seat["name"],
+                    termStartMs=seat["startedMs"], signer="project",
+                    keyTag=sha256(bytes.fromhex(signer["public_key"])).hexdigest()[:12],
+                    candidateTag=_tag(request["target"]["candidate_sha256"]), receiptTag=_tag(request["receipt"]))
+    if manager.commissioned:
+        if manager.local_text and text_scope.program(signer,"reviewer"):
+            evidence["signer"]="text"
+        evidence.update(files=len(request["files"]), priorGroups=len(work_order.file_comparisons(mandate)))
+    if identifier:
+        evidence["requestTag"]=_tag(identifier)
+    if status=="enabled":  # _decision has just verified the complete signed transaction.
+        _, evidence["confirmedMs"] = _confirmation(manager,request,identifier)
+    elif status=="disabled":
+        try:
+            evidence["confirmedMs"] = _stopped_confirmation(manager,request,revision,identifier)
+            evidence["verdict"] = "confirmed"
+        except _ERRORS:
+            evidence["verdict"] = "unverified"
+    _require(manager.current(mandate))
+    return evidence
+
+
+@read_only_records()
 def describe(manager, goal, candidates, state):
     try:
         request, revision, identifier, enabled = _bound(manager,goal,candidates)
         status = "disabled" if identifier else "available"
+        verdict = "unasked"
         if enabled:
             try:
                 status = _decision(manager,request,revision,identifier)
+                verdict = "confirmed" if status=="enabled" else status
             except _ERRORS:
                 status = "waiting"  # Remain stoppable even with an invalid or incomplete signature.
+                verdict = "unverified"
+        try:
+            evidence = _evidence(manager,request,revision,identifier,status,verdict)
+        except _ERRORS:
+            evidence = None  # An old record without details must still be stoppable.
+        expected = (revision,identifier,request["grant"],int(enabled)) if identifier else None
+        _require(_head(manager,goal)==expected and manager.check() is True)
         state["learning"] = dict(status=status,revision=revision)
+        if evidence is not None:
+            state["learningEvidence"] = evidence
     except _ERRORS:
         # Ineligible comparison or authority. Delivery is independent of future reuse.
         return

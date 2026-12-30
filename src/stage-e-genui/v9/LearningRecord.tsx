@@ -1,14 +1,45 @@
 import { useState } from "react";
 import type { WorkbenchView } from "../workbenchFacts";
 import type { MuseV9ShellProps } from "./shellProps";
-import { canCompare, describeMethod, reuseChoice, reuseLabels } from "./learning";
+import { canCompare, describeMethod, reuseChoice, reuseEvidence, reuseLabels } from "./learning";
 
 type Props = { view: WorkbenchView; onIntent?: MuseV9ShellProps["onIntent"] };
 type Choice = NonNullable<ReturnType<typeof reuseChoice>>;
 
-function ReuseControl({ choice, onIntent, local }: { choice: Choice; onIntent: Props["onIntent"]; local?:boolean }) {
+const stamp = (ms: number) => new Date(ms).toLocaleString("zh-CN", {hour12:false});
+
+function ReviewDetails({ view, choice }: Props & { choice: Choice }) {
+  const e = reuseEvidence(view);
+  return <details>
+    <summary>查看复用独审依据</summary>
+    {!e ? <p>暂时无法核对这份记录的独审明细。签收只确认本次交付。</p> : <>
+      <p><strong>核对范围</strong>　{choice.files
+        ? `只核对本项目这次签收时共同改动的 ${e.files} 份文件，不能据此认定文件彼此依赖。`
+        : "只核对本项目这版原件上的入口选择。对象或操作变了，就要重新判断。"}</p>
+      <p>{choice.files ? "交接记录由" : "入口判断由"}<bdi>{e.custodian}</bdi>{choice.files ? "保管" : "负责"}，
+        <bdi>{e.reviewer}</bdi>负责独审，任期自 {stamp(e.termStartMs)} 起。
+        {e.signer === "text" ? "指定签署方为本机文字复核程序。" : "指定签署方为项目绑定的独审方。"}</p>
+      <p><strong>核对结果</strong>　{e.verdict === "confirmed" && e.confirmedMs
+        ? `已验签，原始回执和独审任命均已核对。成员经验于 ${stamp(e.confirmedMs)} 确认入账，独审任务已结束。`
+        : e.verdict === "rejected" ? "已核对独审方的拒绝签名。本次签收仍有效。"
+        : e.verdict === "waiting" ? "已允许送审，等待独审方签署。"
+        : e.verdict === "unasked" ? "签收只确认本次交付。尚未单独允许复用或送审。"
+        : "未能核实完整的独审记录，不能据此复用。"}</p>
+      <p><strong>本次派工</strong>　{choice.files
+        ? e.priorGroups ? `接单时列入了 ${e.priorGroups} 组历史联改记录供核对，无法证明施工者实际看过提示。`
+          : "接单时没有列入历史联改记录。"
+        : view.development?.recalled === true ? "已核对本次沿用历史入口选择的回执。" : "未核实本次沿用了历史入口选择。"}</p>
+      <p>{choice.status === "disabled" && "本项目已停止借用。"}停止复用只影响后续派工，保留签收和既有独审记录，不会正式撤回成员经验。新任务仍需另行授权。</p>
+      <p className="card-desc">校验值前 12 位　原始回执 {e.receiptTag} · 候选经验 {e.candidateTag}
+        {e.requestTag && " · 复用申请 " + e.requestTag} · 签署公钥指纹 {e.keyTag}</p>
+    </>}
+  </details>;
+}
+
+function ReuseControl({ view, choice, onIntent }: Props & {choice: Choice}) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const local = view.development?.engineerId==="local-text-editor" && view.development.reviewerId==="local-text-auditor";
   const change = async () => {
     if (!choice.action || !onIntent || busy) return;
     setBusy(true);
@@ -22,6 +53,7 @@ function ReuseControl({ choice, onIntent, local }: { choice: Choice; onIntent: P
   };
   return <div className="order-records">
     <p role="status"><strong>下次能否参考？</strong>　{reuseLabels[choice.status]}</p>
+    <ReviewDetails view={view} choice={choice} />
     {choice.action && <>
       <p className="card-desc">{choice.files && local
         ? "另行允许后，复核程序会核验本次共同改动。下次在这个项目修订同一批原件时，施工程序可核对关联文件有没有漏改。不会带入旧原话或扩大改动范围。"
@@ -82,7 +114,6 @@ export function LearningRecord({ view, onIntent }: Props) {
       <ol>{methods.map(method => <li key={method}>{describeMethod(method, state.work)}</li>)}</ol>
     </>}
     {onIntent && canCompare(view) && <Comparison key={view.capsuleIntegrity+":"+(choice?.revision??"")} view={view} onIntent={onIntent}/>}
-    {choice && <ReuseControl key={choice.revision} choice={choice} onIntent={onIntent}
-      local={view.development?.engineerId==="local-text-editor" && view.development.reviewerId==="local-text-auditor"} />}
+    {choice && <ReuseControl key={choice.revision} view={view} choice={choice} onIntent={onIntent}/>}
   </section>;
 }
