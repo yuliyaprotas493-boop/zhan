@@ -45,7 +45,7 @@ const actors=await readFocus(file(sample([actor,nextDay,unassigned,{...unassigne
   {...actor,x_ZhanRow:"6",SubAccountId:"actor-"+"d".repeat(24),x_ZhanActorType:"api_actor"},
   {...unassigned,x_ZhanRow:"7",x_ZhanActorType:"federated_actor"}],byActor)));
 check(actors.byActor&&actors.groups.length===6&&actors.groups[0].rows.length===2&&
-  actors.groups.map(g=>g.source.split(" · ").at(-1)).join()==="平台用户 1,无归属,无归属,服务账号 2,密钥归属 3,联合身份未定位"&&
+  actors.groups.map(g=>g.source.split(" · ").at(-1)).join()==="平台用户 1,归属未明,归属未明,服务账号 2,密钥归属 3,联合身份未定位"&&
   actors.groups.filter(g=>!g.canGroup).length===3,"平台用户、服务账号或未归属行误合并");
 await rejects(file(sample([actor],officialColumns)),"来源");
 for(const bad of [{...tool},{x_ZhanActorType:"__proto__"},{x_ZhanActorType:"unknown"},{x_ZhanActorType:"api_actor"},

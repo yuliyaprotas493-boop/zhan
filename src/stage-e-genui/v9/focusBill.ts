@@ -133,7 +133,7 @@ const required=["BilledCost","BillingCurrency","BillingAccountId","BillingPeriod
 const providers=new Set(["AWS","Microsoft","Oracle","Google","Google Cloud","Alibaba Cloud","IBM","Tencent Cloud","OpenAI","Anthropic"]);
 const actors=new Map([
   ["user_actor","平台用户"],["service_account_actor","服务账号"],["api_actor","密钥归属"],
-  ["federated_actor","联合身份未定位"],["unknown","无归属"]
+  ["federated_actor","联合身份未定位"],["unknown","归属未明"]
 ]);
 
 const mixed=/estimat|actualpaid|actualcost|costusd|costsource|paidamount|password|secret|apikey|accesskey|bearer|accesstoken|credential/i;

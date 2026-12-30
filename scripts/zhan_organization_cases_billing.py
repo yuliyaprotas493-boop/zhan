@@ -298,13 +298,13 @@ def _anthropic(app,folder,*,analytics=False):
                     dict(type="service_account_actor",service_account_id="svac_PRIVATEBB1"),None]
             # time ascending, amount descending within a day
             if i==0:
-                values=("123.78912","50","50")
+                values=("123.789120","50.000000","50.000000")
             else:
-                values=("725","276.21088","25")
+                values=("725.000000","276.210880","25.000000")
                 actors[0],actors[1]=actors[1],actors[0]
             page.update(data_refreshed_at="2026-12-04T01:45:00Z",
                         data=[dict(group=dict(actor=actor),starting_at=day["starting_at"],ending_at=day["ending_at"],
-                                   cost=dict(amount=value,currency="USD",list_amount="950",requests=4))
+                                   cost=dict(amount=value,currency="USD",list_amount="950.000000",requests=4))
                               for actor,value in zip(actors,values)])
         path.write_text(json.dumps(page))
         args.append(str(path))
@@ -366,7 +366,7 @@ def _split(ui,provider,convert,*,by_actor=False):
         expect(panel).to_contain_text("按用量归属核对")
         expect(panel).to_contain_text("未列出的日期不推断为零")
         select=panel.get_by_label("选择要核对的一组")
-        assert all(word in select.inner_text() for word in ("平台用户","服务账号","无归属"))
+        assert all(word in select.inner_text() for word in ("平台用户","服务账号","归属未明"))
         assert "PRIVATE" not in panel.inner_text() and "example.invalid" not in panel.inner_text()
         ui.shot("actor")
     elif provider=="Anthropic":

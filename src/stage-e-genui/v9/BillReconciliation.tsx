@@ -58,7 +58,7 @@ function Bill({bill,members,activity,scope,match,setMatch,statements,setStatemen
   return <>
     <p role="status">{bill.count} 行 · {groups.length} 组 · 已手工归属 {links.size} 组</p>
     {bill.costs&&<p className="org-hint">{bill.byActor
-      ?"Anthropic 组织记录成本，按用量归属核对。这里是折扣后、抵扣前的费用。平台用户、服务账号和密钥分别标记，联合身份或缺少归属的按行核对。未列出的日期不推断为零。"
+      ?"Anthropic 组织记录成本，按用量归属核对。这里是折扣后、抵扣前的费用。平台用户、服务账号和密钥分别标记，联合身份或归属未明的按行核对，部分身份可能因权限不可见。未列出的日期不推断为零。"
       :bill.costProvider==="Anthropic"
       ?"Anthropic 组织记录成本，按工作区核对。可能缺少优先服务费用及最新一天的明细。没有工作区的行请单独核对。"
       :"OpenAI 组织记录成本，可按项目核对。没有项目的行请单独核对。"}
@@ -80,7 +80,7 @@ function Bill({bill,members,activity,scope,match,setMatch,statements,setStatemen
     <label className="statement-person">选择要核对的一组
       <select className="org-field" value={index} onChange={e=>choose(Number(e.target.value))}>
         {groups.slice(offset,offset+100).map((g,i)=><option key={i+offset} value={i+offset}>
-          第 {i+offset+1} 组 · 第 {g.rows[0].line} 行起 · {money(g.currency,g.amount)} · {names.get(links.get(i+offset)??"")??"未匹配"}
+          第 {i+offset+1} 组 · {bill.byActor&&g.source.split(" · ").at(-1)+" · "}第 {g.rows[0].line} 行起 · {money(g.currency,g.amount)} · {names.get(links.get(i+offset)??"")??"未匹配"}
         </option>)}
       </select>
     </label>
