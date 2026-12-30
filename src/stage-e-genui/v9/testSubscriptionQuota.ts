@@ -28,3 +28,32 @@ rejected(()=>parseQuota(view,{...read,expected:view.revision}));
 rejected(()=>parseQuota(view,{...read,action:"clear"}));
 rejected(()=>parseQuota(empty,read));
 console.log("PASS 订阅平台授权、窗口过期、刷新来源与未通时隐藏读数");
+
+const {readSeries,sevenSources}=await import("./subscriptionQuota.ts");
+const initial=parseQuota(view);
+const seven=sevenSources(initial.allowed);
+if(seven.join()!=="minimax,glm-cn,opencode-go,qoder-cn,qoder,zcode,kimi" ||
+   sevenSources(initial.allowed,{minimax:"minimax-io",glm:"glm"})[0]!=="minimax-io")throw Error();
+const allowed=seven.filter(n=>initial.allowed.includes(n));
+const after={...view,revision:"c".repeat(32)};
+const last={...after,revision:"a".repeat(32),readings:[item,
+  {source:"glm-cn",checkedAt:at,status:"pending_registration",expiresAt:null,rows:[]}]};
+const asked:unknown[]=[];
+const once=async (body:unknown)=>{asked.push(body);return asked.length===1?after:last;};
+let count=0;
+await readSeries(initial,allowed,once,()=>true,()=>count++);
+if(count!==2 || JSON.stringify(asked)!==JSON.stringify([
+  {op:"quota",action:"read",source:"minimax",expected:view.revision},
+  {op:"quota",action:"read",source:"glm-cn",expected:after.revision}]))throw Error();
+asked.length=0;
+await readSeries(initial,allowed,once,()=>!asked.length,()=>{});
+if(asked.length!==1)throw Error("取消后仍继续查询");
+for(const targets of [seven,[allowed[0],allowed[0]],[]]) {
+  let failed=false;
+  try {await readSeries(initial,targets,once,()=>true,()=>{});}catch {failed=true;}
+  if(!failed || asked.length!==1)throw Error("未授权项被查询");
+}
+let changes=0;
+try {await readSeries(initial,allowed,async()=>{changes++;return {...after,allowed:["minimax"]};},()=>true,()=>{});} catch {}
+if(changes!==1)throw Error("权限变化后仍继续查询");
+console.log("PASS 七项来源、两区不串读、零值、未登记、停止和权限变化");

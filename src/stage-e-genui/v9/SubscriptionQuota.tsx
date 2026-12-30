@@ -1,7 +1,8 @@
 import {useEffect, useRef, useState, type ReactNode} from "react";
 import {stamp, type FundingRow} from "./fundingView";
 import {safeCopyText} from "./storage";
-import {names, notices, parseQuota, platforms, requirement, type Change, type Platform} from "./subscriptionQuota";
+import {teamReport} from "./qoderTeam";
+import {names, notices, parseQuota, platforms, readSeries, requirement, sevenSources, type Change, type Platform} from "./subscriptionQuota";
 
 type Props={read:(body?:unknown)=>Promise<unknown>; render:(rows:FundingRow[])=>ReactNode};
 
@@ -30,11 +31,88 @@ function Guide({source}:{source:Platform}) {
   </details>;
 }
 
+function Team({render}:Pick<Props,"render">) {
+  const file=useRef<HTMLInputElement>(null);
+  const [report,show]=useState<Awaited<ReturnType<typeof teamReport>>>();
+  const [error,warn]=useState(false);
+  const sequence=useRef(0);
+  function clear(){sequence.current++;show(undefined);warn(false);}
+  async function pick(raw:File) {
+    clear();
+    const id=sequence.current;
+    try {const next=await teamReport(raw);if(sequence.current===id)show(next);}
+    catch {if(sequence.current===id)warn(true);}
+  }
+  return <details onToggle={e=>{if(!e.currentTarget.open)clear();}}>
+    <summary>核对 Qoder 组织成员用量</summary>
+    <p>仅限有权查看的组织成员配额原件。先在项目包根目录运行转换命令，只在本机选择生成的 qoder-team.json。收起后清除。</p>
+    <code>python3 -IB tools/zhan_quota_snapshot.py --input-qoder-team "$HOME/private.json" --output "$HOME/zhan-team-$(date +%s)/qoder-team.json"</code>
+    <p className="org-hint">把 private.json 换为单个成员的原件。请勿上传原件、密钥或身份资料。</p>
+    <input type="file" ref={file} hidden aria-label="组织用量文件" accept=".json" onChange={e=>{
+      const selected=e.currentTarget.files?.[0];e.currentTarget.value="";
+      if(selected)void pick(selected);
+    }}/>
+    <button type="button" className="org-link" onClick={()=>file.current?.click()}>选择组织用量副本</button>
+    {error&&<p role="alert">文件格式或合计无法核对，请选择转换出的组织用量副本。</p>}
+    {report&&<div role="status">
+      <p>组织历史记录 · 积分</p>
+      <p>{report.start} 至 {report.end} UTC</p>
+      <p>原件没有采集时间，无法证明当前个人余额。</p>
+      {report.rows.length?render(report.rows):<p>记录显示当时组织已限制该成员使用服务。</p>}
+      <button type="button" className="org-link" onClick={clear}>移除组织用量副本</button>
+    </div>}
+  </details>;
+}
+
+type SummaryProps={view:ReturnType<typeof parseQuota>;busy:boolean;running:boolean;
+  submit:(sources:Platform[])=>void;stop:()=>void;inspect:(source:Platform)=>void};
+function Overview({view,busy,running,submit,stop,inspect}:SummaryProps) {
+  const [areas,choose]=useState<Partial<Record<"minimax"|"glm",Platform>>>({});
+  const sources=sevenSources(view.allowed,areas);
+  const selected=sources.filter(n=>view.allowed.includes(n));
+  const [copied,tell]=useState("");
+  const cmd="python3 -IB tools/zhan_quota_snapshot.py --read-once "+
+    sources.map(n=>"--provider "+n).join(" ")+' --output "$HOME/zhan-quota-$(date +%s)/quota-live.json"';
+  return <section aria-label="七项订阅接入情况">
+    <p>仅核对本机记录。MiniMax 和 GLM 各选一区，Qoder 两区分别列出。</p>
+    {(["minimax","glm"] as const).map((key,i)=>
+      <label key={key} className="statement-person">{key==="minimax"?"MiniMax 地区":"GLM 地区"}
+        <select className="org-field" value={sources[i]} disabled={busy} onChange={e=>{
+          choose({...areas,[key]:e.target.value as Platform});tell("");
+        }}>
+          {names.filter(n=>n===key||n.startsWith(key+"-")).map(n=><option key={n} value={n}>{platforms[n]}</option>)}
+        </select>
+      </label>)}
+    <dl>{sources.map(source=>{
+      const record=view.readings.find(r=>r.source===source);
+      const result=record?.status==="ok"?(record.expiresAt!>Date.now()?
+        record.rows.map(r=>r.name+" "+r.value).join("、"):notices.expired):record?notices[record.status]:
+          source==="zcode"?"请在客户端核对":source===view.running?"查询中":selected.includes(source)?"已开启，尚未查询":"本次未开启";
+      return <div key={source}><dt><button type="button" className="org-link" onClick={()=>inspect(source)}
+        disabled={busy}>{platforms[source]}</button></dt><dd>{result}</dd></div>;
+    })}</dl>
+    {!!selected.length&&!view.running&&<>
+      <p>依次只读 {selected.map(n=>platforms[n]).join("、")}，每项一次。关闭此面板会停止后续查询。</p>
+      {selected.some(n=>n.startsWith("qoder"))&&<p>Qoder 沿用旧接口，平台未确认支持。</p>}
+      {running ? <button type="button" className="org-link" onClick={stop}>查完当前项后停止</button> :
+        <button type="button" className="btn-touch btn-ghost" disabled={busy}
+          onClick={()=>submit(selected)}>查询已开启的 {selected.length} 项</button>}
+    </>}
+    <p>已有 Muse 只读连接器时，可在包根目录运行下方命令。会依次尝试六个查询，ZCode 只登记为待核对。之后用「接入旧版快照」选生成的 quota-live.json。</p>
+    <code>{cmd}</code>
+    <button className="org-link" type="button" onClick={async()=>tell(await safeCopyText(cmd)?
+      "已复制。本次没有查询任何平台。":"请手动复制上方命令。")}>复制七项快照命令</button>
+    {copied&&<p role="status">{copied}</p>}
+  </section>;
+}
+
 function Reader({read,render}:Props) {
+  const [summary,overview]=useState(false);
+  const stop=useRef(false);
   const [source,select]=useState<Platform>();
   const [view,show]=useState<ReturnType<typeof parseQuota>>();
   const [error,warn]=useState("");
-  const [busy,wait]=useState<"check"|"read"|"clear">();
+  const [busy,wait]=useState<"check"|"read"|"clear"|"series">();
   const sequence=useRef(0);
   const active=useRef(false);
   const channel=useRef<BroadcastChannel>(undefined);
@@ -43,6 +121,29 @@ function Reader({read,render}:Props) {
   const enabled=view?.allowed.includes(chosen);
   const legacy=chosen==="qoder" || chosen==="qoder-cn";
 
+  async function start(sources:Platform[]) {
+    if(active.current||!view||view.running)return;
+    stop.current=false;
+    const id=++sequence.current;
+    active.current=true;
+    wait("series");warn("");
+    try {
+      await readSeries(view,sources,read,()=>!stop.current&&id===sequence.current,next=>{
+        if(id===sequence.current)show(next);
+      });
+    } catch {
+      if(sequence.current===id) {
+        show(undefined);
+        warn("核对中断，请查看本机记录。没有自动重发。");
+      }
+    } finally {
+      if(sequence.current===id){
+        active.current=false;
+        wait(undefined);
+        channel.current?.postMessage("changed");
+      }
+    }
+  }
   async function load(change?:Change) {
     if (active.current) return;
     active.current=true;
@@ -99,13 +200,19 @@ function Reader({read,render}:Props) {
     if (enabled && !busy && !view.running) void load({action,source:chosen,expected:view.revision});
   };
   return <>
+    <button type="button" className="org-link" aria-expanded={summary} onClick={()=>{
+      if(summary)stop.current=true;
+      overview(!summary);
+    }}>{summary?"返回单项查询":"查看七项订阅"}</button>
+    {summary ? view && <Overview view={view} busy={!!busy} running={busy==="series"}
+      submit={sources=>void start(sources)} stop={()=>{stop.current=true;}}
+      inspect={source=>{select(source);overview(false);}}/> : <>
     <label className="statement-person">订阅平台
       <select className="org-field" value={chosen} disabled={!!busy} onChange={e=>select(e.target.value as Platform)}>
         {names.map(key=><option key={key} value={key}>{platforms[key]}</option>)}
       </select>
     </label>
-    {busy && <p className="org-hint" role="status">{busy==="read" ? "正在向所选平台查询…" : "正在核对本机记录…"}</p>}
-    {error && <p className="org-hint" role="alert">{error}</p>}
+
     {view && <>
       {legacy && <p className="org-hint">沿用旧版的只读接口，平台未公开确认它支持直接查询。也可在 Qoder 客户端查看用量。</p>}
       {view.running ? <p className="org-hint" role="status">另一个窗口正在查询 {platforms[view.running]}，稍后可查看本机记录。</p>
@@ -126,8 +233,15 @@ function Reader({read,render}:Props) {
       </>}
       <Guide key={chosen} source={chosen}/>
     </>}
+    </>}
+    {busy && <p className="org-hint" role="status">{busy==="read"||busy==="series" ? "正在向所选平台查询…" : "正在核对本机记录…"}</p>}
+    {error && <p className="org-hint" role="alert">{error}</p>}
     {(error || view?.running) && <button type="button" className="org-link" onClick={()=>void load()}>查看本机记录</button>}
   </>;
+}
+
+export function TeamQuota({render}:Pick<Props,"render">) {
+  return <section className="funding-compare focus-bill" aria-label="组织额度副本"><Team render={render}/></section>;
 }
 
 export function SubscriptionQuota(props:Props) {

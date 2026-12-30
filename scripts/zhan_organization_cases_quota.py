@@ -1,7 +1,94 @@
 """No account or connector. Check disabled live controls and seven synthetic snapshots."""
 from datetime import datetime,timezone,timedelta
 import json
+import os
+from pathlib import Path
+import re
+import shlex
+import stat
+import subprocess
+import sys
 from playwright.sync_api import expect
+
+
+def _seven(ui,live,area):
+    # Run the exact provider list shown by the installed UI, with connector
+    # access deliberately disabled and an isolated HOME. Never run a shell.
+    p=ui.p
+    ui.tap("查看七项订阅",live)
+    panel=live.get_by_role("region",name="七项订阅接入情况")
+    expect(panel.locator("dt")).to_have_count(7)
+    expect(panel.get_by_text("本次未开启",exact=True)).to_have_count(6)
+    expect(panel).to_contain_text("请在客户端核对")
+    expect(panel.get_by_role("button",name=re.compile("^查询已开启的"))).to_have_count(0)
+    panel.get_by_label("GLM 地区").select_option("glm-cn")
+    panel.get_by_label("MiniMax 地区").select_option("minimax-io")
+    sources=["minimax-io","glm-cn","opencode-go","qoder-cn","qoder","zcode","kimi"]
+    cmd=shlex.split(panel.locator("code").inner_text())
+    assert cmd[:4]==["python3","-IB","tools/zhan_quota_snapshot.py","--read-once"]
+    assert cmd[4:-2:2]==["--provider"]*7 and cmd[5:-2:2]==sources and cmd[-2]=="--output"
+    assert cmd[-1]=="$HOME/zhan-quota-$(date +%s)/quota-live.json"
+    panel.locator("dl").evaluate("d=>d.scrollIntoView({block:'center',behavior:'instant'})")
+    ui.shot("seven")
+    ui.tap("GLM 国内版",panel)
+    expect(live.get_by_label("订阅平台")).to_have_value("glm-cn")
+    ui.tap("查询订阅额度",live)
+    tmp=ui.home/("seven-"+ui.row["phase"])
+    tmp.mkdir(mode=0o700)
+    tool=Path(ui.app).parent/"tools"/"zhan_quota_snapshot.py"
+    output=tmp/"missing"/"quota-live.json"
+    proc=subprocess.run([sys.executable,"-IB",tool,*cmd[3:-1],output],cwd=tmp,timeout=15,
+      env=dict(HOME=str(tmp),PATH=os.defpath,CONNECTOR_PROXY_BIN="disabled"),capture_output=True)
+    assert proc.returncode==1 and stat.S_IMODE(output.stat().st_mode)==0o600
+    data=json.loads(output.read_text())
+    assert len(data["providers"])==len(data["pending"])==7
+    assert all(r["ok"] is False and not r["lanes"] and
+        r["status"]==("unsupported" if r["provider"]=="zcode" else "unavailable") for r in data["providers"])
+    ui.tap("接入旧版快照",area)
+    with p.expect_file_chooser() as chooser:
+        ui.tap("选择快照文件",area)
+    chooser.value.set_files(output)
+    snapshot=area.get_by_role("region",name="额度快照")
+    expect(snapshot).to_contain_text("暂无独立查询入口",timeout=30000)
+    expect(snapshot.get_by_text("当前环境缺少可用的只读连接器",exact=True)).to_have_count(6)
+    assert "剩余" not in snapshot.inner_text()
+    snapshot.scroll_into_view_if_needed()
+    ui.shot("unavailable")
+    ui.tap("断开本批",area)
+    expect(snapshot).to_have_count(0)
+    ui.row.update(compatSources=sources,pending=len(data["pending"]),zeroAccountReads=True)
+
+    team=area.get_by_role("region",name="组织额度副本")
+    team.locator("summary").click()
+    def quota(used,limit):
+        return dict(quotaSummary=dict(usedValue=used,limitValue=limit,unit="credits"))
+    record=dict(userId="SYNTHETIC-NOT-DISPLAYED",lastResetAt="2026-03-01T00:00:00Z",
+         nextResetAt="2026-04-01T00:00:00Z",planQuota=quota(350.5,1000),
+         resourcePackageQuota=quota(100,500),totalQuota=quota(450.5,1500),sharedQuota=quota(200,1000))
+    for index,status in enumerate(("active","restricted")):
+        src=tmp/(status+".json")
+        src.write_text(json.dumps(dict(record,status=status)))
+        copy=tmp/status/"qoder-team.json"
+        run=subprocess.run([sys.executable,"-IB",tool,"--input-qoder-team",src,"--output",copy],
+                           cwd=tmp,timeout=10,env=dict(HOME=str(tmp),PATH=os.defpath),capture_output=True)
+        assert run.returncode==index and "SYNTHETIC" not in copy.read_text()
+        with p.expect_file_chooser() as chooser:
+            ui.tap("选择组织用量副本",team)
+        chooser.value.set_files(copy)
+        expect(team).to_contain_text("原件没有采集时间")
+        if not index:
+            for text in ("已用 450.5 · 上限 1500","已用 200 · 上限 1000","单列，不计入成员合计"):
+                expect(team).to_contain_text(text)
+            assert "650.5" not in team.inner_text()
+        else:
+            expect(team).to_contain_text("当时组织已限制")
+            expect(team).not_to_contain_text("450.5")
+        assert "SYNTHETIC" not in team.inner_text()
+        team.get_by_role("status").evaluate("d=>d.scrollIntoView({block:'center',behavior:'instant'})")
+        ui.shot("team-"+status)
+    team.locator("summary").click()
+    expect(team).not_to_contain_text("当时组织已限制")
+    ui.row.update(teamHistorical=True,sharedSeparate=True,restrictedHidesPrevious=True)
 
 
 def quotaaccess(ui):
@@ -43,7 +130,7 @@ def quotaaccess(ui):
     label.select_option(value="qoder")
     live.locator("summary").click()
     expect(live.locator("code")).to_have_count(0)
-    ui.tap("查询订阅额度",live)
+    _seven(ui,live,area)
     fixture = dict(fetched_at=datetime.now(timezone.utc).isoformat(),pending={"qoder-cn":"NEVER-SHOW"},
         providers=[dict(provider="minimax",ok=True,lanes=[dict(remain_5h_pct=0,remain_week_pct=41)]),
                    dict(provider="glm",ok=True,lanes=[dict(unit=6,percentage=16)]),
@@ -52,7 +139,8 @@ def quotaaccess(ui):
                    dict(provider="qoder-cn",ok=False,status="pending_registration"),
                    dict(provider="kimi",ok=True,lanes=[dict(window="limit_7d",used_ratio=.25)]),
                    dict(provider="zcode",ok=True,lanes=[dict(remaining=12)])])
-    ui.tap("接入旧版快照",area)
+    if not ui.btn("选择快照文件",area).is_visible():
+        ui.tap("接入旧版快照",area)
     with p.expect_file_chooser() as files:
         ui.tap("选择快照文件",area)
     files.value.set_files(dict(name="quota-live.json",mimeType="application/json",buffer=json.dumps(fixture).encode()))

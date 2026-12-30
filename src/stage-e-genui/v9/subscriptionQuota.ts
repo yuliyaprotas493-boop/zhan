@@ -61,3 +61,33 @@ export function parseQuota(value:unknown,change?:Change):View {
     throw Error("无法核对这次查询。");
   return view;
 }
+
+// MiniMax and GLM each occupy a single regional slot. The two Qoder
+// installations are separate subscriptions in the original seven-source view.
+export function sevenSources(allowed:readonly Platform[],preferred:Partial<Record<"minimax"|"glm",Platform>>={}) {
+  function region(primary:"minimax"|"glm",second:Platform):Platform {
+    const chosen=preferred[primary];
+    if (chosen===primary || chosen===second) return chosen;
+    return allowed.includes(second)&&!allowed.includes(primary)?second:primary;
+  }
+  return [region("minimax","minimax-io"),region("glm","glm-cn"),"opencode-go","qoder-cn","qoder","zcode","kimi"] as Platform[];
+}
+
+// Each POST still requires the previous revision, one startup grant and one named provider.
+// Closing the panel prevents the next read, never retries or changes region.
+export async function readSeries(view:View,sources:Platform[],read:(body:unknown)=>Promise<unknown>,
+  current:()=>boolean,report:(view:View)=>void) {
+  const single=(a:Platform,b:Platform)=>!(sources.includes(a)&&sources.includes(b));
+  if(!sources.length || view.running || sources.length!==new Set(sources).size ||
+    sources.some(s=>!view.allowed.includes(s)||s==="zcode") ||
+    !single("minimax","minimax-io") || !single("glm","glm-cn")) throw Error();
+  const scope=view.allowed.join();
+  for(const source of sources) {
+    if(!current())break;
+    const change={action:"read",source,expected:view.revision} as const;
+    const next=parseQuota(await read({op:"quota",...change}),change);
+    if(next.allowed.join()!==scope) throw Error();
+    report(next);
+    view=next;
+  }
+}

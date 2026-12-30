@@ -80,10 +80,11 @@ class Funding(TestCase):
             dict(provider="minimax",ok=False,status="unavailable",lanes=[dict(remain_week_pct=0)]),
             dict(provider="glm",ok=False,status="pending_registration"),
             dict(provider="antigravity",ok=False,status="skipped"),
+            dict(provider="zcode",ok=False,status="unsupported"),
             dict(provider="qoder",ok=False,status={"message":"PRIVATE"})])
         rows=self.view()["quota"]["groups"][0]["rows"]
         self.assertEqual([r["value"] for r in rows],["当前环境缺少可用的只读连接器","待登记只读凭证",
-              "已跳过，未读取额度","旧版未读到额度，请核对连接或权限"])
+              "已跳过，未读取额度","暂无独立查询入口，请到客户端核对","旧版未读到额度，请核对连接或权限"])
         self.assertNotIn("PRIVATE",str(rows))
 
     def test_old_snapshots_with_conflicting_status_hide_cached_values(self):
