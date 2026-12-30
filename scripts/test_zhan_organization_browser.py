@@ -45,6 +45,7 @@ CASES = {
     "members": "真实成员的工作偏好、私有笔记、版本恢复、定时例程与重启",
     "savings": "长文实际输入对照、原文归档与重启撤回",
     "intakeflow": "原版 Worker 经隔离队列、只读工单分页导出和飞书解析器接入",
+    "ownercontrol": "发起并停止本机计划，改交礼部起草通知，按经核对原稿验收，中断单不重发",
     "ownerlearn": "签收个人原稿后选用写法，再办不同任务，核对两位长期成员各自的贡献和撤回记录",
     "ownerwork": "真实本机任务从一句话交给成员办理，原生审查、用量、原稿和隔离测试用户签收",
     "approvalbreakdown": "超过可见 48 行的按线路与状态核对，原插件拒绝回执与重启",
@@ -95,7 +96,7 @@ CASES = {
     "feedback": "本机两人回复、反馈、取消队列、占用核对和重启",
     "journey": "本机单聊、三人研讨、群聊点名、引用追问和额度耗尽",
 }
-MODEL_CASES = {"autohandoff","ownerwork","ownerlearn","roundtrip","queue","modelroute","feedback", "journey", "guide", "savings", "handovers", "lessonflow", "delegate"}
+MODEL_CASES = {"autohandoff","ownerwork","ownercontrol","ownerlearn","roundtrip","queue","modelroute","feedback", "journey", "guide", "savings", "handovers", "lessonflow", "delegate"}
 API = "/api/stage-e/"
 LINK = re.compile(rb"http://127[.]0[.]0[.]1:[0-9]+/stage-e-genui.html#launch=[A-Za-z0-9_-]{43}")
 POSTS = {"launch", "dialogue", "dialogue/group", "dialogue/resolve", "dialogue/search",
@@ -136,8 +137,8 @@ def options():
         parser.error("请提供本次自建的隔离目标副本目录和原始摘要。")
     if (args.case in MODEL_CASES) != bool(args.engine):
         parser.error("仅本机模型场景须指定 --engine。")
-    if (args.case in ("modelroute","ownerwork","ownerlearn")) != bool(args.alternate_engine):
-        parser.error("仅 modelroute、ownerwork、ownerlearn 需要第二个本机模型目录。")
+    if (args.case in ("modelroute","ownerwork","ownerlearn","ownercontrol")) != bool(args.alternate_engine):
+        parser.error("仅 modelroute、ownerwork、ownerlearn、ownercontrol 需要第二个本机模型目录。")
     if args.threads!=1 and args.case!="journey":
         parser.error("只有 journey 可选本机推理线程数。")
     if not __debug__ or args.width <= 0:
@@ -227,7 +228,7 @@ class Controls:
             self.allowed.add("dialogue/jobs")
         if case=="delegate":
             self.allowed.update(("dialogue/handoffs","dialogue/routines"))
-        if case in ("ownerwork","ownerlearn"):
+        if case in ("ownerwork","ownerlearn","ownercontrol"):
             self.allowed.update(("dialogue/goals","dialogue/jobs","dialogue/board"))
         if case in ("localacp","qwenacp","localcrew","crewresults"):
             self.allowed.update(("dialogue/snapshots","dialogue/device","dialogue/jobs","dialogue/board"))
@@ -428,7 +429,7 @@ def exercise(args, result):
     from zhan_organization_cases_owner import ownertabs
     from zhan_organization_cases_routing import modelroute
     from zhan_organization_cases_queue import queue
-    from zhan_organization_cases_work import ownerwork, ownerlearn
+    from zhan_organization_cases_work import ownerwork, ownerlearn, ownercontrol
     from zhan_organization_cases_approval_breakdown import approvalbreakdown
     from zhan_organization_cases_usage import localusage
     from zhan_organization_cases_freshprobe import freshprobe
@@ -451,7 +452,7 @@ def exercise(args, result):
         inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, samewords, grantgap)
     from zhan_organization_cases_links import carry, pair, web, intake
 
-    case = {f.__name__: f for f in (freshprobe, localusage, autohandoff, ownerwork, ownerlearn, approvalbreakdown, crewresults, localcrew, localacp, qwenacp, roundtrip, reviewrepair, queue, reviewfile, intakeflow, modelroute, ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
+    case = {f.__name__: f for f in (freshprobe, localusage, autohandoff, ownerwork, ownerlearn, ownercontrol, approvalbreakdown, crewresults, localcrew, localacp, qwenacp, roundtrip, reviewrepair, queue, reviewfile, intakeflow, modelroute, ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
                                   branches, pending, board, receipts, feedback, journey, departments, quoting, teamwork, todos)}[args.case]
     args.app = args.app.resolve(strict=True)
     assert args.app.name == "start.py" and args.app.is_file()

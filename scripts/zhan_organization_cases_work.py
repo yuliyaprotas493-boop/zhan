@@ -233,3 +233,88 @@ def ownerlearn(ui):
                 ui.tap("返回成员名册",ui.aside)
         ui.shot("withdrawal-verified")
     assert not ui.api("dialogue")["rooms"] and not ui.usage()["used"] and not ui.usage()["reserved"]
+
+BRIEF="给邻居写一则读书会通知。周六下午三点在社区阅览室举行，提醒每人带一本旧书。60 字以内，直接给出中文通知，不要附加说明。"
+
+
+def ownercontrol(ui):
+    """Start, interrupt and inspect a genuinely admitted task, then commission a different one."""
+    page=ui.p
+    area=page.get_by_role("region",name="成员办理",exact=True)
+    seen=[]
+    def capture(response):
+        if not response.url.endswith("/dialogue/goals") or response.status!=200:
+            return
+        try:
+            body=response.json()
+            if "item" in body:
+                seen.append(body["item"])
+        except Exception:
+            pass
+    page.on("response",capture)
+    status=ui.api("dialogue/goals")
+    if ui.fresh:
+        assert status["enabled"] and not status["rows"]
+        ui.tap("记一件事")
+        page.locator("#wish").fill("请排一个校对文稿的行动计划，列三步。")
+        page.get_by_label("办理内容",exact=True).select_option("plan")
+        ui.tap("交给成员办理")
+        expect(area).to_contain_text("行动计划",timeout=25000)
+        expect(area).to_contain_text("已登记 1 / 4",timeout=90000)
+        ui.shot("before-stop")
+        ui.tap("停止办理",area)
+        expect(area).to_contain_text("已停止",timeout=50000)
+        expect(area).to_contain_text("完整用量待核")
+        assert seen[-1]["state"]=="stopped" and not seen[-1].get("seal") and not seen[-1].get("proof")
+        assert not ui.btn("签收这版成果").count() and not ui.btn("停止办理").count()
+        ui.row["interruptedMeter"]=seen[-1]["meter"]
+        ui.shot("stopped")
+        ui.tap("记一件事")
+        page.locator("#wish").fill(BRIEF)
+        expect(page.get_by_label("办理内容",exact=True)).to_have_value("document",timeout=15000)
+        ui.shot("document")
+        started=time.monotonic()
+        ui.tap("交给成员办理")
+        expect(area).to_contain_text(BRIEF,timeout=25000)
+        steps=[]
+        while time.monotonic()-started<1100:
+            current=seen[-1]
+            if current["text"]==BRIEF:
+                pair=(current["state"],current["meter"]["phase"])
+                if not steps or steps[-1]!=pair:
+                    steps.append(pair)
+                    print("document",pair,flush=True)
+                if current["state"]!="running":
+                    break
+            page.wait_for_timeout(1200)
+        ui.row.update(seconds=round(time.monotonic()-started,2),phases=steps)
+    else:
+        assert not status["enabled"] and [r["state"] for r in status["rows"]]==["ready","stopped"]
+        ui.tap("菜单与对话")
+        ui.aside.get_by_role("searchbox",name="搜索工作台").fill("旧版目标")
+        ui.aside.locator("[data-result]").filter(has_text="旧版目标与独审").first.click()
+        expect(area).to_contain_text(BRIEF,timeout=25000)
+    expect(ui.btn("签收这版成果",area)).to_be_enabled(timeout=20000)
+    current=seen[-1]
+    assert current["state"]=="ready" and current["accepted"] is None and current["kind"]=="document"
+    step=current["proof"]["step"]
+    assert step["seat"]=="li_ritual.1" and step["review"]["reviewer"]=="menxia.1"
+    assert step["review"]["decision"]=="approve" and current["meter"]["completed"]==2*(step["repairs"]+1)
+    output=current["proof"]["text"]
+    assert len(output.strip())<=60 and all(word in output for word in ("读书","社区阅览室","旧书"))
+    assert re.search(r"周六|星期六|礼拜六",output) and re.search(r"(?:下午[三3]|15[:：点时])",output)
+    with page.expect_download() as notice:
+        ui.tap("下载原稿 TXT",area)
+    assert notice.value.path().read_bytes()==output.encode()
+    assert sha256(output.encode()).hexdigest()==step["review"]["outputDigest"]==step["outputDigest"]
+    assert [r["state"] for r in ui.api("dialogue/goals")["rows"]]==["ready","stopped"]
+    ui.row.update(documentBytes=len(output.encode()),characters=len(output),meter=current["meter"],
+                  documentDigest=step["outputDigest"],accepted=False)
+    ui.shot("notice")
+    if not ui.fresh:
+        area.locator(".lg-row").filter(has_text="已停止").click()
+        expect(area).to_contain_text("完整用量待核")
+        assert seen[-1]["state"]=="stopped" and not seen[-1].get("seal")
+        assert seen[-1]["meter"]["calls"]==1 and not ui.btn("停止办理").count()
+        ui.shot("after-restart")
+    assert not ui.usage()["used"] and not ui.usage()["reserved"]
