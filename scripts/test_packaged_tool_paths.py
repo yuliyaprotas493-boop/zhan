@@ -39,6 +39,9 @@ class PackagedPaths(unittest.TestCase):
             self.copy(path, path)
         for path in (*ENTRY, "tools/zhan_intake_export.py"):
             self.copy("scripts/" + Path(path).name, path)
+        for path in ("scripts/zhan_review_order.py","backend/verification/review_mandate.py",
+                     "backend/verification/review_live.py","backend/crewvela/crewvela_adapter.py","backend/hud/quota.py"):
+            self.copy(path,path)
         self.copy("scripts/zhan_project.py", "start.py")
         self.copy("docs/batch2/ports.json", "docs/batch2/ports.json")
         (self.kit / "manifest.json").write_text(json.dumps({"sha256": self.tree()}))
@@ -61,6 +64,17 @@ class PackagedPaths(unittest.TestCase):
         self.assertEqual(result.returncode, code, result.stderr[:500])
         self.assertEqual(self.tree(), self.before)
         return result.stdout + result.stderr
+
+    def test_installed_adapter_is_not_the_legacy_client(self):
+        for entry in ("backend/hud/quota.py","backend/crewvela/crewvela_adapter.py"):
+            self.assertIn("安装版请在 V9",self.cli(entry,"--help",code=1))
+
+    def test_rehearsal_never_writes_into_install(self):
+        for data,record in ((self.kit/"data",self.private/"review"),(self.private/"data",self.alias/"review")):
+            reply=self.cli("scripts/zhan_review_order.py","--allow","costs","--member","local-check",
+                           "--originals",self.private,"--data",data,"--output",record,code=1)
+            self.assertIn("放在安装包外",reply)
+            self.assertFalse(record.exists() or data.exists())
 
     def test_help_does_not_add_bytecode(self):
         for entry in ENTRY:

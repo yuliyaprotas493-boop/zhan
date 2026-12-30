@@ -303,4 +303,8 @@ def main():
             print(r["ts"], r["member"], "通" if r["ok"] else "不通", (r["reply"] or r["error"])[:100])
 
 if __name__ == "__main__":
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2]
+    if (root / "start.py").is_file() and (root / "manifest.json").is_file():
+        sys.exit("安装版请在 V9 的本机群答中选定客户端并核对次数。没有派发。")
     main()

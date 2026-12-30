@@ -450,4 +450,7 @@ def main():
 
 
 if __name__ == "__main__":
+    root = pathlib.Path(__file__).resolve().parents[2]
+    if (root / "start.py").is_file() and (root / "manifest.json").is_file():
+        sys.exit("安装版请在 V9 选择获准的平台，或使用 tools/zhan_quota_snapshot.py。没有发起查询。")
     main()

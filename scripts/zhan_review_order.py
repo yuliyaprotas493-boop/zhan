@@ -68,6 +68,10 @@ def locked_order(work):
 class Review:
     def __init__(self, args):
         self.data, self.out = args.data.absolute(),args.output.absolute()
+        root=Path(__file__).resolve().parents[1]
+        if (root/"start.py").is_file() and (root/"manifest.json").is_file() and any(
+            folder.resolve().is_relative_to(root) for folder in (self.data,self.out)):
+            raise SystemExit("工作区和独审记录请放在安装包外的私有目录。")
         self.work = self.data/"work"
         self.inbox = self.work/"private/review-requests"
         sources = directory(args.originals)
