@@ -28,6 +28,14 @@ function withinLAN(name:string) {
     /^(?:::1|f[cd][a-f0-9]{2}:[0-9a-f:]+|fe[89ab][0-9a-f]:[0-9a-f:]+)$/i.test(name);
 }
 
+// A browser may finish ICE without exposing any host addresses. That is
+// different from malformed peer data and cannot be fixed by relaying it.
+export function checkLocalAddresses(sdp:string,state:RTCIceGatheringState) {
+  check(/^a=candidate:/m.test(sdp),state==="complete"
+    ? "本机浏览器没有提供同网地址。即使连着同一局域网，浏览器或网络也可能限制直连。"
+    : "等待本机同网地址超时。请检查局域网连接，或改用离线文件互传。");
+}
+
 export function parseInvite(input:string,role:Role,at=Date.now()):Invite {
   check(input.length<32_768 && input.startsWith(prefix));
   let copy:Invite;
@@ -41,7 +49,8 @@ export function parseInvite(input:string,role:Role,at=Date.now()):Invite {
   check(media.length===1 && /^m=application \d+ UDP\/DTLS\/SCTP webrtc-datachannel$/.test(media[0]));
   check(lines.some(l=>/^a=fingerprint:sha-256 [a-f0-9:]{95}$/i.test(l)));
   const candidates=lines.filter(l=>l.startsWith("a=candidate:"));
-  check(candidates.length>0 && candidates.length<=48,"未找到可用的同网地址，请确认两端在同一个局域网。");
+  check(candidates.length>0,"这份配对资料缺少同网地址，请让对方重新发起。");
+  check(candidates.length<=48);
   for (const line of candidates) {
     const words=line.split(" ");
     check(words[6]==="typ" && words[7]==="host" && withinLAN(words[4]),
@@ -148,6 +157,7 @@ export class DeviceLink {
     this.open();
     const sdp=pc.localDescription?.sdp;
     check(sdp);
+    checkLocalAddresses(sdp,pc.iceGatheringState);
     const type=input ? "answer":"offer";
     const copy=prefix+btoa(JSON.stringify({type,pair,until,sdp}));
     parseInvite(copy,type);

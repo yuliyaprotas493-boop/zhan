@@ -76,7 +76,9 @@ export function DeviceTransfer({visible}:{visible:boolean}) {
     </div>
     {view.notice && <p role="status">{view.notice}</p>}
     {starting && !busy && !invited && globalThis.crypto?.subtle &&
-      <button type="button" onClick={()=>{reset();carry(true);}}>不在同一网络？用离线文件互传</button>}
+      <button type="button" onClick={()=>{reset();carry(true);}}>
+        {view.phase==="closed" ? "改用离线文件互传" : "不在同一网络？用离线文件互传"}
+      </button>}
     {!supported ? <p>这个浏览器不支持安全直连。可使用「同区文件」在工作台内传递。</p> : <>
       {starting && <><p>两端分别打开《绽》，连接同一个局域网。只传选定的原件，聊天、成员和权限不会同步。</p>
         <div className="dt-row">
@@ -102,7 +104,7 @@ export function DeviceTransfer({visible}:{visible:boolean}) {
           onClick={()=>void run(c=>starting ? c.join(code.trim()) : c.finish(code.trim()))}>{starting?"生成回应":"连接对方"}</button>
       </div>}
       {view.phase==="checking" && <>
-        <p>请和对方核对两边是否显示相同的数字和字母。不一致就断开。</p>
+        <p>请用可信方式和对方核对这组数字和字母。不一致就断开。配对后，每份文件仍须单独确认收发。</p>
         <p className="dt-match" aria-label="配对核对码">{view.compare}</p>
         {view.local ? <p>等对方核对…</p> : <button type="button" onClick={()=>void run(c=>c.confirm())}>两边一致，确认配对</button>}
       </>}

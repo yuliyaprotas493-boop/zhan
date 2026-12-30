@@ -98,9 +98,10 @@ function Page({id,active,visible,rename}:Props) {
   const operator=control?.operator;
   useLayoutEffect(()=>{
     if (!page) return;
+    const targets=page.targets;
     function enable(root:HTMLElement,who:Operator) {
       for (const b of root.querySelectorAll("button"))
-        b.disabled=operator!==who || !page!.targets.has(b.dataset.anchor??"");
+        b.disabled=operator!==who || !targets.has(b.dataset.anchor??"");
     }
     enable(page.body,"owner");
     if (mirror.current) enable(mirror.current,"reader");
@@ -251,7 +252,10 @@ function Page({id,active,visible,rename}:Props) {
     {(notice || busy) && <p className="org-hint" role="status">{busy ? "正在载入…" : notice}</p>}
     <div className="wv-content" aria-label="页面内容" ref={pane} tabIndex={0}
       onScroll={e=>{if(e.isTrusted) sync("owner");}} onClick={e=>{if(e.isTrusted) jump("owner",e.target);}}/>
-    {reader && page && createPortal(<section className="web-viewer" aria-label="本机共读窗口">
+    {/* Portal events must not reach the workspace's swipe or shortcut handlers. */}
+    {reader && page && createPortal(<section className="web-viewer" aria-label="本机共读窗口"
+      onTouchStart={e=>e.stopPropagation()} onTouchEnd={e=>e.stopPropagation()}
+      onClick={e=>e.stopPropagation()} onKeyDown={e=>e.stopPropagation()}>
       <style>{viewerStyles}</style>
       <div className="wv-title"><bdi>{page.title}</bdi></div>
       <div className="wv-bar wv-options">

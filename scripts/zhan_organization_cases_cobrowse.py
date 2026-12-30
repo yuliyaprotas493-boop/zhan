@@ -11,7 +11,7 @@ def cobrowse(ui):
               "<p>两人核对当日工作安排。</p><form><input value='不带入表单'></form>"
               "<img src='https://example.invalid/photo'><script>throw Error('不执行')</script>"
               + "".join(f"<p>第 {i} 组开始整理书架。</p>" for i in range(1, 81))
-              + "<h2 id='visit'>参观说明</h2><p>请先登记再入场。</p>" * 3)
+              + "<h2 id='visit'>参观说明</h2><p>请先登记再入场。</p>")
     viewer.locator("input[type=file]").first.set_input_files(dict(
         name="导览.html", mimeType="text/html", buffer=source.encode()))
     expect(primary).to_contain_text("第 80 组")
@@ -36,12 +36,9 @@ def cobrowse(ui):
     def position(pane):
         return pane.evaluate("el => el.scrollTop")
 
-    def moved(window, condition):
-        window.wait_for_function(f"() => document.querySelector('.wv-content').scrollTop {condition}")
-
     peer, copy = connect()
-    copy.press("PageDown")
-    moved(peer, "> 0")
+    copy.press("End")
+    expect(copy.get_by_text("请先登记再入场。")).to_be_in_viewport()
     assert position(primary) == 0
     # Synthetic clicks cannot approve an operation.
     ui.btn("授权共读窗口 60 秒", viewer).evaluate("b => b.click()")
@@ -51,12 +48,11 @@ def cobrowse(ui):
     expect(peer.locator(".wv-status")).to_contain_text("共读窗口操作")
     expect(ui.btn("跳到参观说明", viewer)).to_be_disabled()
     ui.tap("下翻", peer)
-    moved(page, "> 0")
-    assert position(copy) > 0
+    assert position(primary) > 0 and position(copy) > 0
     ui.row["peerTurn"] = [position(primary), position(copy)]
     ui.tap("跳到参观说明", peer)
     for pane in (primary, copy):
-        expect(pane.get_by_text("请先登记再入场。").first).to_be_in_viewport()
+        expect(pane.get_by_text("请先登记再入场。")).to_be_in_viewport()
     ui.shot("following")
     assert peer.evaluate("document.documentElement.scrollWidth <= innerWidth")
     peer.screenshot(path=ui.dest / "reader.png")
@@ -66,15 +62,14 @@ def cobrowse(ui):
     expect(ui.btn("跳到参观说明", peer)).to_be_disabled()
     before = position(primary)
     copy.press("Home")
-    moved(peer, "=== 0")
+    expect(copy).to_have_js_property("scrollTop", 0)
     assert position(primary) == before
     ui.tap("本人操作 60 秒", viewer)
     expect(peer.locator(".wv-status")).to_contain_text("主窗口操作")
-    moved(peer, "> 0")
+    expect(copy.get_by_text("请先登记再入场。")).to_be_in_viewport()
     copy_before = position(copy)
     ui.tap("上翻", viewer)
-    moved(peer, f"< {copy_before}")
-    assert position(primary) < before
+    assert position(copy) < copy_before and position(primary) < before
     ui.row["ownerTurn"] = [position(primary), position(copy)]
     ui.tap("立即撤回", viewer)
     ui.tap("授权共读窗口 60 秒", viewer)
