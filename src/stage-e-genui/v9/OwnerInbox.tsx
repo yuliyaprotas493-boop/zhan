@@ -36,7 +36,7 @@ export function OwnerInbox({m}:{m:MuseV9Model}) {
       {ready && !partial && !!count && selected && !groups.find(([key])=>key===selected)?.[2] &&
         <p role="status">这类事项已处理完。<button type="button" onClick={()=>pick(undefined)}>看其他 {count} 项</button></p>}
     </div>
-    {a?.approvals!==undefined && <div hidden={!visible("approval")}><ApprovalInbox m={m}/></div>}
+    <div hidden={!visible("approval")}><ApprovalInbox m={m}/></div>
     <div hidden={!visible("incident")}><ReplyIncidents m={m}/></div>
     <div hidden={!visible("compression")}><RoomContext m={m} pending/></div>
     {m.members && <div hidden={!visible("channel")}><ChannelDesk client={m.members} mode="待我定" changed={m.org.refreshNow}/></div>}

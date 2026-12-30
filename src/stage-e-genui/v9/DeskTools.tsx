@@ -77,7 +77,7 @@ export function DeskTools({m,search}:Props) {
     {name:"设备与存储",tags:"接入旧版 选择快照 旧工作台 数据来源 资源 数据仪表盘 磁盘 内存 CPU 工作区 本机状态",run:()=>write("device")},
   ] : [];
   const extra:Item[] = [
-    {name:"全部想法与裁决",tags:"待我定 决策 压缩审批 频道审批",run:()=>go("decisions")},
+    {name:"全部想法与裁决",tags:"待我定 决策 压缩审批 频道审批 本机审批 审批插件 hook",run:()=>go("decisions")},
     {name:"任务",tags:"清单 待办 工单 任务列表 任务详情 任务数",run:()=>tasks("清单")},
     {name:"成果",tags:"交付 验收 产出 版本详情 试用 下载 退回",run:()=>go("deliverables")},
     {name:"全局",tags:"我的组织 最近 总览 工作会话",run:()=>{o.setQuery("");o.setLane("最近");go("global");}},
