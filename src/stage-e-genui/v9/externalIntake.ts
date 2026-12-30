@@ -212,6 +212,36 @@ export function decode(text:string) {
   return value;
 }
 
+export const feishuStates={present:"已注入",missing:"未注入",invalid:"格式待核对"};
+type ConfigurationState=keyof typeof feishuStates;
+export type FeishuCheck={
+  checkedAt:number;appState:ConfigurationState;secretState:"present"|"missing";
+  chatState:ConfigurationState;chatTag:string|null;
+};
+
+export async function readFeishuCheck(file:File):Promise<FeishuCheck> {
+  valid(/\.json$/i.test(file.name) && file.size>0 && file.size<=1024);
+  const data=await file.arrayBuffer();
+  valid(data.byteLength===file.size);
+  const row=object(decode(new TextDecoder("utf-8",{fatal:true}).decode(data)));
+  fields(row,"schema checkedAt connected sent appState secretState chatState chatTag");
+  const {schema,checkedAt,connected,sent,appState,secretState,chatState,chatTag}=row;
+  const isState=(v:unknown):v is ConfigurationState=>typeof v==="string" && Object.hasOwn(feishuStates,v);
+  valid(schema==="zhan.feishu-config-check/v1" && connected===false && sent===false &&
+    typeof checkedAt==="number" && Number.isSafeInteger(checkedAt) && checkedAt>0 && checkedAt<=253402300799 &&
+    isState(appState) && isState(chatState) && (secretState==="present" || secretState==="missing"));
+  valid(chatTag===null || typeof chatTag==="string" && /^[a-f0-9]{12}$/.test(chatTag));
+  valid((chatState==="present")===(chatTag!==null));
+  return {checkedAt,appState,secretState,chatState,chatTag:typeof chatTag==="string"?chatTag:null};
+}
+
+export function feishuCheckHint(check:FeishuCheck,now:number) {
+  if (check.checkedAt*1000>now) return "自查时间在未来，请先核对本机时钟。";
+  if (now-check.checkedAt*1000>300000) return "这份自查已超过 5 分钟，配置可能已变，请重新核对。";
+  return check.appState==="present" && check.secretState==="present" && check.chatState==="present" ?
+    "自查时三项已注入。尚未联网核验凭据或群权限。" : "配置未齐或编号格式待核对。";
+}
+
 export async function readIntake(selection:File|readonly File[]) {
   const files=Array.isArray(selection) ? selection : [selection];
   if (!files.length || files.length>5 || files.some(file=>!file.size || !/\.(json|jsonl)$/i.test(file.name)) ||

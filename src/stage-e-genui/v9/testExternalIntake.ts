@@ -1,4 +1,4 @@
-import {checkBoard,draftBlock,intakeToken,parseIntake,readIntake,todoText} from "./externalIntake.ts";
+import {checkBoard,draftBlock,feishuCheckHint,intakeToken,parseIntake,readFeishuCheck,readIntake,todoText} from "./externalIntake.ts";
 
 function check(ok:unknown,reason:string) {
   if (!ok) throw Error(reason);
@@ -8,6 +8,24 @@ async function refuse(run:()=>unknown) {
   throw Error("应拒绝不安全或过期的副本");
 }
 const tag="8d9fe78e0bb10d31e27c35b840305be444fec1da49263f518967633cfd40a565";
+const config={schema:"zhan.feishu-config-check/v1",checkedAt:1800000000,connected:false,sent:false,
+  appState:"present",secretState:"present",chatState:"present",chatTag:tag.slice(0,12)};
+const localCheck=(changes:object)=>readFeishuCheck(new File([JSON.stringify({...config,...changes})],"check.json"));
+const ok=await localCheck({});
+check(feishuCheckHint(ok,config.checkedAt*1000).includes("尚未联网"),"自查仅核对注入");
+check(feishuCheckHint(ok,config.checkedAt*1000-1).includes("未来"),"拒绝未来报告");
+check(feishuCheckHint(ok,config.checkedAt*1000+300001).includes("已超过"),"过往自查提醒");
+const missing=await localCheck({chatTag:null,chatState:"invalid",secretState:"missing"});
+check(feishuCheckHint(missing,config.checkedAt*1000).includes("未齐"),"缺少配置或格式异常");
+for (const changes of [{appId:"private"},{appState:"constructor"},{secretState:"invalid"},{checkedAt:0},
+                       {checkedAt:1.5},{connected:true},{sent:true},{chatTag:"oc_private"},{chatTag:null},
+                       {chatState:"missing"},{chatState:"other"},{schema:"untrusted"}]) {
+  await refuse(()=>localCheck(changes));
+}
+await refuse(()=>readFeishuCheck(new File([JSON.stringify(config)+" ".repeat(1024)],"check.json")));
+await refuse(()=>readFeishuCheck(new File([JSON.stringify(config)],"check.log")));
+await refuse(()=>readFeishuCheck(new File([JSON.stringify(config).replace("{",'{\"sent\":true,')],"check.json")));
+await refuse(()=>readIntake(new File([JSON.stringify(config)],"check.json")));
 const bot={kind:"question",text:"退货记录在哪里？",messageId:"om_qa",chatId:"oc_qa",chatType:"group",senderOpenId:"ou_qa"};
 const sdk={msg_type:"text",message_id:bot.messageId,chat_id:bot.chatId,text:"@_user_1 "+bot.text,sender_type:"user"};
 const feishu=await parseIntake([bot,sdk]);

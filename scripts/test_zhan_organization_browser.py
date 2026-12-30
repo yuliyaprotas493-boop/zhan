@@ -50,6 +50,7 @@ CASES = {
     "approvalbreakdown": "超过可见 48 行的按线路与状态核对，原插件拒绝回执与重启",
     "freshprobe": "五段保鲜核对、导出和重新选入",
     "localusage": "原生办理与审查用量逐笔核对后手选导入",
+    "crewresults": "从旧 CrewVela 原生对话与回执按问题和成员核对实际回答、拒绝或缺件",
     "localcrew": "原 CrewVela 客户端进程的真实本机请求、拒绝、回复和逐字节核对",
     "localacp": "四种真实本机 OpenCode 结果、限额拒绝及原文匹配",
     "autohandoff": "一次明确委托后由服务依次转交及回传，离开页面与重启后核实两份证据",
@@ -111,6 +112,7 @@ def options():
     parser.add_argument("--acp-reports",nargs=4,type=Path)
     parser.add_argument("--alternate-engine", type=Path)
     parser.add_argument("--retain-test-home",type=Path,help="仅 ownerlearn 可指定全新私有测试目录，供独立复核本次合成用户原账。")
+    parser.add_argument("--crew-results",type=Path,nargs="+",help="仅 crewresults 需要两份或三份本次隔离试验的原始目录")
     parser.add_argument("--legacy-source", type=Path,help="仅用本次测试自建的脱敏旧版投影目录")
     parser.add_argument("--orca-evidence-sha256")
     parser.add_argument("--intake-fixture",type=Path,help="含本轮自建外部工单和飞书副本")
@@ -119,6 +121,8 @@ def options():
     args = parser.parse_args()
     if args.retain_test_home and (args.case!="ownerlearn" or not args.retain_test_home.is_absolute()):
         parser.error("仅 ownerlearn 可指定本机绝对路径，用于保留全新测试目录。")
+    if (args.case=="crewresults")!=bool(args.crew_results) or (args.crew_results and len(args.crew_results) not in (2,3)):
+        parser.error("仅 crewresults 需要两或三份本机原始目录。")
     if (args.case=="localcrew")!=bool(args.crew_reports):
         parser.error("仅 localcrew 需要两份本机报告。")
     if (args.case=="localacp")!=bool(args.acp_reports):
@@ -224,7 +228,7 @@ class Controls:
             self.allowed.update(("dialogue/handoffs","dialogue/routines"))
         if case in ("ownerwork","ownerlearn"):
             self.allowed.update(("dialogue/goals","dialogue/jobs","dialogue/board"))
-        if case in ("localacp","localcrew"):
+        if case in ("localacp","localcrew","crewresults"):
             self.allowed.update(("dialogue/snapshots","dialogue/device","dialogue/jobs","dialogue/board"))
         if case in ("roundtrip","autohandoff"):
             self.allowed.update(("dialogue/handoffs","dialogue/jobs"))
@@ -392,6 +396,7 @@ def run_case(browser, args, home, env, row, case, *, native=False):
             ui.app=args.app
             ui.acp_reports=args.acp_reports
             ui.crew_reports=args.crew_reports
+            ui.crew_results=args.crew_results
             ui.intake=args.intake_fixture
             ui.export=args.legacy_source
             ui.start(url)
@@ -426,6 +431,7 @@ def exercise(args, result):
     from zhan_organization_cases_approval_breakdown import approvalbreakdown
     from zhan_organization_cases_usage import localusage
     from zhan_organization_cases_freshprobe import freshprobe
+    from zhan_organization_cases_crew_results import crewresults
     from zhan_organization_cases_acp import localacp, localcrew
     from zhan_organization_cases_roundtrip import roundtrip
     from zhan_organization_cases_autohandoff import autohandoff
@@ -444,7 +450,7 @@ def exercise(args, result):
         inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, samewords, grantgap)
     from zhan_organization_cases_links import carry, pair, web, intake
 
-    case = {f.__name__: f for f in (freshprobe, localusage, autohandoff, ownerwork, ownerlearn, approvalbreakdown, localcrew, localacp, roundtrip, reviewrepair, queue, reviewfile, intakeflow, modelroute, ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
+    case = {f.__name__: f for f in (freshprobe, localusage, autohandoff, ownerwork, ownerlearn, approvalbreakdown, crewresults, localcrew, localacp, roundtrip, reviewrepair, queue, reviewfile, intakeflow, modelroute, ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
                                   branches, pending, board, receipts, feedback, journey, departments, quoting, teamwork, todos)}[args.case]
     args.app = args.app.resolve(strict=True)
     assert args.app.name == "start.py" and args.app.is_file()

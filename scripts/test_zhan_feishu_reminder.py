@@ -76,6 +76,55 @@ class TestReminder(unittest.TestCase):
         for value in [*CONFIG.values(), TOKEN, MESSAGE_ID, "private-text", str(self.root)]:
             self.assertNotIn(value, text)
 
+    def self_check(self,*args,code=0):
+        output=io.StringIO()
+        with contextlib.redirect_stdout(output),contextlib.redirect_stderr(output):
+            result=adapter.main(["--check-config",*map(str,args)])
+        self.assertEqual(result,code)
+        self.no_leaks(output.getvalue())
+        self.https.assert_not_called()
+        return json.loads(output.getvalue())
+
+    def test_check_configuration_does_not_need_a_reminder_or_send(self):
+        with patch.object(adapter,"read_reminder",side_effect=AssertionError("未选择提醒")), \
+             patch.object(adapter,"local_status",side_effect=AssertionError("不应读记录")), \
+             patch.object(adapter,"send",side_effect=AssertionError("不应发送")):
+            complete=self.self_check()
+            self.assertEqual(complete,dict(schema="zhan.feishu-config-check/v1",checkedAt=NOW,
+                connected=False,sent=False,appState="present",secretState="present",chatState="present",chatTag=TAG))
+            with patch.dict(os.environ,{},clear=True):
+                self.assertEqual(self.self_check(),dict(complete,appState="missing",secretState="missing",
+                                                       chatState="missing",chatTag=None))
+            with patch.dict(os.environ,dict(FEISHU_CHAT_ID="ou_person",FEISHU_APP_ID="invalid",
+                                            FEISHU_APP_SECRET="  ")):
+                self.assertEqual(self.self_check(),dict(complete,appState="invalid",secretState="missing",
+                                                       chatState="invalid",chatTag=None))
+        self.assertFalse(list(self.state.iterdir()))
+
+    def test_check_configuration_incompatible_actions(self):
+        with patch.object(adapter,"configuration",side_effect=AssertionError("参数错误不应取配置")):
+            for options in (self.args, self.send, ["--send-once"], ["--status"], ["--expect-chat-tag",TAG],
+                            ["--state",self.state], ["--reminder",self.file]):
+                self.assertEqual(self.self_check(*options,code=2)["status"],"invalid")
+            self.assertEqual(self.call("--report",str(self.state/"extra.json"))["status"],"invalid")
+        self.assertFalse(list(self.state.iterdir()))
+
+    def test_check_configuration_explicit_export_is_private_and_never_overwritten(self):
+        path=self.state/"check.json"
+        first=self.self_check("--report",path)
+        before=path.read_bytes()
+        self.assertEqual(json.loads(before),first)
+        self.assertEqual(stat.S_IMODE(path.stat().st_mode),0o600)
+        self.assertEqual(self.self_check("--report",path,code=2)["status"],"invalid")
+        self.assertEqual(path.read_bytes(),before)
+        alias=self.root/"alias"
+        alias.symlink_to(self.state)
+        for target in (alias/"target.json",self.state/"wrong",Path("relative.json")):
+            self.assertEqual(self.self_check("--report",target,code=2)["status"],"invalid")
+        self.state.chmod(0o755)
+        self.assertEqual(self.self_check("--report",self.state/"other.json",code=2)["status"],"invalid")
+        self.assertEqual(list(self.state.iterdir()),[path])
+
     def test_offline_and_unbound(self):
         self.assertEqual(self.call(code=0)["chatTag"], TAG)
         self.assertEqual(self.call("--expect-chat-tag", TAG, code=0)["status"], "offline")
@@ -85,6 +134,10 @@ class TestReminder(unittest.TestCase):
                 self.assertEqual(self.call(*self.send)["status"], "unbound")
         with patch.dict(os.environ, {"FEISHU_CHAT_ID": "ou_not_a_chat"}):
             self.assertEqual(self.call(*self.send)["status"], "unbound")
+        with patch.dict(os.environ, {"FEISHU_APP_ID": "not_an_application_id"}):
+            self.assertEqual(self.self_check()["appState"],"invalid")
+            self.assertEqual(self.call(code=0)["status"],"unbound")
+            self.assertEqual(self.call(*self.send)["status"],"unbound")
         for tail in [[], ["--expect-chat-tag", "0" * 12], ["--expect-chat-tag", TAG[:11]]]:
             self.assertEqual(self.call("--send-once", *tail)["status"], "mismatch")
         self.https.assert_not_called()

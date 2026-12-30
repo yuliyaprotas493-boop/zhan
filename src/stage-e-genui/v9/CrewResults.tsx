@@ -1,0 +1,98 @@
+import {useEffect,useMemo,useRef,useState} from "react";
+import {addCrewFiles,crewCounts,crewQuestion,crewQuestions,type CrewEntry,type CrewSelection} from "./crew_results.ts";
+
+function Entries({rows}:{rows:CrewEntry[]}) {
+  const [member,choose]=useState("");
+  const [limit,more]=useState(10);
+  const {members,answered,replies,failed,missing,uncertain}=crewCounts(rows);
+  const filtered=member ? rows.filter(r=>r.member===member) : rows;
+  return <>
+    <p>同一提问有 {members.length} 个成员，{answered} 个成员有回复。</p>
+    <p>有回复 {replies} 条 · 未回复 {failed} 条 · 缺原件 {missing} 条 · 待核对 {uncertain} 条</p>
+    {members.length>1 && <select className="org-field" aria-label="按 CrewVela 成员筛选" value={member}
+      onChange={event=>{choose(event.target.value);more(10);}}>
+      <option value="">全部成员</option>
+      {members.map(name=><option key={name}>{name}</option>)}
+    </select>}
+    <ul>{filtered.slice(0,limit).map(row=><li key={row.key}>
+      <div><bdi>{row.member}</bdi><span>{row.status}</span></div>
+      <p>{row.method}{row.local?" · 本机模型":""}{row.status==="未回复" && !row.sent?" · 未发出":""}
+        {" · "}{new Date(row.at).toLocaleString("zh-CN",{hour12:false})}</p>
+      {row.answer && <p>回复 SHA-256　<code>{row.answer}</code></p>}
+    </li>)}</ul>
+    {filtered.length>limit && <button type="button" className="org-link" onClick={()=>more(limit+20)}>查看更多记录</button>}
+  </>;
+}
+
+export function CrewResults() {
+  const [selection,set]=useState<CrewSelection>();
+  const [chosen,select]=useState("");
+  const [busy,wait]=useState(false);
+  const [note,tell]=useState("");
+  const input=useRef<HTMLInputElement>(null),original=useRef<HTMLInputElement>(null);
+  const seq=useRef(0);
+  const data=useMemo(()=>selection && crewQuestions(selection),[selection]);
+  const questions=Array.from(data?.questions.keys()??[]);
+  const current=chosen || questions[0];
+  const entries=data?.questions.get(current);
+  function clear() {
+    seq.current++;
+    set(undefined);select("");tell("");wait(false);
+  }
+  useEffect(()=>()=>{seq.current++;},[]);
+  async function read(files:File[],question=false) {
+    if (!files.length || busy) return;
+    const id=++seq.current;
+    tell("");wait(true);
+    try {
+      if (question) {
+        const hash=await crewQuestion(files[0]);
+        if (id!==seq.current) return;
+        select(hash);
+        tell(questions.includes(hash)?"提问原件摘要一致。":"没有与该原件一致的提问，请核对空格和换行。");
+      } else {
+        const next=await addCrewFiles(selection,files,()=>id===seq.current);
+        if (id!==seq.current) return;
+        set(next);
+        select("");
+      }
+    } catch {
+      if (id!==seq.current) return;
+      if (!question) set(undefined);
+      select(question?"unknown":"");
+      tell(question?"无法核对，请选择 4 MiB 内的非空原件。":"本次记录已清除。请检查原文件名、内容格式与大小。");
+    } finally {if (id===seq.current) wait(false);}
+  }
+  return <details className="cd-connections" onToggle={event=>{
+    if (event.target===event.currentTarget && !event.currentTarget.open) clear();
+  }}>
+    <summary>CrewVela 原件核对{selection && <span>{questions.length} 个提问</span>}</summary>
+    <p>选择 messages.jsonl 和 results 里的对应 JSON 文件，可分批加入。最多 1,024 条，合计 4 MiB。</p>
+    <p>只在此页核对单问和群答，不上传正文，不计费。收起即清除。</p>
+    <input hidden multiple ref={input} type="file" accept=".jsonl,.json" aria-label="选择会话日志或结果文件"
+      onChange={event=>{const files=Array.from(event.currentTarget.files??[]);event.currentTarget.value="";void read(files);}}/>
+    <input hidden ref={original} type="file" accept=".txt" aria-label="选择提问文本"
+      onChange={event=>{const files=Array.from(event.currentTarget.files??[]);event.currentTarget.value="";void read(files,true);}}/>
+    <button type="button" className="org-link" disabled={busy} onClick={()=>input.current?.click()}>
+      {selection?"继续加入原件":"选择会话原件"}
+    </button>
+    {(selection || busy) && <button type="button" className="org-link" onClick={clear}>清除本次核对</button>}
+    {(busy || note) && <p role="status">{busy?"正在核对原件…":note}</p>}
+    {!busy && selection && data && <>
+      {!!selection.duplicate && <p>已忽略 {selection.duplicate} 条重复记录。</p>}
+      {!!selection.excluded && <p>已略过 {selection.excluded} 条其他类型记录。</p>}
+      {!!data.conflicts && <p role="alert">{data.conflicts} 个记录号对应不同内容，已从核对结果中排除。</p>}
+      {!!questions.length && <>
+        <p>仅认日志和结果文件一致的回复。同文不代表同一次群答，也无法据此核实签名或当前线路。</p>
+        {(questions.length>1 || !entries) && <select className="org-field" aria-label="按提问摘要筛选" value={entries?current:""}
+          onChange={event=>{select(event.target.value);tell("");}}>
+          {!entries && <option value="" disabled>选择提问</option>}
+          {questions.map((hash,i)=><option key={hash} value={hash}>提问 {i+1} · {hash.slice(0,12)}</option>)}
+        </select>}
+        {entries && <p>提问 SHA-256　<code>{current}</code></p>}
+        <button type="button" className="org-link" onClick={()=>original.current?.click()}>用提问原文定位</button>
+        {entries && <Entries key={current+selection.bytes} rows={entries}/>}
+      </>}
+    </>}
+  </details>;
+}

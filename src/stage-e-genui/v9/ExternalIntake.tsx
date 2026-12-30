@@ -1,11 +1,85 @@
 import {useLayoutEffect, useRef, useState} from "react";
 import {available, titleOf} from "./conversationClient";
-import {checkBoard, draftBlock, intakeToken, IntakeError, readIntake, todoText, type IntakeRow} from "./externalIntake";
+import {checkBoard, draftBlock, feishuCheckHint, feishuStates, intakeToken, IntakeError,
+  readFeishuCheck, readIntake, todoText, type FeishuCheck, type IntakeRow} from "./externalIntake";
 import type {MuseV9Model} from "./shellModel";
 import "./styles/external-intake.css";
 
 type Props={m:MuseV9Model};
 const empty={group:"",actor:"",text:""};
+
+function FeishuCheckResult({check:c}:{check:FeishuCheck}) {
+  const [now,update]=useState(()=>Date.now());
+  const [tag,edit]=useState("");
+  const [invalid,reject]=useState(false);
+  useLayoutEffect(()=>{
+    const delay=c.checkedAt*1000+300001-Date.now();
+    if (delay<=0 || delay>300001) return;
+    const timer=setTimeout(()=>update(Date.now()),delay);
+    return ()=>clearTimeout(timer);
+  },[c]);
+  return <section aria-label="飞书自查结果">
+    <p>自查于 {when(c.checkedAt*1000)}。{feishuCheckHint(c,now)}</p>
+    <p>应用编号 {feishuStates[c.appState]} · 应用密钥 {feishuStates[c.secretState]} · 群编号 {feishuStates[c.chatState]}</p>
+    {c.chatTag && <>
+      <label>从可信来源另行取得的群标签
+        <input type="text" autoComplete="off" spellCheck={false} value={tag}
+          placeholder="只填 12 位标签，不填群编号" onChange={e=>{
+            const next=e.currentTarget.value.trim();
+            const ok=/^[a-f0-9]{0,12}$/.test(next);
+            edit(ok?next:"");reject(!ok);
+          }}/>
+      </label>
+      <p role="status">{invalid ? "请只填 12 位小写十六进制标签。" : tag.length!==12 ?
+        "请向群管理员独立核实。标签为群编号 UTF-8 字节的 SHA-256 前 12 位小写十六进制。" :
+        tag===c.chatTag ? "群标签与这份自查一致，仍须核实实际群和授权。" : "群标签不一致，请先核对目标群。"}</p>
+    </>}
+    <p>此文件没有签名，仅反映导出时的配置。自查不绑定企业、不授予权限、不发送消息。</p>
+  </section>;
+}
+
+function FeishuSetup() {
+  const input=useRef<HTMLInputElement>(null);
+  const ticket=useRef(0);
+  const [check,show]=useState<FeishuCheck>();
+  const [failed,fail]=useState(false);
+  useLayoutEffect(()=>()=>{ticket.current++;},[]);
+  function clear() {
+    ticket.current++;show(undefined);fail(false);
+  }
+  async function load(file:File) {
+    clear();
+    const id=ticket.current;
+    try {
+      const result=await readFeishuCheck(file);
+      if (id===ticket.current) show(result);
+    } catch {
+      if (id===ticket.current) fail(true);
+    }
+  }
+  return <details className="ei-export" onToggle={e=>{
+    if (e.target===e.currentTarget && !e.currentTarget.open) clear();
+  }}>
+    <summary>飞书配置自查</summary>
+    <p>无需先有审批。用随包工具在本机检查提醒配置，工作台只读取你选入的脱敏结果。</p>
+    <details>
+      <summary>如何生成自查文件</summary>
+      <p>请由企业管理员确认自建应用已启用机器人并已加入目标群。通过安全保管向本机工具注入 FEISHU_APP_ID、FEISHU_APP_SECRET 和 FEISHU_CHAT_ID。</p>
+      <p>在安装包目录运行下方命令，替换成本人独用目录中的新文件路径。只检查编号格式和密钥是否已注入，不会联网或覆盖文件。</p>
+      <pre><code>python3 -IB tools/zhan_feishu_reminder.py --check-config --report /个人目录/feishu-check.json</code></pre>
+    </details>
+    <div className="ei-actions">
+      <input ref={input} hidden type="file" accept=".json" onChange={e=>{
+        const file=e.currentTarget.files?.[0];e.currentTarget.value="";
+        if (file) void load(file);
+      }}/>
+      <button type="button" onClick={()=>input.current?.click()}>选入自查文件</button>
+      {(check || failed) && <button type="button" onClick={clear}>清除自查结果</button>}
+    </div>
+    {failed && <p role="alert">无法读取自查文件。只选随包工具导出的自查结果，请勿选择配置或密钥。</p>}
+    {check && <FeishuCheckResult key={ticket.current} check={check}/>}
+  </details>;
+}
 
 function FeishuDraft({m}:Props) {
   const o=m.org, saved=o.feishuDraft;
@@ -123,6 +197,7 @@ function Preview({row,m}:{row:IntakeRow}&Props) {
 
 export function ExternalIntake({m}:Props) {
   const input=useRef<HTMLInputElement>(null);
+  const [open,expand]=useState(false);
   const ticket=useRef(0);
   const [busy,wait]=useState(false);
   const [page,show]=useState<Awaited<ReturnType<typeof readIntake>>>();
@@ -144,7 +219,9 @@ export function ExternalIntake({m}:Props) {
   }
   if (!m.personalSpace || !m.org.enabled) return null;
   return <details className="external-intake" onToggle={e=>{
-    if (e.target===e.currentTarget && !e.currentTarget.open) clear();
+    if (e.target!==e.currentTarget) return;
+    expand(e.currentTarget.open);
+    if (!e.currentTarget.open) clear();
   }}>
     <summary>外部工单与飞书</summary>
     <p>选择获准查看的 GitHub 工单摘要或飞书文字消息。可同时选入工单收件页和旧版处理记录。仅在本机预览，未核验外部身份。</p>
@@ -163,6 +240,7 @@ export function ExternalIntake({m}:Props) {
       </select>}
       <Preview key={page.rows[index].key} row={page.rows[index]} m={m}/>
     </>}
+    {open && <FeishuSetup/>}
     <FeishuDraft m={m}/>
     <details><summary>接入与副本说明</summary>
       <p>每批最多 5 份，每份最多 100 条，合计不超过 512 KB。飞书和 GitHub 请分批选择。关闭本栏会清除预览。</p>

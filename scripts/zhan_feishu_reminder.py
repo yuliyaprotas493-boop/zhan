@@ -4,6 +4,10 @@
 仍须本人确认来源、事项仍待处理、允许外发和目标群。
 
 用安全保管注入 FEISHU_APP_ID、FEISHU_APP_SECRET 和 FEISHU_CHAT_ID。
+没有待办也可先查这三个变量是否已注入、编号格式和目标群标签。只查当前进程，
+不查历史、不联网、不验证凭据。可选 --report 在私有目录新建供工作台查看的 JSON。
+  python3 -IB zhan_feishu_reminder.py --check-config
+  python3 -IB zhan_feishu_reminder.py --check-config --report /个人目录/feishu-check.json
 先一次性 mkdir -m 700 "$HOME/.zhan-feishu"，始终复用此目录，勿清空或更换。
 只读核对本机占位和接口确认记录，无需飞书配置，文件过期后也可查询。
   python3 -IB zhan_feishu_reminder.py --status --reminder FILE --state "$HOME/.zhan-feishu"
@@ -126,6 +130,49 @@ def report(status, message, code=2, **fields):
     return code
 
 
+def configuration():
+    return tuple(os.environ.get("FEISHU_" + key, "") for key in ("APP_ID", "APP_SECRET", "CHAT_ID"))
+
+
+def target_tag(chat):
+    return hashlib.sha256(chat.encode()).hexdigest()[:12]
+
+
+def configuration_states(app, secret, chat):
+    def state(value, pattern):
+        if not value.strip():
+            return "missing"
+        return "present" if re.fullmatch(pattern, value) else "invalid"
+    return dict(appState=state(app, r"cli_[a-zA-Z0-9_-]{1,128}"),
+                secretState="present" if secret.strip() else "missing",
+                chatState=state(chat, r"oc_[a-zA-Z0-9_-]{1,128}"))
+
+
+def config_check(output):
+    """A one-off projection. It never opens a reminder, journal or connection."""
+    app, secret, chat = configuration()
+    states = configuration_states(app, secret, chat)
+    doc = dict(schema="zhan.feishu-config-check/v1", checkedAt=int(time.time()), connected=False, sent=False,
+               chatTag=target_tag(chat) if states["chatState"] == "present" else None, **states)
+    text = json.dumps(doc, separators=(",", ":"))
+    if output is not None:
+        if not output.is_absolute() or output.suffix != ".json" or output.parent.resolve(strict=True) != output.parent:
+            raise ValueError
+        directory = os.open(output.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            info = os.fstat(directory)
+            if (info.st_uid != os.geteuid() or stat.S_IMODE(info.st_mode) != 0o700 or
+                    not os.path.samestat(info, output.parent.lstat())):
+                raise ValueError
+            fd = os.open(output.name, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600, dir_fd=directory)
+            with os.fdopen(fd, "w", encoding="ascii") as stream:
+                stream.write(text + "\n")
+        finally:
+            os.close(directory)
+    print(text)
+    return 0
+
+
 def local_status(directory, name, kind):
     """Only interpret the helper's complete private two-line journal.
     Never use this projection to authorize a send or to clear a reservation."""
@@ -180,12 +227,11 @@ def run(args, directory):
         pass
     else:
         return report("reserved", "此项已有发送记录，未重发。请人工核对。")
-    app_id, secret, chat = (os.environ.get("FEISHU_" + key, "")
-                            for key in ("APP_ID", "APP_SECRET", "CHAT_ID"))
-    ready = (app_id.strip() and secret.strip() and re.fullmatch(r"oc_[a-zA-Z0-9_-]{1,128}", chat))
+    app_id, secret, chat = configuration()
+    ready = all(value == "present" for value in configuration_states(app_id, secret, chat).values())
     if not ready:
-        return report("unbound", "飞书未绑定或群配置无效，未发送。", 2 if args.send_once else 0)
-    tag = hashlib.sha256(chat.encode()).hexdigest()[:12]
+        return report("unbound", "飞书配置未齐或编号格式无效，未发送。", 2 if args.send_once else 0)
+    tag = target_tag(chat)
     if not args.send_once:
         return report("offline", "配置齐全，未联网核验，未发送。", 0, chatTag=tag, kind=item["kind"])
     if args.expect_chat_tag != tag:
@@ -214,12 +260,26 @@ def run(args, directory):
 def main(argv=None):
     parser = Parser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
                     allow_abbrev=False)
-    parser.add_argument("--reminder", required=True, metavar="FILE")
-    parser.add_argument("--state", required=True, metavar="OWNER_DIR", type=Path)
+    parser.add_argument("--check-config", action="store_true", help="仅核对本次注入的配置，不联网，不发送")
+    parser.add_argument("--report", type=Path, help="供 --check-config 新建自查 JSON，须绝对路径")
+    parser.add_argument("--reminder", metavar="FILE")
+    parser.add_argument("--state", metavar="OWNER_DIR", type=Path)
     parser.add_argument("--status", action="store_true", help="仅查本机记录，不读飞书配置、联网或补发")
     parser.add_argument("--send-once", action="store_true")
     parser.add_argument("--expect-chat-tag")
     args = parser.parse_args(argv)
+    if args.check_config:
+        if (args.status or args.send_once or args.expect_chat_tag is not None or
+                args.reminder is not None or args.state is not None):
+            return report("invalid", "自查不能附带提醒、记录或发送参数。")
+        try:
+            return config_check(args.report)
+        except FileExistsError:
+            return report("invalid", "自查文件已存在，请换用新文件名。没有覆盖原件。")
+        except (ValueError, OSError, RuntimeError):
+            return report("invalid", "请核对本人私有目录权限和新建 JSON 文件的绝对路径。")
+    if args.report is not None or args.reminder is None or args.state is None:
+        return report("invalid", "请指定提醒文件与本人私有目录。--report 仅供自查使用。")
     if args.status and (args.send_once or args.expect_chat_tag is not None):
         return report("invalid", "只读查询不能附带发送参数。")
     try:

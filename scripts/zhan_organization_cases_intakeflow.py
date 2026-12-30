@@ -144,6 +144,93 @@ print(json.dumps(feishu_bridge.parse_incoming_event(event)))
     write(folder/"messages.jsonl", b"\n".join(lines[1:])+b"\n")
 
 
+def feishu_check(ui, folder, area):
+    """Run the installed helper under a standalone synthetic environment, never the user's shell."""
+    check_root=folder/("preflight-"+ui.row["phase"])
+    check_root.mkdir(mode=0o700)
+    env=dict(PATH=os.defpath, LANG="C.UTF-8", HOME=str(check_root), TMPDIR=str(check_root))
+    synthetic=dict(FEISHU_APP_ID="cli_only_local_checks", FEISHU_APP_SECRET="offline-placeholder-for-selfcheck",
+                   FEISHU_CHAT_ID="oc_private_test_group_01")
+    known=sha256(synthetic["FEISHU_CHAT_ID"].encode()).hexdigest()[:12]
+    def create(name, values):
+        target=check_root/(name+".json")
+        result=subprocess.run([sys.executable, "-IB", ui.app.parent/"tools/zhan_feishu_reminder.py",
+            "--check-config", "--report", target], env=dict(env, **values), cwd=check_root,
+            capture_output=True, timeout=10)
+        assert result.returncode==0 and not result.stderr and target.stat().st_mode & 0o777 == 0o600
+        assert result.stdout==target.read_bytes()
+        assert all(value.encode() not in result.stdout for value in synthetic.values())
+        data=json.loads(result.stdout)
+        assert data["connected"] is False and data["sent"] is False
+        return data
+    assert create("missing", {})["secretState"]=="missing"
+    assert create("invalid", dict(synthetic,FEISHU_CHAT_ID="ou_private_person"))["chatState"]=="invalid"
+    good=create("complete", synthetic)
+    assert good["chatTag"]==known
+    write(check_root/"older.json",dict(good,checkedAt=good["checkedAt"]-400))
+    write(check_root/"tampered.json",dict(good,sent=True,other="never-share-private"))
+    p=ui.p
+    exposed=[]
+    def inspect(request):
+        if request.method=="POST" and any(marker in (request.post_data or "") for marker in
+            [*synthetic.values(),known,"never-share-private","zhan.feishu-config-check/v1"]):
+            exposed.append(True)
+    p.on("request",inspect)
+    try:
+        summary=area.get_by_text("飞书配置自查", exact=True)
+        summary.click()
+        guide=area.get_by_text("如何生成自查文件", exact=True)
+        guide.click()
+        expect(area).to_contain_text("--check-config --report")
+        guide.click()
+        result=area.get_by_role("region",name="飞书自查结果")
+        expect(result).to_have_count(0)
+        def choose(name):
+            with p.expect_file_chooser() as picked:
+                ui.tap("选入自查文件",area)
+            picked.value.set_files(check_root/(name+".json"))
+        choose("missing")
+        expect(result).to_contain_text("应用编号 未注入")
+        expect(result).to_contain_text("应用密钥 未注入")
+        expect(result).to_contain_text("群编号 未注入")
+        if ui.fresh:
+            result.evaluate("el=>el.scrollIntoView({block:'center'})")
+            ui.shot("feishu-missing")
+        choose("invalid")
+        expect(result).to_contain_text("群编号 格式待核对")
+        expect(result.get_by_role("textbox")).to_have_count(0)
+        choose("older")
+        expect(result).to_contain_text("已超过 5 分钟")
+        choose("complete")
+        expect(result).to_contain_text("尚未联网核验凭据或群权限")
+        expect(result).to_contain_text("自查不绑定企业")
+        field=result.get_by_role("textbox")
+        field.fill("000000000000")
+        expect(result).to_contain_text("群标签不一致")
+        field.fill("oc_invalid")
+        expect(field).to_have_value("")
+        field.fill(known)
+        expect(result).to_contain_text("群标签与这份自查一致")
+        result.evaluate("el=>el.scrollIntoView({block:'center'})")
+        ui.shot("feishu-offline")
+        choose("tampered")
+        expect(result).to_have_count(0)
+        expect(area.get_by_role("alert")).to_contain_text("无法读取自查文件")
+        assert all(marker not in area.inner_text() for marker in [*synthetic.values(),"never-share-private"])
+        choose("complete")
+        expect(field).to_have_value("")
+        summary.click()
+        expect(result).to_have_count(0)
+        summary.click()
+        expect(result).to_have_count(0)
+        summary.click()
+        assert not exposed
+        ui.row["feishuPreflight"]=dict(masked=True,missing=True,invalid=True,outdated=True,
+                                       compared=True,connected=False,sent=False)
+    finally:
+        p.remove_listener("request",inspect)
+
+
 def intakeflow(ui):
     folder=ui.home/"offline-receipts"
     p=ui.p
@@ -194,6 +281,7 @@ def intakeflow(ui):
             expect(preview).to_contain_text("已有此待办",timeout=20000)
 
     open_panel()
+    feishu_check(ui,folder,area)
     if ui.fresh:
         select("received.json","closed.json","opened.json")
         expect(preview).to_contain_text("工单已关闭")
