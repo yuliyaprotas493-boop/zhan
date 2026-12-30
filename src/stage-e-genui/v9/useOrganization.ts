@@ -47,7 +47,8 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
   useEffect(()=>{ if (!panel) locateTodo(undefined); },[panel]);
   const openTodos = (actor="") => {setTodoPerson(actor);setPanel("overview");};
   const [query, setQuery] = useState("");
-  const [directory, setDirectory] = useState<Directory|null>();
+  const [roster, setRoster] = useState<{source:MembersClient;data:Directory|null}>();
+  const directory=roster && roster.source===client ? roster.data : undefined;
   const [summary, setSummary] = useState<Summary>();
   const [attention,setAttention] = useState<{
     context:number; incidents:number; channels:number; approvals?:number|null; linked:boolean; partial:boolean;
@@ -281,10 +282,22 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
     return () => { epoch.current++; seq.current++; };
   },[api]);
   useEffect(() => {
-    let alive = true;
-    if (client) void client.directory().catch(() => null).then(d => { if (alive) setDirectory(d); });
-    else setDirectory(undefined);
-    return () => { alive = false; };
+    if (!client) {setRoster(undefined);return;}
+    // An offline send refreshes the journal. Do not turn every known recipient
+    // into “成员” while offline. Never carry the directory to another client.
+    let revision=0;
+    const read=()=>{
+      if (!navigator.onLine) return;
+      const mine=++revision;
+      void client.directory().then(data=>{
+        if (mine===revision) setRoster({source:client,data});
+      }).catch(()=>{
+        if (mine===revision && navigator.onLine) setRoster({source:client,data:null});
+      });
+    };
+    read();
+    window.addEventListener("online",read);
+    return () => { revision++;window.removeEventListener("online",read); };
   }, [client, refresh]);
   useEffect(() => {
     if (!api) return;

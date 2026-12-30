@@ -941,7 +941,13 @@ def delegate(ui):
     def member_proof(*,approve=False):
         ui.tap("对话")
         ui.leave()
-        ui.tap("BOT")
+        # Entering from the task queue returns to Tasks on a narrow screen.
+        if ui.width<880 and not ui.btn("BOT").is_visible():
+            ui.tap("菜单与对话")
+            ui.p.get_by_label("搜索工作台").fill("BOT 与当前回复")
+            ui.p.locator(".drawer-results").get_by_text("BOT 与当前回复",exact=True).first.click()
+        else:
+            ui.tap("BOT")
         ui.p.get_by_role("button",name=re.compile("^Muse.*的档案$")).first.click()
         profile=ui.p.get_by_role("region",name="成员档案")
         feed=profile.locator(".room-handoffs")
