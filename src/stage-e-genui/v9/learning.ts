@@ -83,6 +83,27 @@ export function reuseEvidence(view: WorkbenchView) {
   return e;
 }
 
+export function followupRequest(view:WorkbenchView) {
+  const approved=reuseEvidence(view);
+  if (!canCompare(view) || approved?.signer!=="text" || approved.verdict!=="confirmed" ||
+      reuseChoice(view)?.status!=="enabled") return;
+  return {capsuleSha256:view.capsuleIntegrity,revision:approved.revision};
+}
+
+export function followupResult(view:WorkbenchView, response:unknown) {
+  const expected=followupRequest(view);
+  if (!expected || !response || typeof response!=="object" || Array.isArray(response)) return;
+  const v=response as Record<string,unknown>;
+  if (v.version!==1 || v.goalId!==view.id || v.capsuleSha256!==expected.capsuleSha256 || v.revision!==expected.revision ||
+      Object.keys(v).length!==9 || ![v.sampled,v.complete,v.partial,v.none,v.unavailable].every(
+        n=>typeof n==="number" && Number.isSafeInteger(n) && n>=0 && n<=5)) return;
+  const {sampled,complete,partial,none,unavailable}=v as Record<string,number>;
+  if (sampled!==complete+partial+none+unavailable) return;
+  return sampled===0 ? "暂时没有锁定这版记录并已签收的后续工单。" :
+    `最近 ${sampled} 单中，有 ${complete} 单改到了整组文件，${partial} 单改到其中一部分，${none} 单没有重合。`+
+    (unavailable?`另有 ${unavailable} 单的改件无法核对，已包含在以上 ${sampled} 单中。`:"");
+}
+
 export function reuseSummary(view:WorkbenchView) {
   const choice=reuseChoice(view);
   if (!choice) return "";

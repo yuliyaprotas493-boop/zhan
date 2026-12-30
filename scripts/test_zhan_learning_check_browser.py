@@ -41,7 +41,7 @@ class LearningPage(FixturePage):
     def guard(self, route):
         request = route.request
         path = urlsplit(request.url).path
-        if request.method == "POST" and path.endswith(("/accept", "/learning", "/learning-check")):
+        if request.method == "POST" and path.endswith(("/accept", "/learning", "/learning-check", "/learning-followup")):
             if path != self.expected or not self.payload or request.post_data_json != self.payload:
                 self.failures.append("unexpected owner request")
                 return route.abort()
@@ -242,6 +242,36 @@ def check(w, order, root, *, stopped=False):
     return dict(response=result, displayed=message)
 
 
+def after(w, order, root, revision, *, empty=False):
+    p = w.page
+    label = "后续工单还会一起改这些文件吗？"
+    details = section(p).locator("details").filter(has_text=label)
+    details.get_by_text(label, exact=True).click()
+    expect(details).to_contain_text("只统计文件重合")
+    assert w.expected is w.payload is None
+    w.payload = dict(capsuleSha256=order["capsule"], revision=revision)
+    response = w.send(f"workspaces/{order['goal']}/learning-followup", "复核后续工单")
+    assert response.status == 200 and w.payload is None, response.status
+    expected = dict(version=1, goalId=order["goal"], capsuleSha256=order["capsule"], revision=revision,
+                    sampled=int(not empty), complete=0, partial=int(not empty), none=0, unavailable=0)
+    result = response.json()
+    assert json.dumps(result, sort_keys=True) == json.dumps(expected, sort_keys=True)
+    status = details.get_by_role("status")
+    message = ("暂时没有锁定这版记录并已签收的后续工单。" if empty else
+               "最近 1 单中，有 0 单改到了整组文件，1 单改到其中一部分，0 单没有重合。")
+    expect(status).to_have_text(message, timeout=60000)
+    tag = "before" if empty else "later"
+    for width in (1280,390):
+        p.set_viewport_size(dict(width=width,height=844))
+        details.evaluate("d=>d.scrollIntoView({block:'center',behavior:'instant'})")
+        expect(status).to_be_in_viewport(ratio=1)
+        assert details.evaluate("d=>d.scrollWidth<=d.clientWidth && document.documentElement.scrollWidth<=innerWidth")
+        p.screenshot(path=root/f"{tag}-{width}.png", animations="disabled")
+    p.set_viewport_size(dict(width=1280,height=844))
+    print(message, flush=True)
+    return dict(response=result,displayed=message)
+
+
 def scenario(root, app, home, browser, cli, versions, row):
     assert home.resolve().parent == Path("/tmp") and home.name.startswith(PREFIX)
     assert not home.is_symlink() and not (home / ".local/share/zhan").exists()
@@ -266,6 +296,7 @@ def scenario(root, app, home, browser, cli, versions, row):
         row["reviewReceipt"] = review_receipt(project, view, first)
         inspect_evidence(w, root, receipt=row["reviewReceipt"])
         row["reuseReviewed"] = True
+        row["before"] = after(w, first, root, waiting, empty=True)
         w.reopen()
         receive(w, project, home, cli, view, SECOND, second)
         accept_fixture(w, home, project, SECOND, row)
@@ -273,17 +304,20 @@ def scenario(root, app, home, browser, cli, versions, row):
         row["enabled"] = check(w, second, root)
         w.detail(first["goal"])
         expect(section(w.page)).to_contain_text(ENABLED, timeout=60000)
+        row["later"] = after(w, first, root, waiting)
         decision(w, first, STOP, "stop", "disabled", waiting)
         expect(section(w.page)).to_contain_text(DISABLED, timeout=60000)
         w.detail(first["goal"])
         expect(section(w.page)).to_contain_text(DISABLED, timeout=60000)
         assert row["reviewReceipt"] == review_receipt(project, view, first)
         inspect_evidence(w, root, receipt=row["reviewReceipt"], stopped=True)
+        expect(section(w.page).get_by_text("复核后续工单",exact=True)).to_have_count(0)
         row["retainedAfterStop"] = True
         w.detail(second["goal"])
         row["stopped"] = check(w, second, root, stopped=True)
         delivery = ["goals", "trial-copy", "archive", "proof", "accept"]
-        assert w.posts == ["launch", *delivery, "learning", *delivery, "learning-check", "learning", "learning-check"]
+        assert w.posts == ["launch", *delivery, "learning", "learning-followup", *delivery,
+                           "learning-check", "learning-followup", "learning", "learning-check"]
         row["operations"] = list(w.posts)
     row["end"] = cli("orders", "--data", project)
     assert {g["goal"]: g["stage"] for g in row["end"]["goals"]} == {

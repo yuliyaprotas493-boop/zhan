@@ -1,6 +1,6 @@
 /** Data-only UI contract checks. No service, signed record, model, or action. */
 import type { WorkbenchView } from "./workbenchFacts.ts";
-import { canCompare, describeMethod, reuseChoice, reuseConfirmed, reuseEvidence, reuseRequest, reuseSummary } from "./v9/learning.ts";
+import { canCompare, describeMethod, followupRequest, followupResult, reuseChoice, reuseConfirmed, reuseEvidence, reuseRequest, reuseSummary } from "./v9/learning.ts";
 
 function check(ok: boolean) {
   if (!ok) throw new Error("复用权限或经验显示与记录不符");
@@ -73,6 +73,16 @@ for (const bad of [{version:2},{goalId:"other"},{capsuleSha256:revision},{revisi
 const local = (patch = {}) => ({...withReview("enabled",{files:2,priorGroups:1,signer:"text",...patch}),
   development:{commissioned:true, engineerId:"local-text-editor", reviewerId:"local-text-auditor"}}) as WorkbenchView;
 check(reuseEvidence(local())?.priorGroups === 1);
+check(followupRequest(local())?.revision===revision && !followupRequest(local({requestTag:undefined})));
+const measured={version:1,goalId:"first",revision,capsuleSha256,sampled:5,complete:1,partial:1,none:2,unavailable:1};
+check(followupResult(local(),measured)?.includes("另有 1 单")===true);
+for (const patch of [{sampled:6,none:3},{revision:capsuleSha256},{capsuleSha256:revision},{sampled:4},{goalId:"else"},
+  {complete:-1,partial:3},{none:2.5,partial:0.5},{unavailable:true},{complete:NaN},{extra:""}])
+  check(!followupResult(local(),{...measured,...patch}));
+check(!followupResult({...local(),paused:true},measured));
+const changed=local();
+check(!followupResult({...changed,projectDelivery:{...changed.projectDelivery!,learning:{revision,status:"disabled"}}},measured));
+check(followupResult(local(),{...measured,sampled:0,complete:0,none:0,partial:0,unavailable:0})?.includes("暂时没有")===true);
 const retracted={verdict:"retracted",retractedMs:3000,retractionTag:"5".repeat(12)};
 const history=(extra={},fields={})=>view("blocked",{rehearsal:false,
   learningEvidence:{...confirmed,...retracted,...extra},...fields});

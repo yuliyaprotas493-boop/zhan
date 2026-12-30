@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { WorkbenchView } from "../workbenchFacts";
 import type { MuseV9ShellProps } from "./shellProps";
-import { canCompare, describeMethod, reuseChoice, reuseEvidence, reuseSummary } from "./learning";
+import { canCompare, describeMethod, followupRequest, reuseChoice, reuseEvidence, reuseSummary } from "./learning";
 
 type Props = { view: WorkbenchView; onIntent?: MuseV9ShellProps["onIntent"] };
 type Choice = NonNullable<ReturnType<typeof reuseChoice>>;
@@ -83,7 +83,7 @@ function ReuseControl({ view, choice, onIntent }: Props & {choice: Choice}) {
   </div>;
 }
 
-function Comparison({view,onIntent}:Props) {
+function Comparison({view,onIntent,future=false}:Props & {future?:boolean}) {
   const [busy,setBusy]=useState(false);
   const [message,tell]=useState("");
   async function compare() {
@@ -91,17 +91,19 @@ function Comparison({view,onIntent}:Props) {
     setBusy(true);
     tell("");
     try {
-      const result=await onIntent("project.learning-check",view.capsuleIntegrity);
+      const result=await onIntent(future?"project.learning-followup":"project.learning-check",
+        future ? followupRequest(view)?.revision : view.capsuleIntegrity);
       tell(result && result.message || "未能完成核对。");
     } catch {
       tell("核对中断，请稍后重试。");
     } finally {setBusy(false)}
   }
   return <details>
-    <summary>这次改动和以往有多少重合？</summary>
-    <p>逐份核对本次签收的文件，再对照派工时允许参考、目前仍获准的联改记录。重合只能说明改过相同的文件，无法证明施工者用了提示或提高了效率。</p>
+    <summary>{future?"后续工单还会一起改这些文件吗？":"这次改动和以往有多少重合？"}</summary>
+    {future ? <p>按派工顺序，取锁定这版记录且已签收的最近五单。只统计文件重合，不能凭此判断是否受益。停用后再允许会重新计数。</p> :
+      <p>逐份核对本次签收的文件，再对照派工时允许参考、目前仍获准的联改记录。重合只能说明改过相同的文件，无法证明施工者用了提示或提高了效率。</p>}
     <button type="button" className="btn-touch btn-ghost" disabled={busy} onClick={()=>void compare()}>
-      {busy?"正在核对原件和签收版…":"与历史联改记录核对"}
+      {busy?"正在核对原件和签收版…":future?"复核后续工单":"与历史联改记录核对"}
     </button>
     {message && <p role="status">{message}</p>}
   </details>;
@@ -124,6 +126,7 @@ export function LearningRecord({ view, onIntent }: Props) {
       <ol>{methods.map(method => <li key={method}>{describeMethod(method, state.work)}</li>)}</ol>
     </>}
     {onIntent && canCompare(view) && <Comparison key={view.capsuleIntegrity+":"+(choice?.revision??"")} view={view} onIntent={onIntent}/>}
+    {onIntent && followupRequest(view) && <Comparison future key={"after-"+choice?.revision} view={view} onIntent={onIntent}/>}
     {choice && <ReuseControl key={(choice.status==="blocked"?"closed-":"")+choice.revision} view={view} choice={choice} onIntent={onIntent}/>}
   </section>;
 }
