@@ -42,7 +42,7 @@ async function fields(line:string,filename?:string):Promise<Fields|null> {
   const row=JSON.parse(line);
   required(row && typeof row==="object" && !Array.isArray(row) && typeof row.kind==="string");
   const keys=Object.keys(row).sort();
-  const quoted=line.match(/"(?:[^"\\]|\\.)*"\s*:?/g)??[];
+  const quoted:string[]=line.match(/"(?:[^"\\]|\\.)*"\s*:?/g)??[];
   required(quoted.filter(key=>key.endsWith(":")).length===keys.length);
   required(typeof row.id==="string" && /^[0-9]{8}-[0-9]{6}-[0-9a-f]{6}$/.test(row.id)
     && (filename===undefined || filename===row.id+".json"));
