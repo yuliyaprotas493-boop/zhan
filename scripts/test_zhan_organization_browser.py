@@ -30,6 +30,7 @@ CASES = {
     "hookguide": "从未开启到七路本机插件协议拒绝、归档和接入指引",
     "approvals": "本机插件权限收件、飞书离线提醒、拒绝一次与重启归档",
     "shelves": "四个话题长稿与浏览器真实存储配额不足恢复",
+    "reviewrepair": "实际退回、限定返工与按新摘要复审后查看交付原件",
     "reviewfile": "原生门下误判、复算提示、原附件完整读取与下载",
     "orcacopy": "旧版隔离目标手选、摘要不符拒绝、核对及释放，重启不保留",
     "cobrowse": "本机双窗共读、授权滚动、撤销和切换时释放",
@@ -44,6 +45,7 @@ CASES = {
     "members": "真实成员的工作偏好、私有笔记、版本恢复、定时例程与重启",
     "savings": "长文实际输入对照、原文归档与重启撤回",
     "intakeflow": "原版 Worker 经隔离队列、只读工单分页导出和飞书解析器接入",
+    "queue": "任务队列按成员核对状态、优先与暂停、真实多人回复和停止",
     "modelroute": "分成员选用已核验本机模型、共用上限、重启后按明确偏好切换",
     "guide": "本机模型、成员偏好、话题水位、审批和自动摘录、撤回与重启",
     "inboxes": "同区文件原件、本人取回、逐成员转交、重启及逐字节核对",
@@ -82,7 +84,7 @@ CASES = {
     "feedback": "本机两人回复、反馈、取消队列、占用核对和重启",
     "journey": "本机单聊、三人研讨、群聊点名、引用追问和额度耗尽",
 }
-MODEL_CASES = {"modelroute","feedback", "journey", "guide", "savings", "handovers", "lessonflow", "delegate"}
+MODEL_CASES = {"queue","modelroute","feedback", "journey", "guide", "savings", "handovers", "lessonflow", "delegate"}
 API = "/api/stage-e/"
 LINK = re.compile(rb"http://127[.]0[.]0[.]1:[0-9]+/stage-e-genui.html#launch=[A-Za-z0-9_-]{43}")
 POSTS = {"launch", "dialogue", "dialogue/group", "dialogue/resolve", "dialogue/search",
@@ -107,7 +109,7 @@ def options():
         parser.error("请提供自建工单测试组。")
     if args.case=="replay" and not args.replay_fixture:
         parser.error("请提供自建的三阶段回放测试组。")
-    if args.case in ("evidence","reviewfile") and not (args.legacy_source and re.fullmatch("[0-9a-f]{64}",args.orca_evidence_sha256 or "")):
+    if args.case in ("evidence","reviewfile","reviewrepair") and not (args.legacy_source and re.fullmatch("[0-9a-f]{64}",args.orca_evidence_sha256 or "")):
         parser.error("请提供本次自建的隔离目标副本目录和原始摘要。")
     if (args.case in MODEL_CASES) != bool(args.engine):
         parser.error("仅本机模型场景须指定 --engine。")
@@ -198,7 +200,7 @@ class Controls:
             self.allowed.add("dialogue/approvals")
         if case in ("intake","intakeflow"):
             self.allowed.add("dialogue/board")
-        if case in ("delegate","journey","shortcuts","snapshots","feedback","handovers"):
+        if case in ("delegate","journey","shortcuts","snapshots","feedback","handovers","queue"):
             self.allowed.add("dialogue/jobs")
         if case=="delegate":
             self.allowed.update(("dialogue/handoffs","dialogue/routines"))
@@ -208,7 +210,7 @@ class Controls:
             self.allowed.update(("dialogue/documents","dialogue/audit"))
         if case in ("replay","replaycopy"):
             self.allowed.add("dialogue/replay")
-        if case in ("evidence","orcacopy","reviewfile"):
+        if case in ("evidence","orcacopy","reviewfile","reviewrepair"):
             self.allowed.add("dialogue/evidence")
         if case=="inboxes":
             self.allowed.add("dialogue/transfers")
@@ -393,6 +395,7 @@ def exercise(args, result):
     from zhan_organization_cases_sources import snapshots, shortcuts, inspectmail, patrolmail, routinesindex
     from zhan_organization_cases_owner import ownertabs
     from zhan_organization_cases_routing import modelroute
+    from zhan_organization_cases_queue import queue
     from zhan_organization_cases_intakeflow import intakeflow
     from zhan_organization_cases_replay import replaycopy
     from zhan_organization_cases_hookguide import hookguide
@@ -400,6 +403,7 @@ def exercise(args, result):
     from zhan_organization_cases_watch import watchloop
     from zhan_organization_cases_lease import leaseorder
     from zhan_organization_cases_rtc import rtc
+    from zhan_orca_local_browser import reviewrepair
     from zhan_organization_cases_orca import orcacopy, reviewfile
     from zhan_organization_cases_cobrowse import cobrowse
     from zhan_organization_cases_delivery import prioritize
@@ -407,7 +411,7 @@ def exercise(args, result):
         inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, samewords, grantgap)
     from zhan_organization_cases_links import carry, pair, web, intake
 
-    case = {f.__name__: f for f in (reviewfile, intakeflow, modelroute, ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
+    case = {f.__name__: f for f in (reviewrepair, queue, reviewfile, intakeflow, modelroute, ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
                                   branches, pending, board, receipts, feedback, journey, departments, quoting, teamwork, todos)}[args.case]
     args.app = args.app.resolve(strict=True)
     assert args.app.name == "start.py" and args.app.is_file()
