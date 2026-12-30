@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from "react";
+import {useEffect, useLayoutEffect, useRef, useState} from "react";
 import type { MuseV9Model } from "./shellModel";
 import { titleOf } from "./conversationClient";
 import { command, contextRows, detail, eventTitle, excerptUsage, measured, type ContextDetail,
@@ -52,6 +52,13 @@ export function InspectContext({m,room,viaLead,onChange}:{m:MuseV9Model;room:str
     onChange:(row:ContextRow,note:string)=>void}) {
   const read=useRef(m.org.context);
   read.current=m.org.context;
+  // A slow decision in a row that was closed must not dismiss a different
+  // room's review or show its confirmation in the newly selected group.
+  const mounted=useRef(false);
+  useLayoutEffect(()=>{
+    mounted.current=true;
+    return ()=>{mounted.current=false;};
+  },[room,viaLead]);
   const [page,set]=useState<ContextDetail>();
   const [warning,warn]=useState("");
   const [working,busy]=useState(false);
@@ -75,6 +82,7 @@ export function InspectContext({m,room,viaLead,onChange}:{m:MuseV9Model;room:str
     busy(true);
     try {
       const updated=detail(await read.current({...command(page,op,policy),viaLead}),room);
+      if (!mounted.current) return;
       if (updated.row.state.n<=page.row.state.n) throw Error();
       set(updated);
       onChange(updated.row,eventTitle[updated.events[0].op]+"。");

@@ -61,7 +61,7 @@ function RoomSummary({m,room,page,done}:{m:MuseV9Model;room:string;page:Incident
         {review ? "收起待批压缩" : "查看本群待批压缩"}</button>
       {review && <div className="room-context">
         <p>由你决定是否压缩「<bdi>{titleOf(r,o.bots)}</bdi>」的上下文。</p>
-        <InspectContext key={s.lead} m={m} room={room} viaLead={s.lead} onChange={(_,note)=>done(note)}/>
+        <InspectContext key={s.lead} m={m} room={room} viaLead={s.lead} onChange={(_,note)=>done("「"+titleOf(r,o.bots)+"」"+note)}/>
       </div>}
     </>}
   </div>;
