@@ -8,8 +8,10 @@ import time
 from playwright.sync_api import expect
 
 
-def check_reminder(ui, area):
+def check_reminder(ui, area, pending):
     area.get_by_text("飞书提醒",exact=True).click()
+    expect(area).to_contain_text("不超过审批截止时间")
+    expect(area).to_contain_text("--status")
     files=[]
     for i in (1,2):
         with ui.p.expect_download() as fetch:
@@ -19,17 +21,23 @@ def check_reminder(ui, area):
         data=json.loads(record.read_text())
         assert set(data)=={"schema","kind","id","issuedAt","expiresAt"}
         assert data["schema"]=="zhan.feishu-reminder/v1" and data["kind"]=="approval"
-        assert data["expiresAt"]==data["issuedAt"]+300 and re.fullmatch("[0-9a-f]{64}",data["id"])
+        assert pending["createdAtMs"]//1000 <= data["issuedAt"] < data["expiresAt"]
+        assert data["expiresAt"]==min(pending["expiresAtMs"]//1000,data["issuedAt"]+300)
+        assert data["expiresAt"]*1000<=pending["expiresAtMs"] and re.fullmatch("[0-9a-f]{64}",data["id"])
         files.append(data)
     assert files[0]["id"]==files[1]["id"]
     state=ui.home/"reminders"
     state.mkdir(mode=0o700,exist_ok=True)
     cli=ui.app.parent/"tools/zhan_feishu_reminder.py"
-    result=subprocess.run([sys.executable,"-IB",cli,"--reminder",record,"--state",state],
-                          capture_output=True,timeout=25,env=dict(PATH=os.defpath,HOME=str(ui.home)))
-    assert result.returncode==0 and json.loads(result.stdout)["status"]=="unbound"
+    for args,expected in (([],"unbound"),(["--status"],"unknown")):
+        result=subprocess.run([sys.executable,"-IB",cli,"--reminder",record,"--state",state,*args],
+                              capture_output=True,timeout=25,env=dict(PATH=os.defpath,HOME=str(ui.home)))
+        assert result.returncode==0 and json.loads(result.stdout)["status"]==expected
     assert not list(state.iterdir())
-    ui.row["reminder"]=dict(sameEvent=True,offline="unbound",written=0,ttlSeconds=300)
+    assert data["expiresAt"]-data["issuedAt"]<=240
+    ui.row["reminder"]=dict(sameEvent=True,offline="unbound",written=0,localStatus="unknown",
+                            ttlSeconds=data["expiresAt"]-data["issuedAt"],
+                            beforeApprovalExpiryMs=pending["expiresAtMs"]-data["expiresAt"]*1000)
     expect(area).to_contain_text("未发送到飞书")
 
 
@@ -115,7 +123,7 @@ def approvals(ui):
             expect(area).to_contain_text("插件已归档拒绝")
         current.click()
         assert marker not in p.locator("body").inner_text()
-        check_reminder(ui,area)
+        check_reminder(ui,area,page["rows"][0])
         ui.shot("request")
         ui.tap("拒绝本次申请",area)
         out,_=proc.communicate(timeout=55)

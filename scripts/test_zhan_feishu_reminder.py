@@ -107,6 +107,90 @@ class TestReminder(unittest.TestCase):
         self.https.assert_not_called()
         self.assertEqual(list(self.state.iterdir()), [])
 
+    def test_short_approval_boundaries_and_original_nonapproval_ttl(self):
+        self.export(expiresAt=NOW+1)
+        self.clock.return_value=NOW+0.99
+        self.assertEqual(self.call(code=0)["status"],"offline")
+        self.clock.return_value=NOW+1
+        self.assertEqual(self.call(*self.send)["status"],"invalid")
+        self.assertEqual(self.call("--status",code=0)["status"],"unknown")
+        self.clock.return_value=NOW
+        for end in (NOW-1,NOW,NOW+301):
+            self.export(expiresAt=end)
+            self.assertEqual(self.call(*self.send)["status"],"invalid")
+            self.assertEqual(self.call("--status")["status"],"invalid")
+        for kind in ("interruption","compression"):
+            self.export(kind=kind,expiresAt=NOW+299)
+            self.assertEqual(self.call(*self.send)["status"],"invalid")
+            self.export(kind=kind)
+            self.assertEqual(self.call(code=0)["status"],"offline")
+        self.https.assert_not_called()
+        self.assertFalse(list(self.state.iterdir()))
+
+    def test_local_status_no_config_network_or_writes_even_after_expiry(self):
+        self.export(expiresAt=NOW+2)
+        for invalid in (self.send,["--send-once"],["--expect-chat-tag",TAG]):
+            self.assertEqual(self.call("--status",*invalid)["status"],"invalid")
+        self.assertFalse(list(self.state.iterdir()))
+        entry = self.state/(REMINDER["id"]+".log")
+        original_get = os.environ.get
+        def offline(key, default=None):
+            if key.startswith("FEISHU_"):
+                raise AssertionError("只读查询不应读取群配置")
+            return original_get(key,default)
+        with patch.object(os.environ,"get",side_effect=offline):
+            self.assertEqual(self.call("--status",code=0)["status"],"unknown")
+            self.assertFalse(list(self.state.iterdir()))
+            entry.write_text(f"reserved {NOW} {TAG} approval\n")
+            entry.chmod(0o600)
+            self.clock.return_value=NOW+600
+            for expected,tail in (("reserved",""),("confirmed",f"confirmed {NOW+1}\n")):
+                if tail:
+                    with entry.open("a") as f:
+                        f.write(tail)
+                content,modified=entry.read_bytes(),entry.stat().st_mtime_ns
+                result=self.call("--status",code=0)
+                self.assertEqual(result["status"],expected)
+                self.assertNotIn(TAG,str(result))
+                self.assertEqual((entry.read_bytes(),entry.stat().st_mtime_ns),(content,modified))
+                self.assertEqual(list(self.state.iterdir()),[entry])
+            self.assertIn("不代表已读",result["message"])
+        self.assertEqual(self.call(*self.send)["status"],"invalid")
+        self.https.assert_not_called()
+
+    def test_local_status_only_matches_complete_private_journal(self):
+        entry=self.state/(REMINDER["id"]+".log")
+        start=f"reserved {NOW} {TAG} approval\n"
+        end=f"confirmed {NOW}\n"
+        for raw in ("",end,start+end[:-1],start+end+end,start.replace("approval","compression")+end,
+                    start+f"confirmed {NOW+1}\n",start+f"confirmed {NOW-1}\n",
+                    start+"private-text\n"+end,"x"*257):
+            entry.write_text(raw)
+            entry.chmod(0o600)
+            self.assertEqual(self.call("--status",code=0)["status"],"unknown")
+            self.assertEqual(self.call(*self.send)["status"],"reserved")
+        entry.write_text(start+end)
+        entry.chmod(0o644)
+        self.assertEqual(self.call("--status",code=0)["status"],"unknown")
+        entry.chmod(0o600)
+        temp=entry.rename(self.root/"other")
+        entry.symlink_to(temp)
+        self.assertEqual(self.call("--status",code=0)["status"],"unknown")
+        self.assertEqual(self.call(*self.send)["status"],"reserved")
+        self.https.assert_not_called()
+
+    def test_short_approval_expires_during_connection_and_stays_reserved(self):
+        self.export(expiresAt=NOW+2)
+        def advance():
+            if self.conn.connect.call_count==2:
+                self.clock.return_value=NOW+2
+        self.conn.connect.side_effect=advance
+        self.assertEqual(self.call(*self.send,code=3)["status"],"unknown")
+        self.assertEqual(self.conn.request.call_count,1)
+        self.assertEqual(self.conn.request.call_args.args[1],adapter.AUTH)
+        self.assertEqual(self.call("--status",code=0)["status"],"reserved")
+        self.assertEqual(self.conn.request.call_count,1)
+
     def test_private_files_and_directory(self):
         self.state.chmod(0o755)
         self.assertEqual(self.call(*self.send)["status"], "invalid")
