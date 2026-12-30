@@ -406,16 +406,26 @@ class Orders:
                 if str(err)!=_BUSY:
                     raise
 
-    def _verified_method(self,book,record,revision,proof=None):
-        check(record["state"]=="accepted",_STALE)
+    def _verify_owner(self,book,record,revision,proof):
+        """Verify the native decision independently of learning and formatting."""
+        check(record["state"] in ("ready","accepted"),_STALE)
         folder=self.folder(record["id"])
-        if proof is None:
-            proof=_proof(folder,record,record["receipt"])
         expected=_expected(record,proof)
         outcome=_run(folder,dict(op="check",expected=expected,contract=record["contract"]),
                      lambda:self.service.check() is book and self.session==revision)
-        check(outcome==dict(expected,accepted=True) and outcome["accepted"] is True,_FAILURE)
-        proof["ownerVerified"]=True
+        accepted=record["state"]=="accepted"
+        check(outcome==dict(expected,accepted=accepted) and outcome["accepted"] is accepted,_FAILURE)
+        check(self.service.check() is book and self.session==revision,_STALE)
+        with book._db() as db:
+            check(_get(db,record["id"])==record,_STALE)
+        if accepted:
+            proof["ownerVerified"]=True
+
+    def _verified_method(self,book,record,revision,proof=None):
+        check(record["state"]=="accepted",_STALE)
+        if proof is None:
+            proof=_proof(self.folder(record["id"]),record,record["receipt"])
+        self._verify_owner(book,record,revision,proof)
         with book._db() as db:
             check(_get(db,record["id"])==record,_STALE)
             return methods.method(record,proof,db,revision)

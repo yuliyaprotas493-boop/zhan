@@ -53,16 +53,25 @@ def verify(receipt,export,question=None):
     fields=("provider","stage","agent","protocolVersion","permissionRequests","stopReason","ok","local")
     require(local==expected and public=={k:receipt[k] for k in fields if k in receipt})
     if receipt["ok"] or (mode=="denied" and receipt["error"]=="budget_denied"):
-        require(receipt["agent"]==agent and receipt["protocolVersion"]==1 and _hash(receipt["sessionDigest"])
+        # Do not let the private verifier accept metrics rejected by the public importer.
+        from .channel_lines import _local_acp
+        _local_acp(public)
+        require(receipt["agent"]==agent and _count(receipt["protocolVersion"]) and receipt["protocolVersion"]==1
+                and _count(receipt["exit"]) and _hash(receipt["sessionDigest"])
                 and receipt["exit"]==0 and receipt["permissionRequests"]==0 and receipt["currentModel"]==route)
         stages=receipt["stages"]
         methods=["initialize","session/new","session/set_config_option"]
         if mode!="check":
             methods.append("session/prompt")
             if qwen:
-                require(_count(evidence["systemBytes"]) and evidence["systemDigest"]==checksum(acp_qwen.SYSTEM) and
+                require(evidence["systemBytes"]==len(acp_qwen.SYSTEM.encode()) and
+                        evidence["systemDigest"]==checksum(acp_qwen.SYSTEM) and
                         len(evidence["contextDigests"])==2 and all(map(_hash,evidence["contextDigests"])))
-            require(_hash(evidence["bodyDigest"]) and _hash(evidence["systemDigest"]) and requests==1)
+            require(_hash(evidence["bodyDigest"]) and _hash(evidence["systemDigest"]) and requests==1
+                    and _count(evidence["systemBytes"]) and _count(evidence["bodyBytes"])
+                    and 0<evidence["systemBytes"]<evidence["bodyBytes"]<=32768
+                    and _count(receipt["promptStartedMs"]) and
+                    stages[-2]["elapsedMs"]<=receipt["promptStartedMs"]<=stages[-1]["elapsedMs"])
         times=[s["elapsedMs"] for s in stages]+[receipt["elapsedMs"]]
         require([s["method"] for s in stages]==methods and all(map(_count,times)) and sorted(times)==times)
         if mode=="prompt":
@@ -70,9 +79,10 @@ def verify(receipt,export,question=None):
                     and "agent_message_chunk" in receipt["updates"] and not {"tool_call","tool_call_update"} & set(receipt["updates"])
                     and calls==1 and reply and reply==evidence["answer"] and evidence["finishReason"]=="stop"
                     and _answer(generated)==(reply,"stop")
-                    and receipt["promptStartedMs"]<=receipt["firstChunkMs"]<=stages[-1]["elapsedMs"])
+                    and receipt["promptStartedMs"]+generated["elapsedMs"]-1<=receipt["firstChunkMs"]<=stages[-1]["elapsedMs"])
         else:
-            require(not calls and not generated and reply is None and receipt["stopReason"] is None)
+            require(not calls and not generated and reply is None and receipt["stopReason"] is None
+                    and receipt["firstChunkMs"] is None)
             if mode=="denied":
                 require(not receipt["ok"] and receipt["stage"]=="session/prompt" and receipt["code"]==-32603)
             else:
