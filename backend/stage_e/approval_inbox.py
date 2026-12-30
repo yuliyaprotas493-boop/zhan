@@ -117,7 +117,7 @@ def _event(card, rid):
                  and evidence=="live ACP session/request_permission")
 
 
-def _row(dirs, scope, name):
+def _row(dirs, scope, name, *, audit=False):
     rid = name[:-5]
     pending = _read(dirs["pending"],name)
     done = _read(dirs["done"],name)
@@ -180,6 +180,12 @@ def _row(dirs, scope, name):
         _require(done.get("decision") is None)
     if uncertain:
         state = "native"
+    if audit:
+        # Only the verified decision and its matching plugin receipt have
+        # event times. Expiry and a native client taking over are not receipts.
+        return dict(id=uid,agent=agent,kind=kind,createdAtMs=created,
+                    sentAtMs=decision["sentAtMs"] if decision else None,
+                    settledAtMs=done["settledAtMs"] if state=="archived" else None), source
     return dict(id=uid,agent=agent,kind=kind,state=state,createdAtMs=created,expiresAtMs=expires), source
 
 
@@ -188,7 +194,7 @@ def _refusal(uid, source, created, expires, sent):
                 createdAtMs=created,expiresAtMs=expires,sentAtMs=sent)
 
 
-def _scan(dirs, scope):
+def _scan(dirs, scope, *, audit=False):
     rows, names, truncated, incomplete = [], set(), False, False
     uncertain = False
     # A decision without either the source or a receipt is incomplete, not a
@@ -206,10 +212,14 @@ def _scan(dirs, scope):
                 elif name not in names:
                     names.add(name)
                     try:
-                        row, source = _row(dirs,scope,name)
+                        row, source = _row(dirs,scope,name,audit=audit)
                         rows.append((row,name,source))
                     except _BROKEN:
                         incomplete = True
+    if audit:
+        # The timeline handles its own pagination. A card leaving the actionable
+        # first page must not remove its earlier events from the timeline.
+        return rows, truncated, incomplete
     # The UI exposes provider and second, never session IDs or commands.
     # When two live cards look identical, only the native client can tell.
     def group(row):
@@ -222,13 +232,13 @@ def _scan(dirs, scope):
     return rows[:_PAGE], truncated or len(rows)>_PAGE, incomplete
 
 
-def view(root,verify):
+def view(root,verify,*,audit=False):
     verify()
     if root is None:
         return dict(rows=[],truncated=False,incomplete=False)
     with _inbox(root) as (dirs,scope):
         try:
-            rows, truncated, incomplete = _scan(dirs,scope)
+            rows, truncated, incomplete = _scan(dirs,scope,audit=audit)
         except OSError:
             raise Conflict(_INVALID) from None
         verify()

@@ -33,6 +33,54 @@ def check_reminder(ui, area):
     expect(area).to_contain_text("未发送到飞书")
 
 
+def check_approval_audit(ui, box, status, marker):
+    p=ui.p
+    def audit(response):
+        return response.url.endswith("/dialogue/audit") and response.request.method=="POST"
+    ui.tap("菜单与对话")
+    p.get_by_label("搜索工作台").fill("事件流与记忆审计")
+    p.locator(".drawer-results").get_by_text("事件流与记忆审计",exact=True).click()
+    timeline=p.locator(".room-activity .member-audit")
+    expect(timeline).to_have_js_property("open",True)
+    lines=timeline.locator(".ma-event")
+    count=3*len(status["rows"])
+    expect(lines).to_have_count(count,timeout=30000)
+    with p.expect_response(lambda r:audit(r) and r.request.post_data_json=={"kind":"approval"}) as event:
+        timeline.get_by_label("审计类型").select_option("approval")
+    result=event.value.json()
+    assert result["actionAllowed"] is False and result["inbox"] and not result["partial"]
+    assert result["next"] is None and len(result["rows"])==count
+    assert all(row["kind"]=="approval" and row["source"]=="inbox" and not row["others"]
+               and row["actor"] is row["room"] is row["turn"] is row["topic"] is None for row in result["rows"])
+    assert marker not in str(result) and not any(r["id"] in str(result) for r in status["rows"])
+    # Compare to the receiver's actual clocks again after the app restart.
+    for path in (box/"done").glob("*.json"):
+        done=json.loads(path.read_text())
+        name={"codex":"Codex","gemini":"Gemini"}[done["agent"]]
+        records=[r for r in result["rows"] if r["title"].startswith(name+" · ")]
+        assert [(r["at"],r["by"],r["cursor"][1]) for r in records]==[
+            (done["settledAtMs"],"system",16),(done["decision"]["sentAtMs"],"owner",15),
+            (done["createdAtMs"],"system",14)]
+        assert len({r["cursor"][2] for r in records})==1
+        for private in (done["id"],done["decision"]["source"],"sessionId","toolName","decisionFile"):
+            assert private not in str(result)
+    expect(lines).to_have_count(count)
+    expect(lines.first).to_contain_text("核对拒绝回执")
+    expect(lines.nth(1)).to_contain_text("写入拒绝决定")
+    expect(lines.nth(2)).to_contain_text("收到审批申请")
+    lines.first.locator("summary").click()
+    expect(lines.first).to_contain_text("插件已归档这次拒绝")
+    assert marker not in timeline.text_content()
+    ui.shot("approval-audit")
+    with p.expect_response(lambda r:audit(r) and r.request.post_data_json.get("actor")) as filtered:
+        timeline.get_by_label("审计成员").select_option(index=1)
+    assert filtered.value.json()["rows"]==[]
+    expect(timeline).to_contain_text("当前范围没有可显示的记录")
+    expect(lines).to_have_count(0)
+    assert ui.row["posts"].count("dialogue/approvals")==1
+    ui.row.update(approvalEvents=count,verifiedClocks=True,globalOnly=True)
+
+
 def approvals(ui):
     box=ui.home/"data/zhan/personal/desk/private/approval-inbox"
     assert box.is_dir() and box.is_relative_to(ui.home)
@@ -89,6 +137,7 @@ def approvals(ui):
         assert ui.row["posts"].count("dialogue/approvals")==1
         ui.row.update(plugin=agent,callback=answer,archived=len(status["rows"]),synthetic=True)
         ui.shot("record")
+        check_approval_audit(ui,box,status,marker)
     finally:
         if proc.poll() is None:
             proc.terminate()

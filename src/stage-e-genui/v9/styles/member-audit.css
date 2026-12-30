@@ -9,6 +9,7 @@
 .mv9-app .ma-event summary {display:flex;align-items:baseline;gap:12px;}
 .mv9-app .ma-event summary::-webkit-details-marker {display:none;}
 .mv9-app .ma-event time {flex:none;color:var(--text-secondary);font-size:12px;font-variant-numeric:tabular-nums;}
-.mv9-app .ma-event:not([open]) summary span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.mv9-app .ma-event summary span {min-width:0;}
+.mv9-app .ma-event:not([open]) summary span {display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;}
 .mv9-app .ma-event>div {padding:0 0 6px 8px;}
 .mv9-app .ma-nav {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;}

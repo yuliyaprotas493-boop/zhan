@@ -7,13 +7,19 @@ from json import loads
 import re
 import sqlite3
 
-from batch2_protocol import Refusal
-from .dialogue_store import check, identifier, now
+from batch2_protocol import Refusal, digest
+from .dialogue_store import Conflict, check, identifier, now
 
 _LIMIT = 24
 _END = 2**53-1
 _ACTOR = re.compile(r"mem_[0-9a-f]{24}(?:[0-9a-f]{8})?")
-_TYPES = ("work", "handoff", "authorization", "context", "channel", "memory", "routine", "incident")
+_TYPES = ("work", "handoff", "authorization", "context", "channel", "memory", "routine", "incident",
+          "approval", "inspection")
+_PROVIDERS = {"claude-code":"Claude", "codex":"Codex", "qoder":"Qoder", "qoder-cn":"Qoder CN",
+              "zcode":"ZCode", "gemini":"Gemini", "opencode":"OpenCode", "opencode-acp":"OpenCode ACP"}
+_REQUEST = {"permission":"审批申请", "question":"提问", "plan":"方案"}
+_STATE = {"current":"正常", "interrupted":"中断", "invalid":"无法读取", "failed":"上游报告失败",
+          "future":"时钟待核对", "stale":"已过期", "unknown":"时效未知", "warning":"需核对"}
 _ROUTINE = {"lead":"负责人清单", "todos":"待办清单", "review":"待核实回复"}
 _RULE = {"save":"保存例程设置", "enable":"启用例程", "pause":"暂停例程"}
 _MODE = {"ask":"指定成员回答", "named":"点名多人回答", "relay":"安排群内接力", "brief":"安排分工汇总", "each":"请成员分别回答"}
@@ -89,20 +95,65 @@ def _board(room,n,kind,person,prior,empty,done,turn):
     return _entry("work",title,label,room=room,turn=turn,actor=person,others=[prior])
 
 
-def _compression(room,n,op,threshold,auto,turn,actor):
+def _compression(db,room,n,op,threshold,auto,turn,actor,withdrawn,people):
+    from .room_context import _verified
+    check(1<=_number(threshold)<=100 and auto in (0,1) and (op!="automatic" or auto))
     setting = "自动压缩" if auto else "先问我"
-    return _entry("context",_CONTEXT[op],f"整理记录第 {_number(n)} 条。提醒线 {_number(threshold)}%，{setting}。",
-                  by="system" if op=="automatic" else "owner",actor=actor,room=room,turn=turn)
+    label = f"整理记录第 {_number(n)} 条。提醒线 {threshold}%，{setting}。"
+    members, others = loads(people), []
+    check(type(members) is list)
+    if op=="policy":
+        # A room-wide setting is not a change to its most recent speaker.
+        return _entry("context",_CONTEXT[op],label,room=room)
+    if op in ("approve","automatic","manual","withdraw"):
+        # A withdrawal can follow newer replies. Attribute it to the verified
+        # extract's participants, not whoever happened to answer last.
+        source = withdrawn if op=="withdraw" else n
+        check(0<_number(source)<=n and (op!="withdraw" or source<n))
+        originals,_ = _verified(db,room,source)
+        others = [r["actor"] for item in originals for r in item["replies"]]
+        check(all(mid in members for mid in others))
+        if op=="withdraw":
+            turn,actor = originals[-1]["turn"],others[-1]
+        else:
+            check(turn==originals[-1]["turn"] and actor==others[-1])
+        label += f"摘录涉及 {len(originals)} 轮。"
+    check(actor in members and turn)
+    return _entry("context",_CONTEXT[op],label,by="system" if op=="automatic" else "owner",
+                  actor=actor,others=others,room=room,turn=turn)
 
 
-def _incident(room,turn,revision,people,mode,actor,profile,status,decision):
+def _participant(turn,revision,people,mode,actor,profile):
     # Resolve the original participant, never today's seat holder or lead.
     members = loads(people)
     check(type(members) is list and actor in members and loads(profile)["id"]==actor)
     check(mode in _MODE and 0<_number(turn)<=_number(revision))
+
+
+def _work(room,turn,revision,people,mode,actor,profile,status=None,complete=None):
+    _participant(turn,revision,people,mode,actor,profile)
+    if status is None:
+        return _entry("work",_MODE[mode],"按发起时间记录，回复结果另列。",actor=actor,room=room,turn=turn)
+    check(status!="answered" or complete)
+    return _entry("work",_STATUS[status],actor=actor,room=room,turn=turn,by="system",source="result")
+
+
+def _incident(room,turn,revision,people,mode,actor,profile,status,decision):
+    _participant(turn,revision,people,mode,actor,profile)
     check(decision in ("no_retry","checked" if status=="unknown" else "stopped"))
     title = {"unknown":"处置中断回复", "cancelled":"处置已取消的回复"}[status]
     return _entry("incident",title,_DECISION[decision],actor=actor,room=room,turn=turn)
+
+
+def _run(actor,kind,total,due,skipped):
+    check(due is None or _number(due)>0)
+    label = "手动运行" if due is None else "按计划运行"
+    label += f"，当时共 {_number(total)} 项。"
+    if skipped:
+        check(due is not None)
+        label += f"跳过 {_number(skipped)} 个已错过的时段。"
+    return _entry("routine","生成"+_ROUTINE[kind],label,
+                  actor=actor,source="snapshot",by="system" if due else "owner")
 
 
 def _preferences(db):
@@ -153,6 +204,71 @@ class _Page:
         check(type(before) is list and len(before)==3 and all(type(n) is int and 0<n<=_END for n in before))
         self.params = dict(start=start,end=end,cut=before[0],rank=before[1],seq=before[2],person=self.actor)
 
+    def observed(self, at, rank, seq, kind, title, detail, *, source, by="system"):
+        # The bounded inbox and session history use the same exclusive cursor
+        # as SQLite. Neither carries a verified link to a roster member.
+        cursor = [_number(at),rank,_number(seq)]
+        q = self.params
+        if q["start"]<=at<q["end"] and cursor < [q["cut"],q["rank"],q["seq"]]:
+            self.entries.append(dict(_entry(kind,title,detail,source=source,by=by),at=at,cursor=cursor))
+
+    def approvals(self, service, book):
+        if self.actor or self.kind not in (None,"approval"):
+            return False
+        from . import approval_inbox
+        root = getattr(service.host.workbench,"approval_inbox",None)
+        if root is None:
+            return False
+
+        def verify():
+            if (getattr(service.host,"personal_space",None) is not True or service.check() is not book or
+                    getattr(service.host.workbench,"approval_inbox",None) != root or
+                    root != service.host.root/"approval-inbox"):
+                raise Refusal("PERSONAL_SPACE_REQUIRED")
+
+        try:
+            view = approval_inbox.view(root,verify,audit=True)
+        except Conflict:
+            self.partial = True
+            return True
+        verify()
+        self.partial |= view["incomplete"] or view["truncated"]
+        # No request id, approval key or plugin session is exposed. The same
+        # request retains its tie-breaker as it moves from pending to done.
+        seen = set()
+        for row in view["rows"]:
+            seq = int(digest(["audit/approval/v1",row["id"]])[:13],16)+1
+            if seq in seen:
+                self.partial = True
+                continue
+            seen.add(seq)
+            name = _PROVIDERS[row["agent"]]
+            self.observed(row["createdAtMs"],14,seq,"approval",name+" · 收到"+_REQUEST[row["kind"]],
+                          "按申请创建时间记录。",source="inbox")
+            if row["sentAtMs"]:
+                self.observed(row["sentAtMs"],15,seq,"approval",name+" · 写入拒绝决定",
+                              "是否送达需核对插件回执。",by="owner",source="inbox")
+            if row["settledAtMs"]:
+                self.observed(row["settledAtMs"],16,seq,"approval",name+" · 核对拒绝回执",
+                              "插件已归档这次拒绝。",source="inbox")
+        return True
+
+    def inspections(self, service, root):
+        if self.actor or self.kind not in (None,"inspection") or root is None:
+            return
+        watch = getattr(service,"source_watch",None)
+        if not watch:
+            return
+        from .source_watch import _FILES
+        names = {"快照目录",*(f[0] for f in _FILES.values())}
+        try:
+            for seq,at,name,prior,state in watch.audit_history(root):
+                check(name in names)
+                self.observed(at,17,seq,"inspection",name+" · 巡检变化",
+                              f"从「{_STATE[prior]}」变为「{_STATE[state]}」。",source="session")
+        except (ValueError,OSError,KeyError):
+            self.partial = True
+
     def collect(self, rank, tables, kinds, sql, render, **params):
         if (self.kind and self.kind not in kinds) or not set(tables.split()) <= self.tables:
             return
@@ -180,16 +296,16 @@ class _Page:
             self.partial = True
 
     def work(self):
-        self.collect(1,"dialogue_work dialogue_turns",("work",),"""
-            SELECT t.at stamp,w.job seq,t.mode,w.actor,t.room,t.turn FROM dialogue_work w
-            JOIN dialogue_turns t ON t.id=w.turn WHERE :person IS NULL OR w.actor=:person""",
-            lambda mode,actor,room,turn:_entry("work",_MODE[mode],"按发起时间记录，回复结果另列。",
-                                               actor=actor,room=room,turn=turn))
-        self.collect(2,"dialogue_work dialogue_turns",("work",),"""
-            SELECT w.finished stamp,w.job seq,w.status,w.actor,t.room,t.turn FROM dialogue_work w
-            JOIN dialogue_turns t ON t.id=w.turn WHERE w.finished IS NOT NULL AND (:person IS NULL OR w.actor=:person)""",
-            lambda state,actor,room,turn:_entry("work",_STATUS[state],actor=actor,room=room,turn=turn,
-                                                by="system",source="result"))
+        from .dialogue_incidents import _SOURCE
+        tables = "dialogue_work dialogue_turns dialogue_rooms"
+        who = "w.job seq,t.room,t.turn,r.revision,r.people,t.mode,w.actor,w.profile"
+        self.collect(1,tables,("work",),f"""
+            SELECT t.at stamp,{who} {_SOURCE} WHERE :person IS NULL OR w.actor=:person""",_work)
+        self.collect(2,tables,("work",),f"""
+            SELECT w.finished stamp,{who},w.status,
+              CASE WHEN json_valid(w.result) THEN json_type(w.result,'$.text')='text'
+                AND length(trim(json_extract(w.result,'$.text')))>0 END
+            {_SOURCE} WHERE w.finished IS NOT NULL AND (:person IS NULL OR w.actor=:person)""",_work)
         self.collect(3,"dialogue_board",("work","handoff","memory"),"""
             SELECT b.at stamp,b.rowid seq,b.room,b.n,json_extract(b.data,'$.type'),json_extract(b.data,'$.person'),
               coalesce(json_extract(b.data,'$.previous'),(SELECT json_extract(a.data,'$.person') FROM dialogue_board a
@@ -232,11 +348,16 @@ class _Page:
         from . import dialogue_incidents
         self.collect(7,"member_audit_log",("authorization","routine"),"""
             SELECT at stamp,n seq,actor,kind,action,value,threads,used,reserved FROM member_audit_log""",_setting)
-        self.collect(8,"room_context_log dialogue_work",("context",),"""
+        self.collect(8,"room_context_log dialogue_work dialogue_turns dialogue_rooms",("context",),"""
             SELECT json_extract(l.event,'$.at') stamp,l.rowid seq,l.room,l.n,json_extract(l.event,'$.op'),
-              json_extract(l.event,'$.threshold'),json_extract(l.event,'$.auto'),json_extract(l.event,'$.reading.turn'),w.actor
-            FROM room_context_log l LEFT JOIN dialogue_work w ON w.job=json_extract(l.event,'$.reading.job')""",
-            _compression)
+              json_extract(l.event,'$.threshold'),json_extract(l.event,'$.auto'),t.turn,w.actor,
+              json_extract(l.event,'$.withdrawn'),r.people
+            FROM room_context_log l JOIN dialogue_rooms r ON r.id=l.room
+            LEFT JOIN dialogue_turns t ON t.room=l.room AND t.turn=json_extract(l.event,'$.reading.turn')
+            LEFT JOIN dialogue_work w ON w.turn=t.id AND w.job=json_extract(l.event,'$.reading.job')
+              AND w.status='answered'
+            WHERE :person IS NULL OR :person IN (SELECT value FROM json_each(r.people))""",
+            lambda *args:_compression(self.db,*args))
         if self.kind in (None,"memory") and "member_preferences" in self.tables:
             self.collect(9,"member_preferences",("memory",),"""
                 SELECT p.at stamp,p.rowid seq,p.actor,p.revision,p.author,p.field,p.text='',p.source,
@@ -261,9 +382,8 @@ class _Page:
                 ('choose','clear','outcome','remember','forget','withdraw','revise')""",choice)
         self.collect(12,"member_routine_runs",("routine",),"""
             SELECT json_extract(result,'$.at') stamp,n seq,actor,kind,json_extract(result,'$.total'),
-               json_extract(result,'$.due') FROM member_routine_runs WHERE :person IS NULL OR actor=:person""",
-            lambda actor,kind,total,due:_entry("routine","生成"+_ROUTINE[kind],f"当时共 {_number(total)} 项。",
-                                                actor=actor,source="snapshot",by="system" if due else "owner"))
+               json_extract(result,'$.due'),json_extract(result,'$.skipped')
+            FROM member_routine_runs WHERE :person IS NULL OR actor=:person""",_run)
         # Only settled jobs still visible to the incident history. The owner's
         # timestamp and sequence are independent of the original work result.
         self.collect(13,"dialogue_incident_log dialogue_work dialogue_turns dialogue_rooms",("incident",),f"""
@@ -288,15 +408,20 @@ def handle(service, body):
         raise Refusal("PERSONAL_SPACE_REQUIRED")
     check(isinstance(body,dict) and set(body)<={"kind","actor","start","end","before"})
     book = service.check()
+    root = getattr(service.host.workbench,"legacy_source",None)
     with book._db() as db:
         page = _Page(db,body)
         scope = _legacy_scope(service,book) if page.kind in (None,"channel") and not page.actor else None
         page.work()
         page.history(book,scope)
-        if scope:
-            check(_legacy_scope(service,book)==scope,"旧频道来源已变化，请刷新后再查看。")
-        service.check()
-    service.check()
+    # Do not hold a database transaction while consulting the inbox or watch.
+    inbox = page.approvals(service,book)
+    page.inspections(service,root)
+    if not page.actor and page.kind in (None,"channel","inspection"):
+        check(getattr(service.host.workbench,"legacy_source",None)==root and
+              (not scope or _legacy_scope(service,book)==scope),"旧频道来源已变化，请刷新后再查看。")
+    if service.check() is not book or getattr(service.host,"personal_space",False) is not True:
+        raise Refusal("DISCUSSION_GRANT_REVOKED")
     items = sorted(page.entries,key=lambda e:e["cursor"],reverse=True)
     return dict(version=1,actionAllowed=False,rows=items[:_LIMIT],partial=page.partial,
-                legacy=bool(scope),next=items[_LIMIT-1]["cursor"] if len(items)>_LIMIT else None)
+                legacy=bool(scope),inbox=inbox,next=items[_LIMIT-1]["cursor"] if len(items)>_LIMIT else None)

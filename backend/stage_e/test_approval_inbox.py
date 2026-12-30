@@ -205,8 +205,29 @@ class ApprovalInbox(TestCase):
         self.assertEqual(self.deny(body)["rows"][0]["state"],"sent")
         self.clock.return_value = self.card["expiresAtMs"]
         self.assertEqual(self.view()["rows"][0]["state"],"unconfirmed")
+        row, = inbox.view(self.root,lambda:None,audit=True)["rows"]
+        self.assertEqual((row["sentAtMs"],row["settledAtMs"]),(self.time,None))
         with self.assertRaises(Conflict):
             self.deny(body)
+
+    def test_audit_uses_verified_event_clocks_without_changing_the_action_view(self):
+        def times():
+            row, = inbox.view(self.root,lambda:None,audit=True)["rows"]
+            self.assertNotIn("private-",str(row))
+            self.assertNotIn(self.rid,str(row))
+            self.assertNotIn("sentAtMs",self.view()["rows"][0])
+            return (row["createdAtMs"],row["sentAtMs"],row["settledAtMs"])
+        created = self.card["createdAtMs"]
+        self.assertEqual(times(),(created,None,None))
+        self.deny(self.body())
+        self.assertEqual(times(),(created,self.time,None))
+        self.clock.return_value = self.time+30
+        decision = json.loads(self.target.read_text())
+        self.done.write_text(json.dumps(dict(self.card,decision=decision,settledAtMs=self.time+20)))
+        self.assertEqual(times(),(created,self.time,self.time+20))
+        self.done.write_text(json.dumps(dict(self.card,decision=decision,settledAtMs=self.time-1)))
+        self.assertEqual(inbox.view(self.root,lambda:None,audit=True),
+                         dict(rows=[],truncated=False,incomplete=True))
 
     def test_missing_receipt_and_late_archive_are_not_confirmed(self):
         self.deny(self.body())
@@ -239,3 +260,7 @@ class ApprovalInbox(TestCase):
         result = self.view()
         self.assertEqual(len(result["rows"]),48)
         self.assertTrue(result["incomplete"] and result["truncated"])
+        events = inbox.view(self.root,lambda:None,audit=True)
+        self.assertEqual(len(events["rows"]),51)
+        self.assertTrue(events["incomplete"])
+        self.assertFalse(events["truncated"])

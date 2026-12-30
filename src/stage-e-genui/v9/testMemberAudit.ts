@@ -31,4 +31,21 @@ invalid(()=>readAudit({...page,rows:[{...row,kind:"channel"}],next:null},{}));
 invalid(()=>auditQuery({kind:"",actor:"unknown",date:""}));
 invalid(()=>auditQuery({kind:"",actor:"",date:"2026-02-30"}));
 check(!Object.keys(auditQuery({kind:"",actor:"",date:""})).length,"默认不限制日期");
-console.log("审计日期、成员、同毫秒游标与来源校验通过");
+const approval:AuditRow={...row,actor:null,others:[],room:null,kind:"approval",source:"inbox",
+  title:"Codex · 写入拒绝决定",detail:"是否送达需核对插件回执。",cursor:[at,15,4]};
+const receipt:AuditRow={...approval,title:"Codex · 核对拒绝回执",by:"system",cursor:[at,16,4]};
+const observation:AuditRow={...approval,kind:"inspection",source:"session",title:"费用 · 巡检变化",
+  detail:"从「无法读取」变为「正常」。",by:"system",cursor:[at,17,2]};
+const history={...page,inbox:true,rows:[observation,receipt,approval],next:approval.cursor};
+check(readAudit(history,{}).rows.length===3,"同毫秒的巡检、插件回执和拒绝决定分别列出");
+check(auditQuery({kind:"inspection",actor:"",date:""}).kind==="inspection","按巡检类型查询");
+invalid(()=>readAudit({...history,inbox:false},{}));
+invalid(()=>readAudit(history,{actor}));
+for (const change of [{actor},{others:[actor]},{room:crypto.randomUUID()},{by:"system"},
+  {source:"journal"},{kind:"work"},{cursor:[at,17,4]}]) {
+  invalid(()=>readAudit({...history,rows:[{...approval,...change}],next:null},{}));
+}
+for (const change of [{source:"inbox"},{by:"owner"},{cursor:[at,16,2]},{actor}]) {
+  invalid(()=>readAudit({...history,rows:[{...observation,...change}],next:null},{}));
+}
+console.log("审计日期、按人筛选、审批与巡检来源、同毫秒游标校验通过");

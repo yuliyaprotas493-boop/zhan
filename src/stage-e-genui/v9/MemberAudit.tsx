@@ -33,6 +33,10 @@ function EventLine({m,row}:{m:MuseV9Model;row:AuditRow}) {
         <>来源成员　<bdi>{row.others.map(name).join("、")}</bdi>　</>}
         {row.actor && <>关联成员　<bdi>{name(row.actor)}</bdi></>}</p>}
       {row.source==="snapshot" && <p>只保留近期运行结果，较早的快照可能已移出清单。</p>}
+      {row.kind==="approval" && <p>可在「待我定」核对本机插件回执。</p>}
+      {row.kind==="inspection" && o.current && <button type="button" onClick={()=>{
+        o.setTool({name:"device",section:"health",room:o.current!.id});
+      }}>查看数据新鲜度</button>}
       {room && <button type="button" onClick={viewRoom}>{row.turn?"回到第 "+row.turn+" 轮":"查看话题脉络"}</button>}
       {person && row.kind==="memory" && !row.room && <button type="button" onClick={()=>{
         m.setFromBook(true);m.setMemberFocus(person.id);m.setMode("drawer");
@@ -66,7 +70,7 @@ function Timeline({m,actor}:Props) {
     return ()=>{open=false;};
   },[filters,before,revision]);
   function change(fields:Partial<Filters>) {
-    pages([]);set(old=>({...old,...fields}));
+    show(undefined);pages([]);set(old=>({...old,...fields}));
   }
   return <div className="ma-body">
     <div className="ra-filters">
@@ -84,15 +88,19 @@ function Timeline({m,actor}:Props) {
       <button type="button" onClick={()=>{pages([]);refresh(n=>n+1);}}>刷新记录</button>
     </div>
     {filters.date && <button type="button" onClick={()=>change({date:""})}>全部日期</button>}
-    <p>按本机时间从新到旧。仅列动作与出处，私有笔记和资料正文留在原处。</p>
-    {filters.actor && <p>只列明确关联这位成员的记录。全局授权和旧频道决定请选全部成员与全局。</p>}
+    <p>按本机时间从新到旧。只列动作与出处，正文留在原处。</p>
+    {filters.actor && <p>只列与这位成员有关的记录。查看授权、插件审批、旧频道决定和巡检，请选「全部成员与全局」。</p>}
     {filters.kind==="authorization" && <p>仅列开始留存后作出的授权决定，不代表已运行模型。</p>}
+    {filters.kind==="approval" && !filters.actor && result && <p>{result.inbox
+      ? "按收件箱现存记录列出申请、拒绝决定和匹配的插件回执。写入拒绝后仍需核对回执。"
+      : "本次工作台未接入本机审批收件箱。"}</p>}
+    {filters.kind==="inspection" && !filters.actor && <p>仅列本机核对数据新鲜度时发现的变化，最近 80 条。切换来源或重启后清空。</p>}
     {filters.kind==="routine" && <p>设置变更从开始留存时起列出。运行结果是滚动快照。</p>}
     {filters.kind==="channel" && !filters.actor && result && !result.legacy &&
       <p>尚未核对旧频道来源，只可查看当前已接入来源的本机决定。</p>}
     {failed ? <p role="alert">暂时无法核对记录，请刷新后再试。</p> : !result ? <p role="status">正在核对本机记录…</p> :
       <>
-        {result.partial && <p role="alert">部分来源未通过核对，只显示可确认的记录。</p>}
+        {result.partial && <p role="alert">部分来源未能完整读取或核对，只显示可确认的记录。</p>}
         {!result.rows.length && <p>当前范围没有可显示的记录。</p>}
         {result.rows.map((row,i,all)=><div key={row.cursor.join("/")}>
           {(!i || day(row.at)!==day(all[i-1].at)) && <h4>{day(row.at)}</h4>}

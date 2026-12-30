@@ -409,6 +409,7 @@ class _Watch:
         self.worker = None
         self.halt = Event()
         self.ticket = None
+        self.transition_count = 0
         self._reset()
 
     def _reset(self, scope=None):
@@ -489,8 +490,23 @@ class _Watch:
     def _transition(self, key, name, current, at, reason=""):
         prior = self.previous.get(key)
         if prior is not None and prior != current and prior != "missing":
+            self.transition_count += 1
             self.history.appendleft(dict(name=name, before=prior, after=current, at=at, reason=reason))
         self.previous[key] = current
+
+    def audit_history(self, root):
+        """Read the mounted session's transitions without sampling or starting a watch."""
+        with self.lock:
+            if self.scope is None:
+                return []
+            check(root == self.scope[0])
+            if type(root) is not Selection:
+                info = source_directory(root).stat()
+                check(self.scope == (root,info.st_dev,info.st_ino))
+            # Each append advances the head once, even after the bounded deque
+            # fills. The same change keeps its sequence on subsequent pages.
+            return [(self.transition_count-i,r["at"],r["name"],r["before"],r["after"])
+                    for i,r in enumerate(self.history)]
 
     def _compare_search(self, row, search):
         # A repeated view or export of the same check is not another check.
