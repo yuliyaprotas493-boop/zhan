@@ -72,6 +72,13 @@ class Desktop:
                         opts.legacy_source=None
                         opts.orca_evidence_sha256=None
                         opts.orca_replay_sha256=None
+                        # The private desk's second engine, quota queries and inboxes
+                        # have no grant in a project. Keep them only on a.
+                        opts.chat_alternate=None
+                        opts.crew_local=opts.crew_calls=None
+                        opts.quota_provider=None
+                        opts.local_approvals=False
+                        opts.feishu_state=opts.feishu_target=opts.issue_policy=opts.issue_target=None
                 try:
                     serve(opts,seal,self)
                 except _FAILURES:

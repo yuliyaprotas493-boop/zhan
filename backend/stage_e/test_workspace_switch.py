@@ -68,6 +68,26 @@ class WorkspaceSwitch(TestCase):
         self.enterContext(mock.patch.object(project_server.QuietServer, "serve_forever", observe))
         self.addCleanup(self.stop)
 
+    def test_private_connections_are_unmounted_only_during_the_project(self):
+        values=dict(crew_local=("a","b","c"),crew_calls=2,quota_provider=["minimax"],chat_alternate="alternate",
+                    local_approvals=True,feishu_state="private",feishu_target="private",issue_policy="private",issue_target="private")
+        args=SimpleNamespace(data=self.profile,from_personal=None,chat_engine="primary",**values)
+        desk=workspace_switch.Desktop(self.profile)
+        visits=[]
+        def inspect(opts,seal,app):
+            visits.append(opts)
+            app.pending={1:SimpleNamespace(data=self.home/"project"),2:SimpleNamespace(data=None)}.get(len(visits))
+        with mock.patch.object(desk,"check_owner",return_value=True):
+            desk.run(args,None,inspect)
+        first,inside,last=visits
+        for name,original in values.items():
+            self.assertEqual(getattr(first,name),original)
+            self.assertFalse(getattr(inside,name))
+            self.assertEqual(getattr(last,name),original)
+        self.assertEqual(inside.chat_engine,"primary")
+        self.assertEqual(inside.from_personal,self.profile)
+        self.assertEqual(last.data,self.profile)
+
     def start(self):
         self.ready = Event()
         self.output.seek(0)
