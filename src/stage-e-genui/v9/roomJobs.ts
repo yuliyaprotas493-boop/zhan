@@ -3,7 +3,7 @@ import type {Room} from "./conversationClient";
 export const stateNames={running:"回复中",queued:"排队",answered:"已回复",unknown:"结果待核",cancelled:"已取消"};
 export type State=keyof typeof stateNames;
 export const stateKeys=Object.keys(stateNames) as State[];
-export const modeNames={ask:"单独回复",named:"点名分答",each:"分别回复",relay:"依次接力",brief:"负责人汇总"};
+export const modeNames={roundtrip:"转交并回传",ask:"单独回复",named:"点名分答",each:"分别回复",relay:"依次接力",brief:"负责人汇总"};
 export type JobQuery={room?:string;state?:State;before?:number};
 type Member={job:number;actor:string;name:string;state:State;finished:number|null;after:number[]};
 type Round={room:string;turn:number;at:number;mode:keyof typeof modeNames;quoted:number|null;members:Member[]};
@@ -33,12 +33,12 @@ export function readJobs(raw:unknown,query:JobQuery,rooms:Pick<Room,"id"|"revisi
       (row.quoted===null || valid(row.quoted) && row.quoted<row.turn) &&
       typeof row.mode==="string" && Object.hasOwn(modeNames,row.mode) &&
       Array.isArray(row.members) && row.members.length>0 && row.members.length<=room.people.length &&
-      (row.mode!=="ask" || row.members.length===1) && (row.mode!=="brief" || row.members.length>=2));
+      (row.mode!=="roundtrip" || row.members.length===2) && (row.mode!=="ask" || row.members.length===1) && (row.mode!=="brief" || row.members.length>=2));
     turns.add(id);
     const actors=new Set<string>();
     const jobs:number[]=[];
     for (const item of row.members) {
-      const prior=row.mode==="relay" || row.mode==="brief" && item===row.members.at(-1) ? jobs : [];
+      const prior=row.mode==="roundtrip" || row.mode==="relay" || row.mode==="brief" && item===row.members.at(-1) ? jobs : [];
       check(valid(item.job) && item.job<before && (!jobs.length || jobs[jobs.length-1]<item.job) &&
         room.people.includes(item.actor) && !actors.has(item.actor) && typeof item.name==="string" && !!item.name.trim() &&
         typeof item.state==="string" && Object.hasOwn(stateNames,item.state) && --remaining[item.state]>=0 &&

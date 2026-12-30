@@ -47,7 +47,9 @@ CASES = {
     "intakeflow": "原版 Worker 经隔离队列、只读工单分页导出和飞书解析器接入",
     "ownerwork": "真实本机任务从一句话交给成员办理，原生审查、用量、原稿和隔离测试用户签收",
     "approvalbreakdown": "超过可见 48 行的按线路与状态核对，原插件拒绝回执与重启",
+    "localcrew": "原 CrewVela 客户端进程的真实本机请求、拒绝、回复和逐字节核对",
     "localacp": "四种真实本机 OpenCode 结果、限额拒绝及原文匹配",
+    "autohandoff": "一次明确委托后由服务依次转交及回传，离开页面与重启后核实两份证据",
     "roundtrip": "两个成员按同一条转交来回核对，正文未丢，真实回执定位",
     "queue": "任务队列按成员核对状态、优先与暂停、真实多人回复和停止",
     "modelroute": "分成员选用已核验本机模型、共用上限、重启后按明确偏好切换",
@@ -88,7 +90,7 @@ CASES = {
     "feedback": "本机两人回复、反馈、取消队列、占用核对和重启",
     "journey": "本机单聊、三人研讨、群聊点名、引用追问和额度耗尽",
 }
-MODEL_CASES = {"ownerwork","roundtrip","queue","modelroute","feedback", "journey", "guide", "savings", "handovers", "lessonflow", "delegate"}
+MODEL_CASES = {"autohandoff","ownerwork","roundtrip","queue","modelroute","feedback", "journey", "guide", "savings", "handovers", "lessonflow", "delegate"}
 API = "/api/stage-e/"
 LINK = re.compile(rb"http://127[.]0[.]0[.]1:[0-9]+/stage-e-genui.html#launch=[A-Za-z0-9_-]{43}")
 POSTS = {"launch", "dialogue", "dialogue/group", "dialogue/resolve", "dialogue/search",
@@ -102,6 +104,7 @@ def options():
     parser.add_argument("--width", type=int, default=390)
     parser.add_argument("--case", choices=CASES, required=True)
     parser.add_argument("--engine", type=Path)
+    parser.add_argument("--crew-reports",nargs=2,type=Path)
     parser.add_argument("--acp-reports",nargs=4,type=Path)
     parser.add_argument("--alternate-engine", type=Path)
     parser.add_argument("--legacy-source", type=Path,help="仅用本次测试自建的脱敏旧版投影目录")
@@ -110,6 +113,8 @@ def options():
     parser.add_argument("--replay-fixture",type=Path,help="自建 baseline、added、gap 事件导出测试组")
     parser.add_argument("--threads",type=int,choices=(1,2,4),default=1,help="journey 案例的本机推理线程")
     args = parser.parse_args()
+    if (args.case=="localcrew")!=bool(args.crew_reports):
+        parser.error("仅 localcrew 需要两份本机报告。")
     if (args.case=="localacp")!=bool(args.acp_reports):
         parser.error("仅 localacp 需要四份真实本机报告。")
     if args.case=="intake" and not args.intake_fixture:
@@ -213,9 +218,9 @@ class Controls:
             self.allowed.update(("dialogue/handoffs","dialogue/routines"))
         if case=="ownerwork":
             self.allowed.update(("dialogue/goals","dialogue/jobs","dialogue/board"))
-        if case=="localacp":
+        if case in ("localacp","localcrew"):
             self.allowed.update(("dialogue/snapshots","dialogue/device","dialogue/jobs","dialogue/board"))
-        if case=="roundtrip":
+        if case in ("roundtrip","autohandoff"):
             self.allowed.update(("dialogue/handoffs","dialogue/jobs"))
         if case=="handovers":
             self.allowed.update(("dialogue/documents","dialogue/handoffs"))
@@ -380,6 +385,7 @@ def run_case(browser, args, home, env, row, case, *, native=False):
             ui.threads=args.threads
             ui.app=args.app
             ui.acp_reports=args.acp_reports
+            ui.crew_reports=args.crew_reports
             ui.intake=args.intake_fixture
             ui.export=args.legacy_source
             ui.start(url)
@@ -412,8 +418,9 @@ def exercise(args, result):
     from zhan_organization_cases_queue import queue
     from zhan_organization_cases_work import ownerwork
     from zhan_organization_cases_approval_breakdown import approvalbreakdown
-    from zhan_organization_cases_acp import localacp
+    from zhan_organization_cases_acp import localacp, localcrew
     from zhan_organization_cases_roundtrip import roundtrip
+    from zhan_organization_cases_autohandoff import autohandoff
     from zhan_organization_cases_intakeflow import intakeflow
     from zhan_organization_cases_replay import replaycopy
     from zhan_organization_cases_hookguide import hookguide
@@ -429,7 +436,7 @@ def exercise(args, result):
         inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, samewords, grantgap)
     from zhan_organization_cases_links import carry, pair, web, intake
 
-    case = {f.__name__: f for f in (ownerwork, approvalbreakdown, localacp, roundtrip, reviewrepair, queue, reviewfile, intakeflow, modelroute, ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
+    case = {f.__name__: f for f in (autohandoff, ownerwork, approvalbreakdown, localcrew, localacp, roundtrip, reviewrepair, queue, reviewfile, intakeflow, modelroute, ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
                                   branches, pending, board, receipts, feedback, journey, departments, quoting, teamwork, todos)}[args.case]
     args.app = args.app.resolve(strict=True)
     assert args.app.name == "start.py" and args.app.is_file()

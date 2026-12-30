@@ -133,7 +133,11 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
       else if (value.submission && !patch.submission &&
                ["text","titles","quote","origin","to","named","mode","connection","lead","follow"].some(field=>field in patch))
         value.submission={...value.submission,edited:true};
-      if (!value.quote) delete value.follow;
+      if (!value.quote) {
+        delete value.follow;
+        // A return path is exclusive to the specific quoted reply.
+        if(value.mode==="roundtrip"){delete value.mode;delete value.to}
+      }
       // Clearing the field to rewrite a passage doesn't change which room it
       // belongs to. Only confirmation or the explicit unlink control ends it.
       if (sent) { delete value.expanded; delete value.origin; }
@@ -465,7 +469,7 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
       lead:["brief","each","relay"].includes(mode) || (mode==="ask" && topic.people.length>1 && !to) ? leader : undefined,
       origin:books[id]?.draft.origin,planOnly,
       connection:mode === "note" || mode === "lookup" ? undefined : summary?.usage.revision,
-      to: mode === "ask" ? to ?? leader : (mode === "named" || (mode==="brief" && topic.kind==="group")) ? to ?? null : null,
+      to: mode === "ask" ? to ?? leader : (mode==="roundtrip" || mode === "named" || (mode==="brief" && topic.kind==="group")) ? to ?? null : null,
       quote: quote ? {turn:quote.turn, actor:quote.actor} : null};
     // A receipt confirms this editor's submission only. Sibling tabs may
     // coincidentally have the same text addressed to a different person.

@@ -1,6 +1,6 @@
 export const decisions={checked:"本人已查明",stopped:"已知停止",no_retry:"无需重试"};
 export type Decision=keyof typeof decisions;
-export const modes={brief:"分工汇总",relay:"依次接力",ask:"单独回复",named:"点名回复",each:"分别回复"};
+export const modes={roundtrip:"转交并回传",brief:"分工汇总",relay:"依次接力",ask:"单独回复",named:"点名回复",each:"分别回复"};
 export type Incident={
   job:number; room:string; turn:number; actor:string; name:string; mode:keyof typeof modes;
   lead:boolean; state:"unknown"|"cancelled"; registered:number; finished:number|null;

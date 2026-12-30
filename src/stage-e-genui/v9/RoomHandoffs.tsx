@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { MuseV9Model } from "./shellModel";
 import type { Quote, Room } from "./conversationClient";
-import { confirmed, destination, draftFor, handoffName, handoffOrder, handoffTitle, readHandoffs, readMemberHandoffs, recipients,
+import { confirmed, destination, handoffDraft, handoffName, handoffOrder, handoffTitle, readHandoffs, readMemberHandoffs, recipients,
   returnDraft, returnRequest, type Delivery, type Respondent, type Exchange, type HandoffPage, type MemberPage } from "./roomHandoffs.ts";
 import "./styles/room-handoffs.css";
 
@@ -13,19 +13,26 @@ export function HandOffTo({m,source,disabled,done}:Props & {source:Quote; disabl
   if (!m.personalSpace || !room || room.kind==="direct" || o.saved?.goal || o.saved?.archived) return null;
   const choices=recipients(room,source,o.turns,o.bots);
   if (!choices.length) return null;
+  const canReturn=o.bots.some(b=>b.id===source.actor && ["active","candidate"].includes(b.status));
+  const label=(p:typeof choices[number])=>p.name+
+    (o.bots.some(b=>room.people.includes(b.id) && b.id!==p.id && b.name===p.name) ?
+      "（成员 "+(room.people.indexOf(p.id)+1)+"，"+p.purpose.slice(0,24)+"）" : "");
   return <select className="rh-send" aria-label="我点名交给另一位成员" value=""
     disabled={disabled || !!o.draft.quote || !!o.draft.origin} onChange={e=>{
-      const draft=draftFor(source,e.target.value,choices,!!(o.draft.text || o.draft.titles?.length));
+      const draft=handoffDraft(source,e.target.value,choices,!!(o.draft.text || o.draft.titles?.length),o.bots);
       if (!draft || disabled || o.draft.quote || o.draft.origin) return;
       o.edit(draft);
       done();
-      m.showToast(o.usage?.model?"已引用并点名，核对草稿后发送。":"已放入草稿，尚未发送。请先连接本机模型。");
+      m.showToast(!o.usage?.model ? "已放入草稿，尚未发送。请先连接本机模型。" :
+        draft.mode==="roundtrip" ? "仅这一次自动回传，发送后共用 2 次回复。" : "已引用并点名，核对草稿后发送。");
     }}>
     <option value="" disabled>我点名交给…</option>
-    {choices.map(p=><option key={p.id} value={p.id}>{p.name}
-      {o.bots.some(b=>room.people.includes(b.id) && b.id!==p.id && b.name===p.name) ?
-        "（成员 "+(room.people.indexOf(p.id)+1)+"，"+p.purpose.slice(0,24)+"）" : ""}
-    </option>)}
+    <optgroup label="只请对方回答">
+      {choices.map(p=><option key={p.id} value={p.id}>{label(p)}</option>)}
+    </optgroup>
+    {canReturn && <optgroup label="再自动回传给原作者">
+      {choices.map(p=><option key={p.id} value={"roundtrip:"+p.id}>{label(p)} → 原作者收尾（共 2 次）</option>)}
+    </optgroup>}
   </select>;
 }
 
@@ -56,7 +63,7 @@ function Round({row,jump,room,prepare,checking}:{row:Exchange; jump:(turn:number
   const participants=members.flatMap(p=>[p,...p.links]);
   const name=(p:{actor:string;name:string})=>participants.some(s=>s.actor!==p.actor && s.name===p.name) ?
     p.name+"（成员 "+(people.indexOf(p.actor)+1)+"）" : p.name;
-  const type=mode==="relay"?"群内接力":mode==="brief"?"负责人汇总":"引用转交";
+  const type=mode==="roundtrip"?"转交并自动回传":mode==="relay"?"群内接力":mode==="brief"?"负责人汇总":"引用转交";
   return <details className="rh-round">
     <summary>第 {row.turn} 轮　{type}　<bdi>{row.question}</bdi>{row.clipped?"…":""}</summary>
     <p>{date(row.at)} 发起。{lead && <>当轮负责人为 <bdi>{name(lead)}</bdi>。</>}核对到 {confirmed(row)} 次转交。</p>
@@ -71,7 +78,7 @@ function Round({row,jump,room,prepare,checking}:{row:Exchange; jump:(turn:number
           </button>}
         {link.returned ? <button type="button" onClick={()=>jump(link.returned!.turn)}>
           已回传给<bdi>{name(link)}</bdi> · 看第 {link.returned.turn} 轮回复</button> :
-          row.id && p.received!==null && !room.archived &&
+          mode!=="roundtrip" && row.id && p.received!==null && !room.archived &&
           <div><button type="button" disabled={!!checking} onClick={e=>prepare(row,p,link,e.currentTarget)}>
             {checking===link ? "正在核对原文…" : "请原作者看这条回复"}</button></div>}
       </div>)}
@@ -168,7 +175,7 @@ function History({m,room,actor,revision}:Props & {revision?:string} & ({room:Roo
       !data?.rows.length ? <p>{actor ? "本页没有该成员的转交记录。" : "还没有成员转交。点一条成员回复可引用并点名交给另一人。"}</p> :
       "actor" in data ? <MemberRows m={m} data={data} jump={jump}/> :
       <>
-        <p>本页已核对 {data.rows.reduce((n,row)=>n+confirmed(row),0)} 次转交。每条意见进入一位成员的本机模型并取得完整回复计一次。回传先填入草稿，发送并取得原作者的完整回复后再核对。</p>
+        <p>本页已核对 {data.rows.reduce((n,row)=>n+confirmed(row),0)} 次转交。每条意见进入一位成员的本机模型并取得完整回复计一次。点名时选了自动回传，原作者会在同一轮收尾。手动回传只填入草稿。</p>
         {data.rows.map(row=><Round row={row} jump={turn=>jump(room.id,turn)} room={room}
           prepare={prepare} checking={checking} key={row.turn}/>)}
       </>}

@@ -11,7 +11,7 @@ export type Respondent = {
 };
 export type Exchange = {
   id?:string;
-  turn:number; at:number; mode:"ask"|"named"|"each"|"relay"|"brief"; question:string;
+  turn:number; at:number; mode:"ask"|"roundtrip"|"named"|"each"|"relay"|"brief"; question:string;
   clipped:boolean; members:Respondent[];
 };
 export type HandoffPage={room:string; rows:Exchange[]; next:number|null};
@@ -42,6 +42,14 @@ export function draftFor(source:Quote,to:string,choices:Member[],hasText:boolean
     ...(hasText?{}:{text:"请接着这条意见，给出具体做法和需要留意的问题。"})};
 }
 
+export function handoffDraft(source:Quote,value:string,choices:Member[],hasText:boolean,bots:Member[]) {
+  const automatic=value.startsWith("roundtrip:");
+  const draft=draftFor(source,automatic ? value.slice("roundtrip:".length) : value,choices,hasText);
+  if (!automatic || !draft) return draft;
+  if (!bots.some(p=>p.id===source.actor && ["active","candidate"].includes(p.status))) return;
+  return {...draft,mode:"roundtrip" as const};
+}
+
 function check(valid:unknown):asserts valid {
   if (!valid) throw Error("转交记录未核对，请刷新后再试。");
 }
@@ -55,10 +63,12 @@ export function readHandoffs(raw:unknown,room:Topic,before=Number.MAX_SAFE_INTEG
   for (const row of page.rows) {
     check(positive(row?.turn) && row.turn<prior && row.turn<=room.revision &&
       (row.id===undefined || word(row.id)) && positive(row.at) && word(row.question) &&
-      ["ask","named","each","relay","brief"].includes(row.mode) && typeof row.clipped==="boolean" &&
+      ["ask","roundtrip","named","each","relay","brief"].includes(row.mode) && typeof row.clipped==="boolean" &&
       Array.isArray(row.members) && row.members.length>0);
     const people=row.members.map(p=>p.actor);
     check(new Set(people).size===people.length && people.every(id=>room.people.includes(id)));
+    const automatic=row.mode==="roundtrip";
+    if (automatic) check(!!row.id && people.length===2);
     if (row.mode==="brief" && room.kind==="group") check(people.length>=2 && people.length<=3);
     else if (row.mode==="brief" || row.mode==="relay") check(people.length===room.people.length &&
       room.kind===(row.mode==="brief"?"swarm":"group"));
@@ -66,8 +76,10 @@ export function readHandoffs(raw:unknown,room:Topic,before=Number.MAX_SAFE_INTEG
       check(word(p.name) && typeof p.purpose==="string" && (p.assignment===null || word(p.assignment)) &&
         ["answered","queued","running","unknown","cancelled"].includes(p.state) &&
         (p.at===null || positive(p.at)) && Array.isArray(p.links));
-      const same=row.mode==="relay" || row.mode==="brief" && i===people.length-1 ? i : 0;
-      check(p.links.length>=same && p.links.length<=same+1);
+      const same=automatic || row.mode==="relay" || row.mode==="brief" && i===people.length-1 ? i : 0;
+      check(automatic ? p.links.length===1 : p.links.length>=same && p.links.length<=same+1);
+      if (automatic && i===0) check(p.links[0].actor===people[1] && p.links[0].at!==null &&
+        (p.links[0].returned!==undefined)===(row.members[1].received!==null));
       if (p.received!==null) check(positive(p.received) && p.received>=row.at && p.state==="answered" &&
         p.at!==null && p.at>=p.received && p.links.length>0);
       p.links.forEach((l,j)=>{
@@ -81,7 +93,9 @@ export function readHandoffs(raw:unknown,room:Topic,before=Number.MAX_SAFE_INTEG
         if (p.received!==null) check(l.at!==null && l.at<=p.received);
         const back=l.returned;
         if (back!==undefined) check(p.received!==null && p.at!==null && positive(back?.turn) &&
-          row.turn<back.turn && back.turn<=room.revision && back.actor===l.actor &&
+          (automatic ? i===0 && back.turn===row.turn && back.received===row.members[1].received &&
+            back.at===row.members[1].at : row.turn<back.turn) &&
+          back.turn<=room.revision && back.actor===l.actor &&
           !!row.id && back.quote?.turn===row.id && back.quote.actor===p.actor &&
           positive(back.received) && positive(back.at) && p.at<=back.received && back.received<=back.at);
       });
@@ -93,7 +107,7 @@ export function readHandoffs(raw:unknown,room:Topic,before=Number.MAX_SAFE_INTEG
 }
 
 export function returnRequest(room:LocalTopic,row:Exchange,p:Respondent,link:Delivery,bots:Member[]) {
-  if (room.kind==="direct" || room.goal!=null || room.archived || !row.id || row.turn>room.revision ||
+  if (row.mode==="roundtrip" || room.kind==="direct" || room.goal!=null || room.archived || !row.id || row.turn>room.revision ||
       !row.members.includes(p) || !p.links.includes(link) || link.returned || link.actor===p.actor ||
       p.state!=="answered" || p.received===null || p.at===null || link.at===null) return;
   if (![p.actor,link.actor].every(id=>room.people.includes(id) &&

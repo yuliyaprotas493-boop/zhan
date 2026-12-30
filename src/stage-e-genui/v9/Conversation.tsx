@@ -102,17 +102,19 @@ export function Conversation({m, close}:BookProps) {
   const busy = awaitingReceipt || running || !!archived;
   const named = draft.named ?? [];
   const advisers=mode==="brief" && room.kind==="group" ? groupAdvisers(room.people,lead,o.bots,question) : undefined;
-  const cost = mode === "ask" ? 1 : mode === "named" ? named.length : advisers ? advisers.length+1 : work;
+  const cost = mode==="roundtrip" ? 2 : mode === "ask" ? 1 : mode === "named" ? named.length : advisers ? advisers.length+1 : work;
   const connected = !!o.usage?.model;
   const changed = connected && !!(text || titles.length || draft.quote) && draft.connection !== o.usage?.revision;
   const reassigned = !!draft.lead && draft.lead!==lead && (mode==="each" || mode==="relay" ||
     mode==="brief" || (mode==="ask" && !to));
   const asking = connected && !changed && !reassigned;
-  const recipients = mode==="ask" ? [to ?? lead] : mode==="named" ? named : advisers ? advisers.concat(lead) : room.people;
+  const route=mode==="roundtrip"&&to&&draft.quote&&draft.quote.actor!==to&&
+    room.people.includes(to)&&room.people.includes(draft.quote.actor)?[to,draft.quote.actor]:null;
+  const recipients = route ? route : mode==="ask" ? [to ?? lead] : mode==="named" ? named : advisers ? advisers.concat(lead) : room.people;
   const missing = asking ? recipients.filter(id=>o.usage?.routes?.[id]?.model===null) : [];
   const custom = asking && recipients.length===1 ? o.usage?.routes?.[recipients[0]] : undefined;
   const insufficient = asking && (o.usage!.remaining < cost || missing.length>0);
-  const incomplete = asking && (mode === "named" || !!advisers) && cost < 2;
+  const incomplete = asking && ((mode === "named" || !!advisers) && cost < 2 || mode==="roundtrip"&&!route);
   const transferred=!!(o.material && "source" in o.material && o.material.source);
   const canSend = !!text.trim() && !busy && !mention && length <= 1200;
   const send = async (via:ReplyMode, input=question) => {
@@ -253,7 +255,7 @@ export function Conversation({m, close}:BookProps) {
               <BotMark person={b} chief={b === o.bots[0]} size={32}/>
             </button>
             <div><span className="room-author">{r.name.split("（")[0]}
-              {t.mode === "brief" && r.actor === t.replies.at(-1)?.actor ? " · 汇总" : " · 建议"}
+              {t.mode==="roundtrip" ? r.actor===t.quote?.actor ? " · 接回续答":" · 接手答复" : t.mode === "brief" && r.actor === t.replies.at(-1)?.actor ? " · 汇总" : " · 建议"}
               {r.at && <time>{moment(r.at)}</time>}</span>
               {r.text ? <button type="button" className="room-answer" data-unread={r.unread ? r.job : undefined}
                 onClick={() => quote(t.id,r.actor,r.name,r.text!)}
@@ -339,6 +341,7 @@ export function Conversation({m, close}:BookProps) {
         </button>)}
       </div>}
       {m.personalSpace && asking && (mode==="brief" || mode==="relay") && <HandoffOrder m={m} mode={mode} advisers={advisers}/>}
+      {route&&<p className="org-hint">发送后由{shortName(o.bots.find(p=>p.id===route[0]))}接手，再自动回给{shortName(o.bots.find(p=>p.id===route[1]))}续答。共 2 次，任一步中断即停止。</p>}
       <div className="room-routing">
         {!direct ? <select aria-label="谁来回答" disabled={busy} value={mode === "ask" ? to ?? lead : mode}
           onChange={e => {
@@ -347,6 +350,7 @@ export function Conversation({m, close}:BookProps) {
               {mode:v as ReplyMode,to:undefined,follow:undefined,...(v==="named" && !draft.named ? {named:room.people.slice(0,2)} : {})});
           }}>
           {swarm ? <option value="brief">分工后汇总</option> : <>{m.personalSpace && o.saved && <option value="brief">按专长分派，负责人汇总</option>}<option value="each">分别回答</option><option value="relay">轮流回答</option></>}
+          {mode==="roundtrip" && <option value="roundtrip">转交并自动回传</option>}
           {room.people.length>=2 && <option value="named">点名多人</option>}
           {room.people.map(id => <option key={id} value={id}>{lead===id ? "负责人 " : "@"}{shortName(o.bots.find(p=>p.id===id))}</option>)}
         </select> : null}
@@ -402,7 +406,7 @@ export function Conversation({m, close}:BookProps) {
       {!busy && !missing.length && insufficient && !!text.trim() && !mention && <p role="status" className="org-hint">
         {o.usage!.remaining ? "次数不够，请减少回答人数或在「＋」中存笔记。" :
           "本次授权的次数已用完。可在「＋」中存笔记，或查看模型与用量。"}</p>}
-      {incomplete && <p role="status" className="org-hint">{advisers ? "负责人或其他成员暂不可用，请先交接或单独点名。" : "请选择至少两位，或从「谁来回答」中单独点名。"}</p>}
+      {incomplete && <p role="status" className="org-hint">{mode==="roundtrip" ? "请重新选择转交的原话和接手人。" : advisers ? "负责人或其他成员暂不可用，请先交接或单独点名。" : "请选择至少两位，或从「谁来回答」中单独点名。"}</p>}
     </div>
   </>;
 }

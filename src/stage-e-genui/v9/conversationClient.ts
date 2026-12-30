@@ -4,7 +4,7 @@ import type { DocumentRef } from "./seatDocuments";
 import type { LessonReference } from "./memberLessons";
 
 export type Kind = "direct" | "group" | "swarm";
-export type ReplyMode = "ask" | "named" | "each" | "relay" | "brief" | "note" | "lookup";
+export type ReplyMode = "ask" | "roundtrip" | "named" | "each" | "relay" | "brief" | "note" | "lookup";
 type Job = {actor:string; state:"queued"|"running"|"answered"|"unknown"|"cancelled"};
 export type Reply = Job & {name:string; job:number; model:string; at:number|null; text?:string;unread?:boolean;
   assignment?:string; sameAs?:string; overLength?:string; conflicts?:string[];

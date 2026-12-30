@@ -21,20 +21,20 @@ def _turn(db, key, expected):
         FROM dialogue_turns t JOIN dialogue_rooms r ON r.id=t.room WHERE t.id=?""", (key,)).fetchone()
     people = loads(raw)
     check(identifier(room) and 0 < turn <= revision and at > 0 and
-          mode in ("ask","named","each","relay","brief") and
+          mode in ("ask","named","each","relay","brief","roundtrip") and
           isinstance(people,list) and 0 < len(people) <= MAX_PEOPLE, _BROKEN)
     rows = db.execute("""SELECT job,actor,status,json_extract(profile,'$.id'),
             json_extract(profile,'$.name'),finished,
             CASE WHEN status='answered' THEN length(json_extract(result,'$.text')) ELSE 0 END
         FROM dialogue_work WHERE turn=? ORDER BY job""", (key,)).fetchall()
     check(0 < len(rows) <= len(people) and rows[-1][0]==expected and
-          (mode!="ask" or len(rows)==1) and (mode!="brief" or len(rows)>1), _BROKEN)
+          (mode!="roundtrip" or len(rows)==2) and (mode!="ask" or len(rows)==1) and (mode!="brief" or len(rows)>1), _BROKEN)
     members=[]
     for n, (job,actor,state,person,name,finished,reply) in enumerate(rows):
         check(0 < job < _END and person==actor and actor in people and isinstance(name,str) and name and
               state in _STATES and (state!="answered" or reply) and
               ((finished is None) == (state in ("queued","running"))), _BROKEN)
-        prior = members if mode=="relay" or mode=="brief" and n==len(rows)-1 else ()
+        prior = members if mode in ("relay","roundtrip") or mode=="brief" and n==len(rows)-1 else ()
         members.append(dict(job=job,actor=actor,name=name,state=state,finished=finished,
                             after=[p["job"] for p in prior]))
     origin = _quote(db,room,turn,quote)

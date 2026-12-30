@@ -12,7 +12,7 @@ _CHANGED = "话题或整理记录已更新，请刷新后重新核对。"
 _BROKEN = "原文或摘录核对失败，未带入这份摘录。"
 _PAGE = 8
 _EXCERPT_VERSION = 2
-_MODES = ("ask", "named", "each", "relay", "brief")
+_MODES = ("ask", "roundtrip", "named", "each", "relay", "brief")
 
 
 def _setup(db):
@@ -144,7 +144,7 @@ def _freeze(db, room, n, reading):
     # Read only fully settled model rounds from the already committed owner
     # journal. Never copy quote/record fields, attachments, or model instructions.
     numbers = db.execute("""SELECT t.turn FROM dialogue_turns t
-        WHERE t.room=? AND t.turn<=? AND t.mode IN ('ask','named','each','relay','brief')
+        WHERE t.room=? AND t.turn<=? AND t.mode IN ('ask','named','each','relay','brief','roundtrip')
         AND NOT EXISTS(SELECT 1 FROM room_context_hidden h WHERE h.room=t.room AND h.turn=t.turn)
         AND EXISTS(SELECT 1 FROM dialogue_work w WHERE w.turn=t.id AND w.status='answered')
         AND NOT EXISTS(SELECT 1 FROM dialogue_work w WHERE w.turn=t.id AND w.status!='answered')

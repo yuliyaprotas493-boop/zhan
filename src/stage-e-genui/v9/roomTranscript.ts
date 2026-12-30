@@ -8,7 +8,7 @@ type Source={
 };
 
 export const states = {running:"正在回复", queued:"排队中", cancelled:"已取消", unknown:"结果待核", answered:"已回件"};
-const modes={ask:"提问",brief:"分工后汇总",each:"分别回答",relay:"轮流回答",named:"点名多人",
+const modes={roundtrip:"转交并回传",ask:"提问",brief:"分工后汇总",each:"分别回答",relay:"轮流回答",named:"点名多人",
   lookup:"查本机记录",note:"本机笔记，未发送"};
 const stable=(room:Edition)=>room.jobs.every(j=>j.state!=="running" && j.state!=="queued");
 

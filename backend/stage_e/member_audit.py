@@ -22,7 +22,7 @@ _STATE = {"current":"正常", "interrupted":"中断", "invalid":"无法读取", 
           "future":"时钟待核对", "stale":"已过期", "unknown":"时效未知", "warning":"需核对"}
 _ROUTINE = {"lead":"负责人清单", "todos":"待办清单", "review":"待核实回复"}
 _RULE = {"save":"保存例程设置", "enable":"启用例程", "pause":"暂停例程"}
-_MODE = {"ask":"指定成员回答", "named":"点名多人回答", "relay":"安排群内接力", "brief":"安排分工汇总", "each":"请成员分别回答"}
+_MODE = {"roundtrip":"转交并回传给原作者", "ask":"指定成员回答", "named":"点名多人回答", "relay":"安排群内接力", "brief":"安排分工汇总", "each":"请成员分别回答"}
 _STATUS = {"answered":"收到完整回复", "cancelled":"取消了排队中的回复", "unknown":"回复中断，结果未确认"}
 _DECISION = {"checked":"本人已查明。", "stopped":"已知停止。", "no_retry":"无需重试。"}
 _FIELD = {"modelRoute":"成员模型选择", "instruction":"常驻指令", "answerDepth":"回答深度", "note":"成员私有笔记",

@@ -11,7 +11,7 @@ from .dialogue_roles import follow_up
 
 ACTIVE = ("queued", "running")
 KINDS = ("direct", "group", "swarm")
-MODES = ("ask", "named", "each", "relay", "brief", "note", "lookup")
+MODES = ("ask", "roundtrip", "named", "each", "relay", "brief", "note", "lookup")
 MAX_PEOPLE = 6
 PAGE = 40
 
@@ -367,6 +367,10 @@ def normalize(body):
         check(body.get("lead") in people and type(targets) is list and 1<=len(targets)<=2
               and all(person in people and person!=body["lead"] for person in targets)
               and len(set(targets))==len(targets), "请核对本群负责人和本轮分工。")
+    elif mode=="roundtrip":
+        check(kind in ("group","swarm") and body["to"] in people and body["quote"] and
+              body["revision"] and not ({"lead","lesson","document","origin","planOnly"} & set(body)),
+              "请选择本群原作者和另一位成员。")
     elif mode=="named":
         targets=body["to"]
         check(kind in ("group","swarm") and isinstance(targets,list) and 2 <= len(targets) <= len(people)
@@ -448,6 +452,9 @@ def append(db, body, profiles, budget, describe, *, check_models=None):
     if mode=="brief" and kind=="group":
         check(prior, "请先保存本群再分派。")
         targets = [*body["to"],lead]
+    elif mode=="roundtrip":
+        from .auto_handoffs import targets_for
+        targets=targets_for(db,body,quote)
     if targets:
         # A delayed POST cannot spend a different grant. Identical requests
         # already in the journal still resolve above, including after restart.

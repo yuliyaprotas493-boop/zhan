@@ -94,15 +94,21 @@ def _round(db, room, row):
     key, number, at, mode, text, raw = row
     quoted = _quote(db, room, number, raw)
     jobs = _work(db, key)
+    automatic = mode == "roundtrip"
+    if automatic:
+        check(quoted and len(jobs)==2 and quoted["actor"]==jobs[1]["actor"]
+              and jobs[0]["actor"]!=jobs[1]["actor"] and quoted["actor"]!="me", _BROKEN)
     # Never recompute the order from today's lead, roster, or mutable names.
     respondents = []
     for index, job in enumerate(jobs):
         incoming = []
-        if mode == "relay" or mode == "brief" and index == len(jobs)-1:
+        if mode in ("relay","roundtrip") or mode == "brief" and index == len(jobs)-1:
             incoming = [dict(turn=number, key=key, actor=w["actor"], name=w["name"],
                              text=w["result"].get("text"), at=w["at"]) for w in jobs[:index]]
         if quoted:
-            incoming.append(quoted)
+            # A round trip includes the author's original words before the
+            # other member's answer. Only cross-member inputs count as links.
+            incoming.insert(0 if automatic else len(incoming), quoted)
         links, sources = [], []
         earliest, complete = at, True
         for src in incoming:
@@ -122,6 +128,13 @@ def _round(db, room, row):
         respondents.append(dict(actor=job["actor"], name=job["name"], state=job["state"], at=job["at"],
                                 purpose=job["purpose"], assignment=result.get("assignment"), links=links,
                                 received=received))
+    if automatic:
+        outward, back = respondents
+        if outward["received"] is None:
+            back["received"] = None
+        elif back["received"] is not None:
+            outward["links"][0]["returned"] = dict(turn=number, actor=back["actor"],
+                received=back["received"], at=back["at"], quote=dict(turn=key,actor=outward["actor"]))
     return dict(id=key, turn=number, at=at, mode=mode, question=text[:80], clipped=len(text)>80, members=respondents)
 
 
@@ -137,6 +150,8 @@ def _returns(db, room, rows):
     Both directions require their own complete prompt/answer evidence."""
     edges = {}
     for row in rows:
+        if row["mode"]=="roundtrip":
+            continue  # Its return must be the second job of this exact turn.
         for target in row["members"]:
             if target["received"] is not None:
                 for link in target["links"]:
@@ -187,6 +202,7 @@ def _draft(db, room, body, profiles):
           profiles.get(p,{}).get("status") in ("active","candidate") for p in (sender,author)),
           "请先核对原作者和回复人是否可用。")
     row = _exchange(db, room, number)
+    check(row["mode"]!="roundtrip", "本轮已安排一次自动回传。需要再讨论时，请重新选择原文。")
     target = next((p for p in row["members"] if p["actor"]==sender), None)
     check(target and target["received"] is not None, _BROKEN)
     link = next((l for l in target["links"] if l["turn"]==source and l["actor"]==author), None)
@@ -204,7 +220,7 @@ def _member_turn(db, key, actor):
         WHERE t.id=? AND r.kind IN ('group','swarm')
         AND NOT EXISTS(SELECT 1 FROM dialogue_links l WHERE l.room=r.id)
         AND (t.mode IN ('relay','brief') OR
-             (t.mode IN ('ask','named','each') AND t.quote IS NOT NULL))""", (key,)).fetchone()
+             (t.mode IN ('ask','named','each','roundtrip') AND t.quote IS NOT NULL))""", (key,)).fetchone()
     if not row or actor not in (people := loads(row[1])):
         return {}
     room = row[0]
@@ -268,7 +284,7 @@ def handle(service, body):
             # member transfers. Explicit quotations to multiple others count per recipient.
             rows = db.execute("""SELECT id,turn,at,mode,text,quote FROM dialogue_turns t
                 WHERE room=? AND turn<? AND (mode IN ('relay','brief') OR
-                  (mode IN ('ask','named','each') AND quote IS NOT NULL AND json_extract(quote,'$.actor')!='me'
+                  (mode IN ('ask','named','each','roundtrip') AND quote IS NOT NULL AND json_extract(quote,'$.actor')!='me'
                    AND EXISTS (SELECT 1 FROM dialogue_work w WHERE w.turn=t.id
                                AND w.actor!=json_extract(t.quote,'$.actor'))))
                 ORDER BY turn DESC LIMIT ?""", (room, before, _PAGE+1)).fetchall()

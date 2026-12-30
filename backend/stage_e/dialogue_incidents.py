@@ -69,7 +69,7 @@ def _select(db,query,args,session):
         END,a.n,a.decision,a.at""" +query,args):
         job,key,actor,status,profile,finished,room,turn,mode,start,_,_,_,_,leader,n,decision,at=row
         person=loads(profile)
-        check(person["id"]==actor and mode in ("each","relay","brief","ask","named"),_STALE)
+        check(person["id"]==actor and mode in ("each","relay","brief","ask","named","roundtrip"),_STALE)
         rows.append(dict(job=job,room=room,turn=turn,actor=actor,name=person["name"],mode=mode,
                          lead=leader==job,state=status,registered=start,finished=finished,
                          proof=None if n else digest(["incident-v1",session,*row[:-3]]),

@@ -46,7 +46,7 @@ def _context(db, room, key, number, profile, *, personal=False):
                 history.append(dict(name="我", text=prior["text"], turn=source_turn))
             history.extend(dict(name=r["name"], text=r["text"], turn=source_turn) for r in valid if r["actor"] != cited)
     mode = item["mode"]
-    assignment = SPECIALTIES.get(profile["id"], "") if mode in ("relay","brief","each","named") else ""
+    assignment = SPECIALTIES.get(profile["id"], "") if mode in ("relay","brief","each","named","roundtrip") else ""
     hint = ""
     if mode in ("relay", "brief"):
         # A handoff affects future turns only. The job order was frozen at send.
@@ -71,7 +71,11 @@ def _context(db, room, key, number, profile, *, personal=False):
     if quote:
         history.append(dict(name=quote["name"], text=quote["text"], required=True,
                             handoff=[room, key, quote["turn"], quote["actor"]]))
-        hint += "本次提问引用了前文最后一条。"
+        if mode!="roundtrip":
+            hint += "本次提问引用了前文最后一条。"
+    if mode=="roundtrip":
+        from .auto_handoffs import complete_context
+        hint+=complete_context(room,item,profile,history)
     from .dialogue_totals import purchase
     previous = store.prior_purchase(db, room, number, mode, quote, item["text"])
     if order := purchase(item["text"],previous):
@@ -449,7 +453,7 @@ class Dialogue:
             else:
                 store.check(not path)
                 group_brief = body.get("mode")=="brief" and body.get("kind")=="group"
-                if (group_brief or "document" in body or "lesson" in body) and getattr(self.host, "personal_space", False) is not True:
+                if (group_brief or body.get("mode")=="roundtrip" or "document" in body or "lesson" in body) and getattr(self.host, "personal_space", False) is not True:
                     raise Refusal("PERSONAL_SPACE_REQUIRED")
                 profiles = self.profiles()
                 with self.lock, self.check()._db(write=True) as db:
@@ -487,12 +491,12 @@ class Dialogue:
             with self.lock:
                 self._reconcile()
         with self.check()._db(write=True) as db:
-            row = db.execute("""SELECT j.job,j.turn,j.profile,t.room,t.turn,j.model
+            row = db.execute("""SELECT j.job,j.turn,j.profile,t.room,t.turn,j.model,t.mode
                 FROM dialogue_work j JOIN dialogue_turns t ON j.turn=t.id
                 WHERE j.status='queued' ORDER BY j.job LIMIT 1""").fetchone()
             if not row:
                 return None
-            job, key, raw, room, number, chosen = row
+            job, key, raw, room, number, chosen, mode = row
             if self.root and (not chosen or chosen not in (self.model, self.allowed_alternate)):
                 store.interrupt(db, key)
                 return False
@@ -501,6 +505,11 @@ class Dialogue:
                 store.interrupt(db, key)
                 return False
             personal = getattr(self.host, "personal_space", False) is True
+            if mode=="roundtrip":
+                from .auto_handoffs import may_start
+                if not personal or not may_start(self,db,key,room,person):
+                    store.interrupt(db,key)
+                    return False
             context = _context(db, room, key, number, person, personal=personal)
             if chosen and chosen == self.allowed_alternate:
                 context["_alternate"] = True
