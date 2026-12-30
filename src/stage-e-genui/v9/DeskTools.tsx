@@ -65,7 +65,7 @@ export function DeskTools({m,search}:Props) {
     ...(o.directory?.groups?.length ? [{name:"职能群",tags:"按专长找人 "+o.directory.groups.map(t=>t.title+" "+t.purpose).join(" "),
       run:()=>o.setPanel("departments")}] : []),
     {name:"我的标记",tags:"收藏 评价 反馈 有帮助 待核实 往来",run:()=>write("marks")},
-    {name:"活动与用量",tags:"动态 回放 以前的情况 日报 每日清单 事件流 日志与索引 消耗 费用 成员贡献 奖惩榜 评价记录",run:()=>write("activity")},
+    {name:"活动与用量",tags:"动态 回放 以前的情况 回复记录 日报 每日清单 事件流 日志与索引 消耗 费用 成员贡献 奖惩榜 评价记录",run:()=>write("activity")},
     {name:"选择与经验",tags:"记忆时间线 经验复用 个人决策 记录 提醒 选择与取舍研究室",run:()=>write("learning")},
     {name:"本机文件",tags:"目录 附件 文稿 引用",run:()=>write("files")},
     {name:"材料对照",tags:"文件 差异 版本 对比",run:()=>write("compare")},
@@ -86,12 +86,16 @@ export function DeskTools({m,search}:Props) {
   // grant access or send a message just because the user searched for it.
   const shortcuts:Item[]=[{name:"外观设置",tags:"主题 密度 浅色 深色 暖纸 跟随系统 舒展 紧凑 偏好 布局",run:preferences}];
   if (o.enabled) shortcuts.push({name:"BOT 与当前回复",tags:"谁在干 正在回复 回复中 排队中 联系人 动态 专业成员",
-    run:()=>{o.setLane("BOT");o.setQuery("");go("global");}});
+    run:()=>{o.setLane("BOT");o.setCore(false);o.setQuery("");go("global");}},
+    {name:"常驻职能",tags:"常驻成员 七席 七个席位 7席 固定成员 核心成员 常驻BOT 组织架构 "+(o.directory?.seats.map(s=>s.name).join(" ")||""),
+      run:()=>{o.setLane("BOT");o.setCore(true);o.setQuery("");go("global");}});
   if (m.personalSpace && o.enabled) shortcuts.push(
     {name:"同区文件",tags:"收件箱 转交 文件互发 下载",run:()=>write("transfers")},
     {name:"发件箱",tags:"投递记录 历史记录 送达 待核对 未确认 断线 重试",run:()=>o.setPanel("outgoing")},
     {name:"离线事件回放",tags:"Orca 手机断网 事件补齐 已看位置",run:()=>write("activity","replay")},
     {name:"事件流与记忆审计",tags:"谁改了什么 授权记录 成员偏好 例程变更",run:()=>write("activity","audit")},
+    {name:"成员办理记录",tags:"工作记录 办理进度 本机交付 独审记录 待签收 我签收 已签收 办理历史 六线复核 常用写法 经验沉淀",run:()=>go("deliverables")},
+    {name:"交办一件事",tags:"交给成员 下达任务 委派任务 提出愿望 记一件事 自动办理 核算预算 撰写文稿 行动计划 风险分析",run:()=>m.setMode("input")},
     {name:"旧版目标与独审",tags:"Orca 交付 附件 预览 审查 回执",run:()=>go("deliverables")},
     {name:"外部工单",tags:"飞书 导入群消息 GitHub Issue 提醒 草稿",run:()=>tasks("清单")},
     {name:"频道任务",tags:(o.attention?.linked ? "频道任务树 " : "")+"频道工作台 channel_tasks 频道待办 任务处置卡 异常处置",run:()=>tasks("谁等谁")},

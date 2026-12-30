@@ -51,7 +51,7 @@ def _contract(body, binding, at):
 
 
 def _validate(body):
-    check(isinstance(body,dict) and body.get("op") in ("start","read","stop","accept","check","older","member","withdraw","prefer","clear"))
+    check(isinstance(body,dict) and body.get("op") in ("start","read","stop","accept","check","older","member","withdraw","prefer","clear","resetDefault"))
     op=body["op"]
     if op=="member":
         check(set(body)-{"requestId"}=={"op","member"} and ("requestId" not in body or identifier(body["requestId"])))
@@ -72,6 +72,9 @@ def _validate(body):
         check(isinstance(text,str) and 1<=len(text)<=1200 and text.strip() and
               all(c.isprintable() or c in "\n\r\t　" for c in text) and not _SECRET.search(text)
               and not _sensitive(text),"请写 1 至 1200 字的普通文字，不含凭据或私有路径。")
+    elif op=="resetDefault":
+        check(set(body)=={"op","requestId","kind","seal"} and type(body["kind"]) is str
+              and body["kind"] in _KINDS and orca_evidence._digest(body["seal"]))
     elif op in ("accept","stop","check","withdraw","prefer","clear"):
         check(set(body)=={"op","requestId","seal"} and orca_evidence._digest(body["seal"]))
     else:
@@ -580,6 +583,11 @@ class Orders:
                 elif op=="member":
                     member=body["member"]
                     cursor=body.get("requestId")
+                elif op=="resetDefault":
+                    revision=self.session
+                    with book._db(write=True) as db:
+                        check(self.service.check() is book and revision==self.session,_STALE)
+                        methods.reset(db,revision,body["kind"],body["requestId"],body["seal"],now())
                 elif op in ("prefer","clear"):
                     key=self._prefer(book,body)
                 elif op=="withdraw":
@@ -607,9 +615,10 @@ class Orders:
                         rows.append(self._summary(_get(db,ident)))
                 result=dict(version=1,liveDispatch=False,actionAllowed=False,enabled=self.available,
                             revision=self.session,models=self._models(),rows=rows[:20],more=len(rows)>20)
-                if body is None and methods.exists(db):
-                    result["preferences"]={kind:pointer for kind in _KINDS
-                                           if (pointer:=methods.selection(db,kind)[1]) is not None}
+                if (body is None or body["op"]=="resetDefault") and methods.exists(db):
+                    current={kind:v for kind in _KINDS if (v:=methods.selection(db,kind))[1] is not None}
+                    result["preferences"]={kind:v[1] for kind,v in current.items()}
+                    result["resetSeals"]={kind:methods.reset_seal(self.session,kind,v) for kind,v in current.items()}
                 if key:
                     record=_get(db,key)
                     result["item"]=self._summary(record,detail=True)

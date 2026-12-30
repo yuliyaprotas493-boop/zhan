@@ -3,7 +3,7 @@ import { BotMark } from "./BotMark";
 import type { Action, Activity, MembersClient, Office, Profile } from "./membersClient";
 
 const verbs: Record<Action, string> = { appoint: "任命", move: "调岗", pause: "暂停任职", resume: "恢复任职", release: "解除任命", rename: "改名" };
-const status: Record<string, string> = { candidate: "候选，尚未上岗", paused: "已暂停", dormant: "休眠", retired: "已退役" };
+const status: Record<string, string> = { candidate: "候选 · 暂无常设任命", paused: "已暂停", dormant: "休眠", retired: "已退役" };
 const stamp = (iso: string) => new Date(iso).toLocaleString("zh-CN", {hour12:false});
 const cost = (n: number | null) => n === null ? "消耗待核对" : "已结算 " + n + " 步";
 

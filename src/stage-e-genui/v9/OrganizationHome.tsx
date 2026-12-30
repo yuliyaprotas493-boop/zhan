@@ -65,7 +65,7 @@ export function Contact({m, person, room, fresh=false}:Props & {person?:Member; 
       <span className="org-caption"><strong><bdi>{title}</bdi></strong>
         {room?.branch && <small>另聊</small>}
         {room && <time>{room.archived ? "已归档 " : room.pinned ? "置顶 " : ""}{moment(room.updated)}</time>}
-        {!room && muse && <span className="org-caption-hint">{o.usage?.model ? (id && o.usage.routes?.[id]?.model===null ? "模型待启用" : "本机咨询") : "未接模型"}</span>}
+        {!room && muse && <span className="org-caption-hint">{o.usage?.model ? (id && o.usage.routes?.[id]?.model===null ? "模型待启用" : "本机咨询") : o.usage?.available ? "聊天待启用" : "未接模型"}</span>}
         {room?.kind !== "direct" && room && <small>{room.kind==="swarm"?"蜂群":"群聊"} · {room.people.length} 人</small>}
       </span>
       <span className={"org-preview"+(working ? " active" : "")}>
@@ -127,7 +127,7 @@ export function PersonalReplyQueue({m}:Props) {
 export function OrganizationHome({m}:Props) {
   const o = m.org;
   const [searching, setSearching] = useState(false);
-  const [core, setCore] = useState(false);
+  const {core,setCore}=o;
   const q = searchText(o.query).toLowerCase();
   const matches = (s:string) => searchText(s).toLowerCase().includes(q);
   const live=o.lane!=="BOT" ? [] : activeReplies(o.rooms).filter(({actor,state,room})=>
@@ -146,6 +146,7 @@ export function OrganizationHome({m}:Props) {
   const suggest = (q ? contacts : botRows).filter(p => p.id !== muse?.id && !others.some(r => !r.goal && !r.branch && r.kind === "direct" && r.people[0] === p.id));
   const tab = (next:typeof o.lane) => {
     o.setLane(next);
+    setCore(false);
     o.setQuery("");
     setSearching(false);
     m.scrollRef.current?.scrollTo(0,0);
@@ -195,7 +196,7 @@ export function OrganizationHome({m}:Props) {
         <div className="org-heading"><h3>{q ? "搜索结果" : core ? "常驻职能 · "+positions.length+" 席" : "BOT · "+botRows.length+(botRows.length && botRows.every(p => p.status==="candidate") ? " 位候选" : "")}</h3>
           <button type="button" onClick={() => showMember(m,"")}>常设职责与任期<Icon name="chevron" size={14}/></button></div>
         {!q && !core && o.enabled && m.personalSpace && <p className="org-roster-state">本机预置成员 · {o.usage===undefined ? "正在核对模型" :
-          o.usage?.dual ? "按成员选择本机模型" : o.usage?.model ? "共用本机模型" : "尚未连接模型"}，未连接外部成员</p>}
+          o.usage?.dual ? "按成员选择本机模型" : o.usage?.model ? "共用本机模型" : o.usage?.alternate ? "可单次交办，聊天待启用" : o.usage?.available ? "模型已连接，聊天待启用" : "尚未连接模型"}，未连接外部成员</p>}
         {!q && !core && o.enabled && !!o.directory.groups?.length &&
           <button type="button" className="org-forward" onClick={()=>o.setPanel("departments")}>
             <span>职能群</span><small>按专长找一组人</small><Icon name="chevron" size={14}/></button>}

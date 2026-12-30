@@ -54,7 +54,9 @@ export function MemberConversations({m,id}:Props) {
     <p>{pending.length ? "正在回复 "+running+" 条，排队 "+(pending.length-running)+" 条。" :
       !available(person) ? "该成员暂不接受新提问。" :
       o.usage?.model && route && !route.model ? "这位成员指定的模型未启用，可调整工作偏好。" :
-      o.usage?.model ? (route ? (route.backupUsed ? "此次可用备用模型 " : "本机模型 ")+route.model : "共用本机模型 "+o.usage.model)+(o.usage.remaining>0 ? "。" : "，当前没有可用次数。") : "可先记笔记，连接本机模型后再咨询。"}</p>
+      o.usage?.model ? (route ? (route.backupUsed ? "此次可用备用模型 " : "本机模型 ")+route.model : "共用本机模型 "+o.usage.model)+(o.usage.remaining>0 ? "。" : "，当前没有可用次数。") : !o.usage?"正在核对本机模型…":
+      o.usage.alternate?"可交办单次任务。聊天额度未开启，消息只记在本机。":
+      o.usage.available?"本机模型已接入，开启聊天额度后可咨询。":"可先记笔记，连接本机模型后再咨询。"}</p>
     <div className="member-actions">
       <button type="button" aria-expanded={stats} onClick={()=>display(!stats)}>近七天用量</button>
       {o.current && <button type="button" onClick={()=>{
@@ -70,7 +72,9 @@ export function MemberConversations({m,id}:Props) {
       }}>另开话题</button>}
     </div>
     {stats && <Contribution m={m} id={id}/>}
-    {m.personalSpace && o.enabled && <MemberOrders key={"orders-"+id} m={m} actor={id}/>}
+    {m.personalSpace && o.enabled && (o.directory?.bots.some(bot=>bot.id===id)
+      ? <MemberOrders key={"orders-"+id} m={m} actor={id}/>
+      : <p className="lg-muted">常驻职能保留各自的往来。单次办理与独审记录请看实际承办 BOT 的档案。</p>)}
     <MemberHandoffs key={"handoffs-"+id} m={m} actor={id}/>
     {m.personalSpace && m.members && <MemberPreferences key={"preferences-"+id} id={id} client={m.members} changed={o.refreshNow}/>}
     {m.personalSpace && m.org.enabled && <ReplyIncidents key={"incidents-"+id} m={m} lead={id}/>}

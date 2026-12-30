@@ -41,6 +41,7 @@ function combine(prior:Log|undefined, next:Log):Log {
 
 export function useOrganization(client:MembersClient|undefined, allowed:boolean, visible:boolean,personal=false, recheck?:()=>void,discussionView?:string) {
   const [lane, setLane] = useState<Lane>("最近");
+  const [core, setCore] = useState(false);
   const [panel, setPanel] = useState<Panel>();
   const [todoPerson,setTodoPerson] = useState("");
   const [todoTarget,locateTodo]=useState<{room:string;key:string;person:string}>();
@@ -705,7 +706,7 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
       }
     }
   };
-  return {lane, setLane, panel, setPanel, query:confirmed ? query : "", setQuery, directory, bots,
+  return {lane, setLane, core, setCore, panel, setPanel, query:confirmed ? query : "", setQuery, directory, bots,
     rooms:enabled ? rooms : [], current:enabled ? current : undefined, saved:enabled ? saved : undefined, turns,
     recovery:confirmed ? recovery : "ready",retryRecovery:retry,
     books:confirmed ? books : {} as Books, draft, encrypted, draftWarning, checkDraft, itemLabel,

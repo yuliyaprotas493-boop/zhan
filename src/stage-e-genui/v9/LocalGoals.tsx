@@ -49,6 +49,21 @@ export function Commission({m,ready,setBusy,lock,composing}:Composer){
     m.setTaskMode("清单");m.setSpace("tasks");m.setMode("idle");
     m.scrollRef.current?.scrollTo({top:0});
   };
+  async function resetDefault(){
+    const seal=page?.resetSeals?.[kind];
+    if(!source||!seal||lock.current)return;
+    lock.current=true;setBusy(true);
+    try{
+      const result=await validated(await reader.current({op:"resetDefault",requestId:source,kind,seal}));
+      if(result.preferences?.[kind]||result.revision!==page?.revision)throw Error();
+      if(active.current){
+        setPage(result);setSaved(undefined);setUnavailable(undefined);
+        m.showToast("已取消这类任务的常用写法。既有任务与原稿保留。")
+      }
+    }catch{
+      if(active.current)fail("无法核实变更，请重新核对常用写法。")
+    }finally{lock.current=false;if(active.current)setBusy(false)}
+  }
   async function submit(){
     if(!ready||pending||lock.current||composing.current||!page?.enabled||unknown)return;
     lock.current=true;
@@ -104,12 +119,14 @@ export function Commission({m,ready,setBusy,lock,composing}:Composer){
     {m.orderTarget&&<div className="lg-line"><span>已点名 · {m.orderTarget.name}</span>
       <button type="button" className="org-link" disabled={lock.current} onClick={()=>m.setOrderTarget(undefined)}>取消点名</button></div>}
     {pending&&<div className="lg-return" role="status">{unavailable===source?"这条常用写法暂时无法核实。":"正在核实常用写法…"}
-      <button className="org-link" type="button" onClick={()=>setSkip(true)}>本次不用</button>
+      <button className="org-link" type="button" disabled={lock.current} onClick={()=>setSkip(true)}>本次不用</button>
+      {unavailable===source&&page.resetSeals?.[kind]&&<button className="org-link" type="button" disabled={lock.current} onClick={()=>void resetDefault()}>取消常用</button>}
     </div>}
     {guide&&<div className="lg-return">{m.orderMethod?"本次参考":"按你的常用写法"} · {guide.text}
       <button type="button" className="org-link" disabled={lock.current} onClick={()=>{
         setSkip(true);m.setOrderMethod(undefined)
       }}>{m.orderMethod?"移除这次参考":"本次不用"}</button>
+      {source&&page.resetSeals?.[kind]&&<button className="org-link" type="button" disabled={lock.current} onClick={()=>void resetDefault()}>取消常用</button>}
     </div>}
     <div className="lg-line">
       <select aria-label="办理内容" disabled={!ready||!!m.orderTarget} value={kind} onChange={e=>{choose(e.target.value as Kind);m.setOrderMethod(undefined)}}>
@@ -275,6 +292,11 @@ export function LocalOrders({m,actor}:{m:MuseV9Model;actor?:string}){
     m.setOrderTarget(target);
     m.setMode("input");
   }
+  if(!actor&&!error&&page&&!page.rows.length&&m.space==="deliverables")return <section className="local-orders" aria-label="成员办理">
+    <h3>成员办理记录</h3>
+    <p>还没有本机任务。交办后，可以在这里看原稿、独审意见、工作记录和签收结果。</p>
+    <button className="org-link" type="button" onClick={()=>m.setMode("input")}>交办一件事</button>
+  </section>;
   if(!page?.rows.length&&!error&&!target)return actor?<p className="lg-muted">{busy?"正在核对…":"这位成员还没有本机文字任务。"}</p>:null;
   return <section className="local-orders" aria-label="成员办理">
     <div className="lg-line">

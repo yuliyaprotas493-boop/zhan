@@ -24,7 +24,7 @@ export type LocalOrder={
   accepted:number|null;models:ModelPair;seal?:string;maxCalls:number;meter?:Meter;proof?:Proof;decision?:string|null;repairs?:number;
 };
 export type OrderTarget={kind:Kind;member:string;name:string};
-export type GoalPage={assignment?:OrderTarget;preferences?:Partial<Record<Kind,string>>;revision:string;enabled:boolean;models:ModelPair;rows:LocalOrder[];more:boolean;item?:LocalOrder};
+export type GoalPage={assignment?:OrderTarget;preferences?:Partial<Record<Kind,string>>;resetSeals?:Partial<Record<Kind,string>>;revision:string;enabled:boolean;models:ModelPair;rows:LocalOrder[];more:boolean;item?:LocalOrder};
 export type GoalReader=(body?:unknown)=>Promise<unknown>;
 
 export function summary(row:LocalOrder){
@@ -106,6 +106,9 @@ export async function validated(value:unknown,key?:string):Promise<GoalPage>{
     v.assignment.name.trim()&&v.assignment.name.length<=100);
   if(v.preferences!==undefined)check(v.preferences&&typeof v.preferences==="object"&&!Array.isArray(v.preferences)&&
     Object.entries(v.preferences).every(([kind,source])=>Object.hasOwn(assignments,kind)&&id(source)));
+  if(v.resetSeals!==undefined)check(v.preferences&&v.resetSeals&&typeof v.resetSeals==="object"&&!Array.isArray(v.resetSeals)&&
+    Object.entries(v.resetSeals).every(([kind,seal])=>Object.hasOwn(v.preferences!,kind)&&digest(seal))&&
+    Object.keys(v.preferences).length===Object.keys(v.resetSeals).length);
   for(const r of v.rows)await validate(r,false);
   if(key!==undefined){
     check(v.item&&v.item.id===key);

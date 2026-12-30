@@ -26,6 +26,10 @@ async function main(){
     await refuse({...page,...changed});
   }
   const seal=await checksum("仅用于拒绝测试");
+  await validated({...page,preferences:{budget:id},resetSeals:{budget:seal}});
+  for(const resetSeals of [{},null,{plan:seal},{budget:"bad"},{budget:seal,plan:seal}]){
+    await refuse({...page,preferences:{budget:id},resetSeals});
+  }
   for(const changed of [{state:"ready"},{state:"accepted",accepted:5},{state:"checking"},
     {state:"stopped",seal},{kind:"other"},{maxCalls:8},{team:{author:team.author,review:team.author}},
     {team:{author:team.review,review:team.author}},{origin:id},{origin:crypto.randomUUID()},

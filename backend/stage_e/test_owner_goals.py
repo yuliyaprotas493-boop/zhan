@@ -58,6 +58,19 @@ class OrderAdmission(TestCase):
         self.orders.thread.join(15)
         self.assertFalse(self.orders.busy())
 
+    def test_reset_cannot_create_or_replay_a_preference_or_start_a_task(self):
+        key=uid()
+        identity=self.api()["revision"]
+        token=methods.reset_seal(identity,"budget",(1,key))
+        self.assertNotEqual(token,methods.reset_seal(identity,"budget",(3,key)))
+        self.assertNotEqual(token,methods.reset_seal(uid(),"budget",(1,key)))
+        self.assertNotEqual(token,methods.reset_seal(identity,"plan",(1,key)))
+        value=dict(op="resetDefault",requestId=key,kind="budget",seal=token)
+        for change in ({},{"op":"prefer"},{"kind":"misc"},{"kind":None},{"text":"unrequested"}):
+            self.api(dict(value,**change),409)
+        self.assertFalse(self.api()["rows"])
+        self.assertFalse(self.launched.is_set())
+
     def test_simultaneous_submission_is_one_grant_then_no_restart_on_unresolved_result(self):
         request=self.request()
         with ThreadPoolExecutor(max_workers=5) as pool:

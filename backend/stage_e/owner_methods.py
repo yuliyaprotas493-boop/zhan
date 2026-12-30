@@ -154,6 +154,17 @@ def choice_seal(guide, current):
                    guide["seal"],list(current),"clear" if guide["preferred"] else "prefer"])
 
 
+def reset_seal(session, kind, current):
+    return digest(["owner-format-reset",session,kind,*current])
+
+
+def reset(db, session, kind, source, seal, at):
+    """Remove the exact default even when the old attachment is no longer available."""
+    current=selection(db,kind)
+    check(current[1] is not None and current[1]==source and reset_seal(session,kind,current)==seal,_STALE)
+    db.execute("INSERT INTO owner_goal_preference(kind,source,chosen,at) VALUES(?,?,0,?)",(kind,source,at))
+
+
 def choose(db, guide, op, seal, at):
     """A durable formatting preference, never a grant or an appointment."""
     current=selection(db,guide["kind"])
