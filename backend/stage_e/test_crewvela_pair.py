@@ -129,6 +129,24 @@ class CrewOwner(TestCase):
         self.assertFalse(self.call()["enabled"])
         self.assertEqual(self.call()["items"], view["items"])
 
+    def test_citation_rejects_unverifiable_excerpts_before_reserving(self):
+        self.dialogue.close()
+        self.open(limit=3)
+        original = self.call()
+        citation = dict(requestId=str(uuid4()), client="Codex", replyDigest="1"*64, question="推荐图书", quote="小说")
+        body = request(original, choice="opencode", maxCalls=1, citation=citation,
+                       text="问「推荐图书」答「小说」。请举例。")
+        with patch.object(service, "_run") as worker:
+            for bad in (body, dict(body, choice="group", maxCalls=2), dict(body,text="问「推荐图书」答「小说」。"),
+                        dict(body, citation=None), dict(body,citation=dict(citation, extra="")),
+                        *(dict(body, citation=dict(citation, **change)) for change in [
+                            dict(client="其他"), dict(requestId=body["requestId"]), dict(quote=""),
+                            dict(quote="历史"), dict(question="推荐"), dict(replyDigest="ff")])):
+                with self.assertRaises(Conflict):
+                    self.call(bad)
+            worker.assert_not_called()
+        self.assertEqual(self.call(), original)
+
     def test_discrepant_records_cannot_grant_budget(self):
         self.dialogue.close()
         self.open(limit=4)

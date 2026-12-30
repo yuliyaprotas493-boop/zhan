@@ -27,7 +27,7 @@ def launch(args, home, env, row):
     cmd = [args.app,"start","--link"]
     if row["phase"] != "disabled":
         cmd.extend(["--chat-engine",args.engine,"--chat-alternate",args.alternate,
-                    "--crew-local",*args.crew_local,"--crew-calls","2"])
+                    "--crew-local",*args.crew_local,"--crew-calls","3" if args.followup else "2"])
     master, slave = pty.openpty()
     try:
         with os.fdopen(slave, "wb") as target:
@@ -57,7 +57,8 @@ def launch(args, home, env, row):
         os.close(master)
 
 
-def exercise(ui, expected):
+def exercise(ui, expected, follow=False):
+    cap = 3 if follow else 2
     from playwright.sync_api import expect
     p = ui.p
     ui.tap("菜单与对话")
@@ -99,7 +100,7 @@ def exercise(ui, expected):
         ui.row.update(calculationWithoutModel=True,ambiguousDeclined=True,executions=0)
         return
     if ui.fresh:
-        assert original["limit"] == 2 and original["remaining"] == 2 and not original["items"]
+        assert original["limit"] == cap and original["remaining"] == cap and not original["items"]
         draft = area.get_by_label("本机群答问题")
         draft.fill(TEXT)
         ui.tap("只在本机算，不用模型",area)
@@ -128,15 +129,9 @@ def exercise(ui, expected):
         expect(area).to_contain_text("已收到回复",timeout=2000)
     else:
         area.get_by_role("button",name=TEXT,exact=True).click()
-    expect(area).to_contain_text("已达上限")
     final = ui.api("dialogue/crew")
-    assert final["used"] == final["limit"] == 2 and not final["reserved"] and not final["remaining"]
-    assert post(dict(op="start", requestId=str(uuid4()), revision=final["revision"],
-                     text="还可提问吗", choice="codex", maxCalls=1))[0] == 409
-    item, = final["items"]
+    item = final["items"][-1]
     assert item["state"] == "answered" and item["text"] == TEXT and item["calls"] == 2
-    if expected:
-        assert expected == item
     assert [a["client"] for a in item["answers"]] == ["OpenCode","Codex"]
     assert len(set(a["model"] for a in item["answers"])) == 2
     ui.tap("查看详情",area)
@@ -152,13 +147,71 @@ def exercise(ui, expected):
     expect(detail).to_contain_text("120 − 4 × 25 = 20 元")
     ui.row["arithmetic"] = item["checks"]
     ui.shot("answered")
-    detail.locator("h3").dblclick()
+    if follow and ui.fresh:
+        ui.tap("继续问 Codex", detail)
+        quote = area.get_by_label("回复摘录")
+        form = area.get_by_role("region",name="引用原答")
+        expect(quote).to_have_value(item["answers"][1]["text"])
+        quote.fill("并非原文")
+        submit = form.get_by_role("button",name="授权 1 次本机回复")
+        expect(submit).to_be_disabled()
+        ui.tap("取消引用",form)
+        ui.tap("查看详情",area)
+        ui.tap("请 OpenCode 核对", detail)
+        expect(form).to_contain_text("本机复算120−4×25=20元")
+        asked = form.locator("bdi").inner_text()
+        citation = dict(client="Codex",question=TEXT,quote=item["answers"][1]["text"],
+                        requestId=item["requestId"],replyDigest=item["answers"][1]["replyDigest"])
+        assert asked.startswith(f'问「{TEXT}」答「{citation["quote"]}」。')
+        assert "复算" in asked and len(asked) <= 80
+        # The two replies could be identical. A changed source digest
+        # must still be rejected before the next call can be reserved.
+        wrong = dict(op="start",requestId=str(uuid4()),revision=final["revision"],choice="opencode",maxCalls=1,
+                     text=asked,citation=dict(citation,replyDigest="0"*64))
+        assert post(wrong)[0]==409 and ui.api("dialogue/crew")==final
+        ui.row["unverifiedQuoteRejected"] = True
+        ui.shot("quote")
+        with p.expect_request(lambda r:r.method=="POST" and r.url.endswith("/dialogue/crew")) as outbound:
+            submit.click()
+        issued=outbound.value.post_data_json
+        assert issued["citation"]==citation and issued["text"]==asked and issued["choice"]=="opencode"
+        expect(area).to_contain_text("预留 1 次")
+        assert post(issued)[0] == 200
+        expect(area).to_contain_text(re.compile("已收到回复|结果还不清楚|暂时无法核对|暂时读不到"),timeout=570000)
+        expect(area).to_contain_text("已收到回复",timeout=2000)
+        final=ui.api("dialogue/crew")
+    else:
+        detail.locator("h3").dblclick()
     expect(detail).to_have_count(0)
+    expect(area).to_contain_text("已达上限")
+    assert final["used"] == final["limit"] == cap and not final["reserved"] and not final["remaining"]
+    assert post(dict(op="start", requestId=str(uuid4()), revision=final["revision"],
+                     text="还可提问吗", choice="codex", maxCalls=1))[0] == 409
+    if follow:
+        newest, parent = final["items"]
+        assert parent==item and newest["state"]=="answered" and newest["calls"]==1
+        assert newest["citation"]["requestId"]==parent["requestId"]
+        assert newest["citation"]["replyDigest"]==parent["answers"][1]["replyDigest"]
+        assert newest["citation"]["client"]=="Codex" and newest["choice"]=="opencode"
+        answer,=newest["answers"]
+        assert answer["requestDigest"]==sha256(newest["text"].encode()).hexdigest()
+        assert answer["replyDigest"]==sha256(answer["text"].encode()).hexdigest()
+        if not ui.fresh:
+            area.get_by_role("button",name=newest["text"],exact=True).click()
+        ui.tap("查看详情",area)
+        expect(detail).to_contain_text("已核对 Codex 的原问和回复摘录")
+        expect(detail).to_contain_text(answer["text"])
+        ui.row.update(followup=newest,originalUnchanged=True)
+        ui.shot("checked")
+        detail.locator("h3").dblclick()
+        expect(detail).to_have_count(0)
+    if expected:
+        assert expected==final["items"]
     ui.shot("settled")
     assert ui.api("dialogue/crew") == final
     ui.row.update(replies=item["answers"], journalDigest=item["journalDigest"],elapsedMs=item["elapsedMs"],
                   used=final["used"], reserved=final["reserved"], exhausted=True, restartMatched=bool(expected))
-    return item
+    return final["items"]
 
 
 def run(args, result):
@@ -191,7 +244,7 @@ def run(args, result):
                             ui = Controls(ctx,url,home,dest,row,"crewresults")
                             ui.allowed.add("dialogue/crew")
                             ui.start(url)
-                            expected = exercise(ui,expected)
+                            expected = exercise(ui,expected,args.followup)
                             ui.finish(False)
                             assert not row["errors"] and not row["blocked"]
                         finally:
@@ -213,6 +266,7 @@ def main():
     parser.add_argument("--crew-local",type=Path,nargs=3)
     parser.add_argument("--retain-test-home",type=Path,help="新建私有目录，仅供本人复核合成数据")
     parser.add_argument("--disabled-only",action="store_true")
+    parser.add_argument("--followup",action="store_true",help="另授权一次原答接力，共三次本机回复")
     args = parser.parse_args()
     if (not __debug__ or not args.app.is_absolute() or not args.output.is_absolute()
             or args.retain_test_home and not args.retain_test_home.is_absolute()

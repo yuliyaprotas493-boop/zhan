@@ -62,10 +62,39 @@ def _validate(body):
     if body.get("op") == "stop":
         check(set(body) == {"op","requestId","revision"}, _STALE)
         return
-    check(set(body) == {"op","requestId","revision","choice","text","maxCalls"} and body["op"] == "start"
+    keys = {"op","requestId","revision","choice","text","maxCalls"}
+    check(set(body) in (keys, keys | {"citation"}) and body["op"] == "start"
           and type(body["choice"]) is str and body["choice"] in pair.CHOICES
           and type(body["maxCalls"]) is int and body["maxCalls"] == len(pair.CHOICES[body["choice"]]), _STALE)
     _question(body["text"])
+    if "citation" in body:
+        _citation(body)
+
+
+def _citation(body):
+    cite = body["citation"]
+    check(type(cite) is dict and set(cite) == {"requestId","client","replyDigest","question","quote"}
+          and body["maxCalls"] == 1 and identifier(cite["requestId"]) and cite["requestId"] != body["requestId"]
+          and cite["client"] in ("OpenCode","Codex") and type(cite["replyDigest"]) is str
+          and re.fullmatch("[a-f0-9]{64}", cite["replyDigest"])
+          and all(type(cite[k]) is str and cite[k] for k in ("question","quote")), _STALE)
+    header = f'问「{cite["question"]}」答「{cite["quote"]}」。'
+    check(body["text"].startswith(header) and len(body["text"]) > len(header), _STALE)
+
+
+def _source(db, book, cite, before=None):
+    """Recover both excerpts from a prior sealed pair receipt, never from a UI label."""
+    row = db.execute("SELECT rowid,request,at,reserved,receipt,binding FROM crewvela_questions WHERE id=?",
+                     (cite["requestId"],)).fetchone()
+    check(row and row[4] is not None and (before is None or row[0] < before), _FAILED)
+    _, request, at, cost, raw, seal = row
+    parent = _document(request.encode())
+    _validate(parent)
+    check(parent["op"] == "start" and parent["requestId"] == cite["requestId"] and cost == parent["maxCalls"]
+          and _binding(book, parent, at, raw) == seal and cite["question"] in parent["text"], _FAILED)
+    verified = _report(raw, parent)
+    check(any(answer["client"] == cite["client"] and answer["replyDigest"] == cite["replyDigest"]
+              and cite["quote"] in answer["text"] for answer in verified["answers"]), _FAILED)
 
 
 def _question(value):
@@ -178,7 +207,9 @@ def _checks(question, answers):
 
 def _report(raw, body):
     result = pair.verify(_document(raw), body["text"], body["choice"], body["maxCalls"])
-    result["checks"] = _checks(body["text"], result["answers"])
+    # A follow-up may ask about a different purchase. Check its reply for
+    # arithmetic issues without attributing the quoted budget to a new order.
+    result["checks"] = _checks("" if "citation" in body else body["text"], result["answers"])
     check(not _sensitive(result), _FAILED)
     return result
 
@@ -212,8 +243,8 @@ class _Crew:
         used = reserved = 0
         rows, unresolved = [], set()
         if _exists(db):
-            for key, request, at, cost, raw, seal in db.execute(
-                    "SELECT id,request,at,reserved,receipt,binding FROM crewvela_questions ORDER BY rowid DESC"):
+            for serial, key, request, at, cost, raw, seal in db.execute(
+                    "SELECT rowid,id,request,at,reserved,receipt,binding FROM crewvela_questions ORDER BY rowid DESC"):
                 body = _document(request.encode())
                 _validate(body)
                 check(body["op"] == "start" and body["requestId"] == key and cost == body["maxCalls"]
@@ -228,6 +259,9 @@ class _Crew:
                     if len(rows) < 12:
                         row.update(state="answered", **_report(raw, body))
                 if len(rows) < 12:
+                    if "citation" in body:
+                        _source(db, book, body["citation"], serial)
+                        row["citation"] = body["citation"]
                     rows.append(row)
         return used, reserved, rows, unresolved
 
@@ -282,6 +316,8 @@ class _Crew:
             check(all((member, body["text"]) not in unresolved for member in pair.CHOICES[body["choice"]]),
                   "同一提问的结果还不清楚，不能重复发送。")
             check(used+reserved+body["maxCalls"] <= self.config.limit, _LIMIT)
+            if "citation" in body:
+                _source(db, book, body["citation"])
             at = now()
             db.execute("INSERT INTO crewvela_questions VALUES(?,?,?,?,NULL,?)",
                        (key, encode(body), at, body["maxCalls"], _binding(book, body, at, None)))

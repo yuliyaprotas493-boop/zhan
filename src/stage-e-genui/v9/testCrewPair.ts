@@ -40,4 +40,15 @@ for (const fields of [{version:"?"},{model:first.model},{client:first.client},{i
                       {text:""},{usage:{prompt:3,completion:65,total:68}},{usage:{prompt:3,completion:2,total:6}}])
   rejects({...done,items:[{...item,answers:[first,{...second,...fields}]}]});
 rejects({...done,used:4,items:[item,item]});
+const citation={requestId,client:"Codex",replyDigest:second.replyDigest,question:"普通",quote:"测试"};
+const next={...original,requestId:"12345678-1234-4123-8123-123456789abe",choice:"opencode",maxCalls:1,
+  text:"问「普通」答「测试」。请检查。",citation};
+const again={...pending,used:2,reserved:1,limit:3,items:[next,item]};
+crewView(again);
+for (const change of [{requestId:next.requestId},{requestId:revision},{client:"other"},{quote:"编造"},{question:"合成"},
+                      {extra:""},{replyDigest:"3".repeat(64)}]) {
+  rejects({...again,items:[{...next,citation:{...citation,...change}},item]});
+}
+rejects({...again,items:[item,next]});
+rejects({...again,items:[{...next,choice:"group",maxCalls:2},item],limit:4,reserved:2});
 console.log("本机群答授权、预留、重启、模型归属与计量契约通过。");

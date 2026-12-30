@@ -7,11 +7,14 @@ const clients={
 };
 export const routes={group:["OpenCode","Codex"],opencode:["OpenCode"],codex:["Codex"]} as const;
 export type Choice=keyof typeof routes;
-type Reply={
+export type Reply={
   client:keyof typeof clients;version:string;model:string;text:string;usage:{prompt:number;completion:number;total:number};
   elapsedMs:number;inferenceMs:number;replyDigest:string;requestDigest:string;resultDigest:string;
 };
+export type Citation={requestId:string;client:Reply["client"];replyDigest:string;question:string;quote:string};
+export function quoted(c:Citation) {return `问「${c.question}」答「${c.quote}」。`;}
 export type Item={
+  citation?:Citation;
   choice:Choice;requestId:string;text:string;at:number;maxCalls:number;state:"running"|"uncertain"|"answered";
   answers?:Reply[];checks?:string[];calls?:number;elapsedMs?:number;journalDigest?:string;
 };
@@ -47,6 +50,18 @@ export function crewView(raw:unknown):CrewView {
     if (!item || !uuid(item.requestId) || seen.has(item.requestId) || typeof item.choice!=="string" ||
         !Object.hasOwn(routes,item.choice) || routes[item.choice].length!==item.maxCalls ||
         !plain(item.text) || Array.from(item.text).length>80 || !count(item.at,1,Number.MAX_SAFE_INTEGER)) bad();
+    if (item.citation!==undefined) {
+      const c=item.citation;
+      if(!c || Object.keys(c).sort().join()!=="client,question,quote,replyDigest,requestId" ||
+         !uuid(c.requestId) || seen.has(c.requestId) || item.requestId===c.requestId || item.maxCalls!==1 ||
+         !["OpenCode","Codex"].includes(c.client) || !hash(c.replyDigest) || !plain(c.question) ||
+         !plain(c.quote) || !item.text.startsWith(quoted(c)) || item.text===quoted(c)) bad();
+      const previous=data.items.find(i=>i?.requestId===c.requestId);
+      if ((!previous && data.items.length<12) || previous &&
+          (previous.state!=="answered" || !previous.text.includes(c.question) ||
+           !previous.answers?.some(a=>a.client===c.client && a.replyDigest===c.replyDigest &&
+             a.text.includes(c.quote)))) bad();
+    }
     seen.add(item.requestId);
     if (item.state!=="answered") {
       if (!["running","uncertain"].includes(item.state) || item.answers || item.calls || item.journalDigest) bad();
