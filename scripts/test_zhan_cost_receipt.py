@@ -289,6 +289,45 @@ class CostReceipt(TestCase):
         self.net.assert_not_called()
         self.assertFalse(self.target.exists())
 
+    def test_locate_hidden_project_ids_and_organization_without_network_or_writes(self):
+        self.enterContext(patch.object(costs.sys,"stdin",Terminal()))
+        self.prompt.side_effect = [ORG]
+        args = [*self.base[:1],*self.base[2:],"--input",*self._source_files()]
+        self.run_tool(args,0)
+        self.prompt.assert_called_once()
+        self.assertIn("组织 ID",self.prompt.call_args.args[0])
+        files = {p.name:p.read_bytes() for p in self.target.iterdir()}
+        lookup = ["--locate-project",str(self.target/"receipt.json")]
+        for value,expected,text in (("proj_PRIVATE",0,"2、3"),("proj_absent",0,"未找到"),
+                                     ("shared",2,"不自动归属"),("",2,"不自动归属")):
+            self.prompt.reset_mock()
+            self.prompt.side_effect = [ORG,value]
+            found = self.run_tool(lookup,expected)
+            self.assertIn(text,found)
+            self.assertEqual(self.prompt.call_count,2)
+        self.prompt.side_effect = ["org-OTHER"]
+        self.assertNotIn("2、3",self.run_tool(lookup))
+        self.assertEqual(files,{p.name:p.read_bytes() for p in self.target.iterdir()})
+        self.net.assert_not_called()
+
+    def test_locate_rejects_extra_arguments_mismatched_csv_or_forged_row_before_prompt(self):
+        self.offline(self.first,self.last,expected=0)
+        self.enterContext(patch.object(costs.sys,"stdin",Terminal()))
+        receipt = self.target/"receipt.json"
+        csv_path = self.target/"charges.csv"
+        lookup = ["--locate-project",str(receipt)]
+        for extra in (["--read-once"],["--organization",ORG],["--input","PRIVATE.json"],["proj_PRIVATE"]):
+            self.run_tool([*lookup,*extra])
+        original = json.loads(receipt.read_bytes())
+        altered = dict(original,lines=list(reversed(original["lines"])))
+        receipt.write_bytes(encode(altered))
+        self.run_tool(lookup)
+        receipt.write_bytes(encode(original))
+        csv_path.write_bytes(csv_path.read_bytes()+b"PRIVATE")
+        self.run_tool(lookup)
+        self.prompt.assert_not_called()
+        self.net.assert_not_called()
+
 
 if __name__=="__main__":
     main()
