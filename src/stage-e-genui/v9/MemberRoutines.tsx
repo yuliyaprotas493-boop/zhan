@@ -1,4 +1,4 @@
-import {useRef, useState} from "react";
+import {useEffect, useLayoutEffect, useRef, useState} from "react";
 import {ConversationError} from "./conversationClient";
 import type {MembersClient} from "./membersClient";
 import type {MuseV9Model} from "./shellModel";
@@ -148,4 +148,56 @@ export function MemberRoutines({id,client,m}:{id:string;client:MembersClient;m?:
       </>}
     </>}
   </section>;
+}
+
+/** One bounded overview. It never starts a routine or calls a model. */
+export function RoutineIndex({m,initial=false}:{m:MuseV9Model;initial?:boolean}) {
+  const [open,expand]=useState(initial);
+  const [rows,show]=useState<Array<{actor:string;kind:Kind;active:boolean;schedule:Schedule;next:number|null;last:{at:number;due:number|null;total:number}|null}>>();
+  const [selected,select]=useState("");
+  const [error,warn]=useState("");
+  const [unavailable,fail]=useState(false);
+  const generation=useRef(0);
+  const client=m.members;
+  async function load() {
+    if (!client) return;
+    const ticket=++generation.current;
+    show(undefined);warn("");
+    try {
+      const data=await client.rooms.readTool("routines",{op:"overview"}) as {version:number;actionAllowed:boolean;unavailable:boolean;rows:typeof rows};
+      if (ticket!==generation.current) return;
+      if (data.version!==1 || data.actionAllowed!==false || typeof data.unavailable!=="boolean" || !Array.isArray(data.rows) ||
+          !data.rows.every(r=>typeof r.actor==="string" && kinds.includes(r.kind) && typeof r.active==="boolean" &&
+            (r.schedule?.type==="interval" && Number.isSafeInteger(r.schedule.hours) && r.schedule.hours>0 && r.schedule.hours<=168 ||
+             (r.schedule?.type==="daily" || r.schedule?.type==="weekly" && Number.isSafeInteger(r.schedule.day) && r.schedule.day>=1 && r.schedule.day<=7) && /^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(r.schedule.time)) && (r.next===null || Number.isSafeInteger(r.next)) && (!r.last || Number.isSafeInteger(r.last.at) && Number.isSafeInteger(r.last.total)))) throw Error();
+      fail(data.unavailable);show(data.rows);
+    } catch {if (ticket===generation.current) warn("暂时无法核对例程，请刷新。");}
+  }
+  useLayoutEffect(()=>{ show(undefined); select(""); warn(""); fail(false); },[client]);
+  // Closing or switching workspace invalidates in-flight reads.
+  useEffect(()=>{
+    if (open && client) void load();
+    return ()=>{generation.current++;};
+  },[open,client]);
+  if (!m.personalSpace || !m.org.enabled || !client) return null;
+  return <details open={open} onToggle={e=>{if(e.target===e.currentTarget) expand(e.currentTarget.open);}}>
+    <summary>定时例程总览</summary>
+    {open && <>
+      <p>仅在本机个人空间服务运行时执行。例程不调用模型。</p>
+      {error && <p role="alert">{error}</p>}
+      {unavailable && <p role="alert">定时服务暂不可用，请刷新核对。</p>}
+      {!rows && !error && <p>正在读取例程…</p>}
+      {rows?.length===0 && <p>还没有已配置的例程，可选择成员设置。</p>}
+      {rows?.map(row=><p key={row.actor+row.kind}>
+        <bdi>{m.org.bots.find(b=>b.id===row.actor)?.name ?? "成员待核对"}</bdi> · {titles[row.kind]} · {cadence(row.schedule)} ·
+        {!row.active ? "成员已停用" : row.next===null ? "已暂停" : unavailable ? "计划待核对" : "下次 "+stamp(row.next)}
+        {row.last && <> · 上次 {stamp(row.last.at)}，{row.last.total} 条</>}
+      </p>)}
+      <button type="button" onClick={()=>void load()}>刷新例程总览</button>
+      <label>按成员查看例程 <select value={selected} onChange={e=>select(e.target.value)}>
+        <option value="">请选择成员</option>{m.org.bots.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}
+      </select></label>
+      {selected && <MemberRoutines key={selected} id={selected} client={client} m={m}/>}
+    </>}
+  </details>;
 }

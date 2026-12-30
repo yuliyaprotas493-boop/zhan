@@ -54,6 +54,19 @@ class MemberRoutines(TestCase):
             sleep(.03)
         self.fail("expected timer did not commit")
 
+    def test_overview_has_only_configured_summaries(self):
+        self.assertEqual(self.call({"op":"overview"})["rows"], [])
+        self.change("save",schedule=_INTERVAL)
+        rows=self.call({"op":"overview"})["rows"]
+        self.assertEqual(len(rows),1)
+        self.assertEqual((rows[0]["actor"],rows[0]["kind"],rows[0]["next"]),(self.actor,"todos",None))
+        self.assertEqual(rows[0]["schedule"],_INTERVAL)
+        self.assertIsNone(rows[0]["last"])
+        self.change("run")
+        last=self.call({"op":"overview"})["rows"][0]["last"]
+        self.assertEqual(set(last),{"at","due","total"})
+        self.call({"op":"overview","actor":self.actor},want=409)
+
     def test_time_and_lifecycle(self):
         def ms(value):
             return int(datetime.fromisoformat(value+"+08:00").timestamp()*1000)

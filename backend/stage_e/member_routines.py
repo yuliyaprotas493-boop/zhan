@@ -242,6 +242,26 @@ def _view(db, book, actor):
 def handle(service, body):
     if getattr(service.host,"personal_space",False) is not True:
         raise Refusal("PERSONAL_SPACE_REQUIRED")
+    if body == {"op":"overview"}:
+        book = service.check()
+        profiles = service.profiles()
+        scheduler = service.routines
+        check(scheduler is not None, "当前未启动本机例程服务。")
+        rows = []
+        with book._db() as db:
+            if _exists(db):
+                query = """SELECT actor,kind,rule,due,(SELECT result FROM member_routine_runs r
+                    WHERE r.actor=m.actor AND r.kind=m.kind ORDER BY n DESC LIMIT 1)
+                    FROM member_routines m ORDER BY actor,kind"""
+                for actor,kind,rule,due,result in db.execute(query):
+                    person = profiles.get(actor)
+                    if not person or kind not in _KINDS:
+                        continue
+                    run = loads(result) if result else None
+                    rows.append(dict(actor=actor,kind=kind,active=person["status"] in _ACTIVE,
+                        schedule=loads(rule),next=due,last={k:run[k] for k in ("at","due","total")} if run else None))
+        check(service.check() is book, "个人空间已变化，请刷新。")
+        return dict(version=1,actionAllowed=False,unavailable=scheduler.failed,rows=rows)
     _validate(body)
     actor = body["actor"]
     book = service.check()

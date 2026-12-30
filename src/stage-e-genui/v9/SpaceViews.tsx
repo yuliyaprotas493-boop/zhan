@@ -13,6 +13,7 @@ import { OrcaEvidence } from "./OrcaEvidence";
 import { deliveryStages, progressLine } from "./orderProgress";
 import { OrganizationHome, PersonalReplyQueue } from "./OrganizationHome";
 import { TodoLink } from "./RoomTodos";
+import { RoutineIndex } from "./MemberRoutines";
 
 export function SpaceViews({ m }: { m: MuseV9Model }) {
   const returnToTasks = () => {
@@ -116,6 +117,7 @@ export function SpaceViews({ m }: { m: MuseV9Model }) {
           <div className="view-panel is-active">
             <PersonalReplyQueue m={m}/>
             <TodoLink m={m}/>
+            {m.personalSpace && m.org.enabled && <RoutineIndex m={m}/>}
             {m.personalSpace && m.org.enabled && m.taskMode==="清单" && <ExternalIntake m={m}/>}
             {m.personalSpace && m.members && m.org.enabled && <ChannelDesk client={m.members} mode={m.taskMode} changed={m.org.refreshNow}
               picker={{read:m.org.snapshots,changed:m.org.refreshNow}}/>}
