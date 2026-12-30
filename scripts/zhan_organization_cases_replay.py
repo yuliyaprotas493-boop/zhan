@@ -136,6 +136,33 @@ def replaycopy(ui):
         expect(area).to_contain_text("当前副本没有后续事件")
         ui.tap("选择新版副本",area)
         return packet
+    def unavailable_while_pending(previous):
+        expect(rows).to_have_count(20)
+        # Some browsers exempt loopback from offline mode. Also interrupt
+        # this one read, then let the real installed app answer after recovery.
+        endpoint=ui.origin+"/api/stage-e/dialogue/replay"
+        def unavailable(route):
+            route.abort("internetdisconnected")
+        p.route(endpoint,unavailable)
+        ui.ctx.set_offline(True)
+        try:
+            expect(area).to_contain_text("已断网")
+            expect(rows).to_have_count(0)
+            with p.expect_event("requestfailed",predicate=lambda r:r.url==endpoint) as failed:
+                ui.tap("尝试核对本机",area)
+            request=failed.value
+            assert request.method=="POST" and set(request.post_data_json)=={"copy","stamp"}
+            expect(area.get_by_role("alert")).to_contain_text("阅读位置未更改")
+            expect(rows).to_have_count(0)
+            expect(area).not_to_contain_text("这份副本还有")
+            expect(area).not_to_contain_text("本页已看完")
+            ui.shot("local-unavailable")
+        finally:
+            p.unroute(endpoint,unavailable)
+            with response(None) as recovered:
+                ui.ctx.set_offline(False)
+        assert page(recovered.value)==previous
+        expect(rows.first.locator("summary span")).to_have_text("4")
     expect(area).to_contain_text("尚未选择事件副本",timeout=20000)
     expect(pin).to_have_value("")
     if not ui.fresh:
@@ -166,6 +193,7 @@ def replaycopy(ui):
         pending=pick(added)
         assert pending["source"]==baseline["source"] and pending["position"]==3
         expect(area).to_contain_text("这份副本还有 23 条可读")
+        unavailable_while_pending(pending)
         seen=[]
         for size in (20,3):
             expect(rows).to_have_count(size)
@@ -196,7 +224,7 @@ def replaycopy(ui):
         # Only the test driver keeps this original export to pick after a restart.
         with saved.open("x") as handle:
             json.dump(gap,handle)
-        ui.row.update(reconnects=2,originalOwnerCLI=True,rejectedPinBeforeUpload=True,
+        ui.row.update(reconnects=3,originalOwnerCLI=True,rejectedPinBeforeUpload=True,unavailableReadKeptPosition=True,
                       manuallyConfirmed=seen,missing=[27,28,29,30,31],firstAvailable=32)
 
 

@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { MembersClient } from "./membersClient";
 import { ChannelLines } from "./ChannelLines.tsx";
+import { safeCopyText } from "./storage";
 import {
-  channelSnapshot, choiceNames, counts, groups, kindNames, stateNames, summary, taskTree, taskRelations,
-  type Branch, type Choice, type Issue, type Row, type Snapshot,
+  agrees, channelUpdates, choiceNames, counts, groups, kindNames, reconcileFocus, stateNames, summary, taskTree, taskRelations,
+  type Attention, type Branch, type Choice, type Focus, type Issue, type Row, type Snapshot,
 } from "./channelDesk";
 import "./styles/taskNavigator.css";
 import "./styles/channel-desk.css";
@@ -55,13 +56,25 @@ function Lines({rows,tree,inspect}:{rows:Row[];tree?:Branch[];inspect:(row:Row)=
   </div>;
 }
 
-function Decision({item,choose,busy}:{item:Issue;choose:Choose;busy:boolean}) {
+function Decision({item,choose,busy,checking,stale,close}:{item?:Issue;choose:Choose;busy:boolean;
+    checking:boolean;stale:boolean;close:()=>void}) {
   const [choice,pick] = useState<Choice|"">("");
   const [note,edit] = useState("");
-  return <form data-protect-draft={note.trim() ? "" : undefined} onSubmit={e=>{
+  const [copyStatus,report]=useState("");
+  const draft=choice!=="reassign" && note;
+  useEffect(()=>{
+    // A chosen teammate's name came from the source, not the user's draft.
+    if (stale && choice==="reassign") edit("");
+  },[stale,choice]);
+  return <form data-protect-draft={choice ? "" : undefined} onSubmit={e=>{
     e.preventDefault();
-    if (choice && !busy) void choose(item,choice,note);
+    if (item && choice && !busy && !checking) void choose(item,choice,note);
   }}>
+    {!item ? <>
+      {stale && <p role="alert">这项频道事项已变化或已处理，不能再保存。</p>}
+      {choice && <p>我的选择　{choiceNames[choice]}</p>}
+      {draft && <p>已保留本窗口的草稿。收起前请先复制需要的内容。</p>}
+    </> : <>
     {item.parts.length>0 && <ul>{item.parts.map((part,i)=><li key={i}>{part}</li>)}</ul>}
     {item.incomplete && <p>有内容未完整显示，请先回原平台核对。</p>}
     <p>原平台不会收到指令，任务状态不变。这里只保存本机决定。</p>
@@ -71,25 +84,30 @@ function Decision({item,choose,busy}:{item:Issue;choose:Choose;busy:boolean}) {
         {item.actions.map(key=><option key={key} value={key}>{choiceNames[key]}</option>)}
       </select>
     </label>
+    </>}
     {choice && <>
-      <p>{hints[choice]}</p>
-      {choice==="reassign" ? <label>接手人
+      {item && <p>{hints[choice]}</p>}
+      {item && choice==="reassign" ? <label>接手人
         <select required disabled={busy} value={note} onChange={e=>edit(e.target.value)}>
           <option value="">请选择</option>
           {item.targets.map(name=><option key={name}>{name}</option>)}
-        </select></label> : choice!=="read" && <label>{choice==="answer"?"我的答复":"说明（选填）"}
-        <textarea value={note} disabled={busy} rows={3} maxLength={500} autoComplete="off" spellCheck={false}
+        </select></label> : choice!=="read" && choice!=="reassign" && <label>{choice==="answer"?"我的答复":"说明（选填）"}
+        <textarea value={note} readOnly={!item} disabled={busy} rows={3} maxLength={500} autoComplete="off" spellCheck={false}
           onChange={e=>edit(e.target.value)} required={choice==="answer"}/>
       </label>}
-      <button type="submit" disabled={busy || (["answer","reassign"].includes(choice) && !note.trim())}>
+      <button type="submit" disabled={!item || busy || checking || (["answer","reassign"].includes(choice) && !note.trim())}>
         {busy?"正在保存…":"保存到本机"}
       </button>
+      {!item && draft && <button type="button" onClick={async()=>report(await safeCopyText(note) ?
+        "已复制草稿。" : "未能复制，请手动选择上面的草稿。")}>复制草稿</button>}
+      {!item && copyStatus && <p role="status">{copyStatus}</p>}
     </>}
+    {!item && <button type="button" disabled={busy} onClick={close}>{draft?"放弃草稿并收起":"收起详情"}</button>}
   </form>;
 }
 
-function Detail({row,view,close,inspect,choose,busy,error}:{row:Row;view:Snapshot;close:()=>void;
-    inspect:(row:Row)=>void;choose:Choose;busy:boolean;error:string}) {
+function Detail({focus,view,close,inspect,choose,busy,checking,error,retry}:{focus:Focus;view?:Snapshot;close:()=>void;
+    inspect:(row:Row)=>void;choose:Choose;busy:boolean;checking:boolean;error:string;retry:()=>void}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const gesture = useRef<{x:number;y:number;top:number}|undefined>(undefined);
   useEffect(()=>{
@@ -97,18 +115,21 @@ function Detail({row,view,close,inspect,choose,busy,error}:{row:Row;view:Snapsho
     node.showModal();
     return ()=>node.close();
   },[]);
-  const label = "choice" in row ? "本机记录" : "kind" in row ? kindNames[row.kind] :
+  const stale="changed" in focus;
+  const row=!stale && view ? focus : undefined;
+  const decision=stale || "actions" in focus;
+  const label = !row ? "频道事项" : "choice" in row ? "本机记录" : "kind" in row ? kindNames[row.kind] :
     "sender" in row ? "消息队列" : "频道任务";
-  const task = "task" in row && view.tasks?.find(t=>t.id===row.task);
-  const parent = "parent" in row && row.parent && view.tasks &&
+  const task = row && "task" in row && view?.tasks?.find(t=>t.id===row.task);
+  const parent = row && "parent" in row && row.parent && view?.tasks &&
     !taskTree(view.tasks).some(branch=>branch.row.id===row.id && branch.missing) &&
     view.tasks.find(t=>t.id===row.parent);
-  const pending = view.attention.filter(t=>t.task===row.id);
-  const related = task || view.tasks?.find(t=>t===row);
-  const relations = related && taskRelations(view.tasks!,related.id);
+  const pending = row && view ? view.attention.filter(t=>t.task===row.id) : [];
+  const related = task || view?.tasks?.find(t=>t===row);
+  const relations = related && view?.tasks && taskRelations(view.tasks,related.id);
   const dismiss = ()=>{if (!busy) close();};
   return <dialog className="cd-detail" aria-label={label+"详情"} ref={dialog}
-    onCancel={e=>{e.preventDefault();dismiss();}}
+    onCancel={e=>{e.preventDefault();if (!e.currentTarget.querySelector("[data-protect-draft]")) dismiss();}}
     onDoubleClick={e=>{
       if (!e.currentTarget.querySelector("[data-protect-draft]") && !(e.target as Element).closest("button,form")) dismiss();
     }}
@@ -127,6 +148,7 @@ function Detail({row,view,close,inspect,choose,busy,error}:{row:Row;view:Snapsho
     }}>
     <div>
       <p>{label}</p>
+      {row && <>
       <h3><bdi>{row.title}</bdi></h3>
       {row.at!==null && <p>{when(row.at)}</p>}
       {"state" in row && <>
@@ -159,11 +181,14 @@ function Detail({row,view,close,inspect,choose,busy,error}:{row:Row;view:Snapsho
         {row.note && <p className="cd-note">{row.choice==="reassign"?"接手人　":""}{row.note}</p>}
         <p>仅保存在本机，未回写原平台。</p>
       </>}
-      {"actions" in row && <Decision item={row} choose={choose} busy={busy}/>}
+      </>}
+      {decision && <Decision item={row && "actions" in row ? row : undefined} choose={choose}
+        busy={busy} checking={checking} stale={stale} close={dismiss}/>}
       {pending.map(item=><button type="button" key={item.id} onClick={()=>inspect(item)}>
         {kindNames[item.kind]}　{item.title}</button>)}
-      {error && <p role="alert">{error}</p>}
-      <button type="button" disabled={busy} onClick={dismiss}>收起详情</button>
+      {error && !stale && <p role="alert">{error}</p>}
+      {!view && !stale && <button type="button" disabled={checking || busy} onClick={retry}>重新核对频道事项</button>}
+      {(!decision || row) && <button type="button" disabled={busy} onClick={dismiss}>收起详情</button>}
     </div>
   </dialog>;
 }
@@ -211,53 +236,76 @@ function Sections({view,mode,inspect}:{view:Snapshot;mode:string;inspect:(row:Ro
   </>;
 }
 
-export function ChannelDesk({client,mode,picker,changed}:{client:MembersClient;mode:string;picker?:SnapshotControls;changed?:()=>void}) {
+export function ChannelDesk({client,mode,picker,changed,attention,onProblem}:{client:MembersClient;mode:string;
+    picker?:SnapshotControls;changed?:()=>void;attention?:Attention;onProblem?:(problem:boolean)=>void}) {
   const [view,show] = useState<Snapshot>();
-  const [detail,inspect] = useState<Row>();
+  const [detail,inspect] = useState<Focus>();
   const [error,warn] = useState("");
+  const [saveError,failed] = useState("");
   const [notice,tell] = useState("");
-  const [busy,wait] = useState(false);
-  const seq = useRef(0);
-  async function refresh(change?:{id:string;choice:Choice;note:string}) {
-    const turn=++seq.current;
-    wait(true);warn("");tell("");
-    try {
-      const result=await channelSnapshot(client,change);
-      if (turn!==seq.current) return;
-      show(result);
-      inspect(undefined);
-      if (change) {
-        tell("已在本机记录，未发送给原平台。");
-        changed?.();
+  const [phase,wait] = useState<"idle"|"saving"|"reading">("idle");
+  const busy=phase==="saving", checking=phase==="reading";
+  const updates=useRef<ReturnType<typeof channelUpdates>|undefined>(undefined);
+  const notify=useRef(changed);
+  notify.current=changed;
+  const open=(row?:Row)=>{failed("");inspect(row);};
+  useLayoutEffect(()=>{
+    show(undefined);inspect(undefined);warn("");failed("");tell("");
+    const active=channelUpdates(client,{
+      phase:wait,
+      received(result,saved) {
+        show(result);warn("");
+        if (saved) {
+          inspect(undefined);
+          tell("已在本机记录，未发送给原平台。");
+          notify.current?.();
+        } else inspect(previous=>reconcileFocus(previous,result));
+      },
+      failed(message,writing) {
+        if (message.includes("已停止提供")) {
+          show(undefined);inspect(undefined);failed("");tell("");warn(message);
+        } else if (writing) failed(message);
+        else {show(undefined);warn(message);}
       }
-    } catch (reason) {
-      if (turn!==seq.current) return;
-      const message=reason instanceof Error ? reason.message : "无法确认结果，请刷新核对。";
-      if (!change || message.includes("已停止提供")) {show(undefined);inspect(undefined);}
-      warn(message);
-    } finally {if (seq.current===turn) wait(false);}
-  }
-  useEffect(()=>{
-    show(undefined);inspect(undefined);
-    void refresh();
-    return ()=>{seq.current++;};
+    });
+    updates.current=active;
+    return active.dispose;
   },[client]);
+  // Each successful attention read has a fresh object, even if another window
+  // replaced two issues with two different ones. An unlinked empty space needs
+  // no repeated reads.
+  const signal=attention?.linked || attention?.partial ? attention : false;
+  useLayoutEffect(()=>{
+    if (attention && !attention.linked && !attention.partial) {
+      show(undefined);tell("");
+      inspect(previous=>previous && ("actions" in previous || "changed" in previous)
+        ? {id:previous.id,changed:true} : undefined);
+    }
+    void updates.current?.run();
+  },[client,signal]);
+  const mismatch=!!view && !agrees(view,attention);
+  const problem=!!error || !!view?.notices.length || mismatch && phase==="idle";
+  useEffect(()=>{onProblem?.(problem);},[problem,onProblem]);
+  const refresh=()=>{tell("");void updates.current?.run();notify.current?.();};
   const choose:Choose = async (item,choice,note)=>{
-    if (!busy) await refresh({id:item.id,choice,note});
+    if (phase!=="idle" || mismatch || !view?.attention.includes(item)) return;
+    tell("");failed("");
+    await updates.current?.run({id:item.id,choice,note});
   };
-  if (view && !view.connected && !view.notices.length && mode==="待我定") return null;
+  if (view && !mismatch && !detail && !view.connected && !view.notices.length && mode==="待我定") return null;
   return <section className="task-navigator channel-desk" aria-label="频道记录">
     {view?.connected && <p className="cd-caption">旧版记录　仅供本机核对</p>}
     {view?.notices.map(message=><p key={message} role="alert">{message}</p>)}
-    {view && !view.connected && !view.notices.length && (picker ?
-      <SnapshotFiles read={picker.read} changed={()=>{picker.changed();void refresh();}}/> :
+    {view && !mismatch && !view.connected && !view.notices.length && (picker ?
+      <SnapshotFiles read={picker.read} changed={()=>{picker.changed();void updates.current?.run();}}/> :
       <p>频道任务尚未连接。</p>)}
-    {view?.connected && <Sections key={mode} view={view} mode={mode} inspect={inspect}/>}
-    {view && detail && <Detail key={detail.id} view={view} row={detail} inspect={inspect}
-      close={()=>inspect(undefined)} choose={choose} busy={busy} error={error}/>}
+    {mismatch && <p role="status">{checking ? "正在核对频道事项…" : "频道记录有变化，请刷新核对。"}</p>}
+    {view?.connected && !mismatch && <Sections key={mode} view={view} mode={mode} inspect={open}/>}
+    {detail && <Detail key={detail.id} view={view} focus={detail} inspect={open}
+      close={()=>open()} choose={choose} busy={busy} checking={checking || mismatch} error={error || saveError} retry={refresh}/>}
     {!detail && error && <p role="alert">{error}</p>}
     {notice && <p role="status">{notice}</p>}
-    {(view?.connected || view?.notices.length || error || busy) && <button type="button" className="cd-refresh"
-      disabled={busy} onClick={()=>void refresh()}>{busy?"正在核对…":"刷新频道记录"}</button>}
+    {(view?.connected || view?.notices.length || mismatch || error || busy) && <button type="button" className="cd-refresh"
+      disabled={busy || checking} onClick={refresh}>{busy || checking?"正在核对…":"刷新频道记录"}</button>}
   </section>;
 }

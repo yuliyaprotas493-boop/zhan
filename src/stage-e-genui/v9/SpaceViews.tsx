@@ -115,7 +115,7 @@ export function SpaceViews({ m }: { m: MuseV9Model }) {
             {(!m.personalSpace || m.taskMode==="清单") && <TodoLink m={m}/>}
             {m.personalSpace && m.org.enabled && m.taskMode==="清单" && <RoutineIndex m={m}/>}
             {m.personalSpace && m.org.enabled && m.taskMode==="清单" && <ExternalIntake m={m}/>}
-            {m.personalSpace && m.members && m.org.enabled && <ChannelDesk client={m.members} mode={m.taskMode} changed={m.org.refreshNow}
+            {m.personalSpace && m.members && m.org.enabled && <ChannelDesk attention={m.org.attention} client={m.members} mode={m.taskMode} changed={m.org.refreshNow}
               picker={{read:m.org.snapshots,changed:m.org.refreshNow}}/>}
             {project?.basedOn && <article className="card" style={{overflowWrap:"anywhere"}}>
               <h3 className="card-title"><bdi>{project.title}</bdi></h3>

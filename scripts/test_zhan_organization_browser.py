@@ -23,6 +23,7 @@ from urllib.parse import urlsplit
 
 CASES = {
     "routinesindex": "任务页例程汇总、设置及重启恢复",
+    "ownertabs": "跨窗口处理冲突、保留草稿、撤回原文和断开",
     "shortcuts": "从工作台搜索直接进入目标、原地选择数据、断开及重启",
     "snapshots": "本人选择真实文件、两类读数、处置留存、拒绝危险输入与断开释放",
     "replaycopy": "断线后换选同源事件，拒绝迟到确认，跨页、断档和重启续读",
@@ -174,13 +175,13 @@ class Controls:
             self.allowed.update(("dialogue/preferences", "dialogue/routines"))
         self.allowed.add("dialogue/incidents")
         self.allowed.add("dialogue/context")  # 进入「待我定」时读取候选，不代表批准
-        if case in ("snapshots","shortcuts","approvals"):
+        if case in ("snapshots","shortcuts","approvals","ownertabs"):
             self.allowed.add("dialogue/audit")
         if case=="shortcuts":
             self.allowed.add("dialogue/replay")
         if case=="fundingcheck":
             self.allowed.update(("dialogue/snapshots","dialogue/funding","dialogue/sources","dialogue/device"))
-        if case in ("snapshots","shortcuts"):
+        if case in ("snapshots","shortcuts","ownertabs"):
             self.allowed.update(("dialogue/snapshots","dialogue/funding","dialogue/sources","dialogue/device",
                                  "channel-desk/decide"))
         if case=="watchloop":
@@ -379,6 +380,7 @@ def exercise(args, result):
     from zhan_organization_cases_stream import freeze, stream
     from zhan_organization_cases_approval import approvals
     from zhan_organization_cases_sources import snapshots, shortcuts, inspectmail, patrolmail, routinesindex
+    from zhan_organization_cases_owner import ownertabs
     from zhan_organization_cases_replay import replaycopy
     from zhan_organization_cases_hookguide import hookguide
     from zhan_organization_cases_funding import fundingcheck
@@ -392,7 +394,7 @@ def exercise(args, result):
         inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, samewords, grantgap)
     from zhan_organization_cases_links import carry, pair, web, intake
 
-    case = {f.__name__: f for f in (replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
+    case = {f.__name__: f for f in (ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
                                   branches, pending, board, receipts, feedback, journey, departments, quoting, teamwork, todos)}[args.case]
     args.app = args.app.resolve(strict=True)
     assert args.app.name == "start.py" and args.app.is_file()

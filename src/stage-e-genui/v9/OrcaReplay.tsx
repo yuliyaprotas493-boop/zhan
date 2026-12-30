@@ -45,7 +45,10 @@ function Offline({request}:{request:Request}) {
     wait(false);
   }
   async function load(op?:Action|"select"|"disconnect",through?:number) {
-    if (pending.current || !navigator.onLine) return;
+    // A disconnected network adapter need not make the loopback service
+    // unreachable. Explicit reads are still useful, never a queued write.
+    const marking=op==="seen" || op==="start" || op==="baseline";
+    if (pending.current || (marking && !navigator.onLine)) return;
     const job=new AbortController();
     pending.current=job;
     wait(true);warn("");
@@ -81,8 +84,15 @@ function Offline({request}:{request:Request}) {
     } catch (e) {
       if (job.signal.aborted) return;
       if (e instanceof ReplayFileError) {warn(e.message);return;}
+      if (!op && !navigator.onLine) {
+        // Keep only the already checked input for a later re-read. The result
+        // and all progress controls disappear; the expiry timer still applies.
+        set(undefined);resetForm();
+        warn("本机暂时无法核对，已隐藏上次的记录。阅读位置未更改。");
+        return;
+      }
       forget();
-      warn(op==="seen" || op==="start" || op==="baseline" ?
+      warn(marking ?
         "没有核对到保存结果。请刷新并重新核对副本，以上次实际保存的位置为准。" :
         "暂时无法核对事件副本。请刷新后检查来源、指定摘要和授权期限。");
     } finally {
@@ -127,7 +137,10 @@ function Offline({request}:{request:Request}) {
   return <div className="or-body">
     <div ref={head}>
       <p>只读本人选定的离线副本。不会连接旧主机，也不会在后台发送通知。</p>
-      {offline && <p role="status">已断网。恢复连接后只核对上次选定的副本，不会自动确认已读。</p>}
+      {offline && <>
+        <p role="status">已断网。{copy?"本机可用，当前仅供查看。":"可尝试只读本机副本。"}恢复连接后不会自动确认已读。</p>
+        <button type="button" disabled={busy} onClick={()=>void load()}>尝试核对本机</button>
+      </>}
       {error && <p role="alert">{error}</p>}
       {busy && <p role="status">正在核对…</p>}
       {copy?.connected===false && <p>尚未选择事件副本。{!copy.stamp && "请先在本机启动时指定旧版来源和导出摘要。"}</p>}
@@ -156,7 +169,7 @@ function Offline({request}:{request:Request}) {
       </>}
     </div>
     {r && <>
-      {begin && <div className="or-actions">
+      {begin && !offline && <div className="or-actions">
         {r.latest>r.floor && <button type="button" disabled={busy} onClick={()=>void load("start")}>
           {r.state==="gap"?"接受断档，":""}从第 {r.floor+1} 条起看</button>}
         <button type="button" disabled={busy} onClick={()=>void load("baseline")}>
@@ -165,7 +178,7 @@ function Offline({request}:{request:Request}) {
       {r.items.map(item=><details key={item.seq} className="or-event">
         <summary><span>{item.seq}</span><bdi>{describe(item,r)}</bdi></summary>
         <p>{date(item.at)}{"revision" in item && "　版本 "+item.revision}</p>
-        {!r.history && <button type="button" disabled={busy} onClick={()=>void load("seen",item.seq)}>已看到第 {item.seq} 条</button>}
+        {!offline && !r.history && <button type="button" disabled={busy} onClick={()=>void load("seen",item.seq)}>已看到第 {item.seq} 条</button>}
       </details>)}
       <div className="or-actions">
         {r.history ? <>
@@ -174,7 +187,7 @@ function Offline({request}:{request:Request}) {
             onClick={()=>void load("history",Math.max(r.floor,r.after-20))}>上一页</button>}
           {r.more && <button type="button" disabled={busy} onClick={()=>void load("history",r.through)}>下一页</button>}
         </> : <>
-          {r.state==="pending" && <button type="button" disabled={busy} onClick={()=>void load("seen",r.through)}>
+          {!offline && r.state==="pending" && <button type="button" disabled={busy} onClick={()=>void load("seen",r.through)}>
             {r.more?"本页已看完，继续":"本页已看完"}</button>}
           {r.latest>r.floor && <button type="button" disabled={busy} onClick={()=>void load("history")}>回看保留的事件</button>}
         </>}

@@ -13,6 +13,7 @@ type Source="approval"|"incident"|"compression"|"channel"|"idea";
 // half-written response, clear a receipt, or create another permission request.
 export function OwnerInbox({m}:{m:MuseV9Model}) {
   const [selected,pick]=useState<Source>();
+  const [channelProblem,reportChannel]=useState(false);
   const a=m.org.attention;
   const sources:[Source,string,number|null|undefined][]=[
     ["approval","权限申请",a?.approvals],["incident","中断回复",a?.incidents],
@@ -20,7 +21,7 @@ export function OwnerInbox({m}:{m:MuseV9Model}) {
   ];
   const visible=(key:Source)=>!selected || key===selected;
   const groups=sources.filter(([key,,count])=>key===selected || count===null || !!count);
-  const partial=a?.partial || !!m.topics.error;
+  const partial=a?.partial || !!m.topics.error || channelProblem;
   const ready=!!a && !m.topics.loading;
   const count=m.waitingForOwner+m.ideasPending;
   return <>
@@ -39,7 +40,8 @@ export function OwnerInbox({m}:{m:MuseV9Model}) {
     <div hidden={!visible("approval")}><ApprovalInbox m={m}/></div>
     <div hidden={!visible("incident")}><ReplyIncidents m={m}/></div>
     <div hidden={!visible("compression")}><RoomContext m={m} pending/></div>
-    {m.members && <div hidden={!visible("channel")}><ChannelDesk client={m.members} mode="待我定" changed={m.org.refreshNow}/></div>}
+    {m.members && <div hidden={!visible("channel")}><ChannelDesk client={m.members} mode="待我定" attention={a}
+      changed={m.org.refreshNow} onProblem={reportChannel}/></div>}
     <div hidden={!visible("idea")}><WishList m={m}/></div>
   </>;
 }

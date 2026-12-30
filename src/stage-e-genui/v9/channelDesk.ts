@@ -25,6 +25,9 @@ export type Issue = Base & {kind:Kind; task:string|null; detail:string; parts:st
   actions:Choice[]; targets:string[]};
 export type RecordLine = Base & {kind:Kind; choice:Choice; note:string};
 export type Row = Entry|Issue|RecordLine;
+export type Focus = Row|{id:string;changed:true};
+export type Attention = {linked:boolean;channels:number;partial:boolean};
+type Change = {id:string;choice:Choice;note:string};
 export type Snapshot = {
   connected:boolean; tasks:Entry[]|null; queue:Entry[]|null; attention:Issue[]; history:RecordLine[];
   historyCount?:number; notices:string[]; lines?:LineGroup[];
@@ -42,7 +45,7 @@ export function validLines(lines:unknown):lines is LineGroup[] {
     new Set(lines.map(g=>g.source)).size===lines.length;
 }
 
-export async function channelSnapshot(client:MembersClient, body?:{id:string;choice:Choice;note:string}) {
+export async function channelSnapshot(client:Pick<MembersClient,"channelDesk">, body?:Change) {
   const data = await client.channelDesk(body);
   if (data.version !== 1 || data.liveDispatch !== false || data.actionAllowed !== false ||
       typeof data.connected !== "boolean" || ![data.history,data.notices,data.attention].every(Array.isArray) ||
@@ -50,6 +53,65 @@ export async function channelSnapshot(client:MembersClient, body?:{id:string;cho
       (data.lines!==undefined && !validLines(data.lines)))
     throw new Error("旧版记录暂时无法核对。");
   return data as Snapshot;
+}
+
+// History reuses the issue id. A draft must not follow it there or move to
+// another issue with the same title, count or task.
+export function reconcileFocus(previous:Focus|undefined, next:Snapshot):Focus|undefined {
+  if (!previous || "changed" in previous) return previous;
+  if ("actions" in previous) {
+    const issue=next.attention.find(row=>row.id===previous.id);
+    // Choices and targets also depend on the membership of the linked task.
+    if (issue && issue.kind===previous.kind && issue.task===previous.task &&
+        issue.title===previous.title && issue.detail===previous.detail && issue.incomplete===previous.incomplete &&
+        (["actions","targets","parts"] as const).every(key=>issue[key].length===previous[key].length &&
+          issue[key].every((value,index)=>value===previous[key][index]))) return issue;
+    return {id:previous.id,changed:true};
+  }
+  const rows="choice" in previous ? next.history : "sender" in previous ? next.queue : next.tasks;
+  return rows?.find(row=>row.id===previous.id);
+}
+
+export function agrees(view:Snapshot, attention?:Attention) {
+  return !attention || attention.partial ||
+    ((attention.linked || !view.connected) && attention.channels===view.attention.filter(row=>row.kind!=="reply").length);
+}
+
+// Coalesce overlapping reads. A save takes precedence over a pending read.
+// Observations during a save trigger one follow-up read, never another write.
+export function channelUpdates(client:Pick<MembersClient,"channelDesk">, handlers:{
+  received:(view:Snapshot,saved:boolean)=>void;
+  failed:(message:string,writing:boolean)=>void;
+  phase:(value:"reading"|"saving"|"idle")=>void;
+}) {
+  let revision=0, pending=false, writing=false, again=false, disposed=false;
+  async function run(change?:Change) {
+    if (disposed) return;
+    if (pending && (!change || writing)) {
+      if (!change) again=true;
+      return;
+    }
+    const turn=++revision;
+    pending=true;writing=!!change;again=false;
+    handlers.phase(change?"saving":"reading");
+    try {
+      const result=await channelSnapshot(client,change);
+      if (turn===revision && (change || !again)) handlers.received(result,!!change);
+    } catch (reason) {
+      if (turn!==revision) return;
+      const message=reason instanceof Error ? reason.message : "无法确认结果，请刷新核对。";
+      if (message.includes("已停止提供")) again=false;
+      else if (change) again=true;
+      if (change || !again) handlers.failed(message,!!change);
+    } finally {
+      if (turn===revision) {
+        pending=false;writing=false;
+        if (again) void run();
+        else handlers.phase("idle");
+      }
+    }
+  }
+  return {run,dispose:()=>{disposed=true;revision++;}};
 }
 
 export function groups(rows:Entry[]) {
