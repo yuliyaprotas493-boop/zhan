@@ -1,4 +1,4 @@
-import {checkBoard,draftBlock,feishuCheckHint,intakeToken,parseIntake,readFeishuCheck,readIntake,todoText} from "./externalIntake.ts";
+import {feishuBindingHint,readFeishuBinding,readFeishuStatus,reminderId,checkBoard,draftBlock,feishuCheckHint,intakeToken,parseIntake,readFeishuCheck,readIntake,todoText} from "./externalIntake.ts";
 
 function check(ok:unknown,reason:string) {
   if (!ok) throw Error(reason);
@@ -26,6 +26,34 @@ await refuse(()=>readFeishuCheck(new File([JSON.stringify(config)+" ".repeat(102
 await refuse(()=>readFeishuCheck(new File([JSON.stringify(config)],"check.log")));
 await refuse(()=>readFeishuCheck(new File([JSON.stringify(config).replace("{",'{\"sent\":true,')],"check.json")));
 await refuse(()=>readIntake(new File([JSON.stringify(config)],"check.json")));
+const now=1_800_000_000;
+const binding={schema:"zhan.feishu-binding/v1",status:"pending",checkedAt:now,appTag:tag.slice(0,12),
+  chatTag:tag.slice(12,24),preparedAt:now-1,verifiedAt:null,revokedAt:null,expiresAt:now+300};
+const profile=(changes:object)=>readFeishuBinding(new File([JSON.stringify({...binding,...changes})],"binding.json"));
+check(feishuBindingHint(await profile({}),now*1000).includes("只在本机登记"),"登记不等于核验");
+const verified={status:"verified",verifiedAt:now};
+check(feishuBindingHint(await profile(verified),now*1000).includes("发送权限仍需"),"在群不证明发送权限");
+check(feishuBindingHint(await profile(verified),(now+300)*1000).includes("过期"),"界面到期");
+check(feishuBindingHint(await profile(verified),now*1000-1).includes("未来"),"未来记录需核对");
+check(feishuBindingHint(await profile({...verified,status:"revoked",revokedAt:now}),now*1000).includes("已撤销"),"撤销");
+check(feishuBindingHint(await profile({expiresAt:now,status:"expired"}),now*1000).includes("过期"),"已过期");
+for(const change of [{status:"verified"},{verifiedAt:now},{status:"unbound"},{status:"expired"},{status:"revoked"},
+  {status:"constructor"},{...verified,verifiedAt:now-3},{...verified,verifiedAt:now+1},{revokedAt:now},
+  {appTag:null},{chatTag:"oc_private"},{token:"never-store"},{status:"verified",verifiedAt:now,expiresAt:now},
+  {expiresAt:now+86400},{...verified,status:"revoked",revokedAt:now-1},{schema:"other"}]) {
+  await refuse(()=>profile(change));
+}
+const id=await reminderId("test");
+const statusDoc={schema:"zhan.feishu-status/v1",status:"unknown",checkedAt:Math.floor(Date.now()/1000),
+  eventTag:await reminderId("zhan.feishu-status/v1/"+id)};
+const receiptFor=(changes:object)=>readFeishuStatus(new File([JSON.stringify({...statusDoc,...changes})],"status.json"),id);
+check((await receiptFor({})).message.includes("人工确认"),"未核");
+check((await receiptFor({status:"confirmed"})).message.includes("不代表已读"),"只认接口确认");
+check((await receiptFor({status:"reserved"})).message.includes("勿重发"),"占位不重发");
+for (const change of [{eventTag:tag},{status:"constructor"},{status:"delivered"},{chatId:"oc_private"},
+                       {checkedAt:statusDoc.checkedAt+100},{checkedAt:null},{schema:"other"}]) {
+  await refuse(()=>receiptFor(change));
+}
 const bot={kind:"question",text:"退货记录在哪里？",messageId:"om_qa",chatId:"oc_qa",chatType:"group",senderOpenId:"ou_qa"};
 const sdk={msg_type:"text",message_id:bot.messageId,chat_id:bot.chatId,text:"@_user_1 "+bot.text,sender_type:"user"};
 const feishu=await parseIntake([bot,sdk]);

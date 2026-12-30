@@ -1,26 +1,37 @@
 import {useLayoutEffect, useRef, useState} from "react";
 import {available, titleOf} from "./conversationClient";
 import {checkBoard, draftBlock, feishuCheckHint, feishuStates, intakeToken, IntakeError,
-  readFeishuCheck, readIntake, todoText, type FeishuCheck, type IntakeRow} from "./externalIntake";
+  feishuBindingHint, readFeishuBinding, readFeishuCheck, readIntake, todoText,
+  type FeishuBinding, type FeishuCheck, type IntakeRow} from "./externalIntake";
 import type {MuseV9Model} from "./shellModel";
 import "./styles/external-intake.css";
 
 type Props={m:MuseV9Model};
 const empty={group:"",actor:"",text:""};
 
-function FeishuCheckResult({check:c}:{check:FeishuCheck}) {
+function FeishuCheckResult({check:c}:{check:FeishuCheck|FeishuBinding}) {
+  const binding="status" in c;
   const [now,update]=useState(()=>Date.now());
   const [tag,edit]=useState("");
   const [invalid,reject]=useState(false);
   useLayoutEffect(()=>{
-    const delay=c.checkedAt*1000+300001-Date.now();
-    if (delay<=0 || delay>300001) return;
-    const timer=setTimeout(()=>update(Date.now()),delay);
+    const deadlines=[c.checkedAt*1000+300001];
+    if (binding && c.expiresAt) deadlines.push(c.expiresAt*1000);
+    const due=Math.min(...deadlines.filter(t=>t>now));
+    if (!Number.isFinite(due) || due-now>300001) return;
+    const timer=setTimeout(()=>update(Date.now()),Math.max(1,due-Date.now()));
     return ()=>clearTimeout(timer);
-  },[c]);
-  return <section aria-label="飞书自查结果">
-    <p>自查于 {when(c.checkedAt*1000)}。{feishuCheckHint(c,now)}</p>
-    <p>应用编号 {feishuStates[c.appState]} · 应用密钥 {feishuStates[c.secretState]} · 群编号 {feishuStates[c.chatState]}</p>
+  },[c,now,binding]);
+  return <section aria-label={binding?"飞书绑定记录":"飞书自查结果"}>
+    {binding ? <>
+      <p>{feishuBindingHint(c,now)}</p>
+      <p>导出于 {when(c.checkedAt*1000)}。{c.verifiedAt && <>核验于 {when(c.verifiedAt*1000)}。</>}
+        {c.revokedAt ? <>撤销于 {when(c.revokedAt*1000)}。</> :
+          c.expiresAt && <>登记到期时间为 {when(c.expiresAt*1000)}。</>}</p>
+    </> : <>
+      <p>自查于 {when(c.checkedAt*1000)}。{feishuCheckHint(c,now)}</p>
+      <p>应用编号 {feishuStates[c.appState]} · 应用密钥 {feishuStates[c.secretState]} · 群编号 {feishuStates[c.chatState]}</p>
+    </>}
     {c.chatTag && <>
       <label>从可信来源另行取得的群标签
         <input type="text" autoComplete="off" spellCheck={false} value={tag}
@@ -32,16 +43,17 @@ function FeishuCheckResult({check:c}:{check:FeishuCheck}) {
       </label>
       <p role="status">{invalid ? "请只填 12 位小写十六进制标签。" : tag.length!==12 ?
         "请向群管理员独立核实。标签为群编号 UTF-8 字节的 SHA-256 前 12 位小写十六进制。" :
-        tag===c.chatTag ? "群标签与这份自查一致，仍须核实实际群和授权。" : "群标签不一致，请先核对目标群。"}</p>
+        tag===c.chatTag ? "群标签与这份"+(binding?"记录":"自查")+"一致，仍须核实实际群和授权。" : "群标签不一致，请先核对目标群。"}</p>
     </>}
-    <p>此文件没有签名，仅反映导出时的配置。自查不绑定企业、不授予权限、不发送消息。</p>
+    <p>{binding ? "这是未签名的本机记录，无法证明当前权限。选入文件不会启用绑定或发送提醒。" :
+      "此文件没有签名，仅反映导出时的配置。自查不绑定企业、不授予权限、不发送消息。"}</p>
   </section>;
 }
 
-function FeishuSetup() {
+function FeishuSetup({binding=false}:{binding?:boolean}) {
   const input=useRef<HTMLInputElement>(null);
   const ticket=useRef(0);
-  const [check,show]=useState<FeishuCheck>();
+  const [check,show]=useState<FeishuCheck|FeishuBinding>();
   const [failed,fail]=useState(false);
   useLayoutEffect(()=>()=>{ticket.current++;},[]);
   function clear() {
@@ -51,7 +63,7 @@ function FeishuSetup() {
     clear();
     const id=ticket.current;
     try {
-      const result=await readFeishuCheck(file);
+      const result=binding ? await readFeishuBinding(file) : await readFeishuCheck(file);
       if (id===ticket.current) show(result);
     } catch {
       if (id===ticket.current) fail(true);
@@ -60,7 +72,17 @@ function FeishuSetup() {
   return <details className="ei-export" onToggle={e=>{
     if (e.target===e.currentTarget && !e.currentTarget.open) clear();
   }}>
-    <summary>飞书配置自查</summary>
+    <summary>{binding?"飞书绑定与撤销":"飞书配置自查"}</summary>
+    {binding ? <>
+      <p>先自查并核对群标签。应用和群的绑定在本人电脑上管理，这里只看脱敏记录。</p>
+      <details>
+        <summary>如何绑定、撤销和核对</summary>
+        <p>使用随包提醒工具，始终指定同一个本人私有目录。登记时核对目标群，并按获准期限填写有效分钟数。</p>
+        <p>得到企业授权后才能运行联网核验。核验只检查应用和机器人是否在群，不会发送消息。每条提醒仍须单独确认。</p>
+        <p>本机撤销立即停止后续核验和提醒。已发请求无法收回，企业权限须由管理员处理。</p>
+        <p>在工具帮助中查看登记、核验、撤销和导出步骤。使用 <code>--binding-status --report</code> 导出一份新记录。</p>
+      </details>
+    </> : <>
     <p>无需先有审批。用随包工具在本机检查提醒配置，工作台只读取你选入的脱敏结果。</p>
     <details>
       <summary>如何生成自查文件</summary>
@@ -68,15 +90,17 @@ function FeishuSetup() {
       <p>在安装包目录运行下方命令，替换成本人独用目录中的新文件路径。只检查编号格式和密钥是否已注入，不会联网或覆盖文件。</p>
       <pre><code>python3 -IB tools/zhan_feishu_reminder.py --check-config --report /个人目录/feishu-check.json</code></pre>
     </details>
+    </>}
     <div className="ei-actions">
       <input ref={input} hidden type="file" accept=".json" onChange={e=>{
         const file=e.currentTarget.files?.[0];e.currentTarget.value="";
         if (file) void load(file);
       }}/>
-      <button type="button" onClick={()=>input.current?.click()}>选入自查文件</button>
-      {(check || failed) && <button type="button" onClick={clear}>清除自查结果</button>}
+      <button type="button" onClick={()=>input.current?.click()}>{binding?"选入绑定记录":"选入自查文件"}</button>
+      {(check || failed) && <button type="button" onClick={clear}>{binding?"清除绑定预览":"清除自查结果"}</button>}
     </div>
-    {failed && <p role="alert">无法读取自查文件。只选随包工具导出的自查结果，请勿选择配置或密钥。</p>}
+    {failed && <p role="alert">{binding ? "无法读取绑定记录。请只选工具导出的脱敏绑定记录。" :
+      "无法读取自查文件。只选随包工具导出的自查结果，请勿选择配置或密钥。"}</p>}
     {check && <FeishuCheckResult key={ticket.current} check={check}/>}
   </details>;
 }
@@ -241,7 +265,7 @@ export function ExternalIntake({m}:Props) {
       </select>}
       <Preview key={page.rows[index].key} row={page.rows[index]} m={m}/>
     </>}
-    {open && <FeishuSetup/>}
+    {open && <><FeishuSetup/><FeishuSetup binding/></>}
     <FeishuDraft m={m}/>
     <details><summary>接入与副本说明</summary>
       <p>每批最多 5 份，每份最多 100 条，合计不超过 512 KB。飞书和 GitHub 请分批选择。关闭本栏会清除预览。</p>
