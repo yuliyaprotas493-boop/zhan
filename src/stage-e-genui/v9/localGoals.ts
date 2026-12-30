@@ -25,6 +25,7 @@ export type MethodReview={
 };
 export type PrivateMethod={learning?:MethodReview;learnSeal?:string;learnRole?:"xingbu"|"menxia";learnModel?:string;source:string;author:string;kind:Kind;text:string;withdrawn:number|null;selected:number;accepted:number;formal:false;preferred:boolean;choiceSeal?:string;seal?:string;withdrawSeal?:string;proposalId?:string;proposalSeal?:string;proposalUnverified?:boolean};
 export type LocalOrder={
+  learnOffer?:{text:string;seal:string;role:"xingbu"|"menxia";model:string;maxCalls:1};
   retireSeal?:string;team?:{author:Assigned;review:Assigned};method?:PrivateMethod;origin?:string;formatMatched?:boolean;
   id:string;at:number;kind:Kind;text:string;state:"running"|"ready"|"blocked"|"stopped"|"interrupted"|"accepted"|"checking";
   accepted:number|null;models:ModelPair;seal?:string;maxCalls:number;meter?:Meter;proof?:Proof;decision?:string|null;repairs?:number;
@@ -68,6 +69,14 @@ async function validate(r:LocalOrder,detail:boolean){
   if(r.origin)check(id(r.origin)&&r.origin!==r.id&&r.team);
   if(r.formatMatched!==undefined)check(detail&&typeof r.formatMatched==="boolean"&&r.origin&&
     r.proof?.text&&(r.state==="ready"||r.state==="accepted"));
+  if(r.learnOffer!==undefined){
+    const offer=r.learnOffer;
+    check(detail&&r.state==="ready"&&r.team&&r.seal&&r.proof?.text&&!r.proof.expired&&offer&&
+      Object.keys(offer).sort().join()==="maxCalls,model,role,seal,text"&&digest(offer.seal)&&offer.seal!==r.seal&&
+      offer.maxCalls===1&&offer.role===(r.kind==="risk_report"?"menxia":"xingbu")&&
+      typeof offer.text==="string"&&offer.text.trim()&&offer.text.length<=120&&
+      typeof offer.model==="string"&&offer.model.trim()&&offer.model.length<=100&&offer.model!==r.models.author);
+  }
   if(r.method){
     const g=r.method;
     const review=g.learning;

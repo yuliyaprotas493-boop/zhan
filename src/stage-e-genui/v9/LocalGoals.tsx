@@ -235,7 +235,7 @@ function PriorMethod({m,item}:{m:MuseV9Model;item:LocalOrder}){
   </details>
 }
 
-type Change="accept"|"stop"|"check"|"withdraw"|"prefer"|"clear"|"propose"|"learn";
+type Change="accept"|"acceptReview"|"stop"|"check"|"withdraw"|"prefer"|"clear"|"propose"|"learn";
 function OrderBody({item,busy,decide,m,actor}:{item:LocalOrder;busy:boolean;decide:(op:Change)=>void;m:MuseV9Model;actor?:string}){
   const {meter,proof,state}=item;
   const step=proof?.step, a=assignments[item.kind];
@@ -293,6 +293,14 @@ function OrderBody({item,busy,decide,m,actor}:{item:LocalOrder;busy:boolean;deci
       {state==="ready"&&item.seal&&proof?.text&&!proof.expired&&<button disabled={busy} type="button" className="org-link lg-primary" onClick={()=>decide("accept")}>签收这版成果</button>}
       {state==="checking"&&item.seal&&<button disabled={busy} type="button" className="org-link" onClick={()=>decide("check")}>核对签收结果</button>}
     </div>
+    {item.learnOffer&&<div className="lg-method">
+      <p>也可以在签收时一并交审这条写法</p>
+      <p>{item.learnOffer.text}</p>
+      <p className="lg-muted">用本机 {item.learnOffer.model} 核对原稿和写法，最多 1 次。与起草模型同系列。
+        通过后只记住这种格式，已有常用选择不变。仅签收不会触发这次独审。</p>
+      <button type="button" className="org-link" disabled={busy} onClick={()=>decide("acceptReview")}>
+        签收并交{item.learnOffer.role==="menxia"?"门下":"刑部"}独审写法</button>
+    </div>}
     {guide&&<div className="lg-method">
       <h4>{guide.withdrawn?"已撤回的个人写法":guide.proposalUnverified?"依据待核对的写法":"这次可以沿用的写法"}</h4>
       <p>{guide.text}</p>
@@ -355,7 +363,7 @@ export function LocalOrders({m,actor}:{m:MuseV9Model;actor?:string}){
   async function load(mode:"latest"|"older"|"read"|Change,key?:string,quiet=false){
     if(flight.current)return;
     const ticket=++epoch.current;
-    const write=mode==="learn"||mode==="propose"||mode==="accept"||mode==="check"||mode==="stop"||mode==="withdraw"||mode==="prefer"||mode==="clear";
+    const write=mode==="acceptReview"||mode==="learn"||mode==="propose"||mode==="accept"||mode==="check"||mode==="stop"||mode==="withdraw"||mode==="prefer"||mode==="clear";
     if(write)flight.current=true;
     if(!quiet)setBusy(true);
     fail("");markMissing(undefined);setNotice("");
@@ -374,8 +382,20 @@ export function LocalOrders({m,actor}:{m:MuseV9Model;actor?:string}){
       if(!key)return;
       const seal=mode==="learn"?item?.method?.learnSeal:mode==="propose"?item?.method?.proposalSeal:mode==="withdraw"?item?.method?.withdrawSeal:
         mode==="prefer"||mode==="clear"?item?.method?.choiceSeal:item?.seal;
-      const v=await validated(await api.current({op:mode,requestId:key,...(write?{seal}:{}),...(mode==="learn"?{maxCalls:1}:{})}),key);
+      const together=mode==="acceptReview";
+      if(together&&(!item?.learnOffer||!seal||item.id!==key))throw Error();
+      const v=await validated(await api.current({op:together?"accept":mode,requestId:key,...(write?{seal}:{}),
+        ...(mode==="learn"?{maxCalls:1}:{}),
+        ...(together?{after:{op:"learn",seal:item!.learnOffer!.seal,maxCalls:1}}:{})}),key);
       if(ticket!==epoch.current)return;
+      if(together){
+        if(v.item?.state!=="accepted"||!v.item.proof?.ownerVerified||
+           v.item.proof.snapshot!==item?.proof?.snapshot)throw Error();
+        const review=v.item.method?.learning;
+        if(!review)setNotice("已签收。尚未核实写法独审进度，请刷新查看本单，不会自动重发。");
+        else if(review.role!==item?.learnOffer?.role||review.model!==item?.learnOffer?.model||
+          v.item.method?.text!==item?.learnOffer?.text)throw Error();
+      }
       if(mode==="learn"&&(!v.item?.method?.learning||v.item.proof?.snapshot!==item?.proof?.snapshot))throw Error();
       if(mode==="propose"&&(!v.item?.method?.proposalId||v.item.method.proposalSeal!==seal||
         v.item.method.seal!==item?.method?.seal||v.item.proof?.snapshot!==item?.proof?.snapshot))throw Error();

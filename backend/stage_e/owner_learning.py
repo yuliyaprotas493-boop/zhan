@@ -177,11 +177,27 @@ def recover(db):
         _store(db,key,seq,"interrupted",dict(at=now()))
 
 
+def offer(orders,book,record,proof):
+    """A one-time choice on this delivery. It never confers authority on another order."""
+    check(record["state"] in ("ready","accepted") and record.get("team")
+          and not proof["expired"] and proof.get("text") and not orders.busy(),_STALE)
+    kind=proof["step"]["action"]
+    text=methods.pattern(kind,proof["text"])
+    check(text and record["contract"]["steps"][0]["action"]==kind,_STALE)
+    assigned=assignment(orders.service,record)
+    with book._db() as db:
+        check(not _latest(db,record["id"]),_STALE)
+        preference=methods.selection(db,kind)
+    seal=digest(["owner-accept-and-review-v1",book.binding,orders.session,record["id"],record["request"],
+                 record["receipt"],record["team"],proof["snapshot"],assigned,kind,text,list(preference),1])
+    return dict(seal=seal,text=text,role=assigned["role"],model=assigned["model"],maxCalls=1),assigned
+
+
 def grant(orders,record,method,existing,assigned):
     return digest(["owner-skill-review-v1",orders.session,record["request"],method["seal"],assigned,
                    existing[0] if existing else 0,1])
 
-def permission(orders,book,record,method,body):
+def permission(orders,book,record,method,body,proof=None):
     """Validate the extra one-call grant BEFORE registration or any side effect."""
     with book._db() as db:
         previous=_latest(db,record["id"])
@@ -194,6 +210,14 @@ def permission(orders,book,record,method,body):
             method["learnSeal"]=grant(orders,record,method,previous,assigned)
             method["learnRole"]=assigned["role"]
             method["learnModel"]=assigned["model"]
+    if "after" in body:
+        # Re-check the exact source, roster, model and preference after the
+        # native acceptance. A lost or stale request is never retried.
+        option,current=offer(orders,book,record,proof)
+        check(body["op"]=="accept" and proof.get("ownerVerified") is True and not previous
+              and option["text"]==method["text"] and body["after"]["seal"]==option["seal"] and
+              assigned==current and not orders.busy(),_STALE)
+        return previous,current
     if body["op"]=="learn":
         check(not orders.busy() and method.get("learnSeal")==body["seal"],_STALE)
         return previous,assigned

@@ -30,7 +30,7 @@ async function main(){
   for(const resetSeals of [{},null,{plan:seal},{budget:"bad"},{budget:seal,plan:seal}]){
     await refuse({...page,preferences:{budget:id},resetSeals});
   }
-  for(const changed of [{state:"ready"},{state:"accepted",accepted:5},{state:"checking"},
+  for(const changed of [{learnOffer:{maxCalls:1,seal,text:"不应出现",model:"other",role:"xingbu"}},{state:"ready"},{state:"accepted",accepted:5},{state:"checking"},
     {state:"stopped",seal},{kind:"other"},{maxCalls:8},{team:{author:team.author,review:team.author}},
     {team:{author:team.review,review:team.author}},{origin:id},{origin:crypto.randomUUID()},
     {formatMatched:true},{method:{formal:true}},{meter:{...item.meter,measured:2}},{meter:{...item.meter,calls:5}},

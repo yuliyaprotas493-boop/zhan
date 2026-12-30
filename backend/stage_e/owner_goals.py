@@ -53,6 +53,13 @@ def _contract(body, binding, at):
 def _validate(body):
     check(isinstance(body,dict) and body.get("op") in ("start","read","stop","accept","check","older","member","withdraw","retire","prefer","clear","resetDefault","candidate","propose","learn"))
     op=body["op"]
+    if op=="accept" and "after" in body:
+        check(set(body)=={"op","requestId","seal","after"} and identifier(body["requestId"])
+              and orca_evidence._digest(body["seal"]))
+        after=body["after"]
+        check(type(after) is dict and set(after)=={"op","seal","maxCalls"} and after["op"]=="learn" and
+              orca_evidence._digest(after["seal"]) and type(after["maxCalls"]) is int and after["maxCalls"]==1)
+        return
     if op=="learn":
         check(set(body)=={"op","requestId","seal","maxCalls"} and identifier(body["requestId"]) and
               orca_evidence._digest(body["seal"]) and type(body["maxCalls"]) is int and body["maxCalls"]==1)
@@ -460,7 +467,7 @@ class Orders:
         ident=record["id"]
         token=digest(["private-propose-v1",self._seal(record,"propose"),method["seal"]])
         method["proposalSeal"]=token
-        create=request["op"] in ("propose","learn")
+        create=request["op"] in ("propose","learn") or request["op"]=="accept" and "after" in request
         if request["op"]=="propose":
             check(request["seal"]==token,_STALE)
         def current(db):
@@ -601,7 +608,8 @@ class Orders:
         with book._db() as db:
             record=_get(db,key)
         if body["op"]=="accept" and record["state"]=="accepted":
-            # Never call the native acceptance a second time.
+            # Never call the native acceptance a second time or append a late grant.
+            check("after" not in body,_STALE)
             return key
         revision=self.session
         check(body["seal"]==self._seal(record,body["op"]),_STALE)
@@ -617,6 +625,10 @@ class Orders:
         expected=_expected(record,proof)
         op=body["op"]
         check(op=="check" if record["state"]=="checking" else op=="accept",_STALE)
+        if "after" in body:
+            # Refuse before accepting if any part of the optional authorization changed.
+            option,_=learning.offer(self,book,record,proof)
+            check(body["after"]["seal"]==option["seal"],_STALE)
         with self.exclusive():
             with book._db(write=True) as db:
                 check(_get(db,key)==record,_STALE)
@@ -718,6 +730,12 @@ class Orders:
                             # Paused members remain visible as past contributors.
                             pass
                         break
+            if key and record["state"]=="ready" and result["item"].get("seal"):
+                try:
+                    result["item"]["learnOffer"],_=learning.offer(self,book,record,result["item"]["proof"])
+                except (Conflict,KeyError,ValueError,TypeError):
+                    # The owner can always inspect and sign without requesting a review.
+                    pass
             # A previous browser response (or a copied export) cannot prove acceptance.
             if key and record["state"]=="accepted":
                 proof=result["item"]["proof"]
@@ -727,7 +745,7 @@ class Orders:
                         method["withdrawSeal"]=self._seal(record,"withdraw")
                         try:
                             check(not method.get("proposalUnverified"),_STALE)
-                            admission=learning.permission(self,book,record,method,body)
+                            admission=learning.permission(self,book,record,method,body,proof)
                             self._proposal(book,record,proof,method,result["revision"],body)
                             learning.describe(self,book,record,proof,method,result["revision"],admission)
                         except Exception:

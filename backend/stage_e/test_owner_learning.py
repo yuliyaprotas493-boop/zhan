@@ -38,6 +38,43 @@ class GuardTests(TestCase):
             with self.subTest(edits=edits),self.assertRaises(Conflict):
                 goals._validate(dict(body,**edits))
 
+    def test_one_click_acceptance_needs_two_bounded_grants(self):
+        from contextlib import nullcontext
+        book=SimpleNamespace(binding="owner",_db=lambda:nullcontext(self.db))
+        orders=SimpleNamespace(session="active",service=self.service,busy=lambda:False)
+        record=self.record()
+        record.update(state="ready",receipt={"digest":"example"})
+        record["contract"]["steps"][0]["action"]="plan"
+        proof=dict(text="1. 确认原件\n2. 核对内容",step=dict(action="plan"),snapshot="original",expired=False)
+        shown,assigned=study.offer(orders,book,record,proof)
+        self.assertEqual((shown["role"],shown["maxCalls"]),("xingbu",1))
+        after=dict(op="learn",seal=shown["seal"],maxCalls=1)
+        request=dict(op="accept",requestId=self.key,seal="c"*64,after=after)
+        goals._validate(request)
+        for bad in (None,True,{},dict(after,op="stop"),dict(after,model="A"),dict(after,maxCalls=True),
+                    dict(after,maxCalls=2),dict(after,role="menxia"),dict(after,seal="")):
+            with self.assertRaises(Conflict):
+                goals._validate(dict(request,after=bad))
+        for op in ("learn","withdraw","check","stop","read"):
+            with self.assertRaises(Conflict):
+                goals._validate(dict(request,op=op))
+        guide=dict(text=shown["text"],seal="a"*64)
+        done=dict(record,state="accepted")
+        with self.assertRaises(Conflict):
+            study.permission(orders,book,done,guide,request,proof)
+        proof["ownerVerified"]=True
+        self.assertEqual(study.permission(orders,book,done,guide,request,proof),(None,assigned))
+        for edited in (dict(proof,snapshot="another"),dict(proof,expired=True)):
+            with self.assertRaises(Conflict):
+                study.permission(orders,book,done,guide,request,edited)
+        orders.session="changed"
+        with self.assertRaises(Conflict):
+            study.permission(orders,book,done,guide,request,proof)
+        orders.session="active"
+        self.profiles[bot_id("xingbu")]["status"]="paused"
+        with self.assertRaises(Conflict):
+            study.permission(orders,book,done,guide,request,proof)
+
     def test_reviewer_mapping_and_no_substitution(self):
         for seat in ("hu.1","zhongshu.1","li_ritual.1","xing.1"):
             r=self.record(seat)
