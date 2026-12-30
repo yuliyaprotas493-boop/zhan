@@ -65,7 +65,7 @@ export function Contact({m, person, room, fresh=false}:Props & {person?:Member; 
       <span className="org-caption"><strong><bdi>{title}</bdi></strong>
         {room?.branch && <small>另聊</small>}
         {room && <time>{room.archived ? "已归档 " : room.pinned ? "置顶 " : ""}{moment(room.updated)}</time>}
-        {!room && muse && <span className="org-caption-hint">{o.usage?.model ? "本机咨询" : "未接模型"}</span>}
+        {!room && muse && <span className="org-caption-hint">{o.usage?.model ? (id && o.usage.routes?.[id]?.model===null ? "模型待启用" : "本机咨询") : "未接模型"}</span>}
         {room?.kind !== "direct" && room && <small>{room.kind==="swarm"?"蜂群":"群聊"} · {room.people.length} 人</small>}
       </span>
       <span className={"org-preview"+(working ? " active" : "")}>

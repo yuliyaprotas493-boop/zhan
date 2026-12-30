@@ -170,7 +170,7 @@ def handle(service, body):
         resolved=_resolve(route,service.model,service.allowed_alternate)
         order=_ROUTES[route]
         installed=[e for e in (service.available,service.alternate) if e]
-        if write and order and body["change"].get("field")=="modelRoute":
+        if write and order and prior_route != route:
             check(all(e in installed for e in order),"请先配置所选的本机模型。")
         enabled=bool(resolved["model"])
         engine=dict(primary=order[0] if order else service.available,enabled=enabled,

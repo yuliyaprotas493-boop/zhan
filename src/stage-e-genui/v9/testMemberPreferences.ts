@@ -40,3 +40,16 @@ for (const invalid of [{actor:"other"},{actionAllowed:true},{current:{...current
   check(rejected,"不得显示无法核对的成员、模型、深度和历史");
 }
 console.log("成员偏好、深度变更、版本、引擎状态和无效记录校验通过");
+
+const code = "Qwen2.5-Coder-7B-Instruct-Q4_K_M";
+const dual = {...page, current:{...current,modelRoute:"code-first"}, installed:[engine.primary],
+  engine:{...engine,primary:code,backup:engine.primary}, selected:engine.primary,backupUsed:true,
+  history:[{...entry,field:"modelRoute",text:"code-first",previous:"auto"}]};
+const granted = await preferences(client(dual),actor);
+check(engineSummary(granted.engine, granted.backupUsed).includes("将用备用模型"),"保留成员偏好并说明本次选择");
+for (const altered of [{backupUsed:false},{selected:code},{installed:[code,code]},
+    {engine:{...dual.engine,backup:"vendor"}},{current:{...current,modelRoute:"cloud"}}]) {
+  let refused=false;
+  try {await preferences(client({...dual,...altered}),actor);} catch {refused=true;}
+  check(refused,"拒绝跨授权或与实际选择不一致的主备信息");
+}

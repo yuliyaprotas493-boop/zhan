@@ -105,7 +105,8 @@ function Assemble({m,swarm}: Props & {swarm:boolean}) {
   const held = o.unsettled.find(pendingSwarm);
   const ready = !o.busy && !(swarm && held) && selected.length >= 2 && selected.length === members.length
     && (!swarm || !!goal.trim());
-  const active = ready && (!swarm || (o.usage?.model && o.usage.remaining >= selected.length));
+  const unconnected = swarm && o.usage?.model ? members.filter(p=>o.usage?.routes?.[p.id]?.model===null) : [];
+  const active = ready && !unconnected.length && (!swarm || (o.usage?.model && o.usage.remaining >= selected.length));
   const begin = async (planOnly?:true) => {
     if (planOnly ? !ready || !swarm : !active) return;
     const name = headline.trim() || (swarm ? Array.from(goal.trim()).slice(0,30).join("").replace(/\s+/g," ").trim()
@@ -164,6 +165,7 @@ function Assemble({m,swarm}: Props & {swarm:boolean}) {
       {swarm && !held && !o.busy && (goal || headline || choice) && <button className="org-link" type="button"
         onClick={() => o.assemble({})}>清空</button>}
       {o.error && <p role="alert" className="org-hint">{o.error}</p>}
+      {!!unconnected.length && <small role="status">{unconnected.map(p=>shortName(p)).join("、")}指定的模型未启用。可先存目标，或调整成员工作偏好。</small>}
       {swarm && (o.usage?.model ? <small>本轮 {selected.length} 次 · 剩余 {o.usage.remaining} 次</small>
         : <button className="org-link" type="button" onClick={() => o.setPanel("usage")}>如何连接本机模型</button>)}
       {swarm && <button className="org-link" type="button" disabled={!ready} onClick={()=>void begin(true)}>保存计划</button>}

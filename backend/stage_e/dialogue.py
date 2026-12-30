@@ -162,6 +162,14 @@ class Dialogue:
         try:
             with self.check()._db(write=True) as db:
                 store.interrupt(db)
+                if self.model and getattr(self.host,"personal_space",False) is True:
+                    from .member_audit import record_connection
+                    settled = store.usage(db, self.model, self.limit)
+                    record_connection(db, 0, self.threads, settled["used"], settled["reserved"], interrupted=True)
+            # A recovered workspace grant does not renew a model grant.
+            # Keep the cumulative spend and launch ceiling, never an old allowance.
+            self.model = self.allowed_alternate = None
+            self.limit = 0
             self.revision = str(uuid4())
         except Exception:
             self.interrupted.set()

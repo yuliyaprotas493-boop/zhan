@@ -48,12 +48,12 @@ def _number(value):
     return value
 
 
-def record_connection(db, limit, threads, used, reserved, *, dual=False):
+def record_connection(db, limit, threads, used, reserved, *, dual=False, interrupted=False):
     """Record the owner's grant decision, not a claim that a model ran."""
     _setup(db)
     db.execute("""INSERT INTO member_audit_log(at,kind,action,value,threads,used,reserved)
                   VALUES(?,'connection',?,?,?,?,?)""",
-               (now(), ("dual" if dual else "allow") if limit else "stop", _number(limit), _number(threads), _number(used), _number(reserved)))
+               (now(), ("dual" if dual else "allow") if limit else ("interrupted" if interrupted else "stop"), _number(limit), _number(threads), _number(used), _number(reserved)))
 
 
 def record_routine(db, actor, kind, action, revision, at):
@@ -77,6 +77,10 @@ def _entry(kind, title, detail="", *, by="owner", source="journal", actor=None, 
 def _setting(actor,kind,action,value,threads,used,reserved):
     n = _number(value)
     if kind=="connection":
+        if action=="interrupted":
+            check(n==0)
+            return _entry("authorization","授权中断，已停用本机模型",
+                          f"保留已用 {_number(used)} 次。后续回复需重新启用。",by="system")
         check(action in ("allow","stop","dual"))
         change = f"累计上限 {n} 次，{_number(threads)} 线程。" if n else ""
         if action=="dual":

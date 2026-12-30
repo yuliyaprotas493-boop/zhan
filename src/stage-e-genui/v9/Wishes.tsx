@@ -37,6 +37,7 @@ export function WishComposer({ m }: Props) {
   const [error, setError] = useState("");
   const [cleared, setCleared] = useState("");
   const muse = m.personalSpace && m.org.enabled && !m.hidePreview && m.org.bots[0];
+  const canAsk = muse && m.org.usage?.model && m.org.usage.remaining>0 && m.org.usage.routes?.[muse.id]?.model!==null;
   const askMuse = () => {
     if (!muse || busy || !ready || sending.current || composing.current || m.org.busy) return;
     const topic = newTopic([muse.id]);
@@ -47,7 +48,7 @@ export function WishComposer({ m }: Props) {
     m.org.select(topic);
     m.setQuickText("");
     m.enterAiBook(m.space);
-    if (m.org.usage?.model) void m.org.submit(topic,"ask",m.quickText);
+    if (canAsk) void m.org.submit(topic,"ask",m.quickText);
   };
   const [words, setWords] = useState<DiscussionClient>();
   const wordSheet = useRef<HTMLDivElement>(null);
@@ -249,7 +250,7 @@ export function WishComposer({ m }: Props) {
       <div className="wish-actions">
         <button type="button" className="btn-ghost" disabled={busy} onClick={() => m.setMode("idle")}>取消</button>
         {muse && <button type="button" className="btn-ghost" disabled={!ready || m.org.busy}
-          onClick={() => void askMuse()}>{m.org.usage?.model ? "问 Muse" : "写给 Muse"}</button>}
+          onClick={() => void askMuse()}>{canAsk ? "问 Muse" : "写给 Muse"}</button>}
         {m.discussions && !discussionOnly && <button type="button" className="btn-ghost" disabled={!ready}
           aria-keyshortcuts="Control+Enter Meta+Enter" title="仅讨论（Ctrl + Enter 或 ⌘ + Enter）" onClick={() => void submit(true)}>仅讨论</button>}
         <button type="submit" className="btn-primary" disabled={busy || (!browse && !ready) || (discussionOnly && !m.discussions)}
