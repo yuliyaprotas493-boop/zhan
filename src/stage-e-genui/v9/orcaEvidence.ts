@@ -127,7 +127,7 @@ export const copyName="orca-evidence.json", copyLimit=16*1024*1024;
 export class CopyError extends Error {}
 type Reader=(body:unknown)=>Promise<unknown>;
 
-async function copyBody(file:File,snapshot:string,signal:AbortSignal) {
+export async function copyBody(file:File,snapshot:string,signal:AbortSignal) {
   if (file.name!==copyName || !file.size || file.size>copyLimit)
     throw new CopyError("请选择原版导出的 orca-evidence.json，文件不能超过 16 MiB。");
   if (!digest(snapshot)) throw new CopyError("请输入导出时单独保存的 64 位 SHA-256。");

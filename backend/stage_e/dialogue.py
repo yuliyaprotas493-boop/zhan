@@ -337,6 +337,11 @@ class Dialogue:
         if path == "replay":
             from .orca_replay import handle
             return handle(self, body)
+        if path == "lanes":
+            if getattr(self.host,"personal_space",False) is not True:
+                raise Refusal("PERSONAL_SPACE_REQUIRED")
+            from .orca_lanes import handle
+            return handle(self,body)
         if path == "evidence":
             from .orca_evidence import handle
             return handle(self, body)

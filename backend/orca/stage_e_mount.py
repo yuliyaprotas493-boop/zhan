@@ -193,7 +193,7 @@ def handle_post(handler) -> bool:
                      u.path==routes.PREFIX+"/project-shelf/commissions/engineering/create")))
         limit = 6*1024*1024 if importing else 1_000_000
         if (getattr(turn,"personal",False) is True and not u.query and
-                u.path == routes.PREFIX+"/dialogue/evidence"):
+                u.path in (routes.PREFIX+"/dialogue/evidence",routes.PREFIX+"/dialogue/lanes")):
             from stage_e.orca_evidence import REQUEST_LIMIT
             limit = REQUEST_LIMIT
         if not 0 < n <= limit:
@@ -201,7 +201,9 @@ def handle_post(handler) -> bool:
         body = json.loads(handler.rfile.read(n).decode("utf-8"))
         if not isinstance(body, dict):
             raise ValueError("body must be object")
-        if not importing and n > 1_000_000 and body.get("op") != "inspect":
+        large_copy=(u.path==routes.PREFIX+"/dialogue/lanes" and "selected" in body and
+                    body.get("op") in ("queue","run","pause","resume"))
+        if not importing and n > 1_000_000 and body.get("op") != "inspect" and not large_copy:
             raise ValueError("invalid evidence request")
     except (ValueError, TypeError, OSError, RecursionError):
         _reply(handler, 400, {"error": "invalid_request"})
@@ -211,7 +213,8 @@ def handle_post(handler) -> bool:
         _reply(handler, 403, {"error": "discussion_changed"})
         return True
     code, payload, ctype = routes.post(wb, u.path, body)
-    if u.path == routes.PREFIX + "/dialogue/evidence" and not routes.current_view(handler.headers, wb):
+    if (u.path in (routes.PREFIX+"/dialogue/evidence",routes.PREFIX+"/dialogue/lanes") and
+            not routes.current_view(handler.headers, wb)):
         _reply(handler, 403, {"error": "discussion_changed"})
         return True
     _reply(handler, code, payload, ctype)
