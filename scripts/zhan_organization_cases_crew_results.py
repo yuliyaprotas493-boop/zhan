@@ -9,6 +9,8 @@ TRIALS=[
      "bc281a7eff13b642ca023467f0e7e7824f3bd53d869a45113ea9f0d36380ed3b"),
     ("16c1e8f5f2bd048d04bdb3870595b9d041b33d2ed9ee4636000ad5b519547afb",
      "719cdb206566fc67490f9c3cdecdfa8e0018d230eece7e2d206ed69649d4f0d6"),
+    ("ed91bb46cd84ba1e408a6935737807a639c72eb064d9d44f5f13a30c635abb0c",
+     "438834cc46de42746c777096e18a9f6bd6ca45b21b4be396aed22b1230e7e2ee"),
 ]
 
 
@@ -30,7 +32,8 @@ def crewresults(ui):
     from playwright.sync_api import expect
     p=ui.p
     assert ui.api("dialogue/snapshots")["mode"]=="none"
-    samples=[_sample(root,digest) for root,digest in zip(ui.crew_results,TRIALS,strict=True)]
+    pinned=TRIALS[:len(ui.crew_results)]
+    samples=[_sample(root,digest) for root,digest in zip(ui.crew_results,pinned,strict=True)]
     denied,answered=samples[:2]
     question=answered[0]["message"].encode()
     reply=answered[0]["reply"].encode()
@@ -94,6 +97,19 @@ def crewresults(ui):
     private()
     area.evaluate("el => el.scrollIntoView({block:'center',behavior:'instant'})")
     ui.shot("matched")
+    if len(samples)==3:
+        group=samples[2]
+        assert group[0]["kind"]=="group-sequential" and group[0]["ok"] is False
+        pick("继续加入原件",group[1],group[2])
+        expect(area).to_contain_text("同一提问有 1 个成员，1 个成员有回复")
+        expect(area).to_contain_text("有回复 1 条 · 未回复 2 条 · 缺原件 0 条 · 待核对 0 条")
+        expect(area.locator("li")).to_have_count(3)
+        group_row=area.locator("li").filter(has_text="顺序群答")
+        expect(group_row).to_contain_text("未回复")
+        expect(group_row.locator("code")).to_have_count(0)
+        private()
+        area.locator("ul").evaluate("el => el.scrollIntoView({block:'center',behavior:'instant'})")
+        ui.shot("group")
     title.click()
     title.click()
     expect(ui.btn("选择会话原件",area)).to_be_visible()
@@ -111,6 +127,7 @@ def crewresults(ui):
     p.remove_listener("request",inspect)
     assert ui.row["posts"].count("dialogue/snapshots")==ui.row["posts"].count("channel-desk/decide")==0
     assert ui.api("dialogue/snapshots")["mode"]=="none"
-    for root,digests in zip(ui.crew_results,TRIALS,strict=True):
+    for root,digests in zip(ui.crew_results,pinned,strict=True):
         _sample(root,digests)
-    ui.row.update(members=1,answered=1,missingBefore=2,duplicatesIgnored=2,cleared=True,uploaded=False)
+    ui.row.update(members=1,answered=1,unanswered=len(samples)-1,nativeGroup=len(samples)==3,
+                  missingBefore=2,duplicatesIgnored=2,cleared=True,uploaded=False)

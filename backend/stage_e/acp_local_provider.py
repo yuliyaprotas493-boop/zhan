@@ -44,17 +44,25 @@ def config(port,nonce):
                 agent=dict(title=dict(disable=True),summary=dict(disable=True)))
 
 
-def _messages(raw,question):
+def _messages(raw,question,*,evidence=None):
+    # A rejection may identify the failing check, never the client payload.
+    checks={} if evidence is None else evidence
+    checks["rejectedAt"]="json"
     data=json.loads(raw.decode(),object_pairs_hook=engine._unique)
+    checks["rejectedAt"]="fields"
     require(type(data) is dict and set(data)=={"model","max_tokens","messages","stream","stream_options"}
             and data["model"]==MODEL and type(data["max_tokens"]) is int and data["max_tokens"]==OUTPUT
             and data["stream"] is True and data["stream_options"]=={"include_usage":True}
             and data["stream_options"]["include_usage"] is True and type(data["messages"]) is list)
+    checks["rejectedAt"]="messages"
     system,user=data["messages"]
+    checks["rejectedAt"]="system"
     require(type(system) is dict and set(system)=={"role","content"} and system["role"]=="system"
             and type(system["content"]) is str and 0<len(system["content"].encode())<=12000
-            and engine._role(system["content"])==system["content"]
-            and user==dict(role="user",content=validate_question(question)))
+            and engine._role(system["content"])==system["content"])
+    checks["rejectedAt"]="quoted_question" if user==dict(role="user",content='"'+question+'"') else "question"
+    require(user==dict(role="user",content=validate_question(question)))
+    del checks["rejectedAt"]
     return system["content"]
 
 
@@ -145,6 +153,7 @@ class _Handler(BaseHTTPRequestHandler):
         s=self.server
         self.close_connection=True
         s.requests+=1
+        checks={"rejectedAt":"headers"}
         try:
             require(s.active.is_set() and s.requests==1 and not s.error and not s.calls
                     and self.path=="/v1/chat/completions" and self.client_address[0]=="127.0.0.1"
@@ -158,10 +167,12 @@ class _Handler(BaseHTTPRequestHandler):
             require(0<length<=32768)
             payload=self.rfile.read(length)
             require(len(payload)==length)
-            system=_messages(payload,s.question)
+            system=_messages(payload,s.question,evidence=checks)
             s.evidence.update(systemDigest=checksum(system),systemBytes=len(system.encode()),
                               bodyDigest=sha256(payload).hexdigest(),bodyBytes=length)
         except (OSError,ValueError,TypeError,KeyError,RecursionError):
+            if not s.evidence:
+                s.evidence.update(checks)
             s.error=s.error or "request_refused"
             self.send_error(400)
             return

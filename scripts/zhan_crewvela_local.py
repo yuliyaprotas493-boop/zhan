@@ -3,6 +3,8 @@
 Run with python3 -IB. Use --denied to verify a real zero budget denial, or
 --enable-local --engine <pinned model> to authorize one 64-token CPU generation.
 --verify --out <existing> reads private receipts without running any client.
+Use --denied --group-sequential only for a single-member native group refusal.
+Without --question-file the CLI asks “只回复ok两个字母，不要调用任何工具。”
 Only export/crewvela-results.json is intended for the V9 read-only snapshot view.
 """
 from contextlib import ExitStack
@@ -61,7 +63,7 @@ def main():
             return int(not (not public["ok"] and public["local"]["error"]=="budget_denied"))
         return int(not public["ok"])
     except (ValueError,KeyError,TypeError,AttributeError,IndexError,RecursionError,OSError,subprocess.TimeoutExpired) as exc:
-        sys.exit(f"本机 CrewVela 已停止（{type(exc).__name__}），请核对输入、模型与隔离条件。")
+        sys.exit(f"本机 CrewVela 已停止（{type(exc).__name__}），请核对不含空格的提问、模型与隔离条件。")
 
 
 if __name__=="__main__":

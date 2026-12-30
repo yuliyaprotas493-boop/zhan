@@ -38,7 +38,7 @@ class LocalCrew(TestCase):
             self.assertNotIn(text,str(row))
 
     def test_refuse_inconsistent_private_and_public_files(self):
-        for fields in (dict(mode="prompt"),dict(calls=1),dict(requests=2),dict(calls=False),
+        for fields in (dict(mode="prompt"),dict(groupRoute=crew.ROUTE),dict(calls=1),dict(requests=2),dict(calls=False),
                        dict(seconds=221),dict(resultDigest=""),dict(agentSha256="")):
             with self.assertRaises(ValueError):
                 crew.verify(dict(self.receipt,**fields),self.export,self.raw,self.log)
@@ -55,6 +55,18 @@ class LocalCrew(TestCase):
     def test_no_host_mode_or_cli_options_from_questions(self):
         with self.assertRaises(ValueError):
             crew.run(dict(hostNet=os.stat("/proc/self/ns/net").st_ino))
-        for text in ("--模型","-问","中文\n二","中文@收件人","问"*81):
+        self.assertEqual(crew._question(crew.PROBE),crew.PROBE)
+        self.assertEqual(crew._question("问 一句",historical=True),"问 一句")
+        for text in ("--模型","-问","中文\n二","中文@收件人","问"*81,"问 一句"):
             with self.assertRaises(ValueError):
                 crew._question(text)
+
+    def test_extra_cli_quotes_are_classified_without_keeping_content(self):
+        from . import acp_local_provider as provider
+        original="问 一句"
+        body=dict(model=provider.MODEL,max_tokens=64,stream=True,stream_options=dict(include_usage=True),
+                  messages=[dict(role="system",content="PRIVATE"),dict(role="user",content='"'+original+'"')])
+        diagnostic={}
+        with self.assertRaises(ValueError):
+            provider._messages(json.dumps(body).encode(),original,evidence=diagnostic)
+        self.assertEqual(diagnostic,{"rejectedAt":"quoted_question"})

@@ -30,17 +30,23 @@ def options(*,crew=False,description=__doc__):
     action=parser.add_mutually_exclusive_group(required=True)
     if not crew:
         action.add_argument("--check",dest="mode",action="store_const",const="check")
+    else:
+        parser.add_argument("--group-sequential",action="store_true",help="仅配合 --denied，核对原生单成员顺序群答的零额度拒绝")
     action.add_argument("--denied",dest="mode",action="store_const",const="denied")
     action.add_argument("--enable-local",dest="mode",action="store_const",const="prompt")
     action.add_argument("--verify",dest="mode",action="store_const",const="verify")
     parser.add_argument("--opencode",type=Path,help="已核对的本机 OpenCode 1.19.6 文件，仅复核时可省略")
     parser.add_argument("--engine",type=Path,help="离线 Qwen3-4B-Q4_K_M 目录，仅实际运行时指定")
-    parser.add_argument("--question-file",type=Path,help="私有 UTF-8 单行中文问题，限 80 字，不改原文")
+    parser.add_argument("--question-file",type=Path,help="私有 UTF-8 单行中文问题，限 80 字，不改原文"
+                        +("。命令行会给含空格的问题加引号，故不接受空格" if crew else ""))
     parser.add_argument("--out",type=Path,required=True,help="新建私有输出目录，--verify 仅核对已有目录")
     parser.add_argument("--threads",type=int,choices=(1,2,4),default=4)
     parser.add_argument("--seconds",type=int,default=220 if crew else 780,
                         help="本次推理的更短期限，最多 220 秒" if crew else "本次推理的更短期限，最多 780 秒")
-    return parser.parse_args()
+    args=parser.parse_args()
+    if crew and args.group_sequential and (args.mode!="denied" or args.engine):
+        parser.error("顺序群答只能核对零额度拒绝，不得指定推理引擎。")
+    return args
 
 
 def _file(stack,path,*,question=False):
@@ -94,6 +100,12 @@ def _call(args,*,crew=False):
          "--tmpfs","/tmp","--tmpfs","/home","--dir","/home/work","--dev","/dev","--proc","/proc",
          "--chdir","/home/work","--setenv","HOME","/home/work","--setenv","PATH","/usr/bin"]
     with ExitStack() as stack:
+        if args.question_file:
+            require(args.mode!="check")
+            params["question"]=_question(stack,args.question_file)
+            if crew:
+                from stage_e.crewvela_local import _question as command_question
+                command_question(params["question"])
         binary=_file(stack,args.opencode)
         require(os.fstat(binary.fileno()).st_size==215845040 and file_digest(binary,"sha256").hexdigest()==PIN)
         fds=[binary.fileno()]
@@ -103,12 +115,12 @@ def _call(args,*,crew=False):
         entry="acp_local_session"
         if crew:
             require(args.mode in ("denied","prompt"))
+            if args.group_sequential:
+                require(args.mode=="denied" and not args.engine)
+                params["group"]=True
             for source in ("backend/crewvela/crewvela_adapter.py","backend/stage_e/crewvela_local.py"):
                 cmd+=["--ro-bind",str(REPO/source),"/kit/"+source]
             entry="crewvela_local"
-        if args.question_file:
-            require(args.mode!="check")
-            params["question"]=_question(stack,args.question_file)
         if args.engine:
             require(args.engine.is_absolute() and args.engine.resolve(strict=True)==args.engine
                     and not root.is_relative_to(args.engine))

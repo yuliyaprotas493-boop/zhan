@@ -73,10 +73,12 @@ export function CrewResults() {
       onChange={event=>{const files=Array.from(event.currentTarget.files??[]);event.currentTarget.value="";void read(files);}}/>
     <input hidden ref={original} type="file" accept=".txt" aria-label="选择提问文本"
       onChange={event=>{const files=Array.from(event.currentTarget.files??[]);event.currentTarget.value="";void read(files,true);}}/>
-    <button type="button" className="org-link" disabled={busy} onClick={()=>input.current?.click()}>
-      {selection?"继续加入原件":"选择会话原件"}
-    </button>
-    {(selection || busy) && <button type="button" className="org-link" onClick={clear}>清除本次核对</button>}
+    <div className="rc-actions">
+      <button type="button" className="org-link" disabled={busy} onClick={()=>input.current?.click()}>
+        {selection?"继续加入原件":"选择会话原件"}
+      </button>
+      {(selection || busy) && <button type="button" className="org-link" onClick={clear}>清除本次核对</button>}
+    </div>
     {(busy || note) && <p role="status">{busy?"正在核对原件…":note}</p>}
     {!busy && selection && data && <>
       {!!selection.duplicate && <p>已忽略 {selection.duplicate} 条重复记录。</p>}

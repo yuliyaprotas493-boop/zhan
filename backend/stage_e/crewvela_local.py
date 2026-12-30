@@ -10,15 +10,31 @@ from threading import Thread
 from time import monotonic
 
 from .acp_local_provider import MODEL, OUTPUT, ROOT, ROUTE, Provider, _answer, assets, checksum, config, require, validate_question
-from .acp_local_session import AGENT, OPEN_CODE, PIN, PROMPT_TEXT, isolated
+from .acp_local_session import AGENT, OPEN_CODE, PIN, isolated
 
 MEMBER="opencode-free"  # The native CLI adapter key, not evidence of any online free plan.
 EXPORT="crewvela-results.json"
+PROBE="只回复ok两个字母，不要调用任何工具。"
 
 
-def _question(text):
-    require(not validate_question(text).startswith("-"))
+def _question(text,*,historical=False):
+    # OpenCode 1.19.6 run wraps a single argument containing spaces in extra
+    # quotes. Keep historical failures verifiable, never rewrite a new question.
+    require(not validate_question(text).startswith("-") and (historical or not any(c.isspace() for c in text)))
     return text
+
+
+def _invoke(adapter,question,group):
+    if not group:
+        return adapter.ask(MEMBER,question,free_model=ROUTE)
+    # Native group() has no free_model argument. Check its exact argv before it
+    # can run. Only one explicit member, no mentions or alternate candidates.
+    require(not adapter.parse_mentions(question) and
+            adapter.MEMBERS[MEMBER][2](question)==["opencode","run","--format","json","-m",ROUTE,question])
+    batch=adapter.group(question,mode="sequential",members=[MEMBER])
+    native,=batch["results"]
+    require(batch["mode"]=="sequential" and native["kind"]=="group-sequential")
+    return native
 
 
 def _projection(native,receipt):
@@ -48,16 +64,25 @@ def verify(receipt,export,raw,journal,question=None):
             and sha256(journal).hexdigest()==receipt["journalDigest"]
             and re.fullmatch("[0-9]{8}-[0-9]{6}-[0-9a-f]{6}",native["id"])
             and datetime.fromisoformat(native["ts"]).tzinfo and receipt["agentSha256"]==PIN
-            and native["member"]==MEMBER and native["model"]==ROUTE and native["kind"]=="ask"
+            and native["member"]==MEMBER
             and type(native["ok"]) is bool and type(native["dispatchStarted"]) is bool
             and receipt["mode"] in ("prompt","denied") and type(receipt["calls"]) is int
             and type(receipt["seconds"]) is int and 1<=receipt["seconds"]<=220
             and type(receipt["requests"]) is int and 0<=receipt["calls"]<=receipt["requests"]
             and receipt["calls"]<=int(receipt["mode"]=="prompt")
             and type(receipt["elapsedMs"]) is int and 0<receipt["elapsedMs"]<=300000)
-    text=_question(native["message"])
+    text=_question(native["message"],historical=True)
     require(question is None or text==question)
+    if "groupRoute" in receipt:
+        require(receipt["groupRoute"]==ROUTE and receipt["mode"]=="denied" and not receipt["calls"]
+                and native["kind"]=="group-sequential" and "model" not in native)
+    else:
+        require(native["kind"]=="ask" and native["model"]==ROUTE)
     info=receipt["providerEvidence"]
+    if "rejectedAt" in info:
+        require(receipt["error"]=="request_refused" and not native["ok"] and not receipt["calls"]
+                and set(info)=={"rejectedAt"} and info["rejectedAt"] in
+                ("headers","json","fields","messages","system","quoted_question","question"))
     if receipt["error"]=="budget_denied" or native["ok"]:
         require(receipt["requests"]==1 and native["dispatchStarted"] and type(native["exit"]) is int
                 and type(info["systemBytes"]) is int and type(info["bodyBytes"]) is int
@@ -92,7 +117,9 @@ def run(opts):
     started=monotonic()
     mode=opts["mode"]
     require(mode in ("denied","prompt") and type(opts["seconds"]) is int and 1<=opts["seconds"]<=220)
-    question=_question(opts.get("question",PROMPT_TEXT))
+    group=opts.get("group",False)
+    require(type(group) is bool and (not group or mode=="denied" and not ROOT.exists()))
+    question=_question(opts.get("question",PROBE))
     folder=Path("/tmp/crewvela")
     require(not folder.exists())
     with Provider(mode,question,opts["threads"]) as server:
@@ -109,7 +136,7 @@ def run(opts):
         worker.start()
         try:
             server.active.set()
-            native=adapter.ask(MEMBER,question,free_model=ROUTE)
+            native=_invoke(adapter,question,group)
         finally:
             server.active.clear()
             server.shutdown()
@@ -123,4 +150,6 @@ def run(opts):
                      elapsedMs=round((monotonic()-started)*1000),calls=server.calls,requests=server.requests,
                      resultDigest=sha256(raw).hexdigest(),journalDigest=sha256(journal).hexdigest(),
                      providerEvidence=server.evidence)
+        if group:
+            receipt["groupRoute"]=ROUTE
         return dict(receipt=receipt,export=_projection(native,receipt),result=raw.decode(),journal=journal.decode())
