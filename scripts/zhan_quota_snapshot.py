@@ -622,4 +622,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    # Reading the optional adapter must not change the signed installation.
+    sys.dont_write_bytecode = True
     raise SystemExit(main())
