@@ -27,6 +27,8 @@ CASES = {
     "snapshots": "本人选择真实文件、两类读数、处置留存、拒绝危险输入与断开释放",
     "approvals": "本机插件权限收件、飞书离线提醒、拒绝一次与重启归档",
     "shelves": "四个话题长稿与浏览器真实存储配额不足恢复",
+    "orcacopy": "旧版隔离目标手选、摘要不符拒绝、核对及释放，重启不保留",
+    "cobrowse": "本机双窗共读、授权滚动、撤销和切换时释放",
     "prioritize": "双窗口离线暂停、恢复、移到队首、持久化和按原请求唯一投递",
     "inspectmail": "丢掉登记前后两种回包，原请求单次只查回执，不重发",
     "sleepack": "窗口休眠期间后续消息替换回执，恢复后核对第一笔",
@@ -184,7 +186,7 @@ class Controls:
             self.allowed.update(("dialogue/documents","dialogue/audit"))
         if case=="replay":
             self.allowed.add("dialogue/replay")
-        if case=="evidence":
+        if case in ("evidence","orcacopy"):
             self.allowed.add("dialogue/evidence")
         if case=="inboxes":
             self.allowed.add("dialogue/transfers")
@@ -360,12 +362,14 @@ def exercise(args, result):
     from zhan_organization_cases_stream import freeze, stream
     from zhan_organization_cases_approval import approvals
     from zhan_organization_cases_sources import snapshots, shortcuts, inspectmail, routinesindex
+    from zhan_organization_cases_orca import orcacopy
+    from zhan_organization_cases_cobrowse import cobrowse
     from zhan_organization_cases_delivery import prioritize
     from zhan_organization_cases_restore import (delegate, shelves, sleepack, handovers, lessonflow, ordered, reclaimed, members,
         inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, samewords, grantgap)
     from zhan_organization_cases_links import carry, pair, web, intake
 
-    case = {f.__name__: f for f in (prioritize, snapshots, shortcuts, inspectmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
+    case = {f.__name__: f for f in (orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
                                   branches, pending, board, receipts, feedback, journey, departments, quoting, teamwork, todos)}[args.case]
     args.app = args.app.resolve(strict=True)
     assert args.app.name == "start.py" and args.app.is_file()
