@@ -208,7 +208,7 @@ export async function readFocus(file:File,signal?:AbortSignal):Promise<FocusBill
 // The source label contains local ordinals for the provider, account and subaccount.
 export function sameBillingSource(base:BillGroup,other:BillGroup) {
   return base.canGroup&&other.canGroup&&base.source===other.source&&base.issuer!==undefined&&
-    base.issuer===other.issuer&&base.currency===other.currency;
+    base.issuer===other.issuer&&base.currency===other.currency&&base.period===other.period;
 }
 
 type Bucket={count:number;amount:bigint};

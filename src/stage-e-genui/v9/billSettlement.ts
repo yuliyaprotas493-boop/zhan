@@ -23,6 +23,26 @@ export function parsePortion(value:string,entry:Entry) {
   return entry.value>0n?n:-n;
 }
 
+// Compare original signed movements, not hand-entered portions. A bank entry and
+// wallet export may describe the same payment. Only linked entries affect totals.
+function possibleRepeats(statements:Statement[],byEntry:Map<string,bigint>) {
+  const warnings=new Set<string>();
+  if(new Set(statements.map(s=>s.kind)).size<2)return warnings;
+  const signature=(e:Entry)=>e.date+":"+e.currency+":"+e.value;
+  const channels=new Map<string,Set<string>>();
+  for(const s of statements)for(const e of s.entries) {
+    if(!byEntry.has(entryKey(s.sha256,e.position)))continue;
+    const key=signature(e),kinds=channels.get(key)??new Set<string>();
+    kinds.add(s.kind);
+    channels.set(key,kinds);
+  }
+  for(const s of statements)for(const e of s.entries) {
+    const kinds=channels.get(signature(e));
+    if(kinds&&(kinds.size>1||!kinds.has(s.kind)))warnings.add(entryKey(s.sha256,e.position));
+  }
+  return warnings;
+}
+
 export function settle(bill:FocusBill,statements:Statement[],match:Matching,people:Map<string,string>) {
   checkStatements(statements);
   const byEntry=new Map<string,bigint>(),byGroup=new Map<number,bigint>(),positions=new Set<string>();
@@ -46,19 +66,22 @@ export function settle(bill:FocusBill,statements:Statement[],match:Matching,peop
     byEntry.set(key,used);
     byGroup.set(group,(byGroup.get(group)??0n)+value);
   }
-  const totals=new Map<string,{id:string;currency:string;recorded:bigint;net:bigint;open:number;groups:number}>();
+  const warnings=possibleRepeats(statements,byEntry),suspect=new Set<number>();
+  for(const a of match.allocations)if(warnings.has(entryKey(a.source,a.position)))suspect.add(a.group);
+  const totals=new Map<string,{id:string;currency:string;recorded:bigint;net:bigint;open:number;groups:number;suspect:number}>();
   for(const [i,id] of match.owners){
     const {currency,amount}=bill.groups[i];
     const bucket=id+":"+currency;
-    const t=totals.get(bucket)??{id,currency,recorded:0n,net:0n,open:0,groups:0};
+    const t=totals.get(bucket)??{id,currency,recorded:0n,net:0n,open:0,groups:0,suspect:0};
     const linked=byGroup.get(i);
     t.recorded+=amount;
     t.net+=linked??0n;
-    if(linked===undefined||linked!==amount)t.open++;
+    if(suspect.has(i))t.suspect++;
+    if(linked===undefined||linked!==amount||suspect.has(i))t.open++;
     t.groups++;
     totals.set(bucket,t);
   }
-  return {byEntry,byGroup,totals:[...totals.values()]};
+  return {byEntry,byGroup,warnings,suspect,totals:[...totals.values()]};
 }
 
 const digest=(value:unknown)=>fingerprint(new TextEncoder().encode(JSON.stringify(value)).buffer);
@@ -135,7 +158,7 @@ export async function recoverMatch(file:File,bill:FocusBill,statements:Statement
 }
 
 export function summaryCsv(bill:FocusBill,statements:Statement[],match:Matching,people:Map<string,string>) {
-  const {byGroup}=settle(bill,statements,match,people);
+  const {byGroup,suspect}=settle(bill,statements,match,people);
   const sources=sourceIds(statements);
   const allocationRows=new Map<number,string[]>();
   for(const a of match.allocations) {
@@ -158,6 +181,7 @@ export function summaryCsv(bill:FocusBill,statements:Statement[],match:Matching,
     const linked=byGroup.get(i),net=linked??0n,who=people.get(match.owners.get(i)??"");
     return [bill.sha256,list,String(i+1),g.rows.map(r=>r.line).join(" "),g.period,g.currency,
       who?"成员 "+who:"未归属",fixed(g.amount),fixed(net),fixed(g.amount-net),
-      allocationRows.get(i)?.join(" ")??"",linked===undefined?"未关联":net===g.amount?"金额相符":"有差额"];
+      allocationRows.get(i)?.join(" ")??"",suspect.has(i)?"疑似跨渠道重复，待核":
+        linked===undefined?"未关联":net===g.amount?"金额相符":"有差额"];
   })].map(row=>row.map(csv).join(",")).join("\r\n")+"\r\n";
 }
