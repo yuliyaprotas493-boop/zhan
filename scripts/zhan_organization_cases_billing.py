@@ -362,6 +362,25 @@ def _split(ui,provider,convert,*,by_actor=False):
     _choose(ui,panel,"选择 FOCUS 账单",path)
     expect(panel).to_contain_text("6 行 · 4 组")
     expect(panel).to_contain_text(provider+" 组织记录成本")
+    receipt=path.with_name("receipt.json")
+    compare="比对同批次的 receipt.json"
+    actual=json.loads(receipt.read_bytes())
+    assert len(actual["lines"])==6 and len(actual["pages"])==2
+    expect(panel).to_contain_text("尚未比对核对文件")
+    text="CSV 摘要、区间、行号和金额与核对文件一致，共 2 页、6 行。"
+    _choose(ui,panel,compare,receipt)
+    expect(panel).to_contain_text(text)
+    # The old success indicator must disappear on a mismatched check.
+    bad=dict(actual,csvSha256="a"*64)
+    _choose(ui,panel,compare,dict(name="receipt.json",mimeType="application/json",
+                                    buffer=(json.dumps(bad,ensure_ascii=False,indent=2)+"\n").encode()))
+    expect(panel).to_contain_text("核对文件与当前明细不符")
+    expect(panel).not_to_contain_text(text)
+    _choose(ui,panel,compare,receipt)
+    expect(panel).to_contain_text(text)
+    ui.row["receiptCheck"]=dict(pages=2,rows=6,staleCleared=True)
+    ui.btn(compare,panel).evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})")
+    ui.shot("receipt-check")
     if by_actor:
         expect(panel).to_contain_text("按用量归属核对")
         expect(panel).to_contain_text("未列出的日期不推断为零")

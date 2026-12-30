@@ -9,9 +9,79 @@
  */
 export class BillError extends Error {}
 const categories = {Usage:"用量", Purchase:"购买", Tax:"税费", Credit:"抵扣", Adjustment:"调整"};
-type Line = {line:number; amount:bigint; type:string; correction:boolean; start:string; end:string};
+type Line = {origin?:number[]; actorType?:string; line:number; amount:bigint; type:string; correction:boolean; start:string; end:string};
 export type BillGroup = {canGroup?:boolean;issuer?:number;source:string; period:string; currency:string; amount:bigint; rows:Line[]};
-export type FocusBill = {groups:BillGroup[]; count:number; identical:number; sha256:string; costs:boolean; costProvider?:string; byActor?:boolean};
+export type FocusBill = {groups:BillGroup[]; count:number; identical:number; sha256:string; costs:boolean; costProvider?:string; byActor?:boolean; references?:string};
+
+/** Compare the paired files from the local converter. Never infer the completeness of the upstream report. */
+export async function checkCostReceipt(file:File,bill:FocusBill):Promise<number> {
+  const error=new BillError("核对文件与当前成本明细不符或内容不全，请重新选择同批次的原件。");
+  try {
+    if(!bill.costs||!file.size||file.size>limit||!file.name.endsWith(".json"))throw error;
+    const text=new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
+    const doc=JSON.parse(text);
+    const source=bill.byActor?"anthropic-analytics-costs/v1":bill.costProvider==="Anthropic"?
+      "anthropic-organization-costs/v1":"openai-organization-costs/v1";
+    const [start,end]=bill.groups[0].period.split(" 至 ");
+    if(JSON.stringify(doc,null,2)+"\n"!==text||doc.source!==source||doc.csvSha256!==bill.sha256||
+       doc.queryStart!==start+"T00:00:00Z"||doc.queryEndExclusive!==end+"T00:00:00Z"||
+       !Array.isArray(doc.lines)||!Array.isArray(doc.pages)||doc.pages.length<1||
+       doc.lines.length!==bill.count||!doc.totals||Array.isArray(doc.totals))throw error;
+    let buckets=0;
+    const offset:number[]=[];
+    const perPage:number[]=doc.pages.map((p:Record<string,unknown>,i:number)=>{
+      if(p.page!==i+1||typeof p.sha256!=="string"||!/^[0-9a-f]{64}$/.test(p.sha256)||
+         !Number.isSafeInteger(p.buckets)||Number(p.buckets)<1||bill.byActor&&p.buckets!==1)throw error;
+      if(Number(p.buckets)>(bill.costProvider==="Anthropic"?31:180))throw error;
+      offset.push(buckets);buckets+=Number(p.buckets);
+      return 0;
+    });
+    if(!bill.byActor && Date.parse(end)-Date.parse(start)!==buckets*86400000)throw error;
+    const key=bill.byActor?"actorTag":bill.costProvider==="Anthropic"?"workspaceTag":"projectTag";
+    const ids=doc.lines.map((l:Record<string,unknown>)=>l[key]);
+    if(!bill.references||ids.some((v:unknown)=>v!==null&&typeof v!=="string")||
+       await refDigest(doc.organizationTag,ids)!==bill.references)throw error;
+    if(bill.byActor) {
+      const refreshed=doc.dataRefreshedAt;
+      const days=new Set(bill.groups.flatMap(group=>group.rows.map(r=>r.start)));
+      const missing=[];
+      for(let day=Date.parse(start);day<Date.parse(end);day+=86400000) {
+        const stamp=new Date(day).toISOString().slice(0,10);
+        if(!days.has(stamp))missing.push(stamp);
+      }
+      if(doc.mode!=="offline"||doc.organizationEvidence!=="declared"||typeof refreshed!=="string"||
+         !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,9})?(?:Z|\+00:00)$/.test(refreshed)||
+         !(Date.parse(end)<=Date.parse(refreshed)&&Date.parse(refreshed)<=Date.now())||
+         new Date(refreshed).toISOString().slice(0,19)!==refreshed.slice(0,19)||
+         JSON.stringify(doc.daysWithoutRows)!==JSON.stringify(missing))throw error;
+    }
+    const totals=new Map<string,bigint>();
+    for(const group of bill.groups) {
+      const {currency}=group;
+      totals.set(currency,(totals.get(currency)??0n)+group.amount);
+      for(const row of group.rows) {
+        const l=doc.lines[row.line-2],page=doc.pages[l.page-1];
+        if(!page||!row.origin||l.csvLine!==row.line||l.amount!==money(currency,row.amount).split(" ")[1]||
+           l.currency!==currency||l.page!==row.origin[0]||l.bucket!==row.origin[1]||
+           l.result!==row.origin[2]||l.bucket>page.buckets)throw error;
+        if(!bill.byActor&&(Date.parse(row.end)-Date.parse(row.start)!==86400000||
+            Date.parse(row.start)!==Date.parse(start)+(offset[l.page-1]+l.bucket-1)*86400000))throw error;
+        perPage[l.page-1]++;
+        if(bill.byActor&&(l.actorType!==row.actorType||typeof l.amountCents!=="string"||
+           !/^\d{1,26}\.\d{6}$/.test(l.amountCents)||
+           BigInt(l.amountCents.replace(".",""))*10n**22n!==row.amount))throw error;
+      }
+    }
+    if(bill.byActor&&perPage.some((n,i)=>!n||doc.pages[i].rows!==n))throw error;
+    if(Object.keys(doc.totals).length!==totals.size)throw error;
+    for(const [code,value] of totals)if(doc.totals[code]!==money(code,value).split(" ")[1])throw error;
+    return perPage.length;
+  } catch {throw error;}
+}
+
+async function refDigest(account:string,ids:Array<string|null>) {
+  return fingerprint(new TextEncoder().encode(JSON.stringify([account,ids])).buffer);
+}
 
 export async function fingerprint(bytes:ArrayBuffer) {
   return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),v=>v.toString(16).padStart(2,"0")).join("");
@@ -160,6 +230,8 @@ export async function readFocus(file:File,signal?:AbortSignal):Promise<FocusBill
   const byActor=indexes.has("x_ZhanActorType");
   if (!costs && ["x_ZhanActorType","x_ZhanPage","x_ZhanBucket","x_ZhanRow"].some(name=>indexes.has(name)))
     throw new BillError("缺少成本来源，请重新导出原件。");
+  const tags:(string|null)[]=[];
+  let organization="";
   const actorKinds=new Map<string,string>();
   const actorDays=new Set<string>();
   let page=0,row=0,priorDay="",priorCost=0n,byTime=true,byAmount=true;
@@ -232,6 +304,8 @@ export async function readFocus(file:File,signal?:AbortSignal):Promise<FocusBill
           keys.some(v=>!/^[1-9]\d{0,5}$/.test(v)) || costLines.has(keys.join(":")))
         fail(line,"的成本来源、原行或查询区间无法核对");
       costAccount=scope;
+      organization=billingId;
+      tags.push(sub||null);
       costProvider=provider;
       costLines.add(keys.join(":"));
     }
@@ -252,11 +326,13 @@ export async function readFocus(file:File,signal?:AbortSignal):Promise<FocusBill
     const copy=JSON.stringify(cells);
     if (seen.has(copy)) identical++; else seen.add(copy);
     group.amount+=billed;
-    group.rows.push({line,amount:billed,start,end,type:categories[category as keyof typeof categories],
+    const origin=costs?["x_ZhanPage","x_ZhanBucket","x_ZhanRow"].map(k=>Number(get(k))):undefined;
+    group.rows.push({line,origin,actorType:byActor?kind:undefined,amount:billed,start,end,type:categories[category as keyof typeof categories],
                      correction:get("ChargeClass")==="Correction"});
   }
   if (!count) throw new BillError("这份账单没有明细。");
-  return {groups:Array.from(groups.values()),count,identical,costs,costProvider,byActor,sha256:await fingerprint(bytes)};
+  const references=costs?await refDigest(organization,tags):undefined;
+  return {groups:Array.from(groups.values()),count,identical,costs,costProvider,byActor,references,sha256:await fingerprint(bytes)};
 }
 
 // The source label contains local ordinals for the provider, account and subaccount.

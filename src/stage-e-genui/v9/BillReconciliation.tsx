@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from "react";
-import {activityHint, balances, BillError, locateCharge, memberLabels, money, readFocus, sameBillingSource,
+import {activityHint, balances, BillError, checkCostReceipt, locateCharge, memberLabels, money, readFocus, sameBillingSource,
   type FocusBill, type LocalActivity} from "./focusBill.ts";
 import {BillSettlement} from "./BillSettlement";
 import {emptyMatch,validScope,type Matching} from "./billSettlement.ts";
@@ -10,6 +10,34 @@ type Context={members:Member[];activity?:LocalActivity;scope?:string};
 
 type Work={bill:FocusBill;match:Matching;statements:Statement[]};
 type BillProps=Context & Work & {setMatch:(value:Matching)=>void;setStatements:(files:Statement[])=>void};
+
+function CostCheck({bill}:{bill:FocusBill}) {
+  const input=useRef<HTMLInputElement>(null);
+  const current=useRef(0);
+  const [result,report]=useState<{pages?:number;error?:boolean}>();
+  useEffect(()=>()=>{current.current++;},[]);
+  async function read(file:File) {
+    const id=++current.current;
+    report({});
+    try {
+      const pages=await checkCostReceipt(file,bill);
+      if(id===current.current)report({pages});
+    } catch {
+      if(id===current.current)report({error:true});
+    }
+  }
+  return <div>
+    <input ref={input} type="file" hidden accept=".json" aria-label="选择成本核对文件" onChange={e=>{
+      const file=e.currentTarget.files?.[0];e.currentTarget.value="";
+      if(file)void read(file);
+    }}/>
+    <button type="button" className="org-link" onClick={()=>input.current?.click()}>比对同批次的 receipt.json</button>
+    {result?.error?<p role="alert">核对文件与当前明细不符或内容不全。请核实原件，暂勿据此分账。</p>:
+      <p className="org-hint" role="status">{result?.pages?`CSV 摘要、区间、行号和金额与核对文件一致，共 ${result.pages} 页、${bill.count} 行。`:
+        result?"正在本机比对…":"尚未比对核对文件。单看 CSV 无法判断是否缺尾页。"}</p>}
+    <p className="org-hint">两份文件相符也不能证明平台导出没有筛选或漏页。</p>
+  </div>;
+}
 
 function Bill({bill,members,activity,scope,match,setMatch,statements,setStatements}:BillProps) {
   const links=match.owners;
@@ -63,6 +91,7 @@ function Bill({bill,members,activity,scope,match,setMatch,statements,setStatemen
       ?"Anthropic 组织记录成本，按工作区核对。可能缺少优先服务费用及最新一天的明细。没有工作区的行请单独核对。"
       :"OpenAI 组织记录成本，可按项目核对。没有项目的行请单独核对。"}
       这里的日期是查询区间，金额不代表发票或实付。</p>}
+    {bill.costs&&<CostCheck bill={bill}/>}
     {bill.byActor&&<p className="org-hint">要找对应的行，可在私有终端用 --locate-actor 核对。密钥归属只列平台计入该密钥本身的费用。服务账号和密钥可能共用，请确认后再归给成员。</p>}
     {bill.identical>0 && <p role="alert">有 {bill.identical} 行和前面的记录完全相同。已逐行计入，未自动去重，请核对原件。</p>}
     <section aria-label="按账期与成员核对">
