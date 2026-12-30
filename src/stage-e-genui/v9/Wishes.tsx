@@ -17,6 +17,8 @@ const wishLimit = 1024;
 function personalScope(m: MuseV9Model) {
   if (m.org.usage?.alternate && m.personalSpace && !m.hidePreview)
     return "选「仅讨论」只保存想法。需要文稿、计划、预算或风险分析时，可交给成员办理。";
+  if(m.orderIntent && m.personalSpace && !m.hidePreview)
+    return "可以先写下要求，按「仅讨论」保存。正式交办需要两个本机模型，当前不会启动任务。";
   if (m.projectShelf?.mode !== "personal") {
     return "这里只讨论，不会执行任务。要改软件，需要为工程准备源码，并指定作者、独审员和工单额度。";
   }
@@ -180,7 +182,7 @@ export function WishComposer({ m }: Props) {
     <div className="scrim" onClick={() => !busy && m.setMode("idle")} />
     <form className="input-sheet wish-form" onSubmit={e => { e.preventDefault(); void submit(false); }}>
       <div className="wish-heading">
-        <label className="card-title" htmlFor="wish">{m.personalSpace && !m.org.usage?.alternate ? "想记下什么？" : "你想办成什么？"}</label>
+        <label className="card-title" htmlFor="wish">{m.personalSpace && !m.org.usage?.alternate && !m.orderIntent ? "想记下什么？" : "你想办成什么？"}</label>
         {(m.quickText || cleared) && <button type="button" className="wish-reset"
           disabled={busy} onClick={resetDraft}>{m.quickText ? "清空" : "撤销清空"}</button>}
         <output id="wish-count" htmlFor="wish" aria-live="polite" aria-atomic="true">
@@ -207,7 +209,7 @@ export function WishComposer({ m }: Props) {
         {m.discussions ? personalScope(m) : "暂时无法保存讨论，请检查连接。"}
       </p>}
       {m.personalSpace && m.org.enabled && m.org.usage && !m.org.usage.alternate && !m.hidePreview &&
-        <details className="lg-setup">
+        <details className="lg-setup" open={m.orderIntent||undefined}>
           <summary>怎样交给成员办理？</summary>
           <p>核算预算、写文稿、排计划或查风险，需要一位成员起草，再由门下复核。{m.org.usage.available?"当前只接入了一个本机模型。":"当前还没有接入本机模型。"}</p>
           <p>先保存想法。按安装包说明准备两个本机模型，重启时同时指定两个目录。</p>
@@ -266,7 +268,7 @@ export function WishComposer({ m }: Props) {
           onClick={() => void askMuse()}>{canAsk ? "问 Muse" : "写给 Muse"}</button>}
         {m.discussions && !discussionOnly && <button type="button" className="btn-ghost" disabled={!ready}
           aria-keyshortcuts="Control+Enter Meta+Enter" title="仅讨论（Ctrl + Enter 或 ⌘ + Enter）" onClick={() => void submit(true)}>仅讨论</button>}
-        <button type="submit" className="btn-primary" disabled={busy || (!browse && !ready) || (discussionOnly && !m.discussions)}
+        <button type="submit" className={m.personalSpace&&m.org.usage?.alternate&&(brief||m.orderTarget||m.orderIntent)?"btn-ghost":"btn-primary"} disabled={busy || (!browse && !ready) || (discussionOnly && !m.discussions)}
           aria-keyshortcuts={m.personalSpace ? "Control+Enter Meta+Enter" : undefined}>
           {busy ? (m.personalSpace ? "保存中…" : "核对中…") : discussionOnly ? "仅讨论" : browse ? (target ? "查看任务" : "返回全部任务") : authorized ? "开始办理" : "交给绽"}
         </button>

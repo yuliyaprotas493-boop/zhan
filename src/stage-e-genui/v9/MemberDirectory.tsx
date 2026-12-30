@@ -6,7 +6,7 @@ import { filterDirectory, type Directory, type MembersClient, type Member } from
 import "./styles/members.css";
 
 const labels: Record<string, string> = {
-  candidate: "候选 · 未上岗", active: "已启用", paused: "已暂停", dormant: "休眠", retired: "已退役",
+  candidate: "候选 · 暂无常设任命", active: "已启用", paused: "已暂停", dormant: "休眠", retired: "已退役",
 };
 
 type Props = {
@@ -150,7 +150,9 @@ export function MemberDirectory({ client, initialId, lastRead, back, open, messa
     </MemberProfile>}
     <div className="member-navigation">
       {message && selected && bots?.some(b => b.id === selected && ["candidate","active"].includes(b.status)) &&
-        <button type="button" className="btn-primary" onClick={() => message(selected)}>发消息</button>}
+        <button type="button" className="btn-primary" onClick={() => message(selected)}>
+          {desk?.org.usage?.model&&desk.org.usage.routes?.[selected]?.model!==null&&desk.org.usage.remaining>0?"发消息":
+            desk?.org.usage?.available?"打开对话":"记笔记 · 查职责"}</button>}
       {!selected && rows && scrolled && <button className="btn-touch btn-ghost" type="button" onClick={() => {
         list.current?.scrollTo({top: 0});
         (jump.current ?? search.current)?.focus({preventScroll:true});

@@ -18,7 +18,7 @@ def modelroute(ui):
     expect(choice).to_have_value("code-first")
     choice.scroll_into_view_if_needed()
     ui.shot("member-route")
-    ui.tap("发消息", ui.aside)
+    ui.tap("打开对话", ui.aside)
     ui.tap("连接本机模型，开始对话" if ui.fresh else "仅本机记录")
     extra = ui.dialog.get_by_role("checkbox", name="同时启用第二个本机模型")
     if ui.fresh:

@@ -132,7 +132,7 @@ export function Commission({m,ready,setBusy,lock,composing}:Composer){
       <select aria-label="办理内容" disabled={!ready||!!m.orderTarget} value={kind} onChange={e=>{choose(e.target.value as Kind);m.setOrderMethod(undefined)}}>
         {Object.entries(assignments).map(([key,value])=><option key={key} value={key}>{value.label}</option>)}
       </select>
-      <button type="button" className="org-link" aria-describedby="lg-scope" disabled={!ready||pending}
+      <button type="button" className="btn-primary lg-submit" aria-describedby="lg-scope" disabled={!ready||pending}
         onClick={()=>void submit()}>交给成员办理</button>
     </div>
     <small id="lg-scope">{m.orderTarget?.name??assignments[kind].author}起草，门下独审，最多返工一次。此按钮单独授权本机推理最多 4 次，只交付文字，不用外部账号。</small>
@@ -295,7 +295,7 @@ export function LocalOrders({m,actor}:{m:MuseV9Model;actor?:string}){
   if(!actor&&!error&&page&&!page.rows.length&&m.space==="deliverables")return <section className="local-orders" aria-label="成员办理">
     <h3>成员办理记录</h3>
     <p>还没有本机任务。交办后，可以在这里看原稿、独审意见、工作记录和签收结果。</p>
-    <button className="org-link" type="button" onClick={()=>m.setMode("input")}>交办一件事</button>
+    <button className="org-link" type="button" onClick={m.openOrder}>交办一件事</button>
   </section>;
   if(!page?.rows.length&&!error&&!target)return actor?<p className="lg-muted">{busy?"正在核对…":"这位成员还没有本机文字任务。"}</p>:null;
   return <section className="local-orders" aria-label="成员办理">

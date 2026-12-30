@@ -55,7 +55,7 @@ def offline(ui):
     ui.tap('户部的档案')
     expect(ui.p.get_by_role('region', name='成员档案')).to_contain_text('财政')
     ui.shot('profile')
-    ui.tap('发消息')
+    ui.tap('记笔记 · 查职责')
     expect(ui.p.locator('.room-title')).to_contain_text('户部')
     ui.tap('查成员职责')
     expect(ui.log).to_contain_text('账本')

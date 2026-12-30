@@ -51,7 +51,7 @@ def members(ui):
     ui.shot("routine")
     ui.row.update(preferenceRestored=True,routineRuns=routine.locator("summary").count())
     assert ui.row["routineRuns"]==1
-    ui.tap("发消息",ui.aside)
+    ui.tap("记笔记 · 查职责",ui.aside)
     if ui.fresh:
         ui.tap("查成员职责")
     expect(ui.log).to_contain_text("账本",timeout=15000)
@@ -199,7 +199,7 @@ def guide(ui,*,extended=False):
         ui.aside.get_by_role("textbox",name="常驻指令").fill("请用「预算建议」开头，先说最关键的一条。")
         ui.tap("保存",ui.aside)
         expect(ui.btn("保存",ui.aside)).to_have_count(0,timeout=15000)
-        ui.tap("发消息",ui.aside)
+        ui.tap("打开对话",ui.aside)
         ui.tap("连接本机模型，开始对话")
         ui.dialog.get_by_role("spinbutton",name="此次可用次数").fill("2")
         ui.dialog.locator("summary").filter(has_text="处理器").click()
