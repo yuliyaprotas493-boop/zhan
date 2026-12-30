@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """《绽》飞书单向提醒，仅本人手动运行。仅用本机个人空间刚导出的文件。
-文件无签名，五分钟内仍须本人确认来源、事项仍待处理、允许外发和目标群。
+文件无签名，最长有效五分钟，审批提醒还受原申请截止时间限制。
+仍须本人确认来源、事项仍待处理、允许外发和目标群。
 
 用安全保管注入 FEISHU_APP_ID、FEISHU_APP_SECRET 和 FEISHU_CHAT_ID。
 先一次性 mkdir -m 700 "$HOME/.zhan-feishu"，始终复用此目录，勿清空或更换。
+只读核对本机占位和接口确认记录，无需飞书配置，文件过期后也可查询。
+  python3 -IB zhan_feishu_reminder.py --status --reminder FILE --state "$HOME/.zhan-feishu"
 离线检查（不联网、不写入，群标签为目标群 ID 的 UTF-8 SHA-256 前 12 位小写 hex）：
   python3 -IB zhan_feishu_reminder.py --reminder FILE --state "$HOME/.zhan-feishu"
 从可信群配置独立核对标签后，确需发一次才在以上命令末尾追加：
@@ -43,7 +46,7 @@ def unique_object(pairs):
     return obj
 
 
-def read_reminder(path):
+def read_reminder(path, *, status=False):
     fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     with os.fdopen(fd, "rb") as stream:
         info = os.fstat(fd)
@@ -59,9 +62,13 @@ def read_reminder(path):
             or type(item["id"]) is not str or not re.fullmatch("[0-9a-f]{64}", item["id"])
             or type(item["kind"]) is not str or item["kind"] not in KINDS
             or type(item["issuedAt"]) is not int or type(item["expiresAt"]) is not int
-            or item["expiresAt"] != item["issuedAt"] + 300):
+            or not 0 < item["issuedAt"] < item["expiresAt"] <= item["issuedAt"] + 300
+            or item["kind"] != "approval" and item["expiresAt"] != item["issuedAt"] + 300):
         raise ValueError
-    check_time(item)
+    if not status:
+        check_time(item)
+    elif item["issuedAt"] > time.time():
+        raise ValueError
     return item
 
 
@@ -119,12 +126,53 @@ def report(status, message, code=2, **fields):
     return code
 
 
+def local_status(directory, name, kind):
+    """Only interpret the helper's complete private two-line journal.
+    Never use this projection to authorize a send or to clear a reservation."""
+    def unknown():
+        return report("unknown", "本机记录未核对，请人工确认，勿重发。未联网或发送。", 0)
+    try:
+        before = os.stat(name, dir_fd=directory, follow_symlinks=False)
+    except FileNotFoundError:
+        return report("unknown", "未查到本机占位，发送结果未核对。未联网或发送。", 0)
+    if (not stat.S_ISREG(before.st_mode) or before.st_uid != os.geteuid()
+            or stat.S_IMODE(before.st_mode) != 0o600 or before.st_nlink != 1
+            or not 0 < before.st_size <= 256):
+        return unknown()
+    try:
+        fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
+        with os.fdopen(fd, "rb") as stream:
+            if not os.path.samestat(before, os.fstat(fd)):
+                return unknown()
+            raw = stream.read(257)
+        after = os.stat(name, dir_fd=directory, follow_symlinks=False)
+    except OSError:
+        return unknown()
+    if (not os.path.samestat(before, after) or before.st_ctime_ns != after.st_ctime_ns
+            or len(raw) != before.st_size):
+        return unknown()
+    match = re.fullmatch(rb"reserved ([1-9][0-9]{0,11}) [a-f0-9]{12} ([a-z]+)\n"
+                         rb"(?:confirmed ([1-9][0-9]{0,11})\n)?", raw)
+    if not match or match[2] != kind.encode("ascii"):
+        return unknown()
+    reserved, now = int(match[1]), time.time()
+    if reserved > now:
+        return unknown()
+    if match[3] is None:
+        return report("reserved", "本机已占位，尚未核对到接口确认。请人工核对飞书，勿重发。", 0)
+    if not reserved <= int(match[3]) <= now:
+        return unknown()
+    return report("confirmed", "本机记录显示飞书接口已确认接收，不代表已读、审批或处理。", 0)
+
+
 def run(args, directory):
     info = os.fstat(directory)
     if info.st_uid != os.geteuid() or stat.S_IMODE(info.st_mode) != 0o700:
         raise ValueError
-    item = read_reminder(args.reminder)
+    item = read_reminder(args.reminder, status=args.status)
     name = item["id"] + ".log"
+    if args.status:
+        return local_status(directory, name, item["kind"])
     # 移除或切换当前配置不改变上次已占位的事实。
     try:
         os.stat(name, dir_fd=directory, follow_symlinks=False)
@@ -168,9 +216,12 @@ def main(argv=None):
                     allow_abbrev=False)
     parser.add_argument("--reminder", required=True, metavar="FILE")
     parser.add_argument("--state", required=True, metavar="OWNER_DIR", type=Path)
+    parser.add_argument("--status", action="store_true", help="仅查本机记录，不读飞书配置、联网或补发")
     parser.add_argument("--send-once", action="store_true")
     parser.add_argument("--expect-chat-tag")
     args = parser.parse_args(argv)
+    if args.status and (args.send_once or args.expect_chat_tag is not None):
+        return report("invalid", "只读查询不能附带发送参数。")
     try:
         directory = os.open(args.state, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
         try:
@@ -178,7 +229,7 @@ def main(argv=None):
         finally:
             os.close(directory)
     except (Exception, KeyboardInterrupt):
-        return report("invalid", "请检查本人私有目录、提醒文件和五分钟有效期，操作未完成。")
+        return report("invalid", "请检查本人私有目录、提醒文件和有效期，操作未完成。")
 
 
 if __name__ == "__main__":

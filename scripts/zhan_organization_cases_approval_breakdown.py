@@ -124,6 +124,9 @@ def approvalbreakdown(ui):
     expect(summary.locator("li").filter(has_text="Gemini ·")).to_contain_text("插件已归档拒绝 1")
     expect(summary.locator("li").filter(has_text="ZCode ·")).to_contain_text("已过期 49")
     expect(summary).to_contain_text("明细只列前 48 条")
+    if ui.fresh:
+        expect(area).to_contain_text("这条申请未列在本页")
+        expect(area).not_to_contain_text("未能确认本次拒绝结果")
     summary.scroll_into_view_if_needed()
     ui.shot("off-page")
     guide=area.locator(".approval-guide")

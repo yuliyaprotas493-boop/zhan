@@ -177,7 +177,7 @@ export function ApprovalInbox({m}:{m:MuseV9Model}) {
         <p>请到原客户端核对申请内容。拒绝只针对这一次。要同意，请在原客户端操作。</p>
         <button type="button" className="btn-touch btn-ghost" disabled={busy}
           onClick={()=>void deny(r)}>拒绝本次申请</button>
-        <FeishuReminder kind="approval" source={[r.id]} disabled={busy}/>
+        <FeishuReminder kind="approval" source={[r.id]} expiresAtMs={r.expiresAtMs} disabled={busy}/>
       </>}
       {!live && r.state==="pending" && <p>已过截止时间，请刷新。</p>}
     </details>;
@@ -186,14 +186,16 @@ export function ApprovalInbox({m}:{m:MuseV9Model}) {
     {watching && message && <p role="status">{message}</p>}
     {watching && last && !busy && <p role="status">{providers[last.agent]} · {time(last.createdAtMs)}　{receipt &&
       ["sent","archived","unconfirmed"].includes(receipt.state) ? labels[receipt.state] :
+      !receipt && liveView?.truncated ? "这条申请未列在本页，请回原客户端核对单条回执。" :
       "未能确认本次拒绝结果，请在原客户端核对。"}</p>}
     {liveView?.enabled && <>
-    <strong>本机权限申请 · {liveView.breakdown?.pending??pending.length}</strong>
+    <strong>本机权限申请 · {staleCounts?"重新核对中":liveView.breakdown?.pending??pending.length}</strong>
     {staleCounts && <p>有申请已到期，正在重新核对各客户端的数量。</p>}
     <ApprovalBreakdown view={liveView}/>
     {!liveView.rows.length && !liveView.incomplete && !liveView.truncated && <p>暂时没有收到插件申请。</p>}
     {liveView.incomplete && <p>部分记录无法核对，请回原客户端查看。</p>}
-    {liveView.truncated && <p>这里只列出部分记录，请同时查看原客户端。</p>}
+    {liveView.truncated && (!liveView.breakdown || liveView.breakdown.scanLimited) &&
+      <p>这里只列出部分记录，请同时查看原客户端。</p>}
     {pending.map(line)}
     {!!past.length && <details ref={history}>
       <summary>回执与其他事项 · {past.length}</summary>
