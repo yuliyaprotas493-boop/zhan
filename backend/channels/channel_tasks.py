@@ -230,7 +230,6 @@ from channel_tasks_validators import (  # noqa: E402,F401
     _validate_route_value, _validate_wake_value,
 )
 from channel_tasks_store import ChannelTasks  # noqa: E402,F401
-from channel_tasks_cli import _print, build_parser, main  # noqa: E402,F401
 
 __all__ = [
     "ACTIVE_STATES", "ATTENTION_PRIORITY", "ATTENTION_TYPES", "BlockedError",
@@ -248,6 +247,9 @@ __all__ = [
 
 
 def __getattr__(name):
+    if name in ("_print","build_parser","main"):
+        import channel_tasks_cli
+        return getattr(channel_tasks_cli,name)
     if name == "LAST_RUST_ERROR":
         return sys.modules["channel_tasks_judge"].LAST_RUST_ERROR
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
@@ -277,4 +279,5 @@ sys.modules[__name__].__class__ = _SyncModule
 
 
 if __name__ == "__main__":
+    from channel_tasks_cli import main
     raise SystemExit(main())

@@ -216,8 +216,8 @@ class Goal:
         execution=task.get("textExecution") or {}
         if "review" in execution:
             import goal_review
-            import goal_web
-            review=goal_web.review_receipt_view(execution)
+            import review_receipt
+            review=review_receipt.review_receipt_view(execution)
             require(review and review["reviewer"]=="menxia.1" and review["method"]=="model")
             output=task_text.read_output(self.root,task,store)
             goal_review.verify_model_review(store,self.root,task,output)

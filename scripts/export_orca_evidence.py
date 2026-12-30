@@ -18,7 +18,7 @@ backend = Path(__file__).resolve().parents[1] / "backend"
 sys.path[:0] = [str(backend),str(backend / "orca")]
 from stage_e import orca_evidence as evidence
 import mobile_goal as mobile
-import goal_web
+import review_receipt
 import seat_files
 import step_proof
 
@@ -47,7 +47,7 @@ def returns(store, root, child):
     for index in range(len(history)+int(pending)):
         archived = index < len(history)
         run = history[index]["execution"] if archived else current
-        review = goal_web.review_receipt_view(run)
+        review = review_receipt.review_receipt_view(run)
         require(run["status"] == "review_rejected" and review and review["approved"] is False
                 and review["method"] == run["review"]["method"] and review["reviewer"] == "menxia.1"
                 and run["seat"] == child["owner"] and run["action"] == child["goalStep"]["action"]
@@ -158,7 +158,7 @@ def snapshot(root, goal_id):
                     revision=child["revision"],repairs=len(child.get("textAttemptHistory",[])),
                     depends=[indexes[n] for n in child["goalStep"]["dependencyIds"]])
         execution = child.get("textExecution") or {}
-        review = goal_web.review_receipt_view(execution)
+        review = review_receipt.review_receipt_view(execution)
         rejected = returns(store,root,child)
         if rejected:
             step["returns"] = rejected
