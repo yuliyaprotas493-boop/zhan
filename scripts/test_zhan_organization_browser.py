@@ -45,6 +45,7 @@ CASES = {
     "members": "真实成员的工作偏好、私有笔记、版本恢复、定时例程与重启",
     "savings": "长文实际输入对照、原文归档与重启撤回",
     "intakeflow": "原版 Worker 经隔离队列、只读工单分页导出和飞书解析器接入",
+    "ownerlearn": "签收个人原稿后选用写法，再办不同任务，核对两位长期成员各自的贡献和撤回记录",
     "ownerwork": "真实本机任务从一句话交给成员办理，原生审查、用量、原稿和隔离测试用户签收",
     "approvalbreakdown": "超过可见 48 行的按线路与状态核对，原插件拒绝回执与重启",
     "freshprobe": "五段保鲜核对、导出和重新选入",
@@ -92,7 +93,7 @@ CASES = {
     "feedback": "本机两人回复、反馈、取消队列、占用核对和重启",
     "journey": "本机单聊、三人研讨、群聊点名、引用追问和额度耗尽",
 }
-MODEL_CASES = {"autohandoff","ownerwork","roundtrip","queue","modelroute","feedback", "journey", "guide", "savings", "handovers", "lessonflow", "delegate"}
+MODEL_CASES = {"autohandoff","ownerwork","ownerlearn","roundtrip","queue","modelroute","feedback", "journey", "guide", "savings", "handovers", "lessonflow", "delegate"}
 API = "/api/stage-e/"
 LINK = re.compile(rb"http://127[.]0[.]0[.]1:[0-9]+/stage-e-genui.html#launch=[A-Za-z0-9_-]{43}")
 POSTS = {"launch", "dialogue", "dialogue/group", "dialogue/resolve", "dialogue/search",
@@ -109,12 +110,15 @@ def options():
     parser.add_argument("--crew-reports",nargs=2,type=Path)
     parser.add_argument("--acp-reports",nargs=4,type=Path)
     parser.add_argument("--alternate-engine", type=Path)
+    parser.add_argument("--retain-test-home",type=Path,help="仅 ownerlearn 可指定全新私有测试目录，供独立复核本次合成用户原账。")
     parser.add_argument("--legacy-source", type=Path,help="仅用本次测试自建的脱敏旧版投影目录")
     parser.add_argument("--orca-evidence-sha256")
     parser.add_argument("--intake-fixture",type=Path,help="含本轮自建外部工单和飞书副本")
     parser.add_argument("--replay-fixture",type=Path,help="自建 baseline、added、gap 事件导出测试组")
     parser.add_argument("--threads",type=int,choices=(1,2,4),default=1,help="journey 案例的本机推理线程")
     args = parser.parse_args()
+    if args.retain_test_home and (args.case!="ownerlearn" or not args.retain_test_home.is_absolute()):
+        parser.error("仅 ownerlearn 可指定本机绝对路径，用于保留全新测试目录。")
     if (args.case=="localcrew")!=bool(args.crew_reports):
         parser.error("仅 localcrew 需要两份本机报告。")
     if (args.case=="localacp")!=bool(args.acp_reports):
@@ -127,8 +131,8 @@ def options():
         parser.error("请提供本次自建的隔离目标副本目录和原始摘要。")
     if (args.case in MODEL_CASES) != bool(args.engine):
         parser.error("仅本机模型场景须指定 --engine。")
-    if (args.case in ("modelroute","ownerwork")) != bool(args.alternate_engine):
-        parser.error("仅 modelroute 和 ownerwork 需要第二个本机模型目录。")
+    if (args.case in ("modelroute","ownerwork","ownerlearn")) != bool(args.alternate_engine):
+        parser.error("仅 modelroute、ownerwork、ownerlearn 需要第二个本机模型目录。")
     if args.threads!=1 and args.case!="journey":
         parser.error("只有 journey 可选本机推理线程数。")
     if not __debug__ or args.width <= 0:
@@ -218,7 +222,7 @@ class Controls:
             self.allowed.add("dialogue/jobs")
         if case=="delegate":
             self.allowed.update(("dialogue/handoffs","dialogue/routines"))
-        if case=="ownerwork":
+        if case in ("ownerwork","ownerlearn"):
             self.allowed.update(("dialogue/goals","dialogue/jobs","dialogue/board"))
         if case in ("localacp","localcrew"):
             self.allowed.update(("dialogue/snapshots","dialogue/device","dialogue/jobs","dialogue/board"))
@@ -418,7 +422,7 @@ def exercise(args, result):
     from zhan_organization_cases_owner import ownertabs
     from zhan_organization_cases_routing import modelroute
     from zhan_organization_cases_queue import queue
-    from zhan_organization_cases_work import ownerwork
+    from zhan_organization_cases_work import ownerwork, ownerlearn
     from zhan_organization_cases_approval_breakdown import approvalbreakdown
     from zhan_organization_cases_usage import localusage
     from zhan_organization_cases_freshprobe import freshprobe
@@ -440,14 +444,17 @@ def exercise(args, result):
         inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, samewords, grantgap)
     from zhan_organization_cases_links import carry, pair, web, intake
 
-    case = {f.__name__: f for f in (freshprobe, localusage, autohandoff, ownerwork, approvalbreakdown, localcrew, localacp, roundtrip, reviewrepair, queue, reviewfile, intakeflow, modelroute, ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
+    case = {f.__name__: f for f in (freshprobe, localusage, autohandoff, ownerwork, ownerlearn, approvalbreakdown, localcrew, localacp, roundtrip, reviewrepair, queue, reviewfile, intakeflow, modelroute, ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
                                   branches, pending, board, receipts, feedback, journey, departments, quoting, teamwork, todos)}[args.case]
     args.app = args.app.resolve(strict=True)
     assert args.app.name == "start.py" and args.app.is_file()
     if args.engine:
         args.engine = args.engine.resolve(strict=True)
         assert args.engine.is_dir()
-    with tempfile.TemporaryDirectory() as tmp:
+    from contextlib import nullcontext
+    if args.retain_test_home:
+        args.retain_test_home.mkdir(mode=0o700,exist_ok=False)
+    with (nullcontext(str(args.retain_test_home)) if args.retain_test_home else tempfile.TemporaryDirectory()) as tmp:
         home = Path(tmp)
         env = dict(PATH=os.defpath, LANG="C.UTF-8", HOME=tmp, TMPDIR=tmp, XDG_DATA_HOME=str(home/"data"))
         pkg = json.loads(subprocess.check_output([args.app, "check"], env=env, cwd=home,

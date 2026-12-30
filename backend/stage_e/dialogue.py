@@ -288,6 +288,8 @@ class Dialogue:
     def handle(self, path, body):
         self.start()
         if path == "goals":
+            if getattr(self.host,"personal_space",False) is not True:
+                raise Refusal("PERSONAL_SPACE_REQUIRED")
             from .owner_goals import handle
             return handle(self,body)
         if path == "snapshots":

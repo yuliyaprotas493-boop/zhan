@@ -122,3 +122,114 @@ def ownerwork(ui):
     area.locator(".lg-proof").scroll_into_view_if_needed()
     ui.shot("receipt")
     assert not ui.api("dialogue")["rooms"] and not ui.usage()["used"] and not ui.usage()["reserved"]
+
+NEXT_QUESTION="手工课有 260 元预算，买 6 套工具，每套 30 元。请列出算式、总支出、结余，说明是否超支。只交付一份中文核算说明。"
+
+
+def ownerlearn(ui):
+    """Only task one may be signed. Task two and all general learning stay unapproved."""
+    page=ui.p
+    observed=[]
+    def details(response):
+        if response.url.endswith("/dialogue/goals") and response.status==200:
+            try:
+                item=response.json().get("item")
+                if item:
+                    observed.append(item)
+            except Exception:
+                return
+    page.on("response",details)
+    if ui.fresh:
+        ownerwork(ui)
+        area=page.get_by_role("region",name="成员办理",exact=True)
+        expect(area).to_contain_text("尚未经过经验独审")
+        one=observed[-1]
+        guide=one["method"]
+        assert one["state"]=="accepted" and guide["formal"] is False
+        assert guide["author"]==one["team"]["author"]["id"]!=one["team"]["review"]["id"]
+        assert guide["selected"]==guide["accepted"]==0 and guide["withdrawn"] is None
+        assert not re.search("读书会|120|25|元预算|总支出：",guide["text"])
+        ui.btn("用这个写法再办一件",area).scroll_into_view_if_needed()
+        ui.shot("personal-method")
+        ui.tap("用这个写法再办一件",area)
+        expect(page.locator("#wish")).to_have_value("")
+        expect(page.locator(".lg-assign")).to_contain_text(guide["text"])
+        page.locator("#wish").fill(NEXT_QUESTION)
+        expect(page.get_by_label("办理内容",exact=True)).to_have_value("budget")
+        expect(ui.btn("交给成员办理")).to_be_enabled(timeout=18000)
+        ui.shot("new-brief")
+        start=time.monotonic()
+        ui.tap("交给成员办理")
+        expect(area).to_contain_text(NEXT_QUESTION,timeout=30000)
+        ui.row["nextAckSeconds"]=round(time.monotonic()-start,3)
+        seen=[]
+        while time.monotonic()-start<1110:
+            active=observed[-1]
+            if active["id"]!=one["id"]:
+                assert active["origin"]==one["id"] and active["team"]==one["team"]
+                status=(active["state"],active["meter"]["phase"])
+                if not seen or seen[-1]!=status:
+                    print("second",status,flush=True)
+                    seen.append(status)
+                if active["state"]!="running":
+                    break
+            if area.get_by_role("alert").count():
+                break
+            page.wait_for_timeout(1200)
+        ui.row.update(nextPhases=seen,nextElapsedSeconds=round(time.monotonic()-start,2))
+        assert active["state"]=="ready" and active["accepted"] is None and not active.get("method")
+        assert active["proof"]["step"]["review"]["reviewer"]=="menxia.1" and active["meter"]["calls"] in (2,4)
+        expect(ui.btn("签收这版成果",area)).to_be_enabled(timeout=20000)
+        body=active["proof"]["text"]
+        assert all(re.search(r"(?<![0-9])"+n+r"(?![0-9])",body) for n in ("180","80"))
+        assert "超支" in body or "预算内" in body
+        with page.expect_download() as download:
+            ui.tap("下载原稿 TXT",area)
+        copy=download.value.path().read_bytes()
+        assert copy==body.encode()
+        checksum=sha256(copy).hexdigest()
+        assert checksum==active["proof"]["step"]["outputDigest"]==active["proof"]["step"]["review"]["outputDigest"]
+        contract,=ui.home.glob("**/owner-orders/"+active["id"]+"/contract.json")
+        admitted=json.loads(contract.read_bytes())
+        assert admitted["originalInput"]==NEXT_QUESTION and guide["text"] in admitted["steps"][0]["instruction"]
+        assert not re.search("读书会|120|25",admitted["steps"][0]["instruction"]+admitted["originalInput"])
+        ui.row.update(secondDigest=checksum,sourceLinked=True,formal=False,priorTextInBrief=False,
+                      secondMeter=active["meter"],secondAccepted=False,secondRepairs=active["repairs"])
+        ui.shot("second-result")
+        area.locator(".lg-row").filter(has_text="已签收").click()
+        expect(area).to_contain_text("你已选用 1 次，其中 0 件已签收",timeout=30000)
+        ui.tap("撤回这条写法",area)
+        expect(area).to_contain_text("已撤回的个人写法",timeout=30000)
+        assert observed[-1]["method"]["withdrawn"]>0 and "seal" not in observed[-1]["method"]
+        assert not ui.btn("用这个写法再办一件").count()
+        ui.shot("withdrawn")
+    else:
+        rows=ui.api("dialogue/goals")
+        second,first=rows["rows"]
+        assert not rows["enabled"] and second["origin"]==first["id"] and first["team"]==second["team"]
+        assert [second["state"],first["state"]]==["ready","accepted"]
+        ui.row.update(secondAccepted=False,profiles=[],modelDisconnected=True)
+        ui.tap("BOT")
+        for role,label,prefix in (("author","负责起草与返工","户部"),("review","负责独立审查","门下")):
+            if role=="author":
+                ui.tap("户部的档案")
+            else:
+                ui.aside.locator(".member-line").filter(has_text=re.compile("^门下")).first.click()
+            ui.aside.locator("summary").filter(has_text="办理与独审记录").click()
+            area=ui.aside.get_by_role("region",name="成员办理",exact=True)
+            expect(area).to_contain_text(label,timeout=24000)
+            expect(area.locator(".lg-row")).to_have_count(2)
+            expect(area).to_contain_text(NEXT_QUESTION)
+            expect(area).to_contain_text("本人用量")
+            area.locator(".lg-body").scroll_into_view_if_needed()
+            ui.shot("profile-"+role)
+            area.locator(".lg-row").filter(has_text="已签收").click()
+            expect(area).to_contain_text("已撤回的个人写法",timeout=30000)
+            expect(area).to_contain_text("本人签收记录已核实")
+            assert observed[-1]["method"]["withdrawn"]>0
+            assert not ui.btn("用这个写法再办一件").count()
+            ui.row["profiles"].append(dict(role=role,orders=2,withdrawn=True))
+            if role=="author":
+                ui.tap("返回成员名册",ui.aside)
+        ui.shot("withdrawal-verified")
+    assert not ui.api("dialogue")["rooms"] and not ui.usage()["used"] and not ui.usage()["reserved"]

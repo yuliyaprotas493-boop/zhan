@@ -237,7 +237,14 @@ def _run(folder, request, current):
                     process.kill()
                     process.wait()
                     raise Conflict(_FAILURE)
-        check(not revoked and current() and len(raw)<=65536,_FAILURE)
+        # A fast exit can cross the last poll and revocation in either order.
+        # Leave the same durable denial as in the timeout path before recovery
+        # is allowed to look at an otherwise complete native receipt.
+        if revoked or not current() or monotonic()>deadline:
+            if request["op"]=="start":
+                _publish(folder/"STOP",dict(stop=True))
+            raise Conflict(_FAILURE)
+        check(len(raw)<=65536,_FAILURE)
         result=json.loads(raw)
         if process.returncode!=0:
             LOG.warning("Local work stopped: %s %s",result.get("error"),result.get("locations"))
@@ -341,6 +348,10 @@ class Orders:
         with book._db() as db:
             record=_get(db,key)
         folder=self.folder(key)
+        team=record.get("team")
+        seat=record["contract"]["steps"][0]["seat"]
+        if team and not self.authorized(book,seat,team,record.get("source")):
+            _publish(folder/"STOP",dict(stop=True))
         result=None
         state="interrupted"
         try:
