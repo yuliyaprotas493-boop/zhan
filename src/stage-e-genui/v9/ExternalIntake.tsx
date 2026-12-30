@@ -22,17 +22,24 @@ function FeishuCheckResult({check:c}:{check:FeishuCheck|FeishuBinding}) {
     const timer=setTimeout(()=>update(Date.now()),Math.max(1,due-Date.now()));
     return ()=>clearTimeout(timer);
   },[c,now,binding]);
+  function recordedTime(at:number) {
+    const value=new Date(at*1000);
+    return value.toDateString()===new Date(c.checkedAt*1000).toDateString() ?
+      value.toLocaleTimeString("zh-CN",{hour12:false}) : when(at*1000);
+  }
+  const canCompare=!binding || (c.status==="pending" || c.status==="verified") &&
+    c.checkedAt*1000<=now && now<=c.checkedAt*1000+300000 && now<(c.expiresAt??0)*1000;
   return <section aria-label={binding?"飞书绑定记录":"飞书自查结果"}>
     {binding ? <>
       <p>{feishuBindingHint(c,now)}</p>
-      <p>导出于 {when(c.checkedAt*1000)}。{c.verifiedAt && <>核验于 {when(c.verifiedAt*1000)}。</>}
-        {c.revokedAt ? <>撤销于 {when(c.revokedAt*1000)}。</> :
-          c.expiresAt && <>登记到期时间为 {when(c.expiresAt*1000)}。</>}</p>
+      <p>导出于 {when(c.checkedAt*1000)}。{c.verifiedAt && <>核验于 {recordedTime(c.verifiedAt)}。</>}
+        {c.revokedAt ? <>撤销于 {recordedTime(c.revokedAt)}。</> :
+          c.expiresAt && <>登记到期于 {recordedTime(c.expiresAt)}。</>}</p>
     </> : <>
       <p>自查于 {when(c.checkedAt*1000)}。{feishuCheckHint(c,now)}</p>
       <p>应用编号 {feishuStates[c.appState]} · 应用密钥 {feishuStates[c.secretState]} · 群编号 {feishuStates[c.chatState]}</p>
     </>}
-    {c.chatTag && <>
+    {c.chatTag && canCompare && <>
       <label>从可信来源另行取得的群标签
         <input type="text" autoComplete="off" spellCheck={false} value={tag}
           placeholder="只填 12 位标签，不填群编号" onChange={e=>{
@@ -42,7 +49,7 @@ function FeishuCheckResult({check:c}:{check:FeishuCheck|FeishuBinding}) {
           }}/>
       </label>
       <p role="status">{invalid ? "请只填 12 位小写十六进制标签。" : tag.length!==12 ?
-        "请向群管理员独立核实。标签为群编号 UTF-8 字节的 SHA-256 前 12 位小写十六进制。" :
+        "请向群管理员独立核实标签。" :
         tag===c.chatTag ? "群标签与这份"+(binding?"记录":"自查")+"一致，仍须核实实际群和授权。" : "群标签不一致，请先核对目标群。"}</p>
     </>}
     <p>{binding ? "这是未签名的本机记录，无法证明当前权限。选入文件不会启用绑定或发送提醒。" :
@@ -80,13 +87,15 @@ function FeishuSetup({binding=false}:{binding?:boolean}) {
         <p>使用随包提醒工具，始终指定同一个本人私有目录。登记时核对目标群，并按获准期限填写有效分钟数。</p>
         <p>得到企业授权后才能运行联网核验。核验只检查应用和机器人是否在群，不会发送消息。每条提醒仍须单独确认。</p>
         <p>本机撤销立即停止后续核验和提醒。已发请求无法收回，企业权限须由管理员处理。</p>
-        <p>在工具帮助中查看登记、核验、撤销和导出步骤。使用 <code>--binding-status --report</code> 导出一份新记录。</p>
+        <p>在安装包目录查看工具帮助。使用 <code>--binding-status --report</code> 导出一份新记录。</p>
+        <pre><code>python3 -IB tools/zhan_feishu_reminder.py --help</code></pre>
       </details>
     </> : <>
     <p>无需先有审批。用随包工具在本机检查提醒配置，工作台只读取你选入的脱敏结果。</p>
     <details>
       <summary>如何生成自查文件</summary>
       <p>请由企业管理员确认自建应用已启用机器人并已加入目标群。通过安全保管向本机工具注入 FEISHU_APP_ID、FEISHU_APP_SECRET 和 FEISHU_CHAT_ID。</p>
+      <p>群标签是群编号 UTF-8 字节的 SHA-256 前 12 位小写十六进制。请另向群管理员核实。</p>
       <p>在安装包目录运行下方命令，替换成本人独用目录中的新文件路径。只检查编号格式和密钥是否已注入，不会联网或覆盖文件。</p>
       <pre><code>python3 -IB tools/zhan_feishu_reminder.py --check-config --report /个人目录/feishu-check.json</code></pre>
     </details>
