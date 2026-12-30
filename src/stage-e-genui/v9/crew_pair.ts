@@ -12,7 +12,7 @@ export type Reply={
   elapsedMs:number;inferenceMs:number;replyDigest:string;requestDigest:string;resultDigest:string;
 };
 export type Citation={requestId:string;client:Reply["client"];replyDigest:string;question:string;quote:string};
-export function quoted(c:Citation) {return `问「${c.question}」答「${c.quote}」。`;}
+export function quoted(c:Pick<Citation,"question"|"quote">) {return `问「${c.question}」答「${c.quote}」。`;}
 export type Item={
   citation?:Citation;
   choice:Choice;requestId:string;text:string;at:number;maxCalls:number;state:"running"|"uncertain"|"answered";

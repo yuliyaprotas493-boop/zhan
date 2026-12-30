@@ -6,22 +6,25 @@ const labels={group:"OpenCode 和 Codex 依次回答",opencode:"只问 OpenCode"
 const states={running:"已登记，等待本机答复。",uncertain:"结果还不清楚，保留预留次数。",answered:"已收到回复，已对照消息原件。"};
 
 type Follow={source:Item;answer:Reply;other:boolean};
+type Draft=Follow & {question:string;quote:string;task:string};
 type NextTurn={citation:Citation;text:string;choice:Exclude<Choice,"group">};
-function Followup({from,busy,send,cancel}:{
-  from:Follow;busy:boolean;send:(next:NextTurn)=>void;cancel:()=>void;
+function startDraft({source,answer,other}:Follow):Draft {
+  const question=Array.from(source.text).slice(0,36).join("");
+  const quote=Array.from(answer.text.trim().split(/\s/u)[0]).slice(0,24).join("");
+  const math=source.checks?.[0]?.match(/^按提问复算，(.+)。$/)?.[1]?.replace(/\s/g,"");
+  const review=math?`本机复算${math}。请核对并纠正。`:"";
+  const task=review && Array.from(quoted({question,quote})+review).length<=80?
+    review:other?"请独立核对并指出错误。":"请补充依据。";
+  return {source,answer,other,question,quote,task};
+}
+function Followup({from,busy,edit,send,cancel}:{
+  from:Draft;busy:boolean;edit:(from:Draft)=>void;send:(next:NextTurn)=>void;cancel:()=>void;
 }){
-  const {source,answer,other}=from;
+  const {source,answer,other,question,quote,task}=from;
   const client=answer.client;
   const choice=(client==="OpenCode")!==other ? "opencode" : "codex";
-  const [question,setQuestion]=useState(()=>Array.from(source.text).slice(0,36).join(""));
-  const [quote,setQuote]=useState(()=>Array.from(answer.text.trim().split(/\s/u)[0]).slice(0,24).join(""));
   const citation={requestId:source.requestId,client,replyDigest:answer.replyDigest,question,quote};
   const prefix=quoted(citation);
-  const [task,setTask]=useState(()=>{
-    const math=source.checks?.[0]?.match(/^按提问复算，(.+)。$/)?.[1]?.replace(/\s/g,"");
-    const review=math?`本机复算${math}。请核对并纠正。`:"";
-    return review&&Array.from(prefix+review).length<=80?review:other?"请独立核对并指出错误。":"请补充依据。";
-  });
   const text=prefix+task;
   const count=Array.from(text).length;
   const invalid=!question||!quote||!source.text.includes(question)||!answer.text.includes(quote);
@@ -32,11 +35,11 @@ function Followup({from,busy,send,cancel}:{
     <strong>{other?"请另一位核对":"继续追问"} · {routes[choice][0]}</strong>
     <p>摘自 {client} 的问答。可删短成原文中连续的一段，只传下方预览，不带其他聊天记录。</p>
     <label>原问题摘录<input className="org-field" value={question} disabled={busy}
-      maxLength={80} onChange={e=>setQuestion(e.target.value)}/></label>
+      maxLength={80} onChange={e=>edit({...from,question:e.target.value})}/></label>
     <label>回复摘录<input className="org-field" value={quote} disabled={busy}
-      maxLength={80} onChange={e=>setQuote(e.target.value)}/></label>
+      maxLength={80} onChange={e=>edit({...from,quote:e.target.value})}/></label>
     <label>这次要做什么<textarea className="org-field" value={task} disabled={busy} rows={2}
-      data-protect-draft="" maxLength={80} onChange={e=>setTask(e.target.value)}/></label>
+      data-protect-draft="" maxLength={80} onChange={e=>edit({...from,task:e.target.value})}/></label>
     <p>将发送给 {routes[choice][0]}，共 {count} / 80 字</p>
     <p className="cd-note"><bdi>{text}</bdi></p>
     {invalid ? <p role="alert">请使用原问题和答复中的原文。</p> : tooLong ?
@@ -50,7 +53,7 @@ function Followup({from,busy,send,cancel}:{
   </section>;
 }
 
-function Answer({item,close,follow}:{item:Item;close:()=>void;follow?:(from:Follow)=>void}) {
+function Answer({item,close,follow,prior}:{item:Item;close:()=>void;follow?:(from:Follow)=>void;prior?:()=>void}) {
   const ref=useRef<HTMLDialogElement>(null);
   const touch=useRef<{x:number;y:number;top:number}>(null);
   useEffect(()=>{
@@ -74,6 +77,7 @@ function Answer({item,close,follow}:{item:Item;close:()=>void;follow?:(from:Foll
     <div>
       <p>{new Date(item.at).toLocaleString("zh-CN",{hour12:false})}</p>
       {item.citation && <p>已核对 {item.citation.client} 的原问和回复摘录，交给 {routes[item.choice][0]} 继续处理。</p>}
+      {prior && <button type="button" className="org-link" onClick={prior}>查看被引用的问答</button>}
       <h3><bdi>{item.text}</bdi></h3>
       {!!item.checks?.length && <section aria-label="本机复算"><strong>本机复算</strong>
         {item.checks.map((note,i)=><p key={i}>{note}</p>)}
@@ -103,9 +107,10 @@ function Session({read,active}:{read:ReadCrew;active:boolean}) {
   const [choice,pick]=useState<Choice>("group");
   const [text,edit]=useState("");
   const [focus,choose]=useState("");
-  const [follow,setFollow]=useState<Follow>();
+  const [follow,setFollow]=useState<Draft>();
   const [sum,report]=useState("");
   const [detail,open]=useState("");
+  const sent=useRef<{requestId:string;text?:string;choice?:Choice;citation?:Citation}>(undefined);
   const [busy,wait]=useState(false);
   const [error,warn]=useState("");
   const revision=useRef(0);
@@ -136,6 +141,7 @@ function Session({read,active}:{read:ReadCrew;active:boolean}) {
   }
   async function submit(body?:{op:"start"|"stop";requestId:string;revision:string;text?:string;choice?:Choice;maxCalls?:number;citation?:Citation}) {
     const seq=++revision.current;
+    if (body?.op==="start")sent.current=body;
     wait(true);warn("");
     try {
       const result=await read(body);
@@ -147,17 +153,20 @@ function Session({read,active}:{read:ReadCrew;active:boolean}) {
       }
       const next=crewView(result.body);
       show(next);
-      if (body?.op==="start" && next.items.some(i=>i.requestId===body.requestId && i.text===body.text && i.choice===body.choice)) {
-        if(body.citation)setFollow(undefined);
+      const prior=sent.current;
+      if (prior && next.items.some(i=>i.requestId===prior.requestId && i.text===prior.text && i.choice===prior.choice)) {
+        if(prior.citation)setFollow(undefined);
         else {edit("");report("");}
-        choose(body.requestId);
+        choose(prior.requestId);
       }
+      sent.current=undefined;
     } catch {
       if (seq===revision.current) {show(undefined);warn("本机记录暂时无法核对，请先重读。");}
     } finally {if (seq===revision.current) wait(false);}
   }
   useEffect(()=>{
     if (active)void submit();
+    else {choose("");open("");}
     return ()=>{revision.current++;};
   },[read,active]);
   useEffect(()=>{
@@ -176,7 +185,7 @@ function Session({read,active}:{read:ReadCrew;active:boolean}) {
             op:"stop",requestId:running.requestId,revision:data.revision
           })}>停止本次群答</button>
           <p>中断后仍会保留结果未明的次数。</p>
-        </div> : data.remaining>0 ? follow ? <Followup from={follow} busy={busy}
+        </div> : data.remaining>0 ? follow ? <Followup from={follow} busy={busy} edit={setFollow}
           cancel={()=>setFollow(undefined)} send={turn=>void submit({...turn,op:"start",maxCalls:1,
             requestId:crypto.randomUUID(),revision:data.revision})}/> : <>
           <select className="org-field" aria-label="选择本机客户端" value={choice}
@@ -215,8 +224,10 @@ function Session({read,active}:{read:ReadCrew;active:boolean}) {
           <button type="button" aria-haspopup="dialog" onClick={()=>open(row.requestId)}>查看详情</button>
         </div></div>}
       </article>)}
-      {selected && <Answer item={selected} close={()=>open("")}
-        follow={data.remaining>0&&!busy&&!running&&!follow ? from=>{open("");warn("");setFollow(from);} : undefined}/>}
+      {selected && <Answer key={selected.requestId} item={selected} close={()=>open("")}
+        prior={selected.citation && data.items.some(i=>i.requestId===selected.citation?.requestId)?
+          ()=>open(selected.citation!.requestId):undefined}
+        follow={data.remaining>0&&!busy&&!running&&!follow ? from=>{open("");warn("");setFollow(startDraft(from));} : undefined}/>}
     </>}
     <button className="org-link" type="button" disabled={busy} onClick={()=>void submit()}>重新核对群答记录</button>
   </>;

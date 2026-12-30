@@ -124,7 +124,10 @@ def exercise(ui, expected, follow=False):
         expect(area.get_by_role("button",name=TEXT,exact=True)).to_have_count(0)
         title.click()
         expect(area).to_contain_text("预留 2 次")
-        area.get_by_role("button",name=TEXT,exact=True).click()
+        row=area.get_by_role("button",name=TEXT,exact=True)
+        if row.get_attribute("aria-expanded")!="true":
+            row.click()
+        expect(row).to_have_attribute("aria-expanded","true")
         expect(area).to_contain_text(re.compile("已收到回复|结果还不清楚|暂时无法核对|暂时读不到"),timeout=1_040_000)
         expect(area).to_contain_text("已收到回复",timeout=2000)
     else:
@@ -155,7 +158,13 @@ def exercise(ui, expected, follow=False):
         quote.fill("并非原文")
         submit = form.get_by_role("button",name="授权 1 次本机回复")
         expect(submit).to_be_disabled()
+        title.click()
+        title.click()
+        expect(quote).to_have_value("并非原文")
+        expect(submit).to_be_disabled()
         ui.tap("取消引用",form)
+        if row.get_attribute("aria-expanded")!="true":
+            row.click()
         ui.tap("查看详情",area)
         ui.tap("请 OpenCode 核对", detail)
         expect(form).to_contain_text("本机复算120−4×25=20元")
@@ -203,6 +212,10 @@ def exercise(ui, expected, follow=False):
         expect(detail).to_contain_text(answer["text"])
         ui.row.update(followup=newest,originalUnchanged=True)
         ui.shot("checked")
+        ui.tap("查看被引用的问答",detail)
+        expect(detail.locator("h3")).to_have_text(TEXT)
+        expect(detail).to_contain_text(parent["answers"][1]["text"])
+        ui.row["backToSource"] = True
         detail.locator("h3").dblclick()
         expect(detail).to_have_count(0)
     if expected:
