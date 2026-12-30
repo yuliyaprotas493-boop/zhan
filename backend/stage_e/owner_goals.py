@@ -436,57 +436,43 @@ class Orders:
             return methods.method(record,proof,db,revision)
 
     def _proposal(self,book,record,proof,method,revision,request):
-        """Use the original proposer in a private staging area, publish pending only."""
+        """Normalize with the official proposer. One private record shares the withdrawal transaction."""
         from tempfile import TemporaryDirectory
+        ident=record["id"]
         token=digest(["private-propose-v1",self._seal(record,"propose"),method["seal"]])
         method["proposalSeal"]=token
         create=request["op"]=="propose"
         if create:
             check(request["seal"]==token,_STALE)
-        base=self.base.parent/"owner-candidates"
-        target=base/record["id"]
-        path=target/"candidates.jsonl"
-        if not create and not os.path.lexists(path):
+        def current(db):
+            check(self.service.check() is book and revision==self.session and _get(db,ident)==record,_STALE)
+            guide=methods.method(record,proof,db,revision)
+            check(guide and guide.get("seal")==method["seal"],_STALE)
+        with book._db() as db:
+            current(db)
+            existing=methods.registration(db,ident)
+        if not existing and not create:
             return
         docs=methods.draft(record,proof,method,method["seal"])
-        def current():
-            check(self.service.check() is book and revision==self.session,_STALE)
-            with book._db() as db:
-                check(_get(db,record["id"])==record,_STALE)
-        with self.exclusive():
-            current()
-            if create and not os.path.lexists(path):
-                # The browser controls neither the subcommand nor filenames or record.
-                with TemporaryDirectory(dir=self.base.parent) as temp:
-                    root=Path(temp)
-                    for name,doc in docs.items():
-                        _publish(root/name,doc)
-                    tool=_WORKER.with_name("learning_loop.py")
-                    result=subprocess.run([sys.executable,"-IB",str(tool),"--store",str(root/"pending"),
-                        "--repo-root",temp,"propose","--json-file","candidate.json"],cwd=root,
-                        timeout=8,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
-                        env={"HOME":temp,"LANG":"C.UTF-8"})
-                    check(result.returncode==0 and json.loads(result.stdout)["status"]=="pending_review",_FAILURE)
-                    row=_read(root/"pending"/"candidates.jsonl")
-                current()
-                for directory in (base,target):
-                    directory.mkdir(mode=0o700,exist_ok=True)
-                    _private(directory)
+        if not existing:
+            # Keep the operator's independent review store outside the app. The
+            # signed delivery stays authoritative even if the client loses a reply.
+            with TemporaryDirectory(dir=self.base.parent) as temp:
+                root=Path(temp)
                 for name,doc in docs.items():
-                    _publish(target/name,doc)
-                current()
-                _publish(path,row)
-            _private(base)
-            _private(target)
-            check(all(_read(target/name)==doc for name,doc in docs.items()),_STALE)
-            row=_read(path)
-            doc=docs["candidate.json"]
-            fp=sha256(json.dumps({k:doc[k] for k in ("trigger","fact","lesson","target","scope","expiry","evidence")},
-                                ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()).hexdigest()
-            check(row["fingerprint"]==fp and row["id"]=="cand-"+fp[:12] and row["status"]=="pending_review"
-                  and row["review"] is row["applied"] is None and all(row[k]==v for k,v in doc.items()),_STALE)
-            current()
-            method["proposalId"]=row["id"]
+                    _publish(root/name,doc)
+                tool=_WORKER.with_name("learning_loop.py")
+                result=subprocess.run([sys.executable,"-IB",str(tool),"--store",str(root/"pending"),
+                    "--repo-root",temp,"propose","--json-file","candidate.json"],cwd=root,
+                    timeout=8,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
+                    env={"HOME":temp,"LANG":"C.UTF-8"})
+                check(result.returncode==0 and json.loads(result.stdout)["status"]=="pending_review",_FAILURE)
+                proposal=_read(root/"pending"/"candidates.jsonl")
+            with book._db(write=True) as db:
+                current(db)
+                existing=methods.registration(db,ident,proposal,docs)
+                methods.registered_id(existing,docs,record["accepted"])
+        method["proposalId"]=methods.registered_id(existing,docs,record["accepted"])
 
     def _prefer(self,book,body):
         key=body["requestId"]

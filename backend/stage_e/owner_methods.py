@@ -137,7 +137,43 @@ def method(record,proof,db,session):
     return data
 
 
+def _has_registry(db):
+    return db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='owner_candidates'").fetchone()
+
+
+def registration(db,key,proposal=None,docs=None):
+    if proposal is not None:
+        db.execute("""CREATE TABLE IF NOT EXISTS owner_candidates(
+            source TEXT PRIMARY KEY, proposal TEXT NOT NULL, binding TEXT NOT NULL, withdrawn INTEGER)""")
+        db.execute("INSERT OR IGNORE INTO owner_candidates VALUES(?,?,?,NULL)",
+                   (key,json.dumps(proposal,ensure_ascii=False),digest([key,proposal,docs])))
+    if not _has_registry(db):
+        return None
+    row=db.execute("SELECT proposal,binding,withdrawn FROM owner_candidates WHERE source=?",(key,)).fetchone()
+    if row is None:
+        return None
+    check(row[2] is None,_STALE)
+    return key,json.loads(row[0]),row[1]
+
+
+def registered_id(existing,docs,accepted):
+    from datetime import datetime
+    from hashlib import sha256
+    key,row,binding=existing
+    doc=docs["candidate.json"]
+    fp=sha256(json.dumps({k:doc[k] for k in ("trigger","fact","lesson","target","scope","expiry","evidence")},
+                         ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+    stamp=datetime.fromisoformat(row["created_at"])
+    check(stamp.tzinfo is not None and int(stamp.timestamp())>=accepted//1000 and
+          binding==digest([key,row,docs]) and row==dict(doc,schema="learning-candidate/v1",
+          author_seat=doc["author"],trigger_label="任务收工",relation="新增",status="pending_review",
+          fingerprint=fp,id="cand-"+fp[:12],review=None,applied=None,created_at=row["created_at"]),_STALE)
+    return row["id"]
+
+
 def withdraw(db,key,when):
+    if _has_registry(db):
+        db.execute("UPDATE owner_candidates SET withdrawn=? WHERE source=? AND withdrawn IS NULL",(when,key))
     changed=db.execute("UPDATE owner_goal_team SET withdrawn=? WHERE id=? AND withdrawn IS NULL",(when,key))
     check(changed.rowcount==1,_STALE)
 

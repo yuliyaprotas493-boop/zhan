@@ -151,22 +151,12 @@ function clock(n:number){
   return new Date(n).toLocaleString("zh-CN",{year:"numeric",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false});
 }
 
-function CandidateExport({m,item,busy}:{m:MuseV9Model;item:LocalOrder;busy:boolean}){
+function CandidateExport({m,item,busy,register}:{m:MuseV9Model;item:LocalOrder;busy:boolean;register:()=>void}){
   const [notice,inform]=useState("");
-  const [registration,show]=useState(item.method?.proposalId);
+  const registration=item.method?.proposalId;
   const [working,wait]=useState(false);
   const active=useRef(false);
   useEffect(()=>{active.current=true;return ()=>{active.current=false}},[]);
-  async function register(){
-    if(busy||working||registration||!item.method?.proposalSeal)return;
-    wait(true);inform("");
-    try{
-      const view=await validated(await m.org.goals({op:"propose",requestId:item.id,seal:item.method.proposalSeal}),item.id);
-      if(!view.item?.method?.proposalId||view.item.method.seal!==item.method.seal)throw Error();
-      if(active.current)show(view.item.method.proposalId);
-    }catch{if(active.current)inform("未核实登记结果。请重新打开本单，重复登记不会新增一条。")}
-    finally{if(active.current)wait(false)}
-  }
   async function prepare(){
     if(busy||working||!item.method?.seal)return;
     wait(true);inform("");
@@ -232,7 +222,7 @@ function PriorMethod({m,item}:{m:MuseV9Model;item:LocalOrder}){
   </details>
 }
 
-type Change="accept"|"stop"|"check"|"withdraw"|"prefer"|"clear";
+type Change="accept"|"stop"|"check"|"withdraw"|"prefer"|"clear"|"propose";
 function OrderBody({item,busy,decide,m,actor}:{item:LocalOrder;busy:boolean;decide:(op:Change)=>void;m:MuseV9Model;actor?:string}){
   const {meter,proof,state}=item;
   const step=proof?.step, a=assignments[item.kind];
@@ -296,7 +286,7 @@ function OrderBody({item,busy,decide,m,actor}:{item:LocalOrder;busy:boolean;deci
       <p className="lg-muted">从本次签收的原稿提取，只供原成员处理同类任务。尚未经过经验独审，不会自动写入组织记忆。</p>
       {!!guide.selected&&<p>按本机登记，你已选用 {guide.selected} 次，其中 {guide.accepted} 件已签收。</p>}
       {guide.preferred&&<p className="lg-muted">已设为{a.label}的常用写法。下次会先显示给你看，可以临时不用。仍需你交办才能开始。</p>}
-      {!guide.withdrawn&&<CandidateExport key={guide.seal+":"+(guide.proposalId??"")} m={m} item={item} busy={busy}/>}
+      {!guide.withdrawn&&<CandidateExport key={guide.seal} register={()=>decide("propose")} m={m} item={item} busy={busy}/>}
       {!guide.withdrawn&&<div className="lg-actions">
         {m.org.usage?.alternate&&<button className="org-link" type="button" disabled={busy} onClick={()=>reuse(guide)}>用这个写法再办一件</button>}
         <button className="org-link" disabled={busy} type="button" onClick={()=>decide(guide.preferred?"clear":"prefer")}>
@@ -329,7 +319,7 @@ export function LocalOrders({m,actor}:{m:MuseV9Model;actor?:string}){
   async function load(mode:"latest"|"older"|"read"|Change,key?:string,quiet=false){
     if(flight.current)return;
     const ticket=++epoch.current;
-    const write=mode==="accept"||mode==="check"||mode==="stop"||mode==="withdraw"||mode==="prefer"||mode==="clear";
+    const write=mode==="propose"||mode==="accept"||mode==="check"||mode==="stop"||mode==="withdraw"||mode==="prefer"||mode==="clear";
     if(write)flight.current=true;
     if(!quiet)setBusy(true);
     fail("");
@@ -346,7 +336,7 @@ export function LocalOrders({m,actor}:{m:MuseV9Model;actor?:string}){
         mode="read";
       }
       if(!key)return;
-      const seal=mode==="withdraw"?item?.method?.withdrawSeal:
+      const seal=mode==="propose"?item?.method?.proposalSeal:mode==="withdraw"?item?.method?.withdrawSeal:
         mode==="prefer"||mode==="clear"?item?.method?.choiceSeal:item?.seal;
       const v=await validated(await api.current({op:mode,requestId:key,...(write?{seal}:{})}),key);
       if(ticket!==epoch.current)return;
@@ -367,6 +357,16 @@ export function LocalOrders({m,actor}:{m:MuseV9Model;actor?:string}){
     if(!item||item.state!=="running"||busy||error)return;
     const timer=window.setTimeout(()=>void load("read",item.id,true),2000);
     return ()=>clearTimeout(timer);
+  },[item,busy,error]);
+  useEffect(()=>{
+    if(!item?.method || item.method.withdrawn || busy || error)return;
+    const refresh=()=>{if(!document.hidden)void load("read",item.id,true)};
+    window.addEventListener("focus",refresh);
+    document.addEventListener("visibilitychange",refresh);
+    return ()=>{
+      window.removeEventListener("focus",refresh);
+      document.removeEventListener("visibilitychange",refresh);
+    };
   },[item,busy,error]);
   const target=page?.assignment;
   function appoint(){
