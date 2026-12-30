@@ -329,6 +329,7 @@ def build(root, output, *, project=False):
         # network credentials and any local conversations stay outside the kit.
         files["start.py"]=read("scripts/zhan_project.py")
         files["tools/zhan_quota_snapshot.py"]=read("scripts/zhan_quota_snapshot.py")
+        files["tools/zhan_cost_receipt.py"]=read("scripts/zhan_cost_receipt.py")
         files["tools/zhan_freshness_probe.py"]=read("scripts/zhan_freshness_probe.py")
         files["tools/zhan_intake_export.py"]=read("scripts/zhan_intake_export.py")
         files["backend/hud/quota.py"]=read("backend/hud/quota.py")
