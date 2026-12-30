@@ -151,10 +151,34 @@ def ownerlearn(ui):
         assert not re.search("读书会|120|25|元预算|总支出：",guide["text"])
         ui.btn("用这个写法再办一件",area).scroll_into_view_if_needed()
         ui.shot("personal-method")
+        assert not guide["preferred"] and not ui.api("dialogue/goals").get("preferences")
+        ui.tap("设为同类任务的常用写法",area)
+        expect(area).to_contain_text("已设为核算预算的常用写法",timeout=22000)
+        assert ui.api("dialogue/goals")["preferences"]=={"budget":one["id"]}
+        ui.shot("preferred")
+        ui.tap("取消常用",area)
+        expect(ui.btn("设为同类任务的常用写法",area)).to_be_visible(timeout=22000)
+        assert not ui.api("dialogue/goals")["preferences"]
+        ui.tap("设为同类任务的常用写法",area)
+        expect(ui.btn("取消常用",area)).to_be_visible(timeout=22000)
         ui.tap("用这个写法再办一件",area)
         expect(page.locator("#wish")).to_have_value("")
         expect(page.locator(".lg-assign")).to_contain_text(guide["text"])
+        ui.tap("取消",page.locator(".wish-form"))
+        ui.tap("记一件事")
         page.locator("#wish").fill(NEXT_QUESTION)
+        options=page.locator(".lg-assign")
+        expect(options).to_contain_text("按你的常用写法",timeout=24000)
+        expect(options).to_contain_text(guide["text"])
+        ui.tap("本次不用",options)
+        expect(options).not_to_contain_text(guide["text"])
+        ui.shot("skip-once")
+        ui.tap("取消",page.locator(".wish-form"))
+        ui.tap("记一件事")
+        expect(page.locator("#wish")).to_have_value(NEXT_QUESTION)
+        expect(options).to_contain_text("按你的常用写法",timeout=24000)
+        assert len(ui.api("dialogue/goals")["rows"])==1
+        ui.row.update(preferenceExplicit=True,clearedAndReselected=True,skippedOnce=True,autoStarted=False)
         expect(page.get_by_label("办理内容",exact=True)).to_have_value("budget")
         expect(ui.btn("交给成员办理")).to_be_enabled(timeout=18000)
         ui.shot("new-brief")
@@ -201,11 +225,13 @@ def ownerlearn(ui):
         ui.tap("撤回这条写法",area)
         expect(area).to_contain_text("已撤回的个人写法",timeout=30000)
         assert observed[-1]["method"]["withdrawn"]>0 and "seal" not in observed[-1]["method"]
+        assert not ui.api("dialogue/goals")["preferences"]
         assert not ui.btn("用这个写法再办一件").count()
         ui.shot("withdrawn")
     else:
         rows=ui.api("dialogue/goals")
         second,first=rows["rows"]
+        assert not rows["preferences"]
         assert not rows["enabled"] and second["origin"]==first["id"] and first["team"]==second["team"]
         assert [second["state"],first["state"]]==["ready","accepted"]
         ui.row.update(secondAccepted=False,profiles=[],modelDisconnected=True)
@@ -292,10 +318,12 @@ def ownercontrol(ui):
         assert not status["enabled"] and [r["state"] for r in status["rows"]]==["ready","stopped"]
         ui.tap("菜单与对话")
         ui.aside.get_by_role("searchbox",name="搜索工作台").fill("旧版目标")
-        ui.aside.locator("[data-result]").filter(has_text="旧版目标与独审").first.click()
+        with page.expect_response(lambda r:r.url.endswith("/dialogue/goals") and r.request.method=="POST" and
+                                  r.request.post_data_json.get("op")=="read") as loaded:
+            ui.aside.locator("[data-result]").filter(has_text="旧版目标与独审").first.click()
         expect(area).to_contain_text(BRIEF,timeout=25000)
+        current=loaded.value.json()["item"]
     expect(ui.btn("签收这版成果",area)).to_be_enabled(timeout=20000)
-    current=seen[-1]
     assert current["state"]=="ready" and current["accepted"] is None and current["kind"]=="document"
     step=current["proof"]["step"]
     assert step["seat"]=="li_ritual.1" and step["review"]["reviewer"]=="menxia.1"
@@ -312,9 +340,12 @@ def ownercontrol(ui):
                   documentDigest=step["outputDigest"],accepted=False)
     ui.shot("notice")
     if not ui.fresh:
-        area.locator(".lg-row").filter(has_text="已停止").click()
+        with page.expect_response(lambda r:r.url.endswith("/dialogue/goals") and r.request.method=="POST" and
+                                  r.request.post_data_json.get("op")=="read") as stopped:
+            area.locator(".lg-row").filter(has_text="已停止").click()
         expect(area).to_contain_text("完整用量待核")
-        assert seen[-1]["state"]=="stopped" and not seen[-1].get("seal")
-        assert seen[-1]["meter"]["calls"]==1 and not ui.btn("停止办理").count()
+        last=stopped.value.json()["item"]
+        assert last["state"]=="stopped" and not last.get("seal")
+        assert last["meter"]["calls"]==1 and not ui.btn("停止办理").count()
         ui.shot("after-restart")
     assert not ui.usage()["used"] and not ui.usage()["reserved"]

@@ -17,8 +17,26 @@ export function Commission({m,ready,setBusy,lock,composing}:Composer){
   const [error,fail]=useState("");
   const [unknown,handoff]=useState<string>();
   const [retry,again]=useState(0);
-  const guide=m.orderMethod;
-  const kind=chosen??guide?.kind??suggestKind(m.quickText);
+  const [saved,setSaved]=useState<PrivateMethod>();
+  const [skip,setSkip]=useState(false);
+  const [unavailable,setUnavailable]=useState<string>();
+  const kind=chosen??m.orderMethod?.kind??suggestKind(m.quickText);
+  const source=!skip&&!m.orderMethod?page?.preferences?.[kind]:undefined;
+  const guide=m.orderMethod??(source&&saved?.source===source&&saved.kind===kind?saved:undefined);
+  const pending=!!source&&!guide;
+  useEffect(()=>{
+    if(!source)return;
+    let stale=false;
+    setUnavailable(undefined);
+    const timer=window.setTimeout(()=>{
+      void reader.current({op:"read",requestId:source}).then(v=>validated(v,source)).then(v=>{
+        const g=v.item?.method;
+        if(!g||!g.preferred||g.withdrawn||g.kind!==kind)throw Error();
+        if(!stale)setSaved(g);
+      }).catch(()=>{if(!stale)setUnavailable(source)});
+    },240);
+    return ()=>{stale=true;window.clearTimeout(timer)};
+  },[source,kind,retry]);
   useEffect(()=>{
     active.current=true;
     let stale=false;
@@ -31,7 +49,7 @@ export function Commission({m,ready,setBusy,lock,composing}:Composer){
     m.scrollRef.current?.scrollTo({top:0});
   };
   async function submit(){
-    if(!ready||lock.current||composing.current||!page?.enabled||unknown)return;
+    if(!ready||pending||lock.current||composing.current||!page?.enabled||unknown)return;
     lock.current=true;
     setBusy(true);
     fail("");
@@ -78,14 +96,19 @@ export function Commission({m,ready,setBusy,lock,composing}:Composer){
   if(page.rows.some(r=>r.state==="running"))return <p className="lg-issue">还有一份文字正在办理。
     <button type="button" className="org-link" onClick={go}>查看进度</button></p>;
   return <div className="lg-assign">
-    {guide&&<div className="lg-return">本次参考 · {guide.text}
-      <button type="button" className="org-link" disabled={lock.current} onClick={()=>m.setOrderMethod(undefined)}>移除这次参考</button>
+    {pending&&<div className="lg-return" role="status">{unavailable===source?"这条常用写法暂时无法核实。":"正在核实常用写法…"}
+      <button className="org-link" type="button" onClick={()=>setSkip(true)}>本次不用</button>
+    </div>}
+    {guide&&<div className="lg-return">{m.orderMethod?"本次参考":"按你的常用写法"} · {guide.text}
+      <button type="button" className="org-link" disabled={lock.current} onClick={()=>{
+        setSkip(true);m.setOrderMethod(undefined)
+      }}>{m.orderMethod?"移除这次参考":"本次不用"}</button>
     </div>}
     <div className="lg-line">
       <select aria-label="办理内容" disabled={!ready} value={kind} onChange={e=>{choose(e.target.value as Kind);m.setOrderMethod(undefined)}}>
         {Object.entries(assignments).map(([key,value])=><option key={key} value={key}>{value.label}</option>)}
       </select>
-      <button type="button" className="org-link" aria-describedby="lg-scope" disabled={!ready}
+      <button type="button" className="org-link" aria-describedby="lg-scope" disabled={!ready||pending}
         onClick={()=>void submit()}>交给成员办理</button>
     </div>
     <small id="lg-scope">{assignments[kind].author}起草，门下独审，最多返工一次。此按钮单独授权本机推理最多 4 次，只交付文字，不用外部账号。</small>
@@ -104,7 +127,7 @@ function clock(n:number){
   return new Date(n).toLocaleString("zh-CN",{year:"numeric",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false});
 }
 
-type Change="accept"|"stop"|"check"|"withdraw";
+type Change="accept"|"stop"|"check"|"withdraw"|"prefer"|"clear";
 function OrderBody({item,busy,decide,m,actor}:{item:LocalOrder;busy:boolean;decide:(op:Change)=>void;m:MuseV9Model;actor?:string}){
   const {meter,proof,state}=item;
   const step=proof?.step, a=assignments[item.kind];
@@ -165,8 +188,11 @@ function OrderBody({item,busy,decide,m,actor}:{item:LocalOrder;busy:boolean;deci
       <p>{guide.text}</p>
       <p className="lg-muted">从本次签收的原稿提取，只供原成员处理同类任务。尚未经过经验独审，不会自动写入组织记忆。</p>
       {!!guide.selected&&<p>按本机登记，你已选用 {guide.selected} 次，其中 {guide.accepted} 件已签收。</p>}
+      {guide.preferred&&<p className="lg-muted">已设为{a.label}的常用写法。下次会先显示给你看，可以临时不用。仍需你交办才能开始。</p>}
       {!guide.withdrawn&&<div className="lg-actions">
         {m.org.usage?.alternate&&<button className="org-link" type="button" disabled={busy} onClick={()=>reuse(guide)}>用这个写法再办一件</button>}
+        <button className="org-link" disabled={busy} type="button" onClick={()=>decide(guide.preferred?"clear":"prefer")}>
+          {guide.preferred?"取消常用":"设为同类任务的常用写法"}</button>
         <button className="org-link" disabled={busy} type="button" onClick={()=>decide("withdraw")}>撤回这条写法</button>
       </div>}
     </div>}
@@ -195,7 +221,7 @@ export function LocalOrders({m,actor}:{m:MuseV9Model;actor?:string}){
   async function load(mode:"latest"|"older"|"read"|Change,key?:string,quiet=false){
     if(flight.current)return;
     const ticket=++epoch.current;
-    const write=mode==="accept"||mode==="check"||mode==="stop"||mode==="withdraw";
+    const write=mode==="accept"||mode==="check"||mode==="stop"||mode==="withdraw"||mode==="prefer"||mode==="clear";
     if(write)flight.current=true;
     if(!quiet)setBusy(true);
     fail("");
@@ -211,7 +237,9 @@ export function LocalOrders({m,actor}:{m:MuseV9Model;actor?:string}){
         mode="read";
       }
       if(!key)return;
-      const v=await validated(await api.current({op:mode,requestId:key,...(write?{seal:mode==="withdraw"?item?.method?.withdrawSeal:item?.seal}:{})}),key);
+      const seal=mode==="withdraw"?item?.method?.withdrawSeal:
+        mode==="prefer"||mode==="clear"?item?.method?.choiceSeal:item?.seal;
+      const v=await validated(await api.current({op:mode,requestId:key,...(write?{seal}:{})}),key);
       if(ticket!==epoch.current)return;
       if(mode!=="read"||!past)setPage(prev=>prev?{...prev,rows:prev.rows.map(r=>r.id===key?v.rows.find(n=>n.id===key)??r:r)}:v);
       setItem(v.item);

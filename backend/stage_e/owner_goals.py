@@ -51,7 +51,7 @@ def _contract(body, binding, at):
 
 
 def _validate(body):
-    check(isinstance(body,dict) and body.get("op") in ("start","read","stop","accept","check","older","member","withdraw"))
+    check(isinstance(body,dict) and body.get("op") in ("start","read","stop","accept","check","older","member","withdraw","prefer","clear"))
     op=body["op"]
     if op=="member":
         check(set(body)-{"requestId"}=={"op","member"} and ("requestId" not in body or identifier(body["requestId"])))
@@ -70,7 +70,7 @@ def _validate(body):
         check(isinstance(text,str) and 1<=len(text)<=1200 and text.strip() and
               all(c.isprintable() or c in "\n\r\t　" for c in text) and not _SECRET.search(text)
               and not _sensitive(text),"请写 1 至 1200 字的普通文字，不含凭据或私有路径。")
-    elif op in ("accept","stop","check","withdraw"):
+    elif op in ("accept","stop","check","withdraw","prefer","clear"):
         check(set(body)=={"op","requestId","seal"} and orca_evidence._digest(body["seal"]))
     else:
         check(set(body)=={"op","requestId"})
@@ -418,6 +418,21 @@ class Orders:
             check(_get(db,record["id"])==record,_STALE)
             return methods.method(record,proof,db,revision)
 
+    def _prefer(self,book,body):
+        key=body["requestId"]
+        revision=self.session
+        with book._db() as db:
+            record=_get(db,key)
+        guide=self._verified_method(book,record,revision)
+        check(guide and not guide["withdrawn"] and guide["choiceSeal"]==body["seal"],_STALE)
+        if body["op"]=="prefer":
+            seat=_KINDS[guide["kind"]][0]
+            check(methods.participants(self.service,seat)["author"]["id"]==guide["author"],_STALE)
+        with book._db(write=True) as db:
+            check(_get(db,key)==record and self.service.check() is book and self.session==revision,_STALE)
+            methods.choose(db,guide,body["op"],body["seal"],now())
+        return key
+
     def _withdraw(self,book,body):
         key=body["requestId"]
         with book._db(write=True) as db:
@@ -446,6 +461,7 @@ class Orders:
             source=chosen["source"]
             with book._db() as db:
                 prior=_get(db,source)
+                prior_choice=methods.selection(db,body["kind"])
             guide=self._verified_method(book,prior,body["revision"])
             check(guide and guide.get("seal")==chosen["seal"] and guide["author"]==team["author"]["id"]
                   and guide["kind"]==body["kind"] and not guide["withdrawn"],_STALE)
@@ -464,7 +480,7 @@ class Orders:
                 _setup(db)
                 check(not db.execute("SELECT 1 FROM owner_goal_runs WHERE state='running' LIMIT 1").fetchone(),_BUSY)
                 if source:
-                    check(_get(db,source)==prior,_STALE)
+                    check(_get(db,source)==prior and methods.selection(db,body["kind"])==prior_choice,_STALE)
                 check(methods.participants(self.service,seat)==team,_STALE)
                 methods.save(db,key,team,source)
                 folder=self.base/key
@@ -551,6 +567,8 @@ class Orders:
                 elif op=="member":
                     member=body["member"]
                     cursor=body.get("requestId")
+                elif op in ("prefer","clear"):
+                    key=self._prefer(book,body)
                 elif op=="withdraw":
                     key=self._withdraw(book,body)
                 elif op=="older":
@@ -576,6 +594,9 @@ class Orders:
                         rows.append(self._summary(_get(db,ident)))
                 result=dict(version=1,liveDispatch=False,actionAllowed=False,enabled=self.available,
                             revision=self.session,models=self._models(),rows=rows[:20],more=len(rows)>20)
+                if body is None and methods.exists(db):
+                    result["preferences"]={kind:pointer for kind in _KINDS
+                                           if (pointer:=methods.selection(db,kind)[1]) is not None}
                 if key:
                     record=_get(db,key)
                     result["item"]=self._summary(record,detail=True)

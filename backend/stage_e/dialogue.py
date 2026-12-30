@@ -651,7 +651,7 @@ def dispatch(host, path, body):
         result = service.handle(path, body)
         if body is not None and (
             path in ("", "group", "organize", "work", "stop", "connection", "seen")
-            or path=="goals" and body.get("op") in ("start","stop","accept","check","withdraw")
+            or path=="goals" and body.get("op") in ("start","stop","accept","check","withdraw","prefer","clear")
             or path in ("board", "preferences", "routines", "marks", "transfers", "documents", "lessons") and "requestId" in body
         ):
             service.changed()

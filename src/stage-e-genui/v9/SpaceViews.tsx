@@ -195,7 +195,7 @@ export function SpaceViews({ m }: { m: MuseV9Model }) {
           <div className="view-panel is-active">
             {m.personalSpace && m.org.enabled && m.space==="deliverables" && <LocalOrders m={m}/>}
             {m.personalSpace && m.space==="deliverables" && <OrcaEvidence read={m.org.evidence}/>}
-            {m.personalSpace && !m.deliverables.length && <section>
+            {m.personalSpace && !m.deliverables.length && <section className="empty-project-results">
               <h3 className="card-title">本空间还没有工程成果</h3>
               <p className="card-desc">聊天和保存想法不会自动启动工程。已有旧版目标的，可在上方核对授权导出的副本。</p>
               <button type="button" className="btn-touch btn-ghost" onClick={() => {

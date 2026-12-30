@@ -118,12 +118,47 @@ def method(record,proof,db,session):
         FROM owner_goal_team t JOIN owner_goal_runs r ON t.id=r.id WHERE t.source=?""",(key,)).fetchone()
     data=dict(source=key,author=record["team"]["author"]["id"],kind=proof["step"]["action"],
               text=text,withdrawn=record["withdrawn"],selected=uses,accepted=accepted,formal=False)
+    current=selection(db,data["kind"])
+    data["preferred"]=current[1]==key
     if not data["withdrawn"]:
-        data["seal"]=digest(["owner-method-v1",session,record["request"],record["accepted"],
-                             record["receipt"]["attachmentSha256"],text])
+        data["seal"]=digest(["owner-method-v2",session,record["request"],record["accepted"],
+                             record["receipt"]["attachmentSha256"],text,current])
+        data["choiceSeal"]=choice_seal(data,current)
     return data
 
 
 def withdraw(db,key,when):
     changed=db.execute("UPDATE owner_goal_team SET withdrawn=? WHERE id=? AND withdrawn IS NULL",(when,key))
     check(changed.rowcount==1,_STALE)
+
+def selection(db, kind):
+    if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='owner_goal_preference'").fetchone():
+        return (0,None)
+    row=db.execute("""SELECT p.sequence,p.source,p.chosen,t.withdrawn,r.state,r.accepted
+        FROM owner_goal_preference p LEFT JOIN owner_goal_team t ON t.id=p.source
+        LEFT JOIN owner_goal_runs r ON r.id=p.source WHERE p.kind=?
+        ORDER BY p.sequence DESC LIMIT 1""",(kind,)).fetchone()
+    if not row:
+        return (0,None)
+    seq,key,chosen,withdrawn,state,accepted=row
+    # Never fall back to a superseded preference after a withdrawal.
+    return (seq,key if chosen and withdrawn is None and state=="accepted" and accepted else None)
+
+
+def choice_seal(guide, current):
+    return digest(["owner-format-choice",guide["source"],guide["kind"],guide["author"],
+                   guide["seal"],current,"clear" if guide["preferred"] else "prefer"])
+
+
+def choose(db, guide, op, seal, at):
+    """A durable formatting preference, never a grant or an appointment."""
+    current=selection(db,guide["kind"])
+    check(guide["withdrawn"] is None and op in ("prefer","clear") and
+          (op=="clear")==guide["preferred"] and choice_seal(guide,current)==seal,_STALE)
+    db.execute("""CREATE TABLE IF NOT EXISTS owner_goal_preference(
+        sequence INTEGER PRIMARY KEY, kind TEXT NOT NULL, source TEXT NOT NULL,
+        chosen INTEGER NOT NULL CHECK(chosen IN (0,1)), at INTEGER NOT NULL)""")
+    db.execute("""CREATE INDEX IF NOT EXISTS owner_goal_preference_kind
+                  ON owner_goal_preference(kind,sequence)""")
+    db.execute("INSERT INTO owner_goal_preference(kind,source,chosen,at) VALUES(?,?,?,?)",
+               (guide["kind"],guide["source"],int(op=="prefer"),at))

@@ -17,13 +17,13 @@ type Meter={roles?:{author:Share;review:Share};calls:number;completed:number;mea
 type Verdict={decision:"approve"|"conditional"|"reject";method:string;reviewer:string;revision:number;evidenceDigest:string;outputDigest:string;reason?:string};
 type Proof={snapshot:string;expired:boolean;text?:string;ownerVerified?:boolean;step:{revision:number;action:Kind;seat:string;state:string;repairs:number;outputDigest?:string;review?:Verdict;returns?:Verdict[]}};
 type Assigned={id:string;name:string};
-export type PrivateMethod={source:string;author:string;kind:Kind;text:string;withdrawn:number|null;selected:number;accepted:number;formal:false;seal?:string;withdrawSeal?:string};
+export type PrivateMethod={source:string;author:string;kind:Kind;text:string;withdrawn:number|null;selected:number;accepted:number;formal:false;preferred:boolean;choiceSeal?:string;seal?:string;withdrawSeal?:string};
 export type LocalOrder={
   team?:{author:Assigned;review:Assigned};method?:PrivateMethod;origin?:string;
   id:string;at:number;kind:Kind;text:string;state:"running"|"ready"|"blocked"|"stopped"|"interrupted"|"accepted"|"checking";
   accepted:number|null;models:ModelPair;seal?:string;maxCalls:number;meter?:Meter;proof?:Proof;decision?:string|null;repairs?:number;
 };
-export type GoalPage={revision:string;enabled:boolean;models:ModelPair;rows:LocalOrder[];more:boolean;item?:LocalOrder};
+export type GoalPage={preferences?:Partial<Record<Kind,string>>;revision:string;enabled:boolean;models:ModelPair;rows:LocalOrder[];more:boolean;item?:LocalOrder};
 export type GoalReader=(body?:unknown)=>Promise<unknown>;
 
 export function summary(row:LocalOrder){
@@ -63,7 +63,9 @@ async function validate(r:LocalOrder,detail:boolean){
     check(detail&&r.state==="accepted"&&r.proof?.ownerVerified===true&&g.source===r.id&&r.team&&g.author===r.team.author.id&&
       r.kind===g.kind&&g.formal===false&&typeof g.text==="string"&&g.text.length<=120&&g.text.trim()&&
       count(g.selected)&&count(g.accepted)&&g.selected>=g.accepted&&
-      (g.withdrawn===null?digest(g.seal)&&digest(g.withdrawSeal):count(g.withdrawn)&&g.withdrawn>0&&!g.seal&&!g.withdrawSeal));
+      typeof g.preferred==="boolean"&&
+      (g.withdrawn===null?digest(g.seal)&&digest(g.withdrawSeal)&&digest(g.choiceSeal):
+        count(g.withdrawn)&&g.withdrawn>0&&!g.seal&&!g.withdrawSeal&&!g.preferred&&!g.choiceSeal));
   }
   const m=r.meter;
   if(detail||r.state==="running")check(m);
@@ -98,12 +100,16 @@ export async function validated(value:unknown,key?:string):Promise<GoalPage>{
   check(v?.version===1&&v.liveDispatch===false&&v.actionAllowed===false&&id(v.revision)&&typeof v.enabled==="boolean"&&
     pair(v.models)&&(!v.enabled||v.models.author&&v.models.review&&v.models.author!==v.models.review)&&
     typeof v.more==="boolean"&&Array.isArray(v.rows)&&v.rows.length<=20&&new Set(v.rows.map(r=>r.id)).size===v.rows.length);
+  if(v.preferences!==undefined)check(v.preferences&&typeof v.preferences==="object"&&!Array.isArray(v.preferences)&&
+    Object.entries(v.preferences).every(([kind,source])=>Object.hasOwn(assignments,kind)&&id(source)));
   for(const r of v.rows)await validate(r,false);
   if(key!==undefined){
     check(v.item&&v.item.id===key);
     await validate(v.item,true);
     const same=v.rows.find(r=>r.id===key);
-    if(same)check(same.text===v.item.text&&same.kind===v.item.kind&&same.at===v.item.at&&same.state===v.item.state&&same.accepted===v.item.accepted);
+    if(same)check(same.text===v.item.text&&same.kind===v.item.kind&&same.at===v.item.at&&same.state===v.item.state&&
+      same.accepted===v.item.accepted&&same.origin===v.item.origin&&same.team?.author.id===v.item.team?.author.id&&
+      same.team?.review.id===v.item.team?.review.id&&same.models.author===v.item.models.author&&same.models.review===v.item.models.review);
   }else check(!v.item);
   return v;
 }
