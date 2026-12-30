@@ -57,3 +57,6 @@ const reordered=scanOrder([earlier,orphan,c]);
 check(reordered[0]===orphan && reordered[1]===earlier && reordered[2]===c);
 check(!mayDispatch(reordered,earlier));
 check(mayDispatch([{...transition(orphan,"failed",31000),stamp:"unsure"},earlier,c],earlier));
+const front={...adjusted([held,b,c],c,"first"),stamp:"front"};
+check(front.position!<held.position! && front.position!<b.position!);
+check([earlier,b,front].sort(byPosition)[0]===front);

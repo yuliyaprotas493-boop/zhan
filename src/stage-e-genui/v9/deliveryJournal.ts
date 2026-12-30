@@ -64,8 +64,11 @@ export function adjusted(rows:Ticket[],target:Ticket,action:QueueAction,now=Date
   if (action==="pause") return {...base,due:Number.MAX_SAFE_INTEGER,resumeAt:due};
   if (action==="resume") return {...base,due:resumeAt!};
   const head=rows.find(waiting);
-  if (action!=="first" || !head || head===found || !Number.isSafeInteger(rank(head)-1)) throw new Changed();
-  return {...base,position:rank(head)-1};
+  // A held item keeps its position on resume. A promotion must sort ahead of
+  // held items as well, never tie them and fall back to a random request ID.
+  const first=rows.find(t=>t.phase==="queued");
+  if (action!=="first" || !first || !head || head===found || !Number.isSafeInteger(rank(first)-1)) throw new Changed();
+  return {...base,position:rank(first)-1};
 }
 
 // Compare all slots inside the write transaction, just as for a send lease.

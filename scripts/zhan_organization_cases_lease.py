@@ -22,8 +22,7 @@ def leaseorder(ui):
 
         def stall(route):
             if route.request.method == "POST":
-                # Keep this real POST pending until the tab closes. The server
-                # must not receive it or provide any answer to the sending tab.
+                # Keep the real POST pending until the sender has unloaded.
                 held.append(route)
             else:
                 route.fallback()
@@ -56,6 +55,10 @@ def leaseorder(ui):
             while not held and monotonic() < deadline:
                 other.wait_for_timeout(20)
             assert len(held) == len(attempts) == 1 and attempts[0][0] == interrupted
+            # Closing a page with an unresolved interception can let Chromium
+            # forward it. Unload first, then drop it before removing the tab.
+            other.goto("about:blank", wait_until="commit")
+            held[0].abort()
             other.close()
             ui.p.bring_to_front()
             ui.p.goto(app, wait_until="commit")
