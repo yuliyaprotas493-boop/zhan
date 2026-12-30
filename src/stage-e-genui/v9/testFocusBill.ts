@@ -28,6 +28,19 @@ async function rejects(data:File, text="",signal?:AbortSignal) {
   throw Error("异常文件被当成账单");
 }
 
+const officialColumns=[...Object.keys(base),"x_ZhanSource","x_ZhanPage","x_ZhanBucket","x_ZhanRow"];
+const tool={ProviderName:"Anthropic",InvoiceIssuerName:"Anthropic",BillingAccountId:"account-"+"a".repeat(24),
+  SubAccountId:"workspace-"+"1".repeat(24),ChargeClass:"",BilledCost:"1.2378912",
+  x_ZhanSource:"anthropic-organization-costs/v1",x_ZhanPage:"1",x_ZhanBucket:"1",x_ZhanRow:"1"};
+const one=await readFocus(file(sample([tool],officialColumns)));
+check(one.costProvider==="Anthropic"&&one.costs&&money("USD",one.groups[0].amount)==="USD 1.2378912","成本来源或换算异常");
+const oldTool={...tool,ProviderName:"OpenAI",InvoiceIssuerName:"OpenAI",SubAccountId:"project-"+"1".repeat(24),
+  x_ZhanSource:"openai-organization-costs/v1"};
+check((await readFocus(file(sample([oldTool],officialColumns)))).costProvider==="OpenAI","旧版工具成本无法核对");
+for (const bad of [oldTool,{SubAccountId:oldTool.SubAccountId},{BillingCurrency:"CNY"},{InvoiceIssuerName:"OpenAI"},
+  {x_ZhanRow:"1"},{x_ZhanPage:"0"},{BillingAccountId:"account-"+"b".repeat(24)},{BillingPeriodEnd:"2025-01-01T00:00:00Z"},
+  {ChargePeriodEnd:"2027-01-01T00:00:00Z"},{x_ZhanSource:"openai-organization-costs/v1"}])
+  await rejects(file(sample([tool,{...tool,x_ZhanRow:"2",...bad}],officialColumns)),"来源");
 const next={BillingPeriodStart:base.BillingPeriodEnd,BillingPeriodEnd:"2024-11-01T00:00:00Z"};
 const bill=await readFocus(file(sample([{}, {BilledCost:"-2E-1",ChargeClass:"Correction",ChargeCategory:"Adjustment"},
   {BilledCost:"0",ChargeCategory:"Credit"},{BilledCost:"9007199254740993.18",BillingCurrency:"CNY"},

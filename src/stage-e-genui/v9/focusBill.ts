@@ -11,7 +11,7 @@ export class BillError extends Error {}
 const categories = {Usage:"用量", Purchase:"购买", Tax:"税费", Credit:"抵扣", Adjustment:"调整"};
 type Line = {line:number; amount:bigint; type:string; correction:boolean; start:string; end:string};
 export type BillGroup = {canGroup?:boolean;issuer?:number;source:string; period:string; currency:string; amount:bigint; rows:Line[]};
-export type FocusBill = {groups:BillGroup[]; count:number; identical:number; sha256:string; costs:boolean};
+export type FocusBill = {groups:BillGroup[]; count:number; identical:number; sha256:string; costs:boolean; costProvider?:string};
 
 export async function fingerprint(bytes:ArrayBuffer) {
   return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),v=>v.toString(16).padStart(2,"0")).join("");
@@ -130,7 +130,7 @@ function ordinal(index:Map<string,number>,key:string) {
 }
 const required=["BilledCost","BillingCurrency","BillingAccountId","BillingPeriodStart","BillingPeriodEnd",
   "ChargePeriodStart","ChargePeriodEnd","ChargeCategory","ChargeClass","ProviderName","InvoiceIssuerName"];
-const providers=new Set(["AWS","Microsoft","Oracle","Google","Google Cloud","Alibaba Cloud","IBM","Tencent Cloud","OpenAI"]);
+const providers=new Set(["AWS","Microsoft","Oracle","Google","Google Cloud","Alibaba Cloud","IBM","Tencent Cloud","OpenAI","Anthropic"]);
 const mixed=/estimat|actualpaid|actualcost|costusd|costsource|paidamount|password|secret|apikey|accesskey|bearer|accesstoken|credential/i;
 
 export async function readFocus(file:File,signal?:AbortSignal):Promise<FocusBill> {
@@ -152,6 +152,9 @@ export async function readFocus(file:File,signal?:AbortSignal):Promise<FocusBill
     throw new BillError("账单包含估算、实付或凭据字段，请另选原始 FOCUS 导出。");
   const indexes=new Map(header.map((k,i)=>[k,i]));
   const costs=indexes.has("x_ZhanSource");
+  let costProvider:string|undefined;
+  const costLines=new Set<string>();
+  let costAccount:string|undefined;
   const groups=new Map<string,BillGroup>(), providersSeen=new Map<string,number>();
   const accounts=new Map<string,number>(), children=new Map<string,number>(), issuers=new Map<string,number>();
   const seen=new Set<string>();
@@ -179,10 +182,25 @@ export async function readFocus(file:File,signal?:AbortSignal):Promise<FocusBill
     if (from>=to || start>=end) fail(line,"的账期或计费区间无效");
     const billed=amount(get("BilledCost"),line);
     const provider=identifier("ProviderName");
-    if (costs && (get("x_ZhanSource")!=="openai-organization-costs/v1" || provider!=="OpenAI"))
-      fail(line,"的成本来源标记无法核对");
-    const account=JSON.stringify([provider,identifier("BillingAccountId")]);
+    const billingId=identifier("BillingAccountId");
+    const account=JSON.stringify([provider,billingId]);
     const sub=identifier("SubAccountId",true);
+    if (costs) {
+      const anthropic=provider==="Anthropic";
+      const expected=anthropic?"anthropic-organization-costs/v1":"openai-organization-costs/v1";
+      const keys=["x_ZhanPage","x_ZhanBucket","x_ZhanRow"].map(get);
+      const scope=JSON.stringify([account,from,to]);
+      if (costAccount!==undefined && scope!==costAccount || !anthropic && provider!=="OpenAI" ||
+          get("x_ZhanSource")!==expected || identifier("InvoiceIssuerName")!==provider ||
+          !/^account-[0-9a-f]{24}$/.test(billingId) ||
+          sub && !(anthropic?/^workspace-[0-9a-f]{24}$/:/^project-[0-9a-f]{24}$/).test(sub) ||
+          anthropic && currency!=="USD" || from>start || end>to || category!=="Usage" || get("ChargeClass") ||
+          keys.some(v=>!/^[1-9]\d{0,5}$/.test(v)) || costLines.has(keys.join(":")))
+        fail(line,"的成本来源、原行或查询区间无法核对");
+      costAccount=scope;
+      costProvider=provider;
+      costLines.add(keys.join(":"));
+    }
     // A shared account is not an identity. Without a subaccount, attribute only the one selected row.
     const issuer=ordinal(issuers,identifier("InvoiceIssuerName"));
     const key=JSON.stringify([account,sub || line,issuer,identifier("InvoiceId",true),currency,from,to]);
@@ -202,7 +220,7 @@ export async function readFocus(file:File,signal?:AbortSignal):Promise<FocusBill
                      correction:get("ChargeClass")==="Correction"});
   }
   if (!count) throw new BillError("这份账单没有明细。");
-  return {groups:Array.from(groups.values()),count,identical,costs,sha256:await fingerprint(bytes)};
+  return {groups:Array.from(groups.values()),count,identical,costs,costProvider,sha256:await fingerprint(bytes)};
 }
 
 // The source label contains local ordinals for the provider, account and subaccount.
