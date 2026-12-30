@@ -70,7 +70,8 @@ def _validate(body):
             check(body["assignedTo"]==methods.responsible(_KINDS[body["kind"]][0]),_STALE)
         if "method" in body:
             source=body["method"]
-            check(isinstance(source,dict) and set(source)=={"source","seal"} and identifier(source["source"])
+            check(isinstance(source,dict) and set(source)-{"via"}=={"source","seal"} and
+                  source.get("via","manual") in ("default","manual") and identifier(source["source"])
                   and orca_evidence._digest(source["seal"]) and source["source"]!=body["requestId"])
         text=body["text"]
         check(isinstance(text,str) and 1<=len(text)<=1200 and text.strip() and
@@ -123,6 +124,7 @@ def _meter(folder,*,pin=None):
     counts=Counter()
     by_role={role:dict(calls=0,measured=0,prompt=0,completion=0) for role in ("author","review")}
     measured=0
+    timed_out=False
     phase="checking"
     for raw in data.splitlines(keepends=True):
         if not raw.endswith(b"\n"):
@@ -139,6 +141,7 @@ def _meter(folder,*,pin=None):
             check(started.get(key)==(role,entry["engine"],entry["request"]) and key not in ended,_FAILURE)
             ended.add(key)
             if entry["state"]=="stopped":
+                timed_out|=entry.get("reason")=="TIMEOUT"
                 if "counts" not in entry:
                     continue
             else:
@@ -152,7 +155,7 @@ def _meter(folder,*,pin=None):
                 counts[name]+=n
                 by_role[role][name]+=n
     return dict(calls=len(started),completed=len(completed),measured=measured,prompt=counts["prompt"],
-                completion=counts["completion"],phase=phase,roles=by_role)
+                completion=counts["completion"],phase=phase,roles=by_role,**({"timeout":True} if timed_out else {}))
 
 
 def _proof(folder, record, receipt):
@@ -434,7 +437,7 @@ class Orders:
         if accepted:
             proof["ownerVerified"]=True
 
-    def _verified_method(self,book,record,revision,proof=None):
+    def _verified_method(self,book,record,revision,proof=None,*,strict=True):
         check(record["state"]=="accepted",_STALE)
         if proof is None:
             proof=_proof(self.folder(record["id"]),record,record["receipt"])
@@ -443,7 +446,12 @@ class Orders:
             check(_get(db,record["id"])==record,_STALE)
             guide=methods.method(record,proof,db,revision)
             if guide and guide.get("preferred"):
-                learning.verify_default(db,book,record,proof,guide)
+                try:
+                    learning.verify_default(db,book,record,proof,guide)
+                except (Conflict,ValueError,TypeError,KeyError,RecursionError):
+                    if strict:
+                        raise Conflict(_STALE) from None
+                    guide["proposalUnverified"]=True
             return guide
 
     def _proposal(self,book,record,proof,method,revision,request):
@@ -492,7 +500,7 @@ class Orders:
         revision=self.session
         with book._db() as db:
             record=_get(db,key)
-        guide=self._verified_method(book,record,revision)
+        guide=self._verified_method(book,record,revision,strict=body["op"]!="clear")
         check(guide and not guide["withdrawn"] and guide["choiceSeal"]==body["seal"],_STALE)
         if body["op"]=="prefer":
             seat=_KINDS[guide["kind"]][0]
@@ -532,7 +540,10 @@ class Orders:
             with book._db() as db:
                 prior=_get(db,source)
                 prior_choice=methods.selection(db,body["kind"])
-            guide=self._verified_method(book,prior,body["revision"])
+            if chosen.get("via")=="default":
+                check(prior_choice[1]==source,_STALE)
+            prior_proof=_proof(self.folder(source),prior,prior["receipt"])
+            guide=self._verified_method(book,prior,body["revision"],prior_proof)
             check(guide and guide.get("seal")==chosen["seal"] and guide["author"]==team["author"]["id"]
                   and guide["kind"]==body["kind"] and not guide["withdrawn"],_STALE)
         at=now()
@@ -553,6 +564,8 @@ class Orders:
                     check(_get(db,source)==prior and methods.selection(db,body["kind"])==prior_choice,_STALE)
                 check(methods.participants(self.service,seat)==team,_STALE)
                 methods.save(db,key,team,source)
+                if source:
+                    learning.bind_use(db,book,key,binding,prior,guide,prior_proof,chosen.get("via","manual"),at)
                 folder=self.base/key
                 check(not os.path.lexists(folder),_STALE)
                 folder.mkdir(mode=0o700)
@@ -669,6 +682,13 @@ class Orders:
                         rows.append(self._summary(_get(db,ident)))
                 result=dict(version=1,liveDispatch=False,actionAllowed=False,enabled=self.available,
                             revision=self.session,models=self._models(),rows=rows[:20],more=len(rows)>20)
+                if member:
+                    try:
+                        profile=learning.profile(db,member)
+                        if profile and profile["entries"]:
+                            result["memory"]=profile
+                    except (Conflict,KeyError,ValueError,TypeError):
+                        result["memoryUnavailable"]=True
                 if (body is None or body["op"]=="resetDefault") and methods.exists(db):
                     current={kind:v for kind in _KINDS if (v:=methods.selection(db,kind))[1] is not None}
                     result["preferences"]={kind:v[1] for kind,v in current.items()}
@@ -689,11 +709,12 @@ class Orders:
             # A previous browser response (or a copied export) cannot prove acceptance.
             if key and record["state"]=="accepted":
                 proof=result["item"]["proof"]
-                method=self._verified_method(book,record,result["revision"],proof)
+                method=self._verified_method(book,record,result["revision"],proof,strict=False)
                 if method:
                     if not method["withdrawn"]:
                         method["withdrawSeal"]=self._seal(record,"withdraw")
                         try:
+                            check(not method.get("proposalUnverified"),_STALE)
                             admission=learning.permission(self,book,record,method,body)
                             self._proposal(book,record,proof,method,result["revision"],body)
                             learning.describe(self,book,record,proof,method,result["revision"],admission)
@@ -709,7 +730,7 @@ class Orders:
             if body and body["op"]=="propose":
                 check(record["state"]=="accepted" and method and method.get("proposalId"),_STALE)
             if body and body["op"]=="candidate":
-                check(record["state"]=="accepted",_STALE)
+                check(record["state"]=="accepted" and method and not method.get("proposalUnverified"),_STALE)
                 result["candidate"]=methods.candidate(record,proof,method,body["seal"])
             check(self.service.check() is book and self.session==result["revision"],_STALE)
             return result

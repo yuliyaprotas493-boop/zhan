@@ -687,7 +687,7 @@ def transport_candidates(bindings, index, effort, native_only=False, review=Fals
 def _send(client, external, session, prompt, prompt_blocks, attempt):
     started = time.monotonic()
     if external:
-        reply = client.send(prompt, 180)
+        reply = client.send(prompt, 250 if getattr(client,"local_cpu",False) is True else 180)
         attempt["modelVerified"] = client.model_confirmed
         if getattr(client, "failure", None):
             attempt["reason"] = client.failure

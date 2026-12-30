@@ -71,7 +71,7 @@ def _measured_balance(text):
     spent=None
     balance=False
     for raw in text.splitlines():
-        line=raw.strip().translate(_NORMAL)
+        line=re.sub(r"^[-*•]\s+","",raw.strip()).translate(_NORMAL)
         if len(line)>220 or not (claim:=_CLAIM.fullmatch(line)) or not claim[3]:
             continue
         parts=_PART.findall(claim[1])
@@ -100,7 +100,13 @@ def pattern(kind,text):
     if kind=="budget" and _measured_balance(text):
         return "先列支出算式，再用预算减去总支出，分行写清结果和金额单位。"
     if kind in ("plan","risk_report"):
-        steps=re.findall(r"(?m)^\s*(?:[-*•]|[0-9一二三四五六七八九十]+[.、)]).{3,}",text)
+        steps=set()
+        for line in text.splitlines():
+            item=re.match(r"^\s*(?:[-*•]|[0-9一二三四五六七八九十]+(?:[.．](?!\d)|[、)）]))\s*(.*)$",line)
+            if item:
+                words="".join(c for c in item[1] if c.isalpha())
+                if len(words)>=3:
+                    steps.add(words)
         if len(steps)>=2:
             return "把不同风险逐条列出，方便逐项核对。" if kind=="risk_report" else "将行动按先后分条列出，便于逐项检查。"
     if kind=="document" and len([s for s in re.split(r"\n\s*\n",text) if len(s.strip())>=4])>=2:

@@ -13,7 +13,7 @@ export function suggestKind(text:string):Kind {
 }
 type ModelPair={author:string|null;review:string|null};
 type Share={calls:number;measured:number;prompt:number;completion:number};
-type Meter={roles?:{author:Share;review:Share};calls:number;completed:number;measured:number;prompt:number;completion:number;phase:"checking"|"author"|"review"|"repair"};
+type Meter={timeout?:true;roles?:{author:Share;review:Share};calls:number;completed:number;measured:number;prompt:number;completion:number;phase:"checking"|"author"|"review"|"repair"};
 type Verdict={decision:"approve"|"conditional"|"reject";method:string;reviewer:string;revision:number;evidenceDigest:string;outputDigest:string;reason?:string};
 type Proof={snapshot:string;expired:boolean;text?:string;ownerVerified?:boolean;step:{revision:number;action:Kind;seat:string;state:string;repairs:number;outputDigest?:string;review?:Verdict;returns?:Verdict[]}};
 type Assigned={id:string;name:string};
@@ -21,7 +21,7 @@ export type MethodReview={
   state:"running"|"interrupted"|"applied"|"rejected";role:"xingbu"|"menxia";reviewer:string;model:string;
   started:number;maxCalls:1;sameFamily:true;source:string;proposal:string;serial:number;ended?:number;
   prompt?:number;completion?:number;reason?:string;quote?:string;evidence?:string;memory?:string;adopted?:boolean;
-  assessments?:Array<{state:string;matched?:boolean;source?:string}>;
+  assessments?:Array<{state:string;via?:"manual"|"default";matched?:boolean;source?:string}>;
 };
 export type PrivateMethod={learning?:MethodReview;learnSeal?:string;learnRole?:"xingbu"|"menxia";learnModel?:string;source:string;author:string;kind:Kind;text:string;withdrawn:number|null;selected:number;accepted:number;formal:false;preferred:boolean;choiceSeal?:string;seal?:string;withdrawSeal?:string;proposalId?:string;proposalSeal?:string;proposalUnverified?:boolean};
 export type LocalOrder={
@@ -30,7 +30,7 @@ export type LocalOrder={
   accepted:number|null;models:ModelPair;seal?:string;maxCalls:number;meter?:Meter;proof?:Proof;decision?:string|null;repairs?:number;
 };
 export type OrderTarget={kind:Kind;member:string;name:string};
-export type GoalPage={assignment?:OrderTarget;preferences?:Partial<Record<Kind,string>>;resetSeals?:Partial<Record<Kind,string>>;revision:string;enabled:boolean;models:ModelPair;rows:LocalOrder[];more:boolean;item?:LocalOrder};
+export type GoalPage={memory?:{lines:number;records:number;entries:Array<{source:string;references:number}>};memoryUnavailable?:boolean;assignment?:OrderTarget;preferences?:Partial<Record<Kind,string>>;resetSeals?:Partial<Record<Kind,string>>;revision:string;enabled:boolean;models:ModelPair;rows:LocalOrder[];more:boolean;item?:LocalOrder};
 export type GoalReader=(body?:unknown)=>Promise<unknown>;
 
 export function summary(row:LocalOrder){
@@ -88,7 +88,7 @@ async function validate(r:LocalOrder,detail:boolean){
         v.memory.includes(g.text)&&v.memory.includes("learning-candidate:"+g.proposalId)&&
         v.memory.split("\n").length<=201&&typeof v.adopted==="boolean"&&Array.isArray(v.assessments)&&
         v.assessments.length<=5&&v.assessments.every(x=>x&&typeof x.state==="string"&&
-        (x.matched===undefined||(digest(x.source)&&typeof x.matched==="boolean"&&["ready","accepted"].includes(x.state)))));
+        (x.matched===undefined||((x.via==="manual"||x.via==="default")&&digest(x.source)&&typeof x.matched==="boolean"&&["ready","accepted"].includes(x.state)))));
       else check(!v.adopted&&!v.memory&&!v.assessments);
     }
     if(g.proposalSeal!==undefined)check(g.withdrawn===null&&digest(g.proposalSeal));
@@ -137,6 +137,9 @@ export async function validated(value:unknown,key?:string):Promise<GoalPage>{
   if(v.assignment!==undefined)check(v.enabled&&v.assignment&&Object.hasOwn(assignments,v.assignment.kind)&&
     /^mem_[0-9a-f]{24}$/.test(v.assignment.member)&&typeof v.assignment.name==="string"&&
     v.assignment.name.trim()&&v.assignment.name.length<=100);
+  if(v.memory!==undefined)check(v.memory&&count(v.memory.lines)&&v.memory.lines>0&&v.memory.lines<=200&&
+    count(v.memory.records)&&Array.isArray(v.memory.entries)&&v.memory.entries.every(e=>id(e.source)&&count(e.references)&&e.references>0)&&
+    v.memory.entries.reduce((n,e)=>n+e.references,0)===v.memory.records);
   if(v.preferences!==undefined)check(v.preferences&&typeof v.preferences==="object"&&!Array.isArray(v.preferences)&&
     Object.entries(v.preferences).every(([kind,source])=>Object.hasOwn(assignments,kind)&&id(source)));
   if(v.resetSeals!==undefined)check(v.preferences&&v.resetSeals&&typeof v.resetSeals==="object"&&!Array.isArray(v.resetSeals)&&

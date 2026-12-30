@@ -102,7 +102,7 @@ def _apply(base,proposal,docs,assigned,answer):
                 stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,env={"HOME":temp,"LANG":"C.UTF-8"})
             check(result.returncode==0 and json.loads(result.stdout).get("ok") is True,_UNVERIFIED)
             return _read(path)
-        row=run("review","--reviewer",role,"--decision",answer["decision"],"--reason",answer["reason"])
+        row=run("review","--reviewer",role,"--decision",answer["decision"],"--reason="+answer["reason"])
         vote=row["review"]
         check(vote["reviewer_seat"]==role and vote["decision"]==answer["decision"],_UNVERIFIED)
         if answer["decision"]=="reject":
@@ -156,14 +156,23 @@ def _reserve(db,key,request,previous):
 
 
 def pending(db):
-    return _exists(db) and db.execute("SELECT 1 FROM owner_method_reviews WHERE state='running' LIMIT 1").fetchone()
+    # Do not rewrite a damaged reservation, even during recovery. Its owner
+    # cannot reuse it, but it must not disable unrelated records or withdrawal.
+    if not _exists(db):
+        return ()
+    result=[]
+    for key,seq in db.execute("SELECT source,seq FROM owner_method_reviews WHERE state='running'"):
+        try:
+            if _latest(db,key)[0]==seq:
+                result.append((key,seq))
+        except (ValueError,TypeError,KeyError,RecursionError):
+            continue
+    return tuple(result)
 
 
 def recover(db):
-    if pending(db):
-        for key,seq in db.execute("SELECT source,seq FROM owner_method_reviews WHERE state='running'").fetchall():
-            check(_latest(db,key)[0]==seq,_UNVERIFIED)
-            _store(db,key,seq,"interrupted",dict(at=now()))
+    for key,seq in pending(db):
+        _store(db,key,seq,"interrupted",dict(at=now()))
 
 
 def grant(orders,record,method,existing,assigned):
@@ -214,7 +223,8 @@ def _receipt(book,record,proof,method,entry,row):
     prompt=_request(entry[1],proof["text"],team)
     answer=_verdict(data["call"],prompt,proof["text"],team)
     review=data["review"]
-    check(counts==data["call"]["counts"] and review["decision"]==answer["decision"] and
+    check(data["at"]>=request["at"] and request["at"]>=record["accepted"] and
+          counts==data["call"]["counts"] and review["decision"]==answer["decision"] and
           (state=="applied")==(answer["decision"]=="pass") and
           review["reviewer_seat"]==team["role"]==review["reviewer"] and
           review["reason"]==" ".join(answer["reason"].split()) and
@@ -231,24 +241,27 @@ def _receipt(book,record,proof,method,entry,row):
     return summary
 
 
-def _assess(orders,book,source,revision):
+def _assess(orders,book,source,revision,receipt=None):
     """Re-open the five most recent uses. A new vote never stands for an owner acceptance."""
     from .owner_goals import _get,_proof
     with book._db() as db:
-        links=db.execute("""SELECT t.id FROM owner_goal_team t JOIN owner_goal_runs r ON r.id=t.id
-                            WHERE t.source=? ORDER BY r.rowid DESC LIMIT 5""",(source,)).fetchall()
+        if not receipt or not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='owner_method_uses'").fetchone():
+            return []
+        links=db.execute("""SELECT u.target,u.via,u.pin FROM owner_method_uses u
+                            JOIN owner_goal_runs r ON r.id=u.target
+                            WHERE u.source=? AND u.serial=? AND r.state IN ('ready','accepted')
+                            ORDER BY r.rowid DESC LIMIT 5""",(source,receipt["serial"])).fetchall()
     results=[]
-    for (key,) in links:
+    for key,via,pin in links:
         try:
             with book._db() as db:
                 record=_get(db,key)
-            check(record["source"]==source,_STALE)
-            if record["state"] not in ("ready","accepted"):
-                results.append(dict(state=record["state"]))
-                continue
+            check(record["source"]==source and record["state"] in ("ready","accepted") and
+                  record["at"]>=receipt["ended"] and pin==digest([book.binding,key,record["request"],source,
+                  receipt["evidence"],receipt["serial"],via,record["at"]]),_STALE)
             proof=_proof(orders.folder(key),record,record["receipt"])
             orders._verify_owner(book,record,revision,proof)
-            results.append(dict(state=record["state"],source=proof["snapshot"],
+            results.append(dict(state=record["state"],via=via,source=proof["snapshot"],
                                 matched=methods.check_format(record["contract"]["steps"][0],proof["text"])))
         except Exception:
             results.append(dict(state="unverified"))
@@ -280,7 +293,7 @@ def describe(orders,book,record,proof,method,revision,admission):
     if row:
         result=_receipt(book,record,proof,method,entry,row)
         if result["state"]=="applied":
-            result["assessments"]=_assess(orders,book,key,revision)
+            result["assessments"]=_assess(orders,book,key,revision,result)
         method["learning"]=result
 
 
@@ -348,6 +361,9 @@ def _work(orders,book,record,proof,method,revision,entry,request,seq,lease):
                     if adopt:
                         methods.choose(db,fresh,"prefer",fresh["choiceSeal"],data["at"],evidence=receipt["evidence"])
                     _store(db,key,seq,state,data)
+                    if state=="applied":
+                        # Roll back the memory, choice and outcome together on overflow.
+                        profile(db,method["author"])
     except Exception as exc:
         import logging
         logging.getLogger(__name__).warning("Local review pending verification: %s",type(exc).__name__)
@@ -383,3 +399,53 @@ def verify_default(db,book,record,proof,guide):
     methods.registered_id(entry,docs,record["accepted"])
     summary=_receipt(book,record,proof,guide,entry,row)
     check(summary["evidence"]==certificate,_UNVERIFIED)
+
+
+def profile(db,member):
+    """One active block per distinct format and scope; the ledger keeps every original.
+
+    An endorsement of the same format adds evidence to its history, not another
+    copy to the member's active memory. Never reactivate a withdrawn source.
+    """
+    if not _exists(db) or not methods._has_registry(db) or not methods.exists(db):
+        return None
+    rows=db.execute("""SELECT max(v.seq),v.source,count(*)
+        FROM owner_method_reviews v JOIN owner_goal_team t ON t.id=v.source
+        JOIN owner_candidates c ON c.source=v.source
+        WHERE v.state='applied' AND t.withdrawn IS NULL AND c.withdrawn IS NULL
+          AND json_extract(CASE WHEN json_valid(t.team) THEN t.team END,'$.author.id')=?
+        GROUP BY json_extract(CASE WHEN json_valid(c.proposal) THEN c.proposal END,'$.lesson'),
+                 json_extract(CASE WHEN json_valid(c.proposal) THEN c.proposal END,'$.scope'),
+                 json_extract(CASE WHEN json_valid(c.proposal) THEN c.proposal END,'$.expiry')
+        ORDER BY max(v.seq) DESC LIMIT 201""",(member,)).fetchall()
+    blocks=[]
+    lines=0
+    for seq,key,references in rows:
+        actual,request,state,data=_latest(db,key)
+        _,proposal,_=methods.registration(db,key)
+        text=data.get("memory","")
+        check(actual==seq and state=="applied" and request["assigned"]["author"]==member and
+              proposal["lesson"] in text and "learning-candidate:"+proposal["id"] in text,_UNVERIFIED)
+        lines+=len(text.splitlines())+int(bool(blocks))
+        blocks.append(dict(source=key,references=references))
+    # One pointer to the immutable review history, even after consolidation.
+    if blocks:
+        lines+=1
+    check(lines<=200,"成员的活跃记忆已满，需先独立核对归档。")
+    return dict(lines=lines,entries=blocks,records=sum(b["references"] for b in blocks))
+
+
+def bind_use(db,book,key,binding,prior,guide,proof,via,at):
+    """Pin a new order to an approval only if that approval already exists."""
+    row=_latest(db,prior["id"])
+    if not row or row[2]!="applied":
+        return
+    entry=methods.registration(db,prior["id"])
+    check(entry and row[3]["at"]<=at and via in ("manual","default"),_STALE)
+    methods.registered_id(entry,methods.draft(prior,proof,guide,guide["seal"]),prior["accepted"])
+    receipt=_receipt(book,prior,proof,guide,entry,row)
+    db.execute("""CREATE TABLE IF NOT EXISTS owner_method_uses(
+        target TEXT PRIMARY KEY,source TEXT NOT NULL,serial INTEGER NOT NULL,via TEXT NOT NULL,pin TEXT NOT NULL)""")
+    db.execute("CREATE INDEX IF NOT EXISTS owner_method_uses_seq ON owner_method_uses(source,serial)")
+    pin=digest([book.binding,key,binding,prior["id"],receipt["evidence"],row[0],via,at])
+    db.execute("INSERT INTO owner_method_uses VALUES(?,?,?,?,?)",(key,prior["id"],row[0],via,pin))

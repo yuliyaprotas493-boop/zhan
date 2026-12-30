@@ -33,7 +33,7 @@ export function Commission({m,ready,setBusy,lock,composing}:Composer){
     const timer=window.setTimeout(()=>{
       void reader.current({op:"read",requestId:source}).then(v=>validated(v,source)).then(v=>{
         const g=v.item?.method;
-        if(!g||!g.preferred||g.withdrawn||g.kind!==kind)throw Error();
+        if(!g||g.proposalUnverified||!g.preferred||g.withdrawn||g.kind!==kind)throw Error();
         if(!stale)setSaved(g);
       }).catch(()=>{if(!stale)setUnavailable(source)});
     },240);
@@ -76,7 +76,7 @@ export function Commission({m,ready,setBusy,lock,composing}:Composer){
       try{
         receipt=await validated(await reader.current({op:"start",requestId,text,kind,revision:page.revision,maxCalls:4,
           ...(m.orderTarget?{assignedTo:m.orderTarget.member}:{}),
-          ...(guide&&guide.kind===kind?{method:{source:guide.source,seal:guide.seal}}:{})}),requestId);
+          ...(guide&&guide.kind===kind?{method:{source:guide.source,seal:guide.seal,via:m.orderMethod?"manual":"default"}}:{})}),requestId);
       }catch(e){
         if(e instanceof ConversationError && e.conflict){
           // A refusal plus an unchanged admission revision rules out a
@@ -261,7 +261,7 @@ function OrderBody({item,busy,decide,m,actor}:{item:LocalOrder;busy:boolean;deci
       : (state==="running"?" · 已登记 ":" · 已用 ")+meter.calls+" / 4 次本机推理")}</p>
     {state==="running"&&<p className="lg-muted">同一任务最多返工一次。可以离开本页，办理期间请保持本机服务运行。</p>}
     {state==="stopped"&&<p>本次授权已停止。已经开始的推理仍计入用量。</p>}
-    {state==="interrupted"&&<p>没有取得可核实的完整结果。原话已保留，系统不会自动重发。</p>}
+    {state==="interrupted"&&<p>{item.meter?.timeout?"本机推理超时。请在本机负载降低后重新交办。":"没有取得可核实的完整结果。"}原话已保留，系统不会自动重发。</p>}
     {state==="checking"&&<p>还不能确定签收是否写入。可核对原账，核对不会再次签收。</p>}
     {state==="blocked"&&<p>未取得同时符合交付条件和授权范围的版本，系统已停止，不会追加推理。</p>}
     {returned.map((v,i)=><div className="lg-return" key={v.revision}>
@@ -301,8 +301,9 @@ function OrderBody({item,busy,decide,m,actor}:{item:LocalOrder;busy:boolean;deci
       {guide.preferred&&<p className="lg-muted">已设为{a.label}的常用写法。下次会先显示给你看，可以临时不用。仍需你交办才能开始。</p>}
       {!guide.withdrawn&&<CandidateExport key={guide.seal} register={()=>decide("propose")} m={m} item={item} busy={busy}/>}
       {!guide.withdrawn&&<div className="lg-actions">
-        {m.org.usage?.alternate&&<button className="org-link" type="button" disabled={busy} onClick={()=>reuse(guide)}>用这个写法再办一件</button>}
-        <button className="org-link" disabled={busy} type="button" onClick={()=>decide(guide.preferred?"clear":"prefer")}>
+        {guide.proposalUnverified&&<p role="alert">经验依据无法核实。仍可查看签收原件、取消常用或撤回写法。</p>}
+        {!guide.proposalUnverified&&m.org.usage?.alternate&&<button className="org-link" type="button" disabled={busy} onClick={()=>reuse(guide)}>用这个写法再办一件</button>}
+        <button className="org-link" disabled={busy||!!guide.proposalUnverified&&!guide.preferred} type="button" onClick={()=>decide(guide.preferred?"clear":"prefer")}>
           {guide.preferred?"取消常用":"设为同类任务的常用写法"}</button>
         <button className="org-link" disabled={busy} type="button" onClick={()=>decide("withdraw")}>撤回这条写法</button>
       </div>}
@@ -356,6 +357,12 @@ export function LocalOrders({m,actor}:{m:MuseV9Model;actor?:string}){
       if(mode==="learn"&&(!v.item?.method?.learning||v.item.proof?.snapshot!==item?.proof?.snapshot))throw Error();
       if(mode==="propose"&&(!v.item?.method?.proposalId||v.item.method.proposalSeal!==seal||
         v.item.method.seal!==item?.method?.seal||v.item.proof?.snapshot!==item?.proof?.snapshot))throw Error();
+      if(actor&&v.item&&!(v.item.team?.author.id===actor||v.item.team?.review.id===actor))throw Error();
+      if(actor&&(mode==="withdraw"||item?.method?.learning?.state==="running"&&v.item?.method?.learning?.state!=="running")){
+        const profile=await validated(await api.current({op:"member",member:actor}));
+        if(ticket!==epoch.current)return;
+        setPage(prev=>prev&&{...prev,memory:profile.memory,memoryUnavailable:profile.memoryUnavailable});
+      }
       if(mode!=="read"||!past)setPage(prev=>prev?{...prev,rows:prev.rows.map(r=>r.id===key?v.rows.find(n=>n.id===key)??r:r)}:v);
       setItem(v.item);
     }catch(e){
@@ -403,6 +410,15 @@ export function LocalOrders({m,actor}:{m:MuseV9Model;actor?:string}){
       <button className="org-link" type="button" disabled={busy} onClick={()=>void load("latest")}>刷新进度</button>
     </div>
     {error&&<p role="alert">{error}</p>}
+    {actor&&page?.memoryUnavailable&&<p role="alert">专业记忆待核对，办理原件仍可查看。</p>}
+    {actor&&page?.memory&&<div>
+      <p className="lg-muted">本机专业记忆 {page.memory.entries.length} 条 · 活跃 {page.memory.lines}/200 行 · {page.memory.records} 份独审记录</p>
+      {page.memory.entries.map((entry,i)=><button key={entry.source} type="button" className="org-link"
+        disabled={busy} onClick={()=>void load("read",entry.source)}>
+        查看{page.memory!.entries.length>1?"第 "+(i+1)+" 条":""}写法和依据{entry.references>1?" · 已合并同类 "+entry.references+" 份":""}</button>)}
+      {item&&!page.rows.some(r=>r.id===item.id)&&
+        <OrderBody m={m} actor={actor} item={item} busy={busy} decide={op=>void load(op,item.id)}/>}
+    </div>}
     {target&&!error&&<button className="org-link lg-start" disabled={busy} type="button" onClick={appoint}>
       请{target.name}办理 · {assignments[target.kind].label}</button>}
     {target&&!page?.rows.length&&<p className="lg-muted">还没有办理记录。写下要求后，由这位成员起草、门下复核。</p>}

@@ -178,13 +178,17 @@ class _Handler(BaseHTTPRequestHandler):
             self.send_error(403)
             return
 
-        # The original client has a 15-second idle timeout and a 180-second
-        # overall deadline. Inference already polls current() every 750 ms.
+        # Only the pinned loopback CPU route gets a 250 s deadline. Keep the
+        # 15 s idle limit and check the original claim at least every 750 ms.
         heartbeat=start
+        timed_out=False
         def current():
-            nonlocal heartbeat
+            nonlocal heartbeat,timed_out
             now=monotonic()
-            if server.halt.is_set() or now-start>=174 or not active():
+            if now-start>=240:
+                timed_out=True
+                return False
+            if server.halt.is_set() or not active():
                 return False
             if now-heartbeat>=5:
                 self.wfile.write(b": local inference\n\n")
@@ -203,7 +207,7 @@ class _Handler(BaseHTTPRequestHandler):
             require(current() and engine==Engine.open(engine.root))
         except Exception as exc:
             reason=exc.reason.name if isinstance(exc,inference.InferenceStopped) else "UNCONFIRMED"
-            server.record(dict(entry,state="stopped",reason=reason))
+            server.record(dict(entry,state="stopped",reason="TIMEOUT" if timed_out else reason))
             self._frame("RUN_ERROR")
             return
         self._emit_once(entry,ids,text)
@@ -246,7 +250,7 @@ def serving(goal,*,enable_local,limit,threads):
         server.limit,server.threads=limit,threads
         server.tokens={role:token_hex(32) for role in goal.engines}
         routes={engine.source:dict(url=f"http://127.0.0.1:{server.server_port}/{role}",
-                reportsModel=True,model=engine.name,funding="free",token=server.tokens[role])
+                reportsModel=True,model=engine.name,funding="free",localCompute=True,token=server.tokens[role])
                 for role,engine in goal.engines.items()}
         path=Path(temporary)/"routes.json"
         with os.fdopen(os.open(path,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600),"w") as f:

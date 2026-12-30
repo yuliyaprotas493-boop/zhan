@@ -85,6 +85,28 @@ class GuardTests(TestCase):
         with self.assertRaises(Conflict):
             study._reserve(self.db,self.key,{"limit":1},None)
 
+    def test_corrupt_row_does_not_block_recovery_and_withdrawal(self):
+        db=self.db
+        seq=study._reserve(db,self.key,{"limit":1},None)
+        other=str(uuid4())
+        study._reserve(db,other,{"limit":1},None)
+        db.execute("UPDATE owner_method_reviews SET checksum='?' WHERE seq=?",(seq,))
+        study.recover(db)
+        self.assertFalse(study.pending(db))
+        self.assertEqual(study._latest(db,other)[2],"interrupted")
+        self.assertEqual(db.execute("SELECT state FROM owner_method_reviews WHERE seq=?",(seq,)).fetchone()[0],
+                         "running")
+        with self.assertRaises(Conflict):
+            study._latest(db,self.key)
+
+    def test_list_markers_do_not_create_evidence_from_rules_and_decimals(self):
+        for body in ("------\n-----","1.20万元\n2.40万元","- 相同做法\n- 相同做法"):
+            for kind in ("plan","risk_report"):
+                self.assertIsNone(methods.pattern(kind,body))
+        self.assertTrue(methods.pattern("plan","1. 清点图书\n2. 按类整理"))
+        for marker in ("","* ","- ","• "):
+            self.assertTrue(methods.pattern("budget",marker+"总支出：4 × 25 = 100 元\n"+marker+"余额：120 - 100 = 20 元"))
+
     def test_old_grant_cannot_retry_or_change_member(self):
         record=self.record()
         assigned=study.assignment(self.service,record)
@@ -119,7 +141,7 @@ class GuardTests(TestCase):
                            cwd=root,check=True,stdout=subprocess.DEVNULL)
             proposal=json.loads((root/"pending"/"candidates.jsonl").read_text())
             assigned=study.assignment(self.service,self.record())
-            verdict=dict(decision="reject",reason="测试原件并未分行。")
+            verdict=dict(decision="reject",reason="-测试原件并未分行。")
             result=study._apply(root,proposal,docs,assigned,verdict)
             self.assertEqual(set(result),{"review"})
             self.assertEqual(result["review"]["decision"],"reject")
@@ -143,3 +165,45 @@ class GuardTests(TestCase):
         self.assertEqual(methods.selection(db,"budget"),(2,None))
         methods.choose(db,method,"prefer",methods.choice_seal(method,(2,None)),3)
         study.verify_default(db,None,record,None,method)
+
+    def test_active_projection_collapses_equal_formats_without_deleting_history(self):
+        """Pure in-memory layout fixtures. No engine, signature, review claim or persistent user data."""
+        db=self.db
+        member=bot_id("hubu")
+        for i in range(31):
+            key=str(uuid4())
+            methods.save(db,key,dict(author=dict(id=member)),None)
+            row=dict(id="test-row-"+str(i),lesson="分行列出示例",scope="示例",expiry="示例已过期")
+            methods.registration(db,key,row,{})
+            n=study._reserve(db,key,dict(assigned=dict(author=member)),None)
+            memory="分行列出示例\n"*6+"learning-candidate:"+row["id"]
+            study._store(db,key,n,"applied",dict(memory=memory))
+        view=study.profile(db,member)
+        self.assertEqual(view,dict(lines=8,entries=[dict(source=key,references=31)],records=31))
+        self.assertEqual(study.profile(db,bot_id("xingbu"))["entries"],[])
+        methods.withdraw(db,key,1)
+        self.assertEqual(study.profile(db,member)["records"],30)
+        self.assertEqual(db.execute("SELECT count(*) FROM owner_method_reviews").fetchone()[0],31)
+        for i in range(28):
+            key=str(uuid4())
+            methods.save(db,key,dict(author=dict(id=member)),None)
+            row=dict(id="other-"+str(i),lesson="不同示例"+str(i),scope="示例",expiry="示例已过期")
+            methods.registration(db,key,row,{})
+            n=study._reserve(db,key,dict(assigned=dict(author=member)),None)
+            study._store(db,key,n,"applied",dict(memory=(row["lesson"]+"\n")*6+"learning-candidate:"+row["id"]))
+        with self.assertRaisesRegex(Conflict,"活跃记忆已满"):
+            study.profile(db,member)
+
+    def test_earlier_uses_and_incomplete_jobs_are_never_post_review_results(self):
+        from contextlib import nullcontext
+        db=self.db
+        book=SimpleNamespace(_db=lambda:nullcontext(db))
+        goals._setup(db)
+        methods.save(db,"old",{},self.key)
+        self.assertEqual(study._assess(None,book,self.key,"fixture",{"serial":5}),[])
+        db.execute("CREATE TABLE owner_method_uses(target TEXT PRIMARY KEY, source TEXT, serial INTEGER, via TEXT, pin TEXT)")
+        for state,seq in (("running",5),("stopped",5),("interrupted",5),("ready",4),("accepted",4)):
+            key=str(uuid4())
+            db.execute("INSERT INTO owner_goal_runs VALUES(?, 'test', 1, '{}', '{}', ?, NULL, NULL)",(key,state))
+            db.execute("INSERT INTO owner_method_uses VALUES(?,?,?,'manual','unused')",(key,self.key,seq))
+        self.assertEqual(study._assess(None,book,self.key,"fixture",{"serial":5}),[])

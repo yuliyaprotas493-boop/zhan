@@ -25,8 +25,8 @@ export function MethodReview({guide,busy,learn}:{guide:PrivateMethod;busy:boolea
         v.state==="rejected"?"退回了这条写法，未记入成员档案。":"独审通过，已记入原成员的本机专业记忆。"}</p>
       {v.reason&&<p>{v.reason}</p>}
       {v.state==="applied"&&<p className="lg-muted">{assessments.length?
-        "最近 "+assessments.length+" 次沿用中，"+checked.length+" 份可核对，"+matched.length+
-        " 份格式相符，其中 "+matched.filter(r=>r.state==="accepted").length+" 份已签收。格式相符只说明采用了写法。":
+        "独审后最近 "+assessments.length+" 份交付中，"+checked.length+" 份可核对，"+matched.length+
+        " 份格式相符，其中 "+matched.filter(r=>r.state==="accepted").length+" 份已签收。按常用写法带入 "+checked.filter(r=>r.via==="default").length+" 份，手选 "+checked.filter(r=>r.via==="manual").length+" 份。格式相符只说明采用了写法。":
         "下次沿用后，这里会按原件核对格式和签收结果。"}</p>}
       <details className="lg-proof">
         <summary>查看经验独审依据</summary>

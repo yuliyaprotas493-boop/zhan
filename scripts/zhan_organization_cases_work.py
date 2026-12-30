@@ -435,11 +435,13 @@ def ownerlearn(ui,*,independent=False):
         expect(area).to_contain_text("你已选用 1 次，其中 0 件已签收",timeout=30000)
         if independent:
             report=observed[-1]["method"]["learning"]
-            assert report["assessments"]==[dict(state="ready",source=active["proof"]["snapshot"],matched=True)]
+            assert report["assessments"]==[dict(state="ready",source=active["proof"]["snapshot"],matched=True,via="default")]
             expect(area).to_contain_text("1 份格式相符，其中 0 份已签收")
             area.locator("[data-method-review]").scroll_into_view_if_needed()
             ui.shot("effect")
             ui.row["recheckedUse"]=report["assessments"]
+            (ui.home/"method-recheck.json").write_text(json.dumps(
+                dict(uses=report["assessments"],evidence=report["evidence"])))
             return
         ui.tap("撤回这条写法",area)
         expect(area).to_contain_text("已撤回的个人写法",timeout=30000)
@@ -462,9 +464,11 @@ def ownerlearn(ui,*,independent=False):
             area=ui.aside.get_by_role("region",name="成员办理",exact=True)
             expect(area.locator(".lg-row")).to_have_count(2,timeout=30000)
             area.locator(".lg-row").filter(has_text="已签收").click()
+            expect(area).to_contain_text("本机专业记忆 1 条",timeout=30000)
             expect(area).to_contain_text("刑部独审通过",timeout=30000)
             proof=observed[-1]["method"]["learning"]
-            assert proof["assessments"]==[dict(state="ready",matched=True,source=proof["assessments"][0]["source"])]
+            baseline=json.loads((ui.home/"method-recheck.json").read_text())
+            assert proof["assessments"]==baseline["uses"] and proof["evidence"]==baseline["evidence"]
             ui.row.update(verifiedOnMember=True,reviewDigest=proof["evidence"])
             area.locator("[data-method-review]").scroll_into_view_if_needed()
             ui.shot("member-memory")
@@ -472,6 +476,7 @@ def ownerlearn(ui,*,independent=False):
             expect(area).to_contain_text("已撤回的个人写法",timeout=30000)
             assert not ui.btn("用这个写法再办一件").count()
             assert not area.locator("[data-method-review]").count() and not ui.api("dialogue/goals")["preferences"]
+            expect(area).not_to_contain_text("本机专业记忆 1 条")
             ui.row["withdrawn"]=True
             ui.shot("withdrawal-verified")
             return

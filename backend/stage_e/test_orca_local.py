@@ -108,6 +108,23 @@ class LocalGoal(TestCase):
         self.write(dict(self.doc,expiresAt=1))
         self.assertFalse(trial.current())
 
+    def test_only_pinned_local_cpu_has_longer_total_timeout(self):
+        import ag_ui,model_resources
+        source=dict(id="test",funding="free",quotaPool="local-cpu",adapter="ag-ui",models={"one":{}})
+        route=dict(url="http://127.0.0.1:1/author",model="one",reportsModel=True,localCompute=True,funding="free")
+        for edits,host,expected in (({},route,250),({"quotaPool":"cloud"},route,180),
+                ({},dict(route,localCompute=False),180),({},dict(route,reportsModel=False),180),
+                ({},dict(route,url="https://outside.invalid/test"),180),
+                ({"funding":"metered"},dict(route,funding="metered"),180)):
+            with patch.object(ag_ui,"host_route",return_value=host):
+                client=ag_ui.Client(dict(source,**edits))
+            self.assertEqual(client.conn.timeout,15)
+            with patch.object(client,"send",side_effect=TimeoutError) as send:
+                with self.assertRaises(TimeoutError):
+                    model_resources._send(client,True,None,"unissued",[],{})
+                send.assert_called_once_with("unissued",expected)
+            client.conn.close()
+
     def test_ag_ui_payload_is_one_original_text_prompt_only(self):
         message=dict(id=str(uuid4()),role="user",content="说明")
         body=dict(threadId=str(uuid4()),runId=str(uuid4()),state={},tools=[],context=[],

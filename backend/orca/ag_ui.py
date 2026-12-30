@@ -145,6 +145,11 @@ class Client:
             transport = http.client.HTTPConnection
         else:
             raise ValueError("HTTPS required")
+        # A bounded, single-machine inference route can have a cold CPU model.
+        # Its idle watchdog and cancellation remain the same as any other route.
+        self.local_cpu = (url.scheme=="http" and url.hostname=="127.0.0.1" and
+                          source.get("quotaPool")=="local-cpu" and source.get("funding")=="free" and
+                          route.get("localCompute") is True and self.reports_model)
         self.conn = transport(url.hostname, url.port, timeout=15)
         self.path = url.path or "/"
         self.headers = {"Accept":"text/event-stream", "Content-Type":"application/json"}
