@@ -21,9 +21,10 @@ def main():
         sys.exit("请用 python3 -IB scripts/zhan_crewvela_local.py 运行。")
     os.umask(0o077)
     os.environ.clear()
-    os.environ.update(PATH="/usr/bin",HOME="/home/work")
     root=Path(__file__).resolve().parents[1]
     sys.path[:0]=[str(root/"backend"),str(root/"scripts")]
+    from stage_e.acp_local_provider import WORK
+    os.environ.update(PATH="/usr/bin",HOME=WORK)
     from stage_e import crewvela_local as crew
     from stage_e.legacy_source import _document
     from zhan_acp_local import options,_call,_file,_question,_write

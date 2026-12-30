@@ -31,16 +31,13 @@ EXTRA = (
 
 def _execute(args, question, stack):
     from stage_e.crewvela_pair import CHOICES, MEMBER, PIN, assets, codex, require
-    from zhan_acp_local import MOUNTS, _file
+    from zhan_acp_local import MOUNTS, _file, _sandbox_command
     members = CHOICES[args.choice]
     enabled = args.enable_local
     require(args.limit == len(members)*enabled and bool(args.tools))
     params = dict(question=question, enabled=enabled, choice=args.choice, limit=args.limit,
                   hostNet=os.stat("/proc/self/ns/net").st_ino)
-    cmd = ["/usr/bin/bwrap", "--die-with-parent", "--unshare-all", "--new-session", "--clearenv",
-           "--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib64", "/lib64",
-           "--tmpfs", "/tmp", "--tmpfs", "/home", "--dir", "/home/work", "--dev", "/dev", "--proc", "/proc",
-           "--chdir", "/home/work", "--setenv", "HOME", "/home/work", "--setenv", "PATH", "/usr/bin"]
+    cmd = _sandbox_command()
     fds = []
     for path, target, size, pin in zip(args.tools, ("/bin/opencode", "/bin/codex", "/runtime.tgz"),
             (215845040, 317412152, 24831642), (PIN, codex.PIN, codex.RUNTIME), strict=True):
@@ -101,8 +98,9 @@ def main():
         sys.exit("请用 python3 -IB scripts/zhan_crewvela_pair.py 运行。")
     os.umask(0o077)
     os.environ.clear()
-    os.environ.update(PATH="/usr/bin", HOME="/home/work")
     sys.path[:0] = [str(REPO/"backend"), str(REPO/"scripts")]
+    from stage_e.acp_local_provider import WORK
+    os.environ.update(PATH="/usr/bin", HOME=WORK)
     from stage_e import crewvela_pair as pair
     from stage_e.legacy_source import _document, _sensitive
     from zhan_acp_local import _file, _question, _write

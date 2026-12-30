@@ -14,6 +14,9 @@ from . import offline_assets as assets, offline_inference as engine
 MODEL=assets.MODEL_NAMES[assets.FINGERPRINT]
 ROUTE="zhan/"+MODEL
 ROOT=Path("/weights")
+# Both launchers mount an empty tmpfs here. Never bind an operator's home.
+HOME_MOUNT="/home"
+WORK=str(Path(HOME_MOUNT)/"work")
 OUTPUT=64
 
 

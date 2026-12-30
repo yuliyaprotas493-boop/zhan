@@ -21,7 +21,7 @@ import tarfile
 from threading import Thread
 from time import monotonic, sleep
 
-from .acp_local_provider import assets, engine, require
+from .acp_local_provider import WORK, assets, engine, require
 
 # npm @openai/codex@0.180.0-linux-x64, Apache-2.0, vendor/*/bin/codex.
 # Official llama.cpp b13721 Ubuntu x64 archive from round22-engine/prepare.py.
@@ -145,7 +145,7 @@ stream_max_retries = 0
 
 
 def _configure(server, sandbox):
-    require(Path.cwd() == Path("/home/work") and os.environ.get("HOME") == "/home/work"
+    require(Path.cwd() == Path(WORK) and os.environ.get("HOME") == WORK
             and [name for _, name in socket.if_nameindex()] == ["lo"])
     with CODEX.open("rb") as stream:
         check_file(stream, 317412152, PIN)
@@ -161,7 +161,7 @@ def _configure(server, sandbox):
     ctx.load_cert_chain("/tmp/pub", "/tmp/pri")
     server.socket = ctx.wrap_socket(server.socket, server_side=True)
     url = f"https://127.0.0.1:{server.server_port}/v1"
-    agent = Path("/home/work/.codex")
+    agent = Path(WORK)/".codex"
     agent.mkdir()
     Path("/tmp/instructions").write_text(SYSTEM)
     (agent/"config.toml").write_text(_config(url))

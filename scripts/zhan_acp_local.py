@@ -25,6 +25,15 @@ MOUNTS=("backend/orca/acp_client.py","backend/orca/acp_pipes.py","backend/orca/a
         "backend/batch2_protocol.py","backend/stage_e/batch2_host.py","docs/batch2/ports.json")
 
 
+def _sandbox_command():
+    """Start each isolated client with the same disposable working directory."""
+    from stage_e.acp_local_provider import HOME_MOUNT,WORK
+    return ["/usr/bin/bwrap","--die-with-parent","--unshare-all","--new-session","--clearenv",
+            "--ro-bind","/usr","/usr","--symlink","usr/lib","/lib","--symlink","usr/lib64","/lib64",
+            "--tmpfs","/tmp","--tmpfs",HOME_MOUNT,"--dir",WORK,"--dev","/dev","--proc","/proc",
+            "--chdir",WORK,"--setenv","HOME",WORK,"--setenv","PATH","/usr/bin"]
+
+
 def options(*,crew=False,description=__doc__):
     parser=argparse.ArgumentParser(description=description,allow_abbrev=False)
     action=parser.add_mutually_exclusive_group(required=True)
@@ -100,10 +109,7 @@ def _call(args,*,crew=False):
     require(root.is_absolute() and root.resolve()==root and root.parent.is_dir()
             and not os.path.lexists(root) and not root.is_relative_to(REPO))
     params=dict(mode=args.mode,hostNet=os.stat("/proc/self/ns/net").st_ino,threads=args.threads,seconds=args.seconds)
-    cmd=["/usr/bin/bwrap","--die-with-parent","--unshare-all","--new-session","--clearenv",
-         "--ro-bind","/usr","/usr","--symlink","usr/lib","/lib","--symlink","usr/lib64","/lib64",
-         "--tmpfs","/tmp","--tmpfs","/home","--dir","/home/work","--dev","/dev","--proc","/proc",
-         "--chdir","/home/work","--setenv","HOME","/home/work","--setenv","PATH","/usr/bin"]
+    cmd=_sandbox_command()
     with ExitStack() as stack:
         if args.question_file:
             require(args.mode!="check")
@@ -179,8 +185,9 @@ def main():
     args=options()
     os.umask(0o077)
     os.environ.clear()
-    os.environ.update(PATH="/usr/bin",HOME="/home/work")
     sys.path.insert(0,str(REPO/"backend"))
+    from stage_e.acp_local_provider import WORK
+    os.environ.update(PATH="/usr/bin",HOME=WORK)
     try:
         if args.mode=="verify":
             print(json.dumps(_inspect(args)))

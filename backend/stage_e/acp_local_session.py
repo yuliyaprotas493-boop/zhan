@@ -10,11 +10,10 @@ from threading import Thread
 from time import monotonic
 
 from orca.acp_client import AcpClient, PROMPT_TEXT
-from .acp_local_provider import MODEL, ROUTE, OUTPUT, ROOT, Provider, assets, checksum, config, require
+from .acp_local_provider import MODEL, ROUTE, OUTPUT, ROOT, Provider, WORK, assets, checksum, config, require
 
 OPEN_CODE=Path("/bin/opencode")
 PIN="aab0a58cd7fc5a1f17495b76c08e79989d331653d8b63156aca2f6e9e36d1173"
-WORK="/home/work"
 AGENT=dict(name="OpenCode",version="1.19.6")
 
 
