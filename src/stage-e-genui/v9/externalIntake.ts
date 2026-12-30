@@ -197,7 +197,7 @@ export function parseIntake(value:unknown) {
 
 // JSON.parse silently overwrites duplicate fields. Count the property separators
 // outside quoted strings against the keys that survived parsing.
-function decode(text:string) {
+export function decode(text:string) {
   let keys=0,quoted=false;
   const value=JSON.parse(text,(_,v)=>{
     if (v && typeof v==="object" && !Array.isArray(v)) keys+=Object.keys(v).length;

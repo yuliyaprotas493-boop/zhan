@@ -3,6 +3,7 @@ import { observeLine, readLine } from "../workbenchEvents";
 import {
   changes, checkEstimate, comparison, elapsed, eventSummary, failureHints, freshnessPath, levels,
   lineNames, lineStates, parseWatch, runningFigures, searchLabels, stateLabels, timeLabel,
+  fiveChecks, fiveFiles, parseFive, projectFive, stageNames, type FiveReport, type Stage,
   type Search, type SnapshotRow, type Watch,
 } from "./sourceWatch.ts";
 import "./styles/source-watch.css";
@@ -183,6 +184,97 @@ function Report({view,show,busy,run}:{view:Watch;show:Props["show"];busy:boolean
   </>;
 }
 
+function downloadFive(report:FiveReport) {
+  const link=document.createElement("a");
+  link.download="freshness-live.json";
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(report)],{type:"application/json"}));
+  try {link.click();}
+  finally {setTimeout(()=>URL.revokeObjectURL(link.href),30000);}
+}
+
+function FiveResults({report:r}:{report:FiveReport}) {
+  const {running:n}=r;
+  return <div role="region" aria-label="本次快照核对">
+    <p>核对于 {timeLabel(Date.parse(r.at))}，以当时为准。生成超过 {r.maxAgeSec} 秒或超前超过 5 秒视为异常。</p>
+    <ol>{r.checks.filter(c=>Object.hasOwn(fiveFiles,c.name)).map(c=>
+      <li key={c.name}><Line title={fiveChecks[c.name]} status={c.ageSec===undefined ? "缺少生成时间" :
+        (c.ageSec<0 ? "超前 "+(-c.ageSec) : "已过 "+c.ageSec)+" 秒 · "+levels[c.level]}/></li>)}</ol>
+    <p>在跑人数　会话 {n.sessions??"未知"} · 动态 {n.feed??"未知"} · 总览 {n.snapshot??"未知"}</p>
+    {r.checks.filter(c=>!Object.hasOwn(fiveFiles,c.name) && c.level!=="ok").map(c=>
+      <p key={c.name}>{fiveChecks[c.name]}{c.name==="writerUnverified" || c.name==="runningUnknown" ? "。" :
+        " · "+levels[c.level]+"。"}{c.name==="runningConsistency" && (c.level==="alarm" ?
+          "同轮人数不一致，请检查采集记录。" : "人数不一致，请用同一轮记录复核。")}
+        {c.name==="mirrorConsistency" && "与原件生成时间相差超过 35 秒。"}
+        {c.name==="sessionsFormat" && "缺少有效的活动或未核实人数。"}
+      </p>)}
+    <button type="button" onClick={()=>downloadFive(r)}>下载检查报告</button>
+    <p>报告只含时间、人数和检查结果。可在「设备与存储」选入 freshness-live.json 查看。</p>
+  </div>;
+}
+
+function FiveInputs({read}:Pick<Props,"read">) {
+  const [files,select]=useState<Partial<Record<Stage,File>>>({});
+  const [result,display]=useState<FiveReport>();
+  const [fault,warn]=useState("");
+  const [pending,wait]=useState(false);
+  const ticket=useRef(0);
+  useEffect(()=>()=>{ticket.current++;},[]);
+  function choose(stage:Stage,input:HTMLInputElement) {
+    ticket.current++;display(undefined);wait(false);
+    const file=input.files?.[0];
+    const ok=file && file.name===fiveFiles[stage][2] && file.size>0 && file.size<=4*1024*1024;
+    warn(file && !ok ? "请按所示名称选择不超过 4 MiB 的非空文件。" : "");
+    select(prev=>({...prev,[stage]:ok?file:undefined}));
+    if (!ok) input.value="";
+  }
+  async function measure() {
+    const request=++ticket.current;
+    wait(true);display(undefined);warn("");
+    try {
+      const samples:Partial<Record<Stage,unknown>>={};
+      for (const stage of stageNames) {
+        const data=await files[stage]!.arrayBuffer();
+        if (request!==ticket.current) return;
+        if (data.byteLength!==files[stage]!.size) throw Error();
+        samples[stage]=projectFive(stage,new TextDecoder("utf-8",{fatal:true}).decode(data));
+      }
+      const reply=parseFive(await read({op:"probe",samples}));
+      if (request===ticket.current) display(reply);
+    } catch {
+      if (request===ticket.current) warn("无法完成核对，请检查个人空间权限并重新选择五份有效的 JSON 快照。");
+    } finally {
+      if (request===ticket.current) wait(false);
+    }
+  }
+  return <>
+    <p>逐份选择本人有权读取的旧版文件，每份最多 4 MiB。浏览器无法核实目录，请区分同名原件和副本。</p>
+    <p>点击后只把生成时间与人数交给本机工作台，不接入目录。收起即清除所选文件和本次结果。</p>
+    {stageNames.map(stage=>{
+      const [title,folder,name]=fiveFiles[stage];
+      return <p key={stage}><label>{title} · {folder} / {name}
+        <input type="file" accept=".json" aria-label={"选择"+title} style={{display:"block",maxWidth:"100%",minHeight:36}}
+          onChange={e=>choose(stage,e.currentTarget)}/>
+      </label></p>;
+    })}
+    {fault && <p role="alert">{fault}</p>}
+    <button type="button" disabled={pending || stageNames.some(k=>!files[k])} onClick={()=>void measure()}>
+      {pending?"核对中…":"开始本次核对"}
+    </button>
+    {result && <FiveResults report={result}/>}
+    <details><summary>也可用随包工具核对目录</summary>
+      <p>本人私有目录可用 python3 -IB tools/zhan_freshness_probe.py --help 查看参数。只读上列五份文件，不扫描进程，不覆盖报告。</p>
+    </details>
+  </>;
+}
+
+function FiveProbe({read}:Pick<Props,"read">) {
+  const [open,expand]=useState(false);
+  return <details onToggle={e=>expand(e.currentTarget.open)}>
+    <summary>核对五份快照</summary>
+    {open && <FiveInputs read={read}/>}
+  </details>;
+}
+
 export function SourceWatch({read,show,revision,initial=false}:Props) {
   const [open,expand] = useState(initial);
   const [view,display] = useState<Watch>();
@@ -238,6 +330,8 @@ export function SourceWatch({read,show,revision,initial=false}:Props) {
       onClick={()=>{expand(!open);display(undefined);fail(false);}}>{title}</button>
     {open && <>
       {view && <Report view={view} show={show} busy={busy} run={body=>request.current?.(body)}/>}
+      {show==="health" && view && (!view.connected || !view.error) &&
+        <FiveProbe key={String(revision)+(view.connected ? view.monitor.scope : "")} read={read}/>}
       {failed && <p role="alert">暂时无法核对，请检查个人空间权限与快照目录。</p>}
       <button type="button" disabled={busy} onClick={()=>request.current?.({op:"refresh"})}>{busy?"正在核对…":"重新核对来源"}</button>
     </>}

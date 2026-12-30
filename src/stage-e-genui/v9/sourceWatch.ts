@@ -1,3 +1,5 @@
+import {decode} from "./externalIntake.ts";
+
 export const stateLabels = {
   current:"时间正常", missing:"未提供", interrupted:"中断", failed:"上游报告失败", invalid:"无法读取",
   future:"时钟待核对", stale:"已过期", unknown:"时效待核对", warning:"请核对",
@@ -25,6 +27,88 @@ export const lineStates = {
   HEALING:"修复中",FATAL:"已停止自动重试",
 };
 export const levels = {ok:"通过", warn:"提醒", alarm:"异常"};
+export const fiveFiles={
+  sessions:["会话原件","工作目录 / orca-trial","sessions-live.json"],
+  feed:["动态","工作目录","u05-space-feed.json"],
+  mirror:["会话副本","数据目录","sessions-live.json"],
+  snapshot:["总览快照","数据目录","console-snapshot.json"],
+  published:["已发布快照","发布目录","console-snapshot.json"],
+} as const;
+export type Stage=keyof typeof fiveFiles;
+export const stageNames=Object.keys(fiveFiles) as Stage[];
+export const fiveChecks={
+  sessions:"会话原件",feed:"动态",mirror:"会话副本",snapshot:"总览快照",published:"已发布快照",
+  sessionsFormat:"会话格式", runningConsistency:"会话和动态人数", snapshotConsistency:"快照人数",
+  mirrorConsistency:"副本同步", runningUnknown:"部分运行人数未提供", writerUnverified:"采集进程数量与身份未核对",
+} as const;
+type ProbeCheck={name:keyof typeof fiveChecks;level:keyof typeof levels;ageSec?:number};
+export type FiveReport={
+  schema:"freshness-probe/v1";scope:"local-five/v1";at:string;level:"warn"|"alarm";maxAgeSec:120;
+  checks:ProbeCheck[];running:Record<"sessions"|"feed"|"snapshot",number|null>;
+};
+
+function fiveRequire(ok:unknown):asserts ok {
+  if (!ok) throw Error("无法核对这五份快照。");
+}
+
+function record(value:unknown):Record<string,unknown> {
+  return value && typeof value==="object" && !Array.isArray(value) ? value as Record<string,unknown> : {};
+}
+
+function generation(value:unknown) {
+  if (typeof value!=="string" || !/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,6})?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.test(value)) return false;
+  const day=value.slice(0,10);
+  return +day.slice(0,4)>0 && Number.isFinite(Date.parse(value)) && new Date(day).toISOString().slice(0,10)===day;
+}
+
+export function projectFive(stage:Stage, text:string) {
+  const raw=decode(text);
+  fiveRequire(raw && typeof raw==="object" && !Array.isArray(raw));
+  const doc=record(raw), sample:Record<string,unknown>={};
+  for (const key of stage==="feed" ? ["updatedAt","generatedAt"] : ["generatedAt"]) {
+    if (generation(doc[key])) {sample[key]=doc[key];break;}
+  }
+  const counters=(group:string,keys:string[])=>{
+    const src=record(doc[group]), nums:Record<string,number>={};
+    for (const key of keys) {
+      const n=src[key];
+      if (typeof n==="number" && count(n)) nums[key]=n;
+    }
+    if (Object.keys(nums).length) sample[group]=nums;
+  };
+  if (stage==="sessions") counters("counts",["running","active","unverified"]);
+  if (stage==="feed") counters("dataStatus",["running"]);
+  if (stage==="snapshot") counters("working",["sessionsRunning"]);
+  return sample;
+}
+
+// Downloads are limited to the same fixed schema as the bundled local tool.
+export function parseFive(raw:unknown):FiveReport {
+  const v=raw as {version:number;actionAllowed:boolean;liveDispatch:boolean;report:FiveReport};
+  const r=v?.report;
+  fiveRequire(v?.version===1 && v.actionAllowed===false && v.liveDispatch===false &&
+    r?.schema==="freshness-probe/v1" && r.scope==="local-five/v1" && r.maxAgeSec===120 &&
+    Object.keys(r).length===7 && generation(r.at) && r.at.endsWith("Z") && r.at.length===20 &&
+    r.running && Object.keys(r.running).length===3 && count(r.running.sessions) &&
+    count(r.running.feed) && count(r.running.snapshot) && Array.isArray(r.checks) &&
+    r.checks.length<=Object.keys(fiveChecks).length);
+  const names=new Set<string>();
+  for (const c of r.checks) {
+    fiveRequire(c && known(fiveChecks,c.name) && known(levels,c.level) && !names.has(c.name));
+    names.add(c.name);
+    const timed=known(fiveFiles,c.name);
+    fiveRequire(c.ageSec===undefined ? Object.keys(c).length===2 && (!timed || c.level==="alarm") :
+      Object.keys(c).length===3 && timed && Number.isFinite(c.ageSec) && Math.abs(c.ageSec)<2**50);
+  }
+  const n=r.running;
+  fiveRequire(stageNames.every(name=>names.has(name)) && names.has("sessionsFormat") &&
+    r.checks.some(c=>c.name==="writerUnverified" && c.level==="warn") &&
+    names.has("runningUnknown")===Object.values(n).includes(null) &&
+    names.has("runningConsistency")===(n.sessions!==null && n.feed!==null) &&
+    names.has("snapshotConsistency")===(n.sessions!==null && n.snapshot!==null && n.sessions!==n.snapshot) &&
+    r.level===(r.checks.some(c=>c.level==="alarm") ? "alarm" : "warn"));
+  return r;
+}
 type State = keyof typeof stateLabels;
 type Reading = {at:number|null;items:number|null;fails:number|null};
 type Previous = Reading & {status:"ok"|"nochange"|"error";at:number};

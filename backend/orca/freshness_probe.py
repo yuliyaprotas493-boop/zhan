@@ -48,6 +48,16 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+if __package__:
+    from . import freshness_core as _core
+else:
+    # Also support direct invocation under python -I and runpy.run_path.
+    sys.path.insert(0, str(HERE))
+    try:
+        import freshness_core as _core
+    finally:
+        sys.path.pop(0)
+parse_ts = _core.parse_ts
 BACKEND = HERE.parent
 DATA = Path(os.environ.get("CONSOLE_DATA_DIR", BACKEND / "data"))
 SPACE_WORK = Path(os.environ.get("CONSOLE_SPACE_WORK",
@@ -84,15 +94,6 @@ def default_paths():
             str(Path.home() / "workspace/ts-spaces/"
                 "u05-gong-cheng-kong-zhi-tai/app.db"))),
     }
-
-
-def parse_ts(v):
-    if not isinstance(v, str) or not v:
-        return None
-    try:
-        return datetime.fromisoformat(v.replace("Z", "+00:00")).timestamp()
-    except ValueError:
-        return None
 
 
 def load(p):
@@ -304,64 +305,7 @@ def _is_user_upload(session):
                for i in range(len(parts) - 1))
 
 
-def probe(paths, writers, now=None, max_age=120):
-    now = time.time() if now is None else now
-    checks = []
-
-    def add(name, level, detail, **kw):
-        checks.append({"name": name, "level": level, "detail": detail, **kw})
-
-    def age_check(name, path, doc, ts_keys, alarm_age):
-        """返回 (生成时间 epoch 或 None)。"""
-        if doc is None:
-            add(name, "alarm", f"{path} 读不到")
-            return None
-        ts = None
-        for k in ts_keys:
-            ts = parse_ts(doc.get(k))
-            if ts is not None:
-                break
-        if ts is None:
-            try:
-                ts = Path(path).stat().st_mtime
-                add(name, "warn", "文件里没有生成时间, 只能看 mtime", ageSec=round(now - ts, 1))
-                return ts
-            except OSError:
-                add(name, "alarm", "没有生成时间且文件不存在")
-                return None
-        age = now - ts
-        if age < -5:
-            add(name, "alarm", f"生成时间在未来 {round(-age)} 秒, 时钟/版式有问题",
-                ageSec=round(age, 1))
-        elif age > alarm_age:
-            add(name, "alarm", f"数据已过期 {round(age)} 秒 (上限 {alarm_age} 秒), 供给断了",
-                ageSec=round(age, 1))
-        else:
-            add(name, "ok", f"新鲜, {round(age)} 秒前生成", ageSec=round(age, 1))
-        return ts
-
-    docs = {}
-    for key in ("sessions", "feed", "mirror", "snapshot", "published",
-                "snapshotLoop", "workers", "quota", "dashboard",
-                "seatBindings", "context",
-                "botQuota", "botQuotaPublished"):
-        if key not in paths:  # 旧调用方/夹具未给 botQuota 路径: 明标未知不崩
-            docs[key] = None
-            continue
-        docs[key], err = load(paths[key])
-        if err and key in ("sessions", "feed"):
-            docs[key] = None
-
-    s_ts = age_check("sessions", paths["sessions"], docs["sessions"],
-                     ["generatedAt"], max_age)
-    f_ts = age_check("feed", paths["feed"], docs["feed"],
-                     ["updatedAt", "generatedAt"], max_age)
-    m_ts = age_check("mirror", paths["mirror"], docs["mirror"],
-                     ["generatedAt"], max_age)
-    age_check("snapshot", paths["snapshot"], docs["snapshot"],
-              ["generatedAt"], max_age)
-    age_check("published", paths["published"], docs["published"],
-              ["generatedAt"], max_age)
+def _additional_checks(docs, paths, now, max_age, add, age_check):
     hb = docs["snapshotLoop"]
     if hb is None:
         add("snapshotLoop", "warn", "快照循环心跳读不到, 仓库版快照供给状态未知")
@@ -503,38 +447,30 @@ def probe(paths, writers, now=None, max_age=120):
                 f"public 同步一致",
                 ageSec=round(now - bq_ts, 1))
 
-    # 版式与人数一致性
-    counts = (docs["sessions"] or {}).get("counts") or {}
-    s_run = counts.get("running")
-    if docs["sessions"] is not None:
-        if "unverified" not in counts or "active" not in counts:
-            add("sessionsFormat", "alarm",
-                "sessions 缺 unverified/active 字段 = 旧链版式, "
-                "疑似旧 collector 抢写污染 (时间戳新也不可信)")
-        else:
-            add("sessionsFormat", "ok", "新链版式 (含 unverified/active)")
-    feed_run = ((docs["feed"] or {}).get("dataStatus") or {}).get("running")
-    if s_run is not None and feed_run is not None:
-        same_round = (s_ts is not None and f_ts is not None
-                      and abs(s_ts - f_ts) <= 35)
-        if s_run == feed_run:
-            add("runningConsistency", "ok",
-                f"sessions 与 feed 在干人数一致 = {s_run}")
-        elif same_round:
-            add("runningConsistency", "alarm",
-                f"同轮生成但人数对不上: sessions={s_run} feed={feed_run}")
-        else:
-            add("runningConsistency", "warn",
-                f"人数暂不一致 sessions={s_run} feed={feed_run} "
-                f"(生成时间差超过一轮, 下一轮再看)")
-    snap_run = ((docs["snapshot"] or {}).get("working") or {}).get("sessionsRunning")
-    if s_run is not None and snap_run is not None and snap_run != s_run:
-        add("snapshotConsistency", "warn",
-            f"快照在干人数 {snap_run} 与 sessions {s_run} 不一致 "
-            f"(快照晚一轮属正常, 持续不一致才算断)")
-    if s_ts is not None and m_ts is not None and abs(s_ts - m_ts) > 35:
-        add("mirrorConsistency", "warn",
-            f"镜像与 sessions 生成时间差 {round(abs(s_ts - m_ts))} 秒, 超过一轮")
+
+def probe(paths, writers, now=None, max_age=120):
+    now = time.time() if now is None else now
+    checks = []
+
+    def add(name, level, detail, **kw):
+        checks.append({"name": name, "level": level, "detail": detail, **kw})
+
+    docs = {}
+    for key in ("sessions", "feed", "mirror", "snapshot", "published",
+                "snapshotLoop", "workers", "quota", "dashboard",
+                "seatBindings", "context",
+                "botQuota", "botQuotaPublished"):
+        if key not in paths:  # 旧调用方/夹具未给 botQuota 路径: 明标未知不崩
+            docs[key] = None
+            continue
+        docs[key], err = load(paths[key])
+        if err and key in ("sessions", "feed"):
+            docs[key] = None
+
+    s_ts, counts, s_run = _core.probe(
+        docs, now, max_age, add, paths=paths,
+        modified=lambda path: Path(path).stat().st_mtime,
+        extra=lambda age: _additional_checks(docs, paths, now, max_age, add, age))
 
     # 单写者
     if len(writers) > 1:

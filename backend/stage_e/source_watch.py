@@ -7,6 +7,7 @@ from secrets import token_hex
 from threading import Event, Lock, Thread
 
 from batch2_protocol import Refusal
+from orca.freshness_core import evaluate
 from .channel_desk import _at as _instant, _rows, _text
 from .dialogue_store import Conflict, check, now
 from .legacy_source import LegacyInvalid, Selection, read_snapshot, source_directory
@@ -33,6 +34,7 @@ _CHECKS = {
     "seatBindings":"席位绑定", "context":"会话用量", "botQuota":"席位额度", "sessionsFormat":"会话格式",
     "runningConsistency":"会话和动态人数", "snapshotConsistency":"快照人数", "mirrorConsistency":"副本同步",
     "singleWriter":"采集器数量", "workers":"在岗登记", "workersVsSessions":"在岗和会话人数",
+    "writerUnverified":"采集进程数量与身份未核对", "runningUnknown":"部分运行人数未提供",
     "zeroRunningWithActivity":"有活动但无在岗登记", "unregisteredActivity":"未登记的活动",
     "spaceDb":"空间存储", "spaceDb.realtime":"空间实时记录", "spaceDb.dashboard":"空间仪表盘", "spaceDb.sansheng":"空间分工",
 }
@@ -768,6 +770,15 @@ def handle(service, body):
         if watch:
             watch.cancel()
         raise Refusal("PERSONAL_SPACE_REQUIRED")
+    if type(body) is dict and set(body) == {"op", "samples"} and body["op"] == "probe":
+        book = service.check()
+        try:
+            report = evaluate(body["samples"], now()/1000)
+        except (ValueError, TypeError, OverflowError, OSError):
+            raise Conflict("请重新选择五份快照，只提交生成时间与人数。") from None
+        if service.check() is not book or getattr(service.host, "personal_space", False) is not True:
+            raise Refusal("DISCUSSION_GRANT_REVOKED")
+        return dict(version=1, actionAllowed=False, liveDispatch=False, report=report)
     check(body is None or body in ({},{"op":"stop"},{"op":"refresh"}) or
           (type(body) is dict and set(body)=={"op","scope"} and body["op"] in ("start","status")
            and isinstance(body["scope"],str)), "请核对本机保鲜操作。")

@@ -1,5 +1,5 @@
 import type {Quote,Topic,Turn} from "./conversationClient";
-import {confirmed,destination,draftFor,handoffName,handoffOrder,handoffTitle,readHandoffs,readMemberHandoffs,recipients,
+import {confirmed,destination,draftFor,handoffDraft,handoffName,handoffOrder,handoffTitle,readHandoffs,readMemberHandoffs,recipients,
   returnDraft,returnRequest,type Respondent} from "./roomHandoffs.ts";
 function check(ok:unknown,why:string) {
   if (!ok) throw Error(why);
@@ -96,4 +96,44 @@ for (const bad of [{turn:2},{turn:4},{actor:"b"},{at:16},{received:14},{quote:{t
   {quote:{turn:"second",actor:"a"}}])
   refused(()=>readHandoffs({...result,rows:[{...transfer,members:[first,
     {...second,links:[{...link,returned:{...returned,...bad}}]}]}]},later));
-console.log("成员转交、点名草稿与回执校验通过");
+const auto=handoffDraft(source,"roundtrip:b",allowed,true,bots);
+check(auto?.mode==="roundtrip" && auto.to==="b" && auto.quote===source && !("text" in auto),
+  "自动回传需显式选择，已有正文不动");
+check(handoffDraft(source,"b",allowed,false,bots)?.mode==="ask","普通点名仍只回答一次");
+for (const id of ["a","c","other",""])
+  check(!handoffDraft(source,"roundtrip:"+id,allowed,false,bots),"不接受本人、停用或群外对象");
+check(!handoffDraft(source,"roundtrip:b",allowed,false,bots.map(b=>({...b,status:"paused"}))),"原作者停用不再接回");
+const reverse={...returned,turn:2};
+const autoSource={...link,turn:1,returned:reverse};
+const outbound={...second,links:[autoSource]};
+const incomingLink={...link,actor:"b",at:15};
+const closing={...first,received:17,at:18,links:[incomingLink]};
+const autoRow={...row,id:"second",mode:"roundtrip",members:[outbound,closing]};
+const autoPage={...result,rows:[autoRow]};
+const pair=readHandoffs(autoPage,room).rows[0];
+check(confirmed(pair)===2 && pair.members[0].links[0].returned?.turn===pair.turn,
+  "同轮核对两次输入，收尾按同轮定位");
+check(!returnRequest(room,pair,closing,incomingLink,bots),"收尾后不再提供自动回传链");
+const waiting={...closing,received:null,state:"queued",at:null};
+const initial={...outbound,links:[{...link,turn:1}]};
+const partial=readHandoffs({...result,rows:[{...autoRow,members:[initial,waiting]}]},room).rows[0];
+check(confirmed(partial)===1 && !returnRequest(room,partial,initial,initial.links[0],bots),
+  "原作者仍排队，只算已核对的前半程");
+for (const invalid of [
+  {id:undefined}, {members:[outbound]}, {members:[outbound,closing,third]},
+  {members:[closing,outbound]}, {members:[initial,closing]}, {members:[outbound,waiting]},
+  {members:[{...outbound,received:null},closing]},
+  {members:[outbound,{...closing,links:[{...incomingLink,turn:1}]}]},
+  {members:[outbound,{...closing,links:[{...incomingLink,actor:"c"}]}]},
+  {members:[{...outbound,links:[{...autoSource,actor:"c"}]},closing]},
+  {members:[{...outbound,links:[{...autoSource,turn:2}]},closing]},
+  {members:[outbound,{...closing,links:[incomingLink,autoSource]}]},
+  {members:[outbound,{...closing,received:16}]},
+  {members:[outbound,{...closing,at:19}]},
+  {members:[outbound,{...closing,links:[{...incomingLink,returned:reverse}]}]},
+])
+  refused(()=>readHandoffs({...result,rows:[{...autoRow,...invalid}]},room));
+for (const invalid of [{turn:3},{actor:"b"},{received:16},{at:19},{quote:{turn:"original",actor:"b"}}])
+  refused(()=>readHandoffs({...result,rows:[{...autoRow,
+    members:[{...outbound,links:[{...autoSource,returned:{...reverse,...invalid}}]},closing]}]},later));
+console.log("成员转交、点名草稿、自动回传与回执校验通过");
