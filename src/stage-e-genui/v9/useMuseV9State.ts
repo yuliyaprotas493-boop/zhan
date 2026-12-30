@@ -475,8 +475,8 @@ export function useMuseV9State(props: MuseV9ShellProps) {
 
   const frontIdx = Math.max(0, decisions.findIndex((d) => d.id === deckFrontId));
   const waitingForOwner = org.attention ? org.attention.context + org.attention.incidents + org.attention.channels + (org.attention.approvals??0) : 0;
-  const pendingCount = waitingForOwner + decisions.filter((d) => !d.committed).length
-    + topics.items.filter(item => item.status === "open" && !item.hidePreview && (!item.selected || item.needsReview)).length;
+  const ideasPending=topics.items.filter(item => item.status === "open" && !item.hidePreview && (!item.selected || item.needsReview)).length;
+  const pendingCount = waitingForOwner + decisions.filter((d) => !d.committed).length + ideasPending;
 
   // Drawer search (whitespace-insensitive)
   const searchMatches = useMemo(() => {
@@ -522,7 +522,7 @@ export function useMuseV9State(props: MuseV9ShellProps) {
     personalSpace, personalIntake, intakePicker, choosePersonal, closePersonal,
     menuButton, openDockMenu, hidePreview, setHidePreview, draftSaved,
     setFromBook, profileReturn,taskMode,setTaskMode,
-    discussions, topics, waitingForOwner, memberFocus, setMemberFocus, members, lastRead: facts?.readAt, connectionNote: facts?.connection.note, view, onIntent, approved, duplicateObjective, handoverObjective, reviewObjective, reviewQuestions, trialNoSigner, costScope, remainingObjectives, development, inventorySize, adapted, mode, setMode, space, setSpace, prefs, setPrefs, decisions, setDecisions, tasks, setTasks, deliverables, setDeliverables, expandedId, setExpandedId, bloomId, setBloomId, deckFrontId, setDeckFrontId, sheetTarget, setSheetTarget, returnOrigin, setReturnOrigin, drawerQuery, setDrawerQuery, quickText, setQuickText, bookPage, setBookPage, bookPagerRef, bookUserSwipedRef, scrollRef, threads, setThreads, activeThreadId, setActiveThreadId, chatInput, setChatInput, pendingQuotes, setPendingQuotes, replyTarget, setReplyTarget, showTimestamps, setShowTimestamps, cardCtx, setCardCtx, msgCtx, setMsgCtx, pressTimerRef, pressStartRef, pendingTapRef, modeSeqRef, toast, setToast, toastTimerRef, showToast, activeThread, forceBookPage, enterAiBook, quoteIntoChat, cancelPress, startCardLongPress, moveCardLongPress, handleCardTap, toggleClause, commitDecision, holdDecision, submitQuickInput, openGoal, runTaskAction, sendChatMessage, toggleReaction, orderedDecisions, frontIdx, pendingCount, normQuery, searchMatches, activeSheetDecision, activeSheetTask, activeSheetDel,
+    discussions, topics, waitingForOwner, ideasPending, memberFocus, setMemberFocus, members, lastRead: facts?.readAt, connectionNote: facts?.connection.note, view, onIntent, approved, duplicateObjective, handoverObjective, reviewObjective, reviewQuestions, trialNoSigner, costScope, remainingObjectives, development, inventorySize, adapted, mode, setMode, space, setSpace, prefs, setPrefs, decisions, setDecisions, tasks, setTasks, deliverables, setDeliverables, expandedId, setExpandedId, bloomId, setBloomId, deckFrontId, setDeckFrontId, sheetTarget, setSheetTarget, returnOrigin, setReturnOrigin, drawerQuery, setDrawerQuery, quickText, setQuickText, bookPage, setBookPage, bookPagerRef, bookUserSwipedRef, scrollRef, threads, setThreads, activeThreadId, setActiveThreadId, chatInput, setChatInput, pendingQuotes, setPendingQuotes, replyTarget, setReplyTarget, showTimestamps, setShowTimestamps, cardCtx, setCardCtx, msgCtx, setMsgCtx, pressTimerRef, pressStartRef, pendingTapRef, modeSeqRef, toast, setToast, toastTimerRef, showToast, activeThread, forceBookPage, enterAiBook, quoteIntoChat, cancelPress, startCardLongPress, moveCardLongPress, handleCardTap, toggleClause, commitDecision, holdDecision, submitQuickInput, openGoal, runTaskAction, sendChatMessage, toggleReaction, orderedDecisions, frontIdx, pendingCount, normQuery, searchMatches, activeSheetDecision, activeSheetTask, activeSheetDel,
   };
 }
 

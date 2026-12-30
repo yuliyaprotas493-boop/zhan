@@ -1,0 +1,7 @@
+.mv9-app .owner-inbox {font-size:13px;line-height:1.55;color:var(--text-secondary);margin:0 0 6px;}
+.mv9-app .owner-inbox:empty {display:none;}
+.mv9-app .owner-inbox p {margin:4px 0 12px;}
+.mv9-app .owner-inbox .oi-nav {display:flex;align-items:center;flex-wrap:wrap;column-gap:16px;margin-bottom:8px;}
+.mv9-app .owner-inbox button {min-height:42px;font-size:14px;color:var(--org-link);}
+.mv9-app .oi-nav button {border-bottom:2px solid transparent;color:var(--text-secondary);}
+.mv9-app .oi-nav [aria-pressed=true] {border-color:currentColor;color:var(--text-primary);font-weight:600;}

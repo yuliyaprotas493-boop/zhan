@@ -7,9 +7,7 @@ import { TaskNavigator } from "./TaskNavigator";
 import { PersonalJobs } from "./PersonalJobs";
 import { ChannelDesk } from "./ChannelDesk.tsx";
 import { ExternalIntake } from "./ExternalIntake.tsx";
-import { ApprovalInbox } from "./ApprovalInbox";
-import { ReplyIncidents } from "./ReplyIncidents.tsx";
-import { RoomContext } from "./RoomContext.tsx";
+import { OwnerInbox } from "./OwnerInbox";
 import { OrcaEvidence } from "./OrcaEvidence";
 import { deliveryStages, progressLine } from "./orderProgress";
 import { OrganizationHome, PersonalReplyQueue } from "./OrganizationHome";
@@ -49,11 +47,7 @@ export function SpaceViews({ m }: { m: MuseV9Model }) {
                 {m.decisions.length ? m.frontIdx + 1 : 0} / {m.decisions.length}
               </span>
             </div>}
-            {m.personalSpace && m.org.enabled && m.org.attention?.approvals!==undefined && <ApprovalInbox m={m}/>}
-            {m.personalSpace && m.org.enabled && <ReplyIncidents m={m}/>}
-            {m.personalSpace && m.org.enabled && <RoomContext m={m} pending/>}
-            <WishList m={m} />
-            {m.personalSpace && m.members && m.org.enabled && <ChannelDesk client={m.members} mode="待我定" changed={m.org.refreshNow}/>}
+            {m.personalSpace && m.org.enabled ? <OwnerInbox m={m}/> : <WishList m={m}/>}
             <div id="v9GridDecisions" data-space="decisions" data-layout="flow" className={`v9-space-grid${m.decisions.length > 1 ? " is-deck-active" : ""}`}>
               {m.orderedDecisions.map((dec, idx) => {
                 const isFront = idx === 0;
