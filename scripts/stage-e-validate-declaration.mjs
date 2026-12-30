@@ -7,7 +7,7 @@ import { pathToFileURL } from "node:url";
 const root = resolve(import.meta.dirname, "..");
 const out = mkdtempSync(join(root, "node_modules/.stage-e-validate-"));
 try {
-  execFileSync(join(root, "node_modules/.bin/rolldown"), [join(root, "src/stage-e-genui/index.ts"), "--format", "esm", "--platform", "node", "--file", join(out, "lib.mjs")], { stdio: "pipe" });
+  execFileSync(join(root, "node_modules/.bin/rolldown"), [join(root, "src/stage-e-genui/validate.ts"), "--format", "esm", "--platform", "node", "--file", join(out, "lib.mjs")], { stdio: "pipe" });
   const lib = await import(pathToFileURL(join(out, "lib.mjs")).href);
   const input = JSON.parse(readFileSync(0, "utf8"));
   const r = lib.validateSurface(input.decl, { actionIds: new Set(input.actionIds ?? []), facts: input.facts ?? {}, checkFreshness: false });
