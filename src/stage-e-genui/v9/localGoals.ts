@@ -64,7 +64,7 @@ async function validate(r:LocalOrder,detail:boolean){
   if(r.method){
     const g=r.method;
     if(g.proposalSeal!==undefined)check(g.withdrawn===null&&digest(g.proposalSeal));
-    if(g.proposalId!==undefined)check(g.proposalSeal&&!g.proposalUnverified&&/^cand-[0-9a-f]{12}$/.test(g.proposalId));
+    if(g.proposalId!==undefined)check(typeof g.proposalId==="string"&&g.proposalSeal&&!g.proposalUnverified&&/^cand-[0-9a-f]{12}$/.test(g.proposalId));
     if(g.proposalUnverified!==undefined)check(g.proposalUnverified===true&&!g.proposalSeal&&!g.proposalId);
     check(detail&&r.state==="accepted"&&r.proof?.ownerVerified===true&&g.source===r.id&&r.team&&g.author===r.team.author.id&&
       r.kind===g.kind&&g.formal===false&&typeof g.text==="string"&&g.text.length<=120&&g.text.trim()&&

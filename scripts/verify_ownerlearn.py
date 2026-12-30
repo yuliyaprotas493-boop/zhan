@@ -172,6 +172,7 @@ def main():
             assert key==a["id"] and withdrawn==a["withdrawn"] and withdrawn>0
             assert row["schema"]=="learning-candidate/v1" and row["author_seat"]==row["author"]=="hubu"
             assert row["lesson"]==first["guide"]["text"] and row["status"]=="pending_review"
+            assert row["evidence"]==["source-"+a["receipt"]["evidenceSha256"]+".json"]
             assert row["applied"] is row["review"] is None
             assert a["contract"]["originalInput"] not in raw and first["text"] not in raw
             fp=sha(json.dumps({k:row[k] for k in ("trigger","fact","lesson","target","scope","expiry","evidence")},
