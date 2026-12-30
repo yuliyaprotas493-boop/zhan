@@ -20,6 +20,7 @@ export default {
       });
       if (!response.ok) throw Error("not committed");
       message.ack();
+      await env.OWNER.fetch("http://owner.invalid/acked", {method:"POST", body:id});
     }
   }
 }`;
@@ -29,16 +30,25 @@ async function run() {
   if (require("miniflare/package.json").version !== "5.20261217.1") throw Error("runtime");
   const request = JSON.parse((await input.next()).value);
   const {repository, secret, event, signature, raw} = request;
-  const committed = Promise.withResolvers();
-  let used = false;
+  const acknowledged = Promise.withResolvers();
+  let used = false, persisted = null;
   async function persist(req) {
+    // Wait for the real consumer's ack() call after SQLite committed. A
+    // Miniflare process exit alone says nothing about acknowledgement.
+    if (new URL(req.url).pathname === "/acked") {
+      acknowledged.resolve(persisted !== null && await req.text() === persisted);
+      return new Response(null, {status:204});
+    }
     if (used) return rejectOutbound();
     used = true;
     const delivery = await req.json();
     print({delivery});
-    const accepted = (await input.next()).value === "committed";
-    committed.resolve(accepted);
-    return new Response(null, {status:accepted ? 204 : 503});
+    if ((await input.next()).value !== "committed") {
+      acknowledged.resolve(false);
+      return new Response(null, {status:503});
+    }
+    persisted = delivery.id;
+    return new Response(null, {status:204});
   }
   const common = {modules:true, compatibilityDate:"2025-04-01", outboundService:rejectOutbound};
   const runtime = new Miniflare(convertV4MiniflareOptions({
@@ -59,7 +69,7 @@ async function run() {
         "x-github-event":event, "x-hub-signature-256":signature}
     });
     if (response.status !== 202) return print({status:response.status});
-    if (await committed.promise) print({status:202, committed:true});
+    if (await acknowledged.promise) print({status:202, committed:true, consumerAck:true});
   } finally {
     await runtime.dispose();
   }
