@@ -38,6 +38,36 @@ def another(ui):
                 ctx.close()
 
 
+def _excerpt(ui,line=1):
+    ui.tap("预览并选取文字")
+    preview=ui.p.get_by_role("region",name="文件预览")
+    choose=preview.get_by_label(f"选择第 {line} 行",exact=True)
+    choose.check()
+    ui.tap("带回草稿",preview)
+    expect(preview).to_contain_text("已放入草稿，尚未发送。")
+    ui.shot("quoted")
+    # A second excerpt cannot silently overwrite a draft, even from the same attachment.
+    choose.check()
+    ui.tap("带回草稿",preview)
+    expect(preview).to_contain_text("未放入草稿。")
+    ui.tap("收起预览",preview)
+    expect(preview).to_have_count(0)
+    assert not ui.api("dialogue")["rooms"]
+
+
+def _verify_excerpt(ui,name,raw,line=1):
+    ui.tap("对话")
+    digest=sha256(raw).hexdigest()
+    text=raw.decode().splitlines()[line-1]
+    draft=f"《{name}》第 {line} 行\n> {text}\n\n互传原件 SHA-256　{digest}"
+    expect(ui.inp).to_have_value(draft,timeout=18000)
+    assert not ui.api("dialogue")["rooms"]
+    ui.row.update(excerpt=dict(sha256=digest,line=line,existingDraftPreserved=True,posted=False))
+    ui.tap("展开编辑")
+    expect(ui.inp).to_have_value(draft)
+    ui.shot("excerpt")
+
+
 def pair(ui):
     """Separate browser profiles, cookies, server ports, databases and launch handoffs."""
     def prepare(owner,raw):
@@ -126,6 +156,7 @@ def pair(ui):
         prepare(peer,reverse)
         receive(ui,reverse)
         ui.shot("two-way")
+        _excerpt(ui)
         from zhan_organization_cases_rtc import check_transfer_limits
         check_transfer_limits(ui,peer)
         peer.tap("断开并清空")
@@ -135,6 +166,7 @@ def pair(ui):
             expect(p.locator(".dt-ready")).to_have_count(0)
         ui.row["disconnected"]=True
         ui.shot("cleared")
+        _verify_excerpt(ui,"材料清单.txt",reverse)
 
 
 def web(ui):
@@ -300,6 +332,7 @@ def carry(ui):
         expect(page).to_contain_text(digest)
         expect(page.get_by_label("选择收到的加密文件")).to_have_count(0)
         ui.shot("verified")
+        _excerpt(ui,2)
         ui.tap("结束并清空")
         ui.tap("我要收文件")
         expect(page.get_by_role("link",name="保存收件申请")).to_be_visible(timeout=25000)
@@ -312,5 +345,6 @@ def carry(ui):
         assert not peer.api("dialogue")["rooms"]
         assert not ui.api("dialogue")["rooms"]
         ui.shot("cleared")
+        _verify_excerpt(ui,name,raw,2)
         ui.row.update(bytes=len(raw),digest=digest,emptyBothSides=True,wrongRequestRejected=True,
                       truncatedRejected=True,verifiedOriginal=True,separateServers=True)

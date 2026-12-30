@@ -152,6 +152,7 @@ def check_transfer_limits(ui, peer):
     progress.dispose()
     assert values == sorted(set(values)) and any(0 < n <= len(image) for n in values)
     expect(peer.btn(send)).to_have_count(0)
+    expect(ui.btn("预览并选取文字")).to_have_count(0)
     ui.shot("received-limit")
 
     # Try to overwrite the verified image before the first download.
