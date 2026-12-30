@@ -142,7 +142,7 @@ function Assemble({m,swarm}: Props & {swarm:boolean}) {
         <button className="org-link" type="button" disabled={o.busy || !!held}
           onClick={()=>choose(teamOrder(o.saved!))}>沿用「{titleOf(o.saved,o.bots)}」的成员和负责人</button>}
       {swarm && choice && <p className="org-hint">新研讨只用上面的目标，不带入其他话题的记录。</p>}
-      <p className="org-hint">{swarm ? "同一本机模型分角色研讨，负责人最后汇总。点姓名更换负责人。研讨不产生任命或独审签字。"
+      <p className="org-hint">{swarm ? "按成员各自的本机模型设置分工，负责人最后汇总。点姓名更换负责人。研讨不产生任命或独审签字。"
         : "进入后保留群名和成员。旧消息不会带入，建群不调用模型。"}</p>
       <input className="org-field" type="search" placeholder="按姓名或专长找人" aria-label="筛选参与者"
         value={query} onChange={e => search(e.target.value)}/>
