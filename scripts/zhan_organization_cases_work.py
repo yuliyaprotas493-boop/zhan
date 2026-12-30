@@ -249,11 +249,42 @@ def evolve(ui):
     ownerlearn(ui,independent=True)
 
 
+def _review_result(ui,area,observed,order,pending):
+    """One isolated order. A missing progress marker is not a terminal receipt."""
+    limit=time.monotonic()+880
+    alert=area.locator(':scope > p[role="alert"]')
+    terminal=area.locator('[data-method-review]:not([data-method-review="running"])')
+    for attempt in range(2):
+        remaining=int((limit-time.monotonic())*1000)
+        assert remaining>0,"experience review deadline"
+        expect(terminal.or_(alert)).to_be_visible(timeout=remaining)
+        if not alert.count():
+            item=observed[-1]
+            assert item["id"]==order["id"] and item["state"]=="accepted"
+            assert item["proof"]["ownerVerified"] and item["proof"]["snapshot"]==order["proof"]["snapshot"]
+            method=item["method"]
+            review=method["learning"]
+            assert method["proposalId"]==pending["proposalId"]==review["proposal"]
+            assert review["source"]==order["proof"]["snapshot"]
+            for key in ("serial","trigger","reviewer","model"):
+                assert review[key]==pending["learning"][key]
+            assert review["state"] in ("applied","interrupted","rejected")
+            assert terminal.get_attribute("data-method-review")==review["state"]
+            return review
+        assert not attempt,"experience review detail still unavailable"
+        ui.row["reviewReadRefreshes"]=1
+        ui.tap("刷新进度",area)
+        expect(alert).to_have_count(0,timeout=12000)
+    raise AssertionError("experience review missing")
+
+
 def ownerlearn(ui,*,independent=False):
     """Only task one is signed. Optional independent learning must use an actual model response."""
     page=ui.p
     observed=[]
     def details(response):
+        if response.url.endswith("/dialogue/goals") and response.status!=200:
+            ui.row.setdefault("goalHttpErrors",[]).append(response.status)
         if response.url.endswith("/dialogue/goals") and response.status==200:
             try:
                 item=response.json().get("item")
@@ -327,8 +358,7 @@ def ownerlearn(ui,*,independent=False):
             if not ui.review_at_acceptance:
                 expect(area).to_contain_text("刑部正在独审")
             ui.shot("independent")
-            expect(area.locator('[data-method-review="running"]')).to_have_count(0,timeout=880000)
-            review=observed[-1]["method"]["learning"]
+            review=_review_result(ui,area,observed,one,pending)
             assert review["state"]=="applied",review["state"]
             assert review["role"]=="xingbu" and review["reviewer"] not in [x["id"] for x in one["team"].values()]
             assert review["quote"] in one["proof"]["text"] and review["source"]==one["proof"]["snapshot"]
