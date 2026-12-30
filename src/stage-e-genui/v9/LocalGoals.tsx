@@ -1,0 +1,201 @@
+import { useEffect, useRef, useState } from "react";
+import type { MuseV9Model } from "./shellModel";
+import { assignments, suggestKind, summary, validated, type GoalPage, type GoalReader, type LocalOrder, type Kind } from "./localGoals";
+import "./styles/local-goals.css";
+
+function describe(e:unknown){
+  return e instanceof Error&&/[一-龥]/.test(e.message)?e.message:"暂时查不到办理结果，请回到任务核对进度。";
+}
+type Composer={m:MuseV9Model;ready:boolean;setBusy:(busy:boolean)=>void;lock:{current:boolean};composing:{current:boolean}};
+export function Commission({m,ready,setBusy,lock,composing}:Composer){
+  const reader=useRef(m.org.goals);
+  reader.current=m.org.goals;
+  const active=useRef(false);
+  const [page,setPage]=useState<GoalPage>();
+  const [chosen,choose]=useState<Kind>();
+  const [error,fail]=useState("");
+  const [unknown,handoff]=useState<string>();
+  const [retry,again]=useState(0);
+  const kind=chosen??suggestKind(m.quickText);
+  useEffect(()=>{
+    active.current=true;
+    let stale=false;
+    reader.current().then(v=>validated(v)).then(v=>{if(!stale){setPage(v);fail("")}})
+      .catch(e=>{if(!stale)fail(describe(e))});
+    return ()=>{active.current=false;stale=true};
+  },[retry]);
+  const go=()=>{
+    m.setTaskMode("清单");m.setSpace("tasks");m.setMode("idle");
+    m.scrollRef.current?.scrollTo({top:0});
+  };
+  async function submit(){
+    if(!ready||lock.current||composing.current||!page?.enabled||unknown)return;
+    lock.current=true;
+    setBusy(true);
+    fail("");
+    const requestId=crypto.randomUUID(), text=m.quickText;
+    try{
+      let receipt:GoalPage;
+      try{
+        receipt=await validated(await reader.current({op:"start",requestId,text,kind,revision:page.revision,maxCalls:4}),requestId);
+      }catch(e){
+        // Never turn a lost POST response into a new run. Look up exactly that intent.
+        try{receipt=await validated(await reader.current({op:"read",requestId}),requestId)}
+        catch{
+          if(active.current){
+            fail(describe(e));
+            handoff(requestId);
+          }
+          return;
+        }
+      }
+      if(!active.current)return;
+      if(receipt.item?.text!==text||receipt.item.kind!==kind){handoff(requestId);return}
+      m.setQuickText("");
+      go();
+    }finally{lock.current=false;if(active.current)setBusy(false)}
+  }
+  if(unknown)return <div className="lg-issue"><span role="alert">{error} 暂不重发。</span>
+    <button type="button" className="org-link" onClick={go}>查看已登记的任务</button></div>;
+  if(error)return <div className="lg-issue"><span role="alert">{error}</span>
+    <button className="org-link" type="button" onClick={()=>again(retry+1)}>重新核对</button></div>;
+  if(!page?.enabled)return null;
+  if(page.rows.some(r=>r.state==="running"))return <p className="lg-issue">还有一份文字正在办理。
+    <button type="button" className="org-link" onClick={go}>查看进度</button></p>;
+  return <div className="lg-assign">
+    <div className="lg-line">
+      <select aria-label="办理内容" disabled={!ready} value={kind} onChange={e=>choose(e.target.value as Kind)}>
+        {Object.entries(assignments).map(([key,value])=><option key={key} value={key}>{value.label}</option>)}
+      </select>
+      <button type="button" className="org-link" aria-describedby="lg-scope" disabled={!ready}
+        onClick={()=>void submit()}>交给成员办理</button>
+    </div>
+    <small id="lg-scope">{assignments[kind].author}起草，门下独审，最多返工一次。此按钮单独授权本机推理最多 4 次，只交付文字，不用外部账号。</small>
+  </div>;
+}
+
+function download(item:LocalOrder){
+  if(!item.proof?.text)return;
+  const link=document.createElement("a");
+  link.download=assignments[item.kind].label+"-第"+item.proof.step.revision+"版.txt";
+  link.href=URL.createObjectURL(new Blob([item.proof.text],{type:"text/plain;charset=utf-8"}));
+  link.click();
+  window.setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+}
+function clock(n:number){
+  return new Date(n).toLocaleString("zh-CN",{year:"numeric",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false});
+}
+
+type Change="accept"|"stop"|"check";
+function OrderBody({item,busy,decide}:{item:LocalOrder;busy:boolean;decide:(op:Change)=>void}){
+  const {meter,proof,state}=item;
+  const step=proof?.step, a=assignments[item.kind];
+  const returned=step?.returns??[];
+  return <div className="lg-body">
+    <p className="lg-route">{a.author}起草　→　门下独审　→　本人签收</p>
+    <p className="lg-muted">原话 · {clock(item.at)}</p>
+    <p className="lg-original">{item.text}</p>
+    <p role="status" className="lg-status">{summary(item)}{meter&&" · 已用 "+meter.calls+" / 4 次本机推理"}</p>
+    {state==="running"&&<p className="lg-muted">同一任务最多返工一次。可以离开本页，办理期间请保持本机服务运行。</p>}
+    {state==="stopped"&&<p>本次授权已停止。已经开始的推理仍计入用量。</p>}
+    {state==="interrupted"&&<p>没有取得可核实的完整结果。原话已保留，系统不会自动重发。</p>}
+    {state==="checking"&&<p>还不能确定签收是否写入。可核对原账，核对不会再次签收。</p>}
+    {state==="blocked"&&<p>未取得同时符合交付条件和授权范围的版本，系统已停止，不会追加推理。</p>}
+    {returned.map(v=><div className="lg-return" key={v.revision}>
+      <strong>门下{v.decision==="reject"?"驳回":"要求修改"} · 第 {v.revision} 版</strong>
+      {v.reason&&<p>{v.reason}</p>}
+    </div>)}
+    {proof?.text&&step&&<>
+      <h4>第 {step.revision} 版{step.repairs?" · 已返工 "+step.repairs+" 次":""} · 门下复核通过</h4>
+      <p className="lg-text" data-local-output="">{proof.text}</p>
+      {proof.expired&&state==="ready"&&<p>已过签收期限，可保留原件。</p>}
+      {state==="accepted"&&proof.ownerVerified&&<p className="lg-status">本人签收记录已核实 · {clock(item.accepted!)}</p>}
+    </>}
+    <details className="lg-proof">
+      <summary>核对模型、用量与记录</summary>
+      <p>{a.author}　{item.models.author}<br/>门下　{item.models.review}</p>
+      <p>同系列的两个本机模型分工，非人工或跨模型家族审核。用量与聊天分开计算。</p>
+      {meter&&<p>已返回 {meter.completed} 次 · 输入 {meter.prompt}，输出 {meter.completion} 个词元
+        {meter.measured<meter.calls&&" · 另有 "+(meter.calls-meter.measured)+" 次用量待核"}</p>}
+      {step?.review&&<p>原件 SHA-256<br/>{step.outputDigest}<br/>门下复核摘要<br/>{step.review.evidenceDigest}</p>}
+      {returned.map(r=><p key={r.revision}>第 {r.revision} 版退回的原件摘要<br/>{r.outputDigest}<br/>审查摘要<br/>{r.evidenceDigest}</p>)}
+      {proof&&<p>交付记录摘要<br/>{proof.snapshot}</p>}
+    </details>
+    <div className="lg-actions">
+      {state==="running"&&item.seal&&<button type="button" disabled={busy} className="org-link" onClick={()=>decide("stop")}>停止办理</button>}
+      {proof?.text&&<button type="button" className="org-link" onClick={()=>download(item)}>下载原稿 TXT</button>}
+      {state==="ready"&&item.seal&&proof?.text&&!proof.expired&&<button disabled={busy} type="button" className="org-link lg-primary" onClick={()=>decide("accept")}>签收这版成果</button>}
+      {state==="checking"&&item.seal&&<button disabled={busy} type="button" className="org-link" onClick={()=>decide("check")}>核对签收结果</button>}
+    </div>
+  </div>;
+}
+
+export function LocalOrders({read}:{read:GoalReader}){
+  const api=useRef(read);
+  api.current=read;
+  const epoch=useRef(0);
+  const [page,setPage]=useState<GoalPage>();
+  const [item,setItem]=useState<LocalOrder>();
+  const [past,older]=useState(false);
+  const [error,fail]=useState("");
+  const [busy,setBusy]=useState(false);
+  const flight=useRef(false);
+  async function load(mode:"latest"|"older"|"read"|Change,key?:string,quiet=false){
+    if(flight.current)return;
+    const ticket=++epoch.current;
+    const write=mode==="accept"||mode==="check"||mode==="stop";
+    if(write)flight.current=true;
+    if(!quiet)setBusy(true);
+    fail("");
+    try{
+      if(mode==="latest"||mode==="older"){
+        const v=await validated(await api.current(mode==="older"?{op:"older",requestId:key}:undefined));
+        if(ticket!==epoch.current)return;
+        setPage(v);older(mode==="older");setItem(undefined);
+        key=v.rows[0]?.id;
+        if(!key)return;
+        mode="read";
+      }
+      if(!key)return;
+      const v=await validated(await api.current({op:mode,requestId:key,...(write?{seal:item?.seal}:{})}),key);
+      if(ticket!==epoch.current)return;
+      if(mode!=="read"||!past)setPage(prev=>prev?{...prev,rows:prev.rows.map(r=>r.id===key?v.rows.find(n=>n.id===key)??r:r)}:v);
+      setItem(v.item);
+    }catch(e){
+      if(ticket===epoch.current){
+        setItem(undefined);
+        fail(describe(e)+(write?" 请刷新核对已登记的结果，系统不会重复提交。":""));
+      }
+    }finally{
+      if(write)flight.current=false;
+      if(ticket===epoch.current)setBusy(false);
+    }
+  }
+  useEffect(()=>{void load("latest");return ()=>{epoch.current++}},[]);
+  useEffect(()=>{
+    if(!item||item.state!=="running"||busy||error)return;
+    const timer=window.setTimeout(()=>void load("read",item.id,true),2000);
+    return ()=>clearTimeout(timer);
+  },[item,busy,error]);
+  if(!page?.rows.length&&!error)return null;
+  return <section className="local-orders" aria-label="成员办理">
+    <div className="lg-line">
+      <h3>成员办理</h3>
+      <button className="org-link" type="button" disabled={busy} onClick={()=>void load("latest")}>刷新进度</button>
+    </div>
+    {error&&<p role="alert">{error}</p>}
+    {page?.rows.map(r=>{
+      const open=item?.id===r.id;
+      return <div className="lg-entry" key={r.id}>
+        <button type="button" className="lg-row" disabled={busy} aria-expanded={open} onClick={()=>{
+          if(open){epoch.current++;setItem(undefined)}else void load("read",r.id);
+        }}><span>{assignments[r.kind].label}{open?"":" · "+r.text}</span><small>{summary(open?item!:r)}</small></button>
+        {open&&<OrderBody item={item!} busy={busy} decide={op=>void load(op,item!.id)}/>}
+      </div>;
+    })}
+    <div className="lg-actions">
+      {past&&<button type="button" className="org-link" disabled={busy} onClick={()=>void load("latest")}>回到最新</button>}
+      {page?.more&&<button type="button" className="org-link" disabled={busy} onClick={()=>void load("older",page.rows.at(-1)?.id)}>更早的任务</button>}
+    </div>
+  </section>;
+}

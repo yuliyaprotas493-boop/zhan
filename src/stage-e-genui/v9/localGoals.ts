@@ -1,0 +1,88 @@
+export const assignments={
+  budget:{label:"核算预算",seat:"hu.1",author:"户部"},
+  plan:{label:"行动计划",seat:"zhongshu.1",author:"中书"},
+  document:{label:"撰写文稿",seat:"li_ritual.1",author:"礼部"},
+  risk_report:{label:"风险分析",seat:"xing.1",author:"刑部"},
+} as const;
+export type Kind=keyof typeof assignments;
+export function suggestKind(text:string):Kind {
+  if (/风险|隐患|预案|避险/.test(text)) return "risk_report";
+  if (/文稿|写.{0,8}(信|词|邀请|稿|公告|通知|文章)|润色|文案/.test(text)) return "document";
+  if (/预算|费用|核算|单价|算[一算]|结余|支出|超支/.test(text)) return "budget";
+  return "plan";
+}
+type ModelPair={author:string|null;review:string|null};
+type Meter={calls:number;completed:number;measured:number;prompt:number;completion:number;phase:"checking"|"author"|"review"|"repair"};
+type Verdict={decision:"approve"|"conditional"|"reject";method:string;reviewer:string;revision:number;evidenceDigest:string;outputDigest:string;reason?:string};
+type Proof={snapshot:string;expired:boolean;text?:string;ownerVerified?:boolean;step:{revision:number;action:Kind;seat:string;state:string;repairs:number;outputDigest?:string;review?:Verdict;returns?:Verdict[]}};
+export type LocalOrder={
+  id:string;at:number;kind:Kind;text:string;state:"running"|"ready"|"blocked"|"stopped"|"interrupted"|"accepted"|"checking";
+  accepted:number|null;models:ModelPair;seal?:string;maxCalls:number;meter?:Meter;proof?:Proof;decision?:string|null;repairs?:number;
+};
+export type GoalPage={revision:string;enabled:boolean;models:ModelPair;rows:LocalOrder[];more:boolean;item?:LocalOrder};
+export type GoalReader=(body?:unknown)=>Promise<unknown>;
+
+export function summary(row:LocalOrder){
+  if(row.state==="running"){
+    if(!row.seal)return "已要求停止，正在核对";
+    if(row.meter?.phase==="review")return row.meter.calls>2?"门下复审中":"门下独审中";
+    if(row.meter?.phase==="author")return assignments[row.kind].author+"正在起草";
+    if(row.meter?.phase==="repair")return "退回修改中";
+    return "正在核对模型与授权";
+  }
+  if(row.state==="ready"&&row.proof?.expired)return "已过签收期限";
+  return {ready:"待你签收",blocked:"未能交付",checking:"签收结果待核对",stopped:"已停止",interrupted:"办理中断",accepted:"已签收"}[row.state];
+}
+const id=(v:unknown)=>typeof v==="string"&&/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(v);
+const digest=(v:unknown)=>typeof v==="string"&&/^[a-f0-9]{64}$/.test(v);
+const count=(v:number)=>Number.isSafeInteger(v)&&v>=0;
+const pair=(p:ModelPair)=>p&&[p.author,p.review].every(v=>v===null||typeof v==="string"&&v.length>0&&v.length<=80);
+function check(ok:unknown):asserts ok {
+  if(!ok)throw Error("无法核对本机任务记录，请刷新进度。");
+}
+export async function checksum(text:string){
+  const bytes=new TextEncoder().encode(text);
+  return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),v=>v.toString(16).padStart(2,"0")).join("");
+}
+async function validate(r:LocalOrder,detail:boolean){
+  check(r&&id(r.id)&&Object.hasOwn(assignments,r.kind)&&count(r.at)&&r.at>0&&r.maxCalls===4&&
+    typeof r.text==="string"&&r.text.trim()&&[...r.text].length<=1200&&pair(r.models)&&r.models.author&&r.models.review&&r.models.author!==r.models.review&&
+    ["running","ready","accepted","checking","stopped","interrupted","blocked"].includes(r.state)&&
+    (r.state==="accepted"?r.accepted!==null&&count(r.accepted)&&r.accepted>=r.at:r.accepted===null));
+  if(r.seal!==undefined)check(digest(r.seal)&&(r.state==="running"||detail&&["ready","checking"].includes(r.state)));
+  const m=r.meter;
+  if(detail||r.state==="running")check(m);
+  if(m)check([m.calls,m.measured,m.completed,m.prompt,m.completion].every(count)&&m.calls<=4&&m.completed<=m.measured&&m.measured<=m.calls&&
+    ["checking","author","review","repair"].includes(m.phase));
+  if(!detail){check(!r.proof);return}
+  const p=r.proof;
+  if(["ready","accepted","checking"].includes(r.state))check(p?.text);
+  if(!p)return;
+  const step=p.step;
+  check(digest(p.snapshot)&&typeof p.expired==="boolean"&&step&&step.action===r.kind&&step.seat===assignments[r.kind].seat&&
+    count(step.revision)&&step.repairs===r.repairs&&[0,1].includes(step.repairs));
+  for(const v of step.returns??[])check(v.reviewer==="menxia.1"&&v.method==="model"&&["reject","conditional"].includes(v.decision)
+    &&count(v.revision)&&v.revision<=step.revision&&digest(v.outputDigest)&&digest(v.evidenceDigest)&&(v.reason===undefined||typeof v.reason==="string"));
+  if(p.text!==undefined){
+    const rev=step.review;
+    check(typeof p.text==="string"&&p.text.trim()&&p.text.length<=65536&&step.state==="accepted"&&rev&&rev.decision==="approve"&&
+      rev.method==="model"&&rev.reviewer==="menxia.1"&&rev.revision===step.revision&&digest(rev.evidenceDigest)&&
+      step.outputDigest===rev.outputDigest&&await checksum(p.text)===step.outputDigest&&
+      m&&m.completed===m.calls&&m.calls===2*(1+step.repairs)&&r.decision==="approve"&&
+      (p.ownerVerified===true)===(r.state==="accepted")&&!(p.expired&&r.state==="ready"&&r.seal));
+  }
+}
+export async function validated(value:unknown,key?:string):Promise<GoalPage>{
+  const v=value as GoalPage&{version:number;liveDispatch:boolean;actionAllowed:boolean};
+  check(v?.version===1&&v.liveDispatch===false&&v.actionAllowed===false&&id(v.revision)&&typeof v.enabled==="boolean"&&
+    pair(v.models)&&(!v.enabled||v.models.author&&v.models.review&&v.models.author!==v.models.review)&&
+    typeof v.more==="boolean"&&Array.isArray(v.rows)&&v.rows.length<=20&&new Set(v.rows.map(r=>r.id)).size===v.rows.length);
+  for(const r of v.rows)await validate(r,false);
+  if(key!==undefined){
+    check(v.item&&v.item.id===key);
+    await validate(v.item,true);
+    const same=v.rows.find(r=>r.id===key);
+    if(same)check(same.text===v.item.text&&same.kind===v.item.kind&&same.at===v.item.at&&same.state===v.item.state&&same.accepted===v.item.accepted);
+  }else check(!v.item);
+  return v;
+}

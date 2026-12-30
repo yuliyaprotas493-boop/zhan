@@ -5,6 +5,7 @@ import { months, yuan } from "../costs";
 import { DecisionBody } from "./DecisionBody";
 import { TaskNavigator } from "./TaskNavigator";
 import { DeliveryLog } from "./OrganizationPanel";
+import { LocalOrders } from "./LocalGoals";
 import { PersonalJobs } from "./PersonalJobs";
 import { ChannelDesk } from "./ChannelDesk.tsx";
 import { ExternalIntake } from "./ExternalIntake.tsx";
@@ -112,6 +113,7 @@ export function SpaceViews({ m }: { m: MuseV9Model }) {
         {m.space === "tasks" ? (
           <div className="view-panel is-active">
             {m.personalSpace && m.org.enabled && m.taskMode==="队列" && <DeliveryLog m={m} initial/>}
+            {m.personalSpace && m.org.enabled && m.taskMode==="清单" && <LocalOrders read={m.org.goals}/>}
             <PersonalJobs m={m}/>
             {m.taskMode==="清单" && <PersonalReplyQueue m={m}/>}
             {(!m.personalSpace || m.taskMode==="清单") && <TodoLink m={m}/>}
@@ -191,6 +193,7 @@ export function SpaceViews({ m }: { m: MuseV9Model }) {
           </div>
         ) : m.space === "deliverables" || m.space === "global" ? (
           <div className="view-panel is-active">
+            {m.personalSpace && m.org.enabled && m.space==="deliverables" && <LocalOrders read={m.org.goals}/>}
             {m.personalSpace && m.space==="deliverables" && <OrcaEvidence read={m.org.evidence}/>}
             {m.personalSpace && !m.deliverables.length && <section>
               <h3 className="card-title">本空间还没有工程成果</h3>

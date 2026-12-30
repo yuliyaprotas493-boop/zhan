@@ -8,6 +8,7 @@ import { QuotePreview } from "./QuotePreview";
 import { PersonalIntakeSheet } from "./PersonalIntakeSheet";
 import { claimedGoal, localOffer, openClaimedTask } from "./linkedTask";
 import { savedWords, WordFields } from "./WordFields";
+import { Commission } from "./LocalGoals";
 import { newTopic } from "./conversationClient";
 
 type Props = { m: MuseV9Model };
@@ -203,6 +204,8 @@ export function WishComposer({ m }: Props) {
       {m.personalSpace && <p className="card-desc" id="wish-scope">
         {m.discussions ? personalScope(m) : "暂时无法保存讨论，请检查连接。"}
       </p>}
+      {m.personalSpace && m.org.enabled && m.org.usage?.alternate && !m.hidePreview && !!brief &&
+        <Commission m={m} ready={!!ready} setBusy={setBusy} lock={sending} composing={composing}/>}
       {wordClient && <div className="wish-actions">
         <button type="button" className="btn-ghost" disabled={busy}
           onClick={() => { setWords(wordClient); setError(""); }}>本机改词</button>

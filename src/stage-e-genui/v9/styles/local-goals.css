@@ -1,0 +1,25 @@
+.mv9-app :is(.local-orders,.lg-assign,.lg-issue) {min-width:0;overflow-wrap:anywhere;font-size:14px;line-height:1.6;color:var(--mv9-text)}
+.mv9-app .lg-assign {padding:8px 0 10px;border-block:1px solid var(--mv9-border)}
+.mv9-app .lg-line,.mv9-app .lg-actions {display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;min-width:0}
+.mv9-app .lg-line select {font:inherit;font-size:16px;min-height:42px;color:inherit;background:transparent;border:0;padding-inline:0 8px;cursor:pointer}
+.mv9-app :is(.lg-line,.lg-actions,.lg-issue) button {min-height:42px;cursor:pointer;font-size:14px}
+.mv9-app .lg-line button,.mv9-app .lg-actions .lg-primary {font-weight:600}
+.mv9-app .local-orders {padding-bottom:16px}
+.mv9-app .local-orders :is(h3,h4,p) {margin:0}
+.mv9-app .local-orders h3 {font-size:18px;letter-spacing:-.01em}
+.mv9-app .local-orders h4 {font-size:14px}
+.mv9-app .lg-entry {border-bottom:1px solid var(--mv9-border)}
+.mv9-app .lg-row {width:100%;background:none;display:flex;gap:10px;align-items:baseline;justify-content:space-between;text-align:left;cursor:pointer;min-height:44px;font:inherit;color:inherit;padding:9px 0;border:0}
+.mv9-app .lg-row span {white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-weight:600}
+.mv9-app .lg-row small {flex-shrink:0;color:var(--org-link);font-size:13px}
+.mv9-app .lg-body {display:grid;grid-template-columns:minmax(0,1fr);gap:9px;line-height:1.7;padding-bottom:8px}
+.mv9-app .lg-muted,.mv9-app .lg-assign small,.mv9-app .lg-proof p {color:var(--mv9-text-2);font-size:13px}
+.mv9-app .lg-route {color:var(--mv9-text-2)}
+.mv9-app .lg-original,.mv9-app .lg-text {white-space:pre-wrap}
+.mv9-app .lg-status {font-weight:550}
+.mv9-app .lg-text {font-size:16px;line-height:1.8;user-select:text}
+.mv9-app .lg-return {border-inline-start:2px solid var(--mv9-amber);padding-inline-start:12px}
+.mv9-app .lg-proof summary {cursor:pointer;padding:10px 0;color:var(--org-link)}
+.mv9-app .lg-proof p {margin-bottom:7px;user-select:text}
+.mv9-app .lg-issue {display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.mv9-app :is(.local-orders,.lg-assign) button:disabled {opacity:.55;cursor:default}

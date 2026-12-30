@@ -58,7 +58,7 @@ export class ConversationError extends Error {
   constructor(message:string, readonly denied=false, readonly uncertain=false) { super(message); }
 }
 
-export type RoomTool = "templates"|"activity"|"device"|"skills"|"marks"|"board"|"seen"|"preferences"|"transfers"|"routines"|"funding"|"context"|"sources"|"documents"|"handoffs"|"jobs"|"evidence"|"audit"|"replay"|"lessons"|"attention"|"incidents"|"approvals"|"snapshots";
+export type RoomTool = "templates"|"activity"|"device"|"skills"|"marks"|"board"|"seen"|"preferences"|"transfers"|"routines"|"funding"|"context"|"sources"|"documents"|"handoffs"|"jobs"|"evidence"|"audit"|"replay"|"lessons"|"attention"|"incidents"|"approvals"|"snapshots"|"goals";
 export function conversationClient(token: () => string, discussionView?:string) {
   const request=(path:string,auth:string,body?:unknown,ms?:number)=>stageERequest(path,auth,body,ms,discussionView);
   async function read<T>(suffix:string, body?:Post|LabelUpdate|{requestId:string}|{room:string;title:string;people:string[]}|
@@ -82,7 +82,7 @@ export function conversationClient(token: () => string, discussionView?:string) 
       throw new ConversationError("暂时查不到对话记录，请重试。",r.status === 403 || r.status === 401);
     },
     async readTool(tool:RoomTool, body?:unknown) {
-      const r = await request("/api/stage-e/dialogue/"+tool,token(),body,tool==="snapshots"?60000:15000);
+      const r = await request("/api/stage-e/dialogue/"+tool,token(),body,tool==="snapshots"?60000:tool==="goals"?30000:15000);
       if (r.status === 200 && r.body?.actionAllowed === false) return r.body;
       throw new ConversationError(r.status === 409 && r.body?.error && /[一-龥]/.test(r.body.error) ?
         r.body.error : "暂时无法核对记录，请刷新查看。",r.status === 403 || r.status === 401);
