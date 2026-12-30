@@ -251,9 +251,9 @@ export function feishuCheckHint(check:FeishuCheck,now:number) {
 
 const bindingLabels={
   unbound:"导出时没有本机登记。",
-  pending:"只在本机登记，尚未核验机器人是否在群，不能发送提醒。",
+  pending:"导出时只在本机登记，尚未核验机器人是否在群，不能发送提醒。",
   verified:"记录显示核验时机器人在目标群。发送权限仍需另行确认。",
-  revoked:"这份记录显示本机已撤销绑定，企业权限请向管理员核对。",
+  revoked:"本机已撤销绑定，企业权限请向管理员核对。",
   expired:"登记已过期，不能用于发送提醒。"
 };
 export type FeishuBinding={

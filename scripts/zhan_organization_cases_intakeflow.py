@@ -278,7 +278,7 @@ def feishu_check(ui, folder, area):
         expect(area.get_by_role("alert")).to_contain_text("无法读取绑定记录")
         choose_binding("revoked")
         expect(record).to_contain_text("本机已撤销绑定")
-        expect(record.get_by_role("textbox")).to_have_value("")
+        expect(record.get_by_role("textbox")).to_have_count(0)
         assert all(marker not in area.inner_text() for marker in [*synthetic.values(),"never-share-private"])
         record.evaluate("el=>el.scrollIntoView({block:'center'})")
         ui.shot("feishu-revoked")

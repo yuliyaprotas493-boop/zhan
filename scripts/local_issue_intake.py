@@ -64,7 +64,7 @@ def run_worker(request, persist):
                 child.stdin.write(b"committed\n")
                 child.stdin.close()
                 require(child.wait(timeout=10) == 0)
-                require(decode(child.stdout.read(512)) == {"status": 202, "committed": True})
+                require(decode(child.stdout.read(512)) == {"status": 202, "committed": True, "consumerAck": True})
                 return 202
             finally:
                 # EOF cancels an uncommitted delivery. Let Miniflare dispose
@@ -211,8 +211,11 @@ def main():
                   f"本机入口未确认收存（{status}），请核对运行时、请求与本机记录。")
             return int(status != 202)
         total, added, ack = pull_once(args.policy, args.credentials)
-        print(f"本机收件新增 {added} 条，本机队列确认 {ack}/{total} 条。未派发。")
-        return int(total != ack)
+        states = audit(args.policy)["states"]
+        print(f"本机收件新增 {added} 条，本机队列确认 {ack}/{total} 条。未派发。"
+              f"待拉取 {states.get('pending', 0)} 条，租约待核 {states.get('leased', 0)} 条，"
+              f"停止重试 {states.get('dead', 0)} 条。")
+        return int(total != ack or bool(states.get("dead")))
     except Exception:
         print("本机操作未完成。请核对本机策略、运行时、签名、容量及审计记录。未连接云端。", file=sys.stderr)
         return 1
