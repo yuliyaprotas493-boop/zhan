@@ -225,7 +225,12 @@ def shortcuts(ui):
     assert ui.api("dialogue/attention")["linked"]
 
 
-def inspectmail(ui):
+def patrolmail(ui):
+    """Keep the foreground browser untouched through a real scheduled receipt scan."""
+    inspectmail(ui,automatic=True)
+
+
+def inspectmail(ui,*,automatic=False):
     """Lose a real POST response, then on restart cut the request before receipt."""
     ui.start_chat()
     endpoint=ui.origin+"/api/stage-e/dialogue"
@@ -263,6 +268,25 @@ def inspectmail(ui):
     expect(box).not_to_contain_text("最近查回执")
     assert len(sent)==1 and lookup==sent
     ui.shot("uncertain")
+    if automatic:
+        from time import monotonic
+        started=monotonic()
+        expect(box).to_contain_text("最近查回执",timeout=92000)
+        elapsed=monotonic()-started
+        if ui.fresh:
+            expect(box).to_contain_text("已送达本机",timeout=15000)
+            expect(ui.btn("只查回执",box)).to_have_count(0)
+        else:
+            expect(box).to_contain_text("1 条送达待核对")
+            expect(ui.btn("只查回执",box)).to_be_enabled(timeout=12000)
+        ui.shot("auto-found" if ui.fresh else "auto-missing")
+        assert len(sent)==1 and lookup==sent*2
+        rooms=ui.api("dialogue")["rooms"]
+        assert len(rooms)==1 and rooms[0]["revision"]==1
+        ui.row.update(submissions=len(sent),registeredInThisRun=int(ui.fresh),manualChecks=0,
+                      preflightChecks=1,scheduledChecks=1,repeated=0,retainedTurns=1,
+                      waitedSeconds=round(elapsed,2))
+        return
     ui.tap("只查回执",box)
     if ui.fresh:
         expect(box).to_contain_text("已送达本机",timeout=20000)

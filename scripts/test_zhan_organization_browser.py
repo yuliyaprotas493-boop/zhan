@@ -30,6 +30,7 @@ CASES = {
     "orcacopy": "旧版隔离目标手选、摘要不符拒绝、核对及释放，重启不保留",
     "cobrowse": "本机双窗共读、授权滚动、撤销和切换时释放",
     "prioritize": "双窗口离线暂停、恢复、移到队首、持久化和按原请求唯一投递",
+    "patrolmail": "真实等待前台巡检，两种失联只查已派发请求，不做人工补查",
     "inspectmail": "丢掉登记前后两种回包，原请求单次只查回执，不重发",
     "sleepack": "窗口休眠期间后续消息替换回执，恢复后核对第一笔",
     "delegate": "群内按职责分派、负责人汇总、追踪水位和保留主人决定",
@@ -46,6 +47,7 @@ CASES = {
     "grantgap": "推送和列表均不可达，错过撤权与恢复后的草稿和消息隔离",
     "ordered": "两窗口两话题，加密队首离线时按顺序自动恢复投递",
     "reclaimed": "排队期间改稿、取回原文、兄弟窗口解锁和副本清除",
+    "rtc": "同网直连可用性和受限时的离线入口，两端配对另见 paired 字段",
     "pair": "两份独立安装空间的同网配对、拒收、原件校验、反向发送和撤销",
     "web": "离线网页、无脚本和外部请求、本人操作与切换标签自动撤回",
     "intake": "旧版工单和飞书消息副本、加密提问草稿与已有待办核对",
@@ -171,13 +173,17 @@ class Controls:
             self.allowed.add("dialogue/audit")
         if case=="shortcuts":
             self.allowed.add("dialogue/replay")
-        if case in ("snapshots","shortcuts"):
+        if case in ("snapshots","shortcuts","fundingcheck"):
             self.allowed.update(("dialogue/snapshots","dialogue/funding","dialogue/sources","dialogue/device",
                                  "channel-desk/decide"))
+        if case=="watchloop":
+            self.allowed.update(("dialogue/device","dialogue/sources","dialogue/audit","dialogue/snapshots"))
         if case=="approvals":
             self.allowed.add("dialogue/approvals")
         if case=="intake":
             self.allowed.add("dialogue/board")
+        if case in ("delegate","journey","shortcuts","snapshots","joblist","handovers"):
+            self.allowed.add("dialogue/jobs")
         if case=="delegate":
             self.allowed.update(("dialogue/handoffs","dialogue/routines"))
         if case=="handovers":
@@ -316,6 +322,9 @@ def run_case(browser, args, home, env, row, case, *, native=False):
     dest.mkdir(mode=0o700)
     source=args.legacy_source
     replay=None
+    if args.case=="watchloop":
+        source=home/"watchloop"
+        source.mkdir(mode=0o700,exist_ok=True)
     if args.case=="replay":
         from hashlib import sha256
         name={"fresh":"baseline","restart":"added","gap":"gap"}[row["phase"]]
@@ -342,7 +351,7 @@ def run_case(browser, args, home, env, row, case, *, native=False):
                 case(ui)
                 ui.finish(args.case in MODEL_CASES)
             except Exception:
-                if args.case!="pair":  # never capture pending peer codes
+                if args.case not in ("pair","rtc"):  # never capture pending peer codes
                     with suppress(Exception):
                         ui.shot("failed")
                 raise
@@ -361,7 +370,8 @@ def exercise(args, result):
     from zhan_organization_cases_model import feedback, journey
     from zhan_organization_cases_stream import freeze, stream
     from zhan_organization_cases_approval import approvals
-    from zhan_organization_cases_sources import snapshots, shortcuts, inspectmail, routinesindex
+    from zhan_organization_cases_sources import snapshots, shortcuts, inspectmail, patrolmail, routinesindex
+    from zhan_organization_cases_rtc import rtc
     from zhan_organization_cases_orca import orcacopy
     from zhan_organization_cases_cobrowse import cobrowse
     from zhan_organization_cases_delivery import prioritize
@@ -369,7 +379,7 @@ def exercise(args, result):
         inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, samewords, grantgap)
     from zhan_organization_cases_links import carry, pair, web, intake
 
-    case = {f.__name__: f for f in (orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
+    case = {f.__name__: f for f in (rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
                                   branches, pending, board, receipts, feedback, journey, departments, quoting, teamwork, todos)}[args.case]
     args.app = args.app.resolve(strict=True)
     assert args.app.name == "start.py" and args.app.is_file()
@@ -394,7 +404,7 @@ def exercise(args, result):
             result["chromium"] = browser.version
             try:
                 phases = [] if lifecycle else [("fresh", args.width)]
-                if args.case not in ("journey","pair"):
+                if args.case not in ("journey","pair","rtc"):
                     phases.append(("restart", 1280))
                 if args.case=="replay":
                     phases.append(("gap",args.width))
