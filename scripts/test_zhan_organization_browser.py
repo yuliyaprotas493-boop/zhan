@@ -124,6 +124,7 @@ def options():
     parser.add_argument("--crew-reports",nargs=2,type=Path)
     parser.add_argument("--acp-reports",nargs=4,type=Path)
     parser.add_argument("--alternate-engine", type=Path)
+    parser.add_argument("--review-at-acceptance",action="store_true",help="evolve 案例中显式将一次写法审核和本人签收一起授权")
     parser.add_argument("--retain-test-home",type=Path,help="仅 ownerlearn、evolve 可指定全新私有测试目录，供独立复核本次合成用户原账。")
     parser.add_argument("--crew-results",type=Path,nargs="+",help="仅 crewresults 需要两份或三份本次隔离试验的原始目录")
     parser.add_argument("--legacy-source", type=Path,help="仅用本次测试自建的脱敏旧版投影目录")
@@ -134,6 +135,8 @@ def options():
     args = parser.parse_args()
     if args.browser_engine!="chromium" and args.case in ("freeze","sleepack"):
         parser.error("生命周期检查需要 Chromium 原生控制接口。")
+    if args.review_at_acceptance and args.case!="evolve":
+        parser.error("--review-at-acceptance 仅适用于 evolve")
     if args.retain_test_home and (args.case not in ("ownerlearn","evolve") or not args.retain_test_home.is_absolute()):
         parser.error("仅 ownerlearn、evolve 可指定本机绝对路径，用于保留全新测试目录。")
     if (args.case=="crewresults")!=bool(args.crew_results) or (args.crew_results and len(args.crew_results) not in (2,3)):
@@ -422,6 +425,7 @@ def run_case(browser, args, home, env, row, case, *, native=False):
                 assert ui.p.evaluate("innerWidth")==width
             ui.threads=args.threads
             ui.app=args.app
+            ui.review_at_acceptance=args.review_at_acceptance
             ui.acp_reports=args.acp_reports
             ui.crew_reports=args.crew_reports
             ui.crew_results=args.crew_results

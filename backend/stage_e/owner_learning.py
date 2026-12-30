@@ -48,7 +48,7 @@ def assignment(service,record):
           a["status"] in ("active","candidate") and b["status"] in ("active","candidate") and
           digest(a["purpose"])==author["duty"] and service.root and service.available and
           service.available!=record["models"]["author"] and service.fingerprint,_STALE)
-    return dict(role=reviewer,reviewer=mid,name=b["name"],status=b["status"],duty=digest(b["purpose"]),
+    return dict(role=reviewer,reviewer=mid,name=b["name"],status=b["status"],authorStatus=a["status"],duty=digest(b["purpose"]),
                 author=author["id"],model=service.available,engine=service.fingerprint)
 
 

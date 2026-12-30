@@ -296,8 +296,8 @@ function OrderBody({item,busy,decide,m,actor}:{item:LocalOrder;busy:boolean;deci
     {item.learnOffer&&<div className="lg-method">
       <p>也可以在签收时一并交审这条写法</p>
       <p>{item.learnOffer.text}</p>
-      <p className="lg-muted">用本机 {item.learnOffer.model} 核对原稿和写法，最多 1 次。与起草模型同系列。
-        通过后只记住这种格式，已有常用选择不变。仅签收不会触发这次独审。</p>
+      <p className="lg-muted">用本机 {item.learnOffer.model} 核对原稿和写法，最多 1 次。与起草模型同系列，独立性有限。
+        通过后把格式记入本机专业记忆。尚未选择常用写法时会设为同类任务的常用写法，已有选择不变。仅签收不会触发这次独审。</p>
       <button type="button" className="org-link" disabled={busy} onClick={()=>decide("acceptReview")}>
         签收并交{item.learnOffer.role==="menxia"?"门下":"刑部"}独审写法</button>
     </div>}

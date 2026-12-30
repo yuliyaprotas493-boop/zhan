@@ -199,7 +199,26 @@ def ownerwork(ui):
     if ui.fresh:
         assert observed[-1]["text"]==QUESTION
         verify_lanes(ui,observed[-1])
-        ui.tap("签收这版成果",area)
+        if ui.review_at_acceptance:
+            offer=current["learnOffer"]
+            assert offer["role"]=="xingbu" and offer["maxCalls"]==1 and offer["model"]!=current["models"]["author"]
+            expect(area).to_contain_text(offer["text"])
+            expect(area).to_contain_text("仅签收不会触发")
+            ui.btn("签收并交刑部独审写法",area).scroll_into_view_if_needed()
+            ui.shot("offer")
+            with page.expect_response(lambda r:r.url.endswith("/dialogue/goals") and r.request.method=="POST"
+                    and r.request.post_data_json.get("op")=="accept",timeout=49000) as combined:
+                ui.tap("签收并交刑部独审写法",area)
+            posted=combined.value.request.post_data_json
+            assert posted==dict(op="accept",requestId=current["id"],seal=current["seal"],
+                                after=dict(op="learn",seal=offer["seal"],maxCalls=1))
+            assert combined.value.status==200
+            signed=combined.value.json()["item"]
+            assert signed["proof"]["ownerVerified"] and signed["method"]["learning"]["state"]=="running"
+            assert signed["method"]["text"]==offer["text"] and not signed["method"]["preferred"]
+            ui.row.update(reviewAtAcceptance=True,optionalGrantCalls=1)
+        else:
+            ui.tap("签收这版成果",area)
         expect(area).to_contain_text("本人签收记录已核实",timeout=35000)
         ui.row["explicitAcceptance"]=True
         report(observed[-1])
@@ -246,7 +265,8 @@ def ownerlearn(ui,*,independent=False):
     if ui.fresh:
         ownerwork(ui)
         area=page.get_by_role("region",name="成员办理",exact=True)
-        expect(area).to_contain_text("尚未经过经验独审")
+        if not ui.review_at_acceptance:
+            expect(area).to_contain_text("尚未经过经验独审")
         one=observed[-1]
         guide=one["method"]
         assert one["state"]=="accepted" and guide["formal"] is False
@@ -292,16 +312,20 @@ def ownerlearn(ui,*,independent=False):
             ui.row["proposalDigest"]=sha256(downloaded.read_bytes()).hexdigest()
         if independent:
             disclosure.click()
-            assert not guide["preferred"] and not ui.api("dialogue/goals").get("preferences")
-            with page.expect_response(lambda r:r.url.endswith("/dialogue/goals") and r.request.method=="POST"
-                and r.request.post_data_json.get("op")=="learn",timeout=30000) as submitted:
-                ui.tap("交刑部独审，核实后记住",area)
-            assert submitted.value.status==200
-            pending=submitted.value.json()["item"]["method"]
+            if ui.review_at_acceptance:
+                pending=next(it["method"] for it in observed if it.get("method",{}).get("learning",{}).get("state")=="running")
+            else:
+                assert not guide["preferred"] and not ui.api("dialogue/goals").get("preferences")
+                with page.expect_response(lambda r:r.url.endswith("/dialogue/goals") and r.request.method=="POST"
+                    and r.request.post_data_json.get("op")=="learn",timeout=30000) as submitted:
+                    ui.tap("交刑部独审，核实后记住",area)
+                assert submitted.value.status==200
+                pending=submitted.value.json()["item"]["method"]
             assert pending["learning"]["state"]=="running" and pending["proposalId"]==first["id"]
             assert not pending["preferred"] and not pending.get("learnSeal")
             ui.row["nativeRegistration"]=pending["proposalId"]
-            expect(area).to_contain_text("刑部正在独审")
+            if not ui.review_at_acceptance:
+                expect(area).to_contain_text("刑部正在独审")
             ui.shot("independent")
             expect(area.locator('[data-method-review="running"]')).to_have_count(0,timeout=880000)
             review=observed[-1]["method"]["learning"]

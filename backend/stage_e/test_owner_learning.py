@@ -71,6 +71,10 @@ class GuardTests(TestCase):
         with self.assertRaises(Conflict):
             study.permission(orders,book,done,guide,request,proof)
         orders.session="active"
+        self.profiles[bot_id("hubu")]["status"]="active"
+        with self.assertRaises(Conflict):
+            study.permission(orders,book,done,guide,request,proof)
+        self.profiles[bot_id("hubu")]["status"]="candidate"
         self.profiles[bot_id("xingbu")]["status"]="paused"
         with self.assertRaises(Conflict):
             study.permission(orders,book,done,guide,request,proof)
