@@ -291,6 +291,9 @@ class Dialogue:
         if path == "sources":
             from .source_watch import handle
             return handle(self, body)
+        if path == "jobs":
+            from .room_jobs import handle
+            return handle(self, body)
         if path == "handoffs":
             from .room_handoffs import handle
             return handle(self, body)

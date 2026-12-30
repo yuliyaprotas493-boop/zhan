@@ -4,6 +4,7 @@ import { VersionSourceLine } from "./ProjectVersion";
 import { months, yuan } from "../costs";
 import { DecisionBody } from "./DecisionBody";
 import { TaskNavigator } from "./TaskNavigator";
+import { PersonalJobs } from "./PersonalJobs";
 import { ChannelDesk } from "./ChannelDesk.tsx";
 import { ExternalIntake } from "./ExternalIntake.tsx";
 import { ApprovalInbox } from "./ApprovalInbox";
@@ -115,9 +116,10 @@ export function SpaceViews({ m }: { m: MuseV9Model }) {
 
         {m.space === "tasks" ? (
           <div className="view-panel is-active">
-            <PersonalReplyQueue m={m}/>
-            <TodoLink m={m}/>
-            {m.personalSpace && m.org.enabled && <RoutineIndex m={m}/>}
+            <PersonalJobs m={m}/>
+            {m.taskMode==="清单" && <PersonalReplyQueue m={m}/>}
+            {(!m.personalSpace || m.taskMode==="清单") && <TodoLink m={m}/>}
+            {m.personalSpace && m.org.enabled && m.taskMode==="清单" && <RoutineIndex m={m}/>}
             {m.personalSpace && m.org.enabled && m.taskMode==="清单" && <ExternalIntake m={m}/>}
             {m.personalSpace && m.members && m.org.enabled && <ChannelDesk client={m.members} mode={m.taskMode} changed={m.org.refreshNow}
               picker={{read:m.org.snapshots,changed:m.org.refreshNow}}/>}
@@ -140,7 +142,7 @@ export function SpaceViews({ m }: { m: MuseV9Model }) {
                 <button type="button" className="btn-ghost" onClick={m.choosePersonal}>从个人空间选择</button>
               </div>}
             </article>}
-            <WishList m={m} recent />
+            {(!m.personalSpace || m.taskMode==="清单") && <WishList m={m} recent />}
             {m.approved && m.remainingObjectives?.length === 0 && !m.development &&
               <p className="section-meta">这批材料已安排。换材料或重新办理，请用新的数据目录另开演练。</p>}
             {m.costScope && m.inventorySize && !m.tasks.length && <article className="card">

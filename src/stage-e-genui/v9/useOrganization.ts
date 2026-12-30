@@ -290,7 +290,7 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
       if (!navigator.onLine) return;
       const mine=++revision;
       void client.directory().then(data=>{
-        if (mine===revision) setRoster({source:client,data});
+        if (mine===revision && (data!==null || navigator.onLine)) setRoster({source:client,data});
       }).catch(()=>{
         if (mine===revision && navigator.onLine) setRoster({source:client,data:null});
       });
@@ -708,7 +708,7 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
     snapshots:requestTool("snapshots"), approvals:requestTool("approvals"), incidents:requestTool("incidents"), attention:personal && confirmed ? attention : undefined,
     evidence:requestTool("evidence"),
     audit:requestTool("audit"), replay:requestTool("replay"), lessons:requestTool("lessons"),
-    documents:requestTool("documents"), handoffs:requestTool("handoffs"), material, attach,
+    documents:requestTool("documents"), handoffs:requestTool("handoffs"), jobs:requestTool("jobs"), material, attach,
     marks:requestTool("marks"),markMessage,board,seen,transcript,
     overview:requestTool("board"),openTodos,todoPerson,locateTodo,todoTarget,
     todoCount:enabled ? rooms.reduce((n,r)=>n+r.todoCount,0) : 0,

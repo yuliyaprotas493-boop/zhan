@@ -101,7 +101,7 @@ export function DeskTools({m,search}:Props) {
     {name:"接入旧版快照",tags:"导入旧数据 选择快照文件 断开旧记录",run:()=>write("device","snapshots")},
     {name:"数据新鲜度",tags:"巡检 线路 SSE 推送连接 快照保鲜 最近采集",run:()=>write("device","health")},
   );
-  if (m.personalSpace && o.enabled && o.attention?.linked || !m.personalSpace && m.tasks.length) shortcuts.push(
+  if (m.personalSpace && o.enabled || !m.personalSpace && m.tasks.length) shortcuts.push(
     {name:"任务队列",tags:"队列四类 工作队列 任务状态",run:()=>tasks("队列")},
     {name:"谁等谁",tags:"任务树 前置条件 步骤依赖 任务依赖 上下游",run:()=>tasks("谁等谁")},
   );

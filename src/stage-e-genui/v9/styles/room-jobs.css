@@ -1,0 +1,15 @@
+.mv9-app .pj {margin-block:0 8px;}
+.mv9-app .pj .tn-modes {flex-wrap:wrap;column-gap:clamp(6px,3vw,18px);}
+.mv9-app .pj-rounds {margin:4px 3px 12px;font-size:14px;line-height:1.55;overflow-wrap:anywhere;}
+.mv9-app .pj-options {display:flex;align-items:center;gap:8px;}
+.mv9-app .pj-options select {min-width:0;max-width:42%;min-height:42px;flex:1;background:transparent;color:inherit;border:0;font:inherit;}
+.mv9-app .pj-options button {flex:none;}
+.mv9-app .pj-rounds p,.mv9-app .pj-round small {display:block;color:var(--text-secondary);font-size:13px;margin:0;}
+.mv9-app .pj-round {margin-top:10px;padding-block:3px 10px;border-top:1px solid var(--border,rgba(128,128,128,.22));}
+.mv9-app .pj-round .pj-title,.mv9-app .pj-round li div {display:flex;align-items:baseline;justify-content:space-between;text-align:start;width:100%;gap:10px;}
+.mv9-app .pj-round .pj-title {align-items:center;}
+.mv9-app .pj-round .pj-title bdi {font-weight:600;color:var(--text-primary);}
+.mv9-app .pj-round span {white-space:nowrap;flex:none;font-size:13px;}
+.mv9-app .pj-round ol {padding-inline-start:14px;border-inline-start:2px solid var(--border,rgba(128,128,128,.22));list-style:none;margin:0 0 6px 3px;}
+.mv9-app .pj-round li {margin-block:7px;}
+.mv9-app .pj-match {font-weight:600;color:var(--org-link);}
