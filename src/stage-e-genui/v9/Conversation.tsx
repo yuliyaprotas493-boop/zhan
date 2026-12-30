@@ -110,6 +110,7 @@ export function Conversation({m, close}:BookProps) {
   const asking = connected && !changed && !reassigned;
   const insufficient = asking && o.usage!.remaining < cost;
   const incomplete = asking && (mode === "named" || !!advisers) && cost < 2;
+  const transferred=!!(o.material && "source" in o.material && o.material.source);
   const canSend = !!text.trim() && !busy && !mention && length <= 1200;
   const send = async (via:ReplyMode, input=question) => {
     if (busy || (via !== "lookup" && !canSend) || (via !== "lookup" && via !== "note" && (!asking || insufficient || incomplete))) return;
@@ -134,7 +135,8 @@ export function Conversation({m, close}:BookProps) {
         }}>追问{shortName(recipient)}</button>}
       {!direct && actor!=="me" && m.personalSpace && <HandOffTo m={m} source={action}
         disabled={busy || !!draft.quote || !!o.material} done={()=>{select(undefined);field.current?.focus();}}/>}
-      <button type="button" disabled={busy || !!draft.quote} onClick={() => {
+      {transferred && <span role="status">先移除本次做法，才能引用原话。</span>}
+      <button type="button" disabled={busy || !!draft.quote || transferred} onClick={() => {
         o.edit({quote:action,follow:undefined});select(undefined);field.current?.focus();
       }}>引用</button>
       <button type="button" onClick={() => {void safeCopyText(action.text).then(ok=>tell(ok ? "已复制" : "请选中文字复制"));select(undefined);}}>复制</button>

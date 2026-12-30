@@ -447,6 +447,10 @@ export function useOrganization(client:MembersClient|undefined, allowed:boolean,
   };
   const submit = async (topic:Topic, mode:ReplyMode, text:string, to?:string|string[], quote?:Quote, planOnly?:true) => {
     if (!api || saving.current || !text.trim() || outbox[topic.id]) return false;
+    if (mode==="ask" && quote && material && "source" in material && material.source) {
+      setError("先移除本次做法，或取消引用。");
+      return false;
+    }
     const token = epoch.current;
     saving.current = true;
     ++seq.current;
