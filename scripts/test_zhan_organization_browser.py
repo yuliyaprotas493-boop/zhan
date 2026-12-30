@@ -111,6 +111,8 @@ def options():
     parser.add_argument("--app", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--width", type=int, default=390)
+    parser.add_argument("--browser-engine", choices=("chromium","firefox"),default="chromium",
+                        help="使用已安装的 Playwright 浏览器，保留浏览器默认联网与隐私策略")
     parser.add_argument("--case", choices=CASES, required=True)
     parser.add_argument("--engine", type=Path)
     parser.add_argument("--crew-reports",nargs=2,type=Path)
@@ -124,6 +126,8 @@ def options():
     parser.add_argument("--replay-fixture",type=Path,help="自建 baseline、added、gap 事件导出测试组")
     parser.add_argument("--threads",type=int,choices=(1,2,4),default=1,help="journey 案例的本机推理线程")
     args = parser.parse_args()
+    if args.browser_engine!="chromium" and args.case in ("freeze","sleepack"):
+        parser.error("生命周期检查需要 Chromium 原生控制接口。")
     if args.retain_test_home and (args.case!="ownerlearn" or not args.retain_test_home.is_absolute()):
         parser.error("仅 ownerlearn 可指定本机绝对路径，用于保留全新测试目录。")
     if (args.case=="crewresults")!=bool(args.crew_results) or (args.crew_results and len(args.crew_results) not in (2,3)):
@@ -395,7 +399,7 @@ def run_case(browser, args, home, env, row, case, *, native=False):
                 args.case=="hookguide" and row["phase"]=="restart") as url:
         ctx = browser.contexts[0] if native else browser.new_context(service_workers="block", locale="zh-CN", timezone_id="Asia/Shanghai",
                                   viewport=dict(width=width, height=844 if width >= 390 else 680),
-                                  is_mobile=width < 880, has_touch=width < 880)
+                                  is_mobile=width < 880 and args.browser_engine=="chromium", has_touch=width < 880)
         try:
             ui = Controls(ctx, url, home, dest, row, args.case)
             if native:
@@ -486,9 +490,12 @@ def exercise(args, result):
             if lifecycle:
                 from zhan_organization_cases_stream import native_lifecycle
                 native_lifecycle(pw,env,args,home,result,run_case,case)
-            browser = pw.chromium.launch(executable_path="/usr/bin/chromium", env=env,
-                                         args=["--disable-background-networking"])
-            result["chromium"] = browser.version
+            if args.browser_engine=="chromium":
+                browser = pw.chromium.launch(executable_path="/usr/bin/chromium", env=env,
+                                             args=["--disable-background-networking"])
+            else:
+                browser = pw.firefox.launch(env=env)
+            result[args.browser_engine] = browser.version
             try:
                 phases = [] if lifecycle else [("fresh", args.width)]
                 if args.case not in ("journey","pair","rtc"):

@@ -1,5 +1,5 @@
-"""Real Chromium checks for local viewing, device transfers and authorized imports."""
-from contextlib import contextmanager
+"""Real browser checks for local viewing, device transfers and authorized imports."""
+from contextlib import ExitStack, contextmanager
 from hashlib import sha256
 import os
 from pathlib import Path
@@ -19,8 +19,13 @@ def another(ui):
         folder=ui.dest.parent/"peer"
         folder.mkdir()
         ui.row["peer"]=row
-        with launch(ui.app,home,env,None,row) as url:
-            ctx=ui.ctx.browser.new_context(service_workers="block",locale="zh-CN",timezone_id="Asia/Shanghai",
+        with launch(ui.app,home,env,None,row) as url, ExitStack() as cleanup:
+            browser=ui.ctx.browser
+            if browser.browser_type.name=="firefox":
+                browser=browser.browser_type.launch(env=env)
+                cleanup.callback(browser.close)
+            ui.row["independentBrowsers"]=browser is not ui.ctx.browser
+            ctx=browser.new_context(service_workers="block",locale="zh-CN",timezone_id="Asia/Shanghai",
                                            viewport=dict(width=1280,height=880))
             try:
                 peer=Controls(ctx,url,home,folder,row,"pair")
@@ -74,6 +79,12 @@ def pair(ui):
         peer.tap("生成回应")
         response=b.get_by_label("本机回应")
         wait_code(b,response,peer)
+        # A paste error must not throw away a still valid invitation.
+        a.get_by_label("对方的回应").fill("不完整")
+        ui.tap("连接对方")
+        expect(a.locator(".device-transfer")).to_contain_text("配对资料无效")
+        assert invitation.is_visible()
+        ui.row["retryResponse"]=True
         a.get_by_label("对方的回应").fill(response.input_value())
         ui.tap("连接对方")
         for p in (a,b):
@@ -97,6 +108,20 @@ def pair(ui):
         receive(peer,raw)
         expect(a.locator(".device-transfer")).to_contain_text("对方已确认收到",timeout=20000)
         peer.shot("received")
+        extra="这份需等上一份保存后才能收。".encode()
+        prepare(ui,extra)
+        expect(a.locator(".device-transfer")).to_contain_text("请等对方保存并移除上一份副本",timeout=12000)
+        expect(b.get_by_role("button",name="接收并校验")).to_have_count(0)
+        with b.expect_download() as still:
+            b.get_by_role("link",name="下载原件").click()
+        assert still.value.path().read_bytes()==raw
+        ui.row["preservedPrevious"]=True
+        peer.tap("移除副本")
+        expect(b.get_by_role("link",name="下载原件")).to_have_count(0)
+        prepare(ui,extra)
+        receive(peer,extra)
+        peer.row["nextFile"]=peer.row.pop("deliveredFile")
+        peer.row["deliveredFile"]=dict(bytes=len(raw),digest=sha256(raw).hexdigest())
         reverse="清单核对完成，有一处需要再确认。".encode()
         prepare(peer,reverse)
         receive(ui,reverse)

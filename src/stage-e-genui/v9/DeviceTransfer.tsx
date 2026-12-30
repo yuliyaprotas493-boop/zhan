@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from "react";
-import {DeviceLink,type Connection} from "./deviceLink";
+import {DeviceLink,parseInvite,type Connection} from "./deviceLink";
 import {accept,typesHint} from "./roomTransfers";
 import {TransferSave,transferSize} from "./TransferSave.tsx";
 import {OfflineParcel} from "./OfflineParcel.tsx";
@@ -61,6 +61,17 @@ export function DeviceTransfer({visible}:{visible:boolean}) {
       }
     } finally {if (active.current && link===client.current) wait(false);}
   }
+  function connect() {
+    const input=code.trim();
+    try {
+      if (starting) parseInvite(input,"offer");
+      else client.current?.validateReply(input);
+    } catch(e) {
+      tell(!starting && !input.startsWith("zhan-link-") ? "配对资料无效，请重新粘贴完整的回应。" : e instanceof Error ? e.message : "配对资料有误，请重新核对。");
+      return;
+    }
+    void run(c=>starting ? c.join(input) : c.finish(input));
+  }
   async function copy() {
     const key=view.outgoing;
     if (!key) return;
@@ -85,6 +96,8 @@ export function DeviceTransfer({visible}:{visible:boolean}) {
           <button type="button" disabled={busy} onClick={()=>void run(c=>c.create())}>发起配对</button>
           <button type="button" disabled={busy} aria-expanded={invited} onClick={()=>{join(!invited);edit("");}}>我收到了邀请</button>
         </div></>}
+      {view.phase==="closed" && view.notice?.includes("本机浏览器没有提供同网地址") &&
+        <p>可以在另一款支持同网直连的浏览器中打开《绽》重新配对，或用上方的离线互传。</p>}
       {view.phase==="preparing" && <p role="status">正在准备本机直连…</p>}
       {view.outgoing && <div>
         <p>{view.phase==="inviting"?"把邀请发给另一端，在那里选「我收到了邀请」。":"把回应交回发起端，由对方粘贴并连接。"}</p>
@@ -99,9 +112,9 @@ export function DeviceTransfer({visible}:{visible:boolean}) {
       {(starting && invited || view.phase==="inviting") && <div>
         <label>{starting?"对方的邀请":"对方的回应"}
           <textarea rows={2} spellCheck={false} autoComplete="off" placeholder="粘贴完整内容" maxLength={32768}
-            value={code} onChange={e=>edit(e.target.value)}/></label>
+            value={code} onChange={e=>{edit(e.target.value);tell("");}}/></label>
         <button type="button" disabled={busy||!code.trim()}
-          onClick={()=>void run(c=>starting ? c.join(code.trim()) : c.finish(code.trim()))}>{starting?"生成回应":"连接对方"}</button>
+          onClick={connect}>{starting?"生成回应":"连接对方"}</button>
       </div>}
       {view.phase==="checking" && <>
         <p>请用可信方式和对方核对这组数字和字母。不一致就断开。配对后，每份文件仍须单独确认收发。</p>
@@ -126,6 +139,7 @@ export function DeviceTransfer({visible}:{visible:boolean}) {
             <button type="button" onClick={()=>client.current?.forget()}>移除副本</button>
           </div>
         </div>}
+        {view.received && <small>准备接收下一份时，请先保存原件，再移除本页副本。</small>}
         {view.sent && <details><summary>上次送达回执</summary>
           <p><bdi>{view.sent.name}</bdi>　{transferSize(view.sent.size)}</p><small>SHA-256　{view.sent.sha256}</small>
         </details>}

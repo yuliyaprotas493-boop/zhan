@@ -176,12 +176,17 @@ export class DeviceLink {
     this.open();
     this.patch({phase:"joining",outgoing:reply});
   }
-  async finish(copy:string) {
+  validateReply(copy:string) {
     this.open();
-    check(this.state.phase==="inviting" && this.pc);
+    check(this.state.phase==="inviting");
     const original=parseInvite(this.offer,"offer");
     const reply=parseInvite(copy,"answer");
-    check(reply.pair===original.pair && reply.until===original.until);
+    check(reply.pair===original.pair && reply.until===original.until,"这份回应与当前邀请不符，请重新核对。");
+    return reply;
+  }
+  async finish(copy:string) {
+    const reply=this.validateReply(copy);
+    check(this.pc);
     this.verification=await matchCode(this.offer,copy);
     this.open();
     this.patch({phase:"joining",outgoing:undefined});
@@ -194,7 +199,8 @@ export class DeviceLink {
     channel.onclose=channel.onerror=()=>this.close(disconnected);
     const opened=()=>{
       if (this.state.phase==="closed") {channel.close();return;}
-      if (!this.verification) {this.close(disconnected);return;}
+      channel.onopen=null;
+      if (!this.verification || this.expiry<=Date.now()) {this.close(disconnected);return;}
       this.offer="";
       this.patch({phase:"checking",outgoing:undefined,compare:this.verification});
     };
@@ -226,7 +232,7 @@ export class DeviceLink {
     this.ack=0;
     this.deadline();
     this.send({op:"offer",file:this.pending.info});
-    this.patch({sending:true,progress:0,notice:"已发送文件名、长度和摘要，等对方接受。"});
+    this.patch({sending:true,progress:undefined,notice:"已发送文件名、长度和摘要，等对方接受。"});
   }
   accept(yes:boolean) {
     this.ready();
@@ -284,7 +290,7 @@ export class DeviceLink {
       validInfo(f);
       check(validId(f.id));
       if (this.inbox || this.pending || this.state.received) {
-        this.send({op:"declined",id:f.id});
+        this.send({op:"declined",id:f.id,reason:this.state.received?"retained":"busy"});
         return;
       }
       this.inbox={info:{id:f.id,name:f.name,size:f.size,sha256:f.sha256},at:0};
@@ -296,7 +302,10 @@ export class DeviceLink {
     check(outgoing && outgoing.info.id===command.id);
     if (command.op==="declined") {
       check(this.ack===0);
-      this.patch({sending:false,progress:undefined,notice:"对方未接收，请先让对方处理上一份文件。"});
+      const notice=command.reason==="retained" ? "对方未接收，请等对方保存并移除上一份副本，再发一次。" :
+        command.reason==="busy" ? "对方未接收，另一份文件正在传输，请稍后再发。" :
+        "对方未接收，本次没有发送文件正文。";
+      this.patch({sending:false,progress:undefined,notice});
     } else if (command.op==="next") {
       check(this.lane && command.at===this.ack && this.ack<outgoing.info.size);
       this.deadline();
