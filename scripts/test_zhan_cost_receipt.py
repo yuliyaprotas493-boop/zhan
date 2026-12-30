@@ -1,6 +1,7 @@
-"""Synthetic Costs API pages and the published total-cost example. No live API."""
+"""Synthetic OpenAI Costs and Anthropic cost_report pages. No live API."""
 from contextlib import redirect_stderr, redirect_stdout
 import csv
+from datetime import date, timedelta
 from hashlib import sha256
 from io import BytesIO, StringIO
 import json
@@ -20,6 +21,8 @@ else:
 DAY = 86400
 START = 1797465600  # 2026-12-17 00:00:00 UTC
 ORG = "org-PRIVATE"
+CLAUDE_ORG = "12345678-abcd-5678-1234-567812345678"
+WORKSPACE = "wrkspc_01PRIVATE"
 MARKER = "simulated-input-PRIVATE"
 
 
@@ -33,6 +36,19 @@ def bucket(day,*rows):
 
 def page(*buckets,next_page=None):
     return dict(object="page",data=list(buckets),has_more=next_page is not None,next_page=next_page)
+
+
+def cost(cents="123.78912",workspace=WORKSPACE,**fields):
+    return dict(amount=cents,currency="USD",workspace_id=workspace,**fields)
+
+
+def daily(day,*rows):
+    start = date(2026,12,17)+timedelta(days=day)
+    return dict(starting_at=f"{start}T00:00:00Z",ending_at=f"{start+timedelta(days=1)}T00:00:00Z",results=list(rows))
+
+
+def report(*days,next_page=None):
+    return dict(data=list(days),has_more=next_page is not None,next_page=next_page)
 
 
 def encode(data):
@@ -84,7 +100,7 @@ class CostReceipt(TestCase):
             self.assertFalse(self.target.exists())
         return out
 
-    def contents(self):
+    def contents(self,provider="OpenAI"):
         self.assertEqual({p.name for p in self.target.iterdir()},{"charges.csv","receipt.json"})
         for path in (self.target,*self.target.iterdir()):
             self.assertFalse(path.stat().st_mode&0o077)
@@ -94,14 +110,14 @@ class CostReceipt(TestCase):
         bill = list(csv.DictReader(StringIO(raw.decode())))
         receipt = json.loads(text)
         self.assertEqual(receipt["csvSha256"],sha256(raw).hexdigest())
-        self.assertEqual(receipt["source"],"openai-organization-costs/v1")
-        self.assertTrue(all(r["ProviderName"]=="OpenAI" and r["x_ZhanSource"]==receipt["source"]
+        self.assertEqual(receipt["source"],provider.lower()+"-organization-costs/v1")
+        self.assertTrue(all(r["ProviderName"]==r["InvoiceIssuerName"]==provider and r["x_ZhanSource"]==receipt["source"]
                             and r["BillingAccountId"]==receipt["organizationTag"] for r in bill))
         for row,line in zip(bill,receipt["lines"],strict=True):
             self.assertEqual([int(row[k]) for k in ("x_ZhanPage","x_ZhanBucket","x_ZhanRow")],
                              [line["page"],line["bucket"],line["result"]])
             self.assertEqual((row["BilledCost"],row["BillingCurrency"],row["SubAccountId"]),
-                             (line["amount"],line["currency"],line["projectTag"] or ""))
+                             (line["amount"],line["currency"],line["workspaceTag" if provider=="Anthropic" else "projectTag"] or ""))
         return receipt,bill
 
     def simulated(self,*connections):
@@ -326,6 +342,130 @@ class CostReceipt(TestCase):
         csv_path.write_bytes(csv_path.read_bytes()+b"PRIVATE")
         self.run_tool(lookup)
         self.prompt.assert_not_called()
+        self.net.assert_not_called()
+
+    def anthropic(self):
+        self.base[1] = CLAUDE_ORG
+        self.base.extend(["--provider","anthropic"])
+
+    def test_anthropic_fractional_cents_empty_day_unassigned_rows_and_original_page_binding(self):
+        self.anthropic()
+        self.base[5] = "2026-12-20"
+        first = report(daily(0,cost(description=None,context_window=None,cost_type=None,inference_geo=None,
+                                    model=None,service_tier=None,speed=None,token_type=None),
+                             cost("50.00",None)),daily(1),next_page="page_PRIVATE=")
+        last = report(dict(daily(2,cost("276.21088"),cost("0.0000000000000000000000000001",None)),
+                           starting_at="2026-12-19T00:00:00.000+00:00"))
+        raw = [encode(first)+b"\n",encode(last)]
+        out = self.offline(*raw,expected=0)
+        self.assertIn("美分",out)
+        self.assertIn("最近一天可能不完整",out)
+        receipt,rows = self.contents("Anthropic")
+        self.assertEqual((receipt["mode"],receipt["organizationEvidence"]),("offline","declared"))
+        self.assertNotIn(CLAUDE_ORG,json.dumps(receipt))
+        self.assertEqual(receipt["totals"],{"USD":"4.500000000000000000000000000001"})
+        self.assertEqual(receipt["pages"],[dict(page=i,sha256=sha256(p).hexdigest(),buckets=3-i)
+                                           for i,p in enumerate(raw,1)])
+        self.assertEqual([r["amountCents"] for r in receipt["lines"]],
+                         ["123.78912","50.00","276.21088","0.0000000000000000000000000001"])
+        self.assertEqual([r["BilledCost"] for r in rows],["1.2378912","0.5","2.7621088","0.000000000000000000000000000001"])
+        self.assertEqual([r["csvLine"] for r in receipt["lines"]],[2,3,4,5])
+        self.assertEqual(rows[2]["ChargePeriodStart"],"2026-12-19T00:00:00Z")
+        self.assertRegex(rows[0]["SubAccountId"],r"^workspace-[0-9a-f]{24}$")
+        self.assertEqual(rows[0]["SubAccountId"],rows[2]["SubAccountId"])
+        self.assertEqual(rows[1]["SubAccountId"],"")
+        self.assertEqual(rows[3]["SubAccountId"],"")
+        self.assertTrue(all("projectTag" not in r for r in receipt["lines"]))
+
+    def test_anthropic_rejects_other_units_sources_dimensions_and_repeated_workspace(self):
+        self.anthropic()
+        for value in (1,True,None,{},[],".5","1e2","+123","12.3 ","NaN","1_000","9"*27,
+                      "0.00000000000000000000000000001"):
+            with self.subTest(cents=value):
+                self.offline(report(daily(0,cost(value)),daily(1)))
+        for bad in (dict(cost(),currency="usd"),dict(cost(),currency="EUR"),dict(cost(),currency=None),
+                    {"amount":"20","currency":"USD"},cost(workspace=""),cost(workspace="shared"),
+                    cost(workspace="wrkspc_PRIVATE\n"),cost(workspace="proj_PRIVATE"),cost(api_key_id="PRIVATE"),
+                    cost(organization_id="org_PRIVATE"),cost(description="PRIVATE"),cost(model="PRIVATE"),
+                    cost(cost_type="tokens"),cost(error="PRIVATE"),cost(list_amount="100"),result()):
+            with self.subTest(bad=bad):
+                self.offline(report(daily(0,bad),daily(1)))
+        for workspace in (WORKSPACE,None):
+            self.offline(report(daily(0,cost("1",workspace),cost("2",workspace)),daily(1)))
+        raw = encode(report(daily(0,cost()),daily(1)))
+        self.offline(raw.replace(b'"amount":',b'"amount":"25","amount":'))
+
+    def test_anthropic_requires_complete_ordered_utc_days_and_all_original_pages(self):
+        self.anthropic()
+        one,two = daily(0,cost()),daily(1,cost())
+        first,last = report(one,next_page="page_PRIVATE"),report(two)
+        cases = [(first,),(last,),(last,first),(first,first),(first,last,last),(first,self.last),
+                 (report(one,two,next_page="page_PRIVATE"),),(dict(first,has_more=False),last),
+                 (dict(first,next_page=None),last),(dict(first,has_more=1),last),
+                 (first,dict(last,next_page="page_PRIVATE")),(report(one),last),(report(one,daily(2,cost())),),
+                 (report(daily(0),daily(1)),),(dict(first,error="PRIVATE"),last),
+                 (dict(first,organization_id="wrong"),last),(dict(first,data_refreshed_at="PRIVATE"),last),
+                 (dict(data=[one,two],has_more=False),),(report(dict(one,ending_at=two["ending_at"])),)]
+        for index,docs in enumerate(cases):
+            with self.subTest(case=index):
+                self.offline(*docs)
+        for stamp in ("2026-12-17T01:00:00Z","2026-12-17T00:00:00.0000001Z","2026-12-17",
+                      "2026-12-17T00:00:00+08:00",START,None):
+            self.offline(report(dict(one,starting_at=stamp),two))
+        self.base[5] = "2026-12-20"
+        self.offline(first,report(two,next_page=first["next_page"]),report(daily(2,cost())))
+
+    def test_anthropic_limit_counts_empty_days_and_repeated_file_is_not_a_second_page(self):
+        self.anthropic()
+        self.base[1],self.base[3] = "org_PRIVATE","2026-11-17"
+        days = [daily(i) for i in range(-30,2)]
+        days[0] = daily(-30,cost("100"))
+        self.offline(report(*days))
+        first = report(*days[:31],next_page="page_PRIVATE")
+        path = self.root/"page1.json"
+        path.write_bytes(encode(first))
+        self.run_tool([*self.base,"--input",str(path),str(path)])
+        self.assertFalse(self.target.exists())
+        self.offline(first,report(days[31]),expected=0)
+        receipt,rows = self.contents("Anthropic")
+        self.assertEqual([p["buckets"] for p in receipt["pages"]],[31,1])
+        self.assertEqual([r["BilledCost"] for r in rows],["1"])
+
+    def test_anthropic_is_explicitly_offline_even_on_invalid_options_or_files(self):
+        self.offline(report(daily(0,cost()),daily(1,cost())))
+        self.anthropic()
+        self.offline(self.first,self.last)
+        for extra in (["--read-once"],["--provider","openai","--read-once"],["--locate-workspace","PRIVATE"],
+                      ["--provider","anthropic","--input","PRIVATE.json"]):
+            self.run_tool([*self.base,*extra])
+        self.run_tool(["--provider","anthropic","--organization",*self.base[2:-2],"--read-once"])
+        self.base[1] = ORG
+        self.offline(report(daily(0,cost()),daily(1,cost())))
+        self.prompt.assert_not_called()
+        self.net.assert_not_called()
+
+    def test_anthropic_locate_workspace_checks_source_org_and_unit_before_showing_rows(self):
+        self.anthropic()
+        self.offline(report(daily(0,cost(),cost("10",None)),daily(1,cost())),expected=0)
+        self.enterContext(patch.object(costs.sys,"stdin",Terminal()))
+        path = self.target/"receipt.json"
+        lookup = ["--locate-workspace",str(path)]
+        self.run_tool(["--locate-project",str(path)])
+        self.run_tool([*lookup,"--read-once"])
+        self.run_tool([*lookup,"--provider","anthropic"])
+        original = path.read_bytes()
+        forged = json.loads(original)
+        forged["lines"][0]["amountCents"] = "1.2378912"
+        path.write_bytes(encode(forged))
+        self.run_tool(lookup)
+        self.prompt.assert_not_called()
+        path.write_bytes(original)
+        self.prompt.side_effect = ["org_OTHER"]
+        self.assertNotIn("2、4",self.run_tool(lookup))
+        for value,expected,message in ((WORKSPACE,0,"2、4"),("wrkspc_other",0,"未找到"),("",2,"不自动归属")):
+            self.prompt.side_effect = [CLAUDE_ORG.upper(),value]
+            self.assertIn(message,self.run_tool(lookup,expected))
+        self.assertEqual(path.read_bytes(),original)
         self.net.assert_not_called()
 
 
