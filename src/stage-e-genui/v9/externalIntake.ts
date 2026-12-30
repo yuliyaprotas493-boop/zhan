@@ -3,7 +3,7 @@
 type IssueEvent={kind:string;at?:number;closed?:boolean};
 type Confirmation={deliveries:number;confirmed:number;lastConfirmedAt:number|null};
 export type IntakeRow={confirmation?:Confirmation;key:string;from:string;text:string;at?:number;closed?:boolean;ambiguous?:boolean;
-  received?:boolean;issueId?:string;message?:boolean;receivedAt?:number;events?:IssueEvent[];unchecked?:boolean};
+  received?:boolean;localQueue?:boolean;issueId?:string;message?:boolean;receivedAt?:number;events?:IssueEvent[];unchecked?:boolean};
 type Fields=Record<string,unknown>;
 type Issue=IntakeRow & {id:string;kind:string};
 export class IntakeError extends Error {}
@@ -84,7 +84,8 @@ async function issues(docs:Fields[]) {
   const unchecked=new Set<string>();
   let skipped=0,total=0;
   for (const doc of docs) {
-    const counted=doc.schema==="zhan.github-received/v2";
+    const localQueue=doc.schema==="zhan.github-local-received/v1";
+    const counted=localQueue || doc.schema==="zhan.github-received/v2";
     const fresh=counted||doc.schema==="zhan.github-received/v1";
     fields(doc,fresh ? "schema items" : "enabled limit items");
     if (!fresh && doc.enabled===false) throw new IntakeError("这份旧版收件箱未启用，无法读取工单。");
@@ -102,7 +103,8 @@ async function issues(docs:Fields[]) {
         const {id,key,from,at}=await issue({...row,kind:"issue",title:""});
         const text=clean(row.title,512);
         valid([...text].length<=256);
-        const next={key,from,text,at,received:true,issueId:id,confirmation:counted?confirmation(row.queue):undefined};
+        const next={key,from,text,at,received:true,issueId:id,localQueue,confirmation:counted?confirmation(row.queue):undefined};
+        if (localQueue) valid(next.confirmation);
         const prior=receipts.get(key);
         if ((prior && JSON.stringify(prior)!==JSON.stringify(next)) || (byId.has(id) && byId.get(id)!==key))
           throw new IntakeError("收件摘要存在编号或内容冲突，请重新导出。");
@@ -147,6 +149,7 @@ async function issues(docs:Fields[]) {
       group.received=true;
       group.receivedAt=row.at;
       group.confirmation=row.confirmation;
+      group.localQueue=row.localQueue;
     }
   }
   // Event identity is not a clock. Contrary states without a clear order
@@ -284,7 +287,7 @@ export function checkBoard(room:{id:string;boardVersion:number;revision:number},
 }
 
 export function todoText(row:IntakeRow) {
-  const full=row.from+(row.text ? "\n"+row.text : "");
+  const full=(row.localQueue?"本机队列 · ":"")+row.from+(row.text ? "\n"+row.text : "");
   if (full.length<=1200) return full;
   return full.slice(0,1194).replace(/[\uD800-\uDBFF]$/,"")+"…（节选）";
 }

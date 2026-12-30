@@ -176,6 +176,7 @@ function Preview({row,m}:{row:IntakeRow}&Props) {
     {row.text && <bdi>{row.text}</bdi>}
     {row.received && !row.events && <p>本机收件副本 · 仅记录收到的新工单。未规划、未派发，当前状态请以仓库为准。</p>}
     {row.received && row.events && row.issueId && <p>本机收件与旧版初次登记的工单编号和标识一致。</p>}
+    {row.localQueue && <p>此副本来自本机队列，确认只在本机有效，未核实云端收件。</p>}
     {row.received&&(row.confirmation?<p className="ei-confirmations">自本机开始记录后，收到投递 {row.confirmation.deliveries} 次，队列确认 {row.confirmation.confirmed} 次。
       {row.confirmation.confirmed<row.confirmation.deliveries&&<>还有 {row.confirmation.deliveries-row.confirmation.confirmed} 次回执待核。</>}
       {row.confirmation.lastConfirmedAt&&<>最近确认于 {when(row.confirmation.lastConfirmedAt*1000)}。</>}

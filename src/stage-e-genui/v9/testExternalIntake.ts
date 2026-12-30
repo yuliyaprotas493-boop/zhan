@@ -54,6 +54,12 @@ const inbox=(...items:unknown[])=>({schema:"zhan.github-received/v1",items});
 const counted=(queue:unknown)=>({schema:"zhan.github-received/v2",items:[{...received,queue}]});
 const confirmed={deliveries:3,confirmed:2,lastConfirmedAt:51};
 const measured=(await parseIntake(counted(confirmed))).rows[0];
+const spool={...counted(confirmed),schema:"zhan.github-local-received/v1"};
+const localRow=(await parseIntake(spool)).rows[0];
+check(localRow.localQueue && todoText(localRow).startsWith("本机队列") && !measured.localQueue,"保留本机队列来源");
+check(await intakeToken("one",localRow)===await intakeToken("one",measured),"同一工单跨来源不重复建待办");
+await refuse(()=>parseIntake({...spool,items:[{...received,queue:null}]}));
+await refuse(()=>readIntake([spool,counted(confirmed)].map(d=>new File([JSON.stringify(d)],"重复.json"))));
 check(measured.confirmation?.confirmed===2&&measured.confirmation.deliveries===3,"区分投递和确认次数");
 check(!(await parseIntake(counted(null))).rows[0].confirmation,"旧记录不猜测确认状态");
 for (const invalid of [{...confirmed,confirmed:4},{...confirmed,confirmed:true},{...confirmed,confirmed:0},

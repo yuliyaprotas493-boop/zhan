@@ -68,19 +68,23 @@ def issue_flow(folder, app, env):
     fixture = Intake()
     try:
         fixture.setUp()
-        fixture.save(fixture.policy, dict(fixture.p, includeTitles=True))
-        fixture.p["includeTitles"] = True
-        payload = dict(source=base64.b64encode(source).decode(), secret=fixture.c["webhookSecret"], raw=raw)
-        envelope = subprocess.check_output([shutil.which("node"), "--input-type=module", "-e", _WORKER],
-                                           cwd=folder, env=env, input=json.dumps(payload).encode(),
-                                           stderr=subprocess.DEVNULL, timeout=15)
-        fixture.messages = [dict(lease_id="local1", metadata={"CF-Content-Type":"json"},
-                                 body=base64.b64encode(envelope).decode())]
-        assert fixture.pull() == (1, 1, 1)
-        fixture.messages[0]["lease_id"] = "local2"
-        assert fixture.pull() == (1, 0, 1)
-        assert [step for step,_ in fixture.calls] == ["pull","ack","pull","ack"]
-        fixture.save(fixture.policy, dict(fixture.p, allowPull=False))
+        if os.environ.get("ZHAN_TEST_MINIFLARE") == "1":
+            from test_local_issue_intake import runtime_flow
+            runtime_flow(fixture, raw)
+        else:
+            fixture.save(fixture.policy, dict(fixture.p, includeTitles=True))
+            fixture.p["includeTitles"] = True
+            payload = dict(source=base64.b64encode(source).decode(), secret=fixture.c["webhookSecret"], raw=raw)
+            envelope = subprocess.check_output([shutil.which("node"), "--input-type=module", "-e", _WORKER],
+                                               cwd=folder, env=env, input=json.dumps(payload).encode(),
+                                               stderr=subprocess.DEVNULL, timeout=15)
+            fixture.messages = [dict(lease_id="local1", metadata={"CF-Content-Type":"json"},
+                                     body=base64.b64encode(envelope).decode())]
+            assert fixture.pull() == (1, 1, 1)
+            fixture.messages[0]["lease_id"] = "local2"
+            assert fixture.pull() == (1, 0, 1)
+            assert [step for step,_ in fixture.calls] == ["pull","ack","pull","ack"]
+            fixture.save(fixture.policy, dict(fixture.p, allowPull=False))
         fixture.keys.unlink()
         database = fixture.store / "github-received-v1.sqlite3"
         before = sha256(database.read_bytes()).digest()
@@ -304,6 +308,9 @@ def intakeflow(ui):
         select("received.json")
         expect(preview).to_contain_text("仅记录收到的新工单")
     expect(preview).to_contain_text("自本机开始记录后，收到投递 2 次，队列确认 2 次")
+    if os.environ.get("ZHAN_TEST_MINIFLARE") == "1":
+        expect(preview).to_contain_text("确认只在本机有效")
+        ui.row["nativeQueue"] = "Miniflare 5.20261217.1"
     expect(preview).to_contain_text(TITLE)
     assert not any(x in area.inner_text() for x in ["offline-private-body","Example/qa","sha256="])
     capture("issue")
