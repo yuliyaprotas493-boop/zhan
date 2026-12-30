@@ -108,6 +108,12 @@ def pattern(kind,text):
     return None
 
 
+def check_format(step,output):
+    """Same bounded rule used on both receipts. No inference about success or intent."""
+    detected=pattern(step["action"],output)
+    return bool(detected and step["instruction"].endswith(" 本人仅本次选用的写法，服从当前要求："+detected))
+
+
 def method(record,proof,db,session):
     # The caller MUST verify the owner's acceptance against the native ledger
     # before showing or copying a method. Never count an approval as acceptance.

@@ -339,6 +339,8 @@ class Orders:
                 proof=_proof(folder,record,record["receipt"])
                 info["meter"]=proof.pop("meter")
                 info["proof"]=proof
+                if record.get("source") and proof.get("text") and info["state"] in ("ready","accepted"):
+                    info["formatMatched"]=methods.check_format(contract["steps"][0],proof["text"])
                 if info["state"]=="checking":
                     info["seal"]=self._seal(record,"check")
                 elif info["state"]=="ready" and not proof["expired"] and not os.path.lexists(folder/"STOP"):

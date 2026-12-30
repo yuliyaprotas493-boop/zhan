@@ -151,6 +151,40 @@ function clock(n:number){
   return new Date(n).toLocaleString("zh-CN",{year:"numeric",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false});
 }
 
+function PriorMethod({m,item}:{m:MuseV9Model;item:LocalOrder}){
+  const [source,setSource]=useState<LocalOrder>();
+  const [open,expand]=useState(false);
+  const [error,fail]=useState(false);
+  const reader=useRef(m.org.goals);
+  reader.current=m.org.goals;
+  useEffect(()=>{
+    let left=false;
+    const origin=item.origin;
+    if(!open||!origin)return;
+    setSource(undefined);fail(false);
+    reader.current({op:"read",requestId:origin}).then(raw=>validated(raw,origin)).then(data=>{
+      const row=data.item;
+      if(row?.state!=="accepted"||!row.method||row.method.kind!==item.kind||
+        !row.proof?.ownerVerified||row.method.author!==item.team?.author.id)throw Error();
+      if(!left)setSource(row);
+    }).catch(()=>{if(!left)fail(true)});
+    return ()=>{left=true}
+  },[open,item.origin,item.kind,item.team?.author.id]);
+  if(!item.origin)return null;
+  const guide=source?.method;
+  return <details className="lg-proof" onToggle={e=>expand(e.currentTarget.open)}>
+    <summary>这次沿用的写法与来源</summary>
+    {open&&(error?<p role="alert">无法核对来源，不能证明原写法仍可用。收起后可重新核对。</p>:
+      source&&guide?<><p>{guide.text}</p>
+        <p>来源为 {clock(source.accepted!)} 签收的{assignments[source.kind].label}，由 {source.team?.author.name} 起草。{guide.withdrawn?"已撤回，不再提供给新任务。":"尚未升格为组织经验。"}</p>
+        {item.formatMatched!==undefined&&<p>按提取写法时的同一规则，{item.formatMatched?"这版原稿可识别出同一种格式。":"这版原稿未识别出相同格式，请人工核对。"}内容是否有效仍由你判断。</p>}
+        {source.meter&&item.meter&&item.proof?.text&&<p>来源任务用量 {source.meter.prompt+source.meter.completion} 个词元，本次 {item.meter.prompt+item.meter.completion} 个。两次要求不同，不能据此判断节省了多少。</p>}
+        <p>来源原件 SHA-256　{source.proof?.step.outputDigest}</p>
+        <button type="button" className="org-link" onClick={()=>download(source)}>下载来源原稿 TXT</button>
+      </>:<p role="status">正在核对来源签收记录…</p>)}
+  </details>
+}
+
 type Change="accept"|"stop"|"check"|"withdraw"|"prefer"|"clear";
 function OrderBody({item,busy,decide,m,actor}:{item:LocalOrder;busy:boolean;decide:(op:Change)=>void;m:MuseV9Model;actor?:string}){
   const {meter,proof,state}=item;
@@ -168,7 +202,8 @@ function OrderBody({item,busy,decide,m,actor}:{item:LocalOrder;busy:boolean;deci
   return <div className="lg-body">
     <p className="lg-route">{team?.author.name||a.author}起草　→　{team?.review.name.split("（")[0]||"门下"}独审　→　本人签收</p>
     {who&&<p className="lg-muted">{who==="author"?"负责起草与返工":"负责独立审查"}{own&&!uncertain?" · 本人用量 "+own.calls+" 次，输入 "+own.prompt+"、输出 "+own.completion+" 个词元":""}</p>}
-    {item.origin&&<p className="lg-muted">本次按你选择的个人写法办理，未带入上次原文。</p>}
+    {item.origin&&<><p className="lg-muted">本次按你选择的个人写法办理，未带入上次原文。</p>
+      <PriorMethod key={item.id+item.state} m={m} item={item}/></>}
     <p className="lg-muted">原话 · {clock(item.at)}</p>
     <p className="lg-original">{item.text}</p>
     <p role="status" className="lg-status">{summary(item)}{meter&&(uncertain

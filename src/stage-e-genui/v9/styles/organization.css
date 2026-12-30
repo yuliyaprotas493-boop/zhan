@@ -12,7 +12,10 @@
 .mv9-app:has(.org-home) .app-header { border-color:transparent; }
 .mv9-app:has(.org-home) .header-sub { color:var(--text-secondary); opacity:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 .mv9-app:has(.org-home) .header-title { flex:none; }
-.mv9-app:has(.org-home) .view-scroll { padding-top:calc(56px + env(safe-area-inset-top)); padding-bottom:calc(94px + env(safe-area-inset-bottom)); }
+.mv9-app:has(.org-home) .view-scroll {
+  padding-top:calc(56px + env(safe-area-inset-top)); padding-bottom:calc(104px + env(safe-area-inset-bottom));
+  scroll-padding-block:calc(64px + env(safe-area-inset-top)) calc(108px + env(safe-area-inset-bottom));
+}
 .mv9-app:has(.org-home)::after {content:""; position:absolute; pointer-events:none; z-index:calc(var(--z-dock) - 1);
   left:0; bottom:0; width:var(--rail,100%); height:calc(95px + env(safe-area-inset-bottom));
   background:linear-gradient(to bottom,transparent,var(--bg-card) 39%);}

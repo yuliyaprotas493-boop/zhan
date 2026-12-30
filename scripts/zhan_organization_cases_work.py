@@ -55,9 +55,10 @@ def verify_lanes(ui,item):
     ui.shot("locate-"+item["state"])
     lines.nth(2).locator("summary").click()
     expect(lines.nth(2)).to_contain_text(receipts[2])
-    if "orderReceipts" in ui.row:
-        assert ui.row["orderReceipts"]==receipts
-    ui.row["orderReceipts"]=receipts
+    key="orderReceipts" if not item.get("origin") else "followupReceipts"
+    if key in ui.row:
+        assert ui.row[key]==receipts
+    ui.row[key]=receipts
     ui.row.setdefault("verifiedStates",[]).append(item["state"])
 
 
@@ -319,6 +320,33 @@ def ownerlearn(ui):
         ui.row.update(secondDigest=checksum,sourceLinked=True,formal=False,priorTextInBrief=False,
                       secondMeter=active["meter"],secondAccepted=False,secondRepairs=active["repairs"])
         ui.shot("second-result")
+        verify_lanes(ui,active)
+        assert active["formatMatched"] is True
+        source=area.locator("details.lg-proof").filter(has_text="这次沿用的写法与来源")
+        source.locator("summary").click()
+        expect(source).to_contain_text("可识别出同一种格式",timeout=30000)
+        expect(source).to_contain_text(one["proof"]["step"]["outputDigest"])
+        with page.expect_download() as prior:
+            ui.tap("下载来源原稿 TXT",source)
+        assert sha256(prior.value.path().read_bytes()).hexdigest()==one["proof"]["step"]["outputDigest"]
+        ui.row.update(sourceDownloaded=True,sourceFormatMatched=True)
+        source.scroll_into_view_if_needed()
+        ui.shot("compare")
+        # The private default can be disabled from a new, unsubmitted draft.
+        # No new review or replay of the prior acceptance is needed here.
+        ui.tap("记一件事")
+        page.locator("#wish").fill("再核算一笔预算")
+        expect(options).to_contain_text("按你的常用写法",timeout=24000)
+        with page.expect_response(lambda r:r.url.endswith("/dialogue/goals") and r.request.method=="POST" and
+                                  r.request.post_data_json.get("op")=="resetDefault") as default:
+            ui.tap("取消常用",options)
+        assert default.value.status==200 and not default.value.json()["preferences"]
+        expect(options).not_to_contain_text("按你的常用写法")
+        assert len(ui.api("dialogue/goals")["rows"])==2
+        ui.row.update(defaultRemovedInDraft=True)
+        ui.shot("default-cleared")
+        ui.tap("清空",page.locator(".wish-form"))
+        ui.tap("取消",page.locator(".wish-form"))
         area.locator(".lg-row").filter(has_text="已签收").click()
         expect(area).to_contain_text("你已选用 1 次，其中 0 件已签收",timeout=30000)
         ui.tap("撤回这条写法",area)
@@ -348,6 +376,12 @@ def ownerlearn(ui):
             expect(area).to_contain_text("本人用量")
             area.locator(".lg-body").scroll_into_view_if_needed()
             ui.shot("profile-"+role)
+            source=area.locator("details.lg-proof").filter(has_text="这次沿用的写法与来源")
+            source.locator("summary").click()
+            expect(source).to_contain_text("已撤回，不再提供给新任务",timeout=30000)
+            expect(source).to_contain_text("同一种格式")
+            source.scroll_into_view_if_needed()
+            ui.shot("compare-"+role)
             area.locator(".lg-row").filter(has_text="已签收").click()
             expect(area).to_contain_text("已撤回的个人写法",timeout=30000)
             expect(area).to_contain_text("本人签收记录已核实")

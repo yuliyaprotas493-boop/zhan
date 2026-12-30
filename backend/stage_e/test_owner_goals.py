@@ -220,6 +220,11 @@ class EvidenceRules(TestCase):
         self.assertNotRegex(hint,r"张|\d")
         other_label="支出算式：6 * 30 = 180 元\n总支出：180 元\n结余：260 - 180 = 80 元"
         self.assertEqual(methods.pattern("budget",other_label),hint)
+        step=dict(action="budget",instruction="核算 本人仅本次选用的写法，服从当前要求："+hint)
+        self.assertTrue(methods.check_format(step,other_label))
+        self.assertFalse(methods.check_format(step,other_label.replace("= 180","= 190")))
+        self.assertFalse(methods.check_format(dict(step,instruction=hint),other_label))
+        self.assertFalse(methods.check_format(dict(step,action="document"),other_label))
         self.assertTrue(goals.discrepancies(other_label.replace("= 180","= 190")))
         for other in (exact+"\n余额：120-100=30 元",exact+other_label.replace("支出算式","\n支出算式"),
                       exact.replace("20 元","30 元"),exact.replace("120 - 100","110 - 90"),

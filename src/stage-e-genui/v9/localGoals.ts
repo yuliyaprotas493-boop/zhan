@@ -19,7 +19,7 @@ type Proof={snapshot:string;expired:boolean;text?:string;ownerVerified?:boolean;
 type Assigned={id:string;name:string};
 export type PrivateMethod={source:string;author:string;kind:Kind;text:string;withdrawn:number|null;selected:number;accepted:number;formal:false;preferred:boolean;choiceSeal?:string;seal?:string;withdrawSeal?:string};
 export type LocalOrder={
-  team?:{author:Assigned;review:Assigned};method?:PrivateMethod;origin?:string;
+  team?:{author:Assigned;review:Assigned};method?:PrivateMethod;origin?:string;formatMatched?:boolean;
   id:string;at:number;kind:Kind;text:string;state:"running"|"ready"|"blocked"|"stopped"|"interrupted"|"accepted"|"checking";
   accepted:number|null;models:ModelPair;seal?:string;maxCalls:number;meter?:Meter;proof?:Proof;decision?:string|null;repairs?:number;
 };
@@ -59,6 +59,8 @@ async function validate(r:LocalOrder,detail:boolean){
   const assigned=(v:Assigned)=>/^mem_[0-9a-f]{24}$/.test(v?.id)&&typeof v.name==="string"&&v.name.length>0&&v.name.length<=100;
   if(r.team)check(assigned(r.team.author)&&assigned(r.team.review)&&r.team.author.id!==r.team.review.id);
   if(r.origin)check(id(r.origin)&&r.origin!==r.id&&r.team);
+  if(r.formatMatched!==undefined)check(detail&&typeof r.formatMatched==="boolean"&&r.origin&&
+    r.proof?.text&&(r.state==="ready"||r.state==="accepted"));
   if(r.method){
     const g=r.method;
     check(detail&&r.state==="accepted"&&r.proof?.ownerVerified===true&&g.source===r.id&&r.team&&g.author===r.team.author.id&&

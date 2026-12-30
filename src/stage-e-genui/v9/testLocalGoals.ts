@@ -33,7 +33,7 @@ async function main(){
   for(const changed of [{state:"ready"},{state:"accepted",accepted:5},{state:"checking"},
     {state:"stopped",seal},{kind:"other"},{maxCalls:8},{team:{author:team.author,review:team.author}},
     {team:{author:team.review,review:team.author}},{origin:id},{origin:crypto.randomUUID()},
-    {method:{formal:true}},{meter:{...item.meter,measured:2}},{meter:{...item.meter,calls:5}},
+    {formatMatched:true},{method:{formal:true}},{meter:{...item.meter,measured:2}},{meter:{...item.meter,calls:5}},
     {proof:{step:{action:item.kind,revision:3},snapshot:seal,text:"未核原文"}}]){
     await refuse({...page,item:{...item,...changed}},id);
   }
