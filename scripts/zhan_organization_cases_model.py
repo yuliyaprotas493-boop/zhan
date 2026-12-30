@@ -380,7 +380,8 @@ def journey(ui):
     suspected=[r for r in ui.row["swarm"]["replies"] if
         r.get("conflicts") or r.get("totals",{}).get("attention") or r.get("overLength")]
     if suspected:
-        ui.menu("选择与经验")
+        ui.tap("脉络")
+        ui.p.locator(".room-trace .org-forward").filter(has_text="选择与经验").first.click()
         area=ui.p.get_by_role("region",name="本话题的成员经验")
         ui.tap("本话题的成员经验",area)
         flags=area.locator(".ml-row").filter(has_text="自动发现差异")
@@ -399,7 +400,8 @@ def journey(ui):
         assert ui.usage()["used"]==4 and ui.usage()["remaining"]==2
         ui.shot("withheld")
         ui.row.update(flagged=len(suspected),rejected=1,extraCallsForObservation=0)
-        ui.tap("返回",ui.dialog)
+        ui.tap("返回",ui.p.get_by_role("region",name="选择与经验",exact=True))
+        ui.tap("对话")
     ui.prepare_group('活动宣传', '礼部')
     ui.shot('group-assignment')
     ui.tap('进入群聊', ui.dialog)

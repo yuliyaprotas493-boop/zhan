@@ -1,4 +1,4 @@
-import {acpLabels, matchesOriginal, seconds, validLocalACP, type LocalACP} from "./channelLines.ts";
+import {acpLabels, matchesOriginal, seconds, validLocalACP, validLocalCrew, type LocalACP, type LocalCrew} from "./channelLines.ts";
 import {validLines} from "./channelDesk.ts";
 function check(value:boolean,reason:string) {
   if (!value) throw Error(reason);
@@ -41,4 +41,28 @@ for (const blob of [new Blob(),new Blob(["x".repeat(257)])]) {
   try {await matchesOriginal(blob,receipt.requestDigest!,true);} catch {refused=true;}
   check(refused,"拒绝空文件和超长文件");
 }
-console.log("本机 ACP 握手、预算拒绝、真实回执计量和浏览器原件核对通过。");
+const crew:LocalCrew={
+  schema:"zhan-crewvela-local/v1",mode:"prompt",version:"1.19.6",model:receipt.model,network:"loopback",
+  requests:1,calls:1,limit:1,maxOutput:64,elapsedMs:119934,inferenceMs:112535,
+  usage:{prompt:1906,completion:38,total:1944},error:null,requestDigest:receipt.requestDigest,
+  replyDigest:"bce0ae973740b6bef35e71969fc58091dde4bc95cffbee2457743e8571d4fb93",
+  resultDigest:"719cdb206566fc67490f9c3cdecdfa8e0018d230eece7e2d206ed69649d4f0d6"
+};
+const refused:LocalCrew={...crew,mode:"denied",limit:0,calls:0,usage:null,error:"budget_denied",
+  elapsedMs:15950,inferenceMs:null,replyDigest:null,
+  resultDigest:"bc281a7eff13b642ca023467f0e7e7824f3bd53d869a45113ea9f0d36380ed3b"};
+for (const data of [crew,refused]) {
+  const label=acpLabels[data.mode];
+  const rows=[{name:"OpenCode 本机",label,at:1,detail:"",local:data}];
+  const group={title:"CrewVela",note:"",notice:"",at:null,source:"crewvela-results.json",rows};
+  check(validLocalCrew(data,label) && validLines([group]),"CrewVela 单次隔离会话");
+  check(!validLocalACP(data,label) && !validLocalCrew(receipt,label),"不跨协议认领结果");
+  check(!validLines([{...group,source:"acp-live.json"}]),"不借用 ACP 记录");
+  for (const changes of [{name:"OpenCode 免费线路"},{at:null},{local:receipt},{label:"旧版记录收到回复"}])
+    check(!validLines([{...group,rows:[{...rows[0],...changes}]}]),"拒绝无时间或错线路的结果");
+  for (const changes of [{firstChunkMs:null},{resultDigest:"?"},{version:""},{elapsedMs:300001},
+    {mode:"check"},{question:"原文"},{network:"other"},{limit:2},{requests:true}])
+    check(!validLocalCrew({...data,...changes},label),"拒绝额外字段、非本机和不一致的计量");
+}
+check(crew.requestDigest===receipt.requestDigest && crew.replyDigest!==receipt.replyDigest,"保留各客户端实际字节");
+console.log("本机 ACP 与 CrewVela 的预算拒绝、真实回执计量和浏览器原件核对通过。");

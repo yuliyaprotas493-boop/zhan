@@ -388,6 +388,16 @@ def _document(key, data):
         counts, ambiguous = _probe_counts(data)
         issues = sum(item["level"]!="ok" for item in checks)
         note = f"巡检时共 {len(checks)} 项，{issues} 项需核对。" if checks else "未提供具体检查项。"
+        if data.get("scope") == "local-five/v1":
+            running = data.get("running")
+            _require(type(running) is dict and running.keys() == {"sessions","feed","snapshot"} and
+                     all(n is None or _count(n) is not None for n in running.values()) and
+                     not counts and "writers" not in data and
+                     any(c["name"] == "writerUnverified" and c["level"] == "warn" for c in data["checks"]))
+            labels = ("会话", "动态", "总览")
+            numbers = [running[k] for k in ("sessions", "feed", "snapshot")]
+            note += "在跑人数　" + " · ".join(f"{label} {n if n is not None else '未知'}"
+                                       for label, n in zip(labels, numbers)) + "。"
         if worst == "alarm":
             failure = "原报告有异常。"
         elif worst == "warn":

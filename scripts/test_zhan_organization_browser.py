@@ -47,6 +47,8 @@ CASES = {
     "intakeflow": "原版 Worker 经隔离队列、只读工单分页导出和飞书解析器接入",
     "ownerwork": "真实本机任务从一句话交给成员办理，原生审查、用量、原稿和隔离测试用户签收",
     "approvalbreakdown": "超过可见 48 行的按线路与状态核对，原插件拒绝回执与重启",
+    "freshprobe": "五段保鲜核对、导出和重新选入",
+    "localusage": "原生办理与审查用量逐笔核对后手选导入",
     "localcrew": "原 CrewVela 客户端进程的真实本机请求、拒绝、回复和逐字节核对",
     "localacp": "四种真实本机 OpenCode 结果、限额拒绝及原文匹配",
     "autohandoff": "一次明确委托后由服务依次转交及回传，离开页面与重启后核实两份证据",
@@ -201,7 +203,7 @@ class Controls:
             self.allowed.add("dialogue/audit")
         if case=="shortcuts":
             self.allowed.add("dialogue/replay")
-        if case=="fundingcheck":
+        if case in ("fundingcheck","freshprobe","localusage"):
             self.allowed.update(("dialogue/snapshots","dialogue/funding","dialogue/sources","dialogue/device"))
         if case in ("snapshots","shortcuts","ownertabs"):
             self.allowed.update(("dialogue/snapshots","dialogue/funding","dialogue/sources","dialogue/device",
@@ -356,7 +358,7 @@ def run_case(browser, args, home, env, row, case, *, native=False):
     width = row["width"]
     dest = args.output / row["phase"]
     dest.mkdir(mode=0o700)
-    source=args.legacy_source
+    source=None if args.case=="localusage" else args.legacy_source
     replay=None
     if args.case=="watchloop":
         source=home/"watchloop"
@@ -418,6 +420,8 @@ def exercise(args, result):
     from zhan_organization_cases_queue import queue
     from zhan_organization_cases_work import ownerwork
     from zhan_organization_cases_approval_breakdown import approvalbreakdown
+    from zhan_organization_cases_usage import localusage
+    from zhan_organization_cases_freshprobe import freshprobe
     from zhan_organization_cases_acp import localacp, localcrew
     from zhan_organization_cases_roundtrip import roundtrip
     from zhan_organization_cases_autohandoff import autohandoff
@@ -436,7 +440,7 @@ def exercise(args, result):
         inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, samewords, grantgap)
     from zhan_organization_cases_links import carry, pair, web, intake
 
-    case = {f.__name__: f for f in (autohandoff, ownerwork, approvalbreakdown, localcrew, localacp, roundtrip, reviewrepair, queue, reviewfile, intakeflow, modelroute, ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
+    case = {f.__name__: f for f in (freshprobe, localusage, autohandoff, ownerwork, approvalbreakdown, localcrew, localacp, roundtrip, reviewrepair, queue, reviewfile, intakeflow, modelroute, ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
                                   branches, pending, board, receipts, feedback, journey, departments, quoting, teamwork, todos)}[args.case]
     args.app = args.app.resolve(strict=True)
     assert args.app.name == "start.py" and args.app.is_file()

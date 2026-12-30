@@ -42,7 +42,8 @@ def verify(receipt,export,raw,journal,question=None):
     """Match both original CrewVela files to the HTTP request and actual local CPU evidence."""
     from .legacy_source import _document
     native=_document(raw)
-    require(_document(journal)==native and journal.count(b"\n")==1 and journal.endswith(b"\n")
+    require(_document(journal)==native and journal==json.dumps(native,ensure_ascii=False).encode()+b"\n"
+            and raw==json.dumps(native,ensure_ascii=False,indent=2).encode()
             and sha256(raw).hexdigest()==receipt["resultDigest"]
             and sha256(journal).hexdigest()==receipt["journalDigest"]
             and re.fullmatch("[0-9]{8}-[0-9]{6}-[0-9a-f]{6}",native["id"])
@@ -50,30 +51,38 @@ def verify(receipt,export,raw,journal,question=None):
             and native["member"]==MEMBER and native["model"]==ROUTE and native["kind"]=="ask"
             and type(native["ok"]) is bool and type(native["dispatchStarted"]) is bool
             and receipt["mode"] in ("prompt","denied") and type(receipt["calls"]) is int
-            and type(receipt["requests"]) is int and 0<=receipt["calls"]<=int(receipt["mode"]=="prompt")
+            and type(receipt["seconds"]) is int and 1<=receipt["seconds"]<=220
+            and type(receipt["requests"]) is int and 0<=receipt["calls"]<=receipt["requests"]
+            and receipt["calls"]<=int(receipt["mode"]=="prompt")
             and type(receipt["elapsedMs"]) is int and 0<receipt["elapsedMs"]<=300000)
     text=_question(native["message"])
     require(question is None or text==question)
     info=receipt["providerEvidence"]
     if receipt["error"]=="budget_denied" or native["ok"]:
-        require(receipt["requests"]==1 and native["dispatchStarted"] and
+        require(receipt["requests"]==1 and native["dispatchStarted"] and type(native["exit"]) is int
+                and type(info["systemBytes"]) is int and type(info["bodyBytes"]) is int
+                and 0<info["systemBytes"]<=12000 and info["systemBytes"]<info["bodyBytes"]<=32768 and
                 all(re.fullmatch("[a-f0-9]{64}",info[key]) for key in ("bodyDigest","systemDigest")))
     if receipt["error"]=="budget_denied":
-        require(not native["ok"] and receipt["mode"]=="denied" and not receipt["calls"] and "generation" not in info)
+        require(not native["ok"] and native["exit"]==1 and native["reply"]=="[error] provider error"
+                and receipt["mode"]=="denied" and not receipt["calls"] and
+                set(info)=={"bodyDigest","bodyBytes","systemDigest","systemBytes"})
     if "generation" in info:
         result=info["generation"]
         counts=result["counts"]
         require(receipt["calls"]==1 and result["engine"]==assets.FINGERPRINT and
+                re.fullmatch("[a-f0-9]{64}",result["request"]) and
                 type(result["elapsedMs"]) is int and 0<result["elapsedMs"]<=receipt["elapsedMs"] and
                 set(counts)=={"prompt","completion","total"} and all(type(n) is int for n in counts.values())
                 and 0<counts["prompt"]<=4096-OUTPUT and 0<=counts["completion"]<=OUTPUT
                 and counts["prompt"]+counts["completion"]==counts["total"])
-    require(export==_projection(native,receipt))
+    # JSON comparison must distinguish booleans from integers, including exit codes.
+    require(json.dumps(export,sort_keys=True)==json.dumps(_projection(native,receipt),sort_keys=True))
     public,=export["records"]
     if public["ok"]:
         # CrewVela's native extract() strips outer whitespace from the CLI text.
         # Preserve the exact HTTP content and recorded reply as separate evidence.
-        require(_answer(info["generation"])==(info["answer"],"stop")
+        require(_answer(info["generation"])==(info["answer"],"stop") and counts["completion"]>0
                 and native["reply"]==info["answer"].strip() and native["reply"])
     return public
 

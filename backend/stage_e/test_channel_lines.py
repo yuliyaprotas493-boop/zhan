@@ -121,6 +121,52 @@ class ChannelLines(TestCase):
         self.put("crewvela-results",**earlier)
         self.assertIn("收到回复",self.sample()["lines"][0]["rows"][0]["label"])
 
+    def test_native_crewvela_local_exports_are_separate_from_online_plan_and_acp(self):
+        # Non-text fields from the two offline OpenCode CLI runs with the same question.
+        local = dict(schema="zhan-crewvela-local/v1",mode="prompt",network="loopback",
+                     model="Qwen3-4B-Q4_K_M",version="1.19.6",limit=1,maxOutput=64,requests=1,calls=1,
+                     elapsedMs=119934,inferenceMs=112535,usage=dict(prompt=1906,completion=38,total=1944),
+                     error=None,requestDigest="231143d82b6dae04b978a59fb302dbeb6193da0db63f16354423898286895267",
+                     replyDigest="bce0ae973740b6bef35e71969fc58091dde4bc95cffbee2457743e8571d4fb93",
+                     resultDigest="719cdb206566fc67490f9c3cdecdfa8e0018d230eece7e2d206ed69649d4f0d6")
+        item = dict(id="8864652f9df4347e5a9c8434e583c7ea2c23c4cf6a5f51616e7c45a6a7f45ae1",
+                    ts=self.stamp(),member="opencode-free",dispatchStarted=True,ok=True,exit=0,local=local)
+        denied = dict(item,id="e1fee2bda1e1a38247ceb406ced5e239a982fffca4a93d0972682d021b0643e3",
+                      ts=self.stamp(-100),ok=False,exit=1,local=dict(local,mode="denied",calls=0,limit=0,
+                      elapsedMs=15950,usage=None,inferenceMs=None,error="budget_denied",replyDigest=None,
+                      resultDigest="bc281a7eff13b642ca023467f0e7e7824f3bd53d869a45113ea9f0d36380ed3b"))
+        def project(*records):
+            self.put("crewvela-results",records=records)
+            return self.sample()["lines"][0]["rows"]
+        row,=project(denied)
+        self.assertEqual(row["label"],"零额度，已拒绝提问")
+        self.assertEqual(row["local"],denied["local"])
+        old=dict(id="PRIVATE",ts=self.stamp(-20),member="opencode-free",dispatchStarted=True,ok=True,
+                 exit=0,message="PRIVATE",reply="PRIVATE")
+        row,legacy=project(item,old,denied)
+        self.assertEqual((row["at"],row["name"],row["label"],row["local"]),
+                         (self.at,"OpenCode 本机","本机记录收到回复",local))
+        self.assertNotIn("免费",str(row))
+        self.assertNotIn("local",legacy)
+        self.assertEqual(legacy["label"],"旧版记录收到回复")
+        self.assertIn("选中 2 条",row["detail"])
+        for bad in (dict(item,ok=False),dict(item,id="PRIVATE"),dict(item,ts=self.stamp(1)),dict(item,exit=False),
+                    dict(item,dispatchStarted=False),dict(item,member="PRIVATE"),dict(item,reply="PRIVATE"),
+                    dict(old,model="zhan/Qwen3-4B-Q4_K_M"),dict(denied,exit=0),dict(denied,ok=True),
+                    dict(denied,local=dict(denied["local"],usage=local["usage"]))):
+            invalid,=project(bad)
+            self.assertEqual(invalid["label"],"本机回执待核对")
+            self.assertNotIn("local",invalid)
+        for change in (dict(mode="check"),dict(model="PRIVATE"),dict(firstChunkMs=1000),dict(usage=None),
+                       dict(usage=dict(local["usage"],total=1906)),dict(usage=dict(local["usage"],message="PRIVATE")),
+                       dict(schema="zhan-acp-local/v1"),dict(version="PRIVATE"),dict(requests=0),
+                       dict(network="PRIVATE"),dict(limit=2),dict(inferenceMs=120000),dict(resultDigest="PRIVATE")):
+            invalid,=project(dict(item,local=dict(local,**change)))
+            self.assertEqual(invalid["label"],"本机回执待核对")
+            self.assertNotIn("local",invalid)
+        ambiguous,=project(item,dict(denied,ts=item["ts"]))
+        self.assertNotIn("local",ambiguous)
+
     def test_broken_sources_are_isolated_and_replaced_with_no_cached_rows(self):
         self.put("approvals",records=None)
         self.put("acp-live",providers=[{"provider":"a","stage":"spawn"}])

@@ -142,7 +142,7 @@ def _reports(ui,*,crew):
                 compare("回复",question,False)
             assert not any(text in item.inner_text() for text in (PROBE,BOOKS,"local-only.txt"))
             if index==3:
-                item.locator("details").scroll_into_view_if_needed()
+                item.locator("details").evaluate("el => el.scrollIntoView({block:'center',behavior:'instant'})")
                 ui.shot("digests")
         else:
             expect(item.locator("details")).to_have_count(0)
