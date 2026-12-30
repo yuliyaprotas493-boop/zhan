@@ -15,7 +15,10 @@ import stat
 import sys
 import time
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
+TOOLS = Path(__file__).resolve().parent
+if TOOLS.name == "tools":
+    sys.dont_write_bytecode = True
+sys.path.insert(0, str(TOOLS.parent / "backend"))
 from orca.freshness_core import evaluate, project
 from stage_e.legacy_source import MAX_SELECTION, _document, _sensitive, source_directory
 
@@ -59,6 +62,7 @@ def read(parent, name, role):
 
 def run(args):
     output = args.output
+    require(TOOLS.name != "tools" or not output.is_relative_to(TOOLS.parent))
     require(output.name == "freshness-live.json")
     with ExitStack() as stack:
         roots = (args.space_work, args.space_work/"orca-trial", args.data, args.public, output.parent)
@@ -90,14 +94,14 @@ def main():
                         help="含 orca-trial/sessions-live.json 和 u05-space-feed.json 的目录")
     parser.add_argument("--data", type=Path, required=True, help="含 sessions-live.json 和 console-snapshot.json 的目录")
     parser.add_argument("--public", type=Path, required=True, help="含已发布 console-snapshot.json 的本人私有目录")
-    parser.add_argument("--output", type=Path, required=True, help="新建的 freshness-live.json")
+    parser.add_argument("--output", type=Path, required=True, help="安装包外私有目录中的新文件 freshness-live.json")
     args = parser.parse_args()
     try:
         level = run(args)
     except FileExistsError:
         parser.exit(2, "报告已存在，请改用其他私有目录。没有覆盖原文件。\n")
     except (ValueError, OSError, RuntimeError, OverflowError):
-        parser.exit(2, "核对失败。请检查五份 JSON、私有目录权限、文件大小及有无链接、敏感字段或写入冲突。\n")
+        parser.exit(2, "核对失败。请将报告放在安装包外，检查五份 JSON、私有目录权限、文件大小及有无链接、敏感字段或写入冲突。\n")
     print("报告已生成。"+("发现异常。" if level == "alarm" else "")+"采集进程数量与身份未核对。")
 
 

@@ -17,6 +17,8 @@ import sys
 import tempfile
 import time
 
+if Path(__file__).resolve().parent.name == "tools":
+    sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pull_issue_intake as inbox
 from zhan_intake_export import LOCAL, decode, policy, private, read_private, read_store, require

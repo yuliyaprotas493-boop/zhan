@@ -39,6 +39,10 @@ from types import SimpleNamespace
 from datetime import datetime, timezone
 from pathlib import Path
 
+_ROOT = Path(__file__).resolve().parents[1]
+_PACKAGED = (_ROOT / "manifest.json").is_file()
+if _PACKAGED:
+    sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:
     from seat_bindings import SEATS  # 席位名册唯一真相源（slug->组织id,角色）
@@ -198,7 +202,12 @@ def check_at_not_before(at, earlier, what):
 def repo_root_of(args):
     if getattr(args, "repo_root", None):
         return Path(args.repo_root).expanduser().resolve()
-    return Path(__file__).resolve().parent.parent
+    return _ROOT
+
+
+def outside_kit(path):
+    if _PACKAGED and path.resolve().is_relative_to(_ROOT):
+        raise Reject("请用 --store 和 --repo-root 将候选区和记忆文件放在安装包外。")
 
 
 def store_dir_of(args):
@@ -209,8 +218,10 @@ def store_dir_of(args):
             raise Reject(f"--store 不得指根目录/家目录/仓库根：{store}")
         if store.exists() and not store.is_dir():
             raise Reject(f"--store 不是目录：{store}")
-        return store
-    return repo_root_of(args) / "backend" / "data" / "learning"
+    else:
+        store = repo_root_of(args) / "backend" / "data" / "learning"
+    outside_kit(store)
+    return store
 
 
 def is_within(path, root):
@@ -275,6 +286,7 @@ def normalize_evidence(raw, repo_root):
 
 @contextmanager
 def file_lock(lock_path):
+    outside_kit(lock_path)
     lock_path.parent.mkdir(parents=True, exist_ok=True)
     fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o644)
     try:
@@ -313,6 +325,8 @@ def _fsync_dir(dir_path):
 
 
 def _write_atomic(path, write_fn):
+    # A custom baseline can be nested inside a store that is an ancestor of the kit.
+    outside_kit(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=str(path.parent), suffix=".tmp")
     try:
@@ -557,7 +571,9 @@ def memory_path_of(args, rec, repo_root):
     if not raw:
         raise Reject("未指定目标记忆文件：用 --memory <路径>，或候选落点写成"
                      "「专业记忆:<路径>.md」")
-    return checked_repo_path(raw, repo_root, "apply 目标记忆", must_md=True)
+    path = checked_repo_path(raw, repo_root, "apply 目标记忆", must_md=True)
+    outside_kit(path)
+    return path
 
 
 def entry_block(rec, date_str):
@@ -1441,6 +1457,7 @@ def cmd_routine(args):
     if args.max_lines > MAX_MEMORY_LINES or args.max_lines < 10:
         raise Reject(f"--max-lines {args.max_lines} 不合法（10–{MAX_MEMORY_LINES}）")
     store = store_dir_of(args)
+    outside_kit(store / "routine-log.jsonl")
     rows = read_jsonl(store / "candidates.jsonl")
     pending = [{"id": r.get("id"), "trigger": r.get("trigger"),
                 "author": r.get("author"), "lesson": r.get("lesson")}
@@ -1951,8 +1968,8 @@ def cmd_selftest(_args):
 # ---------------------------------------------------------------- main
 def build_parser():
     p = argparse.ArgumentParser(description="学习闭环：候选→独立审→记忆回填→回归用例")
-    p.add_argument("--store", help="候选区目录（默认 backend/data/learning）")
-    p.add_argument("--repo-root", help="仓库根（证据/记忆相对路径基准，默认脚本上级）")
+    p.add_argument("--store", help="候选区目录，默认在仓库根下的 backend/data/learning。安装版请指定包外目录")
+    p.add_argument("--repo-root", help="证据和记忆的相对路径基准。安装版回填时请指定安装包外的仓库根")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     sp = sub.add_parser("propose", help="提交复盘候选（校验+去重，入 pending_review）")

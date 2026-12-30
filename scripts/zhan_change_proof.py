@@ -11,7 +11,8 @@ import sys
 from zipfile import BadZipFile, ZipFile, ZipInfo, ZIP_STORED
 
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"backend"))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT/"backend"))
 from batch2_protocol import Refusal
 from stage_e.change_proof import check_trial_evidence, unique_fields, verify
 
@@ -115,9 +116,11 @@ def main():
     create.add_argument("--checks",type=Path,nargs="+",required=True,help="所有已核验的检查 JSON，各有同名 .sig")
     create.add_argument("--evidence",type=Path,required=True)
     create.add_argument("--changes",type=Path,required=True)
-    create.add_argument("--output",type=Path,required=True)
+    create.add_argument("--output",type=Path,required=True,help="安装包外全新材料包的路径")
     args = parser.parse_args()
     try:
+        if args.action=="pack" and (ROOT/"manifest.json").is_file() and args.output.resolve().is_relative_to(ROOT):
+            parser.exit(1,"请将 --output 指向安装包外的新文件。\n")
         trusted = json.loads(_read(args.trusted,4096), object_pairs_hook=_identity)
         if args.action=="preflight":
             _preflight(args,trusted)

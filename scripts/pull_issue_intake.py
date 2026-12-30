@@ -17,6 +17,8 @@ import sys
 import time
 
 backend = Path(__file__).resolve().parents[1] / "backend"
+if Path(__file__).resolve().parent.name == "tools":
+    sys.dont_write_bytecode = True
 sys.path[:0] = [str(backend), str(backend / "orca"), str(Path(__file__).resolve().parent)]
 import issue_event
 

@@ -15,11 +15,13 @@ import sys
 import time
 
 backend = Path(__file__).resolve().parents[1] / "backend"
+PACKAGED = (backend.parent / "manifest.json").is_file()
+if PACKAGED:
+    sys.dont_write_bytecode = True
 sys.path[:0] = [str(backend),str(backend / "orca")]
 from stage_e import orca_evidence as evidence
 import mobile_goal as mobile
 import review_receipt
-import seat_files
 import step_proof
 
 
@@ -124,6 +126,7 @@ def deliveries(path, config, row, loaded, store, steps, indexes):
 
 
 def snapshot(root, goal_id):
+    import seat_files
     private(root)
     # Offline, quiescent input only. Reject links and devices before Orca opens any receipts.
     for entry in root.rglob("*"):
@@ -208,7 +211,13 @@ def snapshot(root, goal_id):
     return result
 
 
+class PackageOutput(ValueError):
+    pass
+
+
 def export(root, goal_id, out):
+    if PACKAGED and out.resolve().is_relative_to(backend.parent):
+        raise PackageOutput
     private(out)
     require(not out.is_relative_to(root) and not root.is_relative_to(out))
     data = json.dumps(snapshot(root,goal_id),separators=(",",":"),allow_nan=False).encode()
@@ -222,9 +231,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--isolated-root",type=Path,required=True)
     parser.add_argument("--goal",required=True)
-    parser.add_argument("--out",type=Path,required=True,help="Existing private exchange directory")
+    parser.add_argument("--out",type=Path,required=True,help="安装包外已有私有目录的绝对路径")
     args = parser.parse_args()
     try:
         print(export(args.isolated_root,args.goal,args.out))
+    except PackageOutput:
+        sys.exit("请将 --out 指向安装包外已有的私有目录。")
     except Exception:
         sys.exit("无法导出。请核对隔离目录、目标登记、期限、原版步骤凭据、附件和输出位置。")
