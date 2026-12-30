@@ -224,6 +224,42 @@ class EvidenceRules(TestCase):
                 methods.choose(db,guide,"prefer",choice,2)
             self.assertEqual(db.execute("SELECT count(*) FROM owner_goal_preference").fetchone()[0],1)
 
+    def test_pending_candidate_is_idempotent_and_follows_source_withdrawal(self):
+        import sqlite3
+        import subprocess
+        import sys
+        from contextlib import closing
+        from datetime import datetime, timedelta, timezone
+        from time import time
+        tool=Path(__file__).resolve().parents[2]/"scripts"/"learning_loop.py"
+        doc=dict(trigger="task_done",author="hubu",fact="格式示例",lesson="分行写算式",target="待定",
+                 evidence=["source.json"],scope="预算格式",expiry="来源失效即停用",source="单元测试")
+        docs={"candidate.json":doc,"source.json":{"test":True}}
+        with TemporaryDirectory() as tmp, closing(sqlite3.connect(":memory:")) as db:
+            root=Path(tmp)
+            for name,value in docs.items():
+                (root/name).write_text(json.dumps(value))
+            args=[sys.executable,"-IB",str(tool),"--store",str(root/"pending"),"--repo-root",tmp,
+                  "propose","--json-file","candidate.json"]
+            entry=json.loads(subprocess.check_output(args,cwd=root))
+            row=json.loads((root/"pending"/"candidates.jsonl").read_text())
+            key=uid()
+            db.execute("CREATE TABLE owner_goal_team(id TEXT PRIMARY KEY, withdrawn INTEGER)")
+            db.execute("INSERT INTO owner_goal_team VALUES(?,NULL)",(key,))
+            for _ in range(2):
+                receipt=methods.registration(db,key,row,docs)
+                self.assertEqual(methods.registered_id(receipt,docs,0),entry["id"])
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM owner_candidates").fetchone()[0],1)
+            future=(datetime.now(timezone.utc)+timedelta(days=1)).isoformat()
+            for bad in (dict(row,created_at=future),dict(row,author_seat="menxia"),dict(row,extra=True)):
+                with self.assertRaises(Conflict):
+                    methods.registered_id((key,bad,digest([key,bad,docs])),docs,0)
+            stamp=int(time()*1000)
+            methods.withdraw(db,key,stamp)
+            self.assertEqual(db.execute("SELECT withdrawn FROM owner_candidates").fetchone()[0],stamp)
+            with self.assertRaises(Conflict):
+                methods.registration(db,key,row,docs)
+
     def test_derive_only_format_from_two_consistent_equations(self):
         exact="总支出：3 * 25 + 25 = 100 元\n结余：120 - 100 = 20 元"
         hint=methods.pattern("budget","张先生的费用\n"+exact)

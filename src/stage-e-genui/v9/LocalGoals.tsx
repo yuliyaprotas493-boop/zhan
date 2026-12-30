@@ -198,14 +198,26 @@ function PriorMethod({m,item}:{m:MuseV9Model;item:LocalOrder}){
     let left=false;
     const origin=item.origin;
     if(!open||!origin)return;
-    setSource(undefined);fail(false);
-    reader.current({op:"read",requestId:origin}).then(raw=>validated(raw,origin)).then(data=>{
-      const row=data.item;
-      if(row?.state!=="accepted"||!row.method||row.method.kind!==item.kind||
-        !row.proof?.ownerVerified||row.method.author!==item.team?.author.id)throw Error();
-      if(!left)setSource(row);
-    }).catch(()=>{if(!left)fail(true)});
-    return ()=>{left=true}
+    let turn=0;
+    const refresh=()=>{
+      if(document.hidden)return;
+      const request=++turn;
+      setSource(undefined);fail(false);
+      reader.current({op:"read",requestId:origin}).then(raw=>validated(raw,origin)).then(data=>{
+        const row=data.item;
+        if(row?.state!=="accepted"||!row.method||row.method.kind!==item.kind||
+          !row.proof?.ownerVerified||row.method.author!==item.team?.author.id)throw Error();
+        if(!left&&turn===request)setSource(row);
+      }).catch(()=>{if(!left&&turn===request)fail(true)});
+    };
+    refresh();
+    window.addEventListener("focus",refresh);
+    document.addEventListener("visibilitychange",refresh);
+    return ()=>{
+      left=true;
+      window.removeEventListener("focus",refresh);
+      document.removeEventListener("visibilitychange",refresh);
+    }
   },[open,item.origin,item.kind,item.team?.author.id]);
   if(!item.origin)return null;
   const guide=source?.method;
@@ -340,6 +352,8 @@ export function LocalOrders({m,actor}:{m:MuseV9Model;actor?:string}){
         mode==="prefer"||mode==="clear"?item?.method?.choiceSeal:item?.seal;
       const v=await validated(await api.current({op:mode,requestId:key,...(write?{seal}:{})}),key);
       if(ticket!==epoch.current)return;
+      if(mode==="propose"&&(!v.item?.method?.proposalId||v.item.method.proposalSeal!==seal||
+        v.item.method.seal!==item?.method?.seal||v.item.proof?.snapshot!==item?.proof?.snapshot))throw Error();
       if(mode!=="read"||!past)setPage(prev=>prev?{...prev,rows:prev.rows.map(r=>r.id===key?v.rows.find(n=>n.id===key)??r:r)}:v);
       setItem(v.item);
     }catch(e){

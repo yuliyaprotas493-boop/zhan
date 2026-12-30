@@ -166,6 +166,19 @@ def main():
         a,b=[goals._get(db,key) for key, in db.execute('SELECT id FROM owner_goal_runs ORDER BY rowid')]
         first=verify(scope,db,a,1)
         second=verify(scope,db,b,2,first)
+        if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='owner_candidates'").fetchone():
+            (key,raw,withdrawn),=db.execute("SELECT source,proposal,withdrawn FROM owner_candidates")
+            row=json.loads(raw)
+            assert key==a["id"] and withdrawn==a["withdrawn"] and withdrawn>0
+            assert row["schema"]=="learning-candidate/v1" and row["author_seat"]==row["author"]=="hubu"
+            assert row["lesson"]==first["guide"]["text"] and row["status"]=="pending_review"
+            assert row["applied"] is row["review"] is None
+            assert a["contract"]["originalInput"] not in raw and first["text"] not in raw
+            fp=sha(json.dumps({k:row[k] for k in ("trigger","fact","lesson","target","scope","expiry","evidence")},
+                     ensure_ascii=False,sort_keys=True,separators=(",",":")))
+            assert row["fingerprint"]==fp and row["id"]=="cand-"+fp[:12]
+            first["report"]["candidate"]=dict(id=row["id"],registeredOnce=True,withdrawnWithSource=True,
+                 approved=False,applied=False)
     assert before==(snapshot(scope),sha(book.read_bytes()))
     print(json.dumps(dict(orders=[first['report'],second['report']],originalsUnchanged=True),ensure_ascii=False,indent=2))
 

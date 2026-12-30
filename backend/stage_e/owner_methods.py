@@ -158,13 +158,14 @@ def registration(db,key,proposal=None,docs=None):
 
 def registered_id(existing,docs,accepted):
     from datetime import datetime
+    from time import time
     from hashlib import sha256
     key,row,binding=existing
     doc=docs["candidate.json"]
     fp=sha256(json.dumps({k:doc[k] for k in ("trigger","fact","lesson","target","scope","expiry","evidence")},
                          ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()).hexdigest()
     stamp=datetime.fromisoformat(row["created_at"])
-    check(stamp.tzinfo is not None and int(stamp.timestamp())>=accepted//1000 and
+    check(stamp.tzinfo is not None and accepted//1000<=stamp.timestamp()<=time() and
           binding==digest([key,row,docs]) and row==dict(doc,schema="learning-candidate/v1",
           author_seat=doc["author"],trigger_label="任务收工",relation="新增",status="pending_review",
           fingerprint=fp,id="cand-"+fp[:12],review=None,applied=None,created_at=row["created_at"]),_STALE)

@@ -468,6 +468,8 @@ class Orders:
                     env={"HOME":temp,"LANG":"C.UTF-8"})
                 check(result.returncode==0 and json.loads(result.stdout)["status"]=="pending_review",_FAILURE)
                 proposal=_read(root/"pending"/"candidates.jsonl")
+            fresh=self._verified_method(book,record,revision)
+            check(fresh and fresh.get("seal")==method["seal"],_STALE)
             with book._db(write=True) as db:
                 current(db)
                 existing=methods.registration(db,ident,proposal,docs)
