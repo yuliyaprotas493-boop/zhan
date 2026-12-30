@@ -58,6 +58,15 @@ class OrderAdmission(TestCase):
         self.orders.thread.join(15)
         self.assertFalse(self.orders.busy())
 
+    def test_export_requires_a_real_accepted_source_and_never_starts_work(self):
+        for req in (dict(op="candidate",requestId=uid(),seal="a"*64),
+                    dict(op="candidate",requestId=uid(),seal="a"*64,author="hubu")):
+            self.api(req,409)
+        self.assertFalse(self.api()["rows"])
+        self.assertFalse(self.launched.is_set())
+        with self.assertRaises(Conflict):
+            methods.candidate({"state":"ready"},{},None,"a"*64)
+
     def test_reset_cannot_create_or_replay_a_preference_or_start_a_task(self):
         key=uid()
         identity=self.api()["revision"]

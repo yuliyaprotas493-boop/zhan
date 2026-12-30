@@ -219,7 +219,7 @@ def ownerwork(ui):
     ui.row.update(meter=meter,roles=[b["role"] for b in bills],nativeRechecked=True)
     area.locator("summary").filter(has_text="核对模型").click()
     expect(area).to_contain_text(step["review"]["evidenceDigest"])
-    area.locator(".lg-proof").scroll_into_view_if_needed()
+    area.locator(".lg-proof").filter(has_text="核对模型、用量与记录").first.scroll_into_view_if_needed()
     ui.shot("receipt")
     assert not ui.api("dialogue")["rooms"] and not ui.usage()["used"] and not ui.usage()["reserved"]
 
@@ -251,6 +251,43 @@ def ownerlearn(ui):
         assert not re.search("读书会|120|25|元预算|总支出：",guide["text"])
         ui.btn("用这个写法再办一件",area).scroll_into_view_if_needed()
         ui.shot("personal-method")
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from zipfile import ZipFile
+        import subprocess
+        import sys
+        disclosure=area.locator("summary").filter(has_text="准备给独审的经验候选")
+        disclosure.click()
+        with page.expect_download(timeout=30000) as result:
+            ui.tap("下载候选材料 ZIP",area)
+        downloaded=result.value.path()
+        with ZipFile(downloaded) as archive, TemporaryDirectory() as tmp:
+            root=Path(tmp)/"proposal"
+            root.mkdir()
+            store=Path(tmp)/"store"
+            name="source-"+one["proof"]["snapshot"]+".json"
+            assert sorted(archive.namelist())==["candidate.json",name]
+            for member in ("candidate.json",name):
+                data=archive.read(member)
+                assert guide["seal"].encode() not in data and QUESTION.encode() not in data
+                (root/member).write_bytes(data)
+            doc=json.loads(archive.read("candidate.json"))
+            origin=json.loads(archive.read(name))
+            assert doc["lesson"]==guide["text"] and doc["trigger"]=="task_done"
+            assert origin["formal"] is False and origin["delivery"]==one["proof"]["snapshot"]
+            assert origin["sourceOutput"]==one["proof"]["step"]["outputDigest"]
+            tool=Path(__file__).resolve().with_name("learning_loop.py")
+            args=[sys.executable,"-IB",str(tool),"--store",str(store),"--repo-root",str(root),
+                  "propose","--json-file","candidate.json"]
+            first,again=[json.loads(subprocess.check_output(args,cwd=root)) for _ in range(2)]
+            assert first["status"]=="pending_review" and again["duplicate"] is True
+            row,=(store/"candidates.jsonl").read_text().splitlines()
+            row=json.loads(row)
+            assert row["status"]=="pending_review" and row["review"] is row["applied"] is None
+            ui.row["pendingCandidate"]=True
+            ui.row["proposalDigest"]=sha256(downloaded.read_bytes()).hexdigest()
+        ui.shot("candidate")
+        disclosure.click()
         assert not guide["preferred"] and not ui.api("dialogue/goals").get("preferences")
         ui.tap("设为同类任务的常用写法",area)
         expect(area).to_contain_text("已设为核算预算的常用写法",timeout=22000)

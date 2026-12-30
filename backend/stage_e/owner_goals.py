@@ -51,7 +51,7 @@ def _contract(body, binding, at):
 
 
 def _validate(body):
-    check(isinstance(body,dict) and body.get("op") in ("start","read","stop","accept","check","older","member","withdraw","prefer","clear","resetDefault"))
+    check(isinstance(body,dict) and body.get("op") in ("start","read","stop","accept","check","older","member","withdraw","prefer","clear","resetDefault","candidate"))
     op=body["op"]
     if op=="member":
         check(set(body)-{"requestId"}=={"op","member"} and ("requestId" not in body or identifier(body["requestId"])))
@@ -75,7 +75,7 @@ def _validate(body):
     elif op=="resetDefault":
         check(set(body)=={"op","requestId","kind","seal"} and type(body["kind"]) is str
               and body["kind"] in _KINDS and orca_evidence._digest(body["seal"]))
-    elif op in ("accept","stop","check","withdraw","prefer","clear"):
+    elif op in ("accept","stop","check","withdraw","prefer","clear","candidate"):
         check(set(body)=={"op","requestId","seal"} and orca_evidence._digest(body["seal"]))
     else:
         check(set(body)=={"op","requestId"})
@@ -596,7 +596,7 @@ class Orders:
                     key=self._withdraw(book,body)
                 elif op=="older":
                     cursor=body["requestId"]
-                elif op=="read":
+                elif op in ("read","candidate"):
                     key=body["requestId"]
                 else:
                     key=self._decide(book,body)
@@ -642,6 +642,9 @@ class Orders:
                     if not method["withdrawn"]:
                         method["withdrawSeal"]=self._seal(record,"withdraw")
                     result["item"]["method"]=method
+            if body and body["op"]=="candidate":
+                check(record["state"]=="accepted",_STALE)
+                result["candidate"]=methods.candidate(record,proof,method,body["seal"])
             check(self.service.check() is book and self.session==result["revision"],_STALE)
             return result
 

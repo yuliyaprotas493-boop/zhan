@@ -151,6 +151,39 @@ function clock(n:number){
   return new Date(n).toLocaleString("zh-CN",{year:"numeric",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false});
 }
 
+function CandidateExport({m,item,busy}:{m:MuseV9Model;item:LocalOrder;busy:boolean}){
+  const [notice,inform]=useState("");
+  const [working,wait]=useState(false);
+  const active=useRef(false);
+  useEffect(()=>{active.current=true;return ()=>{active.current=false}},[]);
+  async function prepare(){
+    if(busy||working||!item.method?.seal)return;
+    wait(true);inform("");
+    try{
+      const raw=await m.org.goals({op:"candidate",requestId:item.id,seal:item.method.seal});
+      const view=await validated(raw,item.id);
+      const pack=(raw as {candidate?:{schema:string;source:string;formal:boolean;sha256:string;bytes:string}}).candidate;
+      if(!pack||pack.schema!=="zhan-method-handoff/v1"||pack.formal!==false||pack.source!==item.proof?.snapshot||
+         pack.bytes.length>16384||view.item?.method?.seal!==item.method.seal)throw Error();
+      const bytes=Uint8Array.from(atob(pack.bytes),c=>c.charCodeAt(0));
+      const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),v=>v.toString(16).padStart(2,"0")).join("");
+      if(hash!==pack.sha256||!active.current)throw Error();
+      const link=document.createElement("a");
+      link.href=URL.createObjectURL(new Blob([bytes],{type:"application/zip"}));
+      link.download="写法候选-"+pack.source.slice(0,12)+".zip";link.click();
+      window.setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+      inform("已准备候选与来源摘要。未送审，也未改变组织记忆。")
+    }catch{if(active.current)inform("无法核实写法或来源。请刷新记录，确认尚未撤回。")}
+    finally{if(active.current)wait(false)}
+  }
+  return <details className="lg-proof">
+    <summary>准备给独审的经验候选</summary>
+    <p>只含结构写法、适用条件和来源摘要，不含原话和原稿。不会自动发送。撤回后请勿继续分发旧副本。</p>
+    <button type="button" className="org-link" disabled={working||busy} onClick={()=>void prepare()}>下载候选材料 ZIP</button>
+    {notice&&<p role="status">{notice}</p>}
+  </details>
+}
+
 function PriorMethod({m,item}:{m:MuseV9Model;item:LocalOrder}){
   const [source,setSource]=useState<LocalOrder>();
   const [open,expand]=useState(false);
@@ -249,6 +282,7 @@ function OrderBody({item,busy,decide,m,actor}:{item:LocalOrder;busy:boolean;deci
       <p className="lg-muted">从本次签收的原稿提取，只供原成员处理同类任务。尚未经过经验独审，不会自动写入组织记忆。</p>
       {!!guide.selected&&<p>按本机登记，你已选用 {guide.selected} 次，其中 {guide.accepted} 件已签收。</p>}
       {guide.preferred&&<p className="lg-muted">已设为{a.label}的常用写法。下次会先显示给你看，可以临时不用。仍需你交办才能开始。</p>}
+      {!guide.withdrawn&&<CandidateExport key={guide.seal} m={m} item={item} busy={busy}/>}
       {!guide.withdrawn&&<div className="lg-actions">
         {m.org.usage?.alternate&&<button className="org-link" type="button" disabled={busy} onClick={()=>reuse(guide)}>用这个写法再办一件</button>}
         <button className="org-link" disabled={busy} type="button" onClick={()=>decide(guide.preferred?"clear":"prefer")}>

@@ -183,3 +183,40 @@ def choose(db, guide, op, seal, at):
                   ON owner_goal_preference(kind,sequence)""")
     db.execute("INSERT INTO owner_goal_preference(kind,source,chosen,at) VALUES(?,?,?,?)",
                (guide["kind"],guide["source"],int(op=="prefer"),at))
+
+def candidate(record,proof,guide,seal):
+    """Rebuild a private handoff to learning_loop.propose, never approve or publish."""
+    from base64 import b64encode
+    from hashlib import sha256
+    from io import BytesIO
+    from zipfile import ZipFile, ZipInfo
+    check(record["state"]=="accepted" and proof.get("ownerVerified") is True
+          and guide and guide["source"]==record["id"] and guide["withdrawn"] is None
+          and guide.get("seal")==seal and guide["formal"] is False,_STALE)
+    step=proof["step"]
+    author=_SEATS[step["seat"]]
+    check(bot_id(author)==guide["author"] and step["review"]["reviewer"]=="menxia.1"
+          and step["action"]==guide["kind"] and step["review"]["decision"]=="approve"
+          and step["outputDigest"]==step["review"]["outputDigest"]
+          and pattern(step["action"],proof["text"])==guide["text"],_STALE)
+    scope={"budget":"核算预算","plan":"制定计划","document":"整理文稿","risk_report":"分析风险"}[guide["kind"]]
+    # All strings are fixed or derived from typed digests. Never include the
+    # user's text, paths, prompts, bearer values, names, authorization or seals.
+    evidence=dict(schema="zhan-owner-method-source/v1",kind=guide["kind"],author=author,
+                  sourceOutput=step["outputDigest"],modelReview=step["review"]["evidenceDigest"],
+                  delivery=proof["snapshot"],acceptedMs=record["accepted"],formal=False,
+                  note="导出时已核对本人签收。此摘要不证明当前仍可借用，不含经验独审签名。")
+    filename="source-"+proof["snapshot"]+".json"
+    draft=dict(trigger="task_done",author=author,lesson=guide["text"],evidence=[filename],
+               target="原承办成员的专业写法，独立复核后另行指定落点",
+               fact="一件本人签收的"+scope+"任务符合该格式的提取规则。",
+               scope="仅限原成员"+scope+"时的格式参考，服从新任务原话。",
+               expiry="撤回、来源不可核对、要求变化或格式不再适用即停止。",
+               source="V9 本人签收的本机文字任务，待经验独审")
+    output=BytesIO()
+    with ZipFile(output,"w") as archive:
+        for name,doc in (("candidate.json",draft),(filename,evidence)):
+            archive.writestr(ZipInfo(name),json.dumps(doc,ensure_ascii=False,sort_keys=True,indent=2).encode()+b"\n")
+    raw=output.getvalue()
+    return dict(schema="zhan-method-handoff/v1",source=proof["snapshot"],formal=False,
+                sha256=sha256(raw).hexdigest(),bytes=b64encode(raw).decode("ascii"))
