@@ -1,4 +1,4 @@
-"""Synthetic OpenAI Costs and Anthropic cost_report pages. No live API."""
+"""Synthetic OpenAI Costs, Anthropic cost_report and Analytics Cost pages. No live API."""
 from contextlib import chdir, redirect_stderr, redirect_stdout
 import csv
 from datetime import date, timedelta
@@ -24,6 +24,10 @@ ORG = "org-PRIVATE"
 CLAUDE_ORG = "12345678-abcd-5678-1234-567812345678"
 WORKSPACE = "wrkspc_01PRIVATE"
 MARKER = "simulated-input-PRIVATE"
+USER = dict(type="user_actor",user_id="user_01PRIVATE",deleted=False,name="PRIVATE",email_address="PRIVATE@example.invalid")
+SERVICE = dict(type="service_account_actor",service_account_id="svac_01PRIVATE")
+KEY = dict(type="api_actor",api_key_id="apikey_01PRIVATE")
+FEDERATED = dict(type="federated_actor",provider=dict(type="gcp",project_number="PRIVATE"),subject="user:PRIVATE")
 
 
 def result(project="proj_PRIVATE",value=0,currency="usd",**fields):
@@ -49,6 +53,16 @@ def daily(day,*rows):
 
 def report(*days,next_page=None):
     return dict(data=list(days),has_more=next_page is not None,next_page=next_page)
+
+
+def actor_cost(day=0,actor=USER,amount="100.000000"):
+    row = daily(day)
+    del row["results"]
+    return dict(row,group=dict(actor=actor),cost=dict(amount=amount,list_amount="50000.000000",currency="USD",requests=1))
+
+
+def analytics(*items,next_page=None,refresh="2026-12-21T01:00:00Z"):
+    return dict(report(*items,next_page=next_page),data_refreshed_at=refresh)
 
 
 def encode(data):
@@ -100,7 +114,7 @@ class CostReceipt(TestCase):
             self.assertFalse(self.target.exists())
         return out
 
-    def contents(self,provider="OpenAI"):
+    def contents(self,provider="OpenAI",source=None):
         self.assertEqual({p.name for p in self.target.iterdir()},{"charges.csv","receipt.json"})
         for path in (self.target,*self.target.iterdir()):
             self.assertFalse(path.stat().st_mode&0o077)
@@ -110,14 +124,19 @@ class CostReceipt(TestCase):
         bill = list(csv.DictReader(StringIO(raw.decode())))
         receipt = json.loads(text)
         self.assertEqual(receipt["csvSha256"],sha256(raw).hexdigest())
-        self.assertEqual(receipt["source"],provider.lower()+"-organization-costs/v1")
+        self.assertEqual(receipt["source"],source or provider.lower()+"-organization-costs/v1")
+        analytics_source = source=="anthropic-analytics-costs/v1"
+        self.assertEqual(tuple(bill[0]),costs.COLUMNS+(("x_ZhanActorType",) if analytics_source else ()))
+        field = "actorTag" if analytics_source else "workspaceTag" if provider=="Anthropic" else "projectTag"
         self.assertTrue(all(r["ProviderName"]==r["InvoiceIssuerName"]==provider and r["x_ZhanSource"]==receipt["source"]
                             and r["BillingAccountId"]==receipt["organizationTag"] for r in bill))
         for row,line in zip(bill,receipt["lines"],strict=True):
             self.assertEqual([int(row[k]) for k in ("x_ZhanPage","x_ZhanBucket","x_ZhanRow")],
                              [line["page"],line["bucket"],line["result"]])
             self.assertEqual((row["BilledCost"],row["BillingCurrency"],row["SubAccountId"]),
-                             (line["amount"],line["currency"],line["workspaceTag" if provider=="Anthropic" else "projectTag"] or ""))
+                             (line["amount"],line["currency"],line[field] or ""))
+            if analytics_source:
+                self.assertEqual(row["x_ZhanActorType"],line["actorType"])
         return receipt,bill
 
     def simulated(self,*connections):
@@ -478,6 +497,189 @@ class CostReceipt(TestCase):
             self.prompt.side_effect = [CLAUDE_ORG.upper(),value]
             self.assertIn(message,self.run_tool(lookup,expected))
         self.assertEqual(path.read_bytes(),original)
+        self.net.assert_not_called()
+
+
+    def analytics(self):
+        self.base[1] = CLAUDE_ORG
+        self.base.extend(["--provider","anthropic-analytics"])
+
+    def test_analytics_page_split_within_day_multiple_hidden_actors_and_absent_day(self):
+        self.analytics()
+        self.base[5] = "2026-12-20"
+        first = actor_cost(amount="41280.000000")
+        first["group"].update({k:None for k in costs._DIMENSIONS})
+        other = actor_cost(actor=dict(USER,user_id="user_02PRIVATE"))  # same name and email, different user
+        hidden = actor_cost(actor=None,amount="0.000001")
+        removed = dict(USER,name=None,email_address=None,deleted=True)
+        later = dict(actor_cost(2,removed,"270.000000"),starting_at="2026-12-19T00:00:00.000+00:00")
+        raw = [encode(analytics(first,other,next_page="cursor_PRIVATE"))+b"\n",
+               encode(analytics(hidden,hidden,later))]
+        output = self.offline(*raw,expected=0)
+        self.assertIn("2026-12-18",output)
+        receipt,rows = self.contents("Anthropic","anthropic-analytics-costs/v1")
+        self.assertEqual(receipt["organizationEvidence"],"declared")
+        self.assertNotIn(CLAUDE_ORG,json.dumps(receipt))
+        self.assertEqual(receipt["pages"],[dict(page=i,buckets=1,rows=i+1,sha256=sha256(p).hexdigest())
+                                           for i,p in enumerate(raw,1)])
+        self.assertIn("归属未明",output)
+        self.assertIn("可见范围受限",receipt["note"])
+        self.assertEqual(receipt["daysWithoutRows"],["2026-12-18"])
+        self.assertEqual(receipt["totals"],{"USD":"416.50000002"})
+        self.assertEqual([r["BilledCost"] for r in rows],["412.8","1","0.00000001","0.00000001","2.7"])
+        self.assertEqual([r["x_ZhanActorType"] for r in rows],["user_actor"]*2+["unknown"]*2+["user_actor"])
+        self.assertEqual([r["x_ZhanRow"] for r in rows],["1","2","1","2","3"])
+        self.assertTrue(all(r["x_ZhanBucket"]=="1" for r in rows))
+        tags = [r["SubAccountId"] for r in rows]
+        self.assertRegex(tags[0],r"^actor-[a-f0-9]{24}$")
+        self.assertNotEqual(tags[0],tags[1])
+        self.assertEqual(tags[0],tags[4])
+        self.assertEqual(tags[2:4],["",""])
+
+    def test_analytics_locate_is_hidden_typed_scoped_and_read_only(self):
+        self.analytics()
+        self.offline(analytics(*(actor_cost(actor=a) for a in (USER,SERVICE,KEY,FEDERATED,None)),actor_cost(1)),expected=0)
+        receipt,rows = self.contents("Anthropic","anthropic-analytics-costs/v1")
+        self.assertEqual([r["x_ZhanActorType"] for r in rows],
+                         ["user_actor","service_account_actor","api_actor","federated_actor","unknown","user_actor"])
+        self.assertEqual(len({r["SubAccountId"] for r in rows}),4)
+        self.assertEqual([r["SubAccountId"] for r in rows[3:5]],["",""])
+        files = {p.name:p.read_bytes() for p in self.target.iterdir()}
+        lookup = ["--locate-actor",str(self.target/"receipt.json")]
+        self.enterContext(patch.object(costs.sys,"stdin",StringIO()))
+        self.assertIn("私有终端",self.run_tool(lookup))
+        self.prompt.assert_not_called()
+        self.enterContext(patch.object(costs.sys,"stdin",Terminal()))
+        self.prompt.side_effect = ["org_OTHER"]
+        self.run_tool(lookup)
+        self.prompt.assert_called_once()
+        for value,status,text in ((USER["user_id"],0,"2、7"),(SERVICE["service_account_id"],0,"行号　3\n"),
+                                  (KEY["api_key_id"],0,"行号　4\n"),("user_01private",0,"未找到"),
+                                  ("",2,"不能定位"),("PRIVATE@example.invalid",2,"不能定位"),
+                                  ("sk-PRIVATE",2,"不能定位"),("user_PRIVATE\n",2,"请核对")):
+            self.prompt.reset_mock()
+            self.prompt.side_effect = [CLAUDE_ORG.upper(),value]
+            self.assertIn(text,self.run_tool(lookup,status))
+            self.assertEqual(self.prompt.call_count,2)
+        self.assertEqual(files,{p.name:p.read_bytes() for p in self.target.iterdir()})
+        self.net.assert_not_called()
+
+    def test_analytics_rejects_ambiguous_actor_or_extra_dimension(self):
+        self.analytics()
+        for actor in ("PRIVATE",{},dict(USER,type="unknown"),dict(USER,user_id=SERVICE["service_account_id"]),
+                      dict(USER,user_id="user_PRIVATE\n"),dict(USER,deleted=0),dict(USER,name=[]),
+                      dict(USER,api_key_id="PRIVATE"),dict(USER,email_address={}),dict(KEY,api_key_id="sk-PRIVATE"),
+                      dict(SERVICE,service_account_id=""),dict(SERVICE,user_id=USER["user_id"]),
+                      dict(FEDERATED,provider={"type":"aws"}),dict(FEDERATED,subject=[])):
+            self.offline(analytics(actor_cost(actor=actor)))
+        for group in ({},{"actor_type":"user_actor"},dict(actor=USER,actor_type="user_actor"),
+                      dict(actor=USER,workspace_id=WORKSPACE),dict(actor=USER,tags={}),
+                      dict(actor=USER,api_key_id=KEY["api_key_id"]),dict(actor=USER,unknown=None)):
+            self.offline(analytics(dict(actor_cost(),group=group)))
+        raw = encode(analytics(actor_cost()))
+        self.offline(raw.replace(b'"actor":',b'"actor":null,"actor":'))
+
+    def test_analytics_rejects_wrong_unit_currency_precision_and_component_rows(self):
+        self.analytics()
+        cost = actor_cost()["cost"]
+        for key in ("amount","list_amount"):
+            for value in (100,True,{},None,"","0","1.0","0.0000001","-1.000000","1e2","0.000000\n",
+                          "１２.000000","9"*27+".000000"):
+                self.offline(analytics(dict(actor_cost(),cost={**cost,key:value})))
+        for wrong in (dict(cost,currency="usd"),dict(cost,currency="EUR"),dict(cost,requests=None),
+                      dict(cost,requests=True),dict(cost,requests=0.5),dict(cost,requests=-1),
+                      dict(cost,token_type="PRIVATE"),{k:v for k,v in cost.items() if k!="list_amount"}):
+            self.offline(analytics(dict(actor_cost(),cost=wrong)))
+
+    def test_analytics_rejects_stale_mixed_or_non_daily_ranges(self):
+        self.analytics()
+        for refresh in (None,"2026-12-18T23:59:59Z","2026-12-19","2026-12-20T00:00:00+08:00","9999-01-01T00:00:00Z"):
+            self.offline(analytics(actor_cost(),refresh=refresh))
+        self.offline(analytics(actor_cost(),next_page="PRIVATE"),
+                     analytics(actor_cost(1),refresh="2026-12-21T02:00:00Z"))
+        for bad in (actor_cost(-1),actor_cost(2),dict(actor_cost(),ending_at="2026-12-19T00:00:00Z"),
+                    dict(actor_cost(),starting_at="2026-12-17T00:00:00.0000001Z"),
+                    dict(actor_cost(),starting_at="2026-12-17T08:00:00+08:00"),
+                    dict(actor_cost(),ending_at="2026-12-17T01:00:00Z")):
+            self.offline(analytics(bad))
+        for start,end in (("2025-12-31","2026-01-01"),("2026-11-17","2026-12-19")):
+            self.base[3],self.base[5] = start,end
+            self.assertIn("31 个",self.offline(analytics(actor_cost())))
+
+    def test_analytics_pagination_and_global_actor_duplicates(self):
+        self.analytics()
+        first = analytics(actor_cost(),next_page="cursor_PRIVATE")
+        last = analytics(actor_cost(1))
+        same = actor_cost(actor=dict(USER,deleted=True,email_address=None))
+        for pages in ((first,),(last,first),(first,last,last),(first,first,last),
+                      (first,analytics(same)),(analytics(actor_cost(),same),),
+                      (dict(first,has_more=False),last),(dict(first,has_more=1),last),
+                      (dict(first,next_page=""),last),(first,dict(last,next_page="PRIVATE")),
+                      (dict(first,data=[]),last),(analytics(*[actor_cost(actor=None)]*1001),),
+                      (analytics(actor_cost(),actor_cost(actor=None,amount="110.000000")),),
+                      (analytics(actor_cost(1),actor_cost(amount="110.000000")),)):
+            self.offline(*pages)
+        # Default order_by=amount ranks across days. Do not reorder its page coordinates.
+        self.offline(analytics(actor_cost(1),actor_cost(amount="5.000000")),expected=0)
+        _,rows = self.contents("Anthropic","anthropic-analytics-costs/v1")
+        self.assertEqual(rows[0]["ChargePeriodStart"],"2026-12-18T00:00:00Z")
+
+    def test_analytics_31_day_range_and_thousand_row_page_are_inclusive(self):
+        self.analytics()
+        self.base[3] = "2026-11-18"
+        rows = [actor_cost(actor=dict(USER,user_id=f"user_{n}PRIVATE"),amount="0.000001") for n in range(1000)]
+        self.offline(analytics(*rows,refresh="2026-12-19T00:00:00+00:00"),expected=0)
+        receipt,bill = self.contents("Anthropic","anthropic-analytics-costs/v1")
+        self.assertEqual(len(receipt["daysWithoutRows"]),30)
+        self.assertEqual(receipt["totals"],{"USD":"0.00001"})
+        self.assertEqual(len({r["SubAccountId"] for r in bill}),1000)
+
+    def test_analytics_explicit_offline_only_and_private_source_without_links(self):
+        doc = analytics(actor_cost())
+        self.offline(doc)
+        self.anthropic()
+        self.offline(doc)
+        self.base[-1] = "anthropic-analytics"
+        for bad in (report(daily(0,cost())),self.first,dict(doc,error="PRIVATE"),dict(doc,organization_id="wrong")):
+            self.offline(bad)
+        self.run_tool([*self.base,"--read-once"])
+        self.run_tool(["--organization",*self.base[2:],"--read-once"])
+        self.run_tool([*self.base,"--provider","openai","--read-once"])
+        source = self.root/"PRIVATE-0.json"
+        source.write_bytes(encode(doc))
+        self.root.chmod(0o755)
+        self.assertIn("私有目录",self.run_tool([*self.base,"--input",str(source)]))
+        self.root.chmod(0o700)
+        (self.root/"copy.json").hardlink_to(source)
+        self.assertIn("硬链接",self.run_tool([*self.base,"--input",str(source)]))
+        self.assertFalse(self.target.exists())
+        self.net.assert_not_called()
+        self.prompt.assert_not_called()
+
+    def test_analytics_locate_rechecks_type_totals_coordinates_and_units_before_prompt(self):
+        self.analytics()
+        self.offline(analytics(actor_cost()),expected=0)
+        path = self.target/"receipt.json"
+        lookup = ["--locate-actor",str(path)]
+        self.enterContext(patch.object(costs.sys,"stdin",Terminal()))
+        for option in ("--locate-project","--locate-workspace"):
+            self.run_tool([option,str(path)])
+        for options in (["--provider","anthropic-analytics"],["--organization",CLAUDE_ORG],["--read-once"]):
+            self.run_tool([*lookup,*options])
+        original = json.loads(path.read_bytes())
+        line = original["lines"][0]
+        for forged in (dict(original,totals={"USD":"100"}),dict(original,daysWithoutRows=[]),
+                       dict(original,lines=[dict(line,actorType="service_account_actor")]),
+                       dict(original,lines=[dict(line,amountCents="1.000000")]),
+                       dict(original,pages=[dict(original["pages"][0],rows=2)])):
+            path.write_bytes(encode(forged))
+            self.run_tool(lookup)
+        csv_path = self.target/"charges.csv"
+        changed = csv_path.read_bytes().replace(b",1,1,1,user_actor",b",1,1,2,user_actor")
+        csv_path.write_bytes(changed)
+        path.write_bytes(encode(dict(original,csvSha256=sha256(changed).hexdigest(),lines=[dict(line,result=2)])))
+        self.run_tool(lookup)
+        self.prompt.assert_not_called()
         self.net.assert_not_called()
 
 
