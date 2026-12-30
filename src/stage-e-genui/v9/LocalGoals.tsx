@@ -294,17 +294,17 @@ function OrderBody({item,busy,decide,m,actor}:{item:LocalOrder;busy:boolean;deci
       {state==="checking"&&item.seal&&<button disabled={busy} type="button" className="org-link" onClick={()=>decide("check")}>核对签收结果</button>}
     </div>
     {guide&&<div className="lg-method">
-      <h4>{guide.withdrawn?"已撤回的个人写法":"这次可以沿用的写法"}</h4>
+      <h4>{guide.withdrawn?"已撤回的个人写法":guide.proposalUnverified?"依据待核对的写法":"这次可以沿用的写法"}</h4>
       <p>{guide.text}</p>
       <MethodReview guide={guide} busy={busy} learn={()=>decide("learn")}/>
       {!!guide.selected&&<p>按本机登记，你已选用 {guide.selected} 次，其中 {guide.accepted} 件已签收。</p>}
-      {guide.preferred&&<p className="lg-muted">已设为{a.label}的常用写法。下次会先显示给你看，可以临时不用。仍需你交办才能开始。</p>}
-      {!guide.withdrawn&&<CandidateExport key={guide.seal} register={()=>decide("propose")} m={m} item={item} busy={busy}/>}
+      {guide.preferred&&!guide.proposalUnverified&&<p className="lg-muted">已设为{a.label}的常用写法。下次会先显示给你看，可以临时不用。仍需你交办才能开始。</p>}
+      {!guide.withdrawn&&!guide.proposalUnverified&&<CandidateExport key={guide.seal} register={()=>decide("propose")} m={m} item={item} busy={busy}/>}
       {!guide.withdrawn&&<div className="lg-actions">
         {guide.proposalUnverified&&<p role="alert">经验依据无法核实。仍可查看签收原件、取消常用或撤回写法。</p>}
         {!guide.proposalUnverified&&m.org.usage?.alternate&&<button className="org-link" type="button" disabled={busy} onClick={()=>reuse(guide)}>用这个写法再办一件</button>}
-        <button className="org-link" disabled={busy||!!guide.proposalUnverified&&!guide.preferred} type="button" onClick={()=>decide(guide.preferred?"clear":"prefer")}>
-          {guide.preferred?"取消常用":"设为同类任务的常用写法"}</button>
+        {(!guide.proposalUnverified||guide.preferred)&&<button className="org-link" disabled={busy} type="button" onClick={()=>decide(guide.preferred?"clear":"prefer")}>
+          {guide.preferred?"取消常用":"设为同类任务的常用写法"}</button>}
         <button className="org-link" disabled={busy} type="button" onClick={()=>decide("withdraw")}>撤回这条写法</button>
       </div>}
     </div>}
@@ -330,13 +330,35 @@ export function LocalOrders({m,actor}:{m:MuseV9Model;actor?:string}){
   const [error,fail]=useState("");
   const [busy,setBusy]=useState(false);
   const flight=useRef(false);
+  const [missing,markMissing]=useState<string>();
+  const [notice,setNotice]=useState("");
+  async function removePreference(kind:Kind,source:string,retireSeal?:string){
+    const seal=retireSeal??page?.resetSeals?.[kind];
+    if(actor||busy||flight.current||!seal||!page)return;
+    flight.current=true;
+    const ticket=++epoch.current;
+    setBusy(true);fail("");setNotice("");
+    try{
+      const request=retireSeal?{op:"retire",requestId:source,seal}:{op:"resetDefault",requestId:source,kind,seal};
+      const next=await validated(await api.current(request));
+      if(ticket!==epoch.current)return;
+      if(next.revision!==page.revision||(retireSeal?next.retired!==source:next.preferences?.[kind]))throw Error();
+      setPage(next);older(false);setItem(undefined);markMissing(undefined);
+      setNotice(retireSeal?"已撤回这条写法。办理和签收记录保留备查。":"已取消"+assignments[kind].label+"的常用写法。");
+    }catch{
+      if(ticket===epoch.current)fail("无法确认变更，请刷新进度核对。没有自动重试。");
+    }finally{
+      flight.current=false;
+      if(ticket===epoch.current)setBusy(false);
+    }
+  }
   async function load(mode:"latest"|"older"|"read"|Change,key?:string,quiet=false){
     if(flight.current)return;
     const ticket=++epoch.current;
     const write=mode==="learn"||mode==="propose"||mode==="accept"||mode==="check"||mode==="stop"||mode==="withdraw"||mode==="prefer"||mode==="clear";
     if(write)flight.current=true;
     if(!quiet)setBusy(true);
-    fail("");
+    fail("");markMissing(undefined);setNotice("");
     try{
       if(mode==="latest"||mode==="older"){
         const cursor=mode==="older"?{requestId:key}:{};
@@ -363,11 +385,13 @@ export function LocalOrders({m,actor}:{m:MuseV9Model;actor?:string}){
         if(ticket!==epoch.current)return;
         setPage(prev=>prev&&{...prev,memory:profile.memory,memoryUnavailable:profile.memoryUnavailable});
       }
-      if(mode!=="read"||!past)setPage(prev=>prev?{...prev,rows:prev.rows.map(r=>r.id===key?v.rows.find(n=>n.id===key)??r:r)}:v);
+      if(mode!=="read"||!past)setPage(prev=>prev?{...prev,
+        preferences:v.preferences,resetSeals:v.resetSeals,rows:prev.rows.map(r=>r.id===key?v.rows.find(n=>n.id===key)??r:r)}:v);
       setItem(v.item);
     }catch(e){
       if(ticket===epoch.current){
         setItem(undefined);
+        if(mode==="read")markMissing(key);
         fail(describe(e)+(write?" 请刷新核对已登记的结果，系统不会重复提交。":""));
       }
     }finally{
@@ -410,7 +434,17 @@ export function LocalOrders({m,actor}:{m:MuseV9Model;actor?:string}){
       <button className="org-link" type="button" disabled={busy} onClick={()=>void load("latest")}>刷新进度</button>
     </div>
     {error&&<p role="alert">{error}</p>}
-    {actor&&page?.memoryUnavailable&&<p role="alert">专业记忆待核对，办理原件仍可查看。</p>}
+    {notice&&<p role="status">{notice}</p>}
+    {!actor&&page?.resetSeals&&Object.keys(page.resetSeals).length>0&&<details className="lg-proof">
+      <summary>管理常用写法</summary>
+      <p className="lg-muted">即使已断开模型或原件暂时打不开，也可以取消下次自动选用。</p>
+      {(Object.keys(page.resetSeals) as Kind[]).map(kind=><div key={kind} className="lg-line">
+        <span>{assignments[kind].label}</span>
+        <button type="button" className="org-link" disabled={busy} onClick={()=>void removePreference(kind,page.preferences![kind]!)}>
+          取消{assignments[kind].label}的常用写法</button>
+      </div>)}
+    </details>}
+    {actor&&page?.memoryUnavailable&&<p role="alert">有专业记忆待核对，未计入可用记录。</p>}
     {actor&&page?.memory&&<div>
       <p className="lg-muted">本机专业记忆 {page.memory.entries.length} 条 · 活跃 {page.memory.lines}/200 行 · {page.memory.records} 份独审记录</p>
       {page.memory.entries.map((entry,i)=><button key={entry.source} type="button" className="org-link"
@@ -428,6 +462,11 @@ export function LocalOrders({m,actor}:{m:MuseV9Model;actor?:string}){
         <button type="button" className="lg-row" disabled={busy} aria-expanded={open} onClick={()=>{
           if(open){epoch.current++;setItem(undefined)}else void load("read",r.id);
         }}><span>{assignments[r.kind].label}{open?"":" · "+r.text}</span><small>{summary(open?item!:r)}</small></button>
+        {!actor&&r.retireSeal&&(missing===r.id||open&&!item?.method)&&<div className="lg-proof">
+          <p className="lg-muted">无法从原件核对写法。可以停止以后选用，保留原记录。</p>
+          <button type="button" className="org-link" disabled={busy} onClick={()=>void removePreference(r.kind,r.id,r.retireSeal)}>
+            撤回这份任务的写法</button>
+        </div>}
         {open&&<OrderBody m={m} actor={actor} item={item!} busy={busy} decide={op=>void load(op,item!.id)}/>}
       </div>;
     })}

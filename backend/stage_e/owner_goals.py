@@ -51,7 +51,7 @@ def _contract(body, binding, at):
 
 
 def _validate(body):
-    check(isinstance(body,dict) and body.get("op") in ("start","read","stop","accept","check","older","member","withdraw","prefer","clear","resetDefault","candidate","propose","learn"))
+    check(isinstance(body,dict) and body.get("op") in ("start","read","stop","accept","check","older","member","withdraw","retire","prefer","clear","resetDefault","candidate","propose","learn"))
     op=body["op"]
     if op=="learn":
         check(set(body)=={"op","requestId","seal","maxCalls"} and identifier(body["requestId"]) and
@@ -80,7 +80,7 @@ def _validate(body):
     elif op=="resetDefault":
         check(set(body)=={"op","requestId","kind","seal"} and type(body["kind"]) is str
               and body["kind"] in _KINDS and orca_evidence._digest(body["seal"]))
-    elif op in ("accept","stop","check","withdraw","prefer","clear","candidate","propose"):
+    elif op in ("accept","stop","check","withdraw","retire","prefer","clear","candidate","propose"):
         check(set(body)=={"op","requestId","seal"} and orca_evidence._digest(body["seal"]))
     else:
         check(set(body)=={"op","requestId"})
@@ -515,7 +515,9 @@ class Orders:
         with book._db(write=True) as db:
             record=_get(db,key)
             check(record.get("team") and record["state"]=="accepted" and record["withdrawn"] is None,_STALE)
-            check(self._seal(record,"withdraw")==body["seal"],_STALE)
+            op=body["op"]
+            check(self._seal(record,op)==body["seal"] and
+                  (op=="withdraw" or op=="retire" and methods.recoverable(db,record)),_STALE)
             check(self.service.check() is book,_STALE)
             methods.withdraw(db,key,now())
         return key
@@ -657,8 +659,10 @@ class Orders:
                         methods.reset(db,revision,body["kind"],body["requestId"],body["seal"],now())
                 elif op in ("prefer","clear"):
                     key=self._prefer(book,body)
-                elif op=="withdraw":
-                    key=self._withdraw(book,body)
+                elif op in ("withdraw","retire"):
+                    removed=self._withdraw(book,body)
+                    if op=="withdraw":
+                        key=removed
                 elif op=="older":
                     cursor=body["requestId"]
                 elif op in ("read","candidate","propose","learn"):
@@ -679,7 +683,11 @@ class Orders:
                         clause+=(" AND " if clause else " WHERE ")+"rowid<?"
                         args+=(row[0],)
                     for (ident,) in db.execute("SELECT id FROM owner_goal_runs"+clause+" ORDER BY rowid DESC LIMIT 21",args):
-                        rows.append(self._summary(_get(db,ident)))
+                        record=_get(db,ident)
+                        row=self._summary(record)
+                        if not member and methods.recoverable(db,record):
+                            row["retireSeal"]=self._seal(record,"retire")
+                        rows.append(row)
                 result=dict(version=1,liveDispatch=False,actionAllowed=False,enabled=self.available,
                             revision=self.session,models=self._models(),rows=rows[:20],more=len(rows)>20)
                 if member:
@@ -691,7 +699,9 @@ class Orders:
                             result["memory"]=profile
                     except (Conflict,KeyError,ValueError,TypeError):
                         result["memoryUnavailable"]=True
-                if (body is None or body["op"]=="resetDefault") and methods.exists(db):
+                if body and body["op"]=="retire":
+                    result["retired"]=removed
+                if not member and methods.exists(db):
                     current={kind:v for kind in _KINDS if (v:=methods.selection(db,kind))[1] is not None}
                     result["preferences"]={kind:v[1] for kind,v in current.items()}
                     result["resetSeals"]={kind:methods.reset_seal(self.session,kind,v) for kind,v in current.items()}

@@ -416,21 +416,45 @@ def ownerlearn(ui,*,independent=False):
         ui.row.update(sourceDownloaded=True,sourceFormatMatched=True)
         source.scroll_into_view_if_needed()
         ui.shot("compare")
-        # The private default can be disabled from a new, unsubmitted draft.
-        # No new review or replay of the prior acceptance is needed here.
-        ui.tap("记一件事")
-        page.locator("#wish").fill("再核算一笔预算")
-        expect(options).to_contain_text("按你的常用写法",timeout=24000)
-        with page.expect_response(lambda r:r.url.endswith("/dialogue/goals") and r.request.method=="POST" and
-                                  r.request.post_data_json.get("op")=="resetDefault") as default:
-            ui.tap("取消常用",options)
-        assert default.value.status==200 and not default.value.json()["preferences"]
-        expect(options).not_to_contain_text("按你的常用写法")
-        assert len(ui.api("dialogue/goals")["rows"])==2
-        ui.row.update(defaultRemovedInDraft=True)
-        ui.shot("default-cleared")
-        ui.tap("清空",page.locator(".wish-form"))
-        ui.tap("取消",page.locator(".wish-form"))
+        if independent:
+            # Temporarily disconnect only this test's newly-created original.
+            # A missing attachment must not trap an owner in an old default.
+            folder,=ui.home.glob("**/owner-orders/"+one["id"])
+            parked=folder.with_name("disconnected-"+one["id"])
+            assert folder.is_dir() and not parked.exists()
+            folder.rename(parked)
+            try:
+                area.locator(".lg-row").filter(has_text="已签收").click()
+                expect(ui.btn("撤回这份任务的写法",area)).to_be_visible(timeout=30000)
+                expect(ui.btn("用这个写法再办一件",area)).to_have_count(0)
+                area.locator("summary").filter(has_text="管理常用写法").click()
+                with page.expect_response(lambda r:r.url.endswith("/dialogue/goals") and r.request.method=="POST"
+                                          and r.request.post_data_json.get("op")=="resetDefault") as default:
+                    ui.tap("取消核算预算的常用写法",area)
+                assert default.value.status==200 and not default.value.json()["preferences"]
+                expect(area).to_contain_text("已取消核算预算的常用写法")
+                assert len(ui.api("dialogue/goals")["rows"])==2
+                ui.row.update(defaultRemovedWithoutOriginal=True)
+                area.locator("[role=status]").filter(has_text="已取消核算预算").scroll_into_view_if_needed()
+                ui.shot("default-cleared")
+            finally:
+                parked.rename(folder)
+        else:
+            # The private default can be disabled from a new, unsubmitted draft.
+            # No new review or replay of the prior acceptance is needed here.
+            ui.tap("记一件事")
+            page.locator("#wish").fill("再核算一笔预算")
+            expect(options).to_contain_text("按你的常用写法",timeout=24000)
+            with page.expect_response(lambda r:r.url.endswith("/dialogue/goals") and r.request.method=="POST" and
+                                      r.request.post_data_json.get("op")=="resetDefault") as default:
+                ui.tap("取消常用",options)
+            assert default.value.status==200 and not default.value.json()["preferences"]
+            expect(options).not_to_contain_text("按你的常用写法")
+            assert len(ui.api("dialogue/goals")["rows"])==2
+            ui.row.update(defaultRemovedInDraft=True)
+            ui.shot("default-cleared")
+            ui.tap("清空",page.locator(".wish-form"))
+            ui.tap("取消",page.locator(".wish-form"))
         area.locator(".lg-row").filter(has_text="已签收").click()
         expect(area).to_contain_text("你已选用 1 次，其中 0 件已签收",timeout=30000)
         if independent:

@@ -10,6 +10,7 @@ function download(memory:string,id:string) {
 
 export function MethodReview({guide,busy,learn}:{guide:PrivateMethod;busy:boolean;learn:()=>void}) {
   if(guide.withdrawn)return <p className="lg-muted">已停止借用和送审，过去的办理与独审记录保留备查。</p>;
+  if(guide.proposalUnverified)return null;
   const v=guide.learning;
   const reviewer=(v?.role??guide.learnRole)==="menxia"?"门下":"刑部";
   const assessments=v?.assessments??[];

@@ -178,6 +178,23 @@ def registered_id(existing,docs,accepted):
     return row["id"]
 
 
+def recoverable(db,record):
+    """An owner can stop a recorded method even when the old attachment is gone.
+
+    The ledger proves only that a writing preference, use or candidate existed.
+    This never authorizes selection, review, signing or a read of the old file.
+    """
+    if not record.get("team") or record["state"]!="accepted" or record["withdrawn"] is not None:
+        return False
+    key=record["id"]
+    if _has_registry(db) and db.execute("SELECT 1 FROM owner_candidates WHERE source=?",(key,)).fetchone():
+        return True
+    if db.execute("SELECT 1 FROM owner_goal_team WHERE source=? LIMIT 1",(key,)).fetchone():
+        return True
+    return bool(db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='owner_goal_preference'").fetchone()
+                and db.execute("SELECT 1 FROM owner_goal_preference WHERE source=? LIMIT 1",(key,)).fetchone())
+
+
 def withdraw(db,key,when):
     if _has_registry(db):
         db.execute("UPDATE owner_candidates SET withdrawn=? WHERE source=? AND withdrawn IS NULL",(when,key))

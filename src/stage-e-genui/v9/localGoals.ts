@@ -25,12 +25,12 @@ export type MethodReview={
 };
 export type PrivateMethod={learning?:MethodReview;learnSeal?:string;learnRole?:"xingbu"|"menxia";learnModel?:string;source:string;author:string;kind:Kind;text:string;withdrawn:number|null;selected:number;accepted:number;formal:false;preferred:boolean;choiceSeal?:string;seal?:string;withdrawSeal?:string;proposalId?:string;proposalSeal?:string;proposalUnverified?:boolean};
 export type LocalOrder={
-  team?:{author:Assigned;review:Assigned};method?:PrivateMethod;origin?:string;formatMatched?:boolean;
+  retireSeal?:string;team?:{author:Assigned;review:Assigned};method?:PrivateMethod;origin?:string;formatMatched?:boolean;
   id:string;at:number;kind:Kind;text:string;state:"running"|"ready"|"blocked"|"stopped"|"interrupted"|"accepted"|"checking";
   accepted:number|null;models:ModelPair;seal?:string;maxCalls:number;meter?:Meter;proof?:Proof;decision?:string|null;repairs?:number;
 };
 export type OrderTarget={kind:Kind;member:string;name:string};
-export type GoalPage={memory?:{lines:number;records:number;entries:Array<{source:string;references:number}>};memoryUnavailable?:boolean;assignment?:OrderTarget;preferences?:Partial<Record<Kind,string>>;resetSeals?:Partial<Record<Kind,string>>;revision:string;enabled:boolean;models:ModelPair;rows:LocalOrder[];more:boolean;item?:LocalOrder};
+export type GoalPage={retired?:string;memory?:{lines:number;records:number;entries:Array<{source:string;references:number}>};memoryUnavailable?:boolean;assignment?:OrderTarget;preferences?:Partial<Record<Kind,string>>;resetSeals?:Partial<Record<Kind,string>>;revision:string;enabled:boolean;models:ModelPair;rows:LocalOrder[];more:boolean;item?:LocalOrder};
 export type GoalReader=(body?:unknown)=>Promise<unknown>;
 
 export function summary(row:LocalOrder){
@@ -64,6 +64,7 @@ async function validate(r:LocalOrder,detail:boolean){
   if(r.seal!==undefined)check(digest(r.seal)&&(r.state==="running"||detail&&["ready","checking"].includes(r.state)));
   const assigned=(v:Assigned)=>/^mem_[0-9a-f]{24}$/.test(v?.id)&&typeof v.name==="string"&&v.name.length>0&&v.name.length<=100;
   if(r.team)check(assigned(r.team.author)&&assigned(r.team.review)&&r.team.author.id!==r.team.review.id);
+  if(r.retireSeal!==undefined)check(!detail&&r.state==="accepted"&&r.team&&digest(r.retireSeal));
   if(r.origin)check(id(r.origin)&&r.origin!==r.id&&r.team);
   if(r.formatMatched!==undefined)check(detail&&typeof r.formatMatched==="boolean"&&r.origin&&
     r.proof?.text&&(r.state==="ready"||r.state==="accepted"));
@@ -137,6 +138,8 @@ export async function validated(value:unknown,key?:string):Promise<GoalPage>{
   if(v.assignment!==undefined)check(v.enabled&&v.assignment&&Object.hasOwn(assignments,v.assignment.kind)&&
     /^mem_[0-9a-f]{24}$/.test(v.assignment.member)&&typeof v.assignment.name==="string"&&
     v.assignment.name.trim()&&v.assignment.name.length<=100);
+  if(v.retired!==undefined)check(id(v.retired)&&!key&&!v.rows.some(r=>r.id===v.retired&&r.retireSeal));
+  if(v.memoryUnavailable!==undefined)check(v.memoryUnavailable===true);
   if(v.memory!==undefined)check(v.memory&&count(v.memory.lines)&&v.memory.lines>0&&v.memory.lines<=200&&
     count(v.memory.records)&&Array.isArray(v.memory.entries)&&v.memory.entries.every(e=>id(e.source)&&count(e.references)&&e.references>0)&&
     v.memory.entries.reduce((n,e)=>n+e.references,0)===v.memory.records);

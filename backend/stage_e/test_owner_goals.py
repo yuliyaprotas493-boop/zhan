@@ -116,6 +116,7 @@ class OrderAdmission(TestCase):
         self.assertNotIn("seal",view)
         self.api(stop,409)
         self.api(dict(stop,op="withdraw"),409)
+        self.api(dict(stop,op="retire"),409)
 
     def test_assign_from_member_profile_never_redirects_to_a_different_writer(self):
         member=bot_id("libu-li2")
@@ -204,6 +205,25 @@ class EvidenceRules(TestCase):
             with self.assertRaises(Conflict):
                 goals._run(Path(path),dict(op="start"),lambda:next(states))
             self.assertTrue((Path(path)/"STOP").is_file())
+
+    def test_recovery_requires_a_previous_registration_or_use(self):
+        # Pure eligibility fixture. No artifact, acceptance or model response is produced.
+        import sqlite3
+        from contextlib import closing
+        with closing(sqlite3.connect(":memory:")) as db:
+            key=uid()
+            team={"author":{"id":bot_id("hubu")}}
+            methods.save(db,key,team,None)
+            r=dict(id=key,team=team,state="accepted",withdrawn=None)
+            self.assertFalse(methods.recoverable(db,r))
+            methods.save(db,uid(),team,key)
+            self.assertTrue(methods.recoverable(db,r))
+            for change in (dict(team=None),dict(withdrawn=1),dict(state="ready"),dict(id=uid())):
+                self.assertFalse(methods.recoverable(db,dict(r,**change)))
+            key=uid()
+            methods.save(db,key,team,None)
+            methods.registration(db,key,{"source":"test"},{})
+            self.assertTrue(methods.recoverable(db,dict(r,id=key)))
 
     def test_preference_uses_json_and_rejects_replayed_choice(self):
         # Exercise the preference journal in isolation. No native approval is created.
