@@ -10,8 +10,12 @@
 export class BillError extends Error {}
 const categories = {Usage:"用量", Purchase:"购买", Tax:"税费", Credit:"抵扣", Adjustment:"调整"};
 type Line = {line:number; amount:bigint; type:string; correction:boolean; start:string; end:string};
-export type BillGroup = {source:string; period:string; currency:string; amount:bigint; rows:Line[]};
-export type FocusBill = {groups:BillGroup[]; count:number; identical:number};
+export type BillGroup = {canGroup?:boolean;source:string; period:string; currency:string; amount:bigint; rows:Line[]};
+export type FocusBill = {groups:BillGroup[]; count:number; identical:number; sha256:string; costs:boolean};
+
+export async function fingerprint(bytes:ArrayBuffer) {
+  return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),v=>v.toString(16).padStart(2,"0")).join("");
+}
 const limit = 12 * 1024 * 1024;
 
 // Physical start lines are unique even when one quoted cell spans several lines.
@@ -51,7 +55,7 @@ function fail(line:number, reason:string):never {
 }
 
 // Track physical file lines across quoted commas, escaped quotes and embedded CR/LF.
-function* records(text:string) {
+export function* records(text:string) {
   let i=0, line=1;
   while (i<text.length) {
     const start=line, cells:string[]=[];
@@ -93,7 +97,7 @@ function* records(text:string) {
 
 // FOCUS permits decimal and E notation. Never round via a binary floating-point amount.
 const places=30;
-function amount(value:string,line:number) {
+export function amount(value:string,line:number) {
   const hit=/^(-?)(\d{1,40})(?:\.(\d{1,40}))?(?:[Ee](-?\d{1,2}))?$/.exec(value);
   if (!hit) fail(line,"的 BilledCost 不是有效十进制数");
   const fraction=hit[3]??"";
@@ -126,7 +130,7 @@ function ordinal(index:Map<string,number>,key:string) {
 }
 const required=["BilledCost","BillingCurrency","BillingAccountId","BillingPeriodStart","BillingPeriodEnd",
   "ChargePeriodStart","ChargePeriodEnd","ChargeCategory","ChargeClass","ProviderName","InvoiceIssuerName"];
-const providers=new Set(["AWS","Microsoft","Oracle","Google","Google Cloud","Alibaba Cloud","IBM","Tencent Cloud"]);
+const providers=new Set(["AWS","Microsoft","Oracle","Google","Google Cloud","Alibaba Cloud","IBM","Tencent Cloud","OpenAI"]);
 const mixed=/estimat|actualpaid|actualcost|costusd|costsource|paidamount|password|secret|apikey|accesskey|bearer|accesstoken|credential/i;
 
 export async function readFocus(file:File,signal?:AbortSignal):Promise<FocusBill> {
@@ -134,8 +138,8 @@ export async function readFocus(file:File,signal?:AbortSignal):Promise<FocusBill
     throw new BillError("请选择未压缩的 FOCUS CSV，限 12 MiB。");
   if (typeof Intl.supportedValuesOf!=="function") throw new BillError("当前浏览器无法核对币种，请更新浏览器。");
   const currencies=new Set(Intl.supportedValuesOf("currency"));
-  let text:string;
-  try {text=new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());}
+  let text:string,bytes:ArrayBuffer;
+  try {bytes=await file.arrayBuffer();text=new TextDecoder("utf-8",{fatal:true}).decode(bytes);}
   catch {throw new BillError("无法按 UTF-8 读取账单。");}
   if (text.includes("\0")) throw new BillError("账单包含无效字符。");
   const input=records(text);
@@ -147,6 +151,7 @@ export async function readFocus(file:File,signal?:AbortSignal):Promise<FocusBill
   if (header.some(k=>mixed.test(k.replace(/[^a-z]/gi,""))))
     throw new BillError("账单包含估算、实付或凭据字段，请另选原始 FOCUS 导出。");
   const indexes=new Map(header.map((k,i)=>[k,i]));
+  const costs=indexes.has("x_ZhanSource");
   const groups=new Map<string,BillGroup>(), providersSeen=new Map<string,number>();
   const accounts=new Map<string,number>(), children=new Map<string,number>(), seen=new Set<string>();
   let count=0, identical=0;
@@ -173,6 +178,8 @@ export async function readFocus(file:File,signal?:AbortSignal):Promise<FocusBill
     if (from>=to || start>=end) fail(line,"的账期或计费区间无效");
     const billed=amount(get("BilledCost"),line);
     const provider=identifier("ProviderName");
+    if (costs && (get("x_ZhanSource")!=="openai-organization-costs/v1" || provider!=="OpenAI"))
+      fail(line,"的成本来源标记无法核对");
     const account=JSON.stringify([provider,identifier("BillingAccountId")]);
     const sub=identifier("SubAccountId",true);
     // A shared account is not an identity. Without a subaccount, attribute only the one selected row.
@@ -182,7 +189,7 @@ export async function readFocus(file:File,signal?:AbortSignal):Promise<FocusBill
       const vendor=providers.has(provider) ? provider : "来源 "+ordinal(providersSeen,provider);
       const source=vendor+" · 账户 "+ordinal(accounts,account)+(sub ?
         " · 子账户 "+ordinal(children,JSON.stringify([account,sub])) : " · 无子账户");
-      group={source,period:from+" 至 "+to,currency,amount:0n,rows:[]};
+      group={source,canGroup:!!sub,period:from+" 至 "+to,currency,amount:0n,rows:[]};
       groups.set(key,group);
     }
     // No globally unique line ID in v1.0. Do not silently remove valid repeated charges.
@@ -193,7 +200,7 @@ export async function readFocus(file:File,signal?:AbortSignal):Promise<FocusBill
                      correction:get("ChargeClass")==="Correction"});
   }
   if (!count) throw new BillError("这份账单没有明细。");
-  return {groups:Array.from(groups.values()),count,identical};
+  return {groups:Array.from(groups.values()),count,identical,costs,sha256:await fingerprint(bytes)};
 }
 
 type Bucket={count:number;amount:bigint};

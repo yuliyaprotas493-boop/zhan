@@ -1,12 +1,17 @@
 import {useEffect, useRef, useState} from "react";
 import {activityHint, balances, BillError, locateCharge, memberLabels, money, readFocus,
   type FocusBill, type LocalActivity} from "./focusBill.ts";
+import {BillSettlement} from "./BillSettlement";
+import {emptyMatch} from "./billSettlement.ts";
+import type {Statement} from "./statementEntries.ts";
 import type {Member} from "./membersClient";
 
 type Context={members:Member[];activity?:LocalActivity};
 
 function Bill({bill,members,activity}:Context & {bill:FocusBill}) {
-  const [links,assign]=useState(new Map<number,string>());
+  const [match,setMatch]=useState(emptyMatch);
+  const [statement,setStatement]=useState<Statement>();
+  const links=match.owners;
   const [index,pick]=useState(0);
   const [limit,extend]=useState(20);
   const [shown,more]=useState(12);
@@ -20,6 +25,15 @@ function Bill({bill,members,activity}:Context & {bill:FocusBill}) {
   const groups=bill.groups, group=groups[index];
   const current=links.get(index)??"";
   const offset=Math.floor(index/100)*100;
+  const linked=match.allocations.some(a=>a.group===index);
+  const peers=current&&group.canGroup?groups.flatMap((g,i)=>
+    !links.has(i)&&g.canGroup&&g.source===group.source?[i]:[]):[];
+  function associate() {
+    if(pendingLine||!names.has(current))return;
+    const next=new Map(links);
+    peers.forEach(i=>next.set(i,current));
+    setMatch({...match,owners:next});
+  }
   function clearLine() {enter("");mark(undefined);warn(false);}
   function choose(i:number) {pick(i);extend(20);clearLine();}
   function find() {
@@ -28,11 +42,11 @@ function Bill({bill,members,activity}:Context & {bill:FocusBill}) {
     mark(hit);warn(!hit);
   }
   function link(id:string) {
-    if (pendingLine) return;
+    if (pendingLine||linked) return;
     const next=new Map(links);
     if (!id) next.delete(index);
     else if (names.has(id)) next.set(index,id);
-    assign(next);
+    setMatch({...match,owners:next});
   }
   function nextUnmatched() {
     for (let j=1;j<=groups.length;j++) {
@@ -42,6 +56,7 @@ function Bill({bill,members,activity}:Context & {bill:FocusBill}) {
   }
   return <>
     <p role="status">{bill.count} 行 · {groups.length} 组 · 已手工归属 {links.size} 组</p>
+    {bill.costs&&<p className="org-hint">OpenAI 组织记录成本，可按项目核对。这里的日期是查询区间，金额不代表发票或实付。没有项目的行请单独核对。</p>}
     {bill.identical>0 && <p role="alert">有 {bill.identical} 行和前面的记录完全相同。已逐行计入，未自动去重，请核对原件。</p>}
     <section aria-label="按账期与成员核对">
       <dl>{totals.slice(0,shown).map(t=><div key={t.period+t.currency}>
@@ -101,13 +116,18 @@ function Bill({bill,members,activity}:Context & {bill:FocusBill}) {
           onClick={()=>link(activity.actor)}>将本组归给<bdi>{chosen}</bdi></button>}
       </section> : names.size>0 && <p className="org-hint">可在下方筛选成员，回到这里对照本机用量。</p>}
       <label className="statement-person">第 {index+1} 组归属
-        <select className="org-field" value={current} disabled={pendingLine} onChange={e=>link(e.target.value)}>
+        <select className="org-field" value={current} disabled={pendingLine||linked} onChange={e=>link(e.target.value)}>
           <option value="">未匹配</option>
           {Array.from(names,([id,name])=><option key={id} value={id}>{name}</option>)}
         </select>
       </label>
+      {linked&&<p className="org-hint">这组已有流水分配。更换成员前请在下方解除关联。</p>}
+      {peers.length>0&&<button className="org-link" type="button" disabled={pendingLine} onClick={associate}>
+        同一子账户其余 {peers.length} 个未匹配组也归给{names.get(current)}</button>}
       {!names.size && <p className="org-hint">当前没有可选成员，保留全部未匹配金额。</p>}
     </section>
+    {!pendingLine&&<BillSettlement bill={bill} people={names} match={match} group={index}
+      statement={statement} setStatement={setStatement} setMatch={setMatch}/>}
   </>;
 }
 
@@ -140,9 +160,9 @@ export function BillReconciliation({members,activity}:Context) {
     <button type="button" className="org-link" aria-expanded={open}
       onClick={()=>{clear();toggle(!open);}}>核对云账单</button>
     {open && <>
-      <p className="org-hint">从云服务商导出 FOCUS 1.0 费用明细，选择 UTF-8 CSV。限 12 MiB、10,000 行，请先移除凭据和私密资料。</p>
-      <p className="org-hint">只核对开票计费金额 BilledCost，不含牌价或摊销估算。手工归属仅供对账，不能证明实际扣款。</p>
-      <p className="org-hint">只在本页处理，不上传或保存。收起、更换或重读来源会清除账单与归属。</p>
+      <p className="org-hint">选择 FOCUS 1.0 费用明细，或本机工具 zhan_cost_receipt.py 导出的 OpenAI 成本 CSV。请使用 UTF-8。限 12 MiB、10,000 行，请先移除凭据和私密资料。</p>
+      <p className="org-hint">云账单核对 BilledCost，不含牌价或摊销估算。手工归属仅供对账，不能证明实际扣款。</p>
+      <p className="org-hint">原件仅在本页处理，不上传。收起、更换或重读来源会清除本页归属，需要保留时请先下载核对单。</p>
       <input hidden type="file" ref={field} accept=".csv" aria-label="选择云账单文件" onChange={e=>{
         const file=e.currentTarget.files?.[0]; e.currentTarget.value="";
         if (file) void load(file);
@@ -152,7 +172,7 @@ export function BillReconciliation({members,activity}:Context) {
       </button>
       {bill && <button type="button" className="org-link" onClick={clear}>移除本次账单</button>}
       {message && <p role="status">{message}</p>}
-      {bill && <Bill key={sequence.current} bill={bill} members={members} activity={activity}/>}
+      {bill && <Bill key={sequence.current+":"+JSON.stringify(members.map(m=>m.id).sort())} bill={bill} members={members} activity={activity}/>}
     </>}
   </section>;
 }
