@@ -685,6 +685,8 @@ class Orders:
                 if member:
                     try:
                         profile=learning.profile(db,member)
+                        if profile and profile.pop("unverified",0):
+                            result["memoryUnavailable"]=True
                         if profile and profile["entries"]:
                             result["memory"]=profile
                     except (Conflict,KeyError,ValueError,TypeError):

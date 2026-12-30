@@ -127,8 +127,10 @@ def _latest(db,key):
         return None
     row=db.execute("""SELECT seq,source,request,state,data,checksum FROM owner_method_reviews
                       WHERE source=? ORDER BY seq DESC LIMIT 1""",(key,)).fetchone()
-    if not row:
-        return None
+    return _checked(key,row) if row else None
+
+
+def _checked(key,row):
     seq,source,request,state,data,checksum=row
     check(source==key and checksum==digest([seq,key,request,state,data]),_UNVERIFIED)
     return seq,json.loads(request),state,json.loads(data)
@@ -208,6 +210,7 @@ def _receipt(book,record,proof,method,entry,row):
     team=request["assigned"]
     role=route(entry[1]["author"])
     check(request["source"]==_source(book,record,proof,method,entry) and
+          request.get("proposalDigest",digest(entry[1]))==digest(entry[1]) and
           team["role"]==role and team["reviewer"]==bot_id(role)!=team["author"]==method["author"] and
           team["model"]!=record["models"]["author"] and
           request["limit"]==1 and state in ("running","interrupted","applied","rejected"),_UNVERIFIED)
@@ -282,7 +285,7 @@ def describe(orders,book,record,proof,method,revision,admission):
     if admission:
         previous,assigned=admission
         check(row==previous and assigned==assignment(orders.service,record),_STALE)
-        req=dict(source=_source(book,record,proof,method,entry),assigned=assigned,
+        req=dict(source=_source(book,record,proof,method,entry),assigned=assigned,proposalDigest=digest(entry[1]),
                  preference=list(preference),limit=1,at=now())
         _start(orders,book,record,proof,method,revision,entry,req,previous)
         method.pop("learnSeal",None)
@@ -409,30 +412,39 @@ def profile(db,member):
     """
     if not _exists(db) or not methods._has_registry(db) or not methods.exists(db):
         return None
-    rows=db.execute("""SELECT max(v.seq),v.source,count(*)
+    rows=db.execute("""SELECT v.seq,v.source,v.request,v.state,v.data,v.checksum,c.proposal
         FROM owner_method_reviews v JOIN owner_goal_team t ON t.id=v.source
         JOIN owner_candidates c ON c.source=v.source
         WHERE v.state='applied' AND t.withdrawn IS NULL AND c.withdrawn IS NULL
           AND json_extract(CASE WHEN json_valid(t.team) THEN t.team END,'$.author.id')=?
-        GROUP BY json_extract(CASE WHEN json_valid(c.proposal) THEN c.proposal END,'$.lesson'),
-                 json_extract(CASE WHEN json_valid(c.proposal) THEN c.proposal END,'$.scope'),
-                 json_extract(CASE WHEN json_valid(c.proposal) THEN c.proposal END,'$.expiry')
-        ORDER BY max(v.seq) DESC LIMIT 201""",(member,)).fetchall()
-    blocks=[]
+          AND NOT EXISTS (SELECT 1 FROM owner_method_reviews n WHERE n.source=v.source AND n.seq>v.seq)
+        ORDER BY v.seq DESC""",(member,))
+    blocks={}
     lines=0
-    for seq,key,references in rows:
-        actual,request,state,data=_latest(db,key)
-        _,proposal,_=methods.registration(db,key)
-        text=data.get("memory","")
-        check(actual==seq and state=="applied" and request["assigned"]["author"]==member and
-              proposal["lesson"] in text and "learning-candidate:"+proposal["id"] in text,_UNVERIFIED)
-        lines+=len(text.splitlines())+int(bool(blocks))
-        blocks.append(dict(source=key,references=references))
+    unverified=0
+    for row in rows:
+        key=row[1]
+        try:
+            _,request,_,data=_checked(key,row[:6])
+            proposal=json.loads(row[6])
+            text=data["memory"]
+            grouping=tuple(proposal[k] for k in ("lesson","scope","expiry"))
+            check(all(isinstance(v,str) and v.strip() for v in grouping) and
+                  request["assigned"]["author"]==member and isinstance(text,str) and
+                  request.get("proposalDigest",digest(proposal))==digest(proposal) and
+                  proposal["lesson"] in text and "learning-candidate:"+proposal["id"] in text,_UNVERIFIED)
+        except (Conflict,KeyError,ValueError,TypeError,RecursionError):
+            unverified+=1
+            continue
+        if grouping not in blocks:
+            lines+=len(text.splitlines())+int(bool(blocks))
+            blocks[grouping]=dict(source=key,references=0)
+            check(lines<200,"成员的活跃记忆已满，需先独立核对归档。")
+        blocks[grouping]["references"]+=1
     # One pointer to the immutable review history, even after consolidation.
-    if blocks:
-        lines+=1
-    check(lines<=200,"成员的活跃记忆已满，需先独立核对归档。")
-    return dict(lines=lines,entries=blocks,records=sum(b["references"] for b in blocks))
+    entries=list(blocks.values())
+    return dict(lines=lines+int(bool(entries)),entries=entries,records=sum(b["references"] for b in entries),
+                **(dict(unverified=unverified) if unverified else {}))
 
 
 def bind_use(db,book,key,binding,prior,guide,proof,via,at):

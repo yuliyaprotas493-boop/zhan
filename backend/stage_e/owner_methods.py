@@ -102,10 +102,10 @@ def pattern(kind,text):
     if kind in ("plan","risk_report"):
         steps=set()
         for line in text.splitlines():
-            item=re.match(r"^\s*(?:[-*•]|[0-9一二三四五六七八九十]+(?:[.．](?!\d)|[、)）]))\s*(.*)$",line)
+            item=re.match(r"^\s*(?:-(?!\d)|[*•]|[0-9一二三四五六七八九十]+(?:[.．](?!\d)|[、)）]))\s*(.*)$",line)
             if item:
                 words="".join(c for c in item[1] if c.isalpha())
-                if len(words)>=3:
+                if len(words)>=2:
                     steps.add(words)
         if len(steps)>=2:
             return "把不同风险逐条列出，方便逐项核对。" if kind=="risk_report" else "将行动按先后分条列出，便于逐项检查。"

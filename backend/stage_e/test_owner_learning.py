@@ -104,6 +104,8 @@ class GuardTests(TestCase):
             for kind in ("plan","risk_report"):
                 self.assertIsNone(methods.pattern(kind,body))
         self.assertTrue(methods.pattern("plan","1. 清点图书\n2. 按类整理"))
+        self.assertTrue(methods.pattern("plan","1. 采购\n2. 验收"))
+        self.assertIsNone(methods.pattern("risk_report","-10℃时水管冻结\n-18℃时阀门损坏"))
         for marker in ("","* ","- ","• "):
             self.assertTrue(methods.pattern("budget",marker+"总支出：4 × 25 = 100 元\n"+marker+"余额：120 - 100 = 20 元"))
 
@@ -183,6 +185,14 @@ class GuardTests(TestCase):
         self.assertEqual(study.profile(db,bot_id("xingbu"))["entries"],[])
         methods.withdraw(db,key,1)
         self.assertEqual(study.profile(db,member)["records"],30)
+        db.execute("UPDATE owner_method_reviews SET checksum='incorrect' WHERE seq=2")
+        self.assertEqual(study.profile(db,member),dict(lines=8,entries=[dict(
+            source=db.execute("SELECT source FROM owner_method_reviews WHERE seq=30").fetchone()[0],
+            references=29)],records=29,unverified=1))
+        db.execute("UPDATE owner_method_reviews SET data='null' WHERE seq=30")
+        partial=study.profile(db,member)
+        self.assertEqual(partial["records"],28)
+        self.assertEqual(partial["unverified"],2)
         self.assertEqual(db.execute("SELECT count(*) FROM owner_method_reviews").fetchone()[0],31)
         for i in range(28):
             key=str(uuid4())
