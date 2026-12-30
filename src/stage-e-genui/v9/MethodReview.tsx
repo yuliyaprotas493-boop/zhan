@@ -32,7 +32,7 @@ export function MethodReview({guide,busy,learn}:{guide:PrivateMethod;busy:boolea
       <details className="lg-proof">
         <summary>查看经验独审依据</summary>
         <p>{reviewer} · {v.model} · 与起草模型同系列，独立性有限。仅本机模型审查，未代任何人签字。</p>
-        <p>单独授权至多 1 次。{v.prompt!==undefined&&v.completion!==undefined?
+        <p>{v.trigger==="atAcceptance"?"签收时同时交审，":v.trigger==="afterAcceptance"?"签收后另行交审，":"早期记录未区分交审时间，"}单独授权至多 1 次。{v.prompt!==undefined&&v.completion!==undefined?
           "实测输入 "+v.prompt+"、输出 "+v.completion+" 个 Token。":"尚无可核实用量。"}</p>
         {v.state==="applied"&&<p>原稿引文　<q>{v.quote}</q></p>}
         <p>候选编号　{v.proposal}</p>

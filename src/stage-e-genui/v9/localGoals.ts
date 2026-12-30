@@ -19,6 +19,7 @@ type Proof={snapshot:string;expired:boolean;text?:string;ownerVerified?:boolean;
 type Assigned={id:string;name:string};
 export type MethodReview={
   state:"running"|"interrupted"|"applied"|"rejected";role:"xingbu"|"menxia";reviewer:string;model:string;
+  trigger?:"atAcceptance"|"afterAcceptance";
   started:number;maxCalls:1;sameFamily:true;source:string;proposal:string;serial:number;ended?:number;
   prompt?:number;completion?:number;reason?:string;quote?:string;evidence?:string;memory?:string;adopted?:boolean;
   assessments?:Array<{state:string;via?:"manual"|"default";matched?:boolean;source?:string}>;
@@ -88,6 +89,7 @@ async function validate(r:LocalOrder,detail:boolean){
       const v=review;
       check(v&&v.role===role&&g.proposalId&&v.proposal===g.proposalId&&v.source===r.proof?.snapshot&&
         /^mem_[0-9a-f]{24}$/.test(v.reviewer)&&v.reviewer!==g.author&&v.sameFamily===true&&v.maxCalls===1&&
+        (v.trigger===undefined||v.trigger==="atAcceptance"||v.trigger==="afterAcceptance")&&
         count(v.serial)&&v.serial>0&&count(v.started)&&v.started>=r.accepted!&&
         typeof v.model==="string"&&v.model.length>0&&v.model!==r.models.author&&
         ["running","interrupted","applied","rejected"].includes(v.state));

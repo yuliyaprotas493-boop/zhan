@@ -336,7 +336,11 @@ def ownerlearn(ui,*,independent=False):
             assert review["prompt"]>0 and review["completion"]>0 and review["adopted"] and not review["assessments"]
             assert ui.api("dialogue/goals")["preferences"]=={"budget":one["id"]}
             expect(area).to_contain_text("已设为核算预算的常用写法",timeout=22000)
+            expected_trigger="atAcceptance" if ui.review_at_acceptance else "afterAcceptance"
+            assert pending["learning"]["trigger"]==review["trigger"]==expected_trigger
+            ui.row["reviewTrigger"]=expected_trigger
             area.locator("summary").filter(has_text="查看经验独审依据").click()
+            expect(area).to_contain_text("签收时同时交审" if ui.review_at_acceptance else "签收后另行交审")
             with page.expect_download() as copied:
                 ui.tap("下载本条专业记忆",area)
             memory=copied.value.path().read_bytes()

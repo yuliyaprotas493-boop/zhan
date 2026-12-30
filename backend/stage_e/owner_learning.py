@@ -151,6 +151,8 @@ def _reserve(db,key,request,previous):
         data TEXT NOT NULL,checksum TEXT NOT NULL)""")
     db.execute("CREATE INDEX IF NOT EXISTS owner_method_source ON owner_method_reviews(source,seq)")
     check(_latest(db,key)==previous and (not previous or previous[2]=="interrupted"),_STALE)
+    check("trigger" not in request or request["trigger"]=="afterAcceptance" or
+          (request["trigger"]=="atAcceptance" and previous is None),_STALE)
     seq=db.execute("INSERT INTO owner_method_reviews(source,request,state,data,checksum) VALUES(?,?,'running','','')",
                    (key,json.dumps(request,ensure_ascii=False))).lastrowid
     _store(db,key,seq,"running",{})
@@ -217,10 +219,10 @@ def permission(orders,book,record,method,body,proof=None):
         check(body["op"]=="accept" and proof.get("ownerVerified") is True and not previous
               and option["text"]==method["text"] and body["after"]["seal"]==option["seal"] and
               assigned==current and not orders.busy(),_STALE)
-        return previous,current
+        return previous,current,"atAcceptance"
     if body["op"]=="learn":
         check(not orders.busy() and method.get("learnSeal")==body["seal"],_STALE)
-        return previous,assigned
+        return previous,assigned,"afterAcceptance"
 
 
 def _source(book,record,proof,method,entry):
@@ -240,6 +242,10 @@ def _receipt(book,record,proof,method,entry,row):
           request["limit"]==1 and state in ("running","interrupted","applied","rejected"),_UNVERIFIED)
     summary=dict(state=state,role=role,reviewer=team["reviewer"],model=team["model"],started=request["at"],
                  maxCalls=1,sameFamily=True,source=proof["snapshot"],proposal=entry[1]["id"],serial=seq)
+    # Keep only the observed route. A past grant is never persisted or reusable.
+    if "trigger" in request:
+        check(request["trigger"] in ("atAcceptance","afterAcceptance"),_UNVERIFIED)
+        summary["trigger"]=request["trigger"]
     if state=="running":
         return summary
     summary["ended"]=data["at"]
@@ -307,10 +313,10 @@ def describe(orders,book,record,proof,method,revision,admission):
         return
     check(entry[1]["id"]==method["proposalId"],_STALE)
     if admission:
-        previous,assigned=admission
+        previous,assigned,trigger=admission
         check(row==previous and assigned==assignment(orders.service,record),_STALE)
         req=dict(source=_source(book,record,proof,method,entry),assigned=assigned,proposalDigest=digest(entry[1]),
-                 preference=list(preference),limit=1,at=now())
+                 trigger=trigger,preference=list(preference),limit=1,at=now())
         _start(orders,book,record,proof,method,revision,entry,req,previous)
         method.pop("learnSeal",None)
         method.pop("learnRole",None)

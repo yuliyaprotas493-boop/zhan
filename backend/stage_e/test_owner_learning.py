@@ -63,7 +63,10 @@ class GuardTests(TestCase):
         with self.assertRaises(Conflict):
             study.permission(orders,book,done,guide,request,proof)
         proof["ownerVerified"]=True
-        self.assertEqual(study.permission(orders,book,done,guide,request,proof),(None,assigned))
+        self.assertEqual(study.permission(orders,book,done,guide,request,proof),(None,assigned,"atAcceptance"))
+        separate=dict(op="learn",requestId=self.key,seal=guide["learnSeal"],maxCalls=1)
+        self.assertEqual(study.permission(orders,book,done,guide,separate,proof),
+                         (None,assigned,"afterAcceptance"))
         for edited in (dict(proof,snapshot="another"),dict(proof,expired=True)):
             with self.assertRaises(Conflict):
                 study.permission(orders,book,done,guide,request,edited)
@@ -78,6 +81,19 @@ class GuardTests(TestCase):
         self.profiles[bot_id("xingbu")]["status"]="paused"
         with self.assertRaises(Conflict):
             study.permission(orders,book,done,guide,request,proof)
+
+    def test_record_path_without_preserving_or_reusing_grants(self):
+        for invalid in ("unknown",True,None,False,1):
+            with self.assertRaises(Conflict):
+                study._reserve(self.db,self.key,dict(trigger=invalid),None)
+        n=study._reserve(self.db,self.key,dict(trigger="atAcceptance"),None)
+        study._store(self.db,self.key,n,"interrupted",{})
+        row=study._latest(self.db,self.key)
+        self.assertEqual(row[1],{"trigger":"atAcceptance"})
+        with self.assertRaises(Conflict):
+            study._reserve(self.db,self.key,dict(trigger="atAcceptance"),row)
+        study._reserve(self.db,self.key,dict(trigger="afterAcceptance"),row)
+        self.assertEqual(study._latest(self.db,self.key)[1],{"trigger":"afterAcceptance"})
 
     def test_reviewer_mapping_and_no_substitution(self):
         for seat in ("hu.1","zhongshu.1","li_ritual.1","xing.1"):
