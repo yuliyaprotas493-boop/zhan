@@ -1,6 +1,7 @@
 """Offline contract tests. All provider responses and the connector are simulated."""
 from contextlib import redirect_stderr, redirect_stdout
-from io import StringIO
+from io import BytesIO, StringIO
+import urllib.request
 import json
 import os
 from pathlib import Path
@@ -100,19 +101,18 @@ class OfflineQuota(TestCase):
             {"usage":{"weekly":dict(percent=week["used_pct"],resetsAt=week["resets_at"])}},
             {"userQuota":dict(total=10,remaining=0,used=10)},
             {"userQuota":dict(total=12,remaining=2,used=10)},
-            {"usages":{"limit_7d":{"used_ratio":.4}}},
-            {"balances":[dict(name="PRIVATE",total=9,used=3,remaining_units=6)]}]
+            {"usages":{"limit_7d":{"used_ratio":.4}}}]
         module = self.simulated([(200,dict(b,extra="PRIVATE")) for b in bodies])
         doc,_ = self.snapshot(export._READERS,0)
         self.assertEqual(set(doc),{"fetched_at","providers","pending"})
         self.assertEqual(doc["pending"],{})
         self.assertEqual([c.args[1] for c in module.get_via_connector.call_args_list],
-                         ["custom.minimax","custom.zai-glm","custom.opencode-go","custom.qoder","custom.qoder-cn","custom.kimi","custom.zcode"])
+                         ["custom.minimax","custom.zai-glm","custom.opencode-go","custom.qoder","custom.qoder-cn","custom.kimi"])
         lanes = [p["lanes"][0] for p in doc["providers"]]
         self.assertEqual(lanes[0]["remain_5h_pct"],0)
         self.assertEqual(lanes[1],dict(unit=6,percentage=75,next_reset_time="unknown"))
         self.assertEqual(lanes[2]["used_pct"],week["used_pct"])
-        self.assertEqual([x["remaining"] for x in (lanes[3],lanes[4],lanes[6])],[0,2,6])
+        self.assertEqual([x["remaining"] for x in (lanes[3],lanes[4])],[0,2])
         self.assertEqual(lanes[5]["used_ratio"],.4)
 
     def test_simulated_partial_failure_stops_before_second_endpoint_or_exchange(self):
@@ -132,7 +132,7 @@ class OfflineQuota(TestCase):
             (200,{"userQuota":dict(total=10,remaining=4,used=9)}),
             (200,{"usages":{"limit_7d":{"used_ratio":2}}}),
             module.DynamicCredentialError("PRIVATE")]
-        doc,_ = self.snapshot(["minimax","glm","opencode-go","qoder","kimi","zcode"],1)
+        doc,_ = self.snapshot(["minimax","glm","opencode-go","qoder","kimi","qoder-cn"],1)
         self.assertEqual([p["status"] for p in doc["providers"]],["read_failed"]*5+["pending_registration"])
         self.assertTrue(all(not p["lanes"] for p in doc["providers"]))
 
@@ -147,6 +147,8 @@ class OfflineQuota(TestCase):
     def test_simulated_provider_or_payload_failure_hides_even_plausible_values(self):
         cases = [
             ("glm",{"code":401,"data":{"limits":[{"percentage":15}]}}),
+            ("glm",{"data":{"limits":[{"percentage":15,"remain_pct":30}]}}),
+            ("glm",{"refreshFailed":True,"data":{"limits":[{"percentage":15}]}}),
             ("glm",{"errorCode":200,"data":{"limits":[{"percentage":15}]}}),
             ("glm",{"data":{"status":"error","limits":[{"percentage":15}]}}),
             ("glm",{"data":{"limits":[{"ok":False,"percentage":15}]}}),
@@ -158,7 +160,7 @@ class OfflineQuota(TestCase):
             ("opencode-go",{"usage":{"ok":0,"weekly":{"percent":2}}}),
             ("kimi",{"usages":{"code":"UNKNOWN","limit_5h":{"used_ratio":.1}}}),
             ("kimi",{"usages":{"limit_5h":{"success":"false","used_ratio":.1}}}),
-            ("zcode",{"data":{"code":500,"balances":[{"remaining_units":2}]}})]
+            ("glm",{"data":{"code":500,"limits":[{"percentage":2}]}})]
         module = self.simulated([(200,body) for _,body in cases])
         for provider,body in cases:
             with self.subTest(provider=provider):
@@ -169,22 +171,134 @@ class OfflineQuota(TestCase):
             (200,{"data":{"base_resp":{"status_code":0},"model_remains":[{"current_weekly_remaining_percent":0}]}}),
             (200,{"code":200,"success":True,"data":{"limits":[{"percentage":0}]}}),
             (200,{"result":{"success":True,"userQuota":{"remaining":0}}}),
-            (200,{"data":{"balances":[{"remaining_units":0},
-                          {"total_units":0,"used_balance":0,"remaining_units":None,"available_units":0}]}})])
-        doc,_ = self.snapshot(["minimax","glm","qoder","zcode"],0)
-        self.assertEqual(doc["providers"][-1]["lanes"],[{"remaining":0},{"total":0,"used":0,"remaining":0}])
+            (200,{"data":{"user_quota":{"total":0,"remaining":0,"used":0}}})])
+        doc,_ = self.snapshot(["minimax","glm","qoder","qoder-cn"],0)
+        self.assertEqual(doc["providers"][-1]["lanes"],[{"window":"credits","total":0,"used":0,"remaining":0}])
 
     def test_simulated_conflicting_aliases_are_not_silently_chosen(self):
         cases = [
-            ("zcode",{"balances":[{"remaining_units":0,"available_units":3}]}),
-            ("zcode",{"balances":[{"total_units":0,"total_balance":2}]}),
-            ("zcode",{"balances":[{"used_units":0,"used":False}]}),
+            ("qoder",{"userQuota":{"remaining":0},"expiresAt":"PRIVATE","expires_at":"unknown"}),
+            ("qoder-cn",{"data":{"userQuota":{"used":0}},"result":{"userQuota":{"used":5}}}),
             ("qoder",{"userQuota":{"remaining":0},"user_quota":{"remaining":3}}),
             ("qoder-cn",{"userQuota":{"remaining":0},"user_quota":{"remaining":False}})]
         module = self.simulated([(200,body) for _,body in cases])
         for provider,body in cases:
             with self.subTest(provider=provider):
                 self.assertEqual(export._one(module,provider),("read_failed",[]))
+
+    def test_zcode_is_not_a_registration_request_and_never_imports_connector(self):
+        with patch.object(export,"_reader") as reader:
+            doc,_ = self.snapshot(["zcode"],1)
+        reader.assert_not_called()
+        self.assertEqual(doc["providers"],[dict(provider="zcode",ok=False,status="unsupported",lanes=[])])
+
+    def test_official_minimax_example_and_no_cross_region_fallback(self):
+        # Public M Plan example, https://platform.minimax.io/docs/m-plan/usage-rules.md
+        row = dict(model_name="general",current_interval_used_percent="8%",
+                   current_interval_total_percent="100%",current_interval_status=1,
+                   end_time=1796731215319,remains_time=1553506,
+                   current_weekly_used_percent="19%",current_weekly_total_percent="100%",
+                   current_weekly_status=1,weekly_end_time=1797274352477,weekly_remains_time=544690664)
+        scale = dict(row,current_interval_status=3,current_weekly_status=2,current_weekly_used_percent="100%")
+        module = self.simulated([(200,{"model_remains":[r],"base_resp":{"status_code":0}}) for r in (row,scale)])
+        info = export._one(module,"minimax-io")
+        self.assertEqual(info[0],"ok")
+        lane, = info[1]
+        self.assertEqual((lane["remain_5h_pct"],lane["remain_week_pct"]),(92,81))
+        self.assertTrue(lane["reset_5h"].endswith("319000+00:00"))
+        self.assertTrue(lane["reset_week"].endswith("477000+00:00"))
+        doc,_ = self.snapshot(["minimax"],0)
+        lane, = doc["providers"][0]["lanes"]
+        self.assertIs(lane["unlimited_5h"],True)
+        self.assertNotIn("remain_5h_pct",lane)
+        self.assertEqual(lane["remain_week_pct"],0)
+        self.assertEqual([c.args for c in module.get_via_connector.call_args_list],[
+            ("https://api.minimax.io/backend/account/token_plan/remains_percent","custom.minimax-io",["api.minimax.io"]),
+            ("https://api.minimax.cn/backend/account/token_plan/remains_percent","custom.minimax",["api.minimax.cn"])])
+
+    def test_explicit_regions_and_single_output_only(self):
+        module = self.simulated([(200,{"code":200,"data":{"limits":[dict(type="TOKENS_LIMIT",
+                        percentage=75,number=5,unit=3,nextResetTime=1796731215319)]}})])
+        for args in (["--provider","minimax","--provider","minimax-io","--output",str(self.file)],
+                     ["--json","--provider","glm","--provider","kimi"],
+                     ["--json","--provider","glm","--output",str(self.file)]):
+            self.run_cli(["--read-once",*args],2)
+        self.run_cli(["--json","--provider","glm"],2)
+        self.assertFalse(self.file.parent.exists())
+        module.get_via_connector.assert_not_called()
+        raw = self.run_cli(["--json","--read-once","--provider","glm-cn"],0)
+        row = json.loads(raw)["providers"][0]
+        self.assertEqual((row["provider"],row["source"]),("glm","glm-cn"))
+        self.assertEqual(row["lanes"][0]["percentage"],75)
+        self.assertTrue(row["lanes"][0]["next_reset_time"].endswith("319000+00:00"))
+        module.get_via_connector.assert_called_once_with(
+            "https://open.bigmodel.cn/api/monitor/usage/quota/limit","custom.glm-cn",["open.bigmodel.cn"])
+
+    def test_official_opencode_example_preserves_an_exhausted_window_and_current_endpoint(self):
+        module = self.simulated([(200,{"usage":{
+            "rolling":dict(status="ok",percent=30,resetsAt="2026-11-21T15:00:00.000Z"),
+            "weekly":dict(status="rate-limited",percent=100,resetsAt="2026-11-23T00:00:00.000Z"),
+            "monthly":dict(status="ok",percent=50,resetsAt="2026-12-01T00:00:00.000Z")}})])
+        doc,_ = self.snapshot(["opencode-go"],0)
+        self.assertEqual([w["used_pct"] for w in doc["providers"][0]["lanes"]],[30,100,50])
+        module.get_via_connector.assert_called_once_with(
+            "https://opencode.ai/inference/go/v1/usage","custom.opencode-go",["opencode.ai"])
+
+    def test_kimi_cli_count_based_schema_and_no_optimistic_defaults(self):
+        body = {"usage":{"limit":"100","remaining":"34","name":"PRIVATE"},
+                "limits":[{"window":{"duration":300,"timeUnit":"TIME_UNIT_MINUTE"},
+                    "detail":{"used":0,"limit":10,"resetAt":"2026-12-31T12:30:00Z"}}]}
+        module = self.simulated([(200,body)])
+        doc,_ = self.snapshot(["kimi"],0)
+        short,week = doc["providers"][0]["lanes"]
+        self.assertEqual((short["window"],short["used_ratio"],short["remaining"]),("limit_5h",0,10))
+        self.assertEqual((week["window"],week["used_ratio"],week["used"]),("limit_7d",.66,66))
+        module.get_via_connector.assert_called_once_with(
+            "https://api.kimi.com/coding/v1/usages","custom.kimi",["api.kimi.com"])
+
+    def test_contradictory_windows_and_error_codes(self):
+        row = dict(current_interval_status=1,current_interval_total_percent="100%",current_interval_used_percent="80%")
+        cases = [
+            ("minimax",{"model_remains":[dict(row,current_interval_status=2)]}),
+            ("minimax",{"model_remains":[dict(row,current_interval_remaining_percent=35)]}),
+            ("minimax",{"model_remains":[dict(row,current_interval_used_percent="1e+2%")]}),
+            ("minimax",{"model_remains":[dict(row,current_interval_status=True)]}),
+            ("minimax",{"model_remains":[dict(row,current_interval_total_percent="50%")]}),
+            ("opencode-go",{"usage":{"rolling":dict(status="rate-limited",percent=10)}}),
+            ("kimi",{"usage":dict(limit=3,remaining=1,used=3)}),
+            ("kimi",{"usage":dict(limit=3)}),
+            ("kimi",{"usage":dict(limit=3,used=True)}),
+            ("kimi",{"usage":dict(limit=0,used=0)}),
+            ("kimi",{"usage":dict(limit=10,used=0),"usages":dict(limit_7d=dict(used_ratio=1))}),
+            ("kimi",{"limits":[{"window":dict(duration=7,timeUnit="DAY"),"detail":dict(ok=False,limit=3,used=2)}]})]
+        module = self.simulated([(200,body) for _,body in cases])
+        for provider,body in cases:
+            with self.subTest(provider=provider,body=body):
+                self.assertEqual(export._one(module,provider),("read_failed",[]))
+        module.get_via_connector.side_effect = [(200,{"base_resp":{"status_code":1016}}),
+                                                (401,{}),(403,{}),(429,{}),(302,{})]
+        self.assertEqual([export._one(module,name)[0] for name in
+             ("minimax","glm","qoder","opencode-go","qoder-cn")],
+             ["denied","denied","denied","limited","read_failed"])
+        module.get_via_connector.side_effect = [TimeoutError(),urllib.error.URLError(TimeoutError()),urllib.error.URLError("PRIVATE")]
+        self.assertEqual([export._one(module,"glm")[0] for _ in range(3)],["timeout","timeout","read_failed"])
+
+    def test_only_get_exact_endpoint_and_bounded_unique_json(self):
+        module = self.simulated([])
+        url = "https://api.z.ai/api/monitor/usage/quota/limit"
+        for request in (urllib.request.Request(url,data=b"no"),urllib.request.Request(url,method="POST"),
+                        urllib.request.Request(url+"?account=1")):
+            with self.assertRaises(ValueError):
+                export._open(module,url,request)
+        for raw in (b'{"limits":[],"limits":[]}',b" "*65536+b"{}"):
+            stream = BytesIO(raw)
+            stream.status = 200
+            with patch("urllib.request.build_opener") as proxy:
+                proxy.return_value.open.return_value = stream
+                with self.assertRaises(ValueError):
+                    export._open(module,url,urllib.request.Request(url))
+                proxy.return_value.open.assert_called_once()
+                self.assertIsInstance(proxy.call_args.args[0],module.NoRedirect)
 
 
 if __name__ == "__main__":
