@@ -308,7 +308,7 @@ export function Conversation({m, close}:BookProps) {
           <button type="button" aria-label="关闭提醒" onClick={() => {o.setError("");tell("");}}>×</button>}</div>}
       {o.material && <button type="button" className="room-reference" disabled={awaitingReceipt}
         aria-label={"document" in o.material?"移除本次席位资料":"移除本次成员经验"} onClick={()=>o.attach(undefined)}>
-        仅本次提问 · {shortName(o.bots.find(b=>b.id===o.material.actor))}　{"document" in o.material ? o.material.document+" 第 "+o.material.revision+" 版" : "本人核对的做法"}　×
+        仅本次提问 · {shortName(o.bots.find(b=>b.id===o.material.actor))}　{"document" in o.material ? o.material.document+" 第 "+o.material.revision+" 版" : o.material.source ? "从其他话题选的做法" : "本人核对的做法"}　×
       </button>}
       {titles.map((title,i) => <button type="button" className="room-reference" key={title} disabled={awaitingReceipt}
         onClick={() => o.edit({titles:titles.filter((_,j) => i !== j)})} aria-label="移除引用">{title}　×</button>)}

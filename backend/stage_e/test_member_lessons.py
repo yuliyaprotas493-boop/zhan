@@ -179,3 +179,69 @@ class Lessons(TestCase):
         (self.home/"desk"/"DELIBERATIONS_REVOKED").touch()
         with self.assertRaises(Refusal):
             self.load()
+
+    def library(self,target,**query):
+        return self.service.handle("lessons",dict(dict(op="methods",room=target,actor=self.actor),**query))
+
+    def transfer(self,target):
+        entry,=self.library(target)["methods"]
+        self.assertEqual(set(entry),{"turn","source","number","at","method","seal"})
+        return dict(self.body,kind="direct",title="",people=[self.actor],room=target,
+                    requestId=key(),text="请核对采购方式。",lesson=dict(actor=self.actor,
+                    **{k:entry[k] for k in ("turn","source","seal")}))
+
+    def test_explicit_private_reuse_is_one_sender_and_destination_only(self):
+        item=self.service.handle("lessons",self.confirm())["item"]
+        target=key()
+        query=self.library(target)
+        self.assertNotIn(self.answer,str(query))
+        self.assertNotIn(self.body["text"],str(query))
+        self.assertNotIn("结余20",str(query))
+        self.assertNotIn("option",str(query))
+        self.assertNotEqual(query["methods"][0]["seal"],item["seal"])
+        self.assertFalse(self.library(key(),actor=self.other)["methods"])
+        req=self.transfer(target)
+        for change in (dict(room=key()),dict(mode="each"),dict(people=[self.actor,self.other]),
+                       dict(lesson=dict(req["lesson"],seal=item["seal"])),dict(quote={}),
+                       dict(origin={}),dict(kind="group"),dict(to=self.other)):
+            with self.assertRaises(store.Conflict), self.book._db(write=True) as db:
+                lessons.bind(db,dict(req,**change))
+        with self.book._db(write=True) as db:
+            self.append(db,req)
+            self.assertEqual(lessons.material(db,req["requestId"],self.people[self.actor],self.book),item["method"])
+        self.assertEqual(self.load()["item"]["usage"],{"used":0,"other":0})
+        context=self.service._take()[3]
+        self.assertEqual(context["lesson"],item["method"])
+        self.assertNotIn(self.answer,str(context))
+        self.assertNotIn(self.body["text"],str(context))
+        self.assertNotIn("结余20",str(context))
+        self.service.handle("lessons",self.request("stopped"))
+        self.assertFalse(self.library(target)["methods"])
+        with self.book._db() as db:
+            self.assertIsNone(lessons.material(db,req["requestId"],self.people[self.actor],self.book))
+
+    def test_transfer_refuses_project_link_stale_origin_and_false_receipt(self):
+        self.service.handle("lessons",self.confirm())
+        req=self.transfer(key())
+        with self.book._db(write=True) as db:
+            self.append(db,req)
+            db.execute("INSERT INTO dialogue_links VALUES(?,?,?)",(req["room"],key(),self.actor))
+            self.assertIsNone(lessons.material(db,req["requestId"],self.people[self.actor],self.book))
+        with self.assertRaises(store.Conflict):
+            self.library(req["room"])
+        self.record(kind="revise",text="改变实际安排")
+        self.assertEqual(self.library(key())["methods"],[])
+        with self.assertRaises(store.Conflict):
+            self.library(key(),before=True)
+
+    def test_source_eligibility_is_rechecked_for_new_drafts(self):
+        self.service.handle("lessons",self.confirm())
+        target=key()
+        req=self.transfer(target)
+        with self.book._db(write=True) as db:
+            db.execute("INSERT INTO dialogue_links VALUES(?,?,?)",(self.room,key(),self.actor))
+        self.assertEqual(self.library(target)["methods"],[])
+        with self.assertRaises(store.Conflict), self.book._db(write=True) as db:
+            self.append(db,req)
+        with self.assertRaises(store.Conflict):
+            self.library(target,includeRaw=True)

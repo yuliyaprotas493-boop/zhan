@@ -8,7 +8,7 @@ import { MaterialCompare } from "./MaterialCompare";
 import { RoomTemplates } from "./RoomTemplates";
 import { MemberAudit } from "./MemberAudit.tsx";
 import { OrcaReplay } from "./OrcaReplay.tsx";
-import { MemberLessons } from "./MemberLessons.tsx";
+import { MemberLessons, OtherMethods } from "./MemberLessons.tsx";
 import { elapsedLabel, RoomActivity } from "./RoomActivity";
 import { RoomFiles } from "./RoomFiles";
 import { RoomTransfers } from "./RoomTransfers.tsx";
@@ -295,22 +295,29 @@ export function TracePage({m,close}:BookProps) {
     picker={m.personalSpace ? {read:o.snapshots,changed:o.refreshNow} : undefined}
     sources={m.personalSpace ? o.sources : undefined}
     back={() => o.setTool(undefined)} jump={(id,turn) => {if (o.jump(id,turn)) m.forceBookPage(1);}}/>;
-  if (o.tool?.name === "learning") return <RoomLearning client={m.discussions}
+  if (o.tool?.name === "learning") {
+    const select:Parameters<typeof MemberLessons>[0]["select"]=ref=>{
+      if (o.draft.origin || o.pending || o.busy || o.draft.follow || (ref.source && o.draft.quote)) {
+        m.showToast("请先处理未完成的分支、引用、追问或投递。"); return;
+      }
+      if (o.material) {m.showToast("请先移除本次已选的资料。");return;}
+      if (!o.usage?.model) {m.showToast("请先连接本机模型。");return;}
+      o.edit({mode:"ask",to:ref.actor,follow:undefined});
+      o.attach({room:room.id,ref});
+      o.setTool(undefined);
+      m.forceBookPage(1);
+    };
+    return <RoomLearning client={m.discussions}
     back={() => o.setTool(undefined)} open={id => {
       o.setTool(undefined); m.setSpace("decisions");
       m.setSheetTarget({kind:"discussion",id}); m.setMode("sheet");
     }}>
-      {m.personalSpace && o.saved && <MemberLessons key={room.id} room={room.id} request={o.lessons} select={ref=>{
-        if (o.draft.origin || o.pending || o.busy || o.draft.follow) {
-          m.showToast("请先处理未完成的分支、追问或投递。"); return;
-        }
-        if (!o.usage?.model) { m.showToast("请先连接本机模型。"); return; }
-        o.edit({mode:"ask",to:ref.actor,follow:undefined});
-        o.attach({room:room.id,ref});
-        o.setTool(undefined);
-        m.forceBookPage(1);
-      }}/>}
+      {m.personalSpace && o.saved && <MemberLessons key={room.id} room={room.id} request={o.lessons} select={select}/>}
+      {m.personalSpace && room.kind==="direct" && !o.saved?.goal && !o.saved?.archived && !o.draft.origin &&
+        <OtherMethods key={"other-"+room.id} room={room.id} actor={room.people[0]} request={o.lessons} select={select}
+          member={titleOf(room,o.bots)} active={visible}/>}
     </RoomLearning>;
+  }
   return <div className="room-paper"><div className="room-trace">
     <button type="button" className="org-forward" onClick={()=>o.setTool({room:room.id,name:"marks"})}>
       <span>我的标记</span><small>收藏与待核实的回复</small><Icon name="chevron" size={15}/></button>

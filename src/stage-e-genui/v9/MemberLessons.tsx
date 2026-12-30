@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from "react";
-import {labels,parseCandidates,parseLesson,reference,type Candidate,type LessonReference,type Observation} from "./memberLessons";
+import {labels,parseCandidates,parseLesson,parseMethods,methodReference,reference,type Candidate,type LessonReference,type Observation} from "./memberLessons";
 import "./styles/member-lessons.css";
 
 type Props={room:string;request:(body:unknown)=>Promise<unknown>;select:(ref:LessonReference)=>void};
@@ -80,7 +80,8 @@ export function MemberLessons({room,request,select}:Props) {
         {item.blocked && <p>{item.blocked}，暂不能使用。</p>}
         {item.observation && <div className="ml-result"><Result item={item.observation}/></div>}
         {item.method && <><p>我核实的做法　{item.method}</p>
-          <p className="org-hint">只给这位成员下一次点名时参考。回复可能提及做法。可在发送前取消。</p>
+          {item.usage && <p>这版做法已用于 {item.usage.used} 次回复，其中其他话题 {item.usage.other} 次。</p>}
+          <p className="org-hint">只给这位成员本次参考。回复可能提及做法。可在发送前取消。</p>
           <button type="button" className="org-link" disabled={busy}
             onClick={()=>void load(item,{use:true})}>仅本次使用</button>
           <button type="button" className="org-link" disabled={busy}
@@ -118,6 +119,57 @@ export function MemberLessons({room,request,select}:Props) {
       <button type="button" className="org-link" disabled={busy} onClick={()=>void load()}>
         {item ? "返回候选" : "刷新候选"}
       </button>
+    </>}
+  </section>;
+}
+
+export function OtherMethods({room,actor,member,request,select,active}:Props & {
+    actor:string;member:string;active:boolean}) {
+  const [open,expand]=useState(false);
+  const [page,show]=useState<ReturnType<typeof parseMethods>>();
+  const [before,older]=useState<number>();
+  const [busy,wait]=useState(false);
+  const [error,warn]=useState("");
+  const seq=useRef(0);
+  function close(){
+    seq.current++;expand(false);wait(false);warn("");show(undefined);older(undefined);
+  }
+  useEffect(()=>{
+    if (!active) close();
+    const hide=()=>{if(document.hidden)close();};
+    document.addEventListener("visibilitychange",hide);
+    return ()=>{seq.current++;document.removeEventListener("visibilitychange",hide);};
+  },[active,actor,room]);
+  async function load(cursor?:number,item?:ReturnType<typeof parseMethods>["methods"][number]){
+    if (!active || busy || document.hidden) return;
+    const ticket=++seq.current;
+    wait(true);warn("");expand(true);
+    try {
+      const page=parseMethods(await request({op:"methods",room,actor,before:cursor}),room,actor,cursor);
+      if (ticket!==seq.current || document.hidden) return;
+      if (item) select(methodReference(item,page));
+      show(page);older(cursor);
+    } catch {
+      if (ticket===seq.current) {show(undefined);warn("做法或依据有变化，请重新核对。");}
+    } finally {if(ticket===seq.current)wait(false);}
+  }
+  return <section className="member-lessons" aria-label="其他话题的做法">
+    <button type="button" className="org-link" aria-expanded={open}
+      onClick={()=>open?close():void load()}>其他话题中核实过的做法</button>
+    {open && <>
+      <p className="org-hint">仅在本次单聊里给 <bdi>{member}</bdi> 参考。只带入你选的做法，原对话和结果留在原处。</p>
+      {busy && <p role="status">正在核对依据…</p>}
+      {error && <p role="alert">{error}</p>}
+      {page && !page.methods.length && <p>{before || page.next?"这批标记里没有可用做法。":
+        "暂无可用做法。先在原话题标记有帮助的回复，再关联实际结果并核实。"}</p>}
+      {page?.methods.map(row=><div key={row.turn} className="ml-result">
+        <small>{time(row.at)} · 原话题第 {row.number} 轮</small>
+        <p>{row.method}</p>
+        <button className="org-link" type="button" disabled={busy} onClick={()=>void load(before,row)}>带入本次单聊</button>
+      </div>)}
+      {page?.next && <button className="org-link" type="button" disabled={busy}
+        onClick={()=>void load(page.next!)}>查更早的做法</button>}
+      <button type="button" className="org-link" disabled={busy} onClick={()=>void load()}>{before?"回到最新":"重新核对"}</button>
     </>}
   </section>;
 }

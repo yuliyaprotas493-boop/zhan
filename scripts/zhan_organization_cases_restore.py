@@ -635,7 +635,9 @@ def lessonflow(ui):
     if ui.fresh:
         ui.start_chat()
         ui.tap("连接本机模型，开始对话")
-        ui.dialog.get_by_role("spinbutton",name="此次可用次数").fill("2")
+        ui.dialog.get_by_role("spinbutton",name="此次可用次数").fill("3")
+        ui.dialog.locator("summary").filter(has_text="处理器").click()
+        ui.dialog.get_by_role("combobox",name="本机推理线程").select_option("4")
         ui.tap("启用本机模型")
         expect(ui.btn("停用本机模型")).to_be_visible(timeout=90000)
         ui.tap("返回",ui.dialog)
@@ -695,15 +697,64 @@ def lessonflow(ui):
         expect(ui.btn("移除本次成员经验")).to_have_count(0)
         ui.row.update(lessonUsed=True,independentApproval=False)
         ui.shot("used")
+        ui.tap("新对话")
+        ui.tap("新话题 Muse",ui.dialog)
+        expect(answer).to_have_count(0)
+        ui.menu("选择与经验")
+        library=ui.p.get_by_role("region",name="其他话题的做法")
+        with ui.p.expect_response(lambda r:r.request.method=="POST" and r.url.endswith("/dialogue/lessons")) as trace:
+            ui.tap("其他话题中核实过的做法",library)
+        catalog=trace.value.json()
+        chosen,=catalog["methods"]
+        assert set(chosen)=={"source","turn","method","number","at","seal"}
+        assert chosen["source"]==room and chosen["method"]==method and catalog["room"]!=room
+        expect(library).to_contain_text(method,timeout=30000)
+        expect(library).not_to_contain_text(title)
+        ui.shot("available-method")
+        ui.tap("带入本次单聊",library)
+        expect(ui.btn("移除本次成员经验")).to_be_visible(timeout=18000)
+        ui.inp.fill("按我选的做法给出两项检查。请用一句话。")
+        ui.shot("method-only")
+        with ui.p.expect_request(lambda r:r.method=="POST" and r.url.endswith("/dialogue")) as outbound:
+            ui.tap("发送")
+        body=outbound.value.post_data_json
+        assert set(body["lesson"])=={"actor","turn","source","seal"} and body["lesson"]["source"]==room
+        assert body["room"]==catalog["room"] and method not in str(body) and title not in str(body)
+        expect(answer).to_have_count(1,timeout=920000)
+        later,=ui.api("dialogue/"+catalog["room"])["turns"]
+        reply,=later["replies"]
+        assert reply["actor"]==first["actor"] and reply["state"]=="answered"
+        assert reply["contextMeter"]["lessonUsed"] is True
+        expect(ui.btn("移除本次成员经验")).to_have_count(0)
+        ui.row.update(otherRoomUsed=True,sourceFieldsOnly=True)
+        ui.shot("reused")
     else:
         ui.tap("和Muse对话")
+        ui.tap("历史")
+        ui.dialog.get_by_label("查找历史").fill("有十二张展签")
+        ui.tap("和Muse对话",ui.dialog)
         expect(ui.log.locator(".room-answer")).to_have_count(2,timeout=25000)
         detail()
         expect(area).to_contain_text(method)
+        expect(area).to_contain_text("已用于 2 次回复，其中其他话题 1 次")
+        ui.shot("usage-version")
         ui.tap("撤回做法",area)
         expect(area).to_contain_text("已撤回")
         expect(ui.btn("仅本次使用",area)).to_have_count(0)
         ui.shot("withdrawn")
+        ui.tap("返回",ui.p.get_by_role("region",name="选择与经验"))
+        ui.tap("对话")
+        ui.tap("历史")
+        ui.dialog.get_by_label("查找历史").fill("按我选的做法")
+        ui.tap("和Muse对话",ui.dialog)
+        expect(ui.log.locator(".room-answer")).to_have_count(1,timeout=25000)
+        ui.menu("选择与经验")
+        library=ui.p.get_by_role("region",name="其他话题的做法")
+        ui.tap("其他话题中核实过的做法",library)
+        expect(library).to_contain_text("暂无可用做法",timeout=25000)
+        expect(library).not_to_contain_text(method)
+        assert ui.usage()["answered"]==3 and not ui.usage()["reserved"]
+        ui.shot("withdrawal-propagates")
 
 
 def samewords(ui):

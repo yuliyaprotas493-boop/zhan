@@ -1,4 +1,4 @@
-import {parseCandidates,parseLesson,reference} from "./memberLessons.ts";
+import {parseCandidates,parseLesson,reference,parseMethods,methodReference} from "./memberLessons.ts";
 const turn=crypto.randomUUID(),actor="owner-member",room=crypto.randomUUID();
 const page={version:1,actionAllowed:false,liveDispatch:false,room};
 const row={actor,turn,number:1,rating:"useful",name:"户部",at:1,blocked:"",state:"pending"};
@@ -19,3 +19,15 @@ reject(()=>reference(read(candidate),ready));
 reject(()=>reference(ready,read({...confirmed,seal:"4".repeat(64)})));
 for (const change of [{method:""},{observation:null},{observation:{...observation,at:1}},{actor:"me"},
   {state:"reported"},{rating:"check"},{blocked:"成员不可用"}]) reject(()=>read({...confirmed,...change}));
+const entry={source:crypto.randomUUID(),turn,number:1,at:2,method:"少量采购",seal:"1".repeat(64)};
+const library={...page,actor,methods:[entry],next:null};
+const verified=parseMethods(library,room,actor);
+if (Object.keys(methodReference(entry,verified)).sort().join(",")!=="actor,seal,source,turn") throw Error("跨话题只携带版本引用");
+reject(()=>parseMethods({...library,actor:"other"},room,actor));
+reject(()=>parseMethods({...library,next:20},room,actor,20));
+reject(()=>parseMethods({...library,methods:[entry,entry]},room,actor));
+reject(()=>parseMethods({...library,methods:[{...entry,source:room}]},room,actor));
+reject(()=>parseMethods({...library,methods:[{...entry,answer:"不应出现"}]},room,actor));
+reject(()=>methodReference({...entry,seal:"2".repeat(64)},verified));
+reject(()=>methodReference({...entry,method:"不同做法"},verified));
+reject(()=>read({...confirmed,usage:{used:1,other:2}}));
