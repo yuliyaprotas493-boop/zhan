@@ -1,5 +1,8 @@
 import {useEffect,useRef,useState} from "react";
-import {crewView,localCalculation,routes,quoted,type Citation,type Reply,type Choice,type CrewView,type Item,type ReadCrew} from "./crew_pair.ts";
+import {TopicTodo} from "./ExternalIntake";
+import {IntakeError} from "./externalIntake";
+import type {MuseV9Model} from "./shellModel";
+import {crewTodo,crewView,localCalculation,routes,quoted,type Citation,type Reply,type Choice,type CrewView,type Item,type ReadCrew} from "./crew_pair.ts";
 import "./styles/crew-pair.css";
 
 const labels={group:"OpenCode 和 Codex 依次回答",opencode:"只问 OpenCode",codex:"只问 Codex"};
@@ -53,7 +56,31 @@ function Followup({from,busy,edit,send,cancel}:{
   </section>;
 }
 
-function Answer({item,close,follow,prior}:{item:Item;close:()=>void;follow?:(from:Follow)=>void;prior?:()=>void}) {
+type LinkProps={read:ReadCrew;owner?:MuseV9Model};
+function ToTopic({item,answer,read,owner}:{item:Item;answer:Reply}&LinkProps) {
+  const [open,toggle]=useState(false);
+  if(!owner?.personalSpace || !owner.org.enabled)return null;
+  async function verify() {
+    const result=await read();
+    const source=result.status===200 && crewView(result.body).items.find(i=>i.requestId===item.requestId);
+    if(!source || source.state!=="answered" || source.journalDigest!==item.journalDigest ||
+       source.at!==item.at || source.text!==item.text ||
+       JSON.stringify(source.checks)!==JSON.stringify(item.checks) ||
+       !source.answers?.some(a=>a.client===answer.client && a.replyDigest===answer.replyDigest &&
+         a.resultDigest===answer.resultDigest && a.text===answer.text))
+      throw new IntakeError("未能核对这条原答，请回到群答记录重新查看。");
+  }
+  return <details className="external-intake" onToggle={e=>toggle(e.currentTarget.open)}
+    onDoubleClick={e=>e.stopPropagation()}>
+    <summary>把这条回复记为待办</summary>
+    {open&&<>
+      <p>将带入问题、原答和摘要编号。有本机复算时一并带入，保存前可以编辑。</p>
+      <TopicTodo m={owner} row={crewTodo(item,answer)} verify={verify}/>
+    </>}
+  </details>;
+}
+
+function Answer({item,close,follow,prior,read,owner}:{item:Item;close:()=>void;follow?:(from:Follow)=>void;prior?:()=>void}&LinkProps) {
   const ref=useRef<HTMLDialogElement>(null);
   const touch=useRef<{x:number;y:number;top:number}>(null);
   useEffect(()=>{
@@ -92,6 +119,7 @@ function Answer({item,close,follow,prior}:{item:Item;close:()=>void;follow?:(fro
             <button type="button" className="org-link" onClick={()=>follow({source:item,answer:item.answers![i],other:false})}>继续问 {client}</button>
             <button type="button" className="org-link" onClick={()=>follow({source:item,answer:item.answers![i],other:true})}>请 {client==="OpenCode"?"Codex":"OpenCode"} 核对</button>
           </div>}
+          <ToTopic item={item} answer={item.answers![i]} owner={owner} read={read}/>
         </section>)}
       {item.state==="answered" ? <>
         <p>已核对提问、消息日志、结果原件和模型回执。内容仍需本人判断。</p>
@@ -102,7 +130,7 @@ function Answer({item,close,follow,prior}:{item:Item;close:()=>void;follow?:(fro
   </dialog>;
 }
 
-function Session({read,active}:{read:ReadCrew;active:boolean}) {
+function Session({read,active,owner}:LinkProps&{active:boolean}) {
   const [data,show]=useState<CrewView>();
   const [choice,pick]=useState<Choice>("group");
   const [text,edit]=useState("");
@@ -175,7 +203,10 @@ function Session({read,active}:{read:ReadCrew;active:boolean}) {
     return ()=>window.clearTimeout(timer);
   },[active,running,busy]);
   return <>
+    {follow&&<span hidden data-protect-draft=""/>}
     {error && <p role="alert">{error}</p>}
+    {follow&&(!data||running||data.remaining===0)&&<button type="button" className="org-link" disabled={busy}
+      onClick={()=>setFollow(undefined)}>放弃引用草稿</button>}
     {!data && busy && <p role="status">正在核对本机记录…</p>}
     {data && <>
       {data.enabled ? <>
@@ -224,7 +255,7 @@ function Session({read,active}:{read:ReadCrew;active:boolean}) {
           <button type="button" aria-haspopup="dialog" onClick={()=>open(row.requestId)}>查看详情</button>
         </div></div>}
       </article>)}
-      {selected && <Answer key={selected.requestId} item={selected} close={()=>open("")}
+      {selected && <Answer key={selected.requestId} item={selected} owner={owner} read={read} close={()=>open("")}
         prior={selected.citation && data.items.some(i=>i.requestId===selected.citation?.requestId)?
           ()=>open(selected.citation!.requestId):undefined}
         follow={data.remaining>0&&!busy&&!running&&!follow ? from=>{open("");warn("");setFollow(startDraft(from));} : undefined}/>}
@@ -233,10 +264,10 @@ function Session({read,active}:{read:ReadCrew;active:boolean}) {
   </>;
 }
 
-export function CrewPair({read}:{read:ReadCrew}) {
+export function CrewPair({read,owner}:LinkProps) {
   const [active,toggle]=useState(false);
   return <details className="cd-connections crew-pair" onToggle={e=>toggle(e.currentTarget.open)}>
     <summary>本机顺序群答</summary>
-    <Session read={read} active={active}/>
+    <Session read={read} owner={owner} active={active}/>
   </details>;
 }

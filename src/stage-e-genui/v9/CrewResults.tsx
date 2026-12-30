@@ -1,4 +1,5 @@
 import {useEffect,useMemo,useRef,useState} from "react";
+import type {MuseV9Model} from "./shellModel";
 import {CrewPair} from "./CrewPair";
 import type {ReadCrew} from "./crew_pair";
 import {addCrewFiles,crewCounts,crewQuestion,crewQuestions,crewReply,type CrewEntry,type CrewSelection} from "./crew_results.ts";
@@ -61,8 +62,8 @@ function Entries({rows}:{rows:CrewEntry[]}) {
   </>;
 }
 
-export function CrewResults({read}:{read?:ReadCrew}) {
-  return <>{read && <CrewPair read={read}/>}<ArchiveResults/></>;
+export function CrewResults({read,owner}:{read?:ReadCrew;owner?:MuseV9Model}) {
+  return <>{read && <CrewPair read={read} owner={owner}/>}<ArchiveResults/></>;
 }
 
 function ArchiveResults() {

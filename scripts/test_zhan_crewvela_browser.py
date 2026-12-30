@@ -57,10 +57,22 @@ def launch(args, home, env, row):
         os.close(master)
 
 
-def exercise(ui, expected, follow=False):
+def exercise(ui, expected, follow=False, handoff=False):
     cap = 3 if follow else 2
     from playwright.sync_api import expect
     p = ui.p
+    writes=[]
+    def board(request):
+        if request.method=="POST" and request.url.endswith("/dialogue/board") and request.post_data_json.get("change"):
+            writes.append(True)
+    if handoff and ui.row["phase"]!="disabled":
+        p.on("request",board)
+        if ui.fresh:
+            ui.start_chat()
+            ui.inp.fill("核对本机群答里的预算")
+            ui.tap("存为本机笔记")
+            expect(ui.log).to_contain_text("核对本机群答里的预算",timeout=20000)
+            ui.leave()
     ui.tap("菜单与对话")
     p.get_by_label("搜索工作台").fill("频道任务")
     p.locator(".drawer-results").get_by_text("频道任务",exact=True).click()
@@ -221,6 +233,34 @@ def exercise(ui, expected, follow=False):
     if expected:
         assert expected==final["items"]
     ui.shot("settled")
+    if handoff:
+        selected=final["items"][0]
+        row=area.get_by_role("button",name=selected["text"],exact=True)
+        if row.get_attribute("aria-expanded")!="true":
+            row.click()
+        ui.tap("查看详情",area)
+        actual=selected["answers"][0]
+        group=detail.get_by_role("region",name=actual["client"]+" 的答复")
+        group.get_by_text("把这条回复记为待办",exact=True).click()
+        group.get_by_label("放到哪个话题").select_option(index=1)
+        ui.tap("填入待办草稿",group)
+        if ui.fresh:
+            field=ui.dialog.get_by_role("textbox",name="待办内容")
+            expect(field).to_have_value(re.compile(re.escape(actual["text"])),timeout=20000)
+            value=field.input_value()
+            assert selected["text"] in value and actual["replyDigest"][:12] in value
+            assert not writes
+            ui.shot("reply-draft")
+            ui.tap("保存待办",ui.dialog)
+            expect(field).to_have_count(0,timeout=20000)
+            assert len(writes)==1
+            ui.shot("reply-saved")
+        else:
+            expect(group).to_contain_text("已有此待办",timeout=20000)
+            assert not writes
+            ui.shot("reply-duplicate")
+            detail.locator("h3").dblclick()
+        ui.row.update(todoWrites=len(writes),todoFromReceipt=True)
     assert ui.api("dialogue/crew") == final
     ui.row.update(replies=item["answers"], journalDigest=item["journalDigest"],elapsedMs=item["elapsedMs"],
                   used=final["used"], reserved=final["reserved"], exhausted=True, restartMatched=bool(expected))
@@ -256,8 +296,10 @@ def run(args, result):
                         try:
                             ui = Controls(ctx,url,home,dest,row,"crewresults")
                             ui.allowed.add("dialogue/crew")
+                            if args.handoff:
+                                ui.allowed.add("dialogue/board")
                             ui.start(url)
-                            expected = exercise(ui,expected,args.followup)
+                            expected = exercise(ui,expected,args.followup,args.handoff)
                             ui.finish(False)
                             assert not row["errors"] and not row["blocked"]
                         finally:
@@ -279,6 +321,7 @@ def main():
     parser.add_argument("--crew-local",type=Path,nargs=3)
     parser.add_argument("--retain-test-home",type=Path,help="新建私有目录，仅供本人复核合成数据")
     parser.add_argument("--disabled-only",action="store_true")
+    parser.add_argument("--handoff",action="store_true",help="点选一份原答作为话题待办，保存一次，重启后验去重")
     parser.add_argument("--followup",action="store_true",help="另授权一次原答接力，共三次本机回复")
     args = parser.parse_args()
     if (not __debug__ or not args.app.is_absolute() or not args.output.is_absolute()

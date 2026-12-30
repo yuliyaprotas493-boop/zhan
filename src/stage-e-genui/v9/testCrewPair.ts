@@ -1,5 +1,5 @@
 /** Synthetic UI contract only. Live CLI assertions belong to test_zhan_crewvela_browser.py. */
-import {crewView,localCalculation,type CrewView} from "./crew_pair.ts";
+import {crewTodo,crewView,localCalculation,type CrewView} from "./crew_pair.ts";
 
 const revision="12345678-1234-4123-8123-123456789abc";
 const requestId="12345678-1234-4123-8123-123456789abd";
@@ -35,7 +35,11 @@ const first={...metered,client:"OpenCode",model:"Qwen3-4B-Q4_K_M",version:"1.19.
 const second={...metered,client:"Codex",model:"Qwen2.5-Coder-7B-Instruct-Q4_K_M",version:"0.180.0"};
 const item={...original,state:"answered",answers:[first,second],journalDigest:"4".repeat(64),elapsedMs:10,calls:2};
 const done={...history,used:2,reserved:0,items:[item]};
-crewView(done);
+const origin=crewView(done).items[0];
+const [reply,peer]=origin.answers!;
+const note=crewTodo(origin,reply);
+if(!note.text.includes(reply.text)||!note.text.includes(origin.text)||!note.from.includes(reply.replyDigest.slice(0,12))||
+    note.key===crewTodo(origin,peer).key || note.key!==crewTodo(origin,reply).key)throw Error("群答待办来源未保留");
 for (const fields of [{version:"?"},{model:first.model},{client:first.client},{inferenceMs:5},{requestDigest:"3".repeat(64)},
                       {text:""},{usage:{prompt:3,completion:65,total:68}},{usage:{prompt:3,completion:2,total:6}}])
   rejects({...done,items:[{...item,answers:[first,{...second,...fields}]}]});

@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import type { MuseV9Model } from "./shellModel";
 import type { MembersClient } from "./membersClient";
 import { ChannelLines } from "./ChannelLines.tsx";
 import { CrewResults } from "./CrewResults";
@@ -238,7 +239,7 @@ function Sections({view,mode,inspect}:{view:Snapshot;mode:string;inspect:(row:Ro
   </>;
 }
 
-export function ChannelDesk({client,mode,picker,changed,attention,onProblem}:{client:MembersClient;mode:string;
+export function ChannelDesk({client,mode,picker,changed,attention,onProblem,owner}:{client:MembersClient;mode:string;owner?:MuseV9Model;
     picker?:SnapshotControls;changed?:()=>void;attention?:Attention;onProblem?:(problem:boolean)=>void}) {
   const [view,show] = useState<Snapshot>();
   const [detail,inspect] = useState<Focus>();
@@ -304,7 +305,7 @@ export function ChannelDesk({client,mode,picker,changed,attention,onProblem}:{cl
     {mismatch && <p role="status">{checking ? "正在核对频道事项…" : "频道记录有变化，请刷新核对。"}</p>}
     {view?.connected && !mismatch && <Sections key={mode} view={view} mode={mode} inspect={open}/>}
     {picker && view && !mismatch && !detail && mode!=="待我定" && <OrcaLanes key={"lanes-"+mode} read={client.orcaLanes}/>}
-    {picker && view && !mismatch && !detail && mode!=="待我定" && <CrewResults key={"crew-"+mode} read={client.crew}/>}
+    {picker && view && !mismatch && mode!=="待我定" && <div hidden={!!detail}><CrewResults key={"crew-"+mode} read={client.crew} owner={owner}/></div>}
     {detail && <Detail key={detail.id} view={view} focus={detail} inspect={open}
       close={()=>open()} choose={choose} busy={busy} checking={checking || mismatch} error={error || saveError} retry={refresh}/>}
     {!detail && error && <p role="alert">{error}</p>}

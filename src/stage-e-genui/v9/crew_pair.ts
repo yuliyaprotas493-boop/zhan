@@ -27,6 +27,14 @@ const hash=(v:unknown)=>typeof v==="string" && /^[0-9a-f]{64}$/.test(v);
 const count=(n:number,lo=0,hi=1000)=>Number.isSafeInteger(n) && n>=lo && n<=hi;
 const plain=(text:unknown)=>typeof text==="string" && text.trim() && !/[\u0000\ud800-\udfff]/u.test(text);
 
+/** Keep the exact verified text with its receipt. Attribution is per reply, not per role. */
+export function crewTodo(item:Item,answer:Reply) {
+  const facts=item.checks?.length?"\n本机复算　"+item.checks.join(" "):"";
+  return {message:true,key:"crew:"+item.requestId+":"+answer.client,at:item.at,
+    from:"本机群答 · "+answer.client+" · 原答 "+answer.replyDigest.slice(0,12),
+    text:"问题　"+item.text+"\n原答　"+answer.text+facts+"\n请核实内容后再采用。"};
+}
+
 export function localCalculation(raw:unknown,revision:string):string|null {
   const v=raw as Pick<CrewView,"version"|"revision"|"liveDispatch"|"actionAllowed">&{calculation:string|null;calls:0};
   if (v?.version!==1 || !uuid(revision) || v.revision!==revision || v.liveDispatch!==false ||
