@@ -131,10 +131,10 @@ export function DeskTools({m,search}:Props) {
         placeholder={o.enabled ? "找人、对话、任务或工具" : "搜索裁决、任务、成果…"}
         onChange={e => m.setDrawerQuery(e.target.value)}
         onKeyDown={e => {
-          if (e.nativeEvent.isComposing || m.topics.loading) return;
+          if (e.nativeEvent.isComposing || e.keyCode===229) return;
           const first = results.current?.querySelector<HTMLButtonElement>("button[data-result]");
           if (e.key === "ArrowDown" && first) {e.preventDefault(); first.focus();}
-          if (e.key === "Enter" && first && any===1 && (!messages.loading || m.searchMatches.length===1)) {
+          if (e.key === "Enter" && first && !m.topics.loading && any===1 && (!messages.loading || m.searchMatches.length===1)) {
             e.preventDefault(); first.click();
           }
         }}/>

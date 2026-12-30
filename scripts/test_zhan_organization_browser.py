@@ -230,7 +230,7 @@ class Controls:
             self.allowed.add("dialogue/approvals")
         if case in ("intake","intakeflow"):
             self.allowed.add("dialogue/board")
-        if case in ("delegate","journey","shortcuts","snapshots","feedback","handovers","queue"):
+        if case in ("delegate","journey","shortcuts","snapshots","feedback","handovers","queue","navigation"):
             self.allowed.add("dialogue/jobs")
         if case=="delegate":
             self.allowed.update(("dialogue/handoffs","dialogue/routines"))

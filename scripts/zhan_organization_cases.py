@@ -362,7 +362,18 @@ def navigation(ui):
         ui.shot('drawer')
         field.fill('任务树')
         expect(matches.locator('button[data-result]')).to_contain_text(['工程项目'])
-        expect(matches.get_by_text('谁等谁', exact=True)).to_have_count(0)
+        # Since the personal queue landed, a dependency search has two
+        # destinations even without an engineering project. Exercise the new
+        # destination and ensure that an empty book does not invent any jobs.
+        own=matches.get_by_text('谁等谁', exact=True)
+        expect(own).to_have_count(1)
+        own.click()
+        jobs=ui.p.get_by_role("region",name="个人任务视图",exact=True)
+        expect(ui.btn("谁等谁",jobs)).to_have_attribute("aria-pressed","true")
+        expect(jobs).to_contain_text("只存笔记不会产生任务",timeout=22000)
+        assert not jobs.locator("article").count()
+        ui.shot("empty-tasks")
+        menu()
         field.fill('谁在干')
         matches.get_by_text('BOT 与当前回复',exact=True).click()
         expect(ui.btn('BOT')).to_have_attribute('aria-pressed','true')
