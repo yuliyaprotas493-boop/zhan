@@ -1,5 +1,6 @@
 """A read-only decimal cross-check of explicitly priced line items, never a financial ledger."""
 from decimal import Decimal
+from typing import NamedTuple
 import re
 
 _PRICE = r"([0-9]{1,10}(?:\.[0-9]{1,2})?)\s*元"
@@ -169,11 +170,19 @@ _PURCHASE_UNITS = _COUNTERS+"|支|枝|双|斤|公斤|千克|米|卷|把|根|条"
 _QUANTITY = re.compile(_BUY+rf"({_INTEGER})({_PURCHASE_UNITS})([一-龥]{{0,12}})")
 _EACH = re.compile(rf"(?:每({_PURCHASE_UNITS})(?:单价)?|单价)[为是:：]?({_MONEY})|"
                    rf"({_MONEY})[/／]({_PURCHASE_UNITS})")
-_ASK_BALANCE = re.compile(r"(?:请问)?(?:还?剩[下余]?|余额)[为是]?(?:多少(?:钱|元钱?|分钱?)?|几元)")
-_STYLE = re.compile(r"[?？，,。](?:请|只)?用?(?:一|1)句话(?:回?答|说明)?$")
+_INLINE_PURCHASE = re.compile(_BUY+rf"({_INTEGER})({_PURCHASE_UNITS})每({_PURCHASE_UNITS})(?:单价)?[为是:：]?({_MONEY})的([一-龥]{{1,12}}?)(?:后)?")
+_ASK_BALANCE = re.compile(r"(?:请问)?(?:还?剩[下余]?|余额|还余)[为是]?(?:多少(?:钱|元钱?|分钱?)?|几元)")
+_STYLE = re.compile(r"[?？，,。](?:请|只)?(?:用?(?:一|1)句话(?:回?答|说明)?|(?:给出|列出|写出|列)算式)$")
+_NEXT_PURCHASE = re.compile(rf"(?:(?:上回|上次|刚才)(?:列|买)?的([一-龥]{{1,12}}?))?(?:如果)?再买({_INTEGER})({_PURCHASE_UNITS})([一-龥]{{0,12}})")
+# Only a single subtraction with a single purchase. Never evaluate arbitrary
+# output, strip unrelated numbers, or infer units from another operation.
+_CURRENCY = rf"(?:{_INTEGER}|[0-9]{{1,10}}\.[0-9]{{1,2}})"
+_EQUATION = re.compile(rf"({_CURRENCY})元?[-−－]([(（]?)"
+                       rf"({_INTEGER})({_PURCHASE_UNITS})?[×*]({_CURRENCY})元?"
+                       rf"(?:[/／]({_PURCHASE_UNITS}))?([)）]?)[=＝]({_MONEY})")
 _UNCERTAIN = re.compile(r"[不未没约估猜或也另再各每免折买赠及和加减退扣含说假]|分别|至少|最多|大概|可能|建议|方案|以上|以下"
                         r"|[零一二两三四五六七八九十百千万]")
-_LEFT = re.compile(r"(?:还?剩[余下]?|余额)(?:还有|有)?[为是:：]?("+_MONEY+")")
+_LEFT = re.compile(r"(?:还?剩[余下]?|余额|还余)(?:还有|有)?[为是:：]?("+_MONEY+")")
 _SPENT = re.compile(rf"(?:{_BUY}({_INTEGER})({_PURCHASE_UNITS})(?:({_MONEY})的)?([一-龥]{{0,12}}?))?"
                     r"(?:共计?|一共|总共)?(?:花费|花了|花|支出|用去|用掉)了?("+_MONEY+")")
 _CN_DIGITS = str.maketrans("零一二三四五六七八九两", "01234567892")
@@ -197,15 +206,40 @@ def _amount(token):
     return value / 100 if "分" in token else value
 
 
-def _balance(question, reply):
-    if re.search(r"[0-9.]\s+[0-9.]",question+"。"+reply):
+class Purchase(NamedTuple):
+    subject: str
+    item: str
+    unit: str
+    cap: Decimal
+    count: Decimal
+    price: Decimal
+
+    def calculation(self):
+        return (f"{display(self.cap)} − {display(self.count)} × {display(self.price)} = "
+                f"{display(self.cap-self.count*self.price)} 元")
+
+
+def purchase(question, previous=None):
+    if not ("剩" in question or "余额" in question or "还余" in question):
+        return None
+    if re.search(r"[0-9.]\s+[0-9.]",question):
         return None
     question = "".join(question.split()).rstrip("。！？!?")
-    if any(p.search(question) for p in (_AMBIGUOUS, _SEPARATE, _DIFFERENT_SCOPE)):
-        return None
     parts = _CLOSED.split(_STYLE.sub("",question).rstrip("？?"))
-    if len(parts)!=4 or not _ASK_BALANCE.fullmatch(parts[-1]):
+    if not _ASK_BALANCE.fullmatch(parts[-1]):
         return None
+    if len(parts)==2 and previous:
+        follow = _NEXT_PURCHASE.fullmatch(parts[0])
+        old = purchase(previous) if follow else None
+        if (old and follow[3]==old.unit and all(not label or label==old.item for label in (follow[1],follow[4]))
+                and _amount(follow[2])>0):
+            return old._replace(count=old.count+_amount(follow[2]))
+        return None
+    if len(parts)==3 and (inline := _INLINE_PURCHASE.fullmatch(parts[1])):
+        parts[1:2] = ["买"+inline[1]+inline[2]+inline[5], "每"+inline[3]+inline[4]]
+    if len(parts)!=4 or any(p.search(question) for p in (_AMBIGUOUS, _SEPARATE, _DIFFERENT_SCOPE)):
+        return None
+    parts[2] = parts[2].removesuffix("后")
     start = _OWNER.fullmatch(parts[0])
     buy, each = _QUANTITY.fullmatch(parts[1]), _EACH.fullmatch(parts[2])
     if not buy:
@@ -219,13 +253,30 @@ def _balance(question, reply):
     cap, count, price = _amount(start[2]), _amount(buy[1]), _amount(unit_price)
     if min(cap,count,price)<=0:
         return None
+    return Purchase(subject, item, buy[2], cap, count, price)
+
+
+def price_equation(line):
+    if re.search(r"[0-9.]\s+[0-9.]",line):
+        return None
+    expr = _EQUATION.fullmatch("".join(line.split()).removesuffix("。"))
+    if (not expr or (expr[2],expr[7]) not in (("", ""), ("(", ")"), ("（","）"))
+            or (expr[4] and expr[6] and expr[4]!=expr[6])):
+        return None
+    return (_amount(expr[1]),_amount(expr[3]),_amount(expr[5]),expr[4] or expr[6],_amount(expr[8]))
+
+
+def _balance(order, reply):
+    if re.search(r"[0-9.]\s+[0-9.]", reply):
+        return None
+    subject, item, unit, cap, count, price = order
     answers = _CLOSED.split("".join(reply.split()).removesuffix("。"))
     if len(answers)==2:
         # Accept a single restatement of this purchase only, never another
         # member's estimate, an additional expense or a different quantity.
         spent = _SPENT.fullmatch(answers[0].removeprefix(subject))
         if (not spent or _amount(spent[5])!=count*price or
-                spent[1] and (_amount(spent[1])!=count or spent[2]!=buy[2] or spent[4]!=item) or
+                spent[1] and (_amount(spent[1])!=count or spent[2]!=unit or spent[4]!=item) or
                 spent[3] and _amount(spent[3])!=price):
             return None
     elif len(answers)!=1:
@@ -235,10 +286,14 @@ def _balance(question, reply):
         stated = _amount(left[1])
     elif len(answers)==1 and re.fullmatch(_MONEY,answers[0]):
         stated = _amount(answers[0])
+    elif len(answers)==1 and (expr := price_equation(answers[0])):
+        if expr[3] not in (None,unit) or expr[:3] != (cap,count,price):
+            return None
+        stated = expr[4]
     else:
         return None
     balance = cap-count*price
-    calculation = f"{display(cap)} − {display(count)} × {display(price)} = {display(balance)} 元"
+    calculation = order.calculation()
     note = f"按提问复算，余额为 {display(balance)} 元，"
     note += "与回复一致。" if stated==balance else f"与回复写的 {display(stated)} 元不同。"
     return dict(scope="balance", calculation=calculation, note=note, attention=stated!=balance)
@@ -310,9 +365,9 @@ def _allowance(question, items, cap, total):
             f"改为 {display(available)} 元，合计 {display(cap)} 元。")
 
 
-def cross_check(question, reply, *, synthesis=False):
-    if "剩" in question or "余额" in question:
-        balance = _balance(question, reply)
+def cross_check(question, reply, *, synthesis=False, previous=None):
+    if order := purchase(question, previous):
+        balance = _balance(order, reply)
         if balance is not None:
             return balance
     # Scope qualifications apply to the whole answer, also before the lead's

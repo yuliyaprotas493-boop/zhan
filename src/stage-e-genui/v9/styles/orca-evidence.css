@@ -12,3 +12,7 @@
 .mv9-app .orca-select button {min-height:44px;}
 .mv9-app .orca-select button:disabled {opacity:.55;}
 .mv9-app .orca-evidence > .org-link + .org-link {margin-inline-start:18px;}
+.mv9-app .orca-evidence .orca-mismatch {
+  border-inline-start:3px solid var(--accent-orange, #b45309);
+  padding-inline-start:12px; margin:12px 0; overflow-wrap:anywhere;
+}

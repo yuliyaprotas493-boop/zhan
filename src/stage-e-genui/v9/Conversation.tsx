@@ -263,6 +263,7 @@ export function Conversation({m, close}:BookProps) {
               {r.overLength && <p className="org-hint">{r.overLength}</p>}
               {r.conflicts?.map(message=><p className="org-hint" key={message}>
                 <strong>与原话核对　</strong>{message}</p>)}
+              {r.calculation && <p className="org-hint">按提问复算　{r.calculation}。未判定回复是否一致。</p>}
               {r.totals && <details open={r.totals.attention} className="room-total">
                 <summary>{r.totals.scope==="balance" ? "余额核对" : r.totals.scope==="final" ? "最终方案复算" : "本机复算"} · {r.totals.note}</summary>
                 <span>{r.totals.calculation}</span>

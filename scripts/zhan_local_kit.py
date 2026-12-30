@@ -27,7 +27,7 @@ MODULES = {
     "performance": "__init__ port",
     "stage_e": """__init__ authority auto_flow batch2_dispatch batch2_host batch2_local batch3_core browser_launch
                   change_archive change_download change_review change_set collection_refresh control costs decision_costs deliberation_advice deliberations
-                  development development_intake development_queue development_view dialogue dialogue_store dialogue_inference dialogue_templates dialogue_activity dialogue_totals dialogue_device dialogue_skills dialogue_roles dialogue_marks dialogue_board
+                  development development_intake development_queue development_view dialogue dialogue_store dialogue_inference dialogue_templates dialogue_activity dialogue_totals dialogue_math dialogue_device dialogue_skills dialogue_roles dialogue_marks dialogue_board
                   event_stream execution handoff interaction_map ledger member_preferences member_routines room_transfers
                   legacy_source channel_desk funding_view room_context source_watch seat_documents room_handoffs room_jobs orca_evidence member_audit
                   orca_replay member_lessons channel_lines dialogue_incidents

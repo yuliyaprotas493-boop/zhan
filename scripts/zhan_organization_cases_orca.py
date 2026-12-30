@@ -83,5 +83,43 @@ def orcacopy(ui):
     ui.row.update(manualGoal=True,dispatches=0,reviewReceipts=0,rejectedPinBeforeUpload=True)
 
 
+def reviewfile(ui):
+    """Observe the real local reviewer mistake in an unedited, pinned export."""
+    import re
+    from playwright.sync_api import expect
+    raw=(ui.export/"orca-evidence.json").read_bytes()
+    data=json.loads(raw)
+    first, = data["steps"]
+    file, = data["files"]
+    assert first["review"]["method"]=="model" and first["review"]["decision"]=="approve"
+    assert first["review"]["outputDigest"]==file["outputDigest"]==file["sha256"]
+    ui.tap("菜单与对话")
+    ui.aside.get_by_role("searchbox",name="搜索工作台").fill("旧版目标")
+    ui.aside.locator("[data-result]").filter(has_text="旧版目标与独审").first.click()
+    area=ui.p.get_by_role("region",name="旧版目标与独审")
+    ui.tap("旧版目标与独审",area)
+    expect(area).to_contain_text(sha256(raw).hexdigest(),timeout=20000)
+    expect(area).to_contain_text("附件 1 的算式有误")
+    expect(area).to_contain_text("应为 20，原答写的是 30")
+    area.locator("summary").filter(has_text="模型审核").click()
+    expect(area).to_contain_text(first["review"]["evidenceDigest"])
+    expect(area).to_contain_text("副本记载通过")
+    area.get_by_role("alert").first.scroll_into_view_if_needed()
+    ui.shot("review-disagrees")
+    area.get_by_role("button",name=re.compile("^查看附件 1")).click()
+    expect(area.locator("pre")).to_contain_text("120 - (3 * 25 + 25) = 30",timeout=20000)
+    original=area.locator("pre").inner_text().encode()
+    assert sha256(original).hexdigest()==file["sha256"]
+    ui.shot("original")
+    with ui.p.expect_download() as delivered:
+        ui.tap("核对并下载附件 1",area)
+    assert delivered.value.path().read_bytes()==original
+    assert ui.row["posts"].count("dialogue/evidence")>=3
+    assert raw==(ui.export/"orca-evidence.json").read_bytes()
+    ui.row.update(modelDecision="approve",arithmeticConflict=True,ownerAccepted=False,
+                  outputDigest=file["sha256"],downloadBytes=len(original),revision=first["revision"],
+                  evidenceDigest=first["review"]["evidenceDigest"],snapshot=sha256(raw).hexdigest())
+
+
 if __name__=="__main__":
     _source()

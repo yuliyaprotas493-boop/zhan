@@ -30,6 +30,7 @@ CASES = {
     "hookguide": "从未开启到七路本机插件协议拒绝、归档和接入指引",
     "approvals": "本机插件权限收件、飞书离线提醒、拒绝一次与重启归档",
     "shelves": "四个话题长稿与浏览器真实存储配额不足恢复",
+    "reviewfile": "原生门下误判、复算提示、原附件完整读取与下载",
     "orcacopy": "旧版隔离目标手选、摘要不符拒绝、核对及释放，重启不保留",
     "cobrowse": "本机双窗共读、授权滚动、撤销和切换时释放",
     "prioritize": "双窗口离线暂停、恢复、移到队首、持久化和按原请求唯一投递",
@@ -106,7 +107,7 @@ def options():
         parser.error("请提供自建工单测试组。")
     if args.case=="replay" and not args.replay_fixture:
         parser.error("请提供自建的三阶段回放测试组。")
-    if args.case=="evidence" and not (args.legacy_source and re.fullmatch("[0-9a-f]{64}",args.orca_evidence_sha256 or "")):
+    if args.case in ("evidence","reviewfile") and not (args.legacy_source and re.fullmatch("[0-9a-f]{64}",args.orca_evidence_sha256 or "")):
         parser.error("请提供本次自建的隔离目标副本目录和原始摘要。")
     if (args.case in MODEL_CASES) != bool(args.engine):
         parser.error("仅本机模型场景须指定 --engine。")
@@ -207,7 +208,7 @@ class Controls:
             self.allowed.update(("dialogue/documents","dialogue/audit"))
         if case in ("replay","replaycopy"):
             self.allowed.add("dialogue/replay")
-        if case in ("evidence","orcacopy"):
+        if case in ("evidence","orcacopy","reviewfile"):
             self.allowed.add("dialogue/evidence")
         if case=="inboxes":
             self.allowed.add("dialogue/transfers")
@@ -364,6 +365,7 @@ def run_case(browser, args, home, env, row, case, *, native=False):
             ui.threads=args.threads
             ui.app=args.app
             ui.intake=args.intake_fixture
+            ui.export=args.legacy_source
             ui.start(url)
             try:
                 case(ui)
@@ -398,14 +400,14 @@ def exercise(args, result):
     from zhan_organization_cases_watch import watchloop
     from zhan_organization_cases_lease import leaseorder
     from zhan_organization_cases_rtc import rtc
-    from zhan_organization_cases_orca import orcacopy
+    from zhan_organization_cases_orca import orcacopy, reviewfile
     from zhan_organization_cases_cobrowse import cobrowse
     from zhan_organization_cases_delivery import prioritize
     from zhan_organization_cases_restore import (delegate, shelves, sleepack, handovers, lessonflow, ordered, reclaimed, members,
         inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, samewords, grantgap)
     from zhan_organization_cases_links import carry, pair, web, intake
 
-    case = {f.__name__: f for f in (intakeflow, modelroute, ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
+    case = {f.__name__: f for f in (reviewfile, intakeflow, modelroute, ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
                                   branches, pending, board, receipts, feedback, journey, departments, quoting, teamwork, todos)}[args.case]
     args.app = args.app.resolve(strict=True)
     assert args.app.name == "start.py" and args.app.is_file()

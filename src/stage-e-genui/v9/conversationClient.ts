@@ -12,6 +12,7 @@ export type Reply = Job & {name:string; job:number; model:string; at:number|null
     answerDepth?:"brief"|"detailed";answerDepthUsed?:boolean;answerDepthSkip?:"instruction"|"space";
     preferenceUsed?:boolean;lessonUsed?:boolean;excerptUsed?:boolean;excerptDeltaBytes?:number;excerptAdded?:number;
     excerptSkip?:"no_saving";replaced?:number;documentUsed?:boolean;document?:string;documentRevision?:number};
+  calculation?:string;
   totals?:{calculation:string;note:string;attention:boolean;scope?:"final"|"balance";proposal?:string};
   prompt?:number; completion?:number; elapsedMs?:number; threads?:number};
 export type Quote = {turn:string; actor:string; name:string; text:string};

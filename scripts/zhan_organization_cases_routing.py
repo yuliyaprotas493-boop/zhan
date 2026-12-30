@@ -50,6 +50,12 @@ def modelroute(ui):
         answer, = record["replies"]
         assert answer["model"] == model and answer["state"]=="answered"
         assert answer["text"].strip() and answer["prompt"]>0 and answer["completion"]>0
+        if model==second or n==2:
+            proof = answer.get("totals",{}).get("calculation") or answer.get("calculation")
+            expected = "120 − 3 × 25 = 45 元" if n==1 else "120 − 4 × 25 = 20 元"
+            assert proof==expected
+            ui.row["calculation"]=proof
+            ui.row["modelAgreement"]=not answer["totals"]["attention"] if answer.get("totals") else None
         ui.row.setdefault("replies",[]).append({field:answer[field] for field in ("actor","model","prompt","completion","state")})
         ui.shot("reply-"+str(len(ui.row["replies"])))
         return rows,answer["actor"]

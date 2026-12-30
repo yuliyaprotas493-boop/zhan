@@ -1,6 +1,6 @@
 from unittest import TestCase
 
-from .dialogue_totals import contradictions, cross_check, free_terms, requested_unit, supplied_items
+from .dialogue_totals import purchase, contradictions, cross_check, free_terms, requested_unit, supplied_items
 
 
 class DiscussionTotals(TestCase):
@@ -93,6 +93,28 @@ class DiscussionTotals(TestCase):
                       "购买3包30元的纸花60元，剩40元。","运费60元，剩40元。"):
             for synthesis in (False,True):
                 self.assertIsNone(cross_check(q,reply,synthesis=synthesis),reply)
+
+    def test_explicit_equation_observed_in_member_dialogue(self):
+        q = "预算为120元，买3本每本25元的书后，还剩多少钱？给出算式。"
+        self.assertEqual(purchase(q).item,"书")
+        actual = "120元 - (3本 × 25元/本) = 30元"
+        result = cross_check(q,actual)
+        self.assertTrue(result["attention"])
+        self.assertEqual(result["calculation"],"120 − 3 × 25 = 45 元")
+        self.assertIn("30 元不同",result["note"])
+        self.assertFalse(cross_check(q, "120－（3×25）＝45元。")["attention"])
+        for bad in ("25元/套","25元/箱","25元/本+20元","25美元","20元/本","25.123元/本"):
+            self.assertIsNone(cross_check(q,actual.replace("25元/本",bad)),bad)
+        for bad in ("买3本每箱25元的书后","买3本每本25元的书和笔","买3本每本25元的书另加运费",
+                    "买3本25元的书","买3本每本25元的书再打折","买3本每本25元的书并赠卡"):
+            self.assertIsNone(purchase(q.replace("买3本每本25元的书后",bad)),bad)
+        next_q = "上回列的书如果再买一本，还余多少？只用一句话回答。"
+        self.assertIsNone(purchase(next_q))
+        self.assertEqual(purchase(next_q,q).calculation(),"120 − 4 × 25 = 20 元")
+        self.assertFalse(cross_check(next_q,"还余20元。",previous=q)["attention"])
+        for bad in ("再买二盒","再买两本杂志","再买一本，另加邮费","退一本","再买0本"):
+            self.assertIsNone(purchase(next_q.replace("再买一本",bad),q),bad)
+        self.assertIsNone(purchase(next_q.replace("书","报纸"),q))
 
     def test_decimal_yuan(self):
         for request, transcript, amount, attention in (

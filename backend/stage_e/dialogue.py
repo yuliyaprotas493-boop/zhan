@@ -72,6 +72,10 @@ def _context(db, room, key, number, profile, *, personal=False):
         history.append(dict(name=quote["name"], text=quote["text"], required=True,
                             handoff=[room, key, quote["turn"], quote["actor"]]))
         hint += "本次提问引用了前文最后一条。"
+    from .dialogue_totals import purchase
+    previous = store.prior_purchase(db, room, number, mode, quote, item["text"])
+    if order := purchase(item["text"],previous):
+        hint = "按用户给出的数量、单价和预算逐项核对，余额算式为 "+order.calculation()+"。"+hint
     return dict(text=item["text"], history=history, context=hint, assignment=assignment,
                 **({"excerpt":excerpt} if excerpt else {}))
 

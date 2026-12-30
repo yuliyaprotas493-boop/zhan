@@ -5,7 +5,8 @@ from time import time_ns
 from uuid import UUID, uuid4
 
 from batch2_protocol import digest
-from .dialogue_totals import contradictions, cross_check
+from .dialogue_math import discrepancies
+from .dialogue_totals import contradictions, cross_check, purchase
 from .dialogue_roles import follow_up
 
 ACTIVE = ("queued", "running")
@@ -118,6 +119,21 @@ def replies(db, turn):
             for job, actor, status, profile, model, result, at, unread in rows]
 
 
+def prior_purchase(db, room, number, mode, quote, text):
+    # Never use an answer as an input to the calculation. Only the owner's
+    # immediately preceding question in this direct, non-withdrawn thread.
+    if number<2 or mode!="ask" or quote or "再买" not in text:
+        return None
+    from .room_context import excluded
+    if number-1 in excluded(db,room):
+        return None
+    row = db.execute("""SELECT t.text FROM dialogue_turns t JOIN dialogue_rooms r ON r.id=t.room
+                        WHERE r.id=? AND r.kind='direct' AND t.turn=? AND t.mode='ask' AND t.quote IS NULL
+                        AND EXISTS(SELECT 1 FROM dialogue_work w WHERE w.turn=t.id AND w.status='answered')""",
+                     (room,number-1)).fetchone()
+    return row[0] if row else None
+
+
 def turns(db, room, *, before=None, count=PAGE, include_marks=True):
     rows = db.execute("""SELECT id,turn,at,mode,text,quote,record FROM dialogue_turns
         WHERE room=? AND turn<? ORDER BY turn DESC LIMIT ?""", (room, before or 2**53, count))
@@ -125,18 +141,26 @@ def turns(db, room, *, before=None, count=PAGE, include_marks=True):
     for key, n, at, mode, text, quote, record in rows:
         work = replies(db,key)
         follow_up(text, work)
+        previous = prior_purchase(db,room,n,mode,quote,text)
         for item in work:
             if item["state"] == "answered":
                 conflicts = contradictions(text,item["text"])
-                if conflicts:
-                    item["conflicts"] = conflicts
                 # The lead may compare several alternatives. Only the explicit
                 # final allocation can be checked as one set of line items.
-                check_result = cross_check(text, item["text"], synthesis=mode == "brief" and item is work[-1])
+                check_result = cross_check(text, item["text"], previous=previous,
+                                           synthesis=mode == "brief" and item is work[-1])
+                if not check_result or check_result.get("scope")!="balance":
+                    conflicts.extend(discrepancies(item["text"]))
+                if conflicts:
+                    item["conflicts"] = conflicts
                 if check_result:
                     if conflicts:
                         check_result.pop("proposal",None)
                     item["totals"] = check_result
+                elif baseline := purchase(text,previous):
+                    # The answer may be too ambiguous to score. Still let the
+                    # owner see the exact calculation, without claiming agreement.
+                    item["calculation"] = baseline.calculation()
         result.append(dict(id=key, turn=n, at=at, mode=mode, text=text, quote=loads(quote) if quote else None,
                            record=record, replies=work))
     if result and include_marks:

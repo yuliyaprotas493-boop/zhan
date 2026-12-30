@@ -140,6 +140,11 @@ export function OrcaEvidence({read}:{read:Reader}) {
           </details>)}
           {!step.returns && (!!step.repairs || step.state==="review_rejected") &&
             <p className="org-hint">本次导出没有可核对的退回依据。</p>}
+          {data.files.map((file,j)=>file.step===i && file.arithmetic && <div key={j} role="alert" className="orca-mismatch">
+            <strong>附件 {j+1} 的算式有误，请先核对</strong>
+            {file.arithmetic.map((issue,n)=><p key={n}>{issue}</p>)}
+            <small>原审查回执保留。仅复算附件中的明确等式，未代你签收。</small>
+          </div>)}
           {step.review && <details>
             <summary>门下独审 · {step.review.method==="model" ? "模型审核" : "人工审核"}</summary>
             <p>副本记载通过，绑定本步骤第 {step.revision} 版。只读核对，未重新签署。</p>

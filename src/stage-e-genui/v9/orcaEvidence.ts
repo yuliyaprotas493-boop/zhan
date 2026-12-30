@@ -22,7 +22,7 @@ type Step = {seat:keyof typeof seats;action:keyof typeof actions;state:keyof typ
     filesVerified:number;phase:keyof typeof treePhases};
   depends:number[];repairs:number;outputDigest?:string;review?:{method:"model"|"operator";reviewer:string;
     decision:string;outputDigest:string;revision:number;evidenceDigest:string}};
-type FileInfo = {kind:keyof typeof types;step:number;revision:number;size:number;sha256:string;outputDigest:string};
+type FileInfo = {arithmetic?:string[];kind:keyof typeof types;step:number;revision:number;size:number;sha256:string;outputDigest:string};
 export type RecordView = Envelope & {connected:true;mode?:"copy";snapshot:string;source:string;at:number;expires:number;phase:keyof typeof phases;
   planRevision:number;dispatchCount:number;steps:Step[];files:FileInfo[]};
 const count = (n:number)=>Number.isSafeInteger(n) && n>=0;
@@ -78,6 +78,9 @@ export function parseEvidence(value:unknown) {
   });
   for (const f of v.files) {
     const step=v.steps[f.step];
+    if(f.arithmetic!==undefined) check(["md","markdown","txt"].includes(f.kind) && f.size<=65536 &&
+      Array.isArray(f.arithmetic) && f.arithmetic.length>0 && f.arithmetic.length<=3 &&
+      f.arithmetic.every(issue=>typeof issue==="string" && issue.length>0 && issue.length<=260));
     check(count(f.step) && step?.review && f.outputDigest===step.outputDigest && step.revision===f.revision &&
       Object.hasOwn(types,f.kind) && digest(f.sha256) && count(f.size) && f.size>0 && f.size<=8*1024*1024);
   }

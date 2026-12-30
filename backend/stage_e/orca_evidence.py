@@ -150,6 +150,17 @@ def project(data, at, selected=None, *, scanned=()):
     return dict(steps=steps,files=files,**result)
 
 
+def _annotate(data, view):
+    # Derived locally, never accepted from the copy or included in its signed
+    # fields. An old review stays an old review, even on a conflicting file.
+    from .dialogue_math import discrepancies
+    for original, info in zip(data["files"], view["files"], strict=True):
+        if info["kind"] in ("md","markdown","txt") and info["size"]<=65536:
+            issues = discrepancies(b64decode(original["base64"],validate=True).decode("utf-8-sig"))
+            if issues:
+                info["arithmetic"] = issues
+
+
 def _parts(file, offset, digest):
     size = file["size"]
     _require(_count(offset) and offset < size and offset % CHUNK == 0 and digest == file["sha256"])
@@ -199,6 +210,8 @@ def _inspect(service, body):
             index = body["file"]
             _require(index < len(view["files"]) and view["files"][index]["sha256"] == body["sha256"])
             view = dict(file=index,**data["files"][index])
+        else:
+            _annotate(data,view)
         owner = _owner(service)
         _require(owner[0] is host and owner[1] is wb and owner[2] is book and owner[3] == binding and wb.session == session
                  and getattr(wb,"orca_evidence_sha256",None) is None and data["at"] <= now() < data["expires"])
@@ -238,6 +251,8 @@ def handle(service, body):
         # The pinned snapshot, reviews and every file hash are still rechecked.
         scope, scanned = getattr(service,"_orca_text_scan",(None,()))
         view = project(data,now(),selected,scanned=scanned if partial and scope == (source,pin) else ())
+        if selected is None:
+            _annotate(data,view)
         if partial:
             view = _parts(view,body["offset"],body["sha256"])
         result.update(view,snapshot=pin,source=source,connected=True)
