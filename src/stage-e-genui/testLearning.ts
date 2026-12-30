@@ -1,6 +1,6 @@
 /** Data-only UI contract checks. No service, signed record, model, or action. */
 import type { WorkbenchView } from "./workbenchFacts.ts";
-import { describeMethod, reuseChoice, reuseConfirmed, reuseEvidence, reuseRequest } from "./v9/learning.ts";
+import { canCompare, describeMethod, reuseChoice, reuseConfirmed, reuseEvidence, reuseRequest, reuseSummary } from "./v9/learning.ts";
 
 function check(ok: boolean) {
   if (!ok) throw new Error("复用权限或经验显示与记录不符");
@@ -32,7 +32,7 @@ check(reuseChoice(view("enabled"))?.files === false);
 const handoff = {...view("waiting"), development: {commissioned: true}} as WorkbenchView;
 check(reuseChoice(handoff)?.files === true);
 check(reuseChoice(handoff)?.action === "stop");
-for (const action of ["allow", "stop"]) check(!submit("rejected", action));
+for (const action of ["allow", "stop"]) check(!submit("rejected", action) && !submit("blocked",action));
 for (const fields of [{accepted: false}, {verified: false}, {pending: true}, {pending: undefined},
   {checkFailed: true}, {releaseChanged: true}, {learning: undefined}]) {
   check(!reuseChoice(view("available", fields)));
@@ -73,6 +73,25 @@ for (const bad of [{version:2},{goalId:"other"},{capsuleSha256:revision},{revisi
 const local = (patch = {}) => ({...withReview("enabled",{files:2,priorGroups:1,signer:"text",...patch}),
   development:{commissioned:true, engineerId:"local-text-editor", reviewerId:"local-text-auditor"}}) as WorkbenchView;
 check(reuseEvidence(local())?.priorGroups === 1);
+const retracted={verdict:"retracted",retractedMs:3000,retractionTag:"5".repeat(12)};
+const history=(extra={},fields={})=>view("blocked",{rehearsal:false,
+  learningEvidence:{...confirmed,...retracted,...extra},...fields});
+check(reuseSummary(history()).includes("已正式撤回") && reuseChoice(history())?.action===null);
+check(reuseEvidence(history())?.retractedMs===3000);
+check(!reuseConfirmed(history(),"first",submit("waiting","stop")!));
+check(!reuseConfirmed(history(),"first",submit("disabled","allow")!));
+check(!reuseEvidence(withReview("disabled",retracted)) && !reuseEvidence(withReview("enabled",retracted)));
+check(!reuseEvidence(withReview("enabled",{retractionTag:retracted.retractionTag})));
+check(!reuseEvidence(withReview("disabled",{retractedMs:3000})));
+for(const patch of [{retractionTag:undefined},{retractionTag:"不应展示"},{retractedMs:1999},{retractedMs:NaN},
+  {confirmedMs:undefined},{confirmedMs:0},{goalId:"wrong"},{capsuleSha256:revision},{verdict:"confirmed"}]) {
+  check(!reuseEvidence(history(patch)) && reuseSummary(history(patch)).includes("核对不足"));
+}
+for (const invalid of [view("blocked"),history({},{rehearsal:true}),{...history(),paused:true}]) {
+  check(!reuseEvidence(invalid) && !reuseChoice(invalid)?.action && reuseSummary(invalid).includes("核对不足"));
+}
+const withdrawnFiles={...history({files:2,priorGroups:1,signer:"text"}),development:local().development};
+check(reuseEvidence(withdrawnFiles)?.priorGroups===1 && !canCompare(withdrawnFiles));
 for (const bad of [{files:1},{files:5},{files:"2"},{priorGroups:9},{priorGroups:-1},{priorGroups:0.2},{signer:"project"}])
   check(!reuseEvidence(local(bad)));
 console.log("PASS explicit permission, status transitions, task and revision boundaries, five operation labels");

@@ -149,7 +149,7 @@ def sources(root, revision):
     if "backend/stage_e/owner_return.py" in blobs:
         files["backend/stage_e/owner_return.py"] = read("backend/stage_e/owner_return.py")
     if "backend/stage_e/reuse_grant.py" in blobs:
-        for module in ("reuse_grant","development_recall","experience_verdict"):
+        for module in ("reuse_grant","reuse_history","development_recall","experience_verdict"):
             name = "backend/stage_e/"+module+".py"
             files[name] = read(name)
     if "backend/stage_e/reuse_step.py" in blobs:

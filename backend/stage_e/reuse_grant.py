@@ -189,7 +189,12 @@ def _evidence(manager, request, revision, identifier, status, verdict):
 @read_only_records()
 def describe(manager, goal, candidates, state):
     try:
-        request, revision, identifier, enabled = _bound(manager,goal,candidates)
+        try:
+            request, revision, identifier, enabled = _bound(manager,goal,candidates)
+        except _ERRORS:
+            from . import reuse_history
+            reuse_history.describe(manager,goal,candidates,state)
+            return
         status = "disabled" if identifier else "available"
         verdict = "unasked"
         if enabled:

@@ -48,11 +48,12 @@ export type WorkbenchView = Record<string, unknown> & {
     work?: OrderProgress; participants?: {id: string; name: string; receipts: number}[];
     automatic?: boolean; attention?: boolean; verified: boolean; accepted: boolean; rehearsal: boolean;
     trialNoSigner?: boolean; learned?: number; authorLearned?: number; handoffLearned?: number; methods?: string[]; pending?: boolean;
-    learning?: {status: "available" | "waiting" | "enabled" | "disabled" | "rejected"; revision: string};
+    learning?: {status: "available" | "waiting" | "enabled" | "disabled" | "rejected" | "blocked"; revision: string};
     learningEvidence?: {
       version: 1; goalId: string; capsuleSha256: string; revision: string;
-      verdict: "unasked" | "waiting" | "confirmed" | "rejected" | "unverified";
+      verdict: "unasked" | "waiting" | "confirmed" | "rejected" | "unverified" | "retracted";
       custodian: string; reviewer: string; termStartMs: number; confirmedMs?: number;
+      retractedMs?: number; retractionTag?: string;
       signer: "text" | "project"; keyTag: string; candidateTag: string; receiptTag: string; requestTag?: string;
       files?: number; priorGroups?: number;
     };

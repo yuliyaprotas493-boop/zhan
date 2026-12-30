@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { WorkbenchView } from "../workbenchFacts";
 import type { MuseV9ShellProps } from "./shellProps";
-import { canCompare, describeMethod, reuseChoice, reuseEvidence, reuseLabels } from "./learning";
+import { canCompare, describeMethod, reuseChoice, reuseEvidence, reuseSummary } from "./learning";
 
 type Props = { view: WorkbenchView; onIntent?: MuseV9ShellProps["onIntent"] };
 type Choice = NonNullable<ReturnType<typeof reuseChoice>>;
@@ -12,14 +12,17 @@ function ReviewDetails({ view, choice }: Props & { choice: Choice }) {
   const e = reuseEvidence(view);
   return <details>
     <summary>查看复用独审依据</summary>
-    {!e ? <p>暂时无法核对这份记录的独审明细。签收只确认本次交付。</p> : <>
+    {!e ? <p>{choice.status==="blocked" ? "独立复核记录核对不足，无法确认撤回详情。本次签收仍有效。" :
+      "暂时无法核对这份记录的独审明细。签收只确认本次交付。"}</p> : <>
       <p><strong>核对范围</strong>　{choice.files
         ? `只核对本项目这次签收时共同改动的 ${e.files} 份文件，不能据此认定文件彼此依赖。`
         : "只核对本项目这版原件上的入口选择。对象或操作变了，就要重新判断。"}</p>
       <p>{choice.files ? "交接记录由" : "入口判断由"}<bdi>{e.custodian}</bdi>{choice.files ? "保管" : "负责"}，
         <bdi>{e.reviewer}</bdi>负责独审，任期自 {stamp(e.termStartMs)} 起。
         {e.signer === "text" ? "指定签署方为本机文字复核程序。" : "指定签署方为项目绑定的独审方。"}</p>
-      <p><strong>核对结果</strong>　{e.verdict === "confirmed" && e.confirmedMs
+      <p><strong>核对结果</strong>　{e.verdict === "retracted" && e.confirmedMs && e.retractedMs
+        ? `原确认已验签，于 ${stamp(e.confirmedMs)} 入账。成员账本另有独立复核记录，这条经验于 ${stamp(e.retractedMs)} 正式撤回。`
+        : e.verdict === "confirmed" && e.confirmedMs
         ? `已验签，原始回执和独审任命均已核对。成员经验于 ${stamp(e.confirmedMs)} 确认入账，独审任务已结束。`
         : e.verdict === "rejected" ? "已核对独审方的拒绝签名。本次签收仍有效。"
         : e.verdict === "waiting" ? "已允许送审，等待独审方签署。"
@@ -29,9 +32,11 @@ function ReviewDetails({ view, choice }: Props & { choice: Choice }) {
         ? e.priorGroups ? `接单时列入了 ${e.priorGroups} 组历史联改记录供核对，无法证明施工者实际看过提示。`
           : "接单时没有列入历史联改记录。"
         : view.development?.recalled === true ? "已核对本次沿用历史入口选择的回执。" : "未核实本次沿用了历史入口选择。"}</p>
-      <p>{choice.status === "disabled" && "本项目已停止借用。"}停止复用只影响后续派工，保留签收和既有独审记录，不会正式撤回成员经验。新任务仍需另行授权。</p>
+      {choice.status === "blocked" ? <p>本次签收和原独审记录保留。后续派工不能再借用这条经验，原确认也不能用来恢复它。</p> :
+        <p>{choice.status === "disabled" && "本项目已停止借用。"}停止复用只影响后续派工，保留签收和既有独审记录，不会正式撤回成员经验。新任务仍需另行授权。</p>}
       <p className="card-desc">校验值前 12 位　原始回执 {e.receiptTag} · 候选经验 {e.candidateTag}
-        {e.requestTag && " · 复用申请 " + e.requestTag} · 签署公钥指纹 {e.keyTag}</p>
+        {e.requestTag && " · 复用申请 " + e.requestTag} · 签署公钥指纹 {e.keyTag}
+        {e.retractionTag && " · 撤回记录 " + e.retractionTag}</p>
     </>}
   </details>;
 }
@@ -52,7 +57,7 @@ function ReuseControl({ view, choice, onIntent }: Props & {choice: Choice}) {
     } finally { setBusy(false); }
   };
   return <div className="order-records">
-    <p role="status"><strong>下次能否参考？</strong>　{reuseLabels[choice.status]}</p>
+    <p role="status"><strong>下次能否参考？</strong>　{reuseSummary(view)}</p>
     <ReviewDetails view={view} choice={choice} />
     {choice.action && <>
       <p className="card-desc">
@@ -119,6 +124,6 @@ export function LearningRecord({ view, onIntent }: Props) {
       <ol>{methods.map(method => <li key={method}>{describeMethod(method, state.work)}</li>)}</ol>
     </>}
     {onIntent && canCompare(view) && <Comparison key={view.capsuleIntegrity+":"+(choice?.revision??"")} view={view} onIntent={onIntent}/>}
-    {choice && <ReuseControl key={choice.revision} view={view} choice={choice} onIntent={onIntent}/>}
+    {choice && <ReuseControl key={(choice.status==="blocked"?"closed-":"")+choice.revision} view={view} choice={choice} onIntent={onIntent}/>}
   </section>;
 }

@@ -11,7 +11,7 @@ const digest = (s: unknown): s is string => typeof s === "string" && /^[0-9a-f]{
 export function canCompare(view:WorkbenchView) {
   const d=view.projectDelivery;
   return !!(d?.verified && d.accepted && !d.rehearsal && !d.pending && !d.ownerReturn && !view.paused &&
-    digest(view.capsuleIntegrity) && view.development?.engineerId==="local-text-editor" &&
+    d.learning?.status!=="blocked" && digest(view.capsuleIntegrity) && view.development?.engineerId==="local-text-editor" &&
     view.development.reviewerId==="local-text-auditor");
 }
 
@@ -36,6 +36,7 @@ export const reuseLabels: Record<Status, string> = {
   enabled: "已通过独立审查，允许复用。",
   disabled: "已停止复用，以后派工时不再参考。",
   rejected: "独立审查未通过，不能复用。",
+  blocked: "这条成员经验不可复用。",
 };
 
 export function reuseChoice(view?: WorkbenchView | null) {
@@ -45,7 +46,7 @@ export function reuseChoice(view?: WorkbenchView | null) {
       state?.accepted !== true || state.pending !== false || state.verified !== true ||
       state.releaseChanged || state.checkFailed || !item || !digest(item.revision) ||
       typeof item.status !== "string" || !Object.hasOwn(reuseLabels, item.status)) return null;
-  const action: Action | null = item.status === "rejected" ? null :
+  const action: Action | null = item.status === "rejected" || item.status === "blocked" ? null :
     item.status === "enabled" || item.status === "waiting" ? "stop" : "allow";
   return {status: item.status, revision: item.revision, action, files: view.development?.commissioned === true};
 }
@@ -55,19 +56,23 @@ const name = (v: unknown) => typeof v === "string" && v.length <= 128 && !!v.tri
 const instant = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v) && v > 0 && v < 253402300800000;
 const verdicts: Record<Status, string[]> = {
   available:["unasked"], waiting:["waiting","unverified"], enabled:["confirmed"],
-  disabled:["confirmed","unverified"], rejected:["rejected"],
+  disabled:["confirmed","unverified"], rejected:["rejected"], blocked:["retracted"],
 };
 
 /** Details are informational. Never derive a permission or a new action from them. */
 export function reuseEvidence(view: WorkbenchView) {
   const choice = reuseChoice(view);
   const e = view.projectDelivery?.learningEvidence;
+  if (choice?.status==="blocked" && (view.paused || view.projectDelivery?.rehearsal!==false || view.projectDelivery?.ownerReturn)) return null;
   if (!choice || !e || e.version !== 1 || e.goalId !== view.id || e.capsuleSha256 !== view.capsuleIntegrity ||
       e.revision !== choice.revision || !verdicts[choice.status].includes(e.verdict) ||
       !name(e.custodian) || !name(e.reviewer) || !instant(e.termStartMs) ||
       ![e.keyTag,e.candidateTag,e.receiptTag].every(tag) ||
       (choice.status === "available" ? e.requestTag !== undefined : !tag(e.requestTag)) ||
-      (e.verdict === "confirmed" ? !instant(e.confirmedMs) || e.confirmedMs < e.termStartMs : e.confirmedMs !== undefined)) return null;
+      (e.verdict === "confirmed" || e.verdict === "retracted"
+        ? !instant(e.confirmedMs) || e.confirmedMs < e.termStartMs : e.confirmedMs !== undefined) ||
+      (e.verdict === "retracted" ? !instant(e.retractedMs) || e.retractedMs < e.confirmedMs! || !tag(e.retractionTag)
+        : e.retractedMs !== undefined || e.retractionTag !== undefined)) return null;
   const text = choice.files && view.development?.engineerId === "local-text-editor" &&
     view.development.reviewerId === "local-text-auditor";
   if (e.signer !== (text ? "text" : "project")) return null;
@@ -76,6 +81,14 @@ export function reuseEvidence(view: WorkbenchView) {
         typeof e.priorGroups !== "number" || !Number.isInteger(e.priorGroups) || e.priorGroups < 0 || e.priorGroups > 8) return null;
   } else if (e.files !== undefined || e.priorGroups !== undefined) return null;
   return e;
+}
+
+export function reuseSummary(view:WorkbenchView) {
+  const choice=reuseChoice(view);
+  if (!choice) return "";
+  if (choice.status!=="blocked") return reuseLabels[choice.status];
+  return reuseEvidence(view)?.verdict==="retracted" ? "成员经验已正式撤回，不能再次借用。" :
+    "独立复核依据核对不足，不能复用。";
 }
 
 export function reuseRequest(view: WorkbenchView, intent: string, revision?: string): Request | null {
