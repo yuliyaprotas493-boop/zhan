@@ -69,6 +69,112 @@ class OfflineQuota(TestCase):
     def manual_args(self,source="glm"):
         return ["--read-once","--prompt-key","--provider",source,"--output",str(self.file)]
 
+    def team_args(self):
+        # Every team import is file-only, including errors and mixed-mode attempts.
+        for name in ("_reader","_adapter","_prompted_request","_snapshot"):
+            blocked = self.enterContext(patch.object(export,name,side_effect=AssertionError(name)))
+            self.addCleanup(blocked.assert_not_called)
+        self.team_source = self.root/"PRIVATE.json"
+        self.team_file = self.file.with_name("qoder-team.json")
+        return ["--input-qoder-team",str(self.team_source),"--output",str(self.team_file)]
+
+    @staticmethod
+    def team_quota(used,limit,unit="credits"):
+        return dict(quotaSummary=dict(usedValue=used,limitValue=limit,unit=unit))
+
+    def team_body(self,**changes):
+        # Qoder OpenAPI, Member APIs §6. The example identifier is replaced.
+        return dict(dict(userId="PRIVATE",status="active",lastResetAt="2026-03-01T00:00:00Z",
+                         nextResetAt="2026-04-01T00:00:00Z",planQuota=self.team_quota(350.5,1000),
+                         resourcePackageQuota=self.team_quota(100,500),totalQuota=self.team_quota(450.5,1500),
+                         sharedQuota=self.team_quota(200,1000)),**changes)
+
+    def test_team_member_example_excludes_shared_cap_from_total_and_never_claims_freshness(self):
+        args = self.team_args()
+        original = json.dumps(self.team_body())
+        self.team_source.write_text(original)
+        self.assertIn("历史核对",self.run_cli(args,0))
+        self.assertEqual(self.team_source.read_text(),original)
+        self.assertEqual(self.team_file.parent.stat().st_mode&0o777,0o700)
+        self.assertEqual(self.team_file.stat().st_mode&0o777,0o600)
+        self.assertEqual(list(self.team_file.parent.iterdir()),[self.team_file])
+        row = dict(provider="qoder-team",ok=True,status="ok",period_start="2026-03-01T00:00:00+00:00",
+                   period_end="2026-04-01T00:00:00+00:00",lanes=[
+                       dict(window="plan",used=350.5,total=1000),dict(window="resource",used=100,total=500),
+                       dict(window="total",used=450.5,total=1500),dict(window="shared",used=200,total=1000)])
+        self.assertEqual(json.loads(self.team_file.read_text()),
+                         dict(schema="zhan.qoder-team/v1",fetched_at=None,stale=True,providers=[row],pending={}))
+
+    def test_team_restricted_example_drops_all_amounts_and_identity(self):
+        args = self.team_args()
+        body = self.team_body(status="restricted",planQuota=self.team_quota(1000,1000),
+                              totalQuota=self.team_quota(1000,1000))
+        del body["resourcePackageQuota"],body["sharedQuota"]
+        self.team_source.write_text(json.dumps(body))
+        self.assertIn("受限",self.run_cli(args,1))
+        raw = self.team_file.read_text()
+        for private in ("PRIVATE","userId","1000","quotaSummary"):
+            self.assertNotIn(private,raw)
+        doc = json.loads(raw)
+        self.assertEqual(list(doc["pending"]),["qoder-team"])
+        row, = doc["providers"]
+        self.assertEqual((row["status"],row["ok"],row["lanes"]),("restricted",False,[]))
+
+    def test_team_optional_resource_shared_unlimited_zero_and_decimal_sum(self):
+        args = self.team_args()
+        body = self.team_body(planQuota=self.team_quota(0,0),totalQuota=self.team_quota(0,0),
+                              sharedQuota=self.team_quota(0,-1),lastResetAt="2026-03-01T08:00:00+08:00")
+        del body["resourcePackageQuota"]
+        self.team_source.write_text(json.dumps(body))
+        self.run_cli(args,0)
+        row, = json.loads(self.team_file.read_text())["providers"]
+        self.assertEqual(row["period_start"],"2026-03-01T00:00:00+00:00")
+        self.assertEqual(row["lanes"],[dict(window="plan",used=0,total=0),dict(window="total",used=0,total=0),
+                                      dict(window="shared",used=0,unlimited=True)])
+        body = self.team_body(planQuota=self.team_quota(.1,1),resourcePackageQuota=self.team_quota(.2,2),
+                              totalQuota=self.team_quota(.3,3),sharedQuota=None)
+        self.team_source.write_text(json.dumps(body))
+        row, = export._team_snapshot(self.team_source)["providers"]
+        self.assertEqual(row["lanes"][-1],dict(window="total",used=.3,total=3))
+
+    def test_team_rejects_ambiguous_period_amount_credential_and_error_payloads(self):
+        args = self.team_args()
+        invalid = [
+            dict(error="PRIVATE"),dict(authorization="PRIVATE"),dict(userId=""),dict(status="pending"),
+            dict(lastResetAt="2026-03-01T00:00:00"),dict(lastResetAt="PRIVATE"),
+            dict(nextResetAt="2026-03-01T00:00:00Z"),dict(nextResetAt="2026-03-01T01:00:00+02:00"),
+            dict(totalQuota=self.team_quota(650.5,2500)),dict(planQuota=self.team_quota(350.5,1000,"usd")),
+            dict(planQuota=self.team_quota(350.5,-1)),dict(resourcePackageQuota=None),
+            dict(sharedQuota={"quotaSummary":dict(usedValue=1,limitValue=2,unit="credits",name="PRIVATE")})]
+        invalid.extend(dict(sharedQuota=self.team_quota(bad,1000)) for bad in
+                       (-1,1001,False,"10",None,{},float("nan"),float("inf")))
+        raw = json.dumps(self.team_body())
+        samples = [json.dumps(self.team_body(**change)) for change in invalid]+[
+            raw.replace("350.5","350.5000000000000001"),raw.replace("350.5","1e10000"),
+            raw.replace('"unit":','"unit":"PRIVATE","unit":'),raw.replace('"active"','"active","status":"restricted"'),
+            " "*65536+raw,"[PRIVATE]","{}","null",json.dumps({"quotas":[self.team_body()]})]
+        for n,sample in enumerate(samples):
+            with self.subTest(case=n):
+                self.team_source.write_text(sample)
+                self.run_cli(args,2)
+                self.assertFalse(self.team_file.parent.exists())
+
+    def test_team_rejects_links_mixed_options_personal_paths_and_overwrites(self):
+        args = self.team_args()
+        self.team_source.write_text(json.dumps(self.team_body()))
+        link = self.root/"alias.json"
+        link.symlink_to(self.team_source)
+        for extra in (["--read-once"],["--prompt-key"],["--json"],["--provider","qoder"],args[:2],args[2:]):
+            self.run_cli(args+extra,2)
+        self.run_cli(["--read-once","--provider","qoder",*args[2:]],2)
+        self.run_cli(["--input-qoder-team",str(link),*args[2:]],2)
+        self.run_cli([*args[:-1],str(self.file)],2)
+        self.assertFalse(self.team_file.parent.exists())
+        self.team_file.parent.mkdir()
+        self.team_file.write_text("original")
+        self.run_cli(args,2)
+        self.assertEqual(self.team_file.read_text(),"original")
+
     def test_manual_needs_explicit_request_one_supported_region_and_new_folder(self):
         args = self.manual_args()
         invalid = [args[1:],args+["--provider","kimi"],args+["--read-once"],args+["--prompt-key"],
@@ -210,6 +316,25 @@ class OfflineQuota(TestCase):
         self.assertIn("已跳过",out)
         self.assertIn("连接器",out)
         self.assertTrue(all(not p["ok"] and p["lanes"]==[] for p in doc["providers"]))
+
+    def test_original_seven_sources_keep_qoder_regions_and_pending_separate_from_team(self):
+        # 4cf4ba23 backend/hud/quota.py predates the eighth, Antigravity reader.
+        providers = ["minimax","glm","opencode-go","qoder-cn","qoder","zcode","kimi"]
+        module = self.simulated([])
+        module.get_via_connector.side_effect = [
+            (200,{"model_remains":[dict(current_interval_remaining_percent=0)]}),
+            (200,{"limits":[dict(unit=6,percentage=55)]}),
+            module.DynamicCredentialError("PRIVATE"),(403,{}),
+            (200,{"userQuota":dict(total=10,remaining=2,used=8)}),TimeoutError()]
+        self.run_cli(["--read-once","--provider","qoder-team","--output",str(self.file)],2)
+        doc,_ = self.snapshot(providers,1)
+        self.assertEqual(set(doc),{"fetched_at","providers","pending"})
+        self.assertEqual([p["status"] for p in doc["providers"]],
+                         ["ok","ok","pending_registration","denied","ok","unsupported","timeout"])
+        self.assertEqual(list(doc["pending"]),["opencode-go","qoder-cn","zcode","kimi"])
+        self.assertTrue(all(not p["lanes"] and not p["ok"] for p in doc["providers"] if p["provider"] in doc["pending"]))
+        self.assertEqual([c.args[1] for c in module.get_via_connector.call_args_list],[
+            "custom.minimax","custom.zai-glm","custom.opencode-go","custom.qoder-cn","custom.qoder","custom.kimi"])
 
     def test_import_failure_is_not_a_registration_verdict(self):
         with patch.object(export,"_reader",side_effect=ImportError("PRIVATE")):

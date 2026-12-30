@@ -1,6 +1,7 @@
-"""绽 · 一次读取本人套餐额度。默认离线，不登录、不换令牌、不自动重试。
+"""绽 · 一次读取本人套餐额度或离线核对组织成员用量。默认离线，不登录、不换令牌、不自动重试。
 
-使用已登记的 Muse 连接器，可为多家各选一个地区。缺少连接器不会改用其他授权。
+使用已登记的 Muse 连接器，可同时选择多家。MiniMax、GLM 各选一个地区，
+Qoder 国内与国际各自独立。缺少连接器不会改用其他授权。
 也可在 Linux 私有终端明确指定 --prompt-key，隐藏输入所选平台本区套餐 API 密钥。
 只向提示中列出的官方主机读取一次。不要提供浏览器会话、Cookie 或登录令牌。
 
@@ -9,11 +10,17 @@
 手工模式限一个来源。MiniMax 国内 minimax、国际 minimax-io，GLM 国际 glm、
 国内 glm-cn，另有 opencode-go 和 kimi（Kimi Code）。只把生成的 quota-live.json
 作为本机快照导入绽。更新读数请另选新目录重新运行。
+
+已有经授权保存的 Qoder OpenAPI 单个组织成员额度 JSON 时，可在本机单独转换。
+只接受 Get member quota 原始响应，不读取登录态。请只导入生成的 qoder-team.json。
+原件没有采集时间，只供核对账期和用量，无法证明当前余额。
+
+  python3 -IB zhan_quota_snapshot.py --input-qoder-team private.json --output fresh/qoder-team.json
 """
 import argparse
 from contextlib import redirect_stderr, redirect_stdout
 from datetime import datetime, timezone
-from decimal import Decimal
+from decimal import Decimal, Inexact, localcontext
 import getpass
 import importlib.util
 import json
@@ -22,6 +29,7 @@ from pathlib import Path
 import re
 import signal
 import ssl
+import stat
 import sys
 import urllib.error
 import urllib.request
@@ -309,6 +317,81 @@ def _unique(pairs):
     return obj
 
 
+def _team_period(value):
+    if not isinstance(value,str) or not re.fullmatch(
+            r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?(?:Z|[+-]\d\d:[0-5]\d)",value,re.ASCII):
+        raise ValueError
+    return datetime.fromisoformat(value.replace("Z","+00:00")).astimezone(timezone.utc)
+
+
+def _team_lane(name, item):
+    if type(item) is not dict or set(item)!={"quotaSummary"}:
+        raise ValueError
+    summary = item["quotaSummary"]
+    if (type(summary) is not dict or set(summary)!={"usedValue","limitValue","unit"}
+            or summary["unit"]!="credits"):
+        raise ValueError
+    used, limit = summary["usedValue"], summary["limitValue"]
+    for value in (used,limit):
+        if (type(value) not in (int,Decimal) or not -1<=value<=2**53-1
+                or Decimal(str(float(value)))!=value):
+            raise ValueError
+    if used<0:
+        raise ValueError
+    if name=="shared" and limit==-1:
+        return dict(window=name,used=float(used),unlimited=True)
+    if limit<used:
+        raise ValueError
+    return dict(window=name,used=float(used),total=float(limit))
+
+
+def _team_snapshot(filename):
+    # https://docs.qoder.com/account/teams/openapi/members.md §6.
+    # An organization member's plan and resource pack make up totalQuota.
+    # sharedQuota is an independent cap, never another contribution to total.
+    path = Path(filename).absolute()
+    if path.suffix.lower()!=".json" or path.resolve(strict=True)!=path or not path.is_file():
+        raise ValueError
+    with os.fdopen(os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK),"rb") as stream:
+        info = os.fstat(stream.fileno())
+        if not stat.S_ISREG(info.st_mode) or not 0<info.st_size<=65536:
+            raise ValueError
+        raw = stream.read(65537)
+        if len(raw)!=info.st_size:
+            raise ValueError
+    body = json.loads(raw.decode("utf-8"),object_pairs_hook=_unique,parse_float=Decimal)
+    required = {"userId","status","lastResetAt","nextResetAt","planQuota","totalQuota"}
+    if (type(body) is not dict or not required<=body.keys()<=required|{"resourcePackageQuota","sharedQuota"}
+            or not isinstance(body["userId"],str) or not body["userId"].strip()
+            or body["status"] not in ("active","restricted")):
+        raise ValueError
+    start,end = (_team_period(body[k]) for k in ("lastResetAt","nextResetAt"))
+    if start>=end:
+        raise ValueError
+    active = body["status"]=="active"
+    lanes = []
+    if active:
+        plan = _team_lane("plan",body["planQuota"])
+        total = _team_lane("total",body["totalQuota"])
+        lanes.append(plan)
+        if "resourcePackageQuota" in body:
+            lanes.append(_team_lane("resource",body["resourcePackageQuota"]))
+        with localcontext() as context:
+            context.traps[Inexact] = True
+            for key in ("used","total"):
+                if sum(Decimal(str(row[key])) for row in lanes)!=Decimal(str(total[key])):
+                    raise ValueError
+        lanes.append(total)
+        if body.get("sharedQuota") is not None:
+            lanes.append(_team_lane("shared",body["sharedQuota"]))
+    # The API has no observation timestamp. File mtime, conversion time and
+    # period boundaries must never confer freshness on this historical record.
+    row = dict(provider="qoder-team",ok=active,status="ok" if active else "restricted",
+               period_start=start.isoformat(),period_end=end.isoformat(),lanes=lanes)
+    return dict(schema="zhan.qoder-team/v1",fetched_at=None,stale=True,providers=[row],
+                pending={} if active else {"qoder-team":"组织已限制该成员使用服务"})
+
+
 class _PromptError(Exception):
     pass
 
@@ -464,8 +547,9 @@ def main(argv=None):
                      description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--prompt-key",action="count",default=0,help="单平台私有终端模式，参数里不要写密钥")
     parser.add_argument("--read-once",action="count",default=0,help="明确请求本次读取，任何失败都不自动重试")
-    parser.add_argument("--provider",action="append",choices=[*_ACCESS,"zcode","antigravity"],help="同一品牌一次限一区。ZCode 和 Antigravity 不发起请求")
-    parser.add_argument("--output",action="append",help="新目录中的 quota-live.json，上级须已存在")
+    parser.add_argument("--provider",action="append",choices=[*_ACCESS,"zcode","antigravity"],help="可重复指定不同来源。ZCode 和 Antigravity 不发起请求")
+    parser.add_argument("--input-qoder-team",action="append",metavar="FILE",help="仅离线转换单个组织成员额度 JSON，不能与查询选项合用")
+    parser.add_argument("--output",action="append",help="新目录中的 quota-live.json 或组织成员文件 qoder-team.json，上级须已存在")
     parser.add_argument("--json",action="store_true",help="仅向本机进程输出单个来源的脱敏 JSON，不建文件")
     args = sys.argv[1:] if argv is None else argv
     if not args:
@@ -473,7 +557,11 @@ def main(argv=None):
         return 0
     try:
         opt = parser.parse_args(args)
-        if (opt.read_once!=1 or not opt.provider or opt.prompt_key>1
+        if opt.input_qoder_team:
+            if (len(opt.input_qoder_team)!=1 or len(opt.output or [])!=1 or opt.provider
+                    or opt.read_once or opt.prompt_key or opt.json):
+                raise ValueError
+        elif (opt.read_once!=1 or not opt.provider or opt.prompt_key>1
                 or opt.prompt_key and (opt.json or len(opt.provider)!=1 or opt.provider[0] not in _PROMPT_KEYS)
                 or len({_REGIONS.get(p,p) for p in opt.provider})!=len(opt.provider)
                 or ((len(opt.provider)!=1 or opt.output) if opt.json else len(opt.output or [])!=1)):
@@ -483,9 +571,16 @@ def main(argv=None):
             print(json.dumps(doc,allow_nan=False))
             return 1 if doc["pending"] else 0
         path = Path(opt.output[0]).absolute()
-        if (path.name!="quota-live.json" or path.parent.parent.resolve(strict=True)!=path.parent.parent
+        filename = "qoder-team.json" if opt.input_qoder_team else "quota-live.json"
+        if (path.name!=filename or path.parent.parent.resolve(strict=True)!=path.parent.parent
                 or os.path.lexists(path.parent)):
             raise ValueError
+        if opt.input_qoder_team:
+            try:
+                doc = _team_snapshot(opt.input_qoder_team[0])
+            except (OSError,ValueError,RuntimeError,ArithmeticError):
+                print("未转换。请核对 Qoder 单个组织成员的额度 JSON 原件、账期和积分合计。",file=sys.stderr)
+                return 2
         manual = _prompted_request(opt.provider[0]) if opt.prompt_key else None
         path.parent.mkdir(mode=0o700)
         folder = os.open(path.parent,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
@@ -497,16 +592,21 @@ def main(argv=None):
         print("未读取。请在私有终端隐藏输入本区套餐 API 密钥，不接受管道或登录会话。",file=sys.stderr)
         return 2
     except (OSError,ValueError,RuntimeError):
-        print("未读取。请指定 --read-once、--provider 和 --output 新目录/quota-live.json。--prompt-key 仅限一个受支持来源，详见 --help。",file=sys.stderr)
+        print("未读取。请指定 --read-once、--provider 和 --output 新目录/quota-live.json，或单独使用 --input-qoder-team 原件.json --output 新目录/qoder-team.json。详见 --help。",file=sys.stderr)
         return 2
     try:
         with os.fdopen(fd,"w",encoding="utf-8") as out:
-            doc = _snapshot(opt.provider,manual=manual)
+            if not opt.input_qoder_team:
+                doc = _snapshot(opt.provider,manual=manual)
             json.dump(doc,out,ensure_ascii=False,allow_nan=False)
             out.write("\n")
     except (Exception,SystemExit,KeyboardInterrupt):
         print("无法完成快照，请勿使用本次文件。",file=sys.stderr)
         return 2
+    if opt.input_qoder_team:
+        print("已转换组织成员记录。原件未标采集时间，仅供历史核对。" if not doc["pending"]
+              else "原件显示该成员已受限，未导出额度数值。")
+        return 1 if doc["pending"] else 0
     for item in doc["providers"]:
         print(item["provider"],_STATUS[item["status"]])
     if opt.prompt_key and not doc["pending"]:
