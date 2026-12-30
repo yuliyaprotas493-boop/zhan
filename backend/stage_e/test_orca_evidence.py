@@ -16,6 +16,11 @@ from . import dialogue, dialogue_store, orca_evidence as evidence, personal_spac
 REPO = Path(__file__).resolve().parents[2]
 
 
+def upload(blob):
+    return dict(op="inspect",name=evidence.NAME,snapshot=sha256(blob).hexdigest(),
+                size=len(blob),data=b64encode(blob).decode())
+
+
 class Evidence(TestCase):
     def setUp(self):
         self.home, self.root, self.out = (Path(self.enterContext(TemporaryDirectory())) for _ in range(3))
@@ -111,9 +116,6 @@ class Evidence(TestCase):
         self.assertEqual(done.returncode,0,done.stderr)
         package = self.out/evidence.NAME
         raw = package.read_bytes()
-        def upload(blob):
-            return dict(op="inspect",name=evidence.NAME,snapshot=sha256(blob).hexdigest(),
-                        size=len(blob),data=b64encode(blob).decode())
         body = upload(raw)
         self.assertEqual(body["snapshot"],done.stdout.strip())
         self.wb.legacy_source = None
@@ -160,6 +162,82 @@ class Evidence(TestCase):
         self.service.close()
         with self.assertRaises(Refusal):
             evidence.handle(self.service,body)
+
+    def test_regrant_during_read_invalidates_both_sources(self):
+        self.enroll()
+        done = self.export()
+        self.assertEqual(done.returncode,0,done.stderr)
+        manual = upload((self.out/evidence.NAME).read_bytes())
+        project = evidence.project
+        def interrupt(*args,**kwargs):
+            result = project(*args,**kwargs)
+            old = self.wb.session
+            stop = self.host.root.parent/"DELIBERATIONS_REVOKED"
+            stop.touch(exist_ok=False)
+            with self.assertRaises(Refusal):
+                self.service.check()
+            stop.unlink()
+            self.assertIs(self.service.check(),self.host.deliberations)
+            self.assertNotEqual(old,self.wb.session)
+            return result
+        for body in (manual,{}):
+            self.wb.orca_evidence_sha256 = None if body else manual["snapshot"]
+            first = evidence.handle(self.service,body)
+            with patch.object(evidence,"project",side_effect=interrupt), self.assertRaises(dialogue_store.Conflict):
+                evidence.handle(self.service,body)
+            after = evidence.handle(self.service,body)
+            self.assertNotEqual(first["source"],after["source"])
+            self.assertEqual(first["snapshot"],after["snapshot"])
+            stale = dict(body,snapshot=first["snapshot"],file=0,sha256="f"*64,source=first["source"])
+            if not body:
+                stale["offset"]=0
+            with patch.object(evidence,"project",side_effect=AssertionError("stale request parsed a new copy")), \
+                    self.assertRaises(dialogue_store.Conflict):
+                evidence.handle(self.service,stale)
+
+    def test_request_limit_is_scoped_to_personal_inspection(self):
+        from email.message import Message
+        from io import BytesIO
+        from types import SimpleNamespace
+        from orca import stage_e_mount as bridge
+        self.host.dialogue = self.service
+        self.enroll()
+        self.assertEqual(self.export().returncode,0)
+        original = (self.out/evidence.NAME).read_bytes()
+        # Whitespace padding exercises the request limit only, without adding a review.
+        large = json.dumps(upload(original.ljust(800000,b" "))).encode()
+        self.assertGreater(len(large),1_000_000)
+        path = bridge.routes.PREFIX+"/dialogue/evidence"
+        def submit(payload,route=path,*,personal=True,origin=True,claimed=None,session=None):
+            server = SimpleNamespace(stage_e=self.wb,desktop_turn=SimpleNamespace(personal=personal),
+                                     auth=b"Bearer isolated-test")
+            headers = Message()
+            headers["Content-Type"]="application/json"
+            headers["Content-Length"]=str(claimed if claimed is not None else len(payload))
+            headers["Host"]="127.0.0.1"
+            headers["Authorization"]=server.auth.decode()
+            headers["X-Zhan-Discussion-View"]=session or self.wb.session
+            if origin:
+                headers["Origin"]="http://127.0.0.1"
+            replies=[]
+            handler = SimpleNamespace(server=server,headers=headers,path=route,rfile=BytesIO(payload),
+                                      reply=lambda code,_,mime:replies.append(code))
+            self.assertTrue(bridge.handle_post(handler))
+            return replies,handler.rfile.tell()
+        self.assertEqual(submit(large),([200],len(large)))
+        self.assertEqual(submit(large,origin=False),([403],0))
+        self.assertEqual(submit(large,personal=False),([400],0))
+        self.assertEqual(submit(large,path+"?q"),([400],0))
+        self.assertEqual(submit(large,bridge.routes.PREFIX+"/dialogue/replay"),([400],0))
+        self.assertEqual(submit(large,claimed=evidence.REQUEST_LIMIT+1),([400],0))
+        self.assertEqual(submit(b"{}".ljust(1_000_001,b" ")),([400],1_000_001))
+        self.assertEqual(submit(large,session="stale")[0],[403])
+        self.assertEqual(submit(b"{}")[0],[200])
+        def changed(*args):
+            self.wb.session="new-view"
+            return 200,{},"json"
+        with patch.object(bridge.routes,"post",side_effect=changed):
+            self.assertEqual(submit(b"{}")[0],[403])
 
     def test_no_pinned_source_or_permission(self):
         self.assertFalse(evidence.handle(self.service,{})["connected"])

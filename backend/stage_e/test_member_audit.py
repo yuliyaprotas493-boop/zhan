@@ -1,6 +1,8 @@
 """Owner-scoped, disposable databases. No real model, external channel or credentials."""
 from base64 import b64encode
+from datetime import datetime, timezone
 from hashlib import sha256
+from json import loads
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -9,7 +11,8 @@ from uuid import uuid4
 
 from batch2_protocol import digest
 from . import channel_desk, dialogue, dialogue_store as store, member_audit as audit, personal_space
-from . import dialogue_incidents, dialogue_inference, offline_inference, room_handoffs
+from . import approval_inbox, dialogue_incidents, dialogue_inference, member_routines, offline_inference
+from . import room_handoffs, source_watch
 from .project_routes import dispatch
 from .roster import bot_id
 from .routes import PREFIX
@@ -165,7 +168,142 @@ class Audit(TestCase):
         self.call("/routines",dict(actor=self.a,kind="todos",action="run",stamp=read(),requestId=uid()))
         rows=self.rows(kind="routine")
         self.assertEqual([r["source"] for r in rows],["snapshot","journal"])
+        self.assertEqual(rows[0]["by"],"owner")
+        with self.host.deliberations._db(write=True) as db:
+            member_routines._run(db,self.a,"todos",store.now(),due=rows[0]["at"],skipped=3)
+        run=self.rows(kind="routine",actor=self.a)[0]
+        self.assertEqual(run["by"],"system")
+        self.assertIn("跳过 3 个",run["detail"])
         self.assertEqual(self.rows(actor=self.b),[])
+
+    def test_approval_timestamps_are_bound_to_the_current_personal_inbox(self):
+        root=self.host.root/"approval-inbox"
+        approval_inbox.prepare(root)
+        stamp=store.now()
+        clock=self.enterContext(patch.object(approval_inbox,"now",return_value=stamp))
+        rid="d"*32
+        card=dict(id=rid,agent="codex",kind="permission",sessionId=_PRIVATE,toolName=_PRIVATE,
+                  summary=_PRIVATE,answerable=True,evidence="live hook PermissionRequest",
+                  createdAtMs=stamp-20,expiresAtMs=stamp+1000)
+        pending=root/"pending"/(rid+".json")
+        pending.write_text(store.encode(card))
+        with patch.object(approval_inbox,"_scan") as scan:
+            self.assertFalse(self.page(kind="approval")["inbox"])
+            self.host.workbench.approval_inbox=root
+            self.assertEqual(self.rows(actor=self.a),[])
+            self.assertEqual(self.rows(kind="routine"),[])
+            scan.assert_not_called()
+        first,=self.rows(kind="approval")
+        self.assertEqual(first["at"],stamp-20)
+        item,=self.call("/approvals",None)["rows"]
+        self.call("/approvals",dict(id=item["id"],choice="deny"))
+        decision=loads((root/"decisions"/pending.name).read_text())
+        sent,original=self.rows(kind="approval")
+        self.assertEqual(original,first)
+        self.assertEqual((sent["at"],sent["by"]),(stamp,"owner"))
+        self.assertEqual(self.rows(kind="approval",end=stamp),[first])
+        clock.return_value=stamp+30
+        done=root/"done"/pending.name
+        done.write_text(store.encode(dict(card,decision=decision,settledAtMs=stamp+10)))
+        pending.unlink()
+        events=self.rows()
+        self.assertEqual(events[1:],[sent,first])
+        self.assertEqual(events[0]["at"],stamp+10)
+        self.assertEqual([r["cursor"][1] for r in events],[16,15,14])
+        self.assertEqual(len({r["cursor"][2] for r in events}),1)
+        self.assertTrue(all(r["source"]=="inbox" and not r["actor"] for r in events))
+        for value in (rid,item["id"],decision["source"],"toolName","sessionId"):
+            self.assertNotIn(value,str(events))
+        self.service.close()
+        self.host=personal_space.open_space(self.home)
+        self.enterContext(dialogue.opened(self.host))
+        self.service=self.host.dialogue
+        self.service.start()
+        self.assertEqual(self.rows(),[])
+        self.host.workbench.approval_inbox=root
+        self.assertEqual(self.rows(),events)
+        done.write_text(store.encode(dict(card,decision=decision,settledAtMs=stamp-10)))
+        damaged=self.call("/audit",dict(kind="approval"))
+        self.assertTrue(damaged["partial"])
+        self.assertEqual(damaged["rows"],[])
+        self.host.workbench.approval_inbox=self.home
+        self.call("/audit",dict(kind="approval"),403)
+
+    def test_inspection_projects_only_existing_changes_from_the_mounted_watch(self):
+        root=Path(self.enterContext(TemporaryDirectory()))
+        self.host.workbench.legacy_source=root
+        at=1_810_000_000_000
+        self.enterContext(patch.object(source_watch,"now",return_value=at))
+        path=root/"cost-live.json"
+        doc=dict(generatedAt=datetime.fromtimestamp(at/1000,timezone.utc).isoformat(),ledgerRows=1)
+        path.write_text(store.encode(doc))
+        self.assertEqual(self.rows(kind="inspection"),[])
+        self.assertFalse(hasattr(self.service,"source_watch"))
+        self.call("/sources",None)
+        path.write_text(_PRIVATE)
+        self.call("/sources",None)
+        failed,=self.rows(kind="inspection")
+        self.assertEqual(failed["detail"],"从「正常」变为「无法读取」。")
+        path.write_text(store.encode(doc))
+        with patch.object(source_watch,"_read") as read:
+            self.assertEqual(self.rows(),[failed])
+            read.assert_not_called()
+        self.call("/sources",None)
+        recovered,original=self.rows(kind="inspection")
+        self.assertEqual(original,failed)
+        self.assertEqual(recovered["detail"],"从「无法读取」变为「正常」。")
+        self.assertEqual((recovered["source"],recovered["by"]),("session","system"))
+        self.assertEqual(self.rows(kind="inspection",actor=self.a),[])
+        self.assertEqual(self.rows(before=recovered["cursor"]),[failed])
+        self.assertNotIn("cost-live.json",str(failed))
+        # Force the original session's deque to roll over at one timestamp.
+        watch=self.service.source_watch
+        with watch.lock:
+            for i in range(80):
+                watch._transition("cost","费用","current" if i%2 else "invalid",at,_PRIVATE)
+        first=self.page(kind="inspection")
+        with watch.lock:
+            watch._transition("cost","费用","invalid",at,_PRIVATE)
+        second=self.page(kind="inspection",before=first["next"])
+        self.assertEqual([r["cursor"][2] for r in first["rows"]+second["rows"]],list(range(82,34,-1)))
+        self.host.workbench.legacy_source=None
+        self.assertEqual(self.rows(kind="inspection"),[])
+
+    def test_context_links_original_participants_and_work_requires_a_real_reply(self):
+        req=reserve(self.service,mode="each",title=_PRIVATE)
+        room=req["room"]
+        def answer():
+            result=dict(text=_PRIVATE,prompt=85,completion=7,contextMeter=dict(window=100))
+            with self.service.check()._db(write=True) as db:
+                db.execute("UPDATE dialogue_work SET status='answered',finished=?,result=? WHERE status='queued'",
+                           (store.now(),store.encode(result)))
+        def change(op,**options):
+            detail=self.call("/context",dict(room=room,op="detail"))
+            row=detail["row"]
+            self.call("/context",dict(op=op,room=room,session=detail["session"],revision=row["revision"],
+                                      job=row["reading"]["job"],n=row["state"]["n"],**options))
+        self.assertEqual(len(self.rows(kind="work",actor=self.a)),1)
+        answer()
+        self.assertEqual(len(self.rows(kind="work",actor=self.a)),2)
+        change("approve")
+        with self.service.check()._db(write=True) as db:
+            follow=dict(req,revision=1,requestId=uid(),mode="ask",to=self.a)
+            store.append(db,follow,self.service.profiles(),dict(model="fixture",remaining=1,
+                         revision=self.service.revision),dialogue.describe)
+        answer()
+        change("withdraw")
+        change("reject")
+        change("policy",auto=False,threshold=90)
+        both=self.rows(kind="context",actor=self.b)
+        self.assertEqual([r["title"] for r in both],["撤回上下文摘录","批准压缩上下文"])
+        self.assertTrue(all(r["turn"]==1 and r["others"]==[self.a] and r["actor"]==self.b for r in both))
+        self.assertEqual(self.rows(kind="context",actor=self.a)[1:],both)
+        self.assertEqual(self.rows(kind="context")[0]["actor"],None)
+        with self.service.check()._db(write=True) as db:
+            db.execute("UPDATE dialogue_work SET result=NULL WHERE turn=?",(follow["requestId"],))
+        rejected=self.call("/audit",dict(kind="work",actor=self.a))
+        self.assertTrue(rejected["partial"])
+        self.assertEqual(sum(r["source"]=="result" for r in rejected["rows"]),1)
 
     def test_52_simultaneous_events_and_exclusive_day_end(self):
         with self.host.deliberations._db(write=True) as db:
@@ -184,6 +322,35 @@ class Audit(TestCase):
         self.assertEqual(len({tuple(r["cursor"]) for r in rows}),52)
         self.assertEqual(rows,sorted(rows,key=lambda r:r["cursor"],reverse=True))
         self.assertEqual(len(self.rows(start=501,end=502)),1)
+
+    def test_mixed_pages_are_stable_across_a_newer_request_and_expired_old_ones(self):
+        root=self.host.root/"approval-inbox"
+        approval_inbox.prepare(root)
+        self.host.workbench.approval_inbox=root
+        stamp=store.now()
+        self.enterContext(patch.object(approval_inbox,"now",return_value=stamp+20))
+        def request(i,at):
+            rid=f"{i:032x}"
+            card=dict(id=rid,agent="codex",kind="permission",sessionId=_PRIVATE,toolName=_PRIVATE,
+                      answerable=True,evidence="live hook PermissionRequest",createdAtMs=at,expiresAtMs=at+10)
+            (root/"pending"/(rid+".json")).write_text(store.encode(card))
+        for i in range(51):
+            request(i,stamp)
+        with self.service.check()._db(write=True) as db:
+            audit.record_routine(db,self.a,"review","save",1,stamp)
+        expired=self.call("/approvals",None)["rows"][0]
+        self.call("/approvals",dict(id=expired["id"],choice="deny"),409)
+        first=self.page()
+        request(51,stamp+20)
+        second=self.page(before=first["next"])
+        third=self.page(before=second["next"])
+        ordered=first["rows"]+second["rows"]+third["rows"]
+        self.assertIsNone(third["next"])
+        self.assertEqual(len(ordered),len({tuple(r["cursor"]) for r in ordered}))
+        self.assertEqual([r["cursor"][1] for r in ordered],[14]*51+[7])
+        self.assertEqual(self.page(end=stamp+1),first)
+        self.assertEqual(self.rows(actor=self.a),ordered[-1:])
+        self.assertEqual(self.rows()[0]["at"],stamp+20)
 
     def interrupted(self):
         request=reserve(self.service,title=_PRIVATE)

@@ -211,6 +211,9 @@ def handle_post(handler) -> bool:
         _reply(handler, 403, {"error": "discussion_changed"})
         return True
     code, payload, ctype = routes.post(wb, u.path, body)
+    if u.path == routes.PREFIX + "/dialogue/evidence" and not routes.current_view(handler.headers, wb):
+        _reply(handler, 403, {"error": "discussion_changed"})
+        return True
     _reply(handler, code, payload, ctype)
     return True
 

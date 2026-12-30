@@ -167,7 +167,7 @@ def _parts(file, offset, digest):
 def _source(wb, book, root):
     info = root.lstat()
     # Detect remounts even if the exact same snapshot is present. No path in the API.
-    key = repr((id(wb),id(book),str(root),info.st_dev,info.st_ino)).encode()
+    key = repr((id(wb),id(book),wb.session,str(root),info.st_dev,info.st_ino)).encode()
     return sha256(_SALT+key).hexdigest()
 
 
@@ -175,6 +175,7 @@ def _inspect(service, body):
     """Check a browser-selected copy for this request only. Never mount the copy."""
     from .snapshot_selection import _owner
     host, wb, book, binding = _owner(service)
+    session = wb.session
     check(getattr(wb,"orca_evidence_sha256",None) is None, "请先核对启动时指定的目标。")
     try:
         fields = {"op","name","size","snapshot","data"}
@@ -183,7 +184,7 @@ def _inspect(service, body):
         pin, size, encoded = body["snapshot"], body["size"], body["data"]
         _require(_digest(pin) and _count(size) and 0 < size <= LIMIT and
                  isinstance(encoded,str) and len(encoded) == 4*((size+2)//3))
-        key = repr(("copy",id(service),id(wb),id(book),binding,pin)).encode()
+        key = repr(("copy",id(service),id(wb),id(book),binding,session,pin)).encode()
         source = sha256(_SALT+key).hexdigest()
         if has_file:
             _require(body["source"] == source and _count(body["file"]) and _digest(body["sha256"]))
@@ -199,7 +200,7 @@ def _inspect(service, body):
             _require(index < len(view["files"]) and view["files"][index]["sha256"] == body["sha256"])
             view = dict(file=index,**data["files"][index])
         owner = _owner(service)
-        _require(owner[0] is host and owner[1] is wb and owner[2] is book and owner[3] == binding
+        _require(owner[0] is host and owner[1] is wb and owner[2] is book and owner[3] == binding and wb.session == session
                  and getattr(wb,"orca_evidence_sha256",None) is None and data["at"] <= now() < data["expires"])
         return dict(version=1,actionAllowed=False,connected=True,mode="copy",snapshot=pin,source=source,**view)
     except (KeyError,ValueError,TypeError,RecursionError,OverflowError,AttributeError):
