@@ -7,11 +7,13 @@ import secrets
 from batch2_protocol import Refusal
 from .channel_desk import _PRIVATE
 from .dialogue_store import check, now
-from .legacy_source import LegacyInvalid, read_snapshot
+from .legacy_source import LegacyInvalid, _document, read_snapshot
 from .room_transfers import _MAGIC, _PRIVATE as PRIVATE_FILE
 
 NAME = "orca-evidence.json"
 LIMIT = 16 * 1024 * 1024
+# One original export, canonical base64 and a bounded JSON envelope.
+REQUEST_LIMIT = 4 * ((LIMIT + 2) // 3) + 1024
 FILE_LIMIT = 8 * 1024 * 1024
 # seat_files.CHUNK, grouped to bound repeated reads of the pinned JSON.
 CHUNK = 48 * 1024
@@ -169,10 +171,47 @@ def _source(wb, book, root):
     return sha256(_SALT+key).hexdigest()
 
 
+def _inspect(service, body):
+    """Check a browser-selected copy for this request only. Never mount the copy."""
+    from .snapshot_selection import _owner
+    host, wb, book, binding = _owner(service)
+    check(getattr(wb,"orca_evidence_sha256",None) is None, "请先核对启动时指定的目标。")
+    try:
+        fields = {"op","name","size","snapshot","data"}
+        has_file = set(body) == fields | {"file","source","sha256"}
+        _require((has_file or set(body)==fields) and body["name"] == NAME)
+        pin, size, encoded = body["snapshot"], body["size"], body["data"]
+        _require(_digest(pin) and _count(size) and 0 < size <= LIMIT and
+                 isinstance(encoded,str) and len(encoded) == 4*((size+2)//3))
+        key = repr(("copy",id(service),id(wb),id(book),binding,pin)).encode()
+        source = sha256(_SALT+key).hexdigest()
+        if has_file:
+            _require(body["source"] == source and _count(body["file"]) and _digest(body["sha256"]))
+        raw = b64decode(encoded,validate=True)
+        _require(len(raw)==size and sha256(raw).hexdigest()==pin and b64encode(raw).decode()==encoded)
+        data = _document(raw)
+        view = project(data,now())
+        # Only accept the exporter's public fields. No extra names, paths or private notes.
+        _require(data == dict(view,schema="orca-evidence/v1",files=data["files"]) and
+                 all(item == dict(meta,base64=item["base64"]) for item,meta in zip(data["files"],view["files"])))
+        if has_file:
+            index = body["file"]
+            _require(index < len(view["files"]) and view["files"][index]["sha256"] == body["sha256"])
+            view = dict(file=index,**data["files"][index])
+        owner = _owner(service)
+        _require(owner[0] is host and owner[1] is wb and owner[2] is book and owner[3] == binding
+                 and getattr(wb,"orca_evidence_sha256",None) is None and data["at"] <= now() < data["expires"])
+        return dict(version=1,actionAllowed=False,connected=True,mode="copy",snapshot=pin,source=source,**view)
+    except (KeyError,ValueError,TypeError,RecursionError,OverflowError,AttributeError):
+        check(False,_ERROR)
+
+
 def handle(service, body):
     host = service.host
     if getattr(host,"personal_space",False) is not True:
         raise Refusal("PERSONAL_SPACE_REQUIRED")
+    if isinstance(body,dict) and body.get("op") == "inspect":
+        return _inspect(service,body)
     book = service.check()
     wb = host.workbench
     root = getattr(wb,"legacy_source",None)

@@ -191,11 +191,18 @@ def handle_post(handler) -> bool:
                                 routes.PREFIX+"/project-shelf/commissions/create")) or
                     (getattr(turn,"info",{}).get("delegate") is True and
                      u.path==routes.PREFIX+"/project-shelf/commissions/engineering/create")))
-        if not 0 < n <= (6*1024*1024 if importing else 1_000_000):
+        limit = 6*1024*1024 if importing else 1_000_000
+        if (getattr(turn,"personal",False) is True and not u.query and
+                u.path == routes.PREFIX+"/dialogue/evidence"):
+            from stage_e.orca_evidence import REQUEST_LIMIT
+            limit = REQUEST_LIMIT
+        if not 0 < n <= limit:
             raise ValueError("bad content length")
         body = json.loads(handler.rfile.read(n).decode("utf-8"))
         if not isinstance(body, dict):
             raise ValueError("body must be object")
+        if not importing and n > 1_000_000 and body.get("op") != "inspect":
+            raise ValueError("invalid evidence request")
     except (ValueError, TypeError, OSError, RecursionError):
         _reply(handler, 400, {"error": "invalid_request"})
         return True

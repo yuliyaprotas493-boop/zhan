@@ -105,6 +105,62 @@ class Evidence(TestCase):
         self.assertNotEqual(self.export().returncode,0)
         self.assertFalse((self.out/evidence.NAME).exists())
 
+    def test_selected_copy_is_not_a_mount_or_an_approval(self):
+        self.enroll()
+        done = self.export()
+        self.assertEqual(done.returncode,0,done.stderr)
+        package = self.out/evidence.NAME
+        raw = package.read_bytes()
+        def upload(blob):
+            return dict(op="inspect",name=evidence.NAME,snapshot=sha256(blob).hexdigest(),
+                        size=len(blob),data=b64encode(blob).decode())
+        body = upload(raw)
+        self.assertEqual(body["snapshot"],done.stdout.strip())
+        self.wb.legacy_source = None
+        before = {p:p.read_bytes() for p in self.home.rglob("*") if p.is_file()}
+        result = evidence.handle(self.service,body)
+        self.assertEqual(result["mode"],"copy")
+        self.assertEqual(result["snapshot"],done.stdout.strip())
+        self.assertFalse(result["actionAllowed"])
+        self.assertEqual(result["steps"][1]["depends"],[0])
+        self.assertNotIn("review",result["steps"][0])
+        self.assertNotIn("data",result)
+        self.assertFalse(evidence.handle(self.service,{})["connected"])
+        self.assertIsNone(self.wb.legacy_source)
+        self.assertEqual(before,{p:p.read_bytes() for p in self.home.rglob("*") if p.is_file()})
+
+        file = dict(body,source=result["source"],file=0,sha256="f"*64)
+        data = json.loads(raw)
+        for invalid in (dict(body,name="../"+evidence.NAME),dict(body,snapshot="1"*64),
+                        dict(body,size=True),dict(body,size=evidence.LIMIT+1),dict(body,data="!"*len(body["data"])),
+                        dict(body,extra="x"),file,dict(file,file=True),dict(file,source="0"*64),
+                        upload(raw.replace(b'{"schema"',b'{"schema":"duplicate","schema"')),
+                        upload(json.dumps(dict(data,expires=1)).encode()),
+                        upload(json.dumps(dict(data,private="private-fixture")).encode()),
+                        upload(json.dumps(dict(data,files=[{"step":0}])).encode())):
+            with self.assertRaises(dialogue_store.Conflict) as err:
+                evidence.handle(self.service,invalid)
+            self.assertNotIn("private-fixture",str(err.exception))
+        self.assertEqual(package.read_bytes(),raw)
+
+        self.wb.legacy_source = self.out
+        self.wb.orca_evidence_sha256 = body["snapshot"]
+        with self.assertRaises(dialogue_store.Conflict):
+            evidence.handle(self.service,body)
+        original = evidence.handle(self.service,{})
+        self.assertNotIn("mode",original)
+        self.assertNotEqual(original["source"],result["source"])
+        self.assertEqual(original["steps"],result["steps"])
+        self.wb.orca_evidence_sha256 = None
+        with patch.object(self.service,"check",side_effect=[self.host.deliberations,Refusal("DISCUSSION_GRANT_REVOKED")]):
+            with self.assertRaises(Refusal):
+                evidence.handle(self.service,body)
+        with patch.object(self.host,"personal_space",False), self.assertRaises(Refusal):
+            evidence.handle(self.service,body)
+        self.service.close()
+        with self.assertRaises(Refusal):
+            evidence.handle(self.service,body)
+
     def test_no_pinned_source_or_permission(self):
         self.assertFalse(evidence.handle(self.service,{})["connected"])
         self.host.personal_space = False

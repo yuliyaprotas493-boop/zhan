@@ -23,7 +23,7 @@ type Step = {seat:keyof typeof seats;action:keyof typeof actions;state:keyof typ
   depends:number[];repairs:number;outputDigest?:string;review?:{method:"model"|"operator";reviewer:string;
     decision:string;outputDigest:string;revision:number;evidenceDigest:string}};
 type FileInfo = {kind:keyof typeof types;step:number;revision:number;size:number;sha256:string;outputDigest:string};
-export type RecordView = Envelope & {connected:true;snapshot:string;source:string;at:number;expires:number;phase:keyof typeof phases;
+export type RecordView = Envelope & {connected:true;mode?:"copy";snapshot:string;source:string;at:number;expires:number;phase:keyof typeof phases;
   planRevision:number;dispatchCount:number;steps:Step[];files:FileInfo[]};
 const count = (n:number)=>Number.isSafeInteger(n) && n>=0;
 const digest = (s?:string)=>typeof s==="string" && /^[0-9a-f]{64}$/.test(s);
@@ -35,7 +35,8 @@ export function parseEvidence(value:unknown) {
   const v=value as RecordView | (Envelope & {connected:false});
   check(v?.version===1 && v.actionAllowed===false && typeof v.connected==="boolean");
   if (!v.connected) return v;
-  check(digest(v.snapshot) && count(v.at) && count(v.expires) && v.at<=Date.now() && Date.now()<v.expires &&
+  check((v.mode===undefined || v.mode==="copy" && digest(v.source)) &&
+    digest(v.snapshot) && count(v.at) && count(v.expires) && v.at<=Date.now() && Date.now()<v.expires &&
     count(v.planRevision) && v.planRevision>0 && count(v.dispatchCount) && Object.hasOwn(phases,v.phase) &&
     Array.isArray(v.steps) && v.steps.length && v.steps.length<=256 && Array.isArray(v.files) && v.files.length<=16 &&
     (!v.files.length || digest(v.source)));
@@ -101,19 +102,76 @@ async function verify(bytes:Uint8Array<ArrayBuffer>,expected:string) {
   const hash=await crypto.subtle.digest("SHA-256",bytes);
   check(Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,"0")).join("")===expected);
 }
-async function preview(bytes:Uint8Array<ArrayBuffer>,expected:FileInfo) {
+export type Attachment={content:string|Blob;original:Blob};
+async function preview(bytes:Uint8Array<ArrayBuffer>,expected:FileInfo):Promise<Attachment> {
   await verify(bytes,expected.sha256);
   const type=types[expected.kind];
-  if (type==="text/plain") return new TextDecoder("utf-8",{fatal:true}).decode(bytes);
+  // Preserve original UTF-8 BOM and line endings for downloading, independently of display.
+  const original=new Blob([bytes],{type});
+  if (type==="text/plain") return {content:new TextDecoder("utf-8",{fatal:true}).decode(bytes),original};
   const prefix=type==="image/png" ? "\x89PNG\r\n\x1a\n" : type==="image/jpeg" ? "\xff\xd8\xff" : "%PDF-";
   check(String.fromCharCode(...bytes.subarray(0,prefix.length))===prefix);
-  return new Blob([bytes],{type});
+  return {content:original,original};
 }
 
 export async function verifyFile(value:unknown, snapshot:string, index:number, expected:FileInfo) {
   const v=value as Reply & {base64:string};
   checkReply(v,snapshot,index,expected);
   return preview(decode(v.base64,v.size),expected);
+}
+
+export const copyName="orca-evidence.json", copyLimit=16*1024*1024;
+export class CopyError extends Error {}
+type Reader=(body:unknown)=>Promise<unknown>;
+
+async function copyBody(file:File,snapshot:string,signal:AbortSignal) {
+  if (file.name!==copyName || !file.size || file.size>copyLimit)
+    throw new CopyError("请选择原版导出的 orca-evidence.json，文件不能超过 16 MiB。");
+  if (!digest(snapshot)) throw new CopyError("请输入导出时单独保存的 64 位 SHA-256。");
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  check(bytes.length===file.size && !signal.aborted);
+  try { await verify(bytes,snapshot); }
+  catch { throw new CopyError("文件与导出摘要不一致，请核对文件和摘要。"); }
+  check(!signal.aborted);
+  const blocks=[];
+  const span=3*8192;
+  for (let i=0;i<bytes.length;i+=span)
+    blocks.push(btoa(String.fromCharCode(...bytes.subarray(i,i+span))));
+  return {op:"inspect",name:copyName,size:file.size,snapshot,data:blocks.join("")};
+}
+
+export async function inspectCopy(read:Reader,file:File,snapshot:string,signal:AbortSignal) {
+  const body=await copyBody(file,snapshot,signal);
+  check(!signal.aborted);
+  const data=parseEvidence(await read(body));
+  check(!signal.aborted && data.connected && data.mode==="copy" && data.snapshot===snapshot);
+  return data;
+}
+
+export async function readCopyFile(read:Reader,file:File,data:RecordView,index:number,signal:AbortSignal) {
+  const {snapshot,source,expires}=data;
+  const expected=data.files[index];
+  const live=()=>check(!signal.aborted && Date.now()<expires);
+  live();
+  check(data.mode==="copy" && digest(source) && expected);
+  const body=await copyBody(file,snapshot,signal);
+  live();
+  const value=await read({...body,source,file:index,sha256:expected.sha256}) as Reply & {mode:string;source:string};
+  live();
+  check(value?.mode==="copy" && value.source===source);
+  const result=await verifyFile(value,snapshot,index,expected);
+  live();
+  return result;
+}
+
+export function downloadAttachment(file:Blob,info:FileInfo,index:number) {
+  const url=URL.createObjectURL(file);
+  try {
+    const link=document.createElement("a");
+    link.href=url;
+    link.download="步骤"+(info.step+1)+"-第"+info.revision+"版-附件"+(index+1)+"."+info.kind;
+    link.click();
+  } finally { window.setTimeout(()=>URL.revokeObjectURL(url),30000); }
 }
 
 const chunk=48*1024, batch=16;
