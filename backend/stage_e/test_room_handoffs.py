@@ -165,6 +165,82 @@ class Handoffs(TestCase):
         self.assertIsNone(stopped["received"])
         self.assertEqual(len(self.calls),1)
 
+    def test_return_draft_is_read_only_and_requires_current_confirmed_source(self):
+        key = self.add("ask",to=self.a)
+        reply = self.add("ask",to=self.b,quote=dict(turn=key,actor=self.a),complete=False)
+        draft = dict(turn=2,actor=self.b,source=1,author=self.a)
+        self.call(409,draft=draft,revision=2)
+        self.assertTrue(self.finish(reply))
+        result = self.call(draft=draft,revision=2)
+        self.assertEqual(result["quote"],dict(turn=reply,actor=self.b,
+            name=self.profiles[self.b]["name"],text="同一条测试回复"))
+        self.assertEqual(result["draft"],draft)
+        self.assertNotIn("seal",str(result))
+        self.assertNotIn("returned",self.call()["rows"][0]["members"][0]["links"][0])
+        for changes in (dict(turn=True),dict(author=self.b),dict(author=self.c),dict(actor=self.c),
+                        dict(actor=[]),dict(source=2),dict(send=True),dict(source=0)):
+            self.call(409,revision=2,draft={**draft,**changes})
+        for changes in (dict(revision=1),dict(before=3),dict(revision=True),dict(send=True)):
+            self.call(409,**{"draft":draft,"revision":2,**changes})
+        for who in (self.a,self.b):
+            with patch.object(self.host.dialogue,"profiles",return_value={
+                    **self.profiles,who:dict(self.profiles[who],status="paused")}):
+                self.call(409,draft=draft,revision=2)
+        with self.host.deliberations._db(write=True) as db:
+            db.execute("INSERT INTO dialogue_labels VALUES(?,1,'',0,1)",(self.room,))
+        self.call(409,draft=draft,revision=2)
+        self.assertEqual(len(self.calls),2)
+
+    def test_return_requires_exact_reverse_quotation_and_independent_receipt_across_pages(self):
+        original = self.add("ask",to=self.a)
+        quote = dict(turn=original,actor=self.a)
+        reply = self.add("ask",to=self.b,quote=quote)
+        other = self.add("ask",to=self.b,quote=quote)
+        back = dict(turn=reply,actor=self.b)
+        self.add("ask",to=self.a,quote=dict(turn=other,actor=self.b))
+        self.add("ask",to=self.c,quote=back)
+        self.add("note",quote=back)
+        self.add("each",quote=back)
+        def link():
+            return self.call(before=3)["rows"][0]["members"][0]["links"][0]
+        self.assertNotIn("returned",link())
+        last = self.add("ask",to=self.a,quote=back,complete=False)
+        self.assertNotIn("returned",link())
+        self.assertTrue(self.finish(last))
+        receipt = link()["returned"]
+        self.assertEqual((receipt["turn"],receipt["actor"],receipt["quote"]),(8,self.a,back))
+        self.assertLessEqual(receipt["received"],receipt["at"])
+        self.call(409,draft=dict(turn=2,actor=self.b,source=1,author=self.a),revision=8)
+        with patch.object(handoffs,"_PAGE",1):
+            self.assertEqual(link()["returned"],receipt)
+        for key in (last,reply):
+            with self.host.deliberations._db(write=True) as db:
+                value, = db.execute("SELECT result FROM dialogue_work WHERE turn=?",(key,)).fetchone()
+                db.execute("UPDATE dialogue_work SET result=json_remove(result,'$.handoff') WHERE turn=?",(key,))
+            self.assertNotIn("returned",link())
+            with self.host.deliberations._db(write=True) as db:
+                db.execute("UPDATE dialogue_work SET result=? WHERE turn=?",(value,key))
+
+    def test_multiple_sources_are_distinct_and_revocation_withdraws_a_draft(self):
+        key = self.add("relay")
+        spec = dict(turn=1,actor=self.c,source=1,author=self.b)
+        self.call(draft=spec,revision=1)
+        self.add("ask",to=self.a,quote=dict(turn=key,actor=self.c))
+        first, second = self.call()["rows"][-1]["members"][-1]["links"]
+        self.assertIn("returned",first)
+        self.assertNotIn("returned",second)
+        draft = handoffs._draft
+        def revoke(*args):
+            result=draft(*args)
+            (self.home/"desk"/"DELIBERATIONS_REVOKED").touch()
+            return result
+        with patch.object(handoffs,"_draft",side_effect=revoke):
+            status, result, _ = dispatch(self.host, PREFIX+"/dialogue/handoffs",
+                                         dict(room=self.room,draft=spec,revision=2))
+        self.assertEqual(status,403)
+        self.assertNotIn("quote",result)
+        self.assertNotIn("rows",result)
+
     def test_no_replay_same_content_other_recipient_or_stale_request(self):
         original=self.add("ask",to=self.a)
         quote=dict(turn=original,actor=self.a)

@@ -3,12 +3,14 @@ import type {Quote,Topic,Turn} from "./conversationClient";
 
 export type Delivery = {
   turn:number; actor:string; name:string; at:number|null; preview:string|null; clipped:boolean;
+  returned?:{turn:number;actor:string;received:number;at:number;quote:Pick<Quote,"turn"|"actor">};
 };
 export type Respondent = {
   actor:string; name:string; state:"queued"|"running"|"answered"|"cancelled"|"unknown";
   purpose:string; assignment:string|null; at:number|null; received:number|null; links:Delivery[];
 };
 export type Exchange = {
+  id?:string;
   turn:number; at:number; mode:"ask"|"named"|"each"|"relay"|"brief"; question:string;
   clipped:boolean; members:Respondent[];
 };
@@ -17,7 +19,7 @@ type MemberRow = Pick<Respondent,"actor"|"name"|"state"|"at"|"received"> & {
   job:number; room:string; turn:number; started:number;
   links:Pick<Delivery,"actor"|"name"|"turn"|"at">[];
 };
-type LocalTopic=Topic & {goal?:string|null;alias?:string};
+type LocalTopic=Topic & {goal?:string|null;alias?:string;archived?:boolean};
 export type MemberPage={actor:string; rows:MemberRow[]; next:number|null};
 
 export function handoffOrder(people:string[],lead:string,mode:"relay"|"brief") {
@@ -51,7 +53,8 @@ export function readHandoffs(raw:unknown,room:Topic,before=Number.MAX_SAFE_INTEG
     Array.isArray(page.rows) && page.rows.length<=10 && room.kind!=="direct");
   let prior=before;
   for (const row of page.rows) {
-    check(positive(row?.turn) && row.turn<prior && positive(row.at) && word(row.question) &&
+    check(positive(row?.turn) && row.turn<prior && row.turn<=room.revision &&
+      (row.id===undefined || word(row.id)) && positive(row.at) && word(row.question) &&
       ["ask","named","each","relay","brief"].includes(row.mode) && typeof row.clipped==="boolean" &&
       Array.isArray(row.members) && row.members.length>0);
     const people=row.members.map(p=>p.actor);
@@ -76,12 +79,45 @@ export function readHandoffs(raw:unknown,room:Topic,before=Number.MAX_SAFE_INTEG
             l.at===(src.state==="answered"?src.at:null));
         } else check(l.turn<row.turn);
         if (p.received!==null) check(l.at!==null && l.at<=p.received);
+        const back=l.returned;
+        if (back!==undefined) check(p.received!==null && p.at!==null && positive(back?.turn) &&
+          row.turn<back.turn && back.turn<=room.revision && back.actor===l.actor &&
+          !!row.id && back.quote?.turn===row.id && back.quote.actor===p.actor &&
+          positive(back.received) && positive(back.at) && p.at<=back.received && back.received<=back.at);
       });
     });
     prior=row.turn;
   }
   check(page.next===null || positive(page.next) && page.next===prior && page.rows.length>0);
   return page;
+}
+
+export function returnRequest(room:LocalTopic,row:Exchange,p:Respondent,link:Delivery,bots:Member[]) {
+  if (room.kind==="direct" || room.goal!=null || room.archived || !row.id || row.turn>room.revision ||
+      !row.members.includes(p) || !p.links.includes(link) || link.returned || link.actor===p.actor ||
+      p.state!=="answered" || p.received===null || p.at===null || link.at===null) return;
+  if (![p.actor,link.actor].every(id=>room.people.includes(id) &&
+    bots.some(b=>b.id===id && ["active","candidate"].includes(b.status)))) return;
+  return {room:room.id,revision:room.revision,draft:{turn:row.turn,actor:p.actor,source:link.turn,author:link.actor}};
+}
+
+export function returnDraft(raw:unknown,room:LocalTopic,row:Exchange,p:Respondent,link:Delivery,
+                           turns:Turn[],bots:Member[],hasText:boolean) {
+  const request=returnRequest(room,row,p,link,bots);
+  const info=raw as NonNullable<typeof request> & {version:number;actionAllowed:boolean;quote:Quote;at:number;received:number};
+  check(request && info?.version===1 && info.actionAllowed===false && info.room===request.room &&
+    info.revision===request.revision && info.draft?.turn===row.turn && info.draft.actor===p.actor &&
+    info.draft.source===link.turn && info.draft.author===link.actor && info.received===p.received && info.at===p.at);
+  const quote=info.quote;
+  check(quote?.turn===row.id && quote.actor===p.actor && quote.name===p.name && word(quote.text));
+  // Older pages need only the single checked reply. If the turn is already
+  // open, also require its local copy to agree before touching the editor.
+  const loaded=turns.find(t=>t.turn===row.turn || t.id===row.id);
+  if (loaded) check(loaded.turn===row.turn && loaded.id===row.id &&
+    recipients(room,quote,[loaded],bots).some(member=>member.id===link.actor));
+  const draft=draftFor(quote,link.actor,bots,hasText);
+  check(draft);
+  return hasText ? draft : {...draft,text:"请核对这条回复，看看还有哪些需要补充或修正的地方。"};
 }
 
 export const confirmed=(row:Exchange)=>row.members.reduce((n,p)=>n+(p.received===null?0:p.links.length),0);

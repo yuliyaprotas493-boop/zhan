@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { MuseV9Model } from "./shellModel";
 import type { Quote, Room } from "./conversationClient";
 import { confirmed, destination, draftFor, handoffName, handoffOrder, handoffTitle, readHandoffs, readMemberHandoffs, recipients,
-  type Exchange, type HandoffPage, type MemberPage } from "./roomHandoffs.ts";
+  returnDraft, returnRequest, type Delivery, type Respondent, type Exchange, type HandoffPage, type MemberPage } from "./roomHandoffs.ts";
 import "./styles/room-handoffs.css";
 
 type Props={m:MuseV9Model};
@@ -47,7 +47,10 @@ export function HandoffOrder({m,mode,advisers}:Props & {mode:"relay"|"brief";adv
   </details>;
 }
 
-function Round({row,jump,people}:{row:Exchange; jump:(turn:number)=>void; people:string[]}) {
+type ReturnTo=(row:Exchange,p:Respondent,link:Delivery,node:HTMLButtonElement)=>void;
+function Round({row,jump,room,prepare,checking}:{row:Exchange; jump:(turn:number)=>void; room:Room;
+  prepare:ReturnTo; checking?:Delivery}) {
+  const {people}=room;
   const {members,mode}=row;
   const lead=mode==="brief"?members.at(-1):mode==="relay"?members[0]:undefined;
   const participants=members.flatMap(p=>[p,...p.links]);
@@ -66,6 +69,11 @@ function Round({row,jump,people}:{row:Exchange; jump:(turn:number)=>void; people
             <span>第 {link.turn} 轮　<bdi>{name(link)}</bdi> → <bdi>{name(p)}</bdi></span>
             <small><bdi>{link.preview}</bdi>{link.clipped?"…":""}</small>
           </button>}
+        {link.returned ? <button type="button" onClick={()=>jump(link.returned!.turn)}>
+          已回传给<bdi>{name(link)}</bdi> · 看第 {link.returned.turn} 轮回复</button> :
+          row.id && p.received!==null && !room.archived &&
+          <div><button type="button" disabled={!!checking} onClick={e=>prepare(row,p,link,e.currentTarget)}>
+            {checking===link ? "正在核对原文…" : "请原作者看这条回复"}</button></div>}
       </div>)}
       {p.received!==null && <p>{date(p.received)} 开始本机调用，{date(p.at!)} 收到回复。</p>}
       {p.state==="answered" && <button type="button" onClick={()=>jump(row.turn)}>回第 {row.turn} 轮看{name(p)}的回复</button>}
@@ -98,6 +106,9 @@ function MemberRows({m,data,jump}:Props & {data:MemberPage; jump:(room:string,tu
 function History({m,room,actor,revision}:Props & {revision?:string} & ({room:Room;actor?:never}|{actor:string;room?:never})) {
   const o=m.org, read=useRef(o.handoffs);
   read.current=o.handoffs;
+  const current=useRef(m);
+  current.current=m;
+  const [checking,check]=useState<Delivery>();
   const [result,set]=useState<HandoffPage|MemberPage|Error>();
   const data=result instanceof Error ? undefined : result;
   const error=result instanceof Error ? result.message : "";
@@ -121,13 +132,45 @@ function History({m,room,actor,revision}:Props & {revision?:string} & ({room:Roo
     if (m.mode==="ai_book") m.forceBookPage(1);
     else m.enterAiBook(m.space);
   };
+  const prepare:ReturnTo=async(row,p,link,node)=>{
+    if (!room || checking) return;
+    const request=returnRequest(room,row,p,link,o.bots);
+    if (!request) return m.showToast("请刷新回执，核对原作者和回复人是否仍可用。");
+    const blocked=(org:typeof o)=>org.pending || org.busy || org.material || org.draft.quote ||
+      org.draft.origin || org.draft.follow || org.saved?.jobs.some(j=>j.state==="queued" || j.state==="running");
+    if (blocked(o)) return m.showToast("请先处理已有引用、资料或未完成的投递和回复。");
+    const before=o.books[room.id]?.draft;
+    const visible=()=>node.isConnected && node.getClientRects().length>0 && !node.closest("[inert]") &&
+      !document.hidden && current.current.bookPage===2 && !current.current.org.panel &&
+      !current.current.activeShelf && !current.current.profileReturn &&
+      !(current.current.split && current.current.crewSlot?.hasChildNodes());
+    check(link);
+    try {
+      const raw=await read.current(request);
+      if (!visible()) return;
+      const now=current.current, org=now.org;
+      if (!now.personalSpace || !org.enabled || org.saved?.id!==room.id || blocked(org) ||
+          org.books[room.id]?.draft!==before || org.usage?.revision!==o.usage?.revision)
+        return now.showToast("话题、草稿或模型已有变化，请重新核对。");
+      const draft=returnDraft(raw,org.saved,row,p,link,org.turns,org.bots,!!(before?.text || before?.titles?.length));
+      org.edit(draft);
+      org.latest();
+      now.forceBookPage(1);
+      now.showToast(org.usage?.model ? "已引用并点名原作者，请核对草稿后发送。" : "仅放入草稿。发给原作者前请连接本机模型。");
+    } catch {
+      if (visible()) current.current.showToast("未能核对这次转交，请刷新回执。草稿未改动。");
+    } finally {
+      check(undefined);
+    }
+  };
   return <div>
     {error ? <p role="alert">{error}</p> : working ? <p role="status">正在核对…</p> :
       !data?.rows.length ? <p>{actor ? "本页没有该成员的转交记录。" : "还没有成员转交。点一条成员回复可引用并点名交给另一人。"}</p> :
       "actor" in data ? <MemberRows m={m} data={data} jump={jump}/> :
       <>
-        <p>本页已核对 {data.rows.reduce((n,row)=>n+confirmed(row),0)} 次转交。每条意见进入一位成员的本机模型并取得完整回复计一次，均回到本话题。</p>
-        {data.rows.map(row=><Round row={row} jump={turn=>jump(room.id,turn)} people={room.people} key={row.turn}/>)}
+        <p>本页已核对 {data.rows.reduce((n,row)=>n+confirmed(row),0)} 次转交。每条意见进入一位成员的本机模型并取得完整回复计一次。请原作者查看只会填入草稿，发送并核对回复后才显示已回传。</p>
+        {data.rows.map(row=><Round row={row} jump={turn=>jump(room.id,turn)} room={room}
+          prepare={prepare} checking={checking} key={row.turn}/>)}
       </>}
     <div className="rh-controls">
       <button type="button" disabled={working} onClick={()=>{set(undefined);older(undefined);refresh(n=>n+1);}}>

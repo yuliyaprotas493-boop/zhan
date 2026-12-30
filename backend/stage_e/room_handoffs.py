@@ -122,7 +122,80 @@ def _round(db, room, row):
         respondents.append(dict(actor=job["actor"], name=job["name"], state=job["state"], at=job["at"],
                                 purpose=job["purpose"], assignment=result.get("assignment"), links=links,
                                 received=received))
-    return dict(turn=number, at=at, mode=mode, question=text[:80], clipped=len(text)>80, members=respondents)
+    return dict(id=key, turn=number, at=at, mode=mode, question=text[:80], clipped=len(text)>80, members=respondents)
+
+
+def _exchange(db, room, number):
+    row = db.execute("""SELECT id,turn,at,mode,text,quote FROM dialogue_turns
+        WHERE room=? AND turn=?""", (room, number)).fetchone()
+    check(row, _BROKEN)
+    return _round(db, room, row)
+
+
+def _returns(db, room, rows):
+    """Find a later explicit quotation back to the author, even across pages.
+    Both directions require their own complete prompt/answer evidence."""
+    edges = {}
+    for row in rows:
+        for target in row["members"]:
+            if target["received"] is not None:
+                for link in target["links"]:
+                    edges.setdefault((row["id"],target["actor"],link["actor"]), []).append(link)
+    if not edges:
+        return
+    # At most one candidate per direction. An ordinary follow-up to the same
+    # author, a group broadcast, or a reply with the same text is insufficient.
+    ids = sorted({key for key, _, _ in edges})
+    candidates = db.execute("""SELECT MAX(t.turn),json_extract(t.quote,'$.turn') AS origin,
+            json_extract(t.quote,'$.actor') AS sender,w.actor
+        FROM dialogue_turns t JOIN dialogue_work w ON w.turn=t.id
+        WHERE t.room=? AND t.turn>? AND t.mode='ask' AND t.quote IS NOT NULL
+          AND w.status='answered' AND json_extract(t.quote,'$.turn') IN (""" +
+        ",".join("?" for _ in ids) + ") GROUP BY origin,sender,w.actor",
+        (room, min(row["turn"] for row in rows), *ids))
+    for number, key, sender, author in candidates:
+        links = edges.get((key, sender, author))
+        if not links:
+            continue
+        back = _exchange(db, room, number)
+        if len(back["members"]) != 1:
+            continue
+        reply = back["members"][0]
+        if reply["actor"] != author or reply["received"] is None:
+            continue
+        for link in links:
+            link["returned"] = dict(turn=number, actor=author, received=reply["received"], at=reply["at"],
+                                    quote=dict(turn=key, actor=sender))
+
+
+def _draft(db, room, body, profiles):
+    """Read only the requested complete reply. No draft, job or budget write."""
+    spec = body["draft"]
+    check(isinstance(spec,dict) and set(spec)=={"turn","actor","source","author"})
+    number, sender, source, author = (spec[k] for k in ("turn","actor","source","author"))
+    revision = body["revision"]
+    check(all(type(v) is int and 0<v<2**53 for v in (source,number,revision)) and source<=number<=revision)
+    people, version = db.execute("SELECT people,revision FROM dialogue_rooms WHERE id=?", (room,)).fetchone()
+    roster = loads(people)
+    check(version == revision and not db.execute(
+        "SELECT 1 FROM dialogue_labels WHERE room=? AND archived=1", (room,)).fetchone(),
+        "话题已有变化，请刷新后核对。")
+    check(not db.execute("""SELECT 1 FROM dialogue_turns t JOIN dialogue_work w ON w.turn=t.id
+        WHERE t.room=? AND w.status IN ('running','queued')""", (room,)).fetchone(),
+        "请等本轮结束后再引用回复。")
+    check(sender!=author and all(isinstance(p,str) and p in roster and
+          profiles.get(p,{}).get("status") in ("active","candidate") for p in (sender,author)),
+          "请先核对原作者和回复人是否可用。")
+    row = _exchange(db, room, number)
+    target = next((p for p in row["members"] if p["actor"]==sender), None)
+    check(target and target["received"] is not None, _BROKEN)
+    link = next((l for l in target["links"] if l["turn"]==source and l["actor"]==author), None)
+    check(link, _BROKEN)
+    _returns(db, room, [row])
+    check("returned" not in link, "已核对到回传，请刷新回执。")
+    quote = quotation(db, room, dict(turn=row["id"], actor=sender))
+    return dict(version=1, actionAllowed=False, room=room, revision=version, draft=spec, quote=quote,
+                received=target["received"], at=target["at"])
 
 
 def _member_turn(db, key, actor):
@@ -179,22 +252,30 @@ def handle(service, body):
     if "actor" in body:
         check(set(body) <= {"actor","before"})
         return _member(service, body["actor"], before)
-    check(set(body) <= {"room","before"} and identifier(body.get("room")))
+    check((set(body) <= {"room","before"} or set(body)=={"room","revision","draft"})
+          and identifier(body.get("room")))
     room = body["room"]
-    with service.check()._db() as db:
+    book = service.check()
+    profiles = service.profiles() if "draft" in body else None
+    with book._db() as db:
         check(db.execute("""SELECT 1 FROM dialogue_rooms r WHERE r.id=? AND r.kind IN ('group','swarm')
             AND NOT EXISTS(SELECT 1 FROM dialogue_links l WHERE l.room=r.id)""",(room,)).fetchone(),
               "请打开本机群聊或蜂群话题。")
-        # Ordinary follow-ups to the original author and private notes are not
-        # member transfers. Explicit quotations to multiple others count per recipient.
-        rows = db.execute("""SELECT id,turn,at,mode,text,quote FROM dialogue_turns t
-            WHERE room=? AND turn<? AND (mode IN ('relay','brief') OR
-              (mode IN ('ask','named','each') AND quote IS NOT NULL AND json_extract(quote,'$.actor')!='me'
-               AND EXISTS (SELECT 1 FROM dialogue_work w WHERE w.turn=t.id
-                           AND w.actor!=json_extract(t.quote,'$.actor'))))
-            ORDER BY turn DESC LIMIT ?""", (room, before, _PAGE+1)).fetchall()
-        result = [_round(db, room, row) for row in rows[:_PAGE]]
-        service.check()
-    service.check()
-    return dict(version=1, actionAllowed=False, room=room, rows=result,
-                next=rows[_PAGE-1][1] if len(rows)>_PAGE else None)
+        if "draft" in body:
+            response = _draft(db, room, body, profiles)
+        else:
+            # Ordinary follow-ups to the original author and private notes are not
+            # member transfers. Explicit quotations to multiple others count per recipient.
+            rows = db.execute("""SELECT id,turn,at,mode,text,quote FROM dialogue_turns t
+                WHERE room=? AND turn<? AND (mode IN ('relay','brief') OR
+                  (mode IN ('ask','named','each') AND quote IS NOT NULL AND json_extract(quote,'$.actor')!='me'
+                   AND EXISTS (SELECT 1 FROM dialogue_work w WHERE w.turn=t.id
+                               AND w.actor!=json_extract(t.quote,'$.actor'))))
+                ORDER BY turn DESC LIMIT ?""", (room, before, _PAGE+1)).fetchall()
+            result = [_round(db, room, row) for row in rows[:_PAGE]]
+            _returns(db, room, result)
+            response = dict(version=1, actionAllowed=False, room=room, rows=result,
+                            next=rows[_PAGE-1][1] if len(rows)>_PAGE else None)
+    if service.check() is not book or getattr(service.host, "personal_space", False) is not True:
+        raise Refusal("DISCUSSION_GRANT_REVOKED")
+    return response

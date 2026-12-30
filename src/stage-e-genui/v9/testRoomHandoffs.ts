@@ -1,5 +1,6 @@
 import type {Quote,Topic,Turn} from "./conversationClient";
-import {confirmed,destination,draftFor,handoffName,handoffOrder,handoffTitle,readHandoffs,readMemberHandoffs,recipients,type Respondent} from "./roomHandoffs.ts";
+import {confirmed,destination,draftFor,handoffName,handoffOrder,handoffTitle,readHandoffs,readMemberHandoffs,recipients,
+  returnDraft,returnRequest,type Respondent} from "./roomHandoffs.ts";
 function check(ok:unknown,why:string) {
   if (!ok) throw Error(why);
 }
@@ -68,4 +69,31 @@ refused(()=>readMemberHandoffs(personal,"b",[{...room,kind:"direct"},swarm]));
 refused(()=>readMemberHandoffs(personal,"b",[room,{...swarm,goal:"工单"}]));
 refused(()=>readMemberHandoffs(personal,"b",[room,swarm],12));
 refused(()=>readMemberHandoffs({...personal,rows:[]},"b",[room],9));
+const transfer=readHandoffs({...consult,rows:[{...row,id:"second",mode:"brief",members:[first,second]}]},room).rows[0];
+const request=returnRequest(room,transfer,second,link,bots);
+check(request?.draft.author==="a" && request.draft.actor==="b" && request.draft.source===2,"只向原作者返回接手人的意见");
+const data={...request,version:1,actionAllowed:false,received:13,at:15,
+  quote:{turn:"second",actor:"b",name:"同名",text:"接手人的完整答复"}};
+const reply:Turn={...turns[0],id:"second",turn:2,replies:[{...turns[0].replies[0],actor:"b",at:15,text:data.quote.text}]};
+const prepared=returnDraft(data,room,transfer,second,link,[reply],bots,false);
+check(prepared.mode==="ask" && prepared.to==="a" && prepared.quote===data.quote && !!prepared.text,"带回原文，准备点名草稿");
+check(!("text" in returnDraft(data,room,transfer,second,link,[],bots,true)),"旧页单条复核，已有正文原样保留");
+for (const bad of [{actionAllowed:true},{room:"s"},{revision:3},{draft:{...request?.draft,author:"b"}},
+  {quote:{...data.quote,actor:"c"}},{quote:{...data.quote,turn:"other"}},{quote:{...data.quote,text:"换过"}},
+  {received:14},{at:16}])
+  refused(()=>returnDraft({...data,...bad},room,transfer,second,link,[reply],bots,false));
+for (const bad of [{archived:true},{kind:"direct" as const},{goal:"工单"},{people:["b","c"]},{revision:1}])
+  check(!returnRequest({...room,...bad},transfer,second,link,bots),"已归档、非本群或过期不返还");
+for (const who of ["a","b"])
+  check(!returnRequest(room,transfer,second,link,bots.map(b=>b.id===who?{...b,status:"paused"}:b)),"任一方停用不能点名");
+const returned={turn:3,actor:"a",received:17,at:18,quote:{turn:"second",actor:"b"}};
+const proof={...result,rows:[{...transfer,members:[first,{...second,links:[{...link,returned}]}]}]};
+const later={...room,revision:3};
+const verified=readHandoffs(proof,later).rows[0];
+check(confirmed(verified)===1 && !returnRequest(later,verified,verified.members[1],verified.members[1].links[0],bots),
+  "已核对回传不重复计入正向回执或再填草稿");
+for (const bad of [{turn:2},{turn:4},{actor:"b"},{at:16},{received:14},{quote:{turn:"original",actor:"b"}},
+  {quote:{turn:"second",actor:"a"}}])
+  refused(()=>readHandoffs({...result,rows:[{...transfer,members:[first,
+    {...second,links:[{...link,returned:{...returned,...bad}}]}]}]},later));
 console.log("成员转交、点名草稿与回执校验通过");
