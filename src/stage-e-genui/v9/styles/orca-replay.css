@@ -4,6 +4,10 @@
 .mv9-app .or-body p {font-size:13px;line-height:1.65;color:var(--text-secondary);margin:5px 0;}
 .mv9-app .or-body p[role=alert] {color:var(--text-primary);}
 .mv9-app .or-body button {min-height:43px;color:var(--org-link);font:inherit;font-size:14px;max-width:100%;text-align:start;}
+.mv9-app .or-body button:disabled {opacity:.55;}
+.mv9-app .or-select {display:grid;grid-template-columns:minmax(0,1fr);gap:9px;padding-block:4px 8px;font-size:14px;}
+.mv9-app .or-select input {display:block;width:100%;min-width:0;box-sizing:border-box;margin-top:5px;font-size:16px;}
+.mv9-app .or-select input[type=file] {font-size:14px;}
 .mv9-app .or-actions {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 14px;}
 .mv9-app .or-event {border-bottom:1px solid var(--border-hairline);}
 .mv9-app .or-event summary {display:flex;align-items:baseline;gap:12px;}

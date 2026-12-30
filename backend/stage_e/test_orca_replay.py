@@ -1,4 +1,5 @@
 """Original ChannelTasks + mobile enrollment, disposable owner partitions. No agent dispatch."""
+from base64 import b64encode
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 import json
@@ -93,6 +94,114 @@ class Replay(TestCase):
     def events(self,count):
         for n in range(count):
             self.store.add_attention_python("reply",_SECRET+str(n),task_id=self.step,body=_SECRET)
+
+    @staticmethod
+    def packet(raw):
+        return dict(name=replay.NAME,size=len(raw),snapshot=sha256(raw).hexdigest(),
+                    data=b64encode(raw).decode())
+
+    def select(self,packet):
+        idle=self.call()
+        self.assertFalse(idle["connected"])
+        page=self.call(dict(op="select",stamp=idle["stamp"],copy=packet))
+        self.assertNotEqual(page["stamp"],idle["stamp"])
+        self.assertEqual(page["mode"],"copy")
+        self.assertEqual(page["snapshot"],packet["snapshot"])
+        return page,dict(stamp=page["stamp"],copy=packet)
+
+    def test_owner_selected_replay_reconnect_and_restart_without_retaining_file(self):
+        old=self.export()
+        baseline=self.packet(self.file.read_bytes())
+        pinned=self.call()
+        self.assertNotIn("stamp",pinned)
+        self.call(dict(op="select",stamp="0"*64,copy=baseline),409)
+        self.call(self.mark(pinned,"baseline"))
+        self.wb.orca_replay_sha256=None
+        first,mount=self.select(baseline)
+        self.assertNotEqual(first["source"],pinned["source"])
+        self.assertIsNone(first["position"])
+        self.assertEqual(first["latest"],3)
+        saved=self.call(dict(mount,**self.mark(first,"baseline")))
+        self.events(23)
+        self.export(old)
+        added=self.packet(self.file.read_bytes())
+        self.wb.orca_replay_sha256=None
+        self.assertEqual(self.call(mount),saved)
+        self.call(dict(mount,copy=added),409)
+        pending,new=self.select(added)
+        self.assertEqual(pending["source"],saved["source"])
+        self.assertEqual(pending["position"],3)
+        self.assertEqual([e["seq"] for e in pending["items"]],list(range(4,24)))
+        self.assertEqual(self.call(new),pending)
+        self.call(mount,409)
+        command=dict(new,**self.mark(pending,"seen"))
+        self.assertEqual(self.call(command)["position"],23)
+        self.assertEqual(self.call(command)["position"],23)
+        receipt=self.host.dialogue._replay_receipt
+        self.assertNotIn(added["data"],str(receipt))
+        with self.host.deliberations._db(write=False) as db:
+            content=str(db.execute("SELECT body FROM orca_replay_bookmarks").fetchall())
+            self.assertNotIn(added["data"],content)
+            self.assertNotIn("attention_opened",content)
+        self.host.dialogue.close()
+        self.open()
+        self.call(command,409)
+        last,active=self.select(added)
+        self.assertEqual([e["seq"] for e in last["items"]],[24,25,26])
+        history=self.call(dict(active,op="history",snapshot=last["snapshot"],after=3))
+        self.assertTrue(history["history"])
+        self.assertEqual(self.call(active),last)
+        self.assertEqual(self.call(dict(active,**self.mark(last,"seen")))["state"],"current")
+        self.wb.orca_replay_sha256=added["snapshot"]
+        self.call(active,409)
+        self.assertEqual(self.call()["position"],3)
+
+    def test_replacement_release_and_expiry_invalidate_late_confirmations(self):
+        self.export()
+        packet=self.packet(self.file.read_bytes())
+        self.wb.orca_replay_sha256=None
+        one,old=self.select(packet)
+        late=self.mark(one,"baseline")
+        two,new=self.select(packet)
+        self.call(dict(old,**late),409)
+        self.call(dict(new,**late),409)
+        self.call(dict(old,op="select"),409)
+        self.call(dict(op="disconnect",stamp=one["stamp"]),409)
+        self.assertEqual(self.call(new),two)
+        with patch.object(replay,"now",side_effect=[two["expires"]-1,two["expires"]]):
+            self.call(dict(new,**self.mark(two,"baseline")),409)
+        self.assertEqual(self.call(new),two)
+        idle=self.call(dict(op="disconnect",stamp=two["stamp"]))
+        self.assertFalse(idle["connected"])
+        self.call(dict(new,**self.mark(two,"baseline")),409)
+        self.call(new,409)
+        three,latest=self.select(packet)
+        self.assertEqual(three["state"],"first")
+        self.assertEqual(self.call(dict(latest,**self.mark(three,"baseline")))["position"],3)
+        (self.home/"desk"/"DELIBERATIONS_REVOKED").touch()
+        self.call(latest,403)
+
+    def test_selected_copy_has_closed_bytes_fields_and_does_not_replace_on_failure(self):
+        self.export()
+        raw=self.file.read_bytes()
+        data=json.loads(raw)
+        packet=self.packet(raw)
+        self.wb.orca_replay_sha256=None
+        page,active=self.select(packet)
+        invalid=[dict(packet,size=True),dict(packet,snapshot="0"*64),dict(packet,name="other.json"),
+                 dict(packet,data="!"+packet["data"][1:]),dict(packet,path=_SECRET),dict(packet,size=replay.LIMIT+1),
+                 self.packet(b'{"stream":"x",'+raw[1:]),self.packet(b"[2]"),self.packet(b"{}")]
+        for bad in (dict(data,body=_SECRET),dict(data,expires=1),dict(data,expires=8640000000000001),
+                    dict(data,latest=True),dict(data,items=[dict(data["items"][0],title=_SECRET),*data["items"][1:]])):
+            invalid.append(self.packet(json.dumps(bad).encode()))
+        for bad in invalid:
+            failure=self.call(dict(active,op="select",copy=bad),409)
+            self.assertNotIn(_SECRET,str(failure))
+            self.assertEqual(self.call(active),page)
+        self.call(dict(active,op="select",**{"through":3}),409)
+        self.call(dict(active,op="select",stamp="0"*64),409)
+        self.call(dict(active,op="baseline"),409)
+        self.assertEqual(self.call(active),page)
 
     def test_first_seen_and_confirmed_reconnect_private_projection(self):
         self.assertFalse(self.call()["connected"])

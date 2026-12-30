@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { MuseV9Model } from "./shellModel";
-import { describe, readReplay, replayAction, states, type Copy, type Replay } from "./orcaReplay.ts";
+import { describe, prepareReplay, readReplay, replayAction, replayFile, ReplayFileError, states,
+  type Copy, type Replay, type ReplayFile } from "./orcaReplay.ts";
 import "./styles/orca-replay.css";
 
 type Request=(body?:unknown)=>Promise<unknown>;
@@ -20,51 +21,138 @@ function Position({page:r}:{page:Replay}) {
 }
 
 function Offline({request}:{request:Request}) {
-  const read=useRef(request), generation=useRef(0), lock=useRef(false);
+  const read=useRef(request), pending=useRef<AbortController|null>(null);
+  const current=useRef<{copy:ReplayFile;stamp:string}|null>(null);
+  const refresh=useRef<()=>void>(()=>{});
   read.current=request;
   const [copy,set]=useState<Copy>();
   const [error,warn]=useState("");
   const [busy,wait]=useState(false);
+  const [offline,pause]=useState(!navigator.onLine);
+  const [file,pick]=useState<File>();
+  const [pin,enter]=useState("");
+  const [choosing,choose]=useState(false);
+  const [expires,until]=useState<number>();
   const head=useRef<HTMLDivElement>(null);
-  async function load(op?:Action,through?:number) {
-    if (lock.current) return;
-    lock.current=true;
-    const ticket=++generation.current;
+  function resetForm() {pick(undefined);enter("");choose(false);}
+  function forget() {
+    current.current=null;
+    until(undefined);set(undefined);resetForm();
+  }
+  function cancel() {
+    pending.current?.abort();
+    pending.current=null;
+    wait(false);
+  }
+  async function load(op?:Action|"select"|"disconnect",through?:number) {
+    if (pending.current || !navigator.onLine) return;
+    const job=new AbortController();
+    pending.current=job;
     wait(true);warn("");
     try {
       const prior=copy?.connected?copy:undefined;
-      const body=op && prior?replayAction(prior,op,through):undefined;
-      const page=readReplay(await read.current(body ?? {}),body,prior?.source);
-      if (ticket!==generation.current) return;
+      const mounted=current.current;
+      let page:Copy;
+      if (op==="select") {
+        if (!file || !copy?.stamp) throw Error();
+        const verified=await prepareReplay(file,pin,job.signal);
+        if (job.signal.aborted) return;
+        page=readReplay(await read.current({op,stamp:copy.stamp,copy:verified}),undefined,undefined,verified);
+        if (job.signal.aborted) return;
+        if (!page.connected || !page.stamp || page.stamp===copy.stamp) throw Error();
+        current.current={copy:verified,stamp:page.stamp};
+        resetForm();
+      } else if (op==="disconnect") {
+        if (!mounted) throw Error();
+        page=readReplay(await read.current({op,stamp:mounted.stamp}));
+        if (job.signal.aborted) return;
+        if (page.connected || !page.stamp || page.stamp===mounted.stamp) throw Error();
+        forget();
+      } else {
+        const action=op && prior?replayAction(prior,op,through):undefined;
+        const body=mounted?{...mounted,...action}:action ?? {};
+        const expected=mounted?{stamp:mounted.stamp,snapshot:mounted.copy.snapshot}:undefined;
+        page=readReplay(await read.current(body),action,prior?.source,expected);
+        if (job.signal.aborted) return;
+      }
       set(page);
+      until(page.connected?page.expires:undefined);
       if (op) requestAnimationFrame(()=>head.current?.scrollIntoView({block:"nearest"}));
-    } catch {
-      if (ticket!==generation.current) return;
-      set(undefined);
-      warn(op && op!=="history"?"没有核对到保存结果。请刷新，以上次实际保存的位置为准。":
-        "暂时无法核对事件副本。请检查来源、指定摘要和授权期限。");
+    } catch (e) {
+      if (job.signal.aborted) return;
+      if (e instanceof ReplayFileError) {warn(e.message);return;}
+      forget();
+      warn(op==="seen" || op==="start" || op==="baseline" ?
+        "没有核对到保存结果。请刷新并重新核对副本，以上次实际保存的位置为准。" :
+        "暂时无法核对事件副本。请刷新后检查来源、指定摘要和授权期限。");
     } finally {
-      if (ticket===generation.current) {lock.current=false;wait(false);}
+      if (!job.signal.aborted) {pending.current=null;wait(false);}
     }
   }
+  function expired() {
+    if (!expires || Date.now()<expires) return false;
+    cancel();forget();warn("副本授权期限已过，请从原宿主重新核对。");
+    return true;
+  }
   useEffect(()=>{
-    void load();
-    return ()=>{generation.current++;lock.current=false;};
+    if (!expires) return;
+    let timer:number;
+    function tick() {
+      if (!expired()) timer=window.setTimeout(tick,Math.min(expires!-Date.now(),2_000_000_000));
+    }
+    tick();
+    return ()=>clearTimeout(timer);
+  },[expires]);
+  refresh.current=()=>{if (!expired() && !document.hidden && (!choosing || !copy)) void load();};
+  useEffect(()=>{
+    // Only re-read after a network interruption. Never retry a confirmation.
+    let live=true;
+    function lost() {cancel();resetForm();set(undefined);pause(true);warn("");}
+    function resumed() {pause(false);refresh.current();}
+    function visible() {if (live && !document.hidden && navigator.onLine) refresh.current();}
+    window.addEventListener("offline",lost);
+    window.addEventListener("online",resumed);
+    document.addEventListener("visibilitychange",visible);
+    void Promise.resolve().then(visible);
+    return ()=>{
+      live=false;
+      pending.current?.abort();pending.current=null;current.current=null;
+      window.removeEventListener("offline",lost);
+      window.removeEventListener("online",resumed);
+      document.removeEventListener("visibilitychange",visible);
+    };
   },[]);
-  const r=copy?.connected?copy:null;
+  const r=copy?.connected && !choosing?copy:null;
   const begin=r && !r.history && (r.state==="first" || r.state==="gap");
   return <div className="or-body">
     <div ref={head}>
       <p>只读本人选定的离线副本。不会连接旧主机，也不会在后台发送通知。</p>
+      {offline && <p role="status">已断网。恢复连接后只核对上次选定的副本，不会自动确认已读。</p>}
       {error && <p role="alert">{error}</p>}
       {busy && <p role="status">正在核对…</p>}
-      {copy?.connected===false && <p>尚未选择事件副本。请先在本机启动时指定旧版来源和导出摘要。</p>}
+      {copy?.connected===false && <p>尚未选择事件副本。{!copy.stamp && "请先在本机启动时指定旧版来源和导出摘要。"}</p>}
+      {copy?.stamp && (!copy.connected || choosing) && <div className="or-select">
+        <p>请选择从原目标导出的 {replayFile}（最多 256 KiB）。核对摘要只能确认文件一致，无法确认之后的变更或撤权。</p>
+        <label>选择事件副本文件<input type="file" disabled={busy} accept=".json,application/json"
+          onChange={e=>{pick(e.target.files?.[0]);enter("");warn("");}}/></label>
+        <label>导出时保存的 SHA-256<input className="org-field" disabled={busy} autoComplete="off" spellCheck={false}
+          value={pin} onChange={e=>{enter(e.target.value);warn("");}}/></label>
+        <div className="or-actions">
+          <button type="button" disabled={busy || !file || !pin.trim()} onClick={()=>void load("select")}>核对并查看</button>
+          {choosing && <button type="button" disabled={busy} onClick={()=>{resetForm();warn("");}}>取消更换</button>}
+        </div>
+      </div>}
       {r && <>
         {r.switched && <p>当前来源或目标与上次不同，阅读位置分别保留。</p>}
-        <p>来源标记 {r.source}　导出于 {date(r.at)}。</p>
+        <p>{r.mode==="copy"?"本次选择的事件副本":"启动时绑定的事件副本"} · 来源标记 {r.source}。</p>
+        <p>导出于 {date(r.at)}，有效至 {date(r.expires)}。</p>
         <p>目标{states[r.goalState]}，版本 {r.revision}，共 {r.steps.length} 步，待审批或答复 {r.open} 项。</p>
         <p>{r.latest>r.floor?"保留第 "+(r.floor+1)+" 至 "+r.latest+" 条。":"这份副本没有保留事件。"}</p>
         <Position page={r}/>
+        {r.mode==="copy" && <div className="or-actions">
+          <button type="button" disabled={busy} onClick={()=>choose(true)}>选择新版副本</button>
+          <button type="button" disabled={busy} onClick={()=>void load("disconnect")}>断开此副本</button>
+        </div>}
       </>}
     </div>
     {r && <>
@@ -92,7 +180,8 @@ function Offline({request}:{request:Request}) {
         </>}
       </div>
     </>}
-    {!r?.history && <button type="button" disabled={busy} onClick={()=>void load()}>刷新事件副本</button>}
+    {!offline && !choosing && !r?.history &&
+      <button type="button" disabled={busy} onClick={()=>void load()}>刷新事件副本</button>}
   </div>;
 }
 

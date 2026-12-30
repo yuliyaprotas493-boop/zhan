@@ -1,10 +1,13 @@
 """Offline, owner-pinned Orca mobile events. A read never moves the bookmark."""
+from base64 import b64decode, b64encode
+from hashlib import sha256
 from json import loads
 import re
+from secrets import token_hex
 
 from batch2_protocol import Refusal, digest
 from .dialogue_store import check, encode, now
-from .legacy_source import read_snapshot, source_directory
+from .legacy_source import _document, read_snapshot, source_directory
 
 NAME = "orca-replay.json"
 LIMIT = 256*1024
@@ -31,7 +34,8 @@ def validate(data, at):
           "items","goal","steps","state","revision","open"} and data["schema"]=="orca-replay/v1", _INVALID)
     check(_hash(data["stream"]) and _hash(data["goal"]) and
           all(_count(data[k]) for k in ("at","expires","latest","floor","revision","open")) and
-          0 < data["at"] <= at < data["expires"] and data["state"] in _STATES and data["revision"]>0, _INVALID)
+          0 < data["at"] <= at < data["expires"] <= 8640000000000000
+          and data["state"] in _STATES and data["revision"]>0, _INVALID)
     steps,items=data["steps"],data["items"]
     check(isinstance(steps,list) and len(steps)<=1000 and all(_hash(s) for s in steps)
           and len(set(steps+[data["goal"]]))==len(steps)+1 and isinstance(items,list)
@@ -104,7 +108,7 @@ def _save(db,scope,data,through,operation,request):
         ON CONFLICT(scope) DO UPDATE SET n=excluded.n,body=excluded.body""",(scope,encode(position)))
 
 
-def _page(data,scope,pin,saved,switched,after=None):
+def _page(data,scope,pin,saved,switched,after=None,*,stamp=None):
     state=_status(data,saved)
     floor,latest=data["floor"],data["latest"]
     cursor=saved["cursor"] if saved else None
@@ -121,17 +125,17 @@ def _page(data,scope,pin,saved,switched,after=None):
                     ("at","expires","goal","revision","open","steps","floor","latest")},goalState=data["state"])
     # Bind confirmations to the precise page seen and the same owner/goal.
     if not history and state in ("first","pending","gap"):
-        result["proof"]=digest(["confirm-page",scope,pin,saved,after,through])
+        result["proof"]=digest(["confirm-page",scope,pin,saved,after,through,stamp])
     return result
 
 
-def _project(db,data,scope,pin,body):
+def _project(db,data,scope,pin,body,*,stamp=None):
     saved,switched=_position(db,scope)
     op=body.get("op")
     if op=="history":
         check(set(body)=={"op","snapshot","after"} and body["snapshot"]==pin and _count(body["after"]),_STALE)
         return _page(data,scope,pin,saved,switched,body["after"])
-    page=_page(data,scope,pin,saved,switched)
+    page=_page(data,scope,pin,saved,switched,stamp=stamp)
     if not body:
         return page
     check(set(body)=={"op","snapshot","proof","through"} and body["snapshot"]==pin and
@@ -147,7 +151,66 @@ def _project(db,data,scope,pin,body):
         check(page["state"] in ("first","gap"),_STALE)
         check(through==(data["floor"] if op=="start" else data["latest"]),_STALE)
     _save(db,scope,data,through,op,request)
-    return _page(data,scope,pin,*_position(db,scope))
+    return _page(data,scope,pin,*_position(db,scope),stamp=stamp)
+
+
+def _decode(copy):
+    """A selected file is sent with each request, never mounted or cached."""
+    try:
+        check(type(copy) is dict and set(copy)=={"name","size","snapshot","data"}
+              and copy["name"]==NAME, _INVALID)
+        pin,size,encoded=copy["snapshot"],copy["size"],copy["data"]
+        check(_hash(pin) and _count(size) and 0<size<=LIMIT and type(encoded) is str
+              and len(encoded)==4*((size+2)//3), _INVALID)
+        raw=b64decode(encoded,validate=True)
+        check(len(raw)==size and b64encode(raw).decode()==encoded and sha256(raw).hexdigest()==pin, _INVALID)
+        data=_document(raw)
+        validate(data,now())
+        return data,pin
+    except (KeyError,ValueError,TypeError,RecursionError,OverflowError):
+        check(False,_INVALID)
+
+
+def _viewer(service):
+    from .snapshot_selection import _owner
+    host,wb,book,binding=_owner(service)
+    check(getattr(wb,"orca_replay_sha256",None) is None,_STALE)
+    return digest(["mobile-viewer",id(host),id(wb),id(book),binding,wb.session])
+
+
+def _selected(service,book,body,result):
+    """Under service.lock, invalidate late actions even on reselecting identical bytes."""
+    viewer=_viewer(service)
+    receipt=getattr(service,"_replay_receipt",None)
+    if not receipt or receipt[0]!=viewer:
+        service._replay_receipt=receipt=(viewer,token_hex(32),None)
+    _,stamp,current=receipt
+    if not body:
+        return dict(result,stamp=stamp)
+    check(body.get("stamp")==stamp,_STALE)
+    op=body.get("op")
+    if op=="disconnect":
+        check(set(body)=={"op","stamp"} and current is not None,_STALE)
+        stamp=token_hex(32)
+        service._replay_receipt=(viewer,stamp,None)
+        return dict(result,stamp=stamp)
+    request={k:v for k,v in body.items() if k not in ("copy","stamp")}
+    data,pin=_decode(body.get("copy"))
+    if op=="select":
+        check(request=={"op":"select"},_STALE)
+        request={}
+        stamp=token_hex(32)
+    else:
+        check(current==pin,_STALE)
+    # The delivery medium can change. Persist the bookmark for this owner
+    # and original enrolled goal, independently of launcher-bound directories.
+    scope=digest(["mobile-copy-v1",book.binding,data["stream"],data["goal"]])
+    with book._db(write=op in ("start","baseline","seen")) as db:
+        page=_project(db,data,scope,pin,request,stamp=stamp)
+        check(viewer==_viewer(service) and now()<data["expires"],_STALE)
+    if op=="select":
+        service._replay_receipt=(viewer,stamp,pin)
+    return dict(result,connected=True,mode="copy",stamp=stamp,**page)
 
 
 def handle(service,body):
@@ -161,9 +224,9 @@ def handle(service,body):
         wb=host.workbench
         root=getattr(wb,"legacy_source",None)
         pin=getattr(wb,"orca_replay_sha256",None)
-        if root is None or pin is None:
-            check(not body,_STALE)
-            return result
+        if pin is None:
+            return _selected(service,book,body,result)
+        check(root is not None,_INVALID)
         data,scope=_read(root,pin,book)
         write=body.get("op") in ("start","baseline","seen")
         with book._db(write=write) as db:

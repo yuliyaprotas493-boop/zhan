@@ -25,6 +25,8 @@ CASES = {
     "routinesindex": "任务页例程汇总、设置及重启恢复",
     "shortcuts": "从工作台搜索直接进入目标、原地选择数据、断开及重启",
     "snapshots": "本人选择真实文件、两类读数、处置留存、拒绝危险输入与断开释放",
+    "replaycopy": "断线后换选同源事件，拒绝迟到确认，跨页、断档和重启续读",
+    "hookguide": "从未开启到七路本机插件协议拒绝、归档和接入指引",
     "approvals": "本机插件权限收件、飞书离线提醒、拒绝一次与重启归档",
     "shelves": "四个话题长稿与浏览器真实存储配额不足恢复",
     "orcacopy": "旧版隔离目标手选、摘要不符拒绝、核对及释放，重启不保留",
@@ -183,7 +185,7 @@ class Controls:
                                  "channel-desk/decide"))
         if case=="watchloop":
             self.allowed.update(("dialogue/device","dialogue/sources","dialogue/audit","dialogue/snapshots"))
-        if case=="approvals":
+        if case in ("approvals","hookguide"):
             self.allowed.add("dialogue/approvals")
         if case=="intake":
             self.allowed.add("dialogue/board")
@@ -195,7 +197,7 @@ class Controls:
             self.allowed.update(("dialogue/documents","dialogue/handoffs"))
         if case=="seatdocs":
             self.allowed.update(("dialogue/documents","dialogue/audit"))
-        if case=="replay":
+        if case in ("replay","replaycopy"):
             self.allowed.add("dialogue/replay")
         if case in ("evidence","orcacopy"):
             self.allowed.add("dialogue/evidence")
@@ -338,7 +340,8 @@ def run_case(browser, args, home, env, row, case, *, native=False):
         raw=(args.replay_fixture/name/"orca-replay.json").read_bytes()
         (source/"orca-replay.json").write_bytes(raw)
         replay=sha256(raw).hexdigest()
-    with launch(args.app, home, env, args.engine, row, source, args.orca_evidence_sha256, replay, approvals=args.case=="approvals") as url:
+    with launch(args.app, home, env, args.engine, row, source, args.orca_evidence_sha256, replay, approvals=args.case=="approvals" or
+                args.case=="hookguide" and row["phase"]=="restart") as url:
         ctx = browser.contexts[0] if native else browser.new_context(service_workers="block", locale="zh-CN", timezone_id="Asia/Shanghai",
                                   viewport=dict(width=width, height=844 if width >= 390 else 680),
                                   is_mobile=width < 880, has_touch=width < 880)
@@ -376,6 +379,8 @@ def exercise(args, result):
     from zhan_organization_cases_stream import freeze, stream
     from zhan_organization_cases_approval import approvals
     from zhan_organization_cases_sources import snapshots, shortcuts, inspectmail, patrolmail, routinesindex
+    from zhan_organization_cases_replay import replaycopy
+    from zhan_organization_cases_hookguide import hookguide
     from zhan_organization_cases_funding import fundingcheck
     from zhan_organization_cases_watch import watchloop
     from zhan_organization_cases_lease import leaseorder
@@ -387,7 +392,7 @@ def exercise(args, result):
         inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, samewords, grantgap)
     from zhan_organization_cases_links import carry, pair, web, intake
 
-    case = {f.__name__: f for f in (fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
+    case = {f.__name__: f for f in (replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
                                   branches, pending, board, receipts, feedback, journey, departments, quoting, teamwork, todos)}[args.case]
     args.app = args.app.resolve(strict=True)
     assert args.app.name == "start.py" and args.app.is_file()
