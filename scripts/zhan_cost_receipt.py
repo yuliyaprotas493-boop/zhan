@@ -1,18 +1,21 @@
 """绽 · OpenAI 和 Anthropic 组织成本核对。不能证明付款、发票或个人归属。
 
+在安装包根目录 zhan-project 运行。将示例路径换成安装包外的私有绝对路径。
+输出目录由工具新建，其上一级须已存在。源码版将 tools/ 换成 scripts/。
+
 离线导入（按返回顺序选择全部原始 JSON 页）。默认 OpenAI，仅按项目分组。
-  python3 -IB zhan_cost_receipt.py --organization --start 2026-12-01 --end 2026-12-03 --input page1.json page2.json --output new-folder
+  python3 -IB tools/zhan_cost_receipt.py --organization --start 2026-12-01 --end 2026-12-03 --input /个人目录/第1页.json /个人目录/第2页.json --output /个人目录/本次项目成本
 
 Anthropic 仅接受已导出的 /v1/organizations/cost_report 日报，未分组或仅按
 workspace_id 分组。金额从美分精确换算为美元。请勿混用 analytics/cost。
-  python3 -IB zhan_cost_receipt.py --provider anthropic --organization --start 2026-12-01 --end 2026-12-03 --input page1.json page2.json --output new-folder
+  python3 -IB tools/zhan_cost_receipt.py --provider anthropic --organization --start 2026-12-01 --end 2026-12-03 --input /个人目录/日报.json --output /个人目录/本次工作区成本
 该报表不含 Priority Tier 费用，最近一天可能不完整。空工作区可表示默认工作区
 或未分组汇总，保持未分配。请始终使用同一组织标识（UUID 或 org_ 开头）。
 
 --organization 后不写值可在终端隐藏输入组织 ID。仅测试时建议直接给出样例标识。
 在本机找 CSV 行号，无需联网或密钥。按提示输入组织和项目或工作区 ID。
-  python3 -IB zhan_cost_receipt.py --locate-project new-folder/receipt.json
-  python3 -IB zhan_cost_receipt.py --locate-workspace new-folder/receipt.json
+  python3 -IB tools/zhan_cost_receipt.py --locate-project /个人目录/本次项目成本/receipt.json
+  python3 -IB tools/zhan_cost_receipt.py --locate-workspace /个人目录/本次工作区成本/receipt.json
 
 仅 OpenAI 且本人获准使用组织管理密钥时，可将 --input 及其文件换为 --read-once。
 密钥只通过私有终端的隐藏提示输入。只读官方成本接口，逐页一次，失败不重试。
@@ -100,7 +103,7 @@ def options(argv):
     parser.add_argument("--start",action=Once,help="开始日 YYYY-MM-DD")
     parser.add_argument("--end",action=Once,help="结束日 YYYY-MM-DD，最多 366 个完整 UTC 日")
     parser.add_argument("--organization",nargs="?",const="",action=Once,help="本人指定组织，省略值则隐藏输入")
-    parser.add_argument("--output",action=Once,type=Path,help="不存在的新目录，上级目录须已存在")
+    parser.add_argument("--output",action=Once,type=Path,help="安装包外的全新目录，上一级须已存在")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--input",action="extend",nargs="+",type=Path,help="只读本机原始 JSON 页，无需密钥")
     mode.add_argument("--read-once",action="count",default=0,help="向 OpenAI 只查询一次所选组织的项目成本，自动读完分页")
@@ -127,6 +130,9 @@ def options(argv):
     require(args.output.name not in ("",".","..") and not os.path.lexists(args.output)
             and args.output.parent.resolve(strict=True)==args.output.parent,
             "请选择没有链接或上级跳转的全新输出目录。")
+    tools = Path(__file__).resolve().parent
+    require(tools.name!="tools" or not args.output.is_relative_to(tools.parent),
+            "请将 --output 指向安装包外的全新目录。")
     args.organization = _organization(args.organization,args.source)
     return args
 

@@ -1,5 +1,5 @@
 """Offline contract tests. All provider responses and the connector are simulated."""
-from contextlib import redirect_stderr, redirect_stdout
+from contextlib import chdir, redirect_stderr, redirect_stdout
 from io import BytesIO, StringIO
 import urllib.request
 import json
@@ -309,6 +309,20 @@ class OfflineQuota(TestCase):
             self.run_cli(args,2)
             self.assertEqual(self.file.read_text(),"original")
             reader.assert_not_called()
+
+    def test_installed_exports_stay_outside_the_kit_before_prompt_or_import(self):
+        kit = self.root/"zhan-project"
+        tools = kit/"tools"
+        tools.mkdir(parents=True)
+        args = self.team_args()
+        self.team_source.write_text(json.dumps(self.team_body()))
+        with patch.object(export,"__file__",str(tools/"zhan_quota_snapshot.py")),chdir(kit):
+            for command in (self.manual_args()[:-1]+["fresh/quota-live.json"],
+                            args[:-1]+[str(tools/"fresh"/"qoder-team.json")]):
+                self.assertIn("安装包外",self.run_cli(command,2))
+            self.assertEqual(list(kit.rglob("*")),[tools])
+            self.run_cli(args,0)
+            self.assertTrue(self.team_file.is_file())
 
     def test_missing_connector_and_external_program_are_explicit(self):
         doc,out = self.snapshot(["glm","antigravity"],1)

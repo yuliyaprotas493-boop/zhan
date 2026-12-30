@@ -1,5 +1,5 @@
 """Synthetic OpenAI Costs and Anthropic cost_report pages. No live API."""
-from contextlib import redirect_stderr, redirect_stdout
+from contextlib import chdir, redirect_stderr, redirect_stdout
 import csv
 from datetime import date, timedelta
 from hashlib import sha256
@@ -185,6 +185,18 @@ class CostReceipt(TestCase):
         self.assertFalse(self.target.exists())
         self.prompt.assert_not_called()
         self.net.assert_not_called()
+
+    def test_installed_output_stays_outside_the_kit_before_prompt_or_query(self):
+        kit = self.root/"zhan-project"
+        tools = kit/"tools"
+        tools.mkdir(parents=True)
+        with patch.object(costs,"__file__",str(tools/"zhan_cost_receipt.py")),chdir(kit):
+            for path in ("new-folder",str(tools/"new-folder")):
+                command = ["--organization",*self.base[2:-1],path,"--read-once"]
+                self.assertIn("安装包外",self.run_tool(command))
+            self.assertEqual(list(kit.rglob("*")),[tools])
+            self.offline(self.first,self.last,expected=0)
+            self.contents()
 
     def test_invalid_org_dates_or_occupied_output_rejected_before_prompt(self):
         for index,bad in ((1,"PRIVATE"),(1,"org-PRIVATE\nHeader:other"),(3,"2026-02-29"),(3,"20261217"),

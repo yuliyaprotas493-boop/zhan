@@ -1,11 +1,14 @@
 """绽 · 一次读取本人套餐额度或离线核对组织成员用量。默认离线，不登录、不换令牌、不自动重试。
 
+在安装包根目录 zhan-project 运行。将示例路径换成安装包外的私有绝对路径。
+输出文件放入全新目录，目录由工具创建，其上一级须已存在。源码版将 tools/ 换成 scripts/。
+
 使用已登记的 Muse 连接器，可同时选择多家。MiniMax、GLM 各选一个地区，
 Qoder 国内与国际各自独立。缺少连接器不会改用其他授权。
 也可在 Linux 私有终端明确指定 --prompt-key，隐藏输入所选平台本区套餐 API 密钥。
 只向提示中列出的官方主机读取一次。不要提供浏览器会话、Cookie 或登录令牌。
 
-  python3 -IB zhan_quota_snapshot.py --read-once --prompt-key --provider minimax --output fresh/quota-live.json
+  python3 -IB tools/zhan_quota_snapshot.py --read-once --prompt-key --provider minimax --output /个人目录/本次额度/quota-live.json
 
 手工模式限一个来源。MiniMax 国内 minimax、国际 minimax-io，GLM 国际 glm、
 国内 glm-cn，另有 opencode-go 和 kimi（Kimi Code）。只把生成的 quota-live.json
@@ -15,7 +18,7 @@ Qoder 国内与国际各自独立。缺少连接器不会改用其他授权。
 只接受 Get member quota 原始响应，不读取登录态。请只导入生成的 qoder-team.json。
 原件没有采集时间，只供核对账期和用量，无法证明当前余额。
 
-  python3 -IB zhan_quota_snapshot.py --input-qoder-team private.json --output fresh/qoder-team.json
+  python3 -IB tools/zhan_quota_snapshot.py --input-qoder-team /个人目录/成员原件.json --output /个人目录/本次成员额度/qoder-team.json
 """
 import argparse
 from contextlib import redirect_stderr, redirect_stdout
@@ -549,7 +552,7 @@ def main(argv=None):
     parser.add_argument("--read-once",action="count",default=0,help="明确请求本次读取，任何失败都不自动重试")
     parser.add_argument("--provider",action="append",choices=[*_ACCESS,"zcode","antigravity"],help="可重复指定不同来源。ZCode 和 Antigravity 不发起请求")
     parser.add_argument("--input-qoder-team",action="append",metavar="FILE",help="仅离线转换单个组织成员额度 JSON，不能与查询选项合用")
-    parser.add_argument("--output",action="append",help="新目录中的 quota-live.json 或组织成员文件 qoder-team.json，上级须已存在")
+    parser.add_argument("--output",action="append",help="安装包外全新目录中的 quota-live.json 或 qoder-team.json，上一级须已存在")
     parser.add_argument("--json",action="store_true",help="仅向本机进程输出单个来源的脱敏 JSON，不建文件")
     args = sys.argv[1:] if argv is None else argv
     if not args:
@@ -575,6 +578,10 @@ def main(argv=None):
         if (path.name!=filename or path.parent.parent.resolve(strict=True)!=path.parent.parent
                 or os.path.lexists(path.parent)):
             raise ValueError
+        tools = Path(__file__).resolve().parent
+        if tools.name=="tools" and path.is_relative_to(tools.parent):
+            print("未读取。请将 --output 指向安装包外全新目录中的文件。",file=sys.stderr)
+            return 2
         if opt.input_qoder_team:
             try:
                 doc = _team_snapshot(opt.input_qoder_team[0])
@@ -592,7 +599,7 @@ def main(argv=None):
         print("未读取。请在私有终端隐藏输入本区套餐 API 密钥，不接受管道或登录会话。",file=sys.stderr)
         return 2
     except (OSError,ValueError,RuntimeError):
-        print("未读取。请指定 --read-once、--provider 和 --output 新目录/quota-live.json，或单独使用 --input-qoder-team 原件.json --output 新目录/qoder-team.json。详见 --help。",file=sys.stderr)
+        print("未读取。请指定 --read-once、--provider 和 --output，或单独使用 --input-qoder-team 和 --output。输出文件须放在安装包外的全新目录中。详见 --help。",file=sys.stderr)
         return 2
     try:
         with os.fdopen(fd,"w",encoding="utf-8") as out:
