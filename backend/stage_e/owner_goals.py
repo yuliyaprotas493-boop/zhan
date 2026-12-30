@@ -160,7 +160,7 @@ def _proof(folder, record, receipt):
     check(orca_evidence._digest(pin),_FAILURE)
     raw=read_snapshot(folder/"export",orca_evidence.NAME,limit=65536,sha256=pin)
     # An expired export remains a historical record, never a renewed grant.
-    check(raw["at"]<=now() and raw["expires"]<=int(record["contract"]["expiresAt"]*1000)+1,_FAILURE)
+    check(isinstance(raw,dict) and raw["at"]<=now() and raw["expires"]<=int(record["contract"]["expiresAt"]*1000)+1,_FAILURE)
     view=orca_evidence.project(raw,raw["at"])
     step,=view["steps"]
     plan=record["contract"]["steps"][0]

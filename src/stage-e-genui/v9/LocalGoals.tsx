@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { MuseV9Model } from "./shellModel";
 import { assignments, suggestKind, summary, validated, type GoalPage, type LocalOrder, type PrivateMethod, type Kind } from "./localGoals";
+import { ConversationError } from "./conversationClient";
 import "./styles/local-goals.css";
 
 function describe(e:unknown){
@@ -41,6 +42,17 @@ export function Commission({m,ready,setBusy,lock,composing}:Composer){
         receipt=await validated(await reader.current({op:"start",requestId,text,kind,revision:page.revision,maxCalls:4,
           ...(guide&&guide.kind===kind?{method:{source:guide.source,seal:guide.seal}}:{})}),requestId);
       }catch(e){
+        if(e instanceof ConversationError && e.conflict){
+          // A refusal plus an unchanged admission revision rules out a
+          // committed start. Preserve the draft and allow explicit editing.
+          try{
+            const latest=await validated(await reader.current());
+            if(latest.revision===page.revision&&!latest.rows.some(r=>r.id===requestId)){
+              if(active.current){setPage(latest);fail(describe(e));m.setOrderMethod(undefined)}
+              return;
+            }
+          }catch{/* No affirmative answer, so look up this request below. */}
+        }
         // Never turn a lost POST response into a new run. Look up exactly that intent.
         try{receipt=await validated(await reader.current({op:"read",requestId}),requestId)}
         catch{
@@ -152,7 +164,7 @@ function OrderBody({item,busy,decide,m,actor}:{item:LocalOrder;busy:boolean;deci
       <h4>{guide.withdrawn?"已撤回的个人写法":"这次可以沿用的写法"}</h4>
       <p>{guide.text}</p>
       <p className="lg-muted">从本次签收的原稿提取，只供原成员处理同类任务。尚未经过经验独审，不会自动写入组织记忆。</p>
-      {!!guide.selected&&<p>你已选用 {guide.selected} 次，其中 {guide.accepted} 件已签收。</p>}
+      {!!guide.selected&&<p>按本机登记，你已选用 {guide.selected} 次，其中 {guide.accepted} 件已签收。</p>}
       {!guide.withdrawn&&<div className="lg-actions">
         {m.org.usage?.alternate&&<button className="org-link" type="button" disabled={busy} onClick={()=>reuse(guide)}>用这个写法再办一件</button>}
         <button className="org-link" disabled={busy} type="button" onClick={()=>decide("withdraw")}>撤回这条写法</button>

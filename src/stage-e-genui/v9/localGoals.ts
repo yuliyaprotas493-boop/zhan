@@ -35,6 +35,7 @@ export function summary(row:LocalOrder){
     return "正在核对模型与授权";
   }
   if(row.state==="ready"&&row.proof?.expired)return "已过签收期限";
+  if(row.state==="accepted"&&!row.proof?.ownerVerified)return "登记为已签收";
   return {ready:"待你签收",blocked:"未能交付",checking:"签收结果待核对",stopped:"已停止",interrupted:"办理中断",accepted:"已签收"}[row.state];
 }
 const id=(v:unknown)=>typeof v==="string"&&/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(v);

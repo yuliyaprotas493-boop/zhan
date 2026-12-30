@@ -55,7 +55,7 @@ export function newTopic(people:string[], kind:Kind="direct", title=""):Topic {
   return {id:crypto.randomUUID(), kind, title, people, revision:0};
 }
 export class ConversationError extends Error {
-  constructor(message:string, readonly denied=false, readonly uncertain=false) { super(message); }
+  constructor(message:string, readonly denied=false, readonly uncertain=false, readonly conflict=false) { super(message); }
 }
 
 export type RoomTool = "templates"|"activity"|"device"|"skills"|"marks"|"board"|"seen"|"preferences"|"transfers"|"routines"|"funding"|"context"|"sources"|"documents"|"handoffs"|"jobs"|"evidence"|"audit"|"replay"|"lessons"|"attention"|"incidents"|"approvals"|"snapshots"|"goals";
@@ -85,7 +85,7 @@ export function conversationClient(token: () => string, discussionView?:string) 
       const r = await request("/api/stage-e/dialogue/"+tool,token(),body,tool==="snapshots"?60000:tool==="goals"?30000:15000);
       if (r.status === 200 && r.body?.actionAllowed === false) return r.body;
       throw new ConversationError(r.status === 409 && r.body?.error && /[一-龥]/.test(r.body.error) ?
-        r.body.error : "暂时无法核对记录，请刷新查看。",r.status === 403 || r.status === 401);
+        r.body.error : "暂时无法核对记录，请刷新查看。",r.status === 403 || r.status === 401,false,r.status===409);
     },
     async connect(usage:Usage, limit:number) {
       const r = await request("/api/stage-e/dialogue/connection",token(),

@@ -65,6 +65,7 @@ def member_filter(mid):
 def _measured_balance(text):
     """Only generalize the format of two exact and mutually consistent equations."""
     spent=None
+    balance=False
     for raw in text.splitlines():
         line=raw.strip().translate(_NORMAL)
         if len(line)>220 or not (claim:=_CLAIM.fullmatch(line)) or not claim[3]:
@@ -75,15 +76,18 @@ def _measured_balance(text):
         try:
             actual=_expression(parts)
             if actual!=Fraction(claim[2]):
-                continue
+                return False
             if re.match(r"^(?:总)?(?:费用|支出|花费|成本)",line) and actual>0 and any(x in parts for x in ("+","*")):
+                if spent is not None and actual!=spent:
+                    return False
                 spent=actual
-            elif (spent and line.startswith(("结余","余额")) and len(parts)==3 and parts[1]=="-"
-                  and Fraction(parts[2])==spent):
-                return True
+            elif line.startswith(("结余","余额")):
+                if not spent or balance or len(parts)!=3 or parts[1]!="-" or Fraction(parts[2])!=spent:
+                    return False
+                balance=True
         except (ValueError,IndexError,ZeroDivisionError):
-            continue
-    return False
+            return False
+    return balance
 
 
 def pattern(kind,text):

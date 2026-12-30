@@ -170,7 +170,11 @@ class EvidenceRules(TestCase):
         hint=methods.pattern("budget","张先生的费用\n"+exact)
         self.assertTrue(hint)
         self.assertNotRegex(hint,r"张|\d")
-        for other in (exact.replace("20 元","30 元"),exact.replace("120 - 100","110 - 90"),
+        other_label="支出算式：6 * 30 = 180 元\n总支出：180 元\n结余：260 - 180 = 80 元"
+        self.assertEqual(methods.pattern("budget",other_label),hint)
+        self.assertTrue(goals.discrepancies(other_label.replace("= 180","= 190")))
+        for other in (exact+"\n余额：120-100=30 元",exact+other_label.replace("支出算式","\n支出算式"),
+                      exact.replace("20 元","30 元"),exact.replace("120 - 100","110 - 90"),
                       exact.replace("25 +","23 +"),exact.replace(" 元",""),exact.splitlines()[1]):
             self.assertIsNone(methods.pattern("budget",other),other)
         for kind,text in (("plan","1. 首先核对\n2. 最后复算"),("document","第一段文字\n\n第二段内容"),

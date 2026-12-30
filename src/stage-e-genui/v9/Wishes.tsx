@@ -206,6 +206,14 @@ export function WishComposer({ m }: Props) {
       {m.personalSpace && <p className="card-desc" id="wish-scope">
         {m.discussions ? personalScope(m) : "暂时无法保存讨论，请检查连接。"}
       </p>}
+      {m.personalSpace && m.org.enabled && m.org.usage && !m.org.usage.alternate && !m.hidePreview &&
+        <details className="lg-setup">
+          <summary>怎样交给成员办理？</summary>
+          <p>核算预算、写文稿、排计划或查风险，需要一位成员起草，再由门下复核。{m.org.usage.available?"当前只接入了一个本机模型。":"当前还没有接入本机模型。"}</p>
+          <p>先保存想法。按安装包说明准备两个本机模型，重启时同时指定两个目录。</p>
+          <code>python3 -IB start.py start --browser --chat-engine /绝对路径/审查模型 --chat-alternate /绝对路径/起草模型</code>
+          <p>回到这里写下要求，点「交给成员办理」才会开始。每件最多用 4 次本机推理。</p>
+        </details>}
       {m.personalSpace && m.org.enabled && m.org.usage?.alternate && !m.hidePreview && (!!brief || !!m.orderMethod) &&
         <Commission m={m} ready={!!ready} setBusy={setBusy} lock={sending} composing={composing}/>}
       {wordClient && <div className="wish-actions">
