@@ -1,7 +1,7 @@
 """Audit two completed ownerlearn or evolve test orders. No signing, inference, writes or network.
 
 Run from the original checked-out project with
-    python3 -IB /path/to/verify_ownerlearn.py [--require-author-status] /path/to/retained-test-home
+    python3 -IB /path/to/verify_ownerlearn.py [options] /path/to/retained-test-home
 
 Keep the test directory in place. Native evidence is bound to its absolute path.
 Use the source version that built the tested executable. No raw input or identity is printed.
@@ -9,7 +9,10 @@ The evolve case has a separate immutable review row and browser checkpoint. Its
 meter is checked against the stored call, not remeasured from an engine log.
 Legacy assignments (v1) lack the author's status at review time. Use
 --require-author-status for a new evolve run to require a v2 assignment.
+--require-trigger atAcceptance or --require-trigger afterAcceptance also
+requires the exact stored review trigger. Older records report a null trigger.
 """
+import argparse
 import json
 import os
 import re
@@ -30,12 +33,26 @@ def failure(kind,exc,tb):
     print(json.dumps(dict(verified=False,error=kind.__name__,line=line)),file=sys.stderr)
 
 sys.excepthook=failure
-REQUIRE_AUTHOR_STATUS=sys.argv[1:2]==['--require-author-status']
+TRIGGERS=('atAcceptance','afterAcceptance')
+
+class Options(argparse.ArgumentParser):
+    def error(self,message):
+        # Do not echo arguments that may contain a private path.
+        self.print_usage(sys.stderr)
+        raise SystemExit(2)
+
+parser=Options(prog='python3 -IB verify_ownerlearn.py',allow_abbrev=False)
+parser.add_argument('--require-author-status',action='count',default=0)
+parser.add_argument('--require-trigger',choices=TRIGGERS,action='append',default=[])
+parser.add_argument('home',type=Path)
+args=parser.parse_args()
 if (not sys.flags.isolated or not sys.dont_write_bytecode or not __debug__
-        or len(sys.argv)!=(3 if REQUIRE_AUTHOR_STATUS else 2)):
-    raise SystemExit('Run python3 -IB verify_ownerlearn.py [--require-author-status] /absolute/retained-test-home from the project directory')
+        or args.require_author_status>1 or len(args.require_trigger)>1):
+    parser.error('invalid invocation')
+REQUIRE_AUTHOR_STATUS=bool(args.require_author_status)
+REQUIRE_TRIGGER=next(iter(args.require_trigger),None)
 ROOT=Path.cwd()
-HOME=Path(sys.argv[-1])
+HOME=args.home
 assert HOME.is_absolute() and HOME.resolve(strict=True)==HOME and HOME.is_dir()
 assert HOME.stat().st_uid==os.getuid() and not HOME.stat().st_mode&0o077
 assert (ROOT/'scripts/zhan_goal_worker.py').is_file()
@@ -281,6 +298,24 @@ def assignment_format(req,author):
     return 'v2'
 
 
+def unique_fields(pairs):
+    fields=dict(pairs)
+    assert len(fields)==len(pairs)
+    return fields
+
+
+def review_trigger(req,version):
+    # The trigger is covered by the review checksum, preference and checkpoint.
+    # Never infer it from elapsed time or the candidate's task_done trigger.
+    if 'trigger' not in req:
+        assert REQUIRE_TRIGGER is None
+        return None
+    trigger=req['trigger']
+    assert version=='v2' and trigger in TRIGGERS
+    assert REQUIRE_TRIGGER is None or trigger==REQUIRE_TRIGGER
+    return trigger
+
+
 def audit_evolve(scope,book,db,first,second,row,binding):
     import learning_loop
     from stage_e import owner_learning
@@ -290,14 +325,15 @@ def audit_evolve(scope,book,db,first,second,row,binding):
         'SELECT seq,source,request,state,data,checksum FROM owner_method_reviews')
     assert seq==1 and key==a['id'] and state=='applied'
     assert digest([seq,key,encoded_request,state,encoded_data])==checksum
-    req,data=json.loads(encoded_request),json.loads(encoded_data)
-    assert set(req)-{'proposalDigest'}=={'source','assigned','preference','limit','at'}
+    req,data=json.loads(encoded_request,object_pairs_hook=unique_fields),json.loads(encoded_data)
+    assert type(req) is dict and set(req)-{'proposalDigest','trigger'}=={'source','assigned','preference','limit','at'}
     assert set(data)=={'at','call','counts','adopted','review','memory','target','appliedAt'}
     if 'proposalDigest' in req:
         assert req['proposalDigest']==digest(row)
     assert type(req['limit']) is int and req['limit']==1 and digest(req['preference'])==digest([0,None])
     team=req['assigned']
     version=assignment_format(req,a['team']['author'])
+    trigger=review_trigger(req,version)
     assert team['role']=='xingbu' and team['author']==a['team']['author']['id']
     assert team['reviewer'] not in (team['author'],a['team']['review']['id'])
     partition=audit_identity(scope,book,a['team'],team)
@@ -349,7 +385,7 @@ def audit_evolve(scope,book,db,first,second,row,binding):
                 maxCalls=1,recordedCalls=1,measured=call['counts'],elapsedMs=call['elapsedMs'],
                 meterSource='stored-call',decision=answer['decision'],quoteInOriginal=True,
                 requestSha256=call['request'],rawSha256=sha(call['raw']),source=source,evidence=evidence,
-                receiptChecksum=checksum,grantSealPersisted=False,
+                receiptChecksum=checksum,grantSealPersisted=False,trigger=trigger,triggerRecorded=trigger is not None,
                 assignmentFormat=version,authorStatusVerified=version=='v2',
                 proposalDigestPresent='proposalDigest' in req,memorySha256=sha(memory),
                 memoryLines=len(memory.splitlines()),adopted=True,defaultCleared=True,
@@ -367,7 +403,7 @@ def main():
         markers={'owner_method_reviews','owner_method_uses'}
         evolve=bool(markers & tables or (HOME/'method-recheck.json').exists() or
                     any(c[1]=='evidence' for c in db.execute('PRAGMA table_info(owner_goal_preference)')))
-        if REQUIRE_AUTHOR_STATUS:
+        if REQUIRE_AUTHOR_STATUS or REQUIRE_TRIGGER is not None:
             assert evolve
         if evolve:
             assert (markers|{'owner_goal_preference','owner_candidates'})<=tables
