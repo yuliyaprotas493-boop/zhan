@@ -1,5 +1,5 @@
 /** Synthetic FOCUS 1.0 billing fields. No vendor, account or payment. */
-import {activityHint,balances,BillError,locateCharge,memberLabels,money,readFocus} from "./focusBill.ts";
+import {activityHint,balances,BillError,checkCostReceipt,locateCharge,memberLabels,money,readFocus} from "./focusBill.ts";
 
 function check(ok:unknown, why:string) {
   if (!ok) throw new Error(why);
@@ -34,6 +34,31 @@ const tool={ProviderName:"Anthropic",InvoiceIssuerName:"Anthropic",BillingAccoun
   x_ZhanSource:"anthropic-organization-costs/v1",x_ZhanPage:"1",x_ZhanBucket:"1",x_ZhanRow:"1"};
 const one=await readFocus(file(sample([tool],officialColumns)));
 check(one.costProvider==="Anthropic"&&one.costs&&money("USD",one.groups[0].amount)==="USD 1.2378912","成本来源或换算异常");
+// A matching dollar total must not hide a different (or missing) original cost_report amount.
+async function checkCents(usd:string, cents:unknown, valid:boolean) {
+  const source={...tool,BilledCost:usd,ChargeDescription:"one row",BillingPeriodStart:base.ChargePeriodStart,
+    BillingPeriodEnd:base.ChargePeriodEnd};
+  const value=await readFocus(file(sample([source],officialColumns)));
+  const receipt={source:tool.x_ZhanSource,csvSha256:value.sha256,organizationTag:tool.BillingAccountId,
+    queryStart:"2024-09-11T00:00:00Z",queryEndExclusive:"2024-09-12T00:00:00Z",totals:{USD:usd},
+    pages:[{page:1,buckets:1,sha256:"a".repeat(64)}],lines:[{page:1,bucket:1,result:1,csvLine:2,
+      workspaceTag:tool.SubAccountId,currency:"USD",amount:usd,amountCents:cents}]};
+  const paired=file(JSON.stringify(receipt,null,2)+"\n","cost.json");
+  try {
+    check(await checkCostReceipt(paired,value)===1,"核对页数不符");
+  } catch (error) {
+    if(!valid&&error instanceof BillError)return;
+    throw error;
+  }
+  check(valid,"原始美分字段异常，仍显示一致");
+}
+await checkCents("1.2378912","123.78912",true);
+await checkCents("-1.2378912","-123.78912",true);
+await checkCents("9".repeat(24)+"."+"9".repeat(30),"9".repeat(26)+"."+"9".repeat(28)+"0".repeat(12),true);
+await checkCents("0","-0.00",true);
+for(const bad of [undefined,null,123.78912,"999.000000","123.78912e0","+123.78912","123.78912"+"0".repeat(36),
+  "123.78912"+"0".repeat(23)+"1","0".repeat(24)+"123.78912"])
+  await checkCents("1.2378912",bad,false);
 const byActor=[...officialColumns,"x_ZhanActorType"];
 const actor={...tool,SubAccountId:"actor-"+"b".repeat(24),x_ZhanSource:"anthropic-analytics-costs/v1",
   x_ZhanActorType:"user_actor",BillingPeriodStart:"2026-01-01T00:00:00Z",BillingPeriodEnd:"2026-01-04T00:00:00Z",

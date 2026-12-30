@@ -38,7 +38,7 @@
 | 23 | 额度真读（GLM） | 未通 | 额度与费用 → 查询订阅额度 | 区分 GLM Coding Plan 国内与国际，时间窗口过期即撤下旧值。尚无获准的真实套餐读数。 | quotaaccess、quotaseries |
 | 24 | 费用活动量 | 限本机 | 活动与用量 | 按成员、时间、话题看回答次数和实际词元。外部记录按来源展示，不能当作实付账单。 | navigation、journey |
 | 25 | Orca 六线 | 限本机 | 任务 → 频道任务 → 六线复核 | 六条原生工作线核对选入的原件或当前本机订单。首版获批的 120−100＝30 被复算指出错误，更正版为 20。核过签收前后、重启、暂停恢复、定位原话和去重。未连外部 orcad。 | orcalanes、ownerwork、ownerlearn、ownercontrol |
-| 26 | CrewVela 六家真会话 | 部分 | 搜「频道任务」→ 本机顺序群答 | 官方 OpenCode 1.19.6 和 Codex 0.180.0 在各自隔离环境接本机模型，支持选一路或两路、引用追问、复算、转话题待办和重启查账。另四类客户端及六家在线委派未验。 | test_zhan_crewvela_browser.py --followup --handoff |
+| 26 | CrewVela 六家真会话 | 部分 | 搜「频道任务」→ 本机顺序群答 | 官方 OpenCode 1.19.6 和 Codex 0.180.0 在同一临时隔离环境按顺序接入各自的本机模型，支持选一路或两路、引用追问、复算、转话题待办和重启查账。另四类客户端及六家在线委派未验。 | test_zhan_crewvela_browser.py --followup --handoff |
 | 27 | 会话实时态 | 已验 | 最近、BOT、蜂群 | 可看当前回复和排队。已测 SSE 续传、落后时全量补读、断流降级及双窗冻结交接。 | updates、stream、freeze |
 | 28 | 消息 outbox 五态 | 限本机 | 发件箱 | 本机登记覆盖排队、发送、送达、待核对、停止重试。处理并发、过期回执和手动重排，未验跨端统一账本。 | delivery、samewords、ordered、reclaimed |
 | 29 | 巡检含 SSE 线 | 限本机 | 设备与存储 → 数据新鲜度 | 实测 SSE 断流 20.16 秒恢复，原来源目录暂离后 30.056 秒恢复。尚未接管旧平台的全部采集进程。 | watchloop、stream |

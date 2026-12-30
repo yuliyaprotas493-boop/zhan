@@ -67,9 +67,12 @@ export async function checkCostReceipt(file:File,bill:FocusBill):Promise<number>
         if(!bill.byActor&&(Date.parse(row.end)-Date.parse(row.start)!==86400000||
             Date.parse(row.start)!==Date.parse(start)+(offset[l.page-1]+l.bucket-1)*86400000))throw error;
         perPage[l.page-1]++;
-        if(bill.byActor&&(l.actorType!==row.actorType||typeof l.amountCents!=="string"||
-           !/^\d{1,26}\.\d{6}$/.test(l.amountCents)||
-           BigInt(l.amountCents.replace(".",""))*10n**22n!==row.amount))throw error;
+        if(bill.byActor&&l.actorType!==row.actorType)throw error;
+        if(bill.costProvider==="Anthropic") {
+          const cents=bill.byActor?/^\d{1,26}\.\d{6}$/:/^-?\d{1,26}(?:\.\d{1,40})?$/;
+          if(typeof l.amountCents!=="string"||!cents.test(l.amountCents)||
+             amount(l.amountCents+"e-2",row.line)!==row.amount)throw error;
+        }
       }
     }
     if(bill.byActor&&perPage.some((n,i)=>!n||doc.pages[i].rows!==n))throw error;
