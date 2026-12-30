@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import type { MembersClient } from "./membersClient";
 import { ChannelLines } from "./ChannelLines.tsx";
 import { CrewResults } from "./CrewResults";
+import { OrcaLanes } from "./OrcaLanes";
 import { safeCopyText } from "./storage";
 import {
   agrees, channelUpdates, choiceNames, counts, groups, kindNames, reconcileFocus, stateNames, summary, taskTree, taskRelations,
@@ -302,6 +303,7 @@ export function ChannelDesk({client,mode,picker,changed,attention,onProblem}:{cl
       <p>频道任务尚未连接。</p>)}
     {mismatch && <p role="status">{checking ? "正在核对频道事项…" : "频道记录有变化，请刷新核对。"}</p>}
     {view?.connected && !mismatch && <Sections key={mode} view={view} mode={mode} inspect={open}/>}
+    {picker && view && !mismatch && !detail && mode!=="待我定" && <OrcaLanes key={"lanes-"+mode} read={client.orcaLanes}/>}
     {picker && view && !mismatch && !detail && mode!=="待我定" && <CrewResults key={"crew-"+mode}/>}
     {detail && <Detail key={detail.id} view={view} focus={detail} inspect={open}
       close={()=>open()} choose={choose} busy={busy} checking={checking || mismatch} error={error || saveError} retry={refresh}/>}

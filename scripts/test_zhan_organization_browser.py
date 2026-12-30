@@ -51,6 +51,7 @@ CASES = {
     "approvalbreakdown": "超过可见 48 行的按线路与状态核对，原插件拒绝回执与重启",
     "freshprobe": "五段保鲜核对、导出和重新选入",
     "localusage": "原生办理与审查用量逐笔核对后手选导入",
+    "orcalanes": "六条本机原生线路分别领取、暂停、复核、恢复及重启后核账",
     "crewresults": "从旧 CrewVela 原生对话与回执按问题和成员核对实际回答、拒绝或缺件",
     "localcrew": "原 CrewVela 客户端进程的真实本机请求、拒绝、回复和逐字节核对",
     "qwenacp": "原生 Qwen Code 通过 ACP 与离线推理通信，核对握手、拒绝、回执和用量",
@@ -133,7 +134,7 @@ def options():
         parser.error("请提供自建工单测试组。")
     if args.case=="replay" and not args.replay_fixture:
         parser.error("请提供自建的三阶段回放测试组。")
-    if args.case in ("evidence","reviewfile","reviewrepair") and not (args.legacy_source and re.fullmatch("[0-9a-f]{64}",args.orca_evidence_sha256 or "")):
+    if args.case in ("evidence","reviewfile","reviewrepair","orcalanes") and not (args.legacy_source and re.fullmatch("[0-9a-f]{64}",args.orca_evidence_sha256 or "")):
         parser.error("请提供本次自建的隔离目标副本目录和原始摘要。")
     if (args.case in MODEL_CASES) != bool(args.engine):
         parser.error("仅本机模型场景须指定 --engine。")
@@ -230,7 +231,9 @@ class Controls:
             self.allowed.update(("dialogue/handoffs","dialogue/routines"))
         if case in ("ownerwork","ownerlearn","ownercontrol"):
             self.allowed.update(("dialogue/goals","dialogue/jobs","dialogue/board"))
-        if case in ("localacp","qwenacp","localcrew","crewresults"):
+        if case=="orcalanes":
+            self.allowed.add("dialogue/lanes")
+        if case in ("localacp","qwenacp","localcrew","crewresults","orcalanes"):
             self.allowed.update(("dialogue/snapshots","dialogue/device","dialogue/jobs","dialogue/board"))
         if case in ("roundtrip","autohandoff"):
             self.allowed.update(("dialogue/handoffs","dialogue/jobs"))
@@ -433,6 +436,7 @@ def exercise(args, result):
     from zhan_organization_cases_approval_breakdown import approvalbreakdown
     from zhan_organization_cases_usage import localusage
     from zhan_organization_cases_freshprobe import freshprobe
+    from zhan_organization_cases_orca_lanes import orcalanes
     from zhan_organization_cases_crew_results import crewresults
     from zhan_organization_cases_acp import localacp, localcrew, qwenacp
     from zhan_organization_cases_roundtrip import roundtrip
@@ -452,7 +456,7 @@ def exercise(args, result):
         inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, samewords, grantgap)
     from zhan_organization_cases_links import carry, pair, web, intake
 
-    case = {f.__name__: f for f in (freshprobe, localusage, autohandoff, ownerwork, ownerlearn, ownercontrol, approvalbreakdown, crewresults, localcrew, localacp, qwenacp, roundtrip, reviewrepair, queue, reviewfile, intakeflow, modelroute, ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
+    case = {f.__name__: f for f in (freshprobe, localusage, autohandoff, ownerwork, ownerlearn, ownercontrol, approvalbreakdown, orcalanes, crewresults, localcrew, localacp, qwenacp, roundtrip, reviewrepair, queue, reviewfile, intakeflow, modelroute, ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
                                   branches, pending, board, receipts, feedback, journey, departments, quoting, teamwork, todos)}[args.case]
     args.app = args.app.resolve(strict=True)
     assert args.app.name == "start.py" and args.app.is_file()
