@@ -41,6 +41,26 @@ MODULES = {
     "stage_g": "__init__ artifacts dispatch",
     "verification": "__init__ core port review_costs review_packet review_sources",
 }
+# Local text orders need only the pinned, isolated Orca runner and its proof readers.
+ORDER_MODULES = {
+    "backend/channels": """channel_tasks channel_tasks_attention channel_tasks_attention_export channel_tasks_base
+                     channel_tasks_baseline channel_tasks_branch channel_tasks_branch_cases channel_tasks_goal
+                     channel_tasks_judge channel_tasks_lifecycle channel_tasks_offsets channel_tasks_ops
+                     channel_tasks_projection channel_tasks_route_cases channel_tasks_rust channel_tasks_store
+                     channel_tasks_store_mixin channel_tasks_validators goal_contract goal_origin""",
+    "backend/collector": """quota_evidence""",
+    "backend/orca": """accepted_cost acp_conversation_store acp_images acp_reuse ag_ui artifact_policy bot_continuity
+                     capacity_slots decision_rooms decision_tradeoff delegated_goal delegated_repair
+                     delivery_evidence dispatch_fence dispatch_receipts elastic_host elastic_schedule
+                     goal_engineering goal_planner goal_queue goal_response goal_review goal_runner goal_wakeup
+                     intent_constraints intent_entry mobile_goal mobile_images model_resources organization_graph
+                     organization_leases organization_policy organization_upgrade owner_session plan_proof
+                     pool_capacity receipt_recovery repair_evidence resource_config result_scope review_execution
+                     review_families review_receipt seat_files snapshot_reader snapshot_writer spend_intent
+                     step_history step_proof task_snapshot task_text worker_memory""",
+    "backend/stage_e": """orca_local_bridge orca_local_goal owner_goals""",
+    "scripts": """export_orca_evidence zhan_goal_worker""",
+}
 REVIEWER = "docs/batch3/round6/evidence/review/reviewer6.json"
 DIST = "dist-stage-e-genui"
 TS_COMPILER = "node_modules/typescript/lib/typescript.js"
@@ -296,6 +316,13 @@ def build(root, output, *, project=False):
         files[path] = data
     if project:
         files.pop("reviewer6.json")
+        for folder, names in ORDER_MODULES.items():
+            for name in names.split():
+                path=f"{folder}/{name}.py"
+                files[path]=read(path)
+        for name in ("orca-artifact-policy","orca-artifact-word-ranges"):
+            path=f"shared/{name}.json"
+            files[path]=read(path)
         # Keep the pinned, opt-in asset preparation tool. The model itself,
         # network credentials and any local conversations stay outside the kit.
         files["start.py"]=read("scripts/zhan_project.py")

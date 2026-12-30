@@ -116,6 +116,8 @@ class Dialogue:
             return self._authorized()
         except Exception:
             self.interrupted.set()
+            if orders := getattr(self,"local_orders",None):
+                orders.revoke()
             if watch := getattr(self, "source_watch", None):
                 watch.cancel()
             raise
@@ -185,6 +187,8 @@ class Dialogue:
         with self.lock:
             if not self.started:
                 return
+            if getattr(self,"local_orders",None) and self.local_orders.busy():
+                raise Refusal("WORKSPACE_REPLIES_PENDING")
             with self.check()._db() as db:
                 if db.execute("SELECT 1 FROM dialogue_work WHERE status IN ('queued','running') LIMIT 1").fetchone():
                     raise Refusal("WORKSPACE_REPLIES_PENDING")
@@ -193,6 +197,8 @@ class Dialogue:
         with self.lock:
             self.stopping.set()
             self.wake.set()
+        if orders := getattr(self,"local_orders",None):
+            orders.close()
         if watch := getattr(self, "source_watch", None):
             watch.close()
         if hasattr(self,"_snapshot_owner"):
@@ -277,6 +283,9 @@ class Dialogue:
 
     def handle(self, path, body):
         self.start()
+        if path == "goals":
+            from .owner_goals import handle
+            return handle(self,body)
         if path == "snapshots":
             from .snapshot_selection import handle
             result = handle(self, body)
@@ -611,6 +620,7 @@ def dispatch(host, path, body):
         result = service.handle(path, body)
         if body is not None and (
             path in ("", "group", "organize", "work", "stop", "connection", "seen")
+            or path=="goals" and body.get("op") in ("start","stop","accept","check")
             or path in ("board", "preferences", "routines", "marks", "transfers", "documents", "lessons") and "requestId" in body
         ):
             service.changed()

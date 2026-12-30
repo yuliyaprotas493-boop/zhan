@@ -52,6 +52,8 @@ def bind_discussions(host, authority, *, create):
                             service = getattr(host, "dialogue", None)
                             if service is not None:
                                 service.interrupted.set()
+                                if orders := getattr(service,"local_orders",None):
+                                    orders.revoke()
                                 if watch := getattr(service, "source_watch", None):
                                     watch.cancel()
                         raise
