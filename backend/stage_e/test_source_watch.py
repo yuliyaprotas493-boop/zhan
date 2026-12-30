@@ -129,6 +129,86 @@ class SourceWatch(TestCase):
         self.assertEqual(path.read_bytes(),original)
         self.assertEqual(list(self.root.iterdir()),[path])
 
+    def test_offline_original_directory_recovers_without_a_foreground_rescan(self):
+        path = self.put("cost",generatedAt=iso(self.clock),ledgerRows=2)
+        monitor = self.begin()
+        pin = self.root.stat()
+        status = dict(op="status",scope=monitor.ticket)
+        with TemporaryDirectory() as folder:
+            original = self.root.rename(Path(folder)/"offline")
+            try:
+                self.clock += 30000
+                monitor.halt.tick()
+                self.assertTrue(monitor.halt.idle.wait(5))
+                with patch.object(watch,"_read",side_effect=AssertionError("status must never rescan")):
+                    lost = watch.handle(self.service,status)
+                    self.assertTrue(lost["error"] and lost["monitor"]["active"])
+                    self.assertEqual((monitor.cycles,monitor.failures),(2,1))
+                    for key in ("rows","lines","checks","search","history"):
+                        self.assertFalse(lost[key])
+                    self.assertFalse(monitor.cache)
+                    self.clock += 30000
+                    original.rename(self.root)
+                    self.assertTrue(os.path.samestat(pin,self.root.stat()))
+                    # The old clock cannot become current until the worker reads again.
+                    self.put("cost",generatedAt=iso(self.clock),ledgerRows=3)
+                    self.assertTrue(watch.handle(self.service,status)["error"])
+                    self.assertEqual(monitor.cycles,2)
+            finally:
+                if original.exists():
+                    original.rename(self.root)
+        data = path.read_bytes()
+        monitor.halt.tick()
+        self.assertTrue(monitor.halt.idle.wait(5))
+        with patch.object(watch,"_read",side_effect=AssertionError):
+            back = watch.handle(self.service,status)
+            self.assertEqual((monitor.cycles,monitor.failures,monitor.recovered),(3,0,self.clock))
+            self.assertEqual(back["monitor"]["scope"],status["scope"])
+            self.assertEqual(find(back,"cost")["at"],self.clock)
+            self.assertEqual([(h["name"],h["after"]) for h in back["history"]],
+                             [("快照目录","current"),("快照目录","interrupted")])
+            self.assertEqual(watch.handle(self.service,status),back)
+        self.assertEqual(path.read_bytes(),data)
+        watch.handle(self.service,{"op":"stop"})
+        with self.assertRaises(dialogue_store.Conflict):
+            watch.handle(self.service,status)
+        self.assertFalse(monitor.worker.is_alive())
+
+    def test_stale_observers_and_replacements_cannot_resume_the_original_watch(self):
+        self.put("cost",generatedAt=iso(self.clock),ledgerRows=1)
+        monitor = self.begin()
+        status = dict(op="status",scope=monitor.ticket)
+        with self.assertRaises(dialogue_store.Conflict):
+            watch.handle(self.service,dict(status,scope="0"*32))
+        self.assertTrue(monitor._active())
+        with TemporaryDirectory() as other:
+            self.root.rename(Path(other)/"old")
+            monitor.halt.tick()
+            self.assertTrue(monitor.halt.idle.wait(5))
+            self.root.mkdir(mode=0o700)
+            self.put("cost",generatedAt=iso(self.clock),ledgerRows=77)
+            with patch.object(watch,"_read",side_effect=AssertionError):
+                with self.assertRaises(dialogue_store.Conflict):
+                    watch.handle(self.service,status)
+                monitor.worker.join(5)
+                self.assertFalse(monitor.worker.is_alive())
+                self.assertIsNone(monitor.ticket)
+                self.assertIsNone(monitor.recovered)
+
+    def test_permission_loss_stops_retries_instead_of_reading_the_old_projection(self):
+        self.put("cost",generatedAt=iso(self.clock),ledgerRows=1)
+        monitor = self.begin()
+        status = dict(op="status",scope=monitor.ticket)
+        self.root.chmod(0o750)
+        lost = watch.handle(self.service,status)
+        self.assertTrue(lost["error"])
+        self.assertFalse(lost["monitor"]["active"] or lost["rows"] or monitor.cache)
+        self.assertFalse(monitor.worker.is_alive())
+        self.root.chmod(0o700)
+        with self.assertRaises(dialogue_store.Conflict):
+            watch.handle(self.service,status)
+        self.assertFalse(self.sample()["monitor"]["active"])
+
     def test_background_stops_before_reading_replaced_directory(self):
         self.put("cost",generatedAt=iso(self.clock),ledgerRows=1)
         monitor = self.begin()
@@ -314,6 +394,21 @@ class SourceWatch(TestCase):
         self.assertFalse(view["lines"])
         self.assertEqual(find(view,"watchdog")["state"],"invalid")
         self.assertEqual(find(view,"probe")["state"],"current")
+
+    def test_watchdog_does_not_claim_a_healthy_sse_against_its_own_evidence(self):
+        stamp=iso(self.clock)
+        lines={k:dict(ok=True,state="RUNNING",heartbeatAt=stamp) for k in watch._LINES}
+        for field,value,note in (("heartbeatOk",False,"心跳停止"),("heartbeatOk",None,"未确认推送心跳"),
+                                 ("healthzOk",False,"健康检查未通过"),("healthzOk","PRIVATE","未确认健康检查"),
+                                 ("heartbeatAt",iso(self.clock+10000),"心跳晚于巡检报告")):
+            with self.subTest(field=field,value=value):
+                report=dict(lines,sse=dict(lines["sse"],**{field:value}))
+                self.put("watchdog",schema="console-watchdog/v1",at=stamp,ok=True,lines=report)
+                view=self.sample()
+                self.assertEqual(find(view,"watchdog")["state"],"warning")
+                line=next(r for r in view["lines"] if r["key"]=="sse")
+                self.assertEqual((line["status"],line["note"]),("review",note))
+                self.assertNotIn("PRIVATE",str(view))
 
     def test_probe_original_level_and_age_survive_expiry_and_repeated_samples(self):
         stamp = iso(self.clock)
