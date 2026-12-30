@@ -64,10 +64,10 @@ function Team({render}:Pick<Props,"render">) {
   </details>;
 }
 
-type SummaryProps={view:ReturnType<typeof parseQuota>;busy:boolean;running:boolean;
+type AreaChoice=Partial<Record<"minimax"|"glm",Platform>>;
+type SummaryProps={areas:AreaChoice;choose:(areas:AreaChoice)=>void;stopping:boolean;view:ReturnType<typeof parseQuota>;busy:boolean;running:boolean;
   submit:(sources:Platform[])=>void;stop:()=>void;inspect:(source:Platform)=>void};
-function Overview({view,busy,running,submit,stop,inspect}:SummaryProps) {
-  const [areas,choose]=useState<Partial<Record<"minimax"|"glm",Platform>>>({});
+function Overview({areas,choose,stopping,view,busy,running,submit,stop,inspect}:SummaryProps) {
   const sources=sevenSources(view.allowed,areas);
   const selected=sources.filter(n=>view.allowed.includes(n));
   const [copied,tell]=useState("");
@@ -94,7 +94,7 @@ function Overview({view,busy,running,submit,stop,inspect}:SummaryProps) {
     {!!selected.length&&!view.running&&<>
       <p>依次只读 {selected.map(n=>platforms[n]).join("、")}，每项一次。关闭此面板会停止后续查询。</p>
       {selected.some(n=>n.startsWith("qoder"))&&<p>Qoder 沿用旧接口，平台未确认支持。</p>}
-      {running ? <button type="button" className="org-link" onClick={stop}>查完当前项后停止</button> :
+      {running ? <button type="button" className="org-link" disabled={stopping} onClick={stop}>{stopping?"正在等当前项结束":"查完当前项后停止"}</button> :
         <button type="button" className="btn-touch btn-ghost" disabled={busy}
           onClick={()=>submit(selected)}>查询已开启的 {selected.length} 项</button>}
     </>}
@@ -108,7 +108,13 @@ function Overview({view,busy,running,submit,stop,inspect}:SummaryProps) {
 
 function Reader({read,render}:Props) {
   const [summary,overview]=useState(false);
+  const [areas,choose]=useState<AreaChoice>({});
+  const [progress,report]=useState("");
+  const [stopping,mark]=useState(false);
   const stop=useRef(false);
+  function halt() {
+    if(busy==="series") {stop.current=true;mark(true);}
+  }
   const [source,select]=useState<Platform>();
   const [view,show]=useState<ReturnType<typeof parseQuota>>();
   const [error,warn]=useState("");
@@ -126,15 +132,19 @@ function Reader({read,render}:Props) {
     stop.current=false;
     const id=++sequence.current;
     active.current=true;
-    wait("series");warn("");
+    let completed=0;
+    const feedback=()=>report(completed===sources.length ? `已核对全部 ${completed} 项接入情况` :
+      `正在核对 ${platforms[sources[completed]]}（${completed+1}/${sources.length}）`);
+    wait("series");warn("");mark(false);feedback();
     try {
       await readSeries(view,sources,read,()=>!stop.current&&id===sequence.current,next=>{
-        if(id===sequence.current)show(next);
+        if(id===sequence.current){show(next);completed++;feedback();}
       });
+      if (id===sequence.current&&completed<sources.length)report(`已停止。本次核对了 ${completed}/${sources.length} 项，余下项目未查询。`);
     } catch {
       if(sequence.current===id) {
         show(undefined);
-        warn("核对中断，请查看本机记录。没有自动重发。");
+        report("");warn("核对中断，请查看本机记录。没有自动重发。");
       }
     } finally {
       if(sequence.current===id){
@@ -149,6 +159,7 @@ function Reader({read,render}:Props) {
     active.current=true;
     const id=++sequence.current;
     warn("");
+    if(change)report("");
     wait(change?.action ?? "check");
     show(undefined);
     try {
@@ -201,11 +212,12 @@ function Reader({read,render}:Props) {
   };
   return <>
     <button type="button" className="org-link" aria-expanded={summary} onClick={()=>{
-      if(summary)stop.current=true;
+      if(summary)halt();
       overview(!summary);
     }}>{summary?"返回单项查询":"查看七项订阅"}</button>
     {summary ? view && <Overview view={view} busy={!!busy} running={busy==="series"}
-      submit={sources=>void start(sources)} stop={()=>{stop.current=true;}}
+      areas={areas} choose={choose} stopping={stopping}
+      submit={sources=>void start(sources)} stop={halt}
       inspect={source=>{select(source);overview(false);}}/> : <>
     <label className="statement-person">订阅平台
       <select className="org-field" value={chosen} disabled={!!busy} onChange={e=>select(e.target.value as Platform)}>
@@ -234,7 +246,8 @@ function Reader({read,render}:Props) {
       <Guide key={chosen} source={chosen}/>
     </>}
     </>}
-    {busy && <p className="org-hint" role="status">{busy==="read"||busy==="series" ? "正在向所选平台查询…" : "正在核对本机记录…"}</p>}
+    {progress && (summary||busy==="series"||stopping) && <p className="org-hint" role="status">{progress}</p>}
+    {busy && busy!=="series" && <p className="org-hint" role="status">{busy==="read" ? "正在向所选平台查询…" : "正在核对本机记录…"}</p>}
     {error && <p className="org-hint" role="alert">{error}</p>}
     {(error || view?.running) && <button type="button" className="org-link" onClick={()=>void load()}>查看本机记录</button>}
   </>;

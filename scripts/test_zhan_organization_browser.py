@@ -35,6 +35,7 @@ CASES = {
     "orcacopy": "旧版隔离目标手选、摘要不符拒绝、核对及释放，重启不保留",
     "cobrowse": "本机双窗共读、授权滚动、撤销和切换时释放",
     "prioritize": "双窗口离线暂停、恢复、移到队首、持久化和按原请求唯一投递",
+    "quotaseries": "七项订阅在明确禁用连接器的本机逐项查询，验证地区、清除和重启",
     "quotaaccess": "手选七家旧快照，验证未授权时不发起订阅读取与清除",
     "fundingcheck": "原版隔离账本的署名、按币种费用、摊销与差额核对",
     "watchloop": "原版巡检报告、推送恢复、同一目录暂离与恢复后的自动重读",
@@ -172,6 +173,14 @@ def launch(app, home, env, engine, row, source=None, pin=None, replay=None, *, a
     started = time.monotonic()
     try:
         args = [app, "start", "--link"]
+        if row.get("offlineSources"):
+            # The installed reader rejects this connector path before importing
+            # any adapter. Also refuse to run with the system connector present.
+            if Path("/opt/muse/skills/custom-connector-setup/bin/dynamic_credentials.py").exists():
+                raise RuntimeError("须在未安装系统连接器的隔离环境运行。")
+            env=dict(env,CONNECTOR_PROXY_BIN="disabled")
+            for provider in row["offlineSources"]:
+                args+=["--quota-provider",provider]
         if row.get("directInboxes"):
             from zhan_organization_cases_direct import connections
             more,env=connections(app,home,env,row)
@@ -236,7 +245,7 @@ class Controls:
             self.allowed.add("dialogue/audit")
         if case=="shortcuts":
             self.allowed.add("dialogue/replay")
-        if case in ("fundingcheck","freshprobe","localusage","bills","quotaaccess","payments","costsplit","anthropic"):
+        if case in ("fundingcheck","freshprobe","localusage","bills","quotaaccess","quotaseries","payments","costsplit","anthropic"):
             self.allowed.update(("dialogue/snapshots","dialogue/funding","dialogue/sources","dialogue/device"))
         if case in ("snapshots","shortcuts","ownertabs"):
             self.allowed.update(("dialogue/snapshots","dialogue/funding","dialogue/sources","dialogue/device",
@@ -410,6 +419,8 @@ def run_case(browser, args, home, env, row, case, *, native=False):
         replay=sha256(raw).hexdigest()
     if args.case=="directinbox":
         row["directInboxes"]=True
+    if args.case=="quotaseries":
+        row["offlineSources"]=["minimax","minimax-io","glm","glm-cn","opencode-go","qoder","qoder-cn","kimi"]
     with launch(args.app, home, env, args.engine, row, source, args.orca_evidence_sha256, replay,
                 alternate=args.alternate_engine if row["phase"]=="fresh" else None,
                 approvals=args.case in ("approvals","approvalbreakdown") or
@@ -462,7 +473,7 @@ def exercise(args, result):
     from zhan_organization_cases_queue import queue
     from zhan_organization_cases_work import ownerwork, ownerlearn, evolve, ownercontrol, firstwork
     from zhan_organization_cases_approval_breakdown import approvalbreakdown
-    from zhan_organization_cases_quota import quotaaccess
+    from zhan_organization_cases_quota import quotaaccess, quotaseries
     from zhan_organization_cases_bill import bills
     from zhan_organization_cases_billing import payments, costsplit, anthropic
     from zhan_organization_cases_usage import localusage
@@ -488,7 +499,7 @@ def exercise(args, result):
         inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, samewords, grantgap)
     from zhan_organization_cases_links import carry, pair, web, intake
 
-    case = {f.__name__: f for f in (freshprobe, bills, payments, costsplit, anthropic, quotaaccess, firstwork, localusage, autohandoff, ownerwork, ownerlearn, evolve, ownercontrol, approvalbreakdown, orcalanes, crewresults, localcrew, localacp, qwenacp, roundtrip, reviewrepair, queue, reviewfile, intakeflow, directinbox, modelroute, ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
+    case = {f.__name__: f for f in (freshprobe, bills, payments, costsplit, anthropic, quotaaccess, quotaseries, firstwork, localusage, autohandoff, ownerwork, ownerlearn, evolve, ownercontrol, approvalbreakdown, orcalanes, crewresults, localcrew, localacp, qwenacp, roundtrip, reviewrepair, queue, reviewfile, intakeflow, directinbox, modelroute, ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
                                   branches, pending, board, receipts, feedback, journey, departments, quoting, teamwork, todos)}[args.case]
     args.app = args.app.resolve(strict=True)
     assert args.app.name == "start.py" and args.app.is_file()

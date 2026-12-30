@@ -181,3 +181,69 @@ def quotaaccess(ui):
     ui.row.update(expiredWindowsCleared=2,regionChecked=True,manualSourcesSeparated=True)
     assert checks and all(item==dict(op="quota") for item in checks)
     ui.row.update(offlineQuotaChecks=len(checks),syntheticProviders=7,providerQueries=0,realSubscriptionsVerified=False)
+
+
+def quotaseries(ui):
+    p=ui.p
+    series=[]
+    def observe(response):
+        if response.request.method=="POST" and response.url.endswith("/dialogue/funding"):
+            payload=response.request.post_data_json
+            if payload.get("op")=="quota" and payload.get("action"):
+                series.append((payload,response.status))
+    p.on("response",observe)
+    ui.tap("菜单与对话")
+    p.get_by_label("搜索工作台").fill("额度与费用")
+    p.locator(".drawer-results").get_by_text("额度与费用",exact=True).click()
+    live=p.get_by_role("region",name="查询订阅额度")
+    ui.tap("查询订阅额度",live)
+    expect(ui.btn("向平台查询一次",live)).to_be_visible(timeout=25000)
+    ui.tap("查看七项订阅",live)
+    panel=live.get_by_role("region",name="七项订阅接入情况")
+    expect(panel.get_by_text("已开启，尚未查询",exact=True)).to_have_count(6)
+    assert not series
+    panel.get_by_label("GLM 地区").select_option("glm-cn")
+    panel.get_by_label("MiniMax 地区").select_option("minimax-io")
+    ui.tap("查询已开启的 6 项",panel)
+    pending="本机没有可用的 Muse 连接器"
+    expect(panel.locator("dd").filter(has_text=pending)).to_have_count(6,timeout=65000)
+    expected=["minimax-io","glm-cn","opencode-go","qoder-cn","qoder","kimi"]
+    assert [r["source"] for r,status in series]==expected
+    assert len({r["expected"] for r,status in series})==6
+    assert all(status==200 and r["action"]=="read" for r,status in series)
+    assert "剩余" not in panel.inner_text()
+    panel.locator("dl").evaluate("d=>d.scrollIntoView({block:'center',behavior:'instant'})")
+    ui.shot("offline-series")
+    ui.tap("MiniMax 国际版",panel)
+    expect(live).to_contain_text(pending)
+    ui.tap("清除本机读数",live)
+    expect(ui.btn("向平台查询一次",live)).to_be_visible(timeout=18000)
+    assert len(series)==7 and series[-1][0]["source"]=="minimax-io" and series[-1][0]["action"]=="clear"
+    ui.tap("查看七项订阅",live)
+    expect(panel.get_by_label("MiniMax 地区")).to_have_value("minimax-io")
+    expect(panel.get_by_label("GLM 地区")).to_have_value("glm-cn")
+    expect(panel.locator("dd").filter(has_text=pending)).to_have_count(5)
+    expect(panel.get_by_text("已开启，尚未查询",exact=True)).to_have_count(1)
+    assert len(series)==7
+    # Hold only the first real request until the user clicks Stop. Its original
+    # body and the server's response go through unchanged.
+    halted=[]
+    def pause_first(route):
+        try:
+            req=route.request
+            if not halted and req.method=="POST" and req.post_data_json.get("action")=="read":
+                ui.tap("查完当前项后停止",panel)
+                halted.append(True)
+        finally:
+            route.continue_()
+    p.route("**/dialogue/funding",pause_first)
+    try:
+        ui.tap("查询已开启的 6 项",panel)
+        expect(live).to_contain_text("本次核对了 1/6 项，余下项目未查询。",timeout=20000)
+        expect(panel.locator("dd").filter(has_text=pending)).to_have_count(6)
+        assert halted and len(series)==8 and series[-1][0]["source"]=="minimax-io" and series[-1][1]==200
+        ui.shot("stopped")
+    finally:
+        p.unroute("**/dialogue/funding",pause_first)
+    ui.row.update(stoppedAt=1,checked=expected,pending=6,connectorDisabled=True,providerQueries=0,
+                  noGuessedBalance=True,readOnce=True,cleared=1,confirmedReset=not ui.fresh)
