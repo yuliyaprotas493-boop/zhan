@@ -495,7 +495,22 @@ class LearningLoopTest(unittest.TestCase):
     def test_execution_trigger_idempotent_failure_and_switch(self):
         sys.path.insert(0, str(SCRIPT.parent))
         import execution_loop as el
+        import execution_loop_completion_hooks as hooks
         from datetime import datetime, timedelta, timezone
+        from shutil import copyfile
+        from unittest.mock import patch
+
+        # 自动触发只传 --store，扫描根取自脚本位置。用临时源码和一条合成记录隔离默认输入。
+        scripts = self.root / "scripts"
+        scripts.mkdir()
+        for name in ("learning_loop.py", "seat_bindings.py", "seat_payload.py"):
+            copyfile(SCRIPT.parent / name, scripts / name)
+        (self.root / "docs").mkdir()
+        (self.root / "docs/虚报册.md").write_text(
+            "## 册子\n- 隔离示例：缺少验证日志\n", encoding="utf-8")
+        self.enterContext(patch.object(hooks, "HERE", scripts))
+        self.enterContext(patch.object(hooks, "REPO", self.root))
+
         now = datetime.now(timezone.utc).astimezone()
         ledger = self.root / "commitments.json"
         store = self.root / "learn-store"
@@ -533,6 +548,7 @@ class LearningLoopTest(unittest.TestCase):
                  (store / "candidates.jsonl").read_text(
                      encoding="utf-8").splitlines() if l.strip()]
         self.assertTrue(cands)
+        self.assertEqual([c["fact"] for c in cands], ["虚报册条目：隔离示例：缺少验证日志"])
         self.assertTrue(all(c["status"] == "pending_review" for c in cands))
         self.assertTrue(any("trigger:execution:T-LEARN-1→完成"
                             in c.get("source", "") for c in cands))
