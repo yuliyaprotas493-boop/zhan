@@ -1,7 +1,11 @@
 """绽 · OpenAI 组织成本核对。仅记录成本，不能证明付款、发票或个人归属。
 
 离线示例（按接口返回顺序选择一页或多页）
-  python3 -IB zhan_cost_receipt.py --organization org-EXAMPLE --start 2026-12-01 --end 2026-12-03 --input page1.json page2.json --output new-folder
+  python3 -IB zhan_cost_receipt.py --organization --start 2026-12-01 --end 2026-12-03 --input page1.json page2.json --output new-folder
+
+--organization 后不写值可在终端隐藏输入组织 ID。仅测试时建议直接给出样例标识。
+在本机找某个项目对应的 CSV 行号，无需联网或密钥。按提示输入组织和项目 ID。
+  python3 -IB zhan_cost_receipt.py --locate-project new-folder/receipt.json
 
 仅在本人获准使用组织管理密钥查询成本时，可将 --input 及其文件换为 --read-once。
 密钥只通过私有终端的隐藏提示输入。只读官方成本接口，逐页一次，失败不重试。
@@ -79,16 +83,21 @@ class Once(argparse.Action):
 def options(argv):
     parser = Parser(prog="zhan_cost_receipt.py",allow_abbrev=False,description=__doc__,
                     formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--start",required=True,action=Once,help="开始日 YYYY-MM-DD")
-    parser.add_argument("--end",required=True,action=Once,help="结束日 YYYY-MM-DD，最多 366 个完整 UTC 日")
-    parser.add_argument("--organization",required=True,action=Once,help="本人指定的组织 ID")
-    parser.add_argument("--output",required=True,action=Once,type=Path,help="不存在的新目录，上级目录须已存在")
+    parser.add_argument("--start",action=Once,help="开始日 YYYY-MM-DD")
+    parser.add_argument("--end",action=Once,help="结束日 YYYY-MM-DD，最多 366 个完整 UTC 日")
+    parser.add_argument("--organization",nargs="?",const="",action=Once,help="本人指定组织，省略值则隐藏输入")
+    parser.add_argument("--output",action=Once,type=Path,help="不存在的新目录，上级目录须已存在")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--input",action="extend",nargs="+",type=Path,help="只读本机原始 JSON 页，无需密钥")
     mode.add_argument("--read-once",action="count",default=0,help="向 OpenAI 只查询一次所选组织的项目成本，自动读完分页")
+    mode.add_argument("--locate-project",action=Once,type=Path,metavar="receipt.json",help="本机核对同目录的 charges.csv 并找项目行号")
     args = parser.parse_args(argv)
+    export = (args.organization,args.start,args.end,args.output)
+    if args.locate_project is not None:
+        require(all(value is None for value in export),"查行号时只需指定 --locate-project 和核对文件。")
+        return args
+    require(None not in export,"导出需指定 --organization、--start、--end 及 --output。")
     require(args.read_once<=1,"一次只可指定一项查询。")
-    require(re.fullmatch(r"org-[a-zA-Z0-9_-]{1,128}",args.organization),"组织标识格式不符。")
     try:
         first,last = date.fromisoformat(args.start),date.fromisoformat(args.end)
         require(first.isoformat()==args.start and last.isoformat()==args.end)
@@ -101,13 +110,14 @@ def options(argv):
     require(args.output.name not in ("",".","..") and not os.path.lexists(args.output)
             and args.output.parent.resolve(strict=True)==args.output.parent,
             "请选择没有链接或上级跳转的全新输出目录。")
+    args.organization = _organization(args.organization)
     return args
 
 
-def _input(path,room):
+def _input(path,room,suffix=".json"):
     path = path.absolute()
-    require(path.suffix.lower()==".json" and path.resolve(strict=True)==path and stat.S_ISREG(path.lstat().st_mode),
-            "请指定不含链接或上级跳转的 JSON 原件。")
+    require(path.suffix.lower()==suffix and path.resolve(strict=True)==path and stat.S_ISREG(path.lstat().st_mode),
+            "请指定不含链接或上级跳转的原件。")
     with os.fdopen(os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK),"rb") as stream:
         info = os.fstat(stream.fileno())
         require(stat.S_ISREG(info.st_mode) and 0<info.st_size<=room,"分页文件为空或合计超过 12 MiB。")
@@ -116,11 +126,21 @@ def _input(path,room):
         return raw
 
 
-def _prompt():
-    require(sys.stdin.isatty() and sys.stderr.isatty(),"在线查询需要本人在私有终端输入，不可重定向。")
+def _hidden(message):
+    require(sys.stdin.isatty() and sys.stderr.isatty(),"需要本人在私有终端输入，不可重定向。")
     with warnings.catch_warnings():
         warnings.simplefilter("error",getpass.GetPassWarning)
-        key = getpass.getpass("本次只查组织成本。请输入已授权的 OpenAI 组织管理密钥（隐藏输入） ")
+        return getpass.getpass(message+"（隐藏输入） ")
+
+
+def _organization(value=""):
+    organization = value or _hidden("请输入组织 ID")
+    require(re.fullmatch(r"org-[a-zA-Z0-9_-]{1,128}",organization),"组织标识格式不符。")
+    return organization
+
+
+def _prompt():
+    key = _hidden("本次只查组织成本。请输入已授权的 OpenAI 组织管理密钥")
     require(re.fullmatch(r"[!-~]{16,1024}",key),"未收到有效的管理密钥。")
     return key
 
@@ -281,6 +301,43 @@ def _build(args):
     return data,receipt
 
 
+def _locate(path):
+    # No credentials or online lookup. Check the exact exported byte stream
+    # and physical line indexes before linking a user-specified project.
+    invalid = "核对文件与 CSV 的摘要、组织或行号不符，未提供定位。"
+    require(path.name=="receipt.json","请选择原导出目录中的 receipt.json。")
+    receipt = json.loads(_input(path,MAX_BYTES).decode("utf-8"),object_pairs_hook=_unique)
+    data = _input(path.with_name("charges.csv"),MAX_BYTES,".csv")
+    require(type(receipt) is dict and receipt.get("source")==SOURCE and
+            receipt.get("csvSha256")==sha256(data).hexdigest(),invalid)
+    lines = receipt.get("lines")
+    require(type(lines) is list and 1<=len(lines)<=10000,invalid)
+    reader = csv.reader(StringIO(data.decode("utf-8"),newline=""),strict=True)
+    require(next(reader,None)==list(COLUMNS) and reader.line_num==1,invalid)
+    tags = []
+    for number,index in enumerate(lines,2):
+        cells = next(reader,None)
+        require(cells and len(cells)==len(COLUMNS) and reader.line_num==number and type(index) is dict,invalid)
+        row = dict(zip(COLUMNS,cells))
+        require(row["x_ZhanSource"]==SOURCE and row["BillingAccountId"]==receipt.get("organizationTag")
+                and index.get("csvLine")==number and index.get("projectTag")==(row["SubAccountId"] or None)
+                and index.get("currency")==row["BillingCurrency"] and index.get("amount")==row["BilledCost"]
+                and all(type(index.get(k)) is int and index[k]>0 and str(index[k])==row[field]
+                        for k,field in (("page","x_ZhanPage"),("bucket","x_ZhanBucket"),("result","x_ZhanRow"))),invalid)
+        tags.append(row["SubAccountId"])
+    require(next(reader,None) is None,invalid)
+    organization = _organization()
+    require(receipt.get("organizationTag")==_tag("account",organization),invalid)
+    tag = _project({"project_id":_hidden("请输入项目 ID，无需管理密钥")},organization)
+    require(tag,"共享或缺少项目的行不自动归属。")
+    found = [str(number) for number,value in enumerate(tags,2) if value==tag]
+    if found:
+        print("CSV 行号　"+"、".join(found))
+        print("仅对应此项目，请另行核对成员归属。")
+    else:
+        print("原表中未找到该项目。无项目标识的行不参与匹配。")
+
+
 def _save(path,data,receipt):
     path.mkdir(mode=0o700)
     folder = os.open(path,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
@@ -305,6 +362,9 @@ def _save(path,data,receipt):
 def main(argv=None):
     try:
         args = options(argv)
+        if args.locate_project is not None:
+            _locate(args.locate_project)
+            return 0
         with localcontext() as context:
             context.prec = 64  # 24 integral + 30 fractional + at most four carry digits.
             context.traps[Inexact] = True
@@ -316,7 +376,7 @@ def main(argv=None):
     except (KeyboardInterrupt,EOFError,getpass.GetPassWarning):
         print("输入已取消或私有终端不可用。",file=sys.stderr)
         return 2
-    except (ValueError,OSError,ArithmeticError,RecursionError,RuntimeError,http.client.HTTPException):
+    except (ValueError,OSError,ArithmeticError,RecursionError,RuntimeError,http.client.HTTPException,csv.Error):
         print("未完成。请核对原件、金额精度、目录权限及连接。勿使用残缺输出。",file=sys.stderr)
         return 2
     label = "本机原件" if args.input else "组织接口"
