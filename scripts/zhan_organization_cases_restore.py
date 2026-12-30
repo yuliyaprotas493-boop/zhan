@@ -683,7 +683,7 @@ def lessonflow(ui):
         area.get_by_label("按实际结果写下做法").fill(method)
         ui.tap("我已核实并保存",area)
         expect(area).to_contain_text("本人已核实",timeout=22000)
-        expect(area).to_contain_text("未经独立审核")
+        expect(area).to_contain_text("本人核实不代表独立审核")
         ui.shot("method")
         ui.tap("仅本次使用",area)
         expect(ui.btn("移除本次成员经验")).to_be_visible(timeout=20000)

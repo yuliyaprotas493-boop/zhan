@@ -253,6 +253,51 @@ class ChannelLines(TestCase):
         self.assertEqual(view["attention"][0]["kind"],"compression")
         self.assertFalse(view["lines"])
 
+    def test_public_opencode_receipts_and_legacy_probe_are_distinct(self):
+        # Public numeric fields from the isolated 1.19.6 trial. No model or tool is invoked.
+        local = dict(schema="zhan-acp-local/v1",mode="prompt",model="Qwen3-4B-Q4_K_M",
+                     network="loopback",requests=1,calls=1,limit=1,maxOutput=64,
+                     firstChunkMs=114443,elapsedMs=114911,inferenceMs=103504,
+                     usage=dict(prompt=1906,completion=38,total=1944),error=None,
+                     requestDigest="231143d82b6dae04b978a59fb302dbeb6193da0db63f16354423898286895267",
+                     replyDigest="00b9cc975097213c443d4133cc5d6d9f91844726cf1b93b14ffbbfad8ab790b2")
+        probe = dict(provider="opencode",stage="done",ok=True,stopReason="end_turn",protocolVersion=1,
+                     agent=dict(name="OpenCode",version="1.19.6"),permissionRequests=0,local=local,
+                     streamedText="PRIVATE",sessionId="PRIVATE")
+        old = dict(provider="gemini",stage="done",ok=True,streamedText="PRIVATE")
+        def project(item):
+            self.put("acp-live",generatedAt=self.stamp(),providers=[item,old])
+            first,second=self.sample()["lines"][0]["rows"]
+            self.assertEqual(second["label"],"旧版记录收到回复")
+            self.assertNotIn("local",second)
+            return first
+        row=project(probe)
+        self.assertEqual(row["label"],"本机记录收到回复")
+        self.assertEqual(row["local"],local)
+        denied=dict(local,mode="denied",calls=0,limit=0,error="budget_denied",firstChunkMs=None,
+                    inferenceMs=None,usage=None,replyDigest=None)
+        refused=dict(probe,stage="session/prompt",ok=False,stopReason=None,local=denied)
+        self.assertEqual(project(refused)["label"],"零额度，已拒绝提问")
+        check=dict(denied,mode="check",requests=0,requestDigest=None,error=None)
+        self.assertEqual(project(dict(probe,stage="done-no-prompt",stopReason=None,local=check))["label"],
+                         "本机已建会话，未提问")
+        failed=project(dict(refused,local=dict(denied,error="PRIVATE")))
+        self.assertEqual(failed["label"],"本机发送消息失败")
+        self.assertNotIn("local",failed)
+        for fields in [dict(usage=dict(prompt=1,completion=1,total=4)),dict(usage=None),
+                       dict(usage=dict(local["usage"],secret="PRIVATE")),dict(firstChunkMs=114912),
+                       dict(inferenceMs=True),dict(usage=dict(prompt=4090,completion=1,total=4091)),
+                       dict(network="PRIVATE"),dict(question="PRIVATE"),dict(error="PRIVATE"),
+                       dict(requestDigest="PRIVATE"),dict(replyDigest=None),dict(calls=0),dict(requests=True),
+                       dict(maxOutput=65),dict(model="PRIVATE"),dict(mode="check"),dict(schema="PRIVATE")]:
+            row=project(dict(probe,local=dict(local,**fields)))
+            self.assertEqual(row["label"],"本机回执待核对")
+            self.assertNotIn("local",row)
+        for item in (dict(probe,stopReason="max_tokens"),dict(probe,local=None),
+                     dict(probe,permissionRequests=1),dict(probe,protocolVersion=True),
+                     dict(probe,agent={"name":"PRIVATE"}),dict(refused,local=dict(denied,calls=1))):
+            self.assertEqual(project(item)["label"],"本机回执待核对")
+
     def test_pending_count_reads_only_attention_and_excludes_replies_and_decisions(self):
         self.put("console-attention",schema="console-attention/v1",channels=[],
                  tasks=[dict(id="f",state="blocked",instruction="需要核对")],
