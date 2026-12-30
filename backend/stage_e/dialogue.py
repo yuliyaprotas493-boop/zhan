@@ -191,6 +191,8 @@ class Dialogue:
         with self.lock:
             if not self.started:
                 return
+            if getattr(self,"crew",None) and self.crew.busy():
+                raise Refusal("WORKSPACE_REPLIES_PENDING")
             if getattr(self,"local_orders",None) and self.local_orders.busy():
                 raise Refusal("WORKSPACE_REPLIES_PENDING")
             with self.check()._db() as db:
@@ -201,6 +203,8 @@ class Dialogue:
         with self.lock:
             self.stopping.set()
             self.wake.set()
+        if crew := getattr(self,"crew",None):
+            crew.close()
         if orders := getattr(self,"local_orders",None):
             orders.close()
         if watch := getattr(self, "source_watch", None):
@@ -287,6 +291,11 @@ class Dialogue:
 
     def handle(self, path, body):
         self.start()
+        if path == "crew":
+            if getattr(self.host,"personal_space",False) is not True:
+                raise Refusal("PERSONAL_SPACE_REQUIRED")
+            from .crewvela_service import handle
+            return handle(self,body)
         if path == "goals":
             if getattr(self.host,"personal_space",False) is not True:
                 raise Refusal("PERSONAL_SPACE_REQUIRED")

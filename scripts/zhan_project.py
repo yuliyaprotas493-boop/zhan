@@ -100,6 +100,9 @@ def arguments():
     for name in ("source","engineer","reviewer"):
         p.add_argument("--"+name,type=path)
     p.add_argument("--orders",type=int,help="首批可提工单总数，默认 1，最多 64")
+    p.add_argument("--crew-local",type=path,nargs=3,metavar=("OPENCODE","CODEX","LLAMA_TGZ"),
+                   help="个人空间本机群答工具，须同时选两套本机引擎并限定次数")
+    p.add_argument("--crew-calls",type=int,help="本空间累计允许的本机群答调用总次数，每次提问最多两路")
     p.add_argument("--chat-engine", type=path, help="预选已核验的本机模型目录。省略次数时在 V9 各空间分别连接")
     p.add_argument("--chat-alternate",type=path,help="个人空间第二套已核验本机模型。需配合 --chat-engine，在 V9 明确启用后才可使用")
     p.add_argument("--chat-calls", type=int, help="本空间累计本机回复次数上限，含在途与结果待核的次数。重启不重置")
@@ -232,6 +235,11 @@ def _serve(a,seal,inbox,desktop):
         apart(source, ROOT)
     chat = {}
     alternate = getattr(a,"chat_alternate",None)
+    crew_local=getattr(a,"crew_local",None)
+    crew_calls=getattr(a,"crew_calls",None)
+    if crew_local is not None or crew_calls is not None:
+        require(personal and alternate is not None and crew_local is not None and crew_calls is not None,
+                "本机群答仅供个人空间，需要两套已核验引擎、本机工具和调用次数。")
     if alternate is not None:
         require(personal and a.chat_engine is not None and a.chat_calls is None,
                 "请在个人空间同时指定两套本机模型，进入 V9 后再授权回复次数。")
@@ -298,6 +306,9 @@ def _serve(a,seal,inbox,desktop):
             from stage_e.project_server import serve_workspace
             host=open_space(d,create=create)
             host.chat_config=chat
+            if crew_local is not None:
+                from stage_e.crewvela_service import configure
+                host.workbench.crew_config=configure(chat,crew_local,crew_calls)
             if approvals:
                 from stage_e.approval_inbox import prepare
                 target = host.root/"approval-inbox"

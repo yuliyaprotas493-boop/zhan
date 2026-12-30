@@ -52,7 +52,7 @@ ORDER_MODULES = {
     "backend/crewvela": """crewvela_adapter""",
     "backend/orca": """accepted_cost acp_client acp_pipes acp_util acp_conversation_store acp_images acp_reuse ag_ui artifact_policy bot_continuity
                      capacity_slots decision_rooms decision_tradeoff delegated_goal delegated_repair
-                     delivery_evidence dispatch_fence dispatch_receipts elastic_host elastic_schedule
+                     delivery_evidence dispatch_fence dispatch_receipts dispatch_routes elastic_host elastic_schedule
                      goal_engineering goal_planner goal_queue goal_response goal_review goal_runner goal_wakeup
                      intent_constraints intent_entry mobile_goal mobile_images model_resources organization_graph
                      organization_leases organization_policy organization_upgrade owner_session plan_proof
@@ -60,8 +60,8 @@ ORDER_MODULES = {
                      review_families review_receipt seat_files snapshot_reader snapshot_writer spend_intent
                      step_history step_proof task_snapshot task_state_machine task_text worker_memory""",
     "backend/stage_e": """orca_local_bridge orca_local_goal orca_lanes orca_lanes_checks orca_lanes_facts orca_lanes_store owner_goals owner_methods quota_access owner_learning
-                     acp_local_session acp_local_provider acp_local_evidence acp_qwen crewvela_local""",
-    "scripts": """learning_loop seat_bindings seat_payload export_orca_evidence zhan_goal_worker zhan_acp_local zhan_crewvela_local""",
+                     acp_local_session acp_local_provider acp_local_evidence acp_qwen crewvela_local crewvela_codex crewvela_pair crewvela_service""",
+    "scripts": """learning_loop seat_bindings seat_payload export_orca_evidence zhan_goal_worker zhan_acp_local zhan_crewvela_local zhan_crewvela_pair""",
 }
 REVIEWER = "docs/batch3/round6/evidence/review/reviewer6.json"
 DIST = "dist-stage-e-genui"

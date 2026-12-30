@@ -196,7 +196,11 @@ def parse_mentions(text):
             out.append((canon(parts[i]), parts[i + 1].strip()))
     return out
 
-def group(text, mode="sequential", members=None):
+def group(text, mode="sequential", members=None, *, scope=None):
+    # An isolated caller may bracket each sequential member with a one-use
+    # endpoint. Keep the original CLI builder, dispatch checks and persistence.
+    if scope is not None and mode != "sequential":
+        raise ValueError("bounded group requires sequential mode")
     jobs = parse_mentions(text)
     if not jobs and members:
         jobs = [(canon(m), text) for m in members]
@@ -206,6 +210,13 @@ def group(text, mode="sequential", members=None):
     if mode == "parallel":
         with concurrent.futures.ThreadPoolExecutor(max_workers=len(jobs)) as ex:
             recs = list(ex.map(lambda j: ask(j[0], j[1], kind="group-parallel"), jobs))
+    elif scope is not None:
+        recs = []
+        for m, q in jobs:
+            with scope(m, q) as local:
+                if set(local) != {"model", "funding"}:
+                    raise ValueError("invalid local attribution")
+                recs.append(ask(m, q, kind="group-sequential", extra=local))
     else:
         recs = [ask(m, q, kind="group-sequential") for m, q in jobs]
     return {"mode": mode, "wall_s": round(time.time() - t0, 1),

@@ -42,6 +42,9 @@ const base = "/api/stage-e/members";
 export function membersClient(token: () => string, discussionView?:string) {
   return {
     rooms: conversationClient(token,discussionView),
+    async crew(body?:unknown) {
+      return stageERequest("/api/stage-e/dialogue/crew",token(),body,30000,discussionView);
+    },
     async orcaLanes(body:unknown) {
       return stageERequest("/api/stage-e/dialogue/lanes",token(),body,30000,discussionView);
     },

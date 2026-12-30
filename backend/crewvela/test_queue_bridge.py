@@ -1,4 +1,4 @@
-import json, os, sys, tempfile, unittest
+import json, os, subprocess, sys, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch
 # prevent adapter import creating project data in test runs
@@ -85,13 +85,16 @@ class DispatchChecks(unittest.TestCase):
             self.assertEqual(watchdog.queue_backlog()[0],1)
 
     def test_actual_arguments_and_partial_failure(self):
-        with patch.object(q.adapter,"_persist",side_effect=lambda rec:rec), patch.object(q.adapter.subprocess,"run") as run:
+        # Mock the provider only. The quota checks still run the real Rust
+        # decision process through the standard library's subprocess.run.
+        with patch.object(q.adapter,"_persist",side_effect=lambda rec:rec), patch.object(q.adapter,"subprocess") as cli:
+            run = cli.run
             with patch.object(q.adapter, "MEMBERS", {**q.adapter.MEMBERS,
                     "gemini": (*q.adapter.MEMBERS["gemini"][:3], None, 30)}):
                 self.assertFalse(q.dispatch_member("gemini","text",{})["dispatchStarted"])
                 run.assert_not_called()
                 os.environ["GEMINI_API_KEY"]="fixture"
-                run.return_value=q.adapter.subprocess.CompletedProcess([],0,'{"response":"reply"}','')
+                run.return_value=subprocess.CompletedProcess([],0,'{"response":"reply"}','')
                 self.assertTrue(q.dispatch_member("gemini","text",{})["ok"])
                 self.assertEqual(run.call_args.args[0][4],"backup")
             events = '{"type":"text","part":{"text":"partial"}}\n{"type":"error"}'

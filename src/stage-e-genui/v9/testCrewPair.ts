@@ -1,0 +1,35 @@
+/** Synthetic UI contract only. Live CLI assertions belong to test_zhan_crewvela_browser.py. */
+import {crewView,type CrewView} from "./crew_pair.ts";
+
+const revision="12345678-1234-4123-8123-123456789abc";
+const requestId="12345678-1234-4123-8123-123456789abd";
+const pending:CrewView={
+  version:1,liveDispatch:false,actionAllowed:false,enabled:true,revision,used:0,reserved:2,limit:2,remaining:0,
+  items:[{state:"running",text:"普通文字",choice:"group",requestId,maxCalls:2,at:1}],
+};
+function rejects(data:unknown) {
+  try {crewView(data);} catch {return;}
+  throw new Error("无效的群答记录被展示");
+}
+crewView(pending);
+for (const fields of [{liveDispatch:true},{actionAllowed:true},{used:1},{remaining:2},{revision:0},{reserved:true}])
+  rejects({...pending,...fields});
+const original=pending.items[0];
+for (const fields of [{maxCalls:1},{state:"answered"},{choice:"codex"},{answers:[]},{text:""},{requestId:""},{at:0}])
+  rejects({...pending,items:[{...original,...fields}]});
+const history={...pending,limit:0,enabled:false,items:[{...original,state:"uncertain"}]};
+crewView(history);
+const metered={
+  requestDigest:"0".repeat(64),resultDigest:"1".repeat(64),replyDigest:"2".repeat(64),text:"契约测试",
+  usage:{prompt:3,completion:2,total:5},elapsedMs:4,inferenceMs:3,
+};
+const first={...metered,client:"OpenCode",model:"Qwen3-4B-Q4_K_M",version:"1.19.6"};
+const second={...metered,client:"Codex",model:"Qwen2.5-Coder-7B-Instruct-Q4_K_M",version:"0.180.0"};
+const item={...original,state:"answered",answers:[first,second],journalDigest:"4".repeat(64),elapsedMs:10,calls:2};
+const done={...history,used:2,reserved:0,items:[item]};
+crewView(done);
+for (const fields of [{version:"?"},{model:first.model},{client:first.client},{inferenceMs:5},{requestDigest:"3".repeat(64)},
+                      {text:""},{usage:{prompt:3,completion:65,total:68}},{usage:{prompt:3,completion:2,total:6}}])
+  rejects({...done,items:[{...item,answers:[first,{...second,...fields}]}]});
+rejects({...done,used:4,items:[item,item]});
+console.log("本机群答授权、预留、重启、模型归属与计量契约通过。");
