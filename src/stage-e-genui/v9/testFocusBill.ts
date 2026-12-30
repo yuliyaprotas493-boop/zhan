@@ -34,6 +34,24 @@ const tool={ProviderName:"Anthropic",InvoiceIssuerName:"Anthropic",BillingAccoun
   x_ZhanSource:"anthropic-organization-costs/v1",x_ZhanPage:"1",x_ZhanBucket:"1",x_ZhanRow:"1"};
 const one=await readFocus(file(sample([tool],officialColumns)));
 check(one.costProvider==="Anthropic"&&one.costs&&money("USD",one.groups[0].amount)==="USD 1.2378912","成本来源或换算异常");
+const byActor=[...officialColumns,"x_ZhanActorType"];
+const actor={...tool,SubAccountId:"actor-"+"b".repeat(24),x_ZhanSource:"anthropic-analytics-costs/v1",
+  x_ZhanActorType:"user_actor",BillingPeriodStart:"2026-01-01T00:00:00Z",BillingPeriodEnd:"2026-01-04T00:00:00Z",
+  ChargePeriodStart:"2026-01-01T00:00:00Z",ChargePeriodEnd:"2026-01-02T00:00:00Z"};
+const nextDay={...actor,x_ZhanRow:"2",ChargePeriodStart:"2026-01-03T00:00:00Z",ChargePeriodEnd:"2026-01-04T00:00:00Z"};
+const unassigned={...actor,x_ZhanRow:"3",SubAccountId:"",x_ZhanActorType:"unknown"};
+const actors=await readFocus(file(sample([actor,nextDay,unassigned,{...unassigned,x_ZhanRow:"4"},
+  {...actor,x_ZhanRow:"5",SubAccountId:"actor-"+"c".repeat(24),x_ZhanActorType:"service_account_actor"},
+  {...actor,x_ZhanRow:"6",SubAccountId:"actor-"+"d".repeat(24),x_ZhanActorType:"api_actor"},
+  {...unassigned,x_ZhanRow:"7",x_ZhanActorType:"federated_actor"}],byActor)));
+check(actors.byActor&&actors.groups.length===6&&actors.groups[0].rows.length===2&&
+  actors.groups.map(g=>g.source.split(" · ").at(-1)).join()==="平台用户 1,无归属,无归属,服务账号 2,密钥归属 3,联合身份未定位"&&
+  actors.groups.filter(g=>!g.canGroup).length===3,"平台用户、服务账号或未归属行误合并");
+await rejects(file(sample([actor],officialColumns)),"来源");
+for(const bad of [{...tool},{x_ZhanActorType:"__proto__"},{x_ZhanActorType:"unknown"},{x_ZhanActorType:"api_actor"},
+  {SubAccountId:""},{SubAccountId:"user_PRIVATE"},{ChargePeriodStart:actor.ChargePeriodStart,ChargePeriodEnd:actor.ChargePeriodEnd},
+  {ChargePeriodEnd:"2026-01-03T18:00:00Z"},{x_ZhanBucket:"2"},{BillingPeriodEnd:"2026-03-02T00:00:00Z"}])
+  await rejects(file(sample([actor,{...nextDay,...bad}],byActor)),"来源");
 const oldTool={...tool,ProviderName:"OpenAI",InvoiceIssuerName:"OpenAI",SubAccountId:"project-"+"1".repeat(24),
   x_ZhanSource:"openai-organization-costs/v1"};
 check((await readFocus(file(sample([oldTool],officialColumns)))).costProvider==="OpenAI","旧版工具成本无法核对");

@@ -57,6 +57,7 @@ CASES = {
     "freshprobe": "五段保鲜核对、导出和重新选入",
     "payments": "支付宝模拟扣款与退款定位、按人对账、下载核对单和重启恢复",
     "costsplit": "原始成本分页提取、银行流水拆给两人并核对余额",
+    "analytics": "Claude Analytics 按用户、服务号和无归属核对原件、分摊与重启",
     "anthropic": "Anthropic 组织成本美分原件、工作区分组、两人分摊与重启核对",
     "bills": "在浏览器核对 FOCUS 账单并手工归属成员，分币种与冲减记账",
     "localusage": "原生办理与审查用量逐笔核对后手选导入",
@@ -245,7 +246,7 @@ class Controls:
             self.allowed.add("dialogue/audit")
         if case=="shortcuts":
             self.allowed.add("dialogue/replay")
-        if case in ("fundingcheck","freshprobe","localusage","bills","quotaaccess","quotaseries","payments","costsplit","anthropic"):
+        if case in ("fundingcheck","freshprobe","localusage","bills","quotaaccess","quotaseries","payments","costsplit","anthropic","analytics"):
             self.allowed.update(("dialogue/snapshots","dialogue/funding","dialogue/sources","dialogue/device"))
         if case in ("snapshots","shortcuts","ownertabs"):
             self.allowed.update(("dialogue/snapshots","dialogue/funding","dialogue/sources","dialogue/device",
@@ -475,7 +476,7 @@ def exercise(args, result):
     from zhan_organization_cases_approval_breakdown import approvalbreakdown
     from zhan_organization_cases_quota import quotaaccess, quotaseries
     from zhan_organization_cases_bill import bills
-    from zhan_organization_cases_billing import payments, costsplit, anthropic
+    from zhan_organization_cases_billing import payments, costsplit, anthropic, analytics
     from zhan_organization_cases_usage import localusage
     from zhan_organization_cases_freshprobe import freshprobe
     from zhan_organization_cases_orca_lanes import orcalanes
@@ -499,7 +500,7 @@ def exercise(args, result):
         inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, samewords, grantgap)
     from zhan_organization_cases_links import carry, pair, web, intake
 
-    case = {f.__name__: f for f in (freshprobe, bills, payments, costsplit, anthropic, quotaaccess, quotaseries, firstwork, localusage, autohandoff, ownerwork, ownerlearn, evolve, ownercontrol, approvalbreakdown, orcalanes, crewresults, localcrew, localacp, qwenacp, roundtrip, reviewrepair, queue, reviewfile, intakeflow, directinbox, modelroute, ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
+    case = {f.__name__: f for f in (freshprobe, bills, payments, costsplit, anthropic, analytics, quotaaccess, quotaseries, firstwork, localusage, autohandoff, ownerwork, ownerlearn, evolve, ownercontrol, approvalbreakdown, orcalanes, crewresults, localcrew, localacp, qwenacp, roundtrip, reviewrepair, queue, reviewfile, intakeflow, directinbox, modelroute, ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
                                   branches, pending, board, receipts, feedback, journey, departments, quoting, teamwork, todos)}[args.case]
     args.app = args.app.resolve(strict=True)
     assert args.app.name == "start.py" and args.app.is_file()

@@ -282,23 +282,44 @@ def _openai(app,folder):
     return folder/"out"/"charges.csv"
 
 
-def _anthropic(app,folder):
+def _anthropic(app,folder,*,analytics=False):
     args=[sys.executable,"-IB",str(Path(app).with_name("tools")/"zhan_cost_receipt.py"),
-          "--provider","anthropic","--organization","12345678-1234-5678-1234-567812345678",
+          "--provider","anthropic-analytics" if analytics else "anthropic","--organization","12345678-1234-5678-1234-567812345678",
           "--start","2026-12-01","--end","2026-12-03","--output",str(folder/"out"),"--input"]
     for i,values in enumerate((("123.78912","725.0","50"),("276.21088","50","25"))):
         rows=[dict(amount=value,currency="USD",workspace_id=workspace,description=None,model=None)
               for value,workspace in zip(values,("wrkspc_PRIVATEA","wrkspc_PRIVATEB",None))]
         day=dict(starting_at=f"2026-12-0{i+1}T00:00:00Z",ending_at=f"2026-12-0{i+2}T00:00:00Z",results=rows)
         path=folder/("page"+str(i+1)+".json")
-        path.write_text(json.dumps(dict(data=[day],has_more=i==0,next_page="isolated" if not i else None)))
+        page=dict(data=[day],has_more=i==0,next_page="isolated" if not i else None)
+        if analytics:
+            actors=[dict(type="user_actor",user_id="user_PRIVATEAA1",deleted=False,
+                         name="NEVER-PRIVATE",email_address="client@example.invalid"),
+                    dict(type="service_account_actor",service_account_id="svac_PRIVATEBB1"),None]
+            # time ascending, amount descending within a day
+            if i==0:
+                values=("123.78912","50","50")
+            else:
+                values=("725","276.21088","25")
+                actors[0],actors[1]=actors[1],actors[0]
+            page.update(data_refreshed_at="2026-12-04T01:45:00Z",
+                        data=[dict(group=dict(actor=actor),starting_at=day["starting_at"],ending_at=day["ending_at"],
+                                   cost=dict(amount=value,currency="USD",list_amount="950",requests=4))
+                              for actor,value in zip(actors,values)])
+        path.write_text(json.dumps(page))
         args.append(str(path))
     subprocess.run(args,cwd=folder,capture_output=True,check=True,timeout=15)
     path=folder/"out"/"charges.csv"
     rows=list(csv.DictReader(path.read_text().splitlines()))
-    assert rows[0]["BilledCost"]=="1.2378912" and rows[3]["BilledCost"]=="2.7621088"
-    assert rows[0]["SubAccountId"]==rows[3]["SubAccountId"]!=rows[1]["SubAccountId"]
-    assert all("PRIVATE" not in file.read_text() for file in (path,path.with_name("receipt.json")))
+    later=4 if analytics else 3
+    assert rows[0]["BilledCost"]=="1.2378912" and rows[later]["BilledCost"]=="2.7621088"
+    assert rows[0]["SubAccountId"]==rows[later]["SubAccountId"]!=rows[1]["SubAccountId"]
+    assert all("PRIVATE" not in file.read_text() and "example.invalid" not in file.read_text()
+               for file in (path,path.with_name("receipt.json")))
+    if analytics:
+        assert [r["x_ZhanActorType"] for r in rows]==["user_actor","service_account_actor","unknown",
+                                                        "service_account_actor","user_actor","unknown"]
+        assert all(r["x_ZhanBucket"]=="1" for r in rows)
     return path
 
 
@@ -323,7 +344,11 @@ def anthropic(ui):
     _split(ui,"Anthropic",_anthropic)
 
 
-def _split(ui,provider,convert):
+def analytics(ui):
+    _split(ui,"Anthropic",lambda app,folder:_anthropic(app,folder,analytics=True),by_actor=True)
+
+
+def _split(ui,provider,convert,*,by_actor=False):
     folder=ui.home/"synthetic-fresh"
     saved=ui.home/"private-split.json"
     if ui.fresh:
@@ -337,7 +362,14 @@ def _split(ui,provider,convert):
     _choose(ui,panel,"选择 FOCUS 账单",path)
     expect(panel).to_contain_text("6 行 · 4 组")
     expect(panel).to_contain_text(provider+" 组织记录成本")
-    if provider=="Anthropic":
+    if by_actor:
+        expect(panel).to_contain_text("按用量归属核对")
+        expect(panel).to_contain_text("未列出的日期不推断为零")
+        select=panel.get_by_label("选择要核对的一组")
+        assert all(word in select.inner_text() for word in ("平台用户","服务账号","无归属"))
+        assert "PRIVATE" not in panel.inner_text() and "example.invalid" not in panel.inner_text()
+        ui.shot("actor")
+    elif provider=="Anthropic":
         expect(panel).to_contain_text("按工作区核对")
         expect(panel).to_contain_text("可能缺少优先服务费用")
         assert "wrkspc_" not in panel.inner_text()
@@ -415,7 +447,7 @@ def _split(ui,provider,convert):
     assert rows[2][7:10]==["7.75","7.75","0"] and rows[1][6]!=rows[2][6]
     assert all(r[-1]=="未关联" for r in rows[3:])
     assert not leaks and b"NEVER-" not in report and "proj_SAMPLE" not in panel.inner_text()
-    ui.row.update(source=provider+" Costs · 合成分页",groups=4,assigned=2,total="12.5",unassigned="0.75",
+    ui.row.update(source=provider+(" Analytics" if by_actor else "")+" Costs · 合成分页",groups=4,assigned=2,total="12.5",unassigned="0.75",
                   split=["4","7.75"],bankEntries=3,reportDigest=sha256(report).hexdigest(),
                   mapDigest=sha256(saved.read_bytes()).hexdigest())
     area.get_by_role("region",name="按人核对流水").scroll_into_view_if_needed()

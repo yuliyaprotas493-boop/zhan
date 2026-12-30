@@ -11,7 +11,7 @@ export class BillError extends Error {}
 const categories = {Usage:"用量", Purchase:"购买", Tax:"税费", Credit:"抵扣", Adjustment:"调整"};
 type Line = {line:number; amount:bigint; type:string; correction:boolean; start:string; end:string};
 export type BillGroup = {canGroup?:boolean;issuer?:number;source:string; period:string; currency:string; amount:bigint; rows:Line[]};
-export type FocusBill = {groups:BillGroup[]; count:number; identical:number; sha256:string; costs:boolean; costProvider?:string};
+export type FocusBill = {groups:BillGroup[]; count:number; identical:number; sha256:string; costs:boolean; costProvider?:string; byActor?:boolean};
 
 export async function fingerprint(bytes:ArrayBuffer) {
   return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),v=>v.toString(16).padStart(2,"0")).join("");
@@ -131,6 +131,11 @@ function ordinal(index:Map<string,number>,key:string) {
 const required=["BilledCost","BillingCurrency","BillingAccountId","BillingPeriodStart","BillingPeriodEnd",
   "ChargePeriodStart","ChargePeriodEnd","ChargeCategory","ChargeClass","ProviderName","InvoiceIssuerName"];
 const providers=new Set(["AWS","Microsoft","Oracle","Google","Google Cloud","Alibaba Cloud","IBM","Tencent Cloud","OpenAI","Anthropic"]);
+const actors=new Map([
+  ["user_actor","平台用户"],["service_account_actor","服务账号"],["api_actor","密钥归属"],
+  ["federated_actor","联合身份未定位"],["unknown","无归属"]
+]);
+
 const mixed=/estimat|actualpaid|actualcost|costusd|costsource|paidamount|password|secret|apikey|accesskey|bearer|accesstoken|credential/i;
 
 export async function readFocus(file:File,signal?:AbortSignal):Promise<FocusBill> {
@@ -152,6 +157,11 @@ export async function readFocus(file:File,signal?:AbortSignal):Promise<FocusBill
     throw new BillError("账单包含估算、实付或凭据字段，请另选原始 FOCUS 导出。");
   const indexes=new Map(header.map((k,i)=>[k,i]));
   const costs=indexes.has("x_ZhanSource");
+  const byActor=indexes.has("x_ZhanActorType");
+  if (!costs && ["x_ZhanActorType","x_ZhanPage","x_ZhanBucket","x_ZhanRow"].some(name=>indexes.has(name)))
+    throw new BillError("缺少成本来源，请重新导出原件。");
+  const actorKinds=new Map<string,string>();
+  const actorDays=new Set<string>();
   let costProvider:string|undefined;
   const costLines=new Set<string>();
   let costAccount:string|undefined;
@@ -185,15 +195,28 @@ export async function readFocus(file:File,signal?:AbortSignal):Promise<FocusBill
     const billingId=identifier("BillingAccountId");
     const account=JSON.stringify([provider,billingId]);
     const sub=identifier("SubAccountId",true);
+    const kind=get("x_ZhanActorType");
     if (costs) {
       const anthropic=provider==="Anthropic";
-      const expected=anthropic?"anthropic-organization-costs/v1":"openai-organization-costs/v1";
+      const expected=byActor?"anthropic-analytics-costs/v1":anthropic?"anthropic-organization-costs/v1":"openai-organization-costs/v1";
       const keys=["x_ZhanPage","x_ZhanBucket","x_ZhanRow"].map(get);
       const scope=JSON.stringify([account,from,to]);
+      if (byActor) {
+        const identified=kind==="user_actor"||kind==="service_account_actor"||kind==="api_actor";
+        const day=JSON.stringify([sub,start]);
+        if(!anthropic || !actors.has(kind) || keys[1]!=="1" ||
+            !["SubAccountId","x_ZhanSource","x_ZhanPage","x_ZhanBucket","x_ZhanRow"].every(col=>indexes.has(col)) ||
+            [start,end,from,to].some(date=>date.length!==10) || from<"2026-01-01" ||
+            Date.parse(end)-Date.parse(start)!==86400000 || Date.parse(to)-Date.parse(from)>31*86400000 ||
+            (identified ? !/^actor-[0-9a-f]{24}$/.test(sub) : get("SubAccountId")!=="") ||
+            sub && (actorKinds.has(sub)&&actorKinds.get(sub)!==kind || actorDays.has(day)))
+          fail(line,"的用量归属、成本来源或日期无法核对");
+        if (sub) {actorKinds.set(sub,kind);actorDays.add(day);}
+      }
       if (costAccount!==undefined && scope!==costAccount || !anthropic && provider!=="OpenAI" ||
           get("x_ZhanSource")!==expected || identifier("InvoiceIssuerName")!==provider ||
           !/^account-[0-9a-f]{24}$/.test(billingId) ||
-          sub && !(anthropic?/^workspace-[0-9a-f]{24}$/:/^project-[0-9a-f]{24}$/).test(sub) ||
+          !byActor && sub && !(anthropic?/^workspace-[0-9a-f]{24}$/:/^project-[0-9a-f]{24}$/).test(sub) ||
           anthropic && currency!=="USD" || from>start || end>to || category!=="Usage" || get("ChargeClass") ||
           keys.some(v=>!/^[1-9]\d{0,5}$/.test(v)) || costLines.has(keys.join(":")))
         fail(line,"的成本来源、原行或查询区间无法核对");
@@ -207,8 +230,10 @@ export async function readFocus(file:File,signal?:AbortSignal):Promise<FocusBill
     let group=groups.get(key);
     if (!group) {
       const vendor=providers.has(provider) ? provider : "来源 "+ordinal(providersSeen,provider);
-      const source=vendor+" · 账户 "+ordinal(accounts,account)+(sub ?
-        " · 子账户 "+ordinal(children,JSON.stringify([account,sub])) : " · 无子账户");
+      const accountName=vendor+" · 账户 "+ordinal(accounts,account);
+      const index=sub?ordinal(children,JSON.stringify([account,sub])):undefined;
+      const part=byActor ? actors.get(kind)+(index?" "+index:"") : index?"子账户 "+index:"无子账户";
+      const source=accountName+" · "+part;
       group={source,issuer,canGroup:!!sub,period:from+" 至 "+to,currency,amount:0n,rows:[]};
       groups.set(key,group);
     }
@@ -220,7 +245,7 @@ export async function readFocus(file:File,signal?:AbortSignal):Promise<FocusBill
                      correction:get("ChargeClass")==="Correction"});
   }
   if (!count) throw new BillError("这份账单没有明细。");
-  return {groups:Array.from(groups.values()),count,identical,costs,costProvider,sha256:await fingerprint(bytes)};
+  return {groups:Array.from(groups.values()),count,identical,costs,costProvider,byActor,sha256:await fingerprint(bytes)};
 }
 
 // The source label contains local ordinals for the provider, account and subaccount.
