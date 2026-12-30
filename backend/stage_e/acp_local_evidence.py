@@ -1,5 +1,6 @@
 """Verify internal consistency of one selected result. No accounts, network or signing."""
 from datetime import datetime
+import json
 import re
 
 from .acp_local_provider import MODEL, OUTPUT, ROUTE, _answer, assets, checksum, engine, require, validate_question
@@ -12,6 +13,22 @@ def _count(value):
 
 def _hash(value):
     return isinstance(value,str) and re.fullmatch("[0-9a-f]{64}",value)
+
+
+def _strict_match(left,right):
+    # True and 1 compare equal in Python, but not in a metering receipt.
+    return json.dumps(left,sort_keys=True,allow_nan=False)==json.dumps(right,sort_keys=True,allow_nan=False)
+
+
+def _session_bounds(row,qwen,mode):
+    updates=row["updates"]
+    require(type(updates) is list and all(type(kind) is str for kind in updates)
+            and not {"tool_call","tool_call_update"}.intersection(updates))
+    # Early OpenCode handshake and refusal receipts predate deadline recording.
+    if qwen or mode=="prompt" or "seconds" in row:
+        require(_count(row.get("seconds")) and 1<=row["seconds"]<=780)
+        if mode=="prompt":
+            require(_count(row["promptStartedMs"]) and row["promptStartedMs"]<1000*row["seconds"])
 
 
 def verify(receipt,export,question=None):
@@ -51,11 +68,12 @@ def verify(receipt,export,question=None):
                   requestDigest=checksum(receipt["question"]) if mode!="check" else None,
                   replyDigest=checksum(reply) if reply else None)
     fields=("provider","stage","agent","protocolVersion","permissionRequests","stopReason","ok","local")
-    require(local==expected and public=={k:receipt[k] for k in fields if k in receipt})
+    require(_strict_match(local,expected) and _strict_match(public,{k:receipt[k] for k in fields if k in receipt}))
     if receipt["ok"] or (mode=="denied" and receipt["error"]=="budget_denied"):
         # Do not let the private verifier accept metrics rejected by the public importer.
         from .channel_lines import _local_acp
         _local_acp(public)
+        _session_bounds(receipt,qwen,mode)
         require(receipt["agent"]==agent and _count(receipt["protocolVersion"]) and receipt["protocolVersion"]==1
                 and _count(receipt["exit"]) and _hash(receipt["sessionDigest"])
                 and receipt["exit"]==0 and receipt["permissionRequests"]==0 and receipt["currentModel"]==route)
@@ -76,7 +94,7 @@ def verify(receipt,export,question=None):
         require([s["method"] for s in stages]==methods and all(map(_count,times)) and sorted(times)==times)
         if mode=="prompt":
             require(receipt["stage"]=="done" and receipt["stopReason"]=="end_turn" and receipt["error"] is None
-                    and "agent_message_chunk" in receipt["updates"] and not {"tool_call","tool_call_update"} & set(receipt["updates"])
+                    and "agent_message_chunk" in receipt["updates"]
                     and calls==1 and reply and reply==evidence["answer"] and evidence["finishReason"]=="stop"
                     and _answer(generated)==(reply,"stop")
                     and receipt["promptStartedMs"]+generated["elapsedMs"]-1<=receipt["firstChunkMs"]<=stages[-1]["elapsedMs"])

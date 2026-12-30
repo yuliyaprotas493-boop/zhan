@@ -24,6 +24,22 @@ class LocalACP(TestCase):
         self.body=dict(model=provider.MODEL,stream=True,stream_options=dict(include_usage=True),
                        max_tokens=64,messages=[self.system,self.user])
 
+    def test_verify_deadline_activity_and_typed_counts(self):
+        from .acp_local_evidence import _session_bounds,_strict_match
+        self.assertFalse(_strict_match({"calls":1},{"calls":True}))
+        self.assertFalse(_strict_match({"details":[0]},{"details":[False]}))
+        self.assertTrue(_strict_match({"calls":0,"ok":False},{"ok":False,"calls":0}))
+        early={"updates":["available_commands_update"]}
+        _session_bounds(early,False,"check")
+        for updates in (["tool_call"],["tool_call_update"],[1],None):
+            with self.assertRaises(ValueError):
+                _session_bounds(dict(early,updates=updates),False,"check")
+        for budget in (0,1,True,781):
+            with self.assertRaises(ValueError):
+                _session_bounds(dict(early,seconds=budget,promptStartedMs=1000),True,"prompt")
+        with self.assertRaises(ValueError):
+            _session_bounds(early,True,"check")
+
     def test_qwen_exact_text_and_permissions_stay_in_user_role_without_tools(self):
         from . import acp_qwen as qwen
         pieces=[dict(type="text",text=value) for value in (
