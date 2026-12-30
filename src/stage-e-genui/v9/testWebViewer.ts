@@ -1,4 +1,4 @@
-import {duration,framePolicy,publicAddress,remaining,projectLocal,readLocal,findText} from "./webViewer.ts";
+import {duration,framePolicy,grant,mayDrive,publicAddress,remaining,projectLocal,readLocal,findText,scrollPosition} from "./webViewer.ts";
 
 function check(ok:unknown) {if (!ok) throw Error("受限浏览验证未通过");}
 const address=(s:string)=>publicAddress(s,"console.demo.com");
@@ -7,9 +7,18 @@ for (const s of ["","/path","//docs.demo.com","http://docs.demo.com","file:///tm
   "data:text/html,test","https://user:pass@docs.demo.com","127.0.0.1","https://2130706433","0x7f000001",
   "https://[::1]","localhost","desk.localhost","desk.local","desk.lan","desk.home.arpa","console.demo.com",
   "https://docs.demo.com:1234","https://docs.demo.com?token=test","https://docs.demo.com\\path"]) check(!address(s));
-const permit={tab:7,until:duration,deadline:duration};
+const permit={tab:7,operator:"owner" as const,until:duration,deadline:duration};
 check(remaining(permit,7,0,0)===60 && remaining(permit,8,0,0)===0 && !remaining(undefined,7));
 check(!remaining(permit,7,duration,0) && !remaining(permit,7,0,duration));
+for (const who of ["reader","owner"] as const) {
+  const live=grant(7,who);
+  const other=who==="reader" ? "owner" : "reader";
+  check(mayDrive(live,7,who) && !mayDrive(live,7,other));
+  check(!mayDrive(live,8,who) && !mayDrive(undefined,7,who));
+  check(!mayDrive(live,7,who,live.until,0) && !mayDrive(live,7,who,0,live.deadline));
+}
+check(scrollPosition(40,100,250)===100 && scrollPosition(-10,100,250)===0);
+check(scrollPosition(110,100,250)===250 && scrollPosition(0,0,250)===0 && scrollPosition(40,100,0)===0);
 check(framePolicy.includes("default-src 'none'") && framePolicy.includes("script-src 'none'"));
 for (const input of [new File(["abc"],"doc.js"),new File([],"doc.txt"),new File(["a\0b"],"doc.html")]) {
   let blocked=false;

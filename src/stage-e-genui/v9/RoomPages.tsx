@@ -281,7 +281,7 @@ export function TracePage({m,close}:BookProps) {
   if (!room) return null;
   if (m.personalSpace && (o.tool?.name==="pair" || o.tool?.name==="browser")) {
     return <div className="room-paper dt-surface">
-      {o.tool.name==="browser" ? <WebViewer/> : <DeviceTransfer visible={visible}/>}
+      {o.tool.name==="browser" ? <WebViewer visible={visible}/> : <DeviceTransfer visible={visible}/>}
       <div className="room-actions"><button type="button" onClick={()=>o.setTool(undefined)}>返回</button></div>
     </div>;
   }

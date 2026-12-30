@@ -1,12 +1,58 @@
-// These are local viewing controls, never a delegation or account identity.
+// The operator is one of two local views, never a person or account identity.
 export const maxTabs=6;
 export const duration=60_000;
-export type Grant={tab:number;until:number;deadline:number};
-export function grant(tab:number):Grant {
-  return {tab,until:Date.now()+duration,deadline:performance.now()+duration};
+export type Operator="owner"|"reader";
+export type Grant={tab:number;operator:Operator;until:number;deadline:number};
+export function grant(tab:number,operator:Operator="owner"):Grant {
+  return {tab,operator,until:Date.now()+duration,deadline:performance.now()+duration};
 }
 export function remaining(permit:Grant|undefined,tab:number,now=Date.now(),tick=performance.now()) {
   return permit?.tab===tab ? Math.max(0,Math.ceil(Math.min(permit.until-now,permit.deadline-tick)/1000)) : 0;
+}
+export function mayDrive(permit:Grant|undefined,tab:number,operator:Operator,now=Date.now(),tick=performance.now()) {
+  return permit?.operator===operator && remaining(permit,tab,now,tick)>0;
+}
+
+// A new, blank, local window. Keep the exact Document so a later navigation
+// cannot inherit controls, content, or even a request to close its window.
+export type Reader={win:Window;doc:Document;root:HTMLElement};
+export function currentReader(reader:Reader) {
+  try {
+    return !reader.win.closed && reader.win.document===reader.doc && reader.doc.URL==="about:blank" &&
+      reader.win.opener===null && reader.root.isConnected;
+  } catch {return false;}
+}
+export function openReader(title:string):Reader|undefined {
+  let win:Window|null=null;
+  try {
+    win=window.open("about:blank","_blank","popup,width=700,height=780");
+    if (!win) return;
+    win.opener=null;
+    const doc=win.document;
+    const policy=doc.createElement("meta");
+    policy.httpEquiv="Content-Security-Policy";
+    policy.content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'";
+    const viewport=doc.createElement("meta");
+    viewport.name="viewport";viewport.content="width=device-width, initial-scale=1";
+    doc.head.append(policy,viewport);
+    doc.documentElement.lang="zh-CN";
+    doc.title="本机共读 · "+title;
+    const root=doc.createElement("div");
+    root.className="mv9-app wv-reader";
+    doc.body.append(root);
+    const reader={win,doc,root};
+    if (currentReader(reader)) return reader;
+  } catch { /* Blocked or no longer the initial blank document. */ }
+  try {if (win?.document.URL==="about:blank") win.close();} catch { /* Already detached. */ }
+}
+
+export function scrollPosition(position:number,extent:number,targetExtent:number) {
+  if (extent<=0 || targetExtent<=0) return 0;
+  return Math.max(0,Math.min(position/extent,1))*targetExtent;
+}
+export function followScroll(from:HTMLElement,to:HTMLElement) {
+  to.scrollTop=scrollPosition(from.scrollTop,from.scrollHeight-from.clientHeight,to.scrollHeight-to.clientHeight);
+  to.scrollLeft=scrollPosition(from.scrollLeft,from.scrollWidth-from.clientWidth,to.scrollWidth-to.clientWidth);
 }
 
 export function publicAddress(input:string,ownHost=location.hostname) {
@@ -82,7 +128,10 @@ export function projectLocal(name:string,text:string):LocalPage {
         const n=Number(el.getAttribute(attr));
         if (Number.isInteger(n) && n>1 && n<=32) clean.setAttribute(attr,String(n));
       }
-      if (el.id && !targets.has(el.id)) targets.set(el.id,clean);
+      if (el.id && !targets.has(el.id)) {
+        clean.dataset.wvTarget=String(targets.size);
+        targets.set(el.id,clean);
+      }
       copy(el,clean,depth+1);
       out.append(clean);
     }
