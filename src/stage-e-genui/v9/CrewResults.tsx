@@ -1,4 +1,6 @@
 import {useEffect,useMemo,useRef,useState} from "react";
+import {CrewPair} from "./CrewPair";
+import type {ReadCrew} from "./crew_pair";
 import {addCrewFiles,crewCounts,crewQuestion,crewQuestions,type CrewEntry,type CrewSelection} from "./crew_results.ts";
 
 function Entries({rows}:{rows:CrewEntry[]}) {
@@ -24,7 +26,11 @@ function Entries({rows}:{rows:CrewEntry[]}) {
   </>;
 }
 
-export function CrewResults() {
+export function CrewResults({read}:{read?:ReadCrew}) {
+  return <>{read && <CrewPair read={read}/>}<ArchiveResults/></>;
+}
+
+function ArchiveResults() {
   const [selection,set]=useState<CrewSelection>();
   const [chosen,select]=useState("");
   const [busy,wait]=useState(false);

@@ -1,0 +1,219 @@
+"""Run one real isolated pair from V9 and re-read it after restart. New synthetic owners only."""
+import argparse
+from contextlib import contextmanager, nullcontext
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import pty
+import re
+import select
+import signal
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from time import monotonic
+import traceback
+from uuid import uuid4
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from test_zhan_organization_browser import Controls, LINK
+
+TEXT = "读书会购书预算120元，每本25元买4本，一句话说明结余和是否超支。"
+
+
+@contextmanager
+def launch(args, home, env, row):
+    cmd = [args.app,"start","--link"]
+    if row["phase"] != "disabled":
+        cmd.extend(["--chat-engine",args.engine,"--chat-alternate",args.alternate,
+                    "--crew-local",*args.crew_local,"--crew-calls","2"])
+    master, slave = pty.openpty()
+    try:
+        with os.fdopen(slave, "wb") as target:
+            proc = subprocess.Popen(cmd, cwd=home, env=env, stdin=subprocess.DEVNULL,
+                                    stdout=target, stderr=subprocess.DEVNULL)
+        try:
+            pending = b""
+            started = monotonic()
+            while proc.poll() is None:
+                deadline = started + 300 - monotonic()
+                if deadline <= 0 or not select.select([master], [], [], deadline)[0]:
+                    raise TimeoutError("本机启动超时")
+                lines = (pending + os.read(master,4096)).split(b"\n")
+                pending = lines.pop()
+                for line in lines:
+                    if LINK.fullmatch(line.strip()):
+                        row["launchSeconds"] = round(monotonic()-started, 2)
+                        yield line.strip().decode()
+                        return
+            raise RuntimeError("启动中断")
+        finally:
+            if proc.poll() is None:
+                proc.send_signal(signal.SIGINT)
+            proc.wait(timeout=60)
+            row["exit"] = proc.returncode
+    finally:
+        os.close(master)
+
+
+def exercise(ui, expected):
+    from playwright.sync_api import expect
+    p = ui.p
+    ui.tap("菜单与对话")
+    p.get_by_label("搜索工作台").fill("频道任务")
+    p.locator(".drawer-results").get_by_text("频道任务",exact=True).click()
+    desk = p.get_by_role("region",name="频道记录")
+    title = desk.locator("summary").filter(has_text="本机顺序群答")
+    title.click()
+    area = desk.locator(".crew-pair")
+    original = ui.api("dialogue/crew")
+    assert original["liveDispatch"] is False and original["actionAllowed"] is False
+
+    def post(body):
+        return p.evaluate("""async body => {
+          const response=await fetch('/api/stage-e/dialogue/crew',{method:'POST',cache:'no-store',
+            headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+          return [response.status,await response.json()];
+        }""",body)
+
+    if ui.row["phase"] == "disabled":
+        expect(area).to_contain_text("本机群答未启用")
+        assert not original["enabled"] and not original["limit"]
+        expect(area.get_by_label("本机群答问题")).to_have_count(0)
+        assert post(dict(op="start",requestId=str(uuid4()),revision=original["revision"],
+                         choice="group",text=TEXT,maxCalls=2))[0] == 409
+        ui.shot("disabled")
+        return
+    if ui.fresh:
+        assert original["limit"] == 2 and original["remaining"] == 2 and not original["items"]
+        draft = area.get_by_label("本机群答问题")
+        draft.fill(TEXT)
+        area.evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
+        ui.shot("ready")
+        with p.expect_request(lambda r:r.method=="POST" and r.url.endswith("/dialogue/crew")) as sent:
+            ui.tap("授权 2 次本机回复", area)
+        body = sent.value.post_data_json
+        expect(area).to_contain_text("等待本机答复")
+        expect(area).to_contain_text("预留 2 次")
+        ui.shot("running")
+        status, replay = post(body)
+        assert status == 200 and len(replay["items"]) == 1 and replay["reserved"] == 2
+        assert post(dict(body,requestId=str(uuid4())))[0] == 409
+        assert post(dict(body,text="另一件事"))[0] == 409
+        ui.row["sameRequestOnce"] = True
+        title.click()
+        expect(area.get_by_role("button",name=TEXT,exact=True)).to_have_count(0)
+        title.click()
+        expect(area).to_contain_text("预留 2 次")
+        area.get_by_role("button",name=TEXT,exact=True).click()
+        expect(area).to_contain_text(re.compile("已收到回复|结果还不清楚|暂时无法核对|暂时读不到"),timeout=1_040_000)
+        expect(area).to_contain_text("已收到回复",timeout=2000)
+    else:
+        area.get_by_role("button",name=TEXT,exact=True).click()
+    expect(area).to_contain_text("已达上限")
+    final = ui.api("dialogue/crew")
+    assert final["used"] == final["limit"] == 2 and not final["reserved"] and not final["remaining"]
+    assert post(dict(op="start", requestId=str(uuid4()), revision=final["revision"],
+                     text="还可提问吗", choice="codex", maxCalls=1))[0] == 409
+    item, = final["items"]
+    assert item["state"] == "answered" and item["text"] == TEXT and item["calls"] == 2
+    if expected:
+        assert expected == item
+    assert [a["client"] for a in item["answers"]] == ["OpenCode","Codex"]
+    assert len(set(a["model"] for a in item["answers"])) == 2
+    ui.tap("查看详情",area)
+    detail = p.get_by_role("dialog",name="本机群答详情")
+    expect(detail).to_contain_text(TEXT)
+    for answer in item["answers"]:
+        label = detail.get_by_role("region",name=answer["client"]+" 的答复")
+        expect(label).to_contain_text(answer["text"])
+        assert answer["requestDigest"] == sha256(TEXT.encode()).hexdigest()
+        assert answer["replyDigest"] == sha256(answer["text"].encode()).hexdigest()
+        usage = answer["usage"]
+        assert 0 < usage["completion"] <= 64 and usage["total"] == usage["prompt"]+usage["completion"]
+    expect(detail).to_contain_text("120 − 4 × 25 = 20 元")
+    ui.row["arithmetic"] = item["checks"]
+    ui.shot("answered")
+    detail.locator("h3").dblclick()
+    expect(detail).to_have_count(0)
+    ui.shot("settled")
+    assert ui.api("dialogue/crew") == final
+    ui.row.update(replies=item["answers"], journalDigest=item["journalDigest"],elapsedMs=item["elapsedMs"],
+                  used=final["used"], reserved=final["reserved"], exhausted=True, restartMatched=bool(expected))
+    return item
+
+
+def run(args, result):
+    from playwright.sync_api import sync_playwright
+    if args.retain_test_home:
+        args.retain_test_home.mkdir(mode=0o700)
+    with (nullcontext(str(args.retain_test_home)) if args.retain_test_home else TemporaryDirectory()) as tmp:
+        home = Path(tmp)
+        env = dict(PATH=os.defpath, LANG="C.UTF-8", HOME=tmp, TMPDIR=tmp, XDG_DATA_HOME=str(home/"data"))
+        pkg = json.loads(subprocess.check_output([args.app,"check"], env=env, cwd=home,
+                                               stderr=subprocess.DEVNULL, timeout=180))
+        result["package"] = {k:pkg[k] for k in ("mode","revision","manifestSha256","files")}
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(executable_path="/usr/bin/chromium",env=env,
+                                         args=["--disable-background-networking"])
+            result["chromium"] = browser.version
+            expected = None
+            try:
+                for phase,width in [("disabled",390),("fresh",390),("restart",1280)]:
+                    if args.disabled_only and phase != "disabled":
+                        continue
+                    dest = args.output/phase
+                    dest.mkdir(mode=0o700)
+                    row = dict(phase=phase,width=width,shots=[],posts=[],errors=[],blocked=[])
+                    result["runs"].append(row)
+                    with launch(args,home,env,row) as url:
+                        ctx = browser.new_context(service_workers="block",locale="zh-CN",timezone_id="Asia/Shanghai",
+                                                  viewport=dict(width=width,height=844),is_mobile=width<880,has_touch=width<880)
+                        try:
+                            ui = Controls(ctx,url,home,dest,row,"crewresults")
+                            ui.allowed.add("dialogue/crew")
+                            ui.start(url)
+                            expected = exercise(ui,expected)
+                            ui.finish(False)
+                            assert not row["errors"] and not row["blocked"]
+                        finally:
+                            ctx.close()
+                    assert row["exit"] == 0
+            finally:
+                browser.close()
+
+
+def main():
+    os.umask(0o077)
+    for name in ("PWDEBUG","DEBUG"):
+        os.environ.pop(name,None)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--app",type=Path,required=True)
+    parser.add_argument("--output",type=Path,required=True)
+    parser.add_argument("--engine",type=Path)
+    parser.add_argument("--alternate",type=Path)
+    parser.add_argument("--crew-local",type=Path,nargs=3)
+    parser.add_argument("--retain-test-home",type=Path,help="新建私有目录，仅供本人复核合成数据")
+    parser.add_argument("--disabled-only",action="store_true")
+    args = parser.parse_args()
+    if (not __debug__ or not args.app.is_absolute() or not args.output.is_absolute()
+            or args.retain_test_home and not args.retain_test_home.is_absolute()
+            or not args.disabled_only and not (args.engine and args.alternate and args.crew_local)):
+        parser.error("请核对新目录、安装包及两套引擎和三份可信官方原件。")
+    args.output.mkdir(mode=0o700)
+    result = dict(case="crewvela",runs=[],passed=False)
+    try:
+        run(args,result)
+        result["passed"] = True
+    except (Exception,KeyboardInterrupt) as error:
+        sites = [f"{frame.name}@{frame.lineno}" for frame in traceback.extract_tb(error.__traceback__)
+                 if Path(frame.filename).parent==Path(__file__).parent]
+        result["failure"] = dict(type=type(error).__name__,locations=sites)
+        print(result["failure"],file=sys.stderr)
+    (args.output/"result.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n")
+    return int(not result["passed"])
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

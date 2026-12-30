@@ -1,0 +1,145 @@
+import {useEffect,useRef,useState} from "react";
+import {crewView,routes,type Choice,type CrewView,type Item,type ReadCrew} from "./crew_pair.ts";
+import "./styles/crew-pair.css";
+
+const labels={group:"OpenCode 和 Codex 依次回答",opencode:"只问 OpenCode",codex:"只问 Codex"};
+const states={running:"已登记，等待本机答复。",uncertain:"结果还不清楚，保留预留次数。",answered:"已收到回复，已对照消息原件。"};
+
+function Answer({item,close}:{item:Item;close:()=>void}) {
+  const ref=useRef<HTMLDialogElement>(null);
+  const touch=useRef<{x:number;y:number;top:number}>(null);
+  useEffect(()=>{
+    const dialog=ref.current!;
+    dialog.showModal();
+    return ()=>dialog.close();
+  },[]);
+  return <dialog ref={ref} className="cd-detail crew-answer" aria-label="本机群答详情"
+    onCancel={e=>{e.preventDefault();close();}} onDoubleClick={close}
+    onTouchStart={e=>{
+      e.stopPropagation();
+      const point=e.touches[0];
+      touch.current={x:point.clientX,y:point.clientY,top:e.currentTarget.scrollTop};
+    }} onTouchEnd={e=>{
+      e.stopPropagation();
+      const start=touch.current;touch.current=null;
+      if (!start) return;
+      const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;
+      if ((dx>70 && dx>Math.abs(dy)) || (!start.top && dy>80 && dy>Math.abs(dx))) close();
+    }}>
+    <div>
+      <p>{new Date(item.at).toLocaleString("zh-CN",{hour12:false})}</p>
+      <h3><bdi>{item.text}</bdi></h3>
+      {item.answers?.map(({client,model,text,version,usage,elapsedMs})=>
+        <section key={client} aria-label={client+" 的答复"}>
+          <strong>{client}</strong>
+          <p className="cd-note"><bdi>{text}</bdi></p>
+          <p>客户端 {version}，本机模型 {model}</p>
+          <p>输入 {usage.prompt}，输出 {usage.completion}，合计 {usage.total} 个词元。问答耗时 {(elapsedMs/1000).toFixed(1)} 秒。</p>
+        </section>)}
+      {item.state==="answered" ? <>
+        {!!item.checks?.length && <section aria-label="本机复算"><strong>本机复算</strong>
+          {item.checks.map((note,i)=><p key={i}>{note}</p>)}
+        </section>}
+        <p>已核对提问、消息日志、结果原件和模型回执。内容仍需本人判断。</p>
+        {item.choice==="group" && <p>两个客户端使用同系列的不同模型，分别回答同一问题，未互审。</p>}
+      </> : <p>{states[item.state]}已预留 {item.maxCalls} 次，不会自动重发。</p>}
+      <p>双击、右滑或下滑收起</p>
+    </div>
+  </dialog>;
+}
+
+function Session({read}:{read:ReadCrew}) {
+  const [data,show]=useState<CrewView>();
+  const [choice,pick]=useState<Choice>("group");
+  const [text,edit]=useState("");
+  const [focus,choose]=useState("");
+  const [detail,open]=useState("");
+  const [busy,wait]=useState(false);
+  const [error,warn]=useState("");
+  const revision=useRef(0);
+  const last=useRef({id:"",at:0});
+  const running=data?.items.find(i=>i.state==="running");
+  const selected=data?.items.find(i=>i.requestId===detail);
+  const calls=routes[choice].length;
+  async function submit(body?:{op:"start"|"stop";requestId:string;revision:string;text?:string;choice?:Choice;maxCalls?:number}) {
+    const seq=++revision.current;
+    wait(true);warn("");
+    try {
+      const result=await read(body);
+      if (seq!==revision.current) return;
+      if (result.status!==200) {
+        show(undefined);
+        warn(result.status===409 && result.body?.error ? result.body.error : "暂时读不到本机记录，请先核对，不要重发。");
+        return;
+      }
+      const next=crewView(result.body);
+      show(next);
+      if (body?.op==="start" && next.items.some(i=>i.requestId===body.requestId && i.text===body.text && i.choice===body.choice)) {
+        edit("");
+        choose(body.requestId);
+      }
+    } catch {
+      if (seq===revision.current) {show(undefined);warn("本机记录暂时无法核对，请先重读。");}
+    } finally {if (seq===revision.current) wait(false);}
+  }
+  useEffect(()=>{
+    void submit();
+    return ()=>{revision.current++;};
+  },[read]);
+  useEffect(()=>{
+    if (!running || busy) return;
+    const timer=window.setTimeout(()=>void submit(),4000);
+    return ()=>window.clearTimeout(timer);
+  },[running,busy]);
+  return <>
+    {error && <p role="alert">{error}</p>}
+    {!data && busy && <p role="status">正在核对本机记录…</p>}
+    {data && <>
+      {data.enabled ? <>
+        <p>本机群答累计上限 {data.limit} 次，已用 {data.used} 次，预留 {data.reserved} 次，还可用 {data.remaining} 次。</p>
+        {running ? <div className="rc-actions">
+          <button className="org-link" type="button" disabled={busy} onClick={()=>void submit({
+            op:"stop",requestId:running.requestId,revision:data.revision
+          })}>停止本次群答</button>
+          <p>中断后仍会保留结果未明的次数。</p>
+        </div> : data.remaining>0 ? <>
+          <select className="org-field" aria-label="选择本机客户端" value={choice}
+            disabled={busy} onChange={e=>pick(e.target.value as Choice)}>
+            {Object.entries(labels).map(([k,v])=><option key={k} value={k}>{v}</option>)}
+          </select>
+          <textarea className="org-field" aria-label="本机群答问题" placeholder="用一句中文提问，不含空格，最多 80 字"
+            rows={3} maxLength={80} value={text} disabled={busy} data-protect-draft={text?"":undefined}
+            onChange={e=>edit(e.target.value)}/>
+          <p>只发送上面这句话。{choice==="group"?"两套 Qwen 模型分别作答。":"使用本机 Qwen 模型。"}不连接外网，不执行工具。</p>
+          {calls>data.remaining ? <p>剩余次数不足，请只选一个客户端。</p> :
+            <button className="org-link" type="button" disabled={busy || !text.trim()} onClick={()=>void submit({
+              op:"start",requestId:crypto.randomUUID(),revision:data.revision,text,choice,maxCalls:calls
+            })}>授权 {calls} 次本机回复</button>}
+        </> : <p>本机群答已达上限，不再发送。</p>}
+      </> : <p>本机群答未启用。启动时需指定两套模型、官方客户端、推理程序和累计上限。</p>}
+      {!!data.items.length && <p>最近的提问，最多显示 12 条</p>}
+      {data.items.map(row=><article key={row.requestId} className="tn-entry">
+        <button type="button" className="tn-line" aria-expanded={focus===row.requestId} onClick={e=>{
+          const double=last.current.id===row.requestId && performance.now()-last.current.at<350;
+          last.current={id:row.requestId,at:performance.now()};
+          if (e.detail===2 || (double && e.detail!==0)) open(row.requestId);
+          else choose(focus===row.requestId?"":row.requestId);
+        }}><bdi>{row.text}</bdi></button>
+        {focus===row.requestId && <div className="tn-focus"><div>
+          <p role="status">{row.checks?.length ? "已收到回复，详情含本机复算。" : states[row.state]}</p>
+          <button type="button" aria-haspopup="dialog" onClick={()=>open(row.requestId)}>查看详情</button>
+        </div></div>}
+      </article>)}
+      {selected && <Answer item={selected} close={()=>open("")}/>}
+    </>}
+    <button className="org-link" type="button" disabled={busy} onClick={()=>void submit()}>重新核对群答记录</button>
+  </>;
+}
+
+export function CrewPair({read}:{read:ReadCrew}) {
+  const [open,toggle]=useState(false);
+  return <details className="cd-connections crew-pair" onToggle={e=>toggle(e.currentTarget.open)}>
+    <summary>本机顺序群答</summary>
+    {open && <Session read={read}/>}
+  </details>;
+}
