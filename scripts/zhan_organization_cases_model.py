@@ -12,6 +12,7 @@ def feedback(ui):
         assert not ui.usage()['model'] and ui.usage()['available']
         after = ui.record_usage('after_restart')
         assert after['used'] == 3 and after['unknown'] == 1 and after['answered'] == 2
+        assert ui.api('dialogue/attention')['incidents']==1
         ui.tap('进入群聊 ' + topic)
         expect(ui.log).to_contain_text('旧书摊', timeout=30000)
         expect(ui.log).not_to_contain_text(private)
@@ -221,6 +222,45 @@ def feedback(ui):
     expect(ui.btn('启用本机模型')).to_be_visible(timeout=45000)
     assert not ui.usage()['model']
     ui.shot('disabled')
+    ui.tap("返回",ui.dialog)
+    ui.leave()
+    # Filter a complete round without counting other members as delivered.
+    def find(label):
+        ui.tap("菜单与对话")
+        ui.p.get_by_label("搜索工作台").fill(label)
+        ui.p.locator(".drawer-results").get_by_text(label,exact=True).first.click()
+    find("任务队列")
+    tasks=ui.p.get_by_role("region",name="本机回复任务")
+    expect(tasks).to_contain_text("共 4 次分工",timeout=35000)
+    expect(tasks).to_contain_text("1 条结果待核，1 条已取消")
+    tasks.get_by_label("按话题查看分工").select_option(label=topic)
+    tasks.get_by_label("按回复状态筛选").select_option("unknown")
+    expect(tasks.locator(".pj-round")).to_have_count(1,timeout=30000)
+    expect(tasks.locator(".pj-round")).to_contain_text("已取消")
+    expect(tasks).not_to_contain_text(private)
+    ui.shot("interrupted-round")
+    find("全部想法与裁决")
+    groups=ui.p.get_by_role("region",name="待我定分类")
+    expect(groups).to_contain_text("中断回复 2",timeout=40000)
+    ui.tap("中断回复 2",groups)
+    area=ui.p.get_by_role("region",name="回复中断记录")
+    line=area.locator(".ri-line").filter(has_text="已停止")
+    expect(line).to_have_count(1,timeout=22000)
+    line.locator(":scope > summary").click()
+    line.locator("select").select_option("stopped")
+    ui.tap("全部 2",groups)
+    ui.tap("中断回复 2",groups)
+    expect(line.locator("select")).to_have_value("stopped")
+    ui.shot("pending-interruptions")
+    ui.tap("确认并移入历史",line)
+    expect(groups).to_contain_text("中断回复 1",timeout=40000)
+    expect(area).to_contain_text("已知停止",timeout=20000)
+    expect(area.locator(".ri-line")).to_have_count(1)
+    expect(area.locator(".ri-line")).to_contain_text("结果未知")
+    assert ui.api("dialogue/attention")["incidents"]==1
+    assert ui.usage()["used"]==3 and ui.usage()["reserved"]==0
+    ui.shot("one-remains")
+    ui.row.update(ownerChoices=1,unknownStillPending=True)
 
 
 def journey(ui):

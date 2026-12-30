@@ -114,7 +114,7 @@ def watchloop(ui):
     expect(health.locator(".sw-push")).to_contain_text("工作台推送已恢复连接")
     expect(health.locator(".sw-push")).to_contain_text("心跳停止")
     expect(health.locator(".sw-path")).to_contain_text("动态 推算已超限")
-    health.locator("summary").filter(has_text="旧版巡检结果").click()
+    health.locator("summary").filter(has_text="数据时效与一致性检查明细").click()
     stages=health.get_by_role("list",name="会话到发布的五段时效")
     expect(stages.locator("li")).to_have_count(5)
     expect(stages.locator("li").nth(1)).to_contain_text("巡检时异常")
@@ -153,6 +153,8 @@ def watchloop(ui):
         expect(health).to_contain_text("恢复读取")
         expect(health.locator(".sw-push")).to_contain_text("旧版推送线路在巡检时通过")
         expect(health.locator(".sw-path")).to_contain_text("按原报告推算均未超限")
+        expect(health).to_contain_text("共 10 条线路，0 条需核对")
+        expect(health).to_contain_text("共 16 项，6 项需核对")
         assert seen and set(seen)=={"status"}
         assert {f.name:f.read_bytes() for f in root.iterdir()}==expected
         assert _PRIVATE not in health.text_content()

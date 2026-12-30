@@ -99,7 +99,7 @@ function Health({data}:{data:Connected}) {
       {alerts.length ? alerts.map(r=>r.name+" "+r.status).join("、") : "按原报告推算均未超限"}</p>}
     {!!rows.length && <More items={rows} render={r=><Source row={r} at={data.readAt}/>}/>}
     {!!data.lines?.length && <details>
-      <summary>旧版线路巡检　{data.lines.length}</summary>
+      <summary>旧版线路巡检明细　{data.lines.length}</summary>
       <p>以下是旧版报告中的状态，与本次工作台的实时推送连接分开记录。本机不会重启或修复线路。</p>
       <More items={data.lines} render={line=><Line title={lineNames[line.key]} status={lineStates[line.status]}>
         {line.note && <span>{line.note}</span>}
@@ -109,7 +109,7 @@ function Health({data}:{data:Connected}) {
       </Line>}/>
     </details>}
     {!!data.checks.length && <details>
-      <summary>旧版巡检结果　{data.checks.length}</summary>
+      <summary>数据时效与一致性检查明细　{data.checks.length}</summary>
       <p>保留巡检当时的判断。按原记录未更新推算经过时间，部分记录以文件修改时间计。本机没有重新检查外部服务。</p>
       {!!path.length && <ol aria-label="会话到发布的五段时效">
         {path.map(r=><li key={r.name}><Line title={r.name} status={r.status}>

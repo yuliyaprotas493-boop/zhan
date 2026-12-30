@@ -339,6 +339,7 @@ class SourceWatch(TestCase):
                  lastError="PRIVATE",cycles=318,consecutiveFailures=4,stale=True,pid=5687)
         view = self.sample()
         self.assertEqual(find(view,"probe")["state"],"failed")
+        self.assertIn("共 2 项，2 项需核对",find(view,"probe")["note"])
         self.assertEqual(find(view,"loop")["state"],"failed")
         self.assertIn("4 次",find(view,"loop")["reason"])
         self.assertEqual(view["checks"][1]["age"],301)
@@ -361,6 +362,7 @@ class SourceWatch(TestCase):
         view = self.sample()
         self.assertIsNone(self.service.source_watch.worker)
         self.assertEqual(find(view,"watchdog")["state"],"warning")
+        self.assertIn("共 10 条线路，3 条需核对",find(view,"watchdog")["note"])
         rows = {line["key"]:line for line in view["lines"]}
         self.assertEqual(set(rows),set(watch._LINES))
         self.assertEqual(rows["sse"],dict(key="sse",status="BACKOFF",fails=2,heartbeatAt=self.clock,
@@ -425,6 +427,7 @@ class SourceWatch(TestCase):
         self.assertTrue(monitor.halt.idle.wait(5))
         view = self.sample()
         self.assertEqual(find(view,"probe")["state"],"warning")
+        self.assertIn("共 4 项，0 项需核对",find(view,"probe")["note"])
         self.assertIn("1 项已超限",find(view,"probe")["note"])
         self.assertEqual(view["checks"][0],dict(name="会话",level="ok",age=90,limit=120,estimated=150))
         self.assertEqual([c["limit"] for c in view["checks"]],[120,600,900,None])

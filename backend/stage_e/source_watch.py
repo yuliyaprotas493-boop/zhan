@@ -24,7 +24,7 @@ _FILES = {
     "search": ("实时搜查", "realtime-search-live.json", "generatedAt", 300, "realtime_search"),
     "loop": ("快照循环", "snapshot-loop-live.json", "lastOkAt", 120, "snapshot_loop"),
     "watchdog": ("线路巡检报告", "watchdog-status.json", "at", 300, None),
-    "probe": ("旧版巡检", "freshness-live.json", "at", 300, "freshness_probe"),
+    "probe": ("数据时效与一致性报告", "freshness-live.json", "at", 300, "freshness_probe"),
 }
 _CHECKS = {
     "sessions":"会话", "feed":"动态", "mirror":"会话副本", "snapshot":"总览快照", "published":"已发布快照",
@@ -275,17 +275,21 @@ def _document(key, data):
     elif key == "watchdog":
         lines = _watchdog(data)
         issues = sum(line["status"]!="ok" for line in lines)
-        note = f"旧版列出 {len(lines)} 项，{issues} 项需核对。" if lines else "未提供可识别的线路。"
+        note = f"巡检时共 {len(lines)} 条线路，{issues} 条需核对。" if lines else "未提供可识别的线路。"
         if len(lines) < len(_LINES):
             warning = "巡检记录不完整。"
-        elif issues or data.get("ok") is not True:
-            warning = "上次线路巡检有待核对项。"
+        elif issues:
+            warning = "请查看下方线路明细。"
+        elif data.get("ok") is not True:
+            warning = "总结果未通过，请核对原报告。"
     elif key == "probe":
         checks, worst = _probe(data)
+        issues = sum(item["level"]!="ok" for item in checks)
+        note = f"巡检时共 {len(checks)} 项，{issues} 项需核对。" if checks else "未提供具体检查项。"
         if worst == "alarm":
-            failure = "旧版巡检报告异常。"
+            failure = "原报告有异常。"
         elif worst == "warn":
-            warning = "旧版巡检有待核对项。"
+            warning = "请查看下方检查明细。" if issues else "请核对原报告。"
     # Watchdog ok refers to the inspected lines, not the report's production.
     if data.get("refreshFailed") or (key!="watchdog" and data.get("ok") is False):
         failure = "上游报告采集失败。"
@@ -637,7 +641,7 @@ class _Watch:
                 over = sum(c["estimated"] is not None and c["limit"] is not None and
                            c["estimated"]>c["limit"] for c in checks)
                 if over:
-                    row["note"] = f"按原记录推算，{over} 项已超限。"
+                    row["note"] += f"按原记录推算，{over} 项已超限。"
                     if row["state"]=="current":
                         row["state"] = "warning"
             rows.append(row)
