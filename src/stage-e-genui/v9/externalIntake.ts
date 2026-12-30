@@ -264,7 +264,9 @@ const timeField=(v:unknown):v is number=>typeof v==="number" && Number.isSafeInt
 const tagField=(v:unknown):v is string=>typeof v==="string" && /^[a-f0-9]{12}$/.test(v);
 
 export async function readFeishuBinding(file:File):Promise<FeishuBinding> {
-  const row=await readProjection(file);
+  return bindingRecord(await readProjection(file));
+}
+function bindingRecord(row:Fields):FeishuBinding {
   fields(row,"schema checkedAt status appTag chatTag preparedAt expiresAt verifiedAt revokedAt");
   const {schema,checkedAt,status,appTag,chatTag,preparedAt,expiresAt,verifiedAt,revokedAt}=row;
   valid(schema==="zhan.feishu-binding/v1" && timeField(checkedAt) &&
@@ -284,6 +286,52 @@ export async function readFeishuBinding(file:File):Promise<FeishuBinding> {
   }
   return {status:status as keyof typeof bindingLabels,checkedAt,chatTag,preparedAt,expiresAt,
     verifiedAt:verifiedAt as number|null,revokedAt:revokedAt as number|null};
+}
+
+function localEnvelope(raw:unknown,keys:string) {
+  const row=object(raw);
+  fields(row,"version liveDispatch actionAllowed connected revision "+keys);
+  valid(row.version===1&&row.liveDispatch===false&&row.actionAllowed===false&&typeof row.connected==="boolean");
+  return row;
+}
+
+export type BindingDesk={revision:string;record:FeishuBinding|null;target:{appTag:string;chatTag:string}|null};
+export function currentBinding(raw:unknown):BindingDesk {
+  const row=localEnvelope(raw,"record target");
+  const {revision,record,target}=row;
+  valid(typeof revision==="string"&&hex.test(revision));
+  if (!row.connected) {
+    valid(record===null&&target===null);
+    return {revision,record:null,target:null};
+  }
+  const active=bindingRecord(object(record));
+  if (target===null)return {revision,record:active,target:null};
+  const ids=object(target);
+  fields(ids,"appTag chatTag");
+  const {appTag,chatTag}=ids;
+  valid(tagField(appTag)&&tagField(chatTag));
+  return {revision,record:active,target:{appTag,chatTag}};
+}
+
+export type InboxPage={revision:string|null;validUntil:number|null;page:number;more:boolean;rows:IntakeRow[]};
+export async function currentIssues(raw:unknown,page:number,expected?:string):Promise<InboxPage> {
+  const row=localEnvelope(raw,"document validUntil page more");
+  const {revision,validUntil,more,document}=row;
+  valid(row.page===page&&Number.isSafeInteger(page)&&page>0&&page<=1_000_000&&typeof more==="boolean");
+  if (!row.connected) {
+    valid(!expected&&page===1&&revision===null&&document===null&&validUntil===null&&!more);
+    return {revision:null,validUntil:null,page,more,rows:[]};
+  }
+  valid(typeof revision==="string"&&hex.test(revision)&&(expected===undefined||revision===expected)&&
+        (page===1||!!expected)&&typeof validUntil==="number"&&Number.isSafeInteger(validUntil));
+  if(document!==null) {
+    const doc=object(document);
+    valid((doc.schema==="zhan.github-local-received/v1"||doc.schema==="zhan.github-received/v2")&&
+          Array.isArray(doc.items)&&doc.items.length>0&&doc.items.length<=100&&(!more||doc.items.length===100));
+  }else valid(!more&&page===1);
+  const rows=document===null?[]:(await parseIntake(document)).rows;
+  valid(validUntil>Date.now()&&validUntil<=Date.now()+901000);
+  return {revision,validUntil,page,more,rows};
 }
 
 export function feishuBindingHint(record:FeishuBinding,now:number) {

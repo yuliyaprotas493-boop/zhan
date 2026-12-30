@@ -291,6 +291,14 @@ class Dialogue:
 
     def handle(self, path, body):
         self.start()
+        if path in ("feishu","issues"):
+            if getattr(self.host,"personal_space",False) is not True:
+                raise Refusal("PERSONAL_SPACE_REQUIRED")
+            if path=="feishu":
+                from .feishu_desk import handle
+            else:
+                from .issue_desk import handle
+            return handle(self,body)
         if path == "crew":
             if getattr(self.host,"personal_space",False) is not True:
                 raise Refusal("PERSONAL_SPACE_REQUIRED")
@@ -665,6 +673,7 @@ def dispatch(host, path, body):
         result = service.handle(path, body)
         if body is not None and (
             path in ("", "group", "organize", "work", "stop", "connection", "seen")
+            or path=="feishu" and isinstance(body,dict) and body.get("action") in ("prepare","revoke")
             or path=="goals" and body.get("op") in ("start","stop","accept","check","withdraw","retire","prefer","clear","resetDefault","propose","learn")
             or path in ("board", "preferences", "routines", "marks", "transfers", "documents", "lessons") and "requestId" in body
         ):

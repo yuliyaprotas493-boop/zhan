@@ -4,6 +4,7 @@ import {checkBoard, draftBlock, feishuCheckHint, feishuStates, intakeToken, Inta
   feishuBindingHint, readFeishuBinding, readFeishuCheck, readIntake, todoText,
   type FeishuBinding, type FeishuCheck, type IntakeRow} from "./externalIntake";
 import type {MuseV9Model} from "./shellModel";
+import {BindingManager,LocalIssues} from "./LocalInboxes";
 import "./styles/external-intake.css";
 
 type Props={m:MuseV9Model};
@@ -57,7 +58,8 @@ function FeishuCheckResult({check:c}:{check:FeishuCheck|FeishuBinding}) {
   </section>;
 }
 
-function FeishuSetup({binding=false}:{binding?:boolean}) {
+function FeishuSetup({binding=false,m}:{binding?:boolean}&Props) {
+  const [visible,expand]=useState(false);
   const input=useRef<HTMLInputElement>(null);
   const ticket=useRef(0);
   const [check,show]=useState<FeishuCheck|FeishuBinding>();
@@ -77,14 +79,18 @@ function FeishuSetup({binding=false}:{binding?:boolean}) {
     }
   }
   return <details className="ei-export" onToggle={e=>{
-    if (e.target===e.currentTarget && !e.currentTarget.open) clear();
+    if (e.target!==e.currentTarget)return;
+    expand(e.currentTarget.open);
+    if (!e.currentTarget.open) clear();
   }}>
     <summary>{binding?"飞书绑定与撤销":"飞书配置自查"}</summary>
     {binding ? <>
-      <p>先自查并核对群标签。应用和群的绑定在本人电脑上管理，这里只看脱敏记录。</p>
+      <p>先自查并核对群标签。这里可管理本机登记，也可选入脱敏记录。联网核验和发送须分别授权。</p>
+      {visible&&<BindingManager m={m}/>}
       <details>
         <summary>如何绑定、撤销和核对</summary>
-        <p>使用随包提醒工具，始终指定同一个本人私有目录。登记时核对目标群，并按获准期限填写有效分钟数。</p>
+        <p>启动应用时用 <code>--feishu-state</code> 指定提醒工具使用的同一个本人私有目录。需要新登记时，另由安全保管注入 FEISHU_APP_ID 和 FEISHU_CHAT_ID。应用不需要密钥。</p>
+        <p>向群管理员核对 12 位群标签，按获准期限填写 1 至 1440 分钟，再点「仅在本机登记」。</p>
         <p>得到企业授权后才能运行联网核验。核验只检查应用和机器人是否在群，不会发送消息。每条提醒仍须单独确认。</p>
         <p>本机撤销立即停止后续核验和提醒。已发请求无法收回，企业权限须由管理员处理。</p>
         <p>在安装包目录查看工具帮助。使用 <code>--binding-status --report</code> 导出一份新记录。</p>
@@ -167,7 +173,7 @@ function History({row}:{row:IntakeRow}) {
   </details>;
 }
 
-function Preview({row,m}:{row:IntakeRow}&Props) {
+function Preview({row,m,verify}:{row:IntakeRow;verify?:()=>Promise<void>}&Props) {
   const o=m.org;
   const rooms=o.rooms.filter(r=>!r.archived);
   const [chosen,choose]=useState("");
@@ -189,6 +195,10 @@ function Preview({row,m}:{row:IntakeRow}&Props) {
       if (ticket!==request.current) return;
       const board=await o.board({room:room.id,probe:token});
       if (ticket!==request.current) return;
+      if (verify) {
+        await verify();
+        if (ticket!==request.current) return;
+      }
       const app=latest.current,org=app.org;
       const dest=org.rooms.find(r=>r.id===room.id && !r.archived);
       if (!dest || !app.personalSpace || !org.enabled || org.busy)
@@ -258,7 +268,9 @@ export function ExternalIntake({m}:Props) {
     if (!e.currentTarget.open) clear();
   }}>
     <summary>外部工单与飞书</summary>
-    <p>选择获准查看的 GitHub 工单摘要或飞书文字消息。可同时选入工单收件页和旧版处理记录。仅在本机预览，未核验外部身份。</p>
+    {open&&!page&&!busy&&<LocalIssues m={m} render={(row,verify)=>
+      <Preview key={row.key} row={row} m={m} verify={verify}/>}/>}
+    <p>也可选择获准查看的 GitHub 工单摘要或飞书文字消息。可同时选入工单收件页和旧版处理记录。仅在本机预览，未核验外部身份。</p>
     <div className="ei-actions">
       <input hidden type="file" multiple accept=".json,.jsonl,application/json,application/x-ndjson" aria-label="选择外部工单或飞书副本" ref={input}
         onChange={e=>{const files=Array.from(e.target.files??[]);e.target.value="";if (files.length) void load(files);}}/>
@@ -274,7 +286,7 @@ export function ExternalIntake({m}:Props) {
       </select>}
       <Preview key={page.rows[index].key} row={page.rows[index]} m={m}/>
     </>}
-    {open && <><FeishuSetup/><FeishuSetup binding/></>}
+    {open && <><FeishuSetup m={m}/><FeishuSetup m={m} binding/></>}
     <FeishuDraft m={m}/>
     <details><summary>接入与副本说明</summary>
       <p>每批最多 5 份，每份最多 100 条，合计不超过 512 KB。飞书和 GitHub 请分批选择。关闭本栏会清除预览。</p>

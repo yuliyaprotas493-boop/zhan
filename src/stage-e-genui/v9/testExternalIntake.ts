@@ -1,4 +1,4 @@
-import {feishuBindingHint,readFeishuBinding,readFeishuStatus,reminderId,checkBoard,draftBlock,feishuCheckHint,intakeToken,parseIntake,readFeishuCheck,readIntake,todoText} from "./externalIntake.ts";
+import {currentBinding,currentIssues,feishuBindingHint,readFeishuBinding,readFeishuStatus,reminderId,checkBoard,draftBlock,feishuCheckHint,intakeToken,parseIntake,readFeishuCheck,readIntake,todoText} from "./externalIntake.ts";
 
 function check(ok:unknown,reason:string) {
   if (!ok) throw Error(reason);
@@ -84,6 +84,18 @@ const confirmed={deliveries:3,confirmed:2,lastConfirmedAt:51};
 const measured=(await parseIntake(counted(confirmed))).rows[0];
 const spool={...counted(confirmed),schema:"zhan.github-local-received/v1"};
 const localRow=(await parseIntake(spool)).rows[0];
+const connected={version:1,liveDispatch:false,actionAllowed:false,connected:true,revision:tag};
+const desk={...connected,record:binding,target:{chatTag:binding.chatTag,appTag:binding.appTag}};
+check(currentBinding(desk).record?.chatTag===binding.chatTag,"只显示本机标签");
+for(const patch of [{actionAllowed:true},{record:null},{connected:false},{revision:"other"},{appId:"ignored"},
+                     {target:{...desk.target,secret:"ignored"}},{record:{...binding,status:"verified"}}])
+  await refuse(()=>currentBinding({...desk,...patch}));
+const live={...connected,document:spool,validUntil:Date.now()+300_000,page:1,more:false};
+const direct=await currentIssues(live,1);
+check(direct.rows[0].key===localRow.key&&direct.rows[0].confirmation?.confirmed===2,"直读和导出的收件身份一致");
+for(const patch of [{actionAllowed:true},{connected:false},{page:2},{document:inbox(received)},{validUntil:Date.now()-1},
+                     {more:true},{revision:"a".repeat(64)},{repository:"ignored"}])
+  await refuse(()=>currentIssues({...live,...patch},1,tag));
 check(localRow.localQueue && todoText(localRow).startsWith("本机队列") && !measured.localQueue,"保留本机队列来源");
 check(await intakeToken("one",localRow)===await intakeToken("one",measured),"同一工单跨来源不重复建待办");
 await refuse(()=>parseIntake({...spool,items:[{...received,queue:null}]}));

@@ -90,6 +90,8 @@ def arguments():
     p=add("start","直接打开个人空间。工程项目需另备目录、源码、双方公开身份和额度。")
     p.add_argument("--data",type=path,help="私人数据目录。省略时只会打开默认个人空间。")
     p.add_argument("--from-personal",type=path,help="本次工程可由本人选取想法的既有个人空间目录")
+    p.add_argument("--feishu-state",type=Path,help="个人空间管理本人已有私有飞书登记目录。只读、限时登记或撤销，不联网")
+    p.add_argument("--issue-policy",type=Path,help="个人空间查看本人已授权的本机工单收件库，指定私有策略文件绝对路径")
     p.add_argument("--quota-provider",action="append",
                    choices=("minimax","minimax-io","glm","glm-cn","opencode-go","qoder","qoder-cn","kimi"),
                    help="仅个人空间。允许在额度页手动查询此平台的订阅余量，可多次指定")
@@ -214,6 +216,8 @@ def _serve(a,seal,inbox,desktop):
             a.browser=not a.link
     create=not os.path.lexists(d)
     personal=quick or (a.source is None and (create or os.path.lexists(d/"personal.json")))
+    if getattr(a,"feishu_target",None) is not None or getattr(a,"issue_target",None) is not None:
+        require(personal and inbox is None,"仅个人空间能查看独立收件库或管理本机飞书登记。")
     providers=tuple(dict.fromkeys(getattr(a,"quota_provider",None) or ()))
     if providers:
         require(personal,"仅个人空间可启用只读额度查询。")
@@ -316,6 +320,8 @@ def _serve(a,seal,inbox,desktop):
                 host.workbench.approval_inbox = target
                 print("OpenCode 只支持配套拒绝模式插件，请另设 CONSOLE_V9_DENY_ONLY=1。",file=sys.stderr)
                 print("本机权限收件已启用，只能拒绝本次。请将插件的 CONSOLE_HOOK_INBOX 指向",target,file=sys.stderr)
+            host.workbench.feishu_config=getattr(a,"feishu_target",None)
+            host.workbench.issue_config=getattr(a,"issue_target",None)
             host.workbench.quota_providers = providers
             host.workbench.legacy_source = source
             host.workbench.orca_evidence_sha256 = evidence
@@ -400,7 +406,7 @@ def orders(d):
     return dict(limit=conf["orders"],goals=goals)
 
 
-def run(a,seal):
+def run(a,seal,feishu_ids=("","")):
     from stage_e import engineering as engineers
     from stage_e.work_site import apart
     from batch2_protocol import digest
@@ -424,8 +430,30 @@ def run(a,seal):
         engineers.create(a.home,a.role,a.member,a.family)
         return dict(public=str(a.home/"public.json"),role=a.role)
     if command=="start":
+        from contextlib import ExitStack
         from stage_e.workspace_switch import run as start
-        return start(a,seal,serve,default_space)
+        state=getattr(a,"feishu_state",None)
+        policy=getattr(a,"issue_policy",None)
+        with ExitStack() as resources:
+            if state is not None or policy is not None:
+                data=a.data or default_space()
+                require(a.from_personal is None and a.source is None and
+                        (not os.path.lexists(data) or os.path.lexists(data/"personal.json")),
+                        "仅个人空间能查看独立收件库或管理本机飞书登记。")
+                for origin in (state,policy):
+                    if origin is not None:
+                        require(origin.is_absolute() and origin.resolve(strict=True)==origin,
+                                "请提供直接的绝对路径。")
+                        apart(origin,data)
+                if state is not None:
+                    from stage_e.feishu_desk import configure
+                    a.feishu_target=configure(state,*feishu_ids)
+                    resources.callback(a.feishu_target.close)
+                if policy is not None:
+                    from stage_e.issue_desk import configure
+                    a.issue_target=configure(policy)
+                    resources.callback(a.issue_target.close)
+            return start(a,seal,serve,default_space)
     if command=="orders":
         return orders(a.data)
     agent=engineers.Operator(a.home,"engineer" if command in ("checkout","submit") else "reviewer")
@@ -498,6 +526,14 @@ def main():
     internal=PACKAGED and sys.argv[1:] in (["--installed-text-role"],["--installed-continued-project"])
     if not internal:
         a=arguments()
+    # There is no Feishu network client in the desktop process or its children.
+    # Only an explicit local binding path permits the two non-secret identifiers.
+    local_target=not internal and getattr(a,"feishu_state",None) is not None
+    os.environ.pop("FEISHU_APP_SECRET",None)
+    feishu_ids=tuple(os.environ.pop(k,"") if local_target else "" for k in ("FEISHU_APP_ID","FEISHU_CHAT_ID"))
+    for name in list(os.environ):
+        if name.startswith("FEISHU_"):
+            del os.environ[name]
     try:
         seal=boot()
         from batch2_protocol import Refusal
@@ -509,7 +545,7 @@ def main():
                     from stage_e.text_programs import run_child
                 result=run_child(seal)
             else:
-                result=run(a,seal)
+                result=run(a,seal,feishu_ids)
         except Refusal:
             sys.exit("本次委托未通过核对。请查看 V9 里的权限、工作进度和回执。")
         if result is not None:
