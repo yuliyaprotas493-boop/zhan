@@ -17,7 +17,13 @@ type Meter={roles?:{author:Share;review:Share};calls:number;completed:number;mea
 type Verdict={decision:"approve"|"conditional"|"reject";method:string;reviewer:string;revision:number;evidenceDigest:string;outputDigest:string;reason?:string};
 type Proof={snapshot:string;expired:boolean;text?:string;ownerVerified?:boolean;step:{revision:number;action:Kind;seat:string;state:string;repairs:number;outputDigest?:string;review?:Verdict;returns?:Verdict[]}};
 type Assigned={id:string;name:string};
-export type PrivateMethod={source:string;author:string;kind:Kind;text:string;withdrawn:number|null;selected:number;accepted:number;formal:false;preferred:boolean;choiceSeal?:string;seal?:string;withdrawSeal?:string;proposalId?:string;proposalSeal?:string;proposalUnverified?:boolean};
+export type MethodReview={
+  state:"running"|"interrupted"|"applied"|"rejected";role:"xingbu"|"menxia";reviewer:string;model:string;
+  started:number;maxCalls:1;sameFamily:true;source:string;proposal:string;serial:number;ended?:number;
+  prompt?:number;completion?:number;reason?:string;quote?:string;evidence?:string;memory?:string;adopted?:boolean;
+  assessments?:Array<{state:string;matched?:boolean;source?:string}>;
+};
+export type PrivateMethod={learning?:MethodReview;learnSeal?:string;learnRole?:"xingbu"|"menxia";learnModel?:string;source:string;author:string;kind:Kind;text:string;withdrawn:number|null;selected:number;accepted:number;formal:false;preferred:boolean;choiceSeal?:string;seal?:string;withdrawSeal?:string;proposalId?:string;proposalSeal?:string;proposalUnverified?:boolean};
 export type LocalOrder={
   team?:{author:Assigned;review:Assigned};method?:PrivateMethod;origin?:string;formatMatched?:boolean;
   id:string;at:number;kind:Kind;text:string;state:"running"|"ready"|"blocked"|"stopped"|"interrupted"|"accepted"|"checking";
@@ -63,6 +69,28 @@ async function validate(r:LocalOrder,detail:boolean){
     r.proof?.text&&(r.state==="ready"||r.state==="accepted"));
   if(r.method){
     const g=r.method;
+    const review=g.learning;
+    const role=g.kind==="risk_report"?"menxia":"xingbu";
+    if(g.learnSeal!==undefined)check(!g.withdrawn&&g.proposalSeal&&digest(g.learnSeal)&&g.learnRole===role&&
+      typeof g.learnModel==="string"&&g.learnModel.length>0&&g.learnModel!==r.models.author&&
+      (!review||review.state==="interrupted"));
+    if(review!==undefined){
+      const v=review;
+      check(v&&v.role===role&&g.proposalId&&v.proposal===g.proposalId&&v.source===r.proof?.snapshot&&
+        /^mem_[0-9a-f]{24}$/.test(v.reviewer)&&v.reviewer!==g.author&&v.sameFamily===true&&v.maxCalls===1&&
+        count(v.serial)&&v.serial>0&&count(v.started)&&v.started>=r.accepted!&&
+        typeof v.model==="string"&&v.model.length>0&&v.model!==r.models.author&&
+        ["running","interrupted","applied","rejected"].includes(v.state));
+      if(v.state!=="running")check(count(v.ended)&&v.ended!>=v.started);
+      if(v.state==="applied"||v.state==="rejected")check(count(v.prompt)&&v.prompt!>0&&count(v.completion)&&v.completion!>0&&
+        digest(v.evidence)&&typeof v.reason==="string"&&v.reason.trim()&&typeof v.quote==="string"&&v.quote.trim());
+      if(v.state==="applied")check(r.proof?.text?.includes(v.quote!)&&typeof v.memory==="string"&&
+        v.memory.includes(g.text)&&v.memory.includes("learning-candidate:"+g.proposalId)&&
+        v.memory.split("\n").length<=201&&typeof v.adopted==="boolean"&&Array.isArray(v.assessments)&&
+        v.assessments.length<=5&&v.assessments.every(x=>x&&typeof x.state==="string"&&
+        (x.matched===undefined||(digest(x.source)&&typeof x.matched==="boolean"&&["ready","accepted"].includes(x.state)))));
+      else check(!v.adopted&&!v.memory&&!v.assessments);
+    }
     if(g.proposalSeal!==undefined)check(g.withdrawn===null&&digest(g.proposalSeal));
     if(g.proposalId!==undefined)check(typeof g.proposalId==="string"&&g.proposalSeal&&!g.proposalUnverified&&/^cand-[0-9a-f]{12}$/.test(g.proposalId));
     if(g.proposalUnverified!==undefined)check(g.proposalUnverified===true&&!g.proposalSeal&&!g.proposalId);

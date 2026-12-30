@@ -47,6 +47,7 @@ CASES = {
     "intakeflow": "原版 Worker 经隔离队列、只读工单分页导出和飞书解析器接入",
     "firstwork": "新账户从七席到承办 BOT，经工作记录打开交办，无本机模型也能解释准备步骤，从不偷偷执行",
     "ownercontrol": "点名户部并停止本机核算，改交礼部起草通知，按经核对原稿验收，中断单不重发",
+    "evolve": "本机模型按席逐条独审写法，核对真实回填、同类任务效果与撤回",
     "ownerlearn": "签收个人原稿后选用写法，再办不同任务，核对两位长期成员各自的贡献和撤回记录",
     "ownerwork": "真实本机任务从一句话交给成员办理，原生审查、用量、原稿和隔离测试用户签收",
     "approvalbreakdown": "超过可见 48 行的按线路与状态核对，原插件拒绝回执与重启",
@@ -99,7 +100,7 @@ CASES = {
     "feedback": "本机两人回复、反馈、取消队列、占用核对和重启",
     "journey": "本机单聊、三人研讨、群聊点名、引用追问和额度耗尽",
 }
-MODEL_CASES = {"autohandoff","ownerwork","ownercontrol","ownerlearn","roundtrip","queue","modelroute","feedback", "journey", "guide", "savings", "handovers", "lessonflow", "delegate"}
+MODEL_CASES = {"autohandoff","ownerwork","ownercontrol","ownerlearn","evolve","roundtrip","queue","modelroute","feedback", "journey", "guide", "savings", "handovers", "lessonflow", "delegate"}
 API = "/api/stage-e/"
 LINK = re.compile(rb"http://127[.]0[.]0[.]1:[0-9]+/stage-e-genui.html#launch=[A-Za-z0-9_-]{43}")
 POSTS = {"launch", "dialogue", "dialogue/group", "dialogue/resolve", "dialogue/search",
@@ -118,7 +119,7 @@ def options():
     parser.add_argument("--crew-reports",nargs=2,type=Path)
     parser.add_argument("--acp-reports",nargs=4,type=Path)
     parser.add_argument("--alternate-engine", type=Path)
-    parser.add_argument("--retain-test-home",type=Path,help="仅 ownerlearn 可指定全新私有测试目录，供独立复核本次合成用户原账。")
+    parser.add_argument("--retain-test-home",type=Path,help="仅 ownerlearn、evolve 可指定全新私有测试目录，供独立复核本次合成用户原账。")
     parser.add_argument("--crew-results",type=Path,nargs="+",help="仅 crewresults 需要两份或三份本次隔离试验的原始目录")
     parser.add_argument("--legacy-source", type=Path,help="仅用本次测试自建的脱敏旧版投影目录")
     parser.add_argument("--orca-evidence-sha256")
@@ -128,8 +129,8 @@ def options():
     args = parser.parse_args()
     if args.browser_engine!="chromium" and args.case in ("freeze","sleepack"):
         parser.error("生命周期检查需要 Chromium 原生控制接口。")
-    if args.retain_test_home and (args.case!="ownerlearn" or not args.retain_test_home.is_absolute()):
-        parser.error("仅 ownerlearn 可指定本机绝对路径，用于保留全新测试目录。")
+    if args.retain_test_home and (args.case not in ("ownerlearn","evolve") or not args.retain_test_home.is_absolute()):
+        parser.error("仅 ownerlearn、evolve 可指定本机绝对路径，用于保留全新测试目录。")
     if (args.case=="crewresults")!=bool(args.crew_results) or (args.crew_results and len(args.crew_results) not in (2,3)):
         parser.error("仅 crewresults 需要两或三份本机原始目录。")
     if (args.case=="localcrew")!=bool(args.crew_reports):
@@ -147,8 +148,8 @@ def options():
         parser.error("请提供本次自建的隔离目标副本目录和原始摘要。")
     if (args.case in MODEL_CASES) != bool(args.engine):
         parser.error("仅本机模型场景须指定 --engine。")
-    if (args.case in ("modelroute","ownerwork","ownerlearn","ownercontrol")) != bool(args.alternate_engine):
-        parser.error("仅 modelroute、ownerwork、ownerlearn、ownercontrol 需要第二个本机模型目录。")
+    if (args.case in ("modelroute","ownerwork","ownerlearn","evolve","ownercontrol")) != bool(args.alternate_engine):
+        parser.error("仅 modelroute、ownerwork、ownerlearn、evolve、ownercontrol 需要第二个本机模型目录。")
     if args.threads!=1 and args.case!="journey":
         parser.error("只有 journey 可选本机推理线程数。")
     if not __debug__ or args.width <= 0:
@@ -238,7 +239,7 @@ class Controls:
             self.allowed.add("dialogue/jobs")
         if case=="delegate":
             self.allowed.update(("dialogue/handoffs","dialogue/routines"))
-        if case in ("ownerwork","ownerlearn","ownercontrol","firstwork"):
+        if case in ("ownerwork","ownerlearn","evolve","ownercontrol","firstwork"):
             self.allowed.update(("dialogue/goals","dialogue/jobs","dialogue/board","dialogue/lanes"))
         if case=="orcalanes":
             self.allowed.add("dialogue/lanes")
@@ -442,7 +443,7 @@ def exercise(args, result):
     from zhan_organization_cases_owner import ownertabs
     from zhan_organization_cases_routing import modelroute
     from zhan_organization_cases_queue import queue
-    from zhan_organization_cases_work import ownerwork, ownerlearn, ownercontrol, firstwork
+    from zhan_organization_cases_work import ownerwork, ownerlearn, evolve, ownercontrol, firstwork
     from zhan_organization_cases_approval_breakdown import approvalbreakdown
     from zhan_organization_cases_bill import bills
     from zhan_organization_cases_usage import localusage
@@ -467,7 +468,7 @@ def exercise(args, result):
         inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, samewords, grantgap)
     from zhan_organization_cases_links import carry, pair, web, intake
 
-    case = {f.__name__: f for f in (freshprobe, bills, firstwork, localusage, autohandoff, ownerwork, ownerlearn, ownercontrol, approvalbreakdown, orcalanes, crewresults, localcrew, localacp, qwenacp, roundtrip, reviewrepair, queue, reviewfile, intakeflow, modelroute, ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
+    case = {f.__name__: f for f in (freshprobe, bills, firstwork, localusage, autohandoff, ownerwork, ownerlearn, evolve, ownercontrol, approvalbreakdown, orcalanes, crewresults, localcrew, localacp, qwenacp, roundtrip, reviewrepair, queue, reviewfile, intakeflow, modelroute, ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
                                   branches, pending, board, receipts, feedback, journey, departments, quoting, teamwork, todos)}[args.case]
     args.app = args.app.resolve(strict=True)
     assert args.app.name == "start.py" and args.app.is_file()

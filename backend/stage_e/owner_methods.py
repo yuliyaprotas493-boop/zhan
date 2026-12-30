@@ -208,7 +208,7 @@ def reset(db, session, kind, source, seal, at):
     db.execute("INSERT INTO owner_goal_preference(kind,source,chosen,at) VALUES(?,?,0,?)",(kind,source,at))
 
 
-def choose(db, guide, op, seal, at):
+def choose(db, guide, op, seal, at, *, evidence=None):
     """A durable formatting preference, never a grant or an appointment."""
     current=selection(db,guide["kind"])
     check(guide["withdrawn"] is None and op in ("prefer","clear") and
@@ -218,8 +218,15 @@ def choose(db, guide, op, seal, at):
         chosen INTEGER NOT NULL CHECK(chosen IN (0,1)), at INTEGER NOT NULL)""")
     db.execute("""CREATE INDEX IF NOT EXISTS owner_goal_preference_kind
                   ON owner_goal_preference(kind,sequence)""")
-    db.execute("INSERT INTO owner_goal_preference(kind,source,chosen,at) VALUES(?,?,?,?)",
-               (guide["kind"],guide["source"],int(op=="prefer"),at))
+    if evidence is not None:
+        check(op=="prefer" and current[1] is None,_STALE)
+        if not any(c[1]=="evidence" for c in db.execute("PRAGMA table_info(owner_goal_preference)")):
+            db.execute("ALTER TABLE owner_goal_preference ADD COLUMN evidence TEXT")
+        db.execute("INSERT INTO owner_goal_preference(kind,source,chosen,at,evidence) VALUES(?,?,1,?,?)",
+                   (guide["kind"],guide["source"],at,evidence))
+    else:
+        db.execute("INSERT INTO owner_goal_preference(kind,source,chosen,at) VALUES(?,?,?,?)",
+                   (guide["kind"],guide["source"],int(op=="prefer"),at))
 
 def draft(record,proof,guide,seal):
     """Rebuild a private handoff to learning_loop.propose, never approve or publish."""

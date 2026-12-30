@@ -226,8 +226,12 @@ def ownerwork(ui):
 NEXT_QUESTION="手工课有 260 元预算，买 6 套工具，每套 30 元。请列出算式、总支出、结余，说明是否超支。只交付一份中文核算说明。"
 
 
-def ownerlearn(ui):
-    """Only task one may be signed. Task two and all general learning stay unapproved."""
+def evolve(ui):
+    ownerlearn(ui,independent=True)
+
+
+def ownerlearn(ui,*,independent=False):
+    """Only task one is signed. Optional independent learning must use an actual model response."""
     page=ui.p
     observed=[]
     def details(response):
@@ -286,27 +290,61 @@ def ownerlearn(ui):
             assert row["status"]=="pending_review" and row["review"] is row["applied"] is None
             ui.row["pendingCandidate"]=True
             ui.row["proposalDigest"]=sha256(downloaded.read_bytes()).hexdigest()
-        with page.expect_response(lambda r:r.url.endswith("/dialogue/goals") and r.request.method=="POST"
-            and r.request.post_data_json.get("op")=="propose",timeout=30000) as pending:
-            ui.tap("在本机登记待独审",area)
-        assert pending.value.status==200
-        entry=pending.value.json()["item"]["method"]
-        assert entry["proposalId"]==first["id"] and entry["formal"] is False
-        ui.row["nativeRegistration"]=entry["proposalId"]
-        expect(area).to_contain_text("本机已登记，待独审")
-        ui.shot("candidate")
-        disclosure.click()
-        assert not guide["preferred"] and not ui.api("dialogue/goals").get("preferences")
-        ui.tap("设为同类任务的常用写法",area)
-        expect(area).to_contain_text("已设为核算预算的常用写法",timeout=22000)
-        assert ui.api("dialogue/goals")["preferences"]=={"budget":one["id"]}
-        assert observed[-1]["method"]["proposalId"]==entry["proposalId"]
-        ui.shot("preferred")
-        ui.tap("取消常用",area)
-        expect(ui.btn("设为同类任务的常用写法",area)).to_be_visible(timeout=22000)
-        assert not ui.api("dialogue/goals")["preferences"]
-        ui.tap("设为同类任务的常用写法",area)
-        expect(ui.btn("取消常用",area)).to_be_visible(timeout=22000)
+        if independent:
+            disclosure.click()
+            assert not guide["preferred"] and not ui.api("dialogue/goals").get("preferences")
+            with page.expect_response(lambda r:r.url.endswith("/dialogue/goals") and r.request.method=="POST"
+                and r.request.post_data_json.get("op")=="learn",timeout=30000) as submitted:
+                ui.tap("交刑部独审，核实后记住",area)
+            assert submitted.value.status==200
+            pending=submitted.value.json()["item"]["method"]
+            assert pending["learning"]["state"]=="running" and pending["proposalId"]==first["id"]
+            assert not pending["preferred"] and not pending.get("learnSeal")
+            ui.row["nativeRegistration"]=pending["proposalId"]
+            expect(area).to_contain_text("刑部正在独审")
+            ui.shot("independent")
+            expect(area.locator('[data-method-review="running"]')).to_have_count(0,timeout=880000)
+            review=observed[-1]["method"]["learning"]
+            assert review["state"]=="applied",review["state"]
+            assert review["role"]=="xingbu" and review["reviewer"] not in [x["id"] for x in one["team"].values()]
+            assert review["quote"] in one["proof"]["text"] and review["source"]==one["proof"]["snapshot"]
+            assert review["model"]!=one["models"]["author"] and review["sameFamily"] and review["maxCalls"]==1
+            assert review["prompt"]>0 and review["completion"]>0 and review["adopted"] and not review["assessments"]
+            assert ui.api("dialogue/goals")["preferences"]=={"budget":one["id"]}
+            expect(area).to_contain_text("已设为核算预算的常用写法",timeout=22000)
+            area.locator("summary").filter(has_text="查看经验独审依据").click()
+            with page.expect_download() as copied:
+                ui.tap("下载本条专业记忆",area)
+            memory=copied.value.path().read_bytes()
+            assert memory.decode()==review["memory"] and guide["text"] in review["memory"]
+            assert first["id"] in review["memory"] and "刑部" not in review["memory"].split("教训：",1)[-1].splitlines()[0]
+            assert QUESTION not in review["memory"] and one["proof"]["text"] not in review["memory"]
+            ui.row["learning"]={k:v for k,v in review.items() if k not in ("memory","quote","reviewer")}
+            ui.row["memorySha256"]=sha256(memory).hexdigest()
+            area.locator("[data-method-review]").scroll_into_view_if_needed()
+            ui.shot("approved-method")
+        else:
+            with page.expect_response(lambda r:r.url.endswith("/dialogue/goals") and r.request.method=="POST"
+                and r.request.post_data_json.get("op")=="propose",timeout=30000) as pending:
+                ui.tap("在本机登记待独审",area)
+            assert pending.value.status==200
+            entry=pending.value.json()["item"]["method"]
+            assert entry["proposalId"]==first["id"] and entry["formal"] is False
+            ui.row["nativeRegistration"]=entry["proposalId"]
+            expect(area).to_contain_text("本机已登记，待独审")
+            ui.shot("candidate")
+            disclosure.click()
+            assert not guide["preferred"] and not ui.api("dialogue/goals").get("preferences")
+            ui.tap("设为同类任务的常用写法",area)
+            expect(area).to_contain_text("已设为核算预算的常用写法",timeout=22000)
+            assert ui.api("dialogue/goals")["preferences"]=={"budget":one["id"]}
+            assert observed[-1]["method"]["proposalId"]==entry["proposalId"]
+            ui.shot("preferred")
+            ui.tap("取消常用",area)
+            expect(ui.btn("设为同类任务的常用写法",area)).to_be_visible(timeout=22000)
+            assert not ui.api("dialogue/goals")["preferences"]
+            ui.tap("设为同类任务的常用写法",area)
+            expect(ui.btn("取消常用",area)).to_be_visible(timeout=22000)
         ui.tap("用这个写法再办一件",area)
         expect(page.locator("#wish")).to_have_value("")
         expect(page.locator(".lg-assign")).to_contain_text(guide["text"])
@@ -324,7 +362,7 @@ def ownerlearn(ui):
         expect(page.locator("#wish")).to_have_value(NEXT_QUESTION)
         expect(options).to_contain_text("按你的常用写法",timeout=24000)
         assert len(ui.api("dialogue/goals")["rows"])==1
-        ui.row.update(preferenceExplicit=True,clearedAndReselected=True,skippedOnce=True,autoStarted=False)
+        ui.row.update(preferenceExplicit=not independent,clearedAndReselected=not independent,skippedOnce=True,autoStarted=False)
         expect(page.get_by_label("办理内容",exact=True)).to_have_value("budget")
         expect(ui.btn("交给成员办理")).to_be_enabled(timeout=18000)
         ui.shot("new-brief")
@@ -395,6 +433,14 @@ def ownerlearn(ui):
         ui.tap("取消",page.locator(".wish-form"))
         area.locator(".lg-row").filter(has_text="已签收").click()
         expect(area).to_contain_text("你已选用 1 次，其中 0 件已签收",timeout=30000)
+        if independent:
+            report=observed[-1]["method"]["learning"]
+            assert report["assessments"]==[dict(state="ready",source=active["proof"]["snapshot"],matched=True)]
+            expect(area).to_contain_text("1 份格式相符，其中 0 份已签收")
+            area.locator("[data-method-review]").scroll_into_view_if_needed()
+            ui.shot("effect")
+            ui.row["recheckedUse"]=report["assessments"]
+            return
         ui.tap("撤回这条写法",area)
         expect(area).to_contain_text("已撤回的个人写法",timeout=30000)
         assert observed[-1]["method"]["withdrawn"]>0 and "seal" not in observed[-1]["method"]
@@ -409,6 +455,26 @@ def ownerlearn(ui):
         assert not rows["enabled"] and second["origin"]==first["id"] and first["team"]==second["team"]
         assert [second["state"],first["state"]]==["ready","accepted"]
         ui.row.update(secondAccepted=False,profiles=[],modelDisconnected=True)
+        if independent:
+            ui.tap("BOT")
+            ui.tap("户部的档案")
+            ui.aside.locator("summary").filter(has_text="办理与独审记录").click()
+            area=ui.aside.get_by_role("region",name="成员办理",exact=True)
+            expect(area.locator(".lg-row")).to_have_count(2,timeout=30000)
+            area.locator(".lg-row").filter(has_text="已签收").click()
+            expect(area).to_contain_text("刑部独审通过",timeout=30000)
+            proof=observed[-1]["method"]["learning"]
+            assert proof["assessments"]==[dict(state="ready",matched=True,source=proof["assessments"][0]["source"])]
+            ui.row.update(verifiedOnMember=True,reviewDigest=proof["evidence"])
+            area.locator("[data-method-review]").scroll_into_view_if_needed()
+            ui.shot("member-memory")
+            ui.tap("撤回这条写法",area)
+            expect(area).to_contain_text("已撤回的个人写法",timeout=30000)
+            assert not ui.btn("用这个写法再办一件").count()
+            assert not area.locator("[data-method-review]").count() and not ui.api("dialogue/goals")["preferences"]
+            ui.row["withdrawn"]=True
+            ui.shot("withdrawal-verified")
+            return
         ui.tap("BOT")
         for role,label,prefix in (("author","负责起草与返工","户部"),("review","负责独立审查","门下")):
             if role=="author":

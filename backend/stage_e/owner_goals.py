@@ -16,7 +16,7 @@ from time import monotonic
 from uuid import uuid4
 
 from batch2_protocol import Refusal, digest
-from . import orca_evidence, owner_methods as methods
+from . import orca_evidence, owner_methods as methods, owner_learning as learning
 from .dialogue_math import discrepancies
 from .dialogue_store import check, identifier, now, Conflict
 from .legacy_source import _sensitive, read_snapshot
@@ -51,8 +51,12 @@ def _contract(body, binding, at):
 
 
 def _validate(body):
-    check(isinstance(body,dict) and body.get("op") in ("start","read","stop","accept","check","older","member","withdraw","prefer","clear","resetDefault","candidate","propose"))
+    check(isinstance(body,dict) and body.get("op") in ("start","read","stop","accept","check","older","member","withdraw","prefer","clear","resetDefault","candidate","propose","learn"))
     op=body["op"]
+    if op=="learn":
+        check(set(body)=={"op","requestId","seal","maxCalls"} and identifier(body["requestId"]) and
+              orca_evidence._digest(body["seal"]) and type(body["maxCalls"]) is int and body["maxCalls"]==1)
+        return
     if op=="member":
         check(set(body)-{"requestId"}=={"op","member"} and ("requestId" not in body or identifier(body["requestId"])))
         methods.member_filter(body["member"])
@@ -402,9 +406,13 @@ class Orders:
             if not _exists(db):
                 return
             keys=[row[0] for row in db.execute("SELECT id FROM owner_goal_runs WHERE state='running'")]
-        if keys:
+            unfinished=learning.pending(db)
+        if keys or unfinished:
             try:
                 with self.exclusive():
+                    if unfinished:
+                        with book._db(write=True) as db:
+                            learning.recover(db)
                     for key in keys:
                         self._settle(key,book)
             except Conflict as err:
@@ -433,7 +441,10 @@ class Orders:
         self._verify_owner(book,record,revision,proof)
         with book._db() as db:
             check(_get(db,record["id"])==record,_STALE)
-            return methods.method(record,proof,db,revision)
+            guide=methods.method(record,proof,db,revision)
+            if guide and guide.get("preferred"):
+                learning.verify_default(db,book,record,proof,guide)
+            return guide
 
     def _proposal(self,book,record,proof,method,revision,request):
         """Normalize with the official proposer. One private record shares the withdrawal transaction."""
@@ -441,8 +452,8 @@ class Orders:
         ident=record["id"]
         token=digest(["private-propose-v1",self._seal(record,"propose"),method["seal"]])
         method["proposalSeal"]=token
-        create=request["op"]=="propose"
-        if create:
+        create=request["op"] in ("propose","learn")
+        if request["op"]=="propose":
             check(request["seal"]==token,_STALE)
         def current(db):
             check(self.service.check() is book and revision==self.session and _get(db,ident)==record,_STALE)
@@ -637,7 +648,7 @@ class Orders:
                     key=self._withdraw(book,body)
                 elif op=="older":
                     cursor=body["requestId"]
-                elif op in ("read","candidate","propose"):
+                elif op in ("read","candidate","propose","learn"):
                     key=body["requestId"]
                 else:
                     key=self._decide(book,body)
@@ -683,13 +694,18 @@ class Orders:
                     if not method["withdrawn"]:
                         method["withdrawSeal"]=self._seal(record,"withdraw")
                         try:
+                            admission=learning.permission(self,book,record,method,body)
                             self._proposal(book,record,proof,method,result["revision"],body)
+                            learning.describe(self,book,record,proof,method,result["revision"],admission)
                         except Exception:
-                            if body["op"]=="propose":
+                            if body["op"] in ("propose","learn"):
                                 raise Conflict(_STALE) from None
-                            method.pop("proposalSeal",None)
+                            for field in ("proposalSeal","proposalId","learnSeal","learnRole","learnModel"):
+                                method.pop(field,None)
                             method["proposalUnverified"]=True
                     result["item"]["method"]=method
+            if body and body["op"]=="learn":
+                check(record["state"]=="accepted" and method and method.get("learning"),_STALE)
             if body and body["op"]=="propose":
                 check(record["state"]=="accepted" and method and method.get("proposalId"),_STALE)
             if body and body["op"]=="candidate":

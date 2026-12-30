@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { MethodReview } from "./MethodReview";
 import { OrderLanes } from "./OrcaLanes";
 import type { MuseV9Model } from "./shellModel";
 import { assignments, suggestKind, summary, validated, type GoalPage, type LocalOrder, type PrivateMethod, type Kind } from "./localGoals";
@@ -180,7 +181,7 @@ function CandidateExport({m,item,busy,register}:{m:MuseV9Model;item:LocalOrder;b
   return <details className="lg-proof">
     <summary>准备给独审的经验候选</summary>
     <p>只含结构写法、适用条件和来源摘要，不含原话和原稿。不会自动发送。撤回后请勿继续分发旧副本。</p>
-    {registration?<p role="status">本机已登记，待独审 · {registration}</p>:item.method?.proposalUnverified?
+    {registration?<p role="status">{item.method?.learning?"本机候选编号":"本机已登记，待独审"} · {registration}</p>:item.method?.proposalUnverified?
       <p>登记状态待核对，未计为通过。</p>:item.method?.proposalSeal&&
       <button type="button" className="org-link" disabled={working||busy} onClick={()=>void register()}>在本机登记待独审</button>}
     <button type="button" className="org-link" disabled={working||busy} onClick={()=>void prepare()}>下载候选材料 ZIP</button>
@@ -234,7 +235,7 @@ function PriorMethod({m,item}:{m:MuseV9Model;item:LocalOrder}){
   </details>
 }
 
-type Change="accept"|"stop"|"check"|"withdraw"|"prefer"|"clear"|"propose";
+type Change="accept"|"stop"|"check"|"withdraw"|"prefer"|"clear"|"propose"|"learn";
 function OrderBody({item,busy,decide,m,actor}:{item:LocalOrder;busy:boolean;decide:(op:Change)=>void;m:MuseV9Model;actor?:string}){
   const {meter,proof,state}=item;
   const step=proof?.step, a=assignments[item.kind];
@@ -295,7 +296,7 @@ function OrderBody({item,busy,decide,m,actor}:{item:LocalOrder;busy:boolean;deci
     {guide&&<div className="lg-method">
       <h4>{guide.withdrawn?"已撤回的个人写法":"这次可以沿用的写法"}</h4>
       <p>{guide.text}</p>
-      <p className="lg-muted">从本次签收的原稿提取，只供原成员处理同类任务。尚未经过经验独审，不会自动写入组织记忆。</p>
+      <MethodReview guide={guide} busy={busy} learn={()=>decide("learn")}/>
       {!!guide.selected&&<p>按本机登记，你已选用 {guide.selected} 次，其中 {guide.accepted} 件已签收。</p>}
       {guide.preferred&&<p className="lg-muted">已设为{a.label}的常用写法。下次会先显示给你看，可以临时不用。仍需你交办才能开始。</p>}
       {!guide.withdrawn&&<CandidateExport key={guide.seal} register={()=>decide("propose")} m={m} item={item} busy={busy}/>}
@@ -331,7 +332,7 @@ export function LocalOrders({m,actor}:{m:MuseV9Model;actor?:string}){
   async function load(mode:"latest"|"older"|"read"|Change,key?:string,quiet=false){
     if(flight.current)return;
     const ticket=++epoch.current;
-    const write=mode==="propose"||mode==="accept"||mode==="check"||mode==="stop"||mode==="withdraw"||mode==="prefer"||mode==="clear";
+    const write=mode==="learn"||mode==="propose"||mode==="accept"||mode==="check"||mode==="stop"||mode==="withdraw"||mode==="prefer"||mode==="clear";
     if(write)flight.current=true;
     if(!quiet)setBusy(true);
     fail("");
@@ -348,10 +349,11 @@ export function LocalOrders({m,actor}:{m:MuseV9Model;actor?:string}){
         mode="read";
       }
       if(!key)return;
-      const seal=mode==="propose"?item?.method?.proposalSeal:mode==="withdraw"?item?.method?.withdrawSeal:
+      const seal=mode==="learn"?item?.method?.learnSeal:mode==="propose"?item?.method?.proposalSeal:mode==="withdraw"?item?.method?.withdrawSeal:
         mode==="prefer"||mode==="clear"?item?.method?.choiceSeal:item?.seal;
-      const v=await validated(await api.current({op:mode,requestId:key,...(write?{seal}:{})}),key);
+      const v=await validated(await api.current({op:mode,requestId:key,...(write?{seal}:{}),...(mode==="learn"?{maxCalls:1}:{})}),key);
       if(ticket!==epoch.current)return;
+      if(mode==="learn"&&(!v.item?.method?.learning||v.item.proof?.snapshot!==item?.proof?.snapshot))throw Error();
       if(mode==="propose"&&(!v.item?.method?.proposalId||v.item.method.proposalSeal!==seal||
         v.item.method.seal!==item?.method?.seal||v.item.proof?.snapshot!==item?.proof?.snapshot))throw Error();
       if(mode!=="read"||!past)setPage(prev=>prev?{...prev,rows:prev.rows.map(r=>r.id===key?v.rows.find(n=>n.id===key)??r:r)}:v);
@@ -368,7 +370,7 @@ export function LocalOrders({m,actor}:{m:MuseV9Model;actor?:string}){
   }
   useEffect(()=>{void load("latest");return ()=>{epoch.current++}},[]);
   useEffect(()=>{
-    if(!item||item.state!=="running"||busy||error)return;
+    if(!item||(item.state!=="running"&&item.method?.learning?.state!=="running")||busy||error)return;
     const timer=window.setTimeout(()=>void load("read",item.id,true),2000);
     return ()=>clearTimeout(timer);
   },[item,busy,error]);
