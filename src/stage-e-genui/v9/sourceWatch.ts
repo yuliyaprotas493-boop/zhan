@@ -104,9 +104,31 @@ export function checkEstimate(check:Check) {
   return estimate+"，时限 "+limit+" 秒，"+(estimated>limit ? "推算已超限" : "推算未超限")+"。";
 }
 
+// The server supplies fixed, translated check names. Never infer a missing
+// stage from another file's timestamp or from the top-level report status.
+const stages = [
+  ["会话","会话格式"], ["动态","会话和动态人数"], ["会话副本","副本同步"],
+  ["总览快照","快照人数"], ["已发布快照",""],
+] as const;
+export function freshnessPath(checks:Check[]) {
+  const path=stages.map(([name,consistency])=>{
+    const matches=checks.filter(c=>c.name===name);
+    const issue=checks.find(c=>c.name===consistency && c.level!=="ok");
+    const check=matches.length===1 ? matches[0] : undefined;
+    const status=!matches.length ? "未提供" : !check ? "记录重复" :
+      check.age!==null && check.age<0 ? "时间在未来" :
+      check.estimated!=null && check.limit!=null && check.estimated>check.limit ? "推算已超限" :
+      check.level!=="ok" ? "巡检时"+levels[check.level] : issue ? "一致性待核对" :
+      check.estimated==null ? "时间未知" : check.limit==null ? "时限未知" : "推算未超限";
+    return {name,check,status,issue};
+  });
+  const rest=checks.filter(c=>!path.some(r=>r.name===c.name && r.check));
+  return {path:path.some(r=>r.status!=="未提供") ? path : [],rest};
+}
+
 function monitorValid(m:Monitor, error:string) {
   return m && typeof m.active==="boolean" && m.intervalSec===30 &&
-    (error ? m.scope===null && !m.active : typeof m.scope==="string" && /^[0-9a-f]{32}$/.test(m.scope)) &&
+    (error && !m.active ? m.scope===null : typeof m.scope==="string" && /^[0-9a-f]{32}$/.test(m.scope)) &&
     Number.isSafeInteger(m.cycles) && Number.isSafeInteger(m.failures) && m.cycles>=m.failures && m.failures>=0 &&
     optional(m.lastAt) && optional(m.lastOkAt) && optional(m.recoveredAt) &&
     (m.cycles>0)===(m.lastAt!==null) && (!m.active || m.cycles>0) &&
@@ -130,6 +152,9 @@ export function parseWatch(raw:unknown):Watch {
       known(stateLabels,h.before) && known(stateLabels,h.after) && stamp(h.at) && text(h.reason)))
     throw Error("快照检查记录不完整。");
   const s = v.search;
+  if (v.monitor.active && !v.watching || v.error && (v.rows.length || v.checks.length ||
+      v.lines?.length || v.history.length || s!==null || v.monitor.active && v.selection))
+    throw Error("目录中断，无法核对上次的巡检结果。");
   if (s!==null && (!s || !Array.isArray(s.sources) || s.sources.length>1000 ||
     !s.sources.every(item=>sourceValid(item,v.readAt)) ||
     !Array.isArray(s.events) || s.events.length>100 || !s.events.every(eventValid) || !count(s.pending) || typeof s.truncated!=="boolean"))

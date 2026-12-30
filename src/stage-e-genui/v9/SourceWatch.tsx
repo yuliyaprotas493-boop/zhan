@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { observeLine, readLine } from "../workbenchEvents";
 import {
-  changes, checkEstimate, comparison, elapsed, eventSummary, failureHints, levels,
+  changes, checkEstimate, comparison, elapsed, eventSummary, failureHints, freshnessPath, levels,
   lineNames, lineStates, parseWatch, searchLabels, stateLabels, timeLabel,
   type Search, type SnapshotRow, type Watch,
 } from "./sourceWatch.ts";
@@ -8,7 +9,7 @@ import "./styles/source-watch.css";
 
 type Connected = Extract<Watch,{connected:true}>;
 type Props = {read:(body?:unknown)=>Promise<unknown>; show:"search"|"health"; initial?:boolean; revision?:number};
-type Action = {op:"start";scope:string}|{op:"stop"|"refresh"};
+type Action = {op:"start"|"status";scope:string}|{op:"stop"|"refresh"};
 
 function More<T>({items,render}:{items:T[];render:(value:T,i:number)=>ReactNode}) {
   const [amount,more] = useState(8);
@@ -73,10 +74,29 @@ function SearchReport({search,at}:{search:Search;at:number}) {
   </>;
 }
 
+function PushStatus({data}:{data:Connected}) {
+  const current=useSyncExternalStore(observeLine,readLine);
+  const live=current.state==="streaming" ? (current.interruptions ? "已恢复连接" : "已连接") :
+    ({waiting:"等待连接",retrying:"断线重连中",stopped:"已停止"})[current.state];
+  const report=data.rows.find(r=>r.key==="watchdog");
+  const sse=data.lines?.find(line=>line.key==="sse");
+  return <p className="sw-push" role="status">
+    工作台推送{live}。{current.interruptions>0 && "本次中断 "+current.interruptions+" 次。"}
+    {sse ? <span>旧版推送线路在巡检时{lineStates[sse.status]}。{sse.note && sse.note+"。"}
+      {report && report.state!=="current" && "报告状态为「"+stateLabels[report.state]+"」。"}</span> :
+      <span>旧版报告未列出推送线路。</span>}
+  </p>;
+}
+
 function Health({data}:{data:Connected}) {
   const missing = data.rows.filter(r=>r.state==="missing");
   const rows = data.rows.filter(r=>r.state!=="missing");
+  const {path,rest}=freshnessPath(data.checks);
+  const alerts=path.filter(r=>r.status!=="推算未超限");
   return <>
+    {rows.some(r=>r.key==="watchdog") && <PushStatus data={data}/>}
+    {!!path.length && <p className="sw-path" role="status">会话到发布的五段时效　
+      {alerts.length ? alerts.map(r=>r.name+" "+r.status).join("、") : "按原报告推算均未超限"}</p>}
     {!!rows.length && <More items={rows} render={r=><Source row={r} at={data.readAt}/>}/>}
     {!!data.lines?.length && <details>
       <summary>旧版线路巡检　{data.lines.length}</summary>
@@ -91,11 +111,17 @@ function Health({data}:{data:Connected}) {
     {!!data.checks.length && <details>
       <summary>旧版巡检结果　{data.checks.length}</summary>
       <p>保留巡检当时的判断。按原记录未更新推算经过时间，部分记录以文件修改时间计。本机没有重新检查外部服务。</p>
-      <More items={data.checks} render={c=><Line title={c.name} status={"巡检时"+levels[c.level]}>
+      {!!path.length && <ol aria-label="会话到发布的五段时效">
+        {path.map(r=><li key={r.name}><Line title={r.name} status={r.status}>
+          {r.check && <span>巡检时{levels[r.check.level]}。{checkEstimate(r.check)}</span>}
+          {r.issue && <span>{r.issue.name}在巡检时有{levels[r.issue.level]}。</span>}
+        </Line></li>)}
+      </ol>}
+      {!!rest.length && <More items={rest} render={c=><Line title={c.name} status={"巡检时"+levels[c.level]}>
         {c.age!==null && <span>{c.age<0 ? "巡检时记录时间在未来" : "巡检时已过去约 "+c.age+" 秒"}</span>}
         {c.age===null && c.limit!=null && <span>缺少时间记录，无法推算。</span>}
         {c.age!==null && c.age>=0 && <span>{checkEstimate(c) || "未取得有效的巡检时间，无法推算。"}</span>}
-      </Line>}/>
+      </Line>}/>}
     </details>}
     {!!data.history.length && <details>
       <summary>本次服务的状态变化　{data.history.length}</summary>
@@ -115,13 +141,14 @@ function Health({data}:{data:Connected}) {
 
 function Report({view,show,busy,run}:{view:Watch;show:Props["show"];busy:boolean;run:(body:Action)=>void}) {
   if (!view.connected) return <p>尚未接入旧版记录。可在「设备与存储」选择快照文件。</p>;
-  if (view.error) return <p role="alert">{view.error}本机保鲜已关闭。</p>;
   const row = view.rows.find(item=>item.key==="search");
   const {active,scope,intervalSec,cycles,failures,lastAt,lastOkAt,recoveredAt}=view.monitor;
+  if (view.error && !active) return <p role="alert">{view.error}本机保鲜已关闭。</p>;
   return <>
+    {view.error ? <p role="status">{view.error}本机保鲜会等待原目录恢复。目录更换或权限异常时停止。</p> :
     <p>本机核对于 {timeLabel(view.readAt)}。{view.selection ?
       "这批快照由你选入，只核对内容和时效。要看新数据，请重新选择文件。" :
-      "只读本机快照，不启动上游采集。"}</p>
+      "只读本机快照，不启动上游采集。"}</p>}
     {show==="health" ? <>
       {view.watching && scope && <div className="sw-control">
         <button type="button" disabled={busy} onClick={()=>run(active?{op:"stop"}:{op:"start",scope})}>
@@ -135,10 +162,10 @@ function Report({view,show,busy,run}:{view:Watch;show:Props["show"];busy:boolean
           {active && "下一轮将重试。"}</span> : recoveredAt && <span>已于 {timeLabel(recoveredAt)} 恢复读取。</span>}
       </p>}
     </> : active && <p>本机保鲜中，可在“数据新鲜度”停止。</p>}
-    {show==="health" ? <Health data={view}/> : <>
+    {!view.error && (show==="health" ? <Health data={view}/> : <>
       {row && <Source row={row} at={view.readAt}/>}
       {view.search && <SearchReport search={view.search} at={view.readAt}/>}
-    </>}
+    </>)}
   </>;
 }
 
@@ -153,7 +180,8 @@ export function SourceWatch({read,show,revision,initial=false}:Props) {
   const title=show==="health"?"数据新鲜度":"实时搜查";
   useEffect(()=>{
     if (!open) return;
-    let stopped=false, pending=false, watching=false;
+    let stopped=false, pending=false, watching=false, retries=0;
+    let observe:Action|undefined;
     let timer:ReturnType<typeof setTimeout>|undefined;
     async function sample(body?:Action) {
       if (stopped || pending || document.hidden) return;
@@ -163,22 +191,28 @@ export function SourceWatch({read,show,revision,initial=false}:Props) {
       try {
         const next=parseWatch(await reader.current(body));
         if (stopped) return;
-        watching=next.watching;
+        watching=next.watching && (!next.connected || !next.error || next.monitor.active);
+        observe=next.connected && next.monitor.active && next.monitor.scope ?
+          {op:"status",scope:next.monitor.scope} : undefined;
+        retries=0;
         display(next);fail(false);
       } catch {
         if (stopped) return;
+        ++retries;
         display(undefined);fail(true);
       } finally {
         pending=false;
         if (!stopped) {
           wait(false);
-          if (watching && !document.hidden) timer=setTimeout(()=>void sample(),30000);
+          // Retry a read only. Never replay an uncertain start or stop.
+          if (!document.hidden && (retries ? retries<=2 : watching))
+            timer=setTimeout(()=>void sample(observe),retries ? 5000 : observe ? 31000 : 30000);
         }
       }
     }
     function focus() {
       clearTimeout(timer);
-      if (!document.hidden) void sample();
+      if (!document.hidden) void sample(observe);
     }
     request.current=sample;
     document.addEventListener("visibilitychange",focus);

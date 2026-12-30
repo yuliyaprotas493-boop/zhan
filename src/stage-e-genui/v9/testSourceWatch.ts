@@ -1,4 +1,4 @@
-import { ageLabel, checkEstimate, comparison, elapsed, eventSummary, failureHints, parseWatch, type Search } from "./sourceWatch.ts";
+import { ageLabel, checkEstimate, comparison, elapsed, eventSummary, failureHints, freshnessPath, parseWatch, type Search } from "./sourceWatch.ts";
 
 function check(value:unknown) {
   if (!value) throw Error("数据新鲜度校验失败");
@@ -43,7 +43,12 @@ check(parseWatch(full).connected);
 const recovered={...monitor,active:true,lastAt:at,lastOkAt:at,cycles:3,recoveredAt:at};
 check(parseWatch({...full,monitor:recovered}).connected);
 check(parseWatch({...full,monitor:{...recovered,failures:1,cycles:4}}).connected);
-check(parseWatch({...full,monitor:{...monitor,scope:null},error:"目录不可读",rows:[],history:[],search:null}).connected);
+const unavailable={...full,monitor:{...monitor,scope:null},error:"目录不可读",rows:[],checks:[],history:[],search:null};
+check(parseWatch(unavailable).connected);
+const waiting={...unavailable,monitor:{...recovered,cycles:4,failures:1}};
+check(parseWatch(waiting).connected);
+for (const delta of [{checks:full.checks},{rows:full.rows},{history:full.history},{search}, {selection:true},
+  {watching:false},{monitor:{...waiting.monitor,scope:null}}]) reject({...waiting,...delta});
 for(const delta of [{scope:null},{active:1},{intervalSec:1},{cycles:0},{lastAt:null},
   {failures:4},{cycles:-1},{recoveredAt:"yesterday"},{lastOkAt:null},{scope:"/私人目录"}])
   reject({...full,monitor:{...recovered,...delta}});
@@ -83,6 +88,18 @@ for (const delta of [
 ]) reject({...full,search:{...detail,events:[{...page,...delta}]}});
 const line={key:"sse",status:"BACKOFF",fails:1,heartbeatAt:at-2000,nextRetryAt:at+75000,note:"心跳停止"};
 const segment={name:"会话",level:"ok" as const,age:90,estimated:150.1,limit:120};
+const timed=["会话","动态","会话副本","总览快照","已发布快照"].map(name=>({...segment,name,estimated:120}));
+const ordered=freshnessPath(timed.slice().reverse());
+check(ordered.path.length===5 && ordered.path.every((r,i)=>r.name===timed[i].name && r.status==="推算未超限"));
+check(freshnessPath([segment]).path[0].status==="推算已超限");
+check(freshnessPath([segment]).path.slice(1).every(r=>r.status==="未提供"));
+check(freshnessPath([segment,segment]).path[0].status==="记录重复");
+check(freshnessPath([{...segment,age:-1,estimated:null}]).path[0].status==="时间在未来");
+check(freshnessPath([{...segment,estimated:null}]).path[0].status==="时间未知");
+check(freshnessPath([{...segment,limit:null}]).path[0].status==="时限未知");
+const mismatch={name:"会话和动态人数",level:"alarm" as const,age:null};
+const flagged=freshnessPath([...timed,mismatch]);
+check(flagged.path[1].status==="一致性待核对" && flagged.rest[0]===mismatch);
 check(parseWatch({...full,lines:[line],checks:[segment]}).connected);
 check(checkEstimate(segment).includes("推算已超限"));
 check(checkEstimate({...segment,estimated:120}).includes("推算未超限"));
