@@ -112,7 +112,17 @@ def read_store(p):
             yield db, fd
 
 
-def export(policy_path, output, page=1):
+def _queue(db,key):
+    row=db.execute("SELECT deliveries,confirmed,last_confirmed FROM queue_confirmations WHERE id=?",(key,)).fetchone()
+    if row is None:
+        return None
+    n,confirmed,last=row
+    require(type(n) is int and type(confirmed) is int and 0<n<2**53 and 0<=confirmed<=n)
+    require(last is None if not confirmed else type(last) is int and 0<last<=253402300799)
+    return dict(deliveries=n,confirmed=confirmed,lastConfirmedAt=last)
+
+
+def export(policy_path, output, page=1, *, confirmations=False):
     p = policy(policy_path, False)
     require(type(page) is int and 1 <= page <= 1000000 and output.is_absolute()
             and output.suffix == ".json" and output.parent != Path(p["store"]))
@@ -120,6 +130,7 @@ def export(policy_path, output, page=1):
     tag = sha256(p["repository"].lower().encode("ascii")).hexdigest()
     with read_store(p) as (db, _):
         rows = []
+        tracked=confirmations and db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='queue_confirmations'").fetchone()
         for key, ref, received, title in db.execute(
                 "SELECT id,reference,received,title FROM receipts ORDER BY rowid DESC LIMIT 100 OFFSET ?",
                 ((page-1)*100,)):
@@ -127,9 +138,11 @@ def export(policy_path, output, page=1):
                     and type(received) is int and 0 <= received <= 253402300799 and len(title) <= 256)
             rows.append(dict(id=key, repositoryTag=tag, reference=ref, receivedAt=received,
                              title=title if p["includeTitles"] else "", status="received"))
+            if confirmations:
+                rows[-1]["queue"]=_queue(db,key) if tracked else None
         if not rows:
             return 0
-        data = json.dumps({"schema": SCHEMA, "items": rows}, ensure_ascii=False).encode()
+        data = json.dumps({"schema": "zhan.github-received/v2" if confirmations else SCHEMA, "items": rows}, ensure_ascii=False).encode()
         require(policy(policy_path, False) == p)
         fd = os.open(output.parent, os.O_DIRECTORY | os.O_NOFOLLOW | os.O_RDONLY)
         try:
@@ -147,7 +160,7 @@ def export(policy_path, output, page=1):
 
 class Parser(argparse.ArgumentParser):
     def error(self, message):
-        self.exit(2, "参数错误。只接受策略、输出文件和页码，请用 --help 查看用法。\n")
+        self.exit(2, "参数错误。只接受策略、输出文件、页码和队列确认选项，请用 --help 查看用法。\n")
 
 
 def main():
@@ -155,9 +168,10 @@ def main():
     parser.add_argument("--policy", required=True, type=Path, help="已有的私有收件策略文件")
     parser.add_argument("--output", required=True, type=Path, help="私有目录下的全新 JSON 文件")
     parser.add_argument("--page", type=int, default=1, help="从 1 开始，每页最多 100 条")
+    parser.add_argument("--confirmations",action="store_true",help="附带本机记录的投递次数和队列确认次数，旧记录保留未知")
     args = parser.parse_args()
     try:
-        count = export(args.policy, args.output, args.page)
+        count = export(args.policy, args.output, args.page, confirmations=args.confirmations)
     except (OSError, ValueError, TypeError, KeyError, RecursionError, OverflowError, sqlite3.Error):
         print("未能导出。请核对授权期限、私有目录、原收件库和全新输出位置。", file=sys.stderr)
         return 1

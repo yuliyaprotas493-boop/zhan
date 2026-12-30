@@ -144,6 +144,12 @@ def pull_once(policy_path, credential_path):
         added = 0
         with db:
             db.execute("BEGIN IMMEDIATE")
+            # Record attempted receipts atomically with local deduplication. No
+            # lease, request body or secret survives the request.
+            db.execute("""CREATE TABLE IF NOT EXISTS queue_confirmations (
+                id TEXT PRIMARY KEY, deliveries INTEGER NOT NULL CHECK(deliveries>0),
+                confirmed INTEGER NOT NULL CHECK(confirmed>=0 AND confirmed<=deliveries),
+                last_confirmed INTEGER)""")
             for lease, row, until in candidates:
                 key, digest, reference, _, _ = row
                 # Do not let array order pick a winner between conflicting copies.
@@ -159,10 +165,13 @@ def pull_once(policy_path, credential_path):
                 if not existing:
                     db.execute("INSERT INTO receipts VALUES (?,?,?,?,?)", row)
                     added += 1
-                accepted.append((lease, until))
+                db.execute("""INSERT INTO queue_confirmations(id,deliveries,confirmed) VALUES (?,1,0)
+                              ON CONFLICT(id) DO UPDATE SET deliveries=deliveries+1""",(key,))
+                accepted.append((lease,until,key))
             authorized()
         os.fsync(fd)
-        acks = [{"lease_id": lease} for lease, until in accepted if time.time() < until]
+        current = [(lease,key) for lease, until, key in accepted if time.time() < until]
+        acks = [{"lease_id": lease} for lease,_ in current]
         if acks:
             authorized()
             require(time.monotonic() - started < 48
@@ -175,6 +184,20 @@ def pull_once(policy_path, credential_path):
                     and type(status.get("ackCount")) is int and status["ackCount"] == len(acks)
                     and type(status.get("retryCount", 0)) is int and status.get("retryCount", 0) == 0
                     and "ack_count" not in status and "retry_count" not in status)
+            # Only a complete unambiguous reply covers these particular attempts.
+            # Missing responses stay unknown even after a later successful pull.
+            authorized()
+            require(os.path.samestat(private(Path(p["store"]), True), os.fstat(fd))
+                    and os.path.samestat(private(Path(p["store"]) / DB), identity))
+            with db:
+                db.execute("BEGIN IMMEDIATE")
+                at=int(time.time())
+                for key,n in Counter(k for _,k in current).items():
+                    written=db.execute("""UPDATE queue_confirmations SET confirmed=confirmed+?,last_confirmed=?
+                                          WHERE id=? AND confirmed+?<=deliveries""",(n,at,key,n))
+                    require(written.rowcount==1)
+                authorized()
+            os.fsync(fd)
         return len(messages), added, len(acks)
 
 

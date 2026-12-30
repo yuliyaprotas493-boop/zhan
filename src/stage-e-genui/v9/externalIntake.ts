@@ -1,7 +1,8 @@
 // Only local, user-selected projections. Never interpret a row as an instruction,
 // credentials, a permission or proof that an external service accepted anything.
 type IssueEvent={kind:string;at?:number;closed?:boolean};
-export type IntakeRow={key:string;from:string;text:string;at?:number;closed?:boolean;ambiguous?:boolean;
+type Confirmation={deliveries:number;confirmed:number;lastConfirmedAt:number|null};
+export type IntakeRow={confirmation?:Confirmation;key:string;from:string;text:string;at?:number;closed?:boolean;ambiguous?:boolean;
   received?:boolean;issueId?:string;message?:boolean;receivedAt?:number;events?:IssueEvent[];unchecked?:boolean};
 type Fields=Record<string,unknown>;
 type Issue=IntakeRow & {id:string;kind:string};
@@ -66,13 +67,25 @@ async function issue(row:Fields):Promise<Issue> {
     closed:kind==="issue_status" ? ticketStatus==="closed" : undefined};
 }
 
+function confirmation(value:unknown):Confirmation|undefined {
+  if(value===null)return undefined;
+  const r=object(value);
+  fields(r,"deliveries confirmed lastConfirmedAt");
+  const {deliveries,confirmed,lastConfirmedAt}=r;
+  valid(typeof deliveries==="number"&&Number.isSafeInteger(deliveries)&&deliveries>0&&
+    typeof confirmed==="number"&&Number.isSafeInteger(confirmed)&&confirmed>=0&&confirmed<=deliveries&&
+    (confirmed===0?lastConfirmedAt===null:typeof lastConfirmedAt==="number"&&Number.isSafeInteger(lastConfirmedAt)&&lastConfirmedAt>0&&lastConfirmedAt<=253402300799));
+  return {deliveries,confirmed,lastConfirmedAt:lastConfirmedAt as number|null};
+}
+
 async function issues(docs:Fields[]) {
   const events=new Map<string,Issue>(), receipts=new Map<string,IntakeRow>();
   const byId=new Map<string,string>();
   const unchecked=new Set<string>();
   let skipped=0,total=0;
   for (const doc of docs) {
-    const fresh=doc.schema==="zhan.github-received/v1";
+    const counted=doc.schema==="zhan.github-received/v2";
+    const fresh=counted||doc.schema==="zhan.github-received/v1";
     fields(doc,fresh ? "schema items" : "enabled limit items");
     if (!fresh && doc.enabled===false) throw new IntakeError("这份旧版收件箱未启用，无法读取工单。");
     valid(fresh || doc.enabled===true && doc.limit===100);
@@ -82,14 +95,14 @@ async function issues(docs:Fields[]) {
     for (const item of doc.items) {
       const row=object(item);
       if (fresh) {
-        fields(row,"id repositoryTag reference receivedAt title status");
+        fields(row,"id repositoryTag reference receivedAt title status"+(counted?" queue":""));
         valid(row.status==="received" && typeof row.repositoryTag==="string" &&
           (!tag || row.repositoryTag===tag) && Number.isSafeInteger(row.receivedAt));
         tag=row.repositoryTag;
         const {id,key,from,at}=await issue({...row,kind:"issue",title:""});
         const text=clean(row.title,512);
         valid([...text].length<=256);
-        const next={key,from,text,at,received:true,issueId:id};
+        const next={key,from,text,at,received:true,issueId:id,confirmation:counted?confirmation(row.queue):undefined};
         const prior=receipts.get(key);
         if ((prior && JSON.stringify(prior)!==JSON.stringify(next)) || (byId.has(id) && byId.get(id)!==key))
           throw new IntakeError("收件摘要存在编号或内容冲突，请重新导出。");
@@ -133,6 +146,7 @@ async function issues(docs:Fields[]) {
         throw new IntakeError("同一仓库编号的收件与旧版工单身份不同，请核对原件。");
       group.received=true;
       group.receivedAt=row.at;
+      group.confirmation=row.confirmation;
     }
   }
   // Event identity is not a clock. Contrary states without a clear order

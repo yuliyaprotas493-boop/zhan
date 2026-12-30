@@ -102,6 +102,10 @@ function Preview({row,m}:{row:IntakeRow}&Props) {
     {row.text && <bdi>{row.text}</bdi>}
     {row.received && !row.events && <p>本机收件副本 · 仅记录收到的新工单。未规划、未派发，当前状态请以仓库为准。</p>}
     {row.received && row.events && row.issueId && <p>本机收件与旧版初次登记的工单编号和标识一致。</p>}
+    {row.received&&(row.confirmation?<p className="ei-confirmations">本机记录投递 {row.confirmation.deliveries} 次，队列确认 {row.confirmation.confirmed} 次。
+      {row.confirmation.confirmed<row.confirmation.deliveries&&<>还有 {row.confirmation.deliveries-row.confirmation.confirmed} 次回执待核。</>}
+      {row.confirmation.lastConfirmedAt&&<>最近确认于 {when(row.confirmation.lastConfirmedAt*1000)}。</>}
+    </p>:<p>这份副本没有队列确认记录。</p>)}
     <History row={row}/>
     {block ? <p role="status">{block}</p> :
       !rooms.length ? <p>请先创建一个话题，再将这条记录记为待办。</p> : <>
@@ -167,7 +171,7 @@ export function ExternalIntake({m}:Props) {
       <details className="ei-export">
         <summary>从本机收件库导出</summary>
         <p>需要已有的收件库和有效授权策略。请在安装包目录运行，把示例路径换成本人私有目录下的策略文件和全新输出文件。</p>
-        <pre><code>python3 -IB tools/zhan_intake_export.py --policy /个人配置/policy.json --output /个人导出/issues-01.json --page 1</code></pre>
+        <pre><code>python3 -IB tools/zhan_intake_export.py --policy /个人配置/policy.json --output /个人导出/issues-01.json --page 1 --confirmations</code></pre>
         <p>暂停拉取后逐页导出，每页更换输出文件名。此命令只读本机库，不连接 Cloudflare，不确认队列消息，不读取凭据。</p>
         <p>只在上面选择导出的 JSON。请勿选择数据库、配置、密钥、原始回调或队列消息。</p>
       </details>

@@ -86,7 +86,7 @@ def issue_flow(folder, app, env):
         before = sha256(database.read_bytes()).digest()
         received = folder / "received.json"
         command = [sys.executable, "-IB", app.parent / "tools/zhan_intake_export.py",
-                   "--policy", fixture.policy, "--output", received]
+                   "--policy", fixture.policy, "--output", received,"--confirmations"]
         def run(args):
             return subprocess.run(args, env=env, cwd=folder, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                   timeout=15).returncode
@@ -95,6 +95,7 @@ def issue_flow(folder, app, env):
         assert sha256(database.read_bytes()).digest() == before
         item, = json.loads(received.read_bytes())["items"]
         assert item["reference"] == "#17" and item["title"] == TITLE and item["status"] == "received"
+        assert item["queue"]["deliveries"]==item["queue"]["confirmed"]==2 and item["queue"]["lastConfirmedAt"]>0
         assert received.stat().st_mode & 0o777 == 0o600
         assert not any(v.encode() in received.read_bytes() for v in ["offline-private-body","Example/qa",*fixture.c.values()])
         assert not fixture.block.called
@@ -214,6 +215,7 @@ def intakeflow(ui):
     else:
         select("received.json")
         expect(preview).to_contain_text("仅记录收到的新工单")
+    expect(preview).to_contain_text("本机记录投递 2 次，队列确认 2 次")
     expect(preview).to_contain_text(TITLE)
     assert not any(x in area.inner_text() for x in ["offline-private-body","Example/qa","sha256="])
     capture("issue")

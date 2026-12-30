@@ -33,6 +33,15 @@ check((await parseIntake(doc(closed,{...reopened,receivedAt:50}))).rows[0].ambig
 check((await parseIntake(doc({...closed,receivedAt:null},reopened))).rows[0].ambiguous,"时间未知不能推断");
 const received={id:issue.id,status:"received",reference:"#17",repositoryTag:tag,title:"",receivedAt:25};
 const inbox=(...items:unknown[])=>({schema:"zhan.github-received/v1",items});
+const counted=(queue:unknown)=>({schema:"zhan.github-received/v2",items:[{...received,queue}]});
+const confirmed={deliveries:3,confirmed:2,lastConfirmedAt:51};
+const measured=(await parseIntake(counted(confirmed))).rows[0];
+check(measured.confirmation?.confirmed===2&&measured.confirmation.deliveries===3,"区分投递和确认次数");
+check(!(await parseIntake(counted(null))).rows[0].confirmation,"旧记录不猜测确认状态");
+for (const invalid of [{...confirmed,confirmed:4},{...confirmed,confirmed:true},{...confirmed,confirmed:0},
+                       {...confirmed,lastConfirmedAt:null},{...confirmed,lease:"private"},undefined])
+  await refuse(()=>parseIntake(counted(invalid)));
+await refuse(()=>parseIntake(inbox({...received,queue:confirmed})));
 const pending=await parseIntake(inbox(received,received));
 check(pending.rows[0].received && pending.rows.length===1 && pending.merged===1,"收件副本去重");
 check(await intakeToken("one",pending.rows[0])===await intakeToken("one",result.rows[0]),"新收件和原处理记录同工单");

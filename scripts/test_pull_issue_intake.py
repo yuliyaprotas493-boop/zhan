@@ -97,6 +97,54 @@ class Intake(unittest.TestCase):
             for text in ("本机标题", "private text", "Example/qa", "sha256=", *self.c.values()):
                 self.assertFalse(text.encode() in data)
 
+    def queue(self,name="queued.json"):
+        target=self.root/name
+        self.assertEqual(inbox.export(self.policy,target,confirmations=True),1)
+        result=json.loads(target.read_bytes())
+        self.assertEqual(result["schema"],"zhan.github-received/v2")
+        for text in ("lease1","lease2","queueToken","webhookSecret",*self.c.values()):
+            self.assertNotIn(text.encode(),target.read_bytes())
+        return result["items"][0]["queue"]
+
+    def test_lease_result_unknown_then_repeated(self):
+        def lost(*args):
+            if args[2]=="ack":
+                raise TimeoutError
+            return self.respond(*args)
+        with patch.object(inbox,"post",side_effect=lost),self.assertRaises(TimeoutError):
+            self.pull()
+        self.assertEqual(self.queue(),dict(deliveries=1,confirmed=0,lastConfirmedAt=None))
+        self.messages[0]["lease_id"]="lease2"
+        self.assertEqual(self.pull(),(1,0,1))
+        r=self.queue("next.json")
+        self.assertEqual((r["deliveries"],r["confirmed"]),(2,1))
+        self.assertGreater(r["lastConfirmedAt"],0)
+
+    def test_confirmation_after_revocation_is_unconfirmed(self):
+        def revoke(*args):
+            reply=self.respond(*args)
+            if args[2]=="ack":
+                self.save(self.policy,dict(self.p,allowPull=False))
+            return reply
+        with patch.object(inbox,"post",side_effect=revoke),self.assertRaises(ValueError):
+            self.pull()
+        self.assertEqual(self.queue(),dict(deliveries=1,confirmed=0,lastConfirmedAt=None))
+
+    def test_older_receipts_stay_unknown_until_observed_again(self):
+        with inbox.store(self.p,True) as (db,_):
+            with db:
+                db.execute("INSERT INTO receipts VALUES (?,?,?,?,?)",("a"*64,"b"*64,"#17",17,""))
+        before=(self.store/inbox.DB).read_bytes()
+        self.assertIsNone(self.queue())
+        self.assertEqual(before,(self.store/inbox.DB).read_bytes())
+
+    def test_two_deliveries_are_one_ticket(self):
+        self.messages.append(dict(self.messages[0],lease_id="lease2"))
+        self.assertEqual(self.pull(),(2,1,2))
+        row=self.queue()
+        self.assertEqual((row["deliveries"],row["confirmed"]),(2,2))
+        self.assertGreater(row["lastConfirmedAt"],0)
+
     def test_titles_need_opt_in_at_receipt_and_export(self):
         self.p["includeTitles"] = True
         self.save(self.policy, self.p)
