@@ -1,6 +1,9 @@
-"""Check local availability in two isolated installs. A blocked check is never pairing."""
+"""Check local availability and exercise file limits on an explicitly paired channel."""
+from hashlib import sha256
 import re
+from struct import pack
 from time import monotonic
+from zlib import compress, crc32
 
 from playwright.sync_api import expect
 from zhan_organization_cases_links import another
@@ -70,3 +73,100 @@ def rtc(ui):
             expect(owner.p.get_by_label("选择互传文件")).to_have_count(0)
         ui.row["disconnected"] = True
         ui.shot("disconnected")
+
+
+def _grayscale_png(size):
+    """A real 1024 × 511 grayscale image with a variable-length PNG comment."""
+    def chunk(tag, data):
+        return pack(">I", len(data)) + tag + data + pack(">I", crc32(tag + data))
+
+    header = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", pack(">IIBBBBB", 1024, 511, 8, 0, 0, 0, 0))
+    scanlines = (b"\0" + bytes(range(256)) * 4) * 511
+    body = chunk(b"IDAT", compress(scanlines, 0)) + chunk(b"IEND", b"")
+    comment = b"Comment\0".ljust(size - len(header + body) - 12, b"x")
+    raw = header + chunk(b"tEXt", comment) + body
+    assert len(raw) == size
+    return raw
+
+
+def check_transfer_limits(ui, peer):
+    """Run inside pair(), after both previous downloads were byte-checked."""
+    def select(owner, name, raw):
+        owner.p.get_by_label("选择互传文件").set_input_files(dict(
+            name=name, mimeType="image/png" if name.endswith(".png") else "text/plain", buffer=raw))
+
+    def verify(owner, name, raw):
+        link = owner.p.get_by_role("link", name="下载原件")
+        expect(link).to_be_visible(timeout=35000)
+        with owner.p.expect_download() as saved:
+            link.click()
+        assert saved.value.suggested_filename == name
+        assert saved.value.path().read_bytes() == raw
+        return dict(bytes=len(raw), digest=sha256(raw).hexdigest())
+
+    def area(owner):
+        return owner.p.get_by_role("region", name="设备互传")
+
+    send = "发给配对设备"
+    image, text, tiny = _grayscale_png(512 * 1024), (b"x" * 255 + b"\n") * 1024, b"x"
+    result = ui.row["transferLimits"] = dict(rejected=[])
+    for owner in (ui, peer):
+        owner.tap("移除副本")
+    for name, raw in (("空白.txt", b""), ("超限.txt", text + b"x"), ("超限.png", _grayscale_png(len(image) + 1))):
+        select(peer, name, raw)
+        peer.tap(send)
+        expect(area(peer)).to_contain_text("文件为空或太大")
+        expect(ui.btn("接收并校验")).to_have_count(0)
+        peer.tap("取消选择")
+        expect(peer.btn(send)).to_have_count(0)
+        result["rejected"].append(len(raw))
+
+    # Retain both selections across a refusal. Only another explicit click may retry.
+    select(ui, "标记.txt", tiny)
+    select(peer, "灰阶图.png", image)
+    peer.tap(send)
+    ui.tap("拒绝接收")
+    expect(area(peer)).to_contain_text("本次没有发送文件正文")
+    expect(ui.btn(send)).to_be_visible()
+    peer.tap(send)
+    expect(area(ui)).to_contain_text("524,288 字节")
+    ui.shot("incoming-limit")
+    # Record only visible byte counters, even when the loopback transfer finishes
+    # faster than Playwright's next poll. Do not touch the transport or browser policy.
+    progress = area(ui).evaluate_handle("""area => {
+        const values = [];
+        const observer = new MutationObserver(() => {
+            const bar = area.querySelector('progress[aria-label="本机接收进度"]');
+            if (!bar || bar.max !== 524288 || bar.value === values.at(-1)) return;
+            const bounds = bar.getBoundingClientRect();
+            if (bounds.height && bounds.top >= 0 && bounds.bottom <= innerHeight &&
+                bar.nextElementSibling?.innerText.includes(bar.value.toLocaleString('zh-CN') + ' / 524,288 字节'))
+                values.push(bar.value);
+        });
+        observer.observe(area, {subtree:true, childList:true, attributes:true, attributeFilter:['value']});
+        return () => { observer.disconnect(); return values; };
+    }""")
+    ui.tap("接收并校验")
+    expect(area(peer)).to_contain_text("对方已确认收到", timeout=35000)
+    result["receivedBytes"] = values = progress.evaluate("read => read()")
+    progress.dispose()
+    assert values == sorted(set(values)) and any(0 < n <= len(image) for n in values)
+    expect(peer.btn(send)).to_have_count(0)
+    ui.shot("received-limit")
+
+    # Try to overwrite the verified image before the first download.
+    select(peer, "目录.txt", text)
+    peer.tap(send)
+    expect(area(peer)).to_contain_text("请等对方保存并移除上一份副本", timeout=12000)
+    expect(ui.btn("接收并校验")).to_have_count(0)
+    result["image"] = verify(ui, "灰阶图.png", image)
+    ui.tap(send)
+    peer.tap("接收并校验")
+    result["tiny"] = verify(peer, "标记.txt", tiny)
+    expect(area(ui)).to_contain_text("对方已确认收到", timeout=12000)
+    ui.tap("移除副本")
+    peer.tap(send)
+    ui.tap("接收并校验")
+    result["text"] = verify(ui, "目录.txt", text)
+    expect(area(peer)).to_contain_text("对方已确认收到", timeout=12000)
+    result.update(preservedUnsaved=True, retriedWithoutReselect=True)

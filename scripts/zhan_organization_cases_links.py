@@ -126,6 +126,8 @@ def pair(ui):
         prepare(peer,reverse)
         receive(ui,reverse)
         ui.shot("two-way")
+        from zhan_organization_cases_rtc import check_transfer_limits
+        check_transfer_limits(ui,peer)
         peer.tap("断开并清空")
         for p in (a,b):
             expect(p.get_by_role("button",name="发起配对",exact=True)).to_be_visible(timeout=20000)

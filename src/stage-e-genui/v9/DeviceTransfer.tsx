@@ -1,9 +1,11 @@
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import {DeviceLink,parseInvite,type Connection} from "./deviceLink";
 import {accept,typesHint} from "./roomTransfers";
-import {TransferSave,transferSize} from "./TransferSave.tsx";
+import {TransferSave} from "./TransferSave.tsx";
 import {OfflineParcel} from "./OfflineParcel.tsx";
 import "./styles/device-transfer.css";
+
+const byteCount=(n:number)=>n.toLocaleString("zh-CN")+" 字节";
 
 export function DeviceTransfer({visible}:{visible:boolean}) {
   const [view,set]=useState<Connection>({phase:"ready"});
@@ -38,6 +40,8 @@ export function DeviceTransfer({visible}:{visible:boolean}) {
     if (!visible) carry(false);
     if (!visible) reset("已离开互传页，连接已解除。");
   },[visible]);
+  // An incoming offer or a refusal must not discard a locally selected file.
+  useLayoutEffect(()=>{if (view.sent) pick(undefined);},[view.sent]);
   async function run(task:(link:DeviceLink)=>void|Promise<void>) {
     if (busy || !visible) return;
     wait(true);tell("");
@@ -48,7 +52,7 @@ export function DeviceTransfer({visible}:{visible:boolean}) {
         client.current=undefined;
         edit("");pick(undefined);join(false);wait(false);tell("");
       }
-      if (next.phase==="checking" || next.phase==="connected") edit("");
+      if (next.phase==="checking" || next.phase==="connected") {edit("");tell("");}
     });
     client.current=link;
     try {
@@ -56,7 +60,8 @@ export function DeviceTransfer({visible}:{visible:boolean}) {
     } catch(e) {
       if (active.current && link===client.current) {
         const reason=e instanceof Error && /^[\u4e00-\u9fff]/.test(e.message) ?
-          e.message : "暂时无法直连。请确认两端均使用支持 WebRTC 的浏览器，且在同一局域网。";
+          e.message : confirmed ? "本次操作未完成。请再试一次，若连接已断开请重新配对。" :
+          "暂时无法直连。请确认两端均使用支持 WebRTC 的浏览器，且在同一局域网。";
         if (!confirmed) reset(reason); else tell(reason);
       }
     } finally {if (active.current && link===client.current) wait(false);}
@@ -75,17 +80,22 @@ export function DeviceTransfer({visible}:{visible:boolean}) {
   async function copy() {
     const key=view.outgoing;
     if (!key) return;
-    try {await navigator.clipboard.writeText(key);tell("已复制，请只交给要配对的人。");}
-    catch {shown.current?.focus();shown.current?.select();tell("已选中，请手动复制。");}
+    try {
+      await navigator.clipboard.writeText(key);
+      if (shown.current?.value===key) tell("已复制，请只交给要配对的人。");
+    } catch {
+      if (shown.current?.value!==key) return;
+      shown.current.focus();shown.current.select();tell("已选中，请手动复制。");
+    }
   }
-  const working=!!(view.incoming || view.sending);
+  const transfer=view.incoming ?? view.sending;
   const supported=!!(globalThis.RTCPeerConnection && globalThis.crypto?.subtle);
   if (visible && offline) return <OfflineParcel close={()=>carry(false)}/>;
   return <section className="device-transfer" aria-label="设备互传">
     <div className="dt-title">
       <h3>设备互传</h3>
     </div>
-    {view.notice && <p role="status">{view.notice}</p>}
+    {(note || view.notice) && <p role="status">{note || view.notice}</p>}
     {starting && !busy && !invited && globalThis.crypto?.subtle &&
       <button type="button" onClick={()=>{reset();carry(true);}}>
         {view.phase==="closed" ? "改用离线文件互传" : "不在同一网络？用离线文件互传"}
@@ -96,8 +106,8 @@ export function DeviceTransfer({visible}:{visible:boolean}) {
           <button type="button" disabled={busy} onClick={()=>void run(c=>c.create())}>发起配对</button>
           <button type="button" disabled={busy} aria-expanded={invited} onClick={()=>{join(!invited);edit("");}}>我收到了邀请</button>
         </div></>}
-      {view.phase==="closed" && view.notice?.includes("本机浏览器没有提供同网地址") &&
-        <p>可以在另一款支持同网直连的浏览器中打开《绽》重新配对，或用上方的离线互传。</p>}
+      {view.phase==="closed" && view.notice?.includes("同网地址") &&
+        <p>请确认两端在同一局域网，访客网络可能隔离设备。可换一款支持同网直连的浏览器再试，或用上方的离线互传。</p>}
       {view.phase==="preparing" && <p role="status">正在准备本机直连…</p>}
       {view.outgoing && <div>
         <p>{view.phase==="inviting"?"把邀请发给另一端，在那里选「我收到了邀请」。":"把回应交回发起端，由对方粘贴并连接。"}</p>
@@ -123,17 +133,20 @@ export function DeviceTransfer({visible}:{visible:boolean}) {
       </>}
       {confirmed && <>
         <p className="dt-ready">已连接 · 同网直传</p>
-        {view.incoming && <section className="dt-incoming" aria-label="收到文件申请">
-          <bdi>{view.incoming.name}</bdi>　{transferSize(view.incoming.size)}
-          <details><summary>核对文件指纹</summary><small>SHA-256　{view.incoming.sha256}</small></details>
-          {view.progress===undefined && <div className="dt-row">
+        {transfer && <section className="dt-incoming" aria-label={view.incoming?"收到文件申请":"发出的文件申请"}>
+          <bdi>{transfer.name}</bdi>　{byteCount(transfer.size)}
+          {view.progress!==undefined && <div className="dt-progress">
+            <progress max={transfer.size} value={view.progress} aria-label={view.incoming?"本机接收进度":"对方回报的接收进度"}/>
+            <small>{view.incoming?"本机已收到":"对方报告已收到"} {view.progress.toLocaleString("zh-CN")} / {byteCount(transfer.size)}</small>
+          </div>}
+          <details><summary>核对文件指纹</summary><small>SHA-256　{transfer.sha256}</small></details>
+          {view.incoming && view.progress===undefined && <div className="dt-row">
             <button type="button" onClick={()=>void run(c=>c.accept(true))}>接收并校验</button>
             <button type="button" onClick={()=>void run(c=>c.accept(false))}>拒绝接收</button>
           </div>}
         </section>}
-        {view.progress!==undefined && <p role="status">已传 {transferSize(view.progress)}</p>}
         {view.received && <div>
-          <p>已收到 <bdi>{view.received.name}</bdi>　{transferSize(view.received.size)}</p>
+          <p>已收到 <bdi>{view.received.name}</bdi>　{byteCount(view.received.size)}</p>
           <div className="dt-row">
             <TransferSave file={view.received}/>
             <button type="button" onClick={()=>client.current?.forget()}>移除副本</button>
@@ -141,23 +154,27 @@ export function DeviceTransfer({visible}:{visible:boolean}) {
         </div>}
         {view.received && <small>准备接收下一份时，请先保存原件，再移除本页副本。</small>}
         {view.sent && <details><summary>上次送达回执</summary>
-          <p><bdi>{view.sent.name}</bdi>　{transferSize(view.sent.size)}</p><small>SHA-256　{view.sent.sha256}</small>
+          <p><bdi>{view.sent.name}</bdi>　{byteCount(view.sent.size)}</p><small>SHA-256　{view.sent.sha256}</small>
         </details>}
-        {!working && <>
+        {!transfer && <>
           <p>{typesHint} 发出前请确认内容可以分享。</p>
           <label className="dt-choose">选择要发送的文件
             <input type="file" aria-label="选择互传文件" disabled={busy} accept={accept}
-              onChange={e=>{pick(e.target.files?.[0]);e.target.value="";tell("");}}/>
+              onChange={e=>{
+                const selected=e.target.files?.[0];
+                if (selected) {pick(selected);e.target.value="";tell("");}
+              }}/>
           </label>
           {file && <div className="dt-row">
-            <bdi>{file.name}</bdi>
-            <button type="button" disabled={busy} onClick={()=>void run(async c=>{await c.propose(file);pick(undefined);})}>
+            <bdi>{file.name}</bdi>　{byteCount(file.size)}
+            <button type="button" disabled={busy} onClick={()=>void run(c=>c.propose(file))}>
               发给配对设备
             </button>
+            <button type="button" disabled={busy} onClick={()=>{pick(undefined);tell("");}}>取消选择</button>
           </div>}
         </>}
       </>}
-      {note && <p role="status">{note}</p>}
+      {(view.sending || view.progress!==undefined) && <small>如需停止传输，请断开并清空。重试需要重新配对。</small>}
       {view.until && <small>{confirmed?"连接":"邀请"}在 {new Date(view.until).toLocaleTimeString("zh-CN",{hour12:false})} 前有效。离开互传页即断开，未保存的文件会清空。</small>}
     </>}
     {!starting && <button type="button" onClick={()=>reset()}>断开并清空</button>}

@@ -11,7 +11,7 @@ type Phase="ready"|"preparing"|"inviting"|"joining"|"checking"|"connected"|"clos
 export type Connection={
   phase:Phase; outgoing?:string; compare?:string; local?:boolean; remote?:boolean;
   warning?:string; until?:number; progress?:number; notice?:string;
-  incoming?:Offer; sent?:Offer; received?:File; sending?:boolean; verifying?:boolean;
+  incoming?:Offer; sent?:Offer; received?:File; sending?:Offer; verifying?:boolean;
 };
 const prefix="zhan-link-1.";
 const idle=20*60_000, lifetime=4*60_000, chunk=16*1024;
@@ -228,24 +228,28 @@ export class DeviceLink {
     const {info,raw}=await checkedOriginal(file);
     this.ready();
     check(!this.inbox && !this.pending);
-    this.pending={info:{...info,id:crypto.randomUUID()},bytes:raw};
+    const offer={...info,id:crypto.randomUUID()};
+    // A synchronous send failure must leave the same user action available.
+    this.send({op:"offer",file:offer});
+    this.pending={info:offer,bytes:raw};
     this.ack=0;
     this.deadline();
-    this.send({op:"offer",file:this.pending.info});
-    this.patch({sending:true,progress:undefined,notice:"已发送文件名、长度和摘要，等对方接受。"});
+    this.patch({sending:offer,progress:undefined,notice:"已发送文件名、长度和摘要，等对方接受。"});
   }
   accept(yes:boolean) {
     this.ready();
     check(this.inbox && !this.inbox.bytes && !this.state.verifying);
     const {info}=this.inbox;
     if (yes) {
-      this.inbox.bytes=new Uint8Array(info.size);
+      const bytes=new Uint8Array(info.size);
       this.send({op:"next",id:info.id,at:0});
+      this.inbox.bytes=bytes;
+      this.deadline();
       this.patch({progress:0,notice:"正在接收文件…"});
     } else {
+      this.send({op:"declined",id:info.id});
       clearTimeout(this.counter);
       this.inbox=undefined;
-      this.send({op:"declined",id:info.id});
       this.patch({incoming:undefined,notice:"已拒绝，本机没有接收文件正文。"});
     }
   }
@@ -305,7 +309,7 @@ export class DeviceLink {
       const notice=command.reason==="retained" ? "对方未接收，请等对方保存并移除上一份副本，再发一次。" :
         command.reason==="busy" ? "对方未接收，另一份文件正在传输，请稍后再发。" :
         "对方未接收，本次没有发送文件正文。";
-      this.patch({sending:false,progress:undefined,notice});
+      this.patch({sending:undefined,progress:undefined,notice});
     } else if (command.op==="next") {
       check(this.lane && command.at===this.ack && this.ack<outgoing.info.size);
       this.deadline();
@@ -313,11 +317,13 @@ export class DeviceLink {
       const end=Math.min(this.ack+chunk,outgoing.info.size);
       this.lane.send(outgoing.bytes.slice(this.ack,end));
       this.ack=end;
-      this.patch({progress:end,notice:"正在传输，等待对方逐块核对…"});
+      // next.at is the peer's byte count. The final chunk needs a verified receipt.
+      this.patch({progress:command.at,notice:end===outgoing.info.size ?
+        "文件已发出，等待对方校验原件。" : "正在发送文件…"});
       return;
     } else {
       check(command.op==="received" && this.ack===outgoing.info.size && command.sha256===outgoing.info.sha256);
-      this.patch({sent:outgoing.info,sending:false,progress:undefined,notice:"对方已确认收到并核对原件，是否保存由对方决定。"});
+      this.patch({sent:outgoing.info,sending:undefined,progress:undefined,notice:"对方已确认收到并核对原件，是否保存由对方决定。"});
     }
     this.pending=undefined;
     clearTimeout(this.counter);
