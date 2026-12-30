@@ -23,3 +23,8 @@
 .mv9-app .lg-proof p {margin-bottom:7px;user-select:text}
 .mv9-app .lg-issue {display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .mv9-app :is(.local-orders,.lg-assign) button:disabled {opacity:.55;cursor:default}
+.mv9-app .lg-method {border-top:1px solid var(--mv9-border);padding-top:12px;margin-top:2px}
+.mv9-app .lg-method p {margin-block:6px}
+.mv9-app .lg-member>summary {cursor:pointer;color:var(--org-link);padding:10px 0}
+.mv9-app .lg-member .local-orders .lg-line h3 {font-size:14px}
+.mv9-app .lg-assign .lg-return .org-link {display:block;min-height:38px}

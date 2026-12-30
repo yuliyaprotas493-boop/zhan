@@ -6,12 +6,12 @@ import re
 from batch2_protocol import digest
 from .dialogue_math import _CLAIM, _NORMAL, _PART, _expression
 from .dialogue_store import check
-from .roster import bot_id
+from .roster import bot_id, SEATS
 
 _SEATS={"hu.1":"hubu","zhongshu.1":"zhongshu-1","li_ritual.1":"libu-li2",
         "xing.1":"xingbu","menxia.1":"menxia"}
 _STALE="成员、任务或做法已有变化，请重新核对。"
-_IDS=frozenset(bot_id(name) for name in _SEATS.values())
+_IDS=frozenset(bot_id(name) for name in SEATS)
 
 
 def participants(service,seat):

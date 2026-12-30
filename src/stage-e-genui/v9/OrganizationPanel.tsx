@@ -291,6 +291,7 @@ export function DeliveryLog({m,initial=false}:Props & {initial?:boolean}) {
         查看第 {latest.revision} 轮的 {latest.jobs.length} 项回复任务</button>}
       {!latest && t.phase==="delivered" && <p>这张回执没有对应的最新一轮，请到原话题核对。</p>}
       {isPending(t) && <>
+        {t.post.mode==="roundtrip"&&<p>{shortName(o.bots.find(p=>p.id===t.post.to))}接手，再回传给{shortName(o.bots.find(p=>p.id===t.post.quote?.actor))}，共需 2 次。</p>}
         <p>{deliveryNote(t)}{t.phase==="queued" && t.attempt>0 && " 已检查连接 "+t.attempt+" 次。"}</p>
         {o.delivery.notices[t.stamp] && <p role="status">{o.delivery.notices[t.stamp]}</p>}
         <div className="rc-actions">
@@ -314,6 +315,7 @@ export function DeliveryLog({m,initial=false}:Props & {initial?:boolean}) {
           <summary>{o.itemLabel(post)} · {new Date(r.at).toLocaleTimeString("zh-CN",{hour12:false})}</summary>
           <p>{to.length?"原点名 "+to.map(name).join("、"):post.mode==="note"?"仅本机记录":"原话题"}
             {post.quote && " · 原有引用"}{post.document && " · "+post.document.document}{post.lesson && " · 已选做法"}</p>
+          {post.mode==="roundtrip"&&<p>这份原稿还指定回传给{shortName(o.bots.find(p=>p.id===post.quote?.actor))}。原授权为 2 次，不会自动重发。</p>}
           <p style={{whiteSpace:"pre-wrap",userSelect:"text"}}><bdi>{post.text}</bdi></p>
           <div className="rc-actions">
             <button type="button" onClick={async()=>tell(await safeCopyText(post.text)?"已复制原文。":"请直接选中原文复制。")}>复制原文</button>

@@ -148,7 +148,7 @@ def turns(db, room, *, before=None, count=PAGE, include_marks=True):
                 # The lead may compare several alternatives. Only the explicit
                 # final allocation can be checked as one set of line items.
                 check_result = cross_check(text, item["text"], previous=previous,
-                                           synthesis=mode == "brief" and item is work[-1])
+                                           synthesis=mode in ("brief","roundtrip") and item is work[-1])
                 if not check_result or check_result.get("scope")!="balance":
                     conflicts.extend(discrepancies(item["text"]))
                 if conflicts:

@@ -12,10 +12,14 @@ export function suggestKind(text:string):Kind {
   return "plan";
 }
 type ModelPair={author:string|null;review:string|null};
-type Meter={calls:number;completed:number;measured:number;prompt:number;completion:number;phase:"checking"|"author"|"review"|"repair"};
+type Share={calls:number;measured:number;prompt:number;completion:number};
+type Meter={roles?:{author:Share;review:Share};calls:number;completed:number;measured:number;prompt:number;completion:number;phase:"checking"|"author"|"review"|"repair"};
 type Verdict={decision:"approve"|"conditional"|"reject";method:string;reviewer:string;revision:number;evidenceDigest:string;outputDigest:string;reason?:string};
 type Proof={snapshot:string;expired:boolean;text?:string;ownerVerified?:boolean;step:{revision:number;action:Kind;seat:string;state:string;repairs:number;outputDigest?:string;review?:Verdict;returns?:Verdict[]}};
+type Assigned={id:string;name:string};
+export type PrivateMethod={source:string;author:string;kind:Kind;text:string;withdrawn:number|null;selected:number;accepted:number;formal:false;seal?:string;withdrawSeal?:string};
 export type LocalOrder={
+  team?:{author:Assigned;review:Assigned};method?:PrivateMethod;origin?:string;
   id:string;at:number;kind:Kind;text:string;state:"running"|"ready"|"blocked"|"stopped"|"interrupted"|"accepted"|"checking";
   accepted:number|null;models:ModelPair;seal?:string;maxCalls:number;meter?:Meter;proof?:Proof;decision?:string|null;repairs?:number;
 };
@@ -50,10 +54,26 @@ async function validate(r:LocalOrder,detail:boolean){
     ["running","ready","accepted","checking","stopped","interrupted","blocked"].includes(r.state)&&
     (r.state==="accepted"?r.accepted!==null&&count(r.accepted)&&r.accepted>=r.at:r.accepted===null));
   if(r.seal!==undefined)check(digest(r.seal)&&(r.state==="running"||detail&&["ready","checking"].includes(r.state)));
+  const assigned=(v:Assigned)=>/^mem_[0-9a-f]{24}$/.test(v?.id)&&typeof v.name==="string"&&v.name.length>0&&v.name.length<=100;
+  if(r.team)check(assigned(r.team.author)&&assigned(r.team.review)&&r.team.author.id!==r.team.review.id);
+  if(r.origin)check(id(r.origin)&&r.origin!==r.id&&r.team);
+  if(r.method){
+    const g=r.method;
+    check(detail&&r.state==="accepted"&&r.proof?.ownerVerified===true&&g.source===r.id&&r.team&&g.author===r.team.author.id&&
+      r.kind===g.kind&&g.formal===false&&typeof g.text==="string"&&g.text.length<=120&&g.text.trim()&&
+      count(g.selected)&&count(g.accepted)&&g.selected>=g.accepted&&
+      (g.withdrawn===null?digest(g.seal)&&digest(g.withdrawSeal):count(g.withdrawn)&&g.withdrawn>0&&!g.seal&&!g.withdrawSeal));
+  }
   const m=r.meter;
   if(detail||r.state==="running")check(m);
   if(m)check([m.calls,m.measured,m.completed,m.prompt,m.completion].every(count)&&m.calls<=4&&m.completed<=m.measured&&m.measured<=m.calls&&
     ["checking","author","review","repair"].includes(m.phase));
+  if(m?.roles){
+    const {author:a,review:b}=m.roles;
+    for(const key of ["calls","measured","prompt","completion"] as const)
+      check(a&&b&&count(a[key])&&count(b[key])&&a[key]+b[key]===m[key]);
+    check(a.measured<=a.calls&&b.measured<=b.calls);
+  }
   if(!detail){check(!r.proof);return}
   const p=r.proof;
   if(["ready","accepted","checking"].includes(r.state))check(p?.text);

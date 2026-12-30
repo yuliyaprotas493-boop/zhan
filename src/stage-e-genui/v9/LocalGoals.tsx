@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { MuseV9Model } from "./shellModel";
-import { assignments, suggestKind, summary, validated, type GoalPage, type GoalReader, type LocalOrder, type Kind } from "./localGoals";
+import { assignments, suggestKind, summary, validated, type GoalPage, type LocalOrder, type PrivateMethod, type Kind } from "./localGoals";
 import "./styles/local-goals.css";
 
 function describe(e:unknown){
@@ -16,7 +16,8 @@ export function Commission({m,ready,setBusy,lock,composing}:Composer){
   const [error,fail]=useState("");
   const [unknown,handoff]=useState<string>();
   const [retry,again]=useState(0);
-  const kind=chosen??suggestKind(m.quickText);
+  const guide=m.orderMethod;
+  const kind=chosen??guide?.kind??suggestKind(m.quickText);
   useEffect(()=>{
     active.current=true;
     let stale=false;
@@ -37,7 +38,8 @@ export function Commission({m,ready,setBusy,lock,composing}:Composer){
     try{
       let receipt:GoalPage;
       try{
-        receipt=await validated(await reader.current({op:"start",requestId,text,kind,revision:page.revision,maxCalls:4}),requestId);
+        receipt=await validated(await reader.current({op:"start",requestId,text,kind,revision:page.revision,maxCalls:4,
+          ...(guide&&guide.kind===kind?{method:{source:guide.source,seal:guide.seal}}:{})}),requestId);
       }catch(e){
         // Never turn a lost POST response into a new run. Look up exactly that intent.
         try{receipt=await validated(await reader.current({op:"read",requestId}),requestId)}
@@ -63,8 +65,11 @@ export function Commission({m,ready,setBusy,lock,composing}:Composer){
   if(page.rows.some(r=>r.state==="running"))return <p className="lg-issue">还有一份文字正在办理。
     <button type="button" className="org-link" onClick={go}>查看进度</button></p>;
   return <div className="lg-assign">
+    {guide&&<div className="lg-return">本次参考 · {guide.text}
+      <button type="button" className="org-link" disabled={lock.current} onClick={()=>m.setOrderMethod(undefined)}>移除这次参考</button>
+    </div>}
     <div className="lg-line">
-      <select aria-label="办理内容" disabled={!ready} value={kind} onChange={e=>choose(e.target.value as Kind)}>
+      <select aria-label="办理内容" disabled={!ready} value={kind} onChange={e=>{choose(e.target.value as Kind);m.setOrderMethod(undefined)}}>
         {Object.entries(assignments).map(([key,value])=><option key={key} value={key}>{value.label}</option>)}
       </select>
       <button type="button" className="org-link" aria-describedby="lg-scope" disabled={!ready}
@@ -77,7 +82,7 @@ export function Commission({m,ready,setBusy,lock,composing}:Composer){
 function download(item:LocalOrder){
   if(!item.proof?.text)return;
   const link=document.createElement("a");
-  link.download=assignments[item.kind].label+"-第"+item.proof.step.revision+"版.txt";
+  link.download=assignments[item.kind].label+"-第"+(item.proof.step.repairs+1)+"稿.txt";
   link.href=URL.createObjectURL(new Blob([item.proof.text],{type:"text/plain;charset=utf-8"}));
   link.click();
   window.setTimeout(()=>URL.revokeObjectURL(link.href),30000);
@@ -86,13 +91,23 @@ function clock(n:number){
   return new Date(n).toLocaleString("zh-CN",{year:"numeric",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false});
 }
 
-type Change="accept"|"stop"|"check";
-function OrderBody({item,busy,decide}:{item:LocalOrder;busy:boolean;decide:(op:Change)=>void}){
+type Change="accept"|"stop"|"check"|"withdraw";
+function OrderBody({item,busy,decide,m,actor}:{item:LocalOrder;busy:boolean;decide:(op:Change)=>void;m:MuseV9Model;actor?:string}){
   const {meter,proof,state}=item;
   const step=proof?.step, a=assignments[item.kind];
   const returned=step?.returns??[];
+  const guide=item.method, team=item.team;
+  const who=actor&&team?(actor===team.author.id?"author":"review"):null;
+  const own=who?meter?.roles?.[who]:undefined;
+  function reuse(method:PrivateMethod){
+    if(m.quickText||m.hidePreview){m.showToast("请先处理当前草稿或取消隐藏预览。");return}
+    m.setOrderMethod(method);
+    m.setMode("input");
+  }
   return <div className="lg-body">
-    <p className="lg-route">{a.author}起草　→　门下独审　→　本人签收</p>
+    <p className="lg-route">{team?.author.name||a.author}起草　→　{team?.review.name.split("（")[0]||"门下"}独审　→　本人签收</p>
+    {who&&<p className="lg-muted">{who==="author"?"负责起草与返工":"负责独立审查"}{own?" · 本人用量 "+own.calls+" 次，输入 "+own.prompt+"、输出 "+own.completion+" 个词元":""}</p>}
+    {item.origin&&<p className="lg-muted">本次按你选择的个人写法办理，未带入上次原文。</p>}
     <p className="lg-muted">原话 · {clock(item.at)}</p>
     <p className="lg-original">{item.text}</p>
     <p role="status" className="lg-status">{summary(item)}{meter&&" · 已用 "+meter.calls+" / 4 次本机推理"}</p>
@@ -101,12 +116,12 @@ function OrderBody({item,busy,decide}:{item:LocalOrder;busy:boolean;decide:(op:C
     {state==="interrupted"&&<p>没有取得可核实的完整结果。原话已保留，系统不会自动重发。</p>}
     {state==="checking"&&<p>还不能确定签收是否写入。可核对原账，核对不会再次签收。</p>}
     {state==="blocked"&&<p>未取得同时符合交付条件和授权范围的版本，系统已停止，不会追加推理。</p>}
-    {returned.map(v=><div className="lg-return" key={v.revision}>
-      <strong>门下{v.decision==="reject"?"驳回":"要求修改"} · 第 {v.revision} 版</strong>
+    {returned.map((v,i)=><div className="lg-return" key={v.revision}>
+      <strong>门下{v.decision==="reject"?"驳回":"要求修改"} · 第 {i+1} 稿</strong>
       {v.reason&&<p>{v.reason}</p>}
     </div>)}
     {proof?.text&&step&&<>
-      <h4>第 {step.revision} 版{step.repairs?" · 已返工 "+step.repairs+" 次":""} · 门下复核通过</h4>
+      <h4>第 {step.repairs+1} 稿{step.repairs?" · 已返工 "+step.repairs+" 次":""} · 门下复核通过</h4>
       <p className="lg-text" data-local-output="">{proof.text}</p>
       {proof.expired&&state==="ready"&&<p>已过签收期限，可保留原件。</p>}
       {state==="accepted"&&proof.ownerVerified&&<p className="lg-status">本人签收记录已核实 · {clock(item.accepted!)}</p>}
@@ -117,8 +132,9 @@ function OrderBody({item,busy,decide}:{item:LocalOrder;busy:boolean;decide:(op:C
       <p>同系列的两个本机模型分工，非人工或跨模型家族审核。用量与聊天分开计算。</p>
       {meter&&<p>已返回 {meter.completed} 次 · 输入 {meter.prompt}，输出 {meter.completion} 个词元
         {meter.measured<meter.calls&&" · 另有 "+(meter.calls-meter.measured)+" 次用量待核"}</p>}
-      {step?.review&&<p>原件 SHA-256<br/>{step.outputDigest}<br/>门下复核摘要<br/>{step.review.evidenceDigest}</p>}
-      {returned.map(r=><p key={r.revision}>第 {r.revision} 版退回的原件摘要<br/>{r.outputDigest}<br/>审查摘要<br/>{r.evidenceDigest}</p>)}
+      {meter?.roles&&(["author","review"] as const).map(role=>{const count=meter.roles![role];return <p key={role}>{role==="author"?"起草与返工":"独立审查"} {count.calls} 次 · 输入 {count.prompt}，输出 {count.completion} 个词元</p>})}
+      {step?.review&&<p>原账修订号 {step.revision}<br/>原件 SHA-256<br/>{step.outputDigest}<br/>门下复核摘要<br/>{step.review.evidenceDigest}</p>}
+      {returned.map(r=><p key={r.revision}>修订号 {r.revision} 退回的原件摘要<br/>{r.outputDigest}<br/>审查摘要<br/>{r.evidenceDigest}</p>)}
       {proof&&<p>交付记录摘要<br/>{proof.snapshot}</p>}
     </details>
     <div className="lg-actions">
@@ -127,10 +143,29 @@ function OrderBody({item,busy,decide}:{item:LocalOrder;busy:boolean;decide:(op:C
       {state==="ready"&&item.seal&&proof?.text&&!proof.expired&&<button disabled={busy} type="button" className="org-link lg-primary" onClick={()=>decide("accept")}>签收这版成果</button>}
       {state==="checking"&&item.seal&&<button disabled={busy} type="button" className="org-link" onClick={()=>decide("check")}>核对签收结果</button>}
     </div>
+    {guide&&<div className="lg-method">
+      <h4>{guide.withdrawn?"已撤回的个人写法":"这次可以沿用的写法"}</h4>
+      <p>{guide.text}</p>
+      <p className="lg-muted">从本次签收的原稿提取，只供原成员处理同类任务。尚未经过经验独审，不会自动写入组织记忆。</p>
+      {!!guide.selected&&<p>你已选用 {guide.selected} 次，其中 {guide.accepted} 件已签收。</p>}
+      {!guide.withdrawn&&<div className="lg-actions">
+        {m.org.usage?.alternate&&<button className="org-link" type="button" disabled={busy} onClick={()=>reuse(guide)}>用这个写法再办一件</button>}
+        <button className="org-link" disabled={busy} type="button" onClick={()=>decide("withdraw")}>撤回这条写法</button>
+      </div>}
+    </div>}
   </div>;
 }
 
-export function LocalOrders({read}:{read:GoalReader}){
+export function MemberOrders({m,actor}:{m:MuseV9Model;actor:string}){
+  const [visible,toggle]=useState(false);
+  return <details className="lg-member" onToggle={e=>toggle(e.currentTarget.open)}>
+    <summary>办理与独审记录</summary>
+    {visible&&<LocalOrders m={m} actor={actor}/>}
+  </details>;
+}
+
+export function LocalOrders({m,actor}:{m:MuseV9Model;actor?:string}){
+  const read=m.org.goals;
   const api=useRef(read);
   api.current=read;
   const epoch=useRef(0);
@@ -143,13 +178,15 @@ export function LocalOrders({read}:{read:GoalReader}){
   async function load(mode:"latest"|"older"|"read"|Change,key?:string,quiet=false){
     if(flight.current)return;
     const ticket=++epoch.current;
-    const write=mode==="accept"||mode==="check"||mode==="stop";
+    const write=mode==="accept"||mode==="check"||mode==="stop"||mode==="withdraw";
     if(write)flight.current=true;
     if(!quiet)setBusy(true);
     fail("");
     try{
       if(mode==="latest"||mode==="older"){
-        const v=await validated(await api.current(mode==="older"?{op:"older",requestId:key}:undefined));
+        const cursor=mode==="older"?{requestId:key}:{};
+        const v=await validated(await api.current(actor?{op:"member",member:actor,...cursor}:mode==="older"?{op:"older",...cursor}:undefined));
+        if(actor&&!v.rows.every(r=>r.team&&(actor===r.team.author.id||actor===r.team.review.id)))throw Error();
         if(ticket!==epoch.current)return;
         setPage(v);older(mode==="older");setItem(undefined);
         key=v.rows[0]?.id;
@@ -157,7 +194,7 @@ export function LocalOrders({read}:{read:GoalReader}){
         mode="read";
       }
       if(!key)return;
-      const v=await validated(await api.current({op:mode,requestId:key,...(write?{seal:item?.seal}:{})}),key);
+      const v=await validated(await api.current({op:mode,requestId:key,...(write?{seal:mode==="withdraw"?item?.method?.withdrawSeal:item?.seal}:{})}),key);
       if(ticket!==epoch.current)return;
       if(mode!=="read"||!past)setPage(prev=>prev?{...prev,rows:prev.rows.map(r=>r.id===key?v.rows.find(n=>n.id===key)??r:r)}:v);
       setItem(v.item);
@@ -177,7 +214,7 @@ export function LocalOrders({read}:{read:GoalReader}){
     const timer=window.setTimeout(()=>void load("read",item.id,true),2000);
     return ()=>clearTimeout(timer);
   },[item,busy,error]);
-  if(!page?.rows.length&&!error)return null;
+  if(!page?.rows.length&&!error)return actor?<p className="lg-muted">{busy?"正在核对…":"这位成员还没有本机文字任务。"}</p>:null;
   return <section className="local-orders" aria-label="成员办理">
     <div className="lg-line">
       <h3>成员办理</h3>
@@ -190,7 +227,7 @@ export function LocalOrders({read}:{read:GoalReader}){
         <button type="button" className="lg-row" disabled={busy} aria-expanded={open} onClick={()=>{
           if(open){epoch.current++;setItem(undefined)}else void load("read",r.id);
         }}><span>{assignments[r.kind].label}{open?"":" · "+r.text}</span><small>{summary(open?item!:r)}</small></button>
-        {open&&<OrderBody item={item!} busy={busy} decide={op=>void load(op,item!.id)}/>}
+        {open&&<OrderBody m={m} actor={actor} item={item!} busy={busy} decide={op=>void load(op,item!.id)}/>}
       </div>;
     })}
     <div className="lg-actions">

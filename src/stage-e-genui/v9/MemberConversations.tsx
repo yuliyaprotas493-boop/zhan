@@ -4,6 +4,7 @@ import { available } from "./conversationClient";
 import { activeReplies } from "./roomRecipients";
 import { moment } from "./OrganizationHome";
 import { MemberPreferences } from "./MemberPreferences.tsx";
+import { MemberOrders } from "./LocalGoals";
 import { MemberHandoffs } from "./RoomHandoffs.tsx";
 import { ReplyIncidents } from "./ReplyIncidents.tsx";
 import { MemberRoutines } from "./MemberRoutines.tsx";
@@ -69,6 +70,7 @@ export function MemberConversations({m,id}:Props) {
       }}>另开话题</button>}
     </div>
     {stats && <Contribution m={m} id={id}/>}
+    {m.personalSpace && o.enabled && <MemberOrders key={"orders-"+id} m={m} actor={id}/>}
     <MemberHandoffs key={"handoffs-"+id} m={m} actor={id}/>
     {m.personalSpace && m.members && <MemberPreferences key={"preferences-"+id} id={id} client={m.members} changed={o.refreshNow}/>}
     {m.personalSpace && m.org.enabled && <ReplyIncidents key={"incidents-"+id} m={m} lead={id}/>}

@@ -15,6 +15,8 @@ type Props = { m: MuseV9Model };
 
 const wishLimit = 1024;
 function personalScope(m: MuseV9Model) {
+  if (m.org.usage?.alternate && m.personalSpace && !m.hidePreview)
+    return "选「仅讨论」只保存想法。需要文稿、计划、预算或风险分析时，可交给成员办理。";
   if (m.projectShelf?.mode !== "personal") {
     return "这里只讨论，不会执行任务。要改软件，需要为工程准备源码，并指定作者、独审员和工单额度。";
   }
@@ -178,7 +180,7 @@ export function WishComposer({ m }: Props) {
     <div className="scrim" onClick={() => !busy && m.setMode("idle")} />
     <form className="input-sheet wish-form" onSubmit={e => { e.preventDefault(); void submit(false); }}>
       <div className="wish-heading">
-        <label className="card-title" htmlFor="wish">{m.personalSpace ? "想记下什么？" : "你想办成什么？"}</label>
+        <label className="card-title" htmlFor="wish">{m.personalSpace && !m.org.usage?.alternate ? "想记下什么？" : "你想办成什么？"}</label>
         {(m.quickText || cleared) && <button type="button" className="wish-reset"
           disabled={busy} onClick={resetDraft}>{m.quickText ? "清空" : "撤销清空"}</button>}
         <output id="wish-count" htmlFor="wish" aria-live="polite" aria-atomic="true">
@@ -204,7 +206,7 @@ export function WishComposer({ m }: Props) {
       {m.personalSpace && <p className="card-desc" id="wish-scope">
         {m.discussions ? personalScope(m) : "暂时无法保存讨论，请检查连接。"}
       </p>}
-      {m.personalSpace && m.org.enabled && m.org.usage?.alternate && !m.hidePreview && !!brief &&
+      {m.personalSpace && m.org.enabled && m.org.usage?.alternate && !m.hidePreview && (!!brief || !!m.orderMethod) &&
         <Commission m={m} ready={!!ready} setBusy={setBusy} lock={sending} composing={composing}/>}
       {wordClient && <div className="wish-actions">
         <button type="button" className="btn-ghost" disabled={busy}

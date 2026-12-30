@@ -341,7 +341,7 @@ export function Conversation({m, close}:BookProps) {
         </button>)}
       </div>}
       {m.personalSpace && asking && (mode==="brief" || mode==="relay") && <HandoffOrder m={m} mode={mode} advisers={advisers}/>}
-      {route&&<p className="org-hint">发送后由{shortName(o.bots.find(p=>p.id===route[0]))}接手，再自动回给{shortName(o.bots.find(p=>p.id===route[1]))}续答。共 2 次，任一步中断即停止。</p>}
+      {route&&asking&&<p className="org-hint">发送后由{shortName(o.bots.find(p=>p.id===route[0]))}接手，再自动回给{shortName(o.bots.find(p=>p.id===route[1]))}续答。共 2 次，任一步中断即停止。</p>}
       <div className="room-routing">
         {!direct ? <select aria-label="谁来回答" disabled={busy} value={mode === "ask" ? to ?? lead : mode}
           onChange={e => {
