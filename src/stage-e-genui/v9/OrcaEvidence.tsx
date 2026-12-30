@@ -124,7 +124,7 @@ export function OrcaEvidence({read}:{read:Reader}) {
         <p className="org-hint">导出于 {new Date(data.at).toLocaleString("zh-CN")}，有效至 {new Date(data.expires).toLocaleString("zh-CN")}。
           摘要一致只说明文件与所给摘要相符。未核实审查人身份、签名或之后的改动与撤权。</p>
         <p className="org-hint">导出文件 SHA-256　<code>{data.snapshot}</code></p>
-        <p>计划第 {data.planRevision} 版 · 已调度 {data.dispatchCount} 次 · {phases[data.phase]}</p>
+        <p>计划第 {data.planRevision} 版 · 已调度 {data.dispatchCount} 次 · {data.phase==="user_accepted" && "副本记载"}{phases[data.phase]}</p>
         <ol>{data.steps.map((step,i)=><li key={i}>
           <div>{seats[step.seat]} · {actions[step.action]}　{step.state==="accepted" && "副本记载"}{states[step.state]}</div>
           <div className="org-hint">步骤版本 {step.revision}
@@ -133,7 +133,7 @@ export function OrcaEvidence({read}:{read:Reader}) {
           {step.returns?.map((item,n)=><details key={item.revision}>
             <summary>{item.revision===step.revision ? "本版" : "第 "+(n+1)+" 次返工前"} ·
               {item.decision==="conditional" ? "有条件，未通过" : "未通过"} · 查看依据</summary>
-            <p>门下{item.method==="model" ? "模型" : "人工"}审核记录 · 第 {item.claimRevision} 版领取，第 {item.revision} 版退回。</p>
+            <p>作者在第 {item.claimRevision} 版领取任务，门下{item.method==="model" ? "模型" : "人工"}在第 {item.revision} 版退回。</p>
             {item.reason ? <p>原记录理由　{item.reason}</p> : <p>本次导出未提供可显示的理由，请核对原记录。</p>}
             <p>退回成果 SHA-256　<code>{item.outputDigest}</code></p>
             <p>审核依据 SHA-256　<code>{item.evidenceDigest}</code></p>

@@ -8,7 +8,9 @@ import type { MuseV9Model } from "./shellModel";
 import type { Department, Member } from "./membersClient";
 import { hasWriting, onlyDocument, pendingSwarm } from "./useOrganization";
 import { RoomContext } from "./RoomContext.tsx";
-import { isPending, deliveryLabel, deliveryNote, paused, waiting as inQueue, type Ticket } from "./deliveryJournal";
+import { isPending, deliveryLabel, deliveryNote, paused } from "./deliveryJournal";
+import { deliveries, filterMessages, queueView, replies, replyLanes, type DeliveryRow, type MailFilter, type ReplyFilter } from "./deliveryQueue";
+import "./styles/delivery-queue.css";
 import { RoomBoard, BoardTabs } from "./RoomBoard";
 import { suggested, teamOrder } from "./roomRecipients";
 import { RoomTodos } from "./RoomTodos";
@@ -212,53 +214,97 @@ function TopicChoices({m,room}:Props & {room:Room}) {
   </section>;
 }
 
-function DeliveryLog({m}:Props) {
+export function DeliveryLog({m,initial=false}:Props & {initial?:boolean}) {
   const o=m.org;
-  const [expanded,expand]=useState(o.panel==="outgoing");
+  const [expanded,expand]=useState(initial || o.panel==="outgoing");
+  const [tab,select]=useState<"mail"|"replies">();
+  const [mail,filter]=useState<MailFilter>("all");
+  const [reply,only]=useState<ReplyFilter>("all");
+  const [member,pick]=useState("");
+  const [limit,more]=useState(10);
   const copies=o.delivery.returns.filter(r=>r.kept).slice().reverse();
   const [deleting,ask]=useState("");
   const [note,tell]=useState("");
-  // Keep the journal's logical FIFO order within each active group.
-  const group=(t:Ticket)=>t.phase==="sending"?0:inQueue(t)?1:paused(t)?2:isPending(t)?3:4;
-  const rows=o.delivery.entries.slice().sort((a,b)=>group(a)-group(b) || (group(a)>=3?b.changed-a.changed:0));
-  const ready=rows.filter(inQueue);
-  const waiting=rows.filter(isPending).length;
-  const uncertain=rows.filter(t=>t.phase==="failed").length;
-  const sending=rows.some(t=>t.phase==="sending");
+  const waiting=o.delivery.entries.filter(isPending).length;
+  const queue=queueView(expanded ? o.delivery.entries : [],expanded ? o.rooms : []);
+  const {counts,work}=queue;
+  const ready=!!(o.delivery.lastScan || counts.all || copies.length);
+  const source=tab ?? (counts.all || copies.length || !work.all ? "mail" : "replies");
+  const rows=filterMessages(queue.messages,mail);
+  const {lanes,total}=replyLanes(queue.jobs,reply,member,limit);
+  const left=(source==="mail"?rows.length:total)-limit;
+  const uncertain=queue.messages.filter(r=>r.ticket.phase==="failed").length;
   const time=(at:number)=>new Date(at).toLocaleTimeString("zh-CN",{hour12:false});
-  function visit(t:Ticket) {
-    const room=o.rooms.find(r=>r.id===t.post.room);
+  const name=(id:string)=>o.bots.find(b=>b.id===id)?.name || "成员 "+(queue.actors.indexOf(id)+1);
+  function letters(value:MailFilter) {
+    select("mail");filter(value);more(10);
+  }
+  function tasks(value:ReplyFilter,actor=member) {
+    select("replies");only(value);pick(actor);more(10);
+  }
+  function jump(room:Room) {
+    if (o.jump(room.id,room.revision)) m.enterAiBook(m.space);
+  }
+  function visit(row:DeliveryRow) {
+    const {ticket:t,room,latest}=row;
     if (isPending(t)) o.selectPending(t.post);
+    else if (latest) {jump(latest);return;}
     else if (room) {o.select(room);o.setPanel(undefined);}
-    else {o.refreshNow();return;}
+    else {o.refreshNow();m.showToast("暂未找到原话题，正在核对。");return;}
     m.enterAiBook(m.space);
   }
+  if (!m.personalSpace || !o.enabled) return null;
   return <details open={expanded} className="room-context org-delivery" onToggle={e=>{if(e.target===e.currentTarget) expand(e.currentTarget.open);}}>
     <summary>发件箱{waiting ? " · "+waiting+" 条待处理" : ""}{copies.length ? " · 取回 "+copies.length+" 条" : ""}</summary>
-    {expanded && <><p className="org-hint">本次浏览器会话每个话题保留最近一笔。已送达表示本机已登记，回复请到话题查看。</p>
-    <p className="org-hint">{o.delivery.lastScan ? "最近本地巡检 "+time(o.delivery.lastScan) : "本地巡检尚未完成"} · {uncertain} 条送达待核对
-      {!!o.delivery.lastReceiptCheck && <> · 最近查回执 {time(o.delivery.lastReceiptCheck)}</>}</p>
+    {expanded && <>
+    <div className="dq-switch" role="group" aria-label="消息与回复进度">
+      <button type="button" aria-pressed={source==="mail"} onClick={()=>letters("all")}>浏览器消息</button>
+      {(["sending","delivered"] as const).map(k=><button key={k} type="button" aria-pressed={source==="mail" && mail===k}
+        onClick={()=>letters(source==="mail" && mail===k?"all":k)}>{deliveries[k]} {ready ? counts[k]+" 条" : "待核"}</button>)}
+      <button type="button" aria-pressed={source==="replies"} onClick={()=>tasks("all","")}>本机回复</button>
+      {(["running","queued"] as const).map(k=><button key={k} type="button"
+        aria-pressed={source==="replies" && reply===k && !member}
+        onClick={()=>tasks(source==="replies" && reply===k && !member ? "all" : k,"")}>{replies[k]} {queue[k]} 人</button>)}
+    </div>
     {o.delivery.problem && <p role="status">{o.delivery.problem}</p>}
-    {!rows.length && !copies.length && !o.delivery.problem && <p className="org-hint">暂时没有投递记录。</p>}
-    {rows.map(t=><div key={t.post.requestId} className="rc-record">
-      <button type="button" className="org-forward" onClick={()=>visit(t)}>
-        <span><bdi>{o.itemLabel(t.post)}</bdi></span><small>{deliveryLabel(t)}{inQueue(t) && ready.length>1 && " · 第 "+(ready.indexOf(t)+1)+" 条"} · {new Date(t.changed).toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"})}</small><Icon name="chevron"/>
+    {source==="mail" ? <section aria-label="浏览器投递记录">
+    <p className="org-hint">本次浏览器会话每个话题保留最近一笔。已送达表示本机已登记，回复和已读另计。</p>
+    <p className="org-hint">{o.delivery.lastScan ? "最近本地巡检 "+time(o.delivery.lastScan) : "本地巡检尚未完成"}
+      {ready && <> · {uncertain} 条送达待核对</>}{!!o.delivery.lastReceiptCheck && <> · 最近查回执 {time(o.delivery.lastReceiptCheck)}</>}</p>
+    {ready && <div className="dq-options">
+      <select aria-label="筛选消息投递" value={mail} onChange={e=>letters(e.target.value as MailFilter)}>
+        {(Object.keys(deliveries) as MailFilter[]).map(k=><option key={k} value={k}>{deliveries[k]} {counts[k]}</option>)}
+      </select>
+      <span>等待 {counts.queued} · 暂停 {counts.paused} · 异常 {counts.error}</span>
+    </div>}
+    {ready && !rows.length && !o.delivery.problem && <p className="org-hint">
+      {mail==="all" ? "暂时没有投递记录。" : "没有符合筛选条件的消息。"}</p>}
+    {rows.slice(0,limit).map(row=>{
+      const {ticket:t,order,latest}=row;
+      return <div key={t.post.requestId} className="rc-record">
+      <button type="button" className="org-forward" onClick={()=>visit(row)}>
+        <span><bdi>{o.itemLabel(t.post)}</bdi></span>
+        <small>{deliveryLabel(t)}{order && (order===1 ? " · 第 1 条（队首）" : " · 第 "+order+" 条")} · {new Date(t.changed).toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"})}</small>
+        <Icon name="chevron"/>
       </button>
+      {latest && !!latest.jobs?.length && <button className="dq-link" type="button" onClick={()=>jump(latest)}>
+        查看第 {latest.revision} 轮的 {latest.jobs.length} 项回复任务</button>}
+      {!latest && t.phase==="delivered" && <p>这张回执没有对应的最新一轮，请到原话题核对。</p>}
       {isPending(t) && <>
-        <p>{deliveryNote(t)}</p>
+        <p>{deliveryNote(t)}{t.phase==="queued" && t.attempt>0 && " 已检查连接 "+t.attempt+" 次。"}</p>
         {o.delivery.notices[t.stamp] && <p role="status">{o.delivery.notices[t.stamp]}</p>}
         <div className="rc-actions">
           {t.phase==="queued" && <button type="button" disabled={o.busy || !!o.delivery.checking}
             onClick={()=>void o.delivery.adjust(t,paused(t)?"resume":"pause",m.showToast)}>{paused(t)?"恢复投递":"暂停投递"}</button>}
-          {inQueue(t) && t!==ready[0] && <button type="button" disabled={o.busy || !!o.delivery.checking}
+          {order!==undefined && order>1 && <button type="button" disabled={o.busy || !!o.delivery.checking}
             onClick={()=>void o.delivery.adjust(t,"first",m.showToast)}>移到队首</button>}
-          {t.phase==="failed" && <button type="button" disabled={o.busy || sending || !!o.delivery.checking}
+          {t.phase==="failed" && <button type="button" disabled={o.busy || !!counts.sending || !!o.delivery.checking}
             onClick={()=>void o.delivery.inspect(t)}>{o.delivery.checking===t.stamp ? "查询中…" : "只查回执"}</button>}
           {t.phase==="dead" && <button type="button" disabled={o.busy || !!o.delivery.checking} onClick={()=>void o.delivery.retry(t)}>重新排队</button>}
-          <button type="button" onClick={()=>visit(t)}>查看原消息</button>
+          <button type="button" onClick={()=>visit(row)}>查看原消息</button>
         </div>
       </>}
-    </div>)}
+    </div>;})}
     {!!copies.length && <><strong>已取回的原文</strong>
       <p className="org-hint">这些副本不会再次投递。复制只带正文，收件人、引用及本次资料需重新核对。</p>
       {copies.map(r=>{
@@ -279,8 +325,34 @@ function DeliveryLog({m}:Props) {
         </details>;
       })}
       {note && <p role="status">{note}</p>}</>}
-    {rows.some(t=>t.phase==="queued") && <p className="org-hint">刷新会尝试投递已到时间的排队消息。</p>}
-    <div className="rc-actions"><button type="button" disabled={!!o.delivery.checking} onClick={o.delivery.check}>刷新投递记录</button></div></>}
+    {!!(counts.queued || counts.paused) && <p className="org-hint">刷新会尝试投递已到时间的排队消息。</p>}
+    <div className="rc-actions"><button type="button" disabled={!!o.delivery.checking} onClick={o.delivery.check}>刷新投递记录</button></div>
+    </section> : <section aria-label="本机成员回复">
+      <p>每个话题只列本机服务已受理的最新一轮。上方人数按状态分别去重，下方按回复任务计数。</p>
+      {queue.incomplete && <p role="status">部分回复无法核对，只列已核对的分工。</p>}
+      <div className="dq-options">
+        <select aria-label="筛选成员回复" value={reply} onChange={e=>tasks(e.target.value as ReplyFilter)}>
+          {(Object.keys(replies) as ReplyFilter[]).map(k=><option key={k} value={k}>{replies[k]} {work[k]}</option>)}
+        </select>
+        <select aria-label="选择回复成员" value={member} onChange={e=>tasks(reply,e.target.value)}>
+          <option value="">全部成员</option>
+          {member && !queue.actors.includes(member) && <option disabled value={member}>原成员暂无记录</option>}
+          {queue.actors.map(id=><option key={id} value={id}>{name(id)}</option>)}
+        </select>
+      </div>
+      {!total && <p>{!work.all && !queue.incomplete ? "最近一轮没有成员回复任务。" : "没有符合筛选条件的回复任务。"}</p>}
+      {lanes.map(([id,jobs])=><div key={id} className="dq-lane">
+        <h3><bdi>{name(id)}</bdi></h3>
+        {jobs.map(({room,state,confirmed})=><button key={room.id} className="org-forward" type="button" onClick={()=>jump(room)}>
+          <span><bdi>{titleOf(room,o.bots)}</bdi>{room.archived && "（已归档）"}
+            <small>第 {room.revision} 轮 · {time(room.updated)}{confirmed && " · 浏览器回执一致"}</small></span>
+          <b>{replies[state]}</b><Icon name="chevron"/>
+        </button>)}
+      </div>)}
+      <button type="button" onClick={o.refreshNow}>刷新本机回复</button>
+    </section>}
+    {left>0 && <button className="dq-more" type="button" onClick={()=>more(n=>n+10)}>再看 {Math.min(10,left)} 条（剩余 {left} 条）</button>}
+    </>}
   </details>;
 }
 
