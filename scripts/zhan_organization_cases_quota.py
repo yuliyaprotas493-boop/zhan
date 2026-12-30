@@ -242,6 +242,7 @@ def quotaseries(ui):
         expect(live).to_contain_text("本次核对了 1/6 项，余下项目未查询。",timeout=20000)
         expect(panel.locator("dd").filter(has_text=pending)).to_have_count(6)
         assert halted and len(series)==8 and series[-1][0]["source"]=="minimax-io" and series[-1][1]==200
+        panel.get_by_role("status").filter(has_text="已停止").evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})")
         ui.shot("stopped")
     finally:
         p.unroute("**/dialogue/funding",pause_first)

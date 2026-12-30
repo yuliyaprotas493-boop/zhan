@@ -65,16 +65,16 @@ function Team({render}:Pick<Props,"render">) {
 }
 
 type AreaChoice=Partial<Record<"minimax"|"glm",Platform>>;
-type SummaryProps={areas:AreaChoice;choose:(areas:AreaChoice)=>void;stopping:boolean;view:ReturnType<typeof parseQuota>;busy:boolean;running:boolean;
+type SummaryProps={progress:string;areas:AreaChoice;choose:(areas:AreaChoice)=>void;stopping:boolean;view:ReturnType<typeof parseQuota>;busy:boolean;running:boolean;
   submit:(sources:Platform[])=>void;stop:()=>void;inspect:(source:Platform)=>void};
-function Overview({areas,choose,stopping,view,busy,running,submit,stop,inspect}:SummaryProps) {
+function Overview({progress,areas,choose,stopping,view,busy,running,submit,stop,inspect}:SummaryProps) {
   const sources=sevenSources(view.allowed,areas);
   const selected=sources.filter(n=>view.allowed.includes(n));
   const [copied,tell]=useState("");
   const cmd="python3 -IB tools/zhan_quota_snapshot.py --read-once "+
     sources.map(n=>"--provider "+n).join(" ")+' --output "$HOME/zhan-quota-$(date +%s)/quota-live.json"';
   return <section aria-label="七项订阅接入情况">
-    <p>仅核对本机记录。MiniMax 和 GLM 各选一区，Qoder 两区分别列出。</p>
+    <p>打开只查看本机记录。MiniMax 和 GLM 各选一区，Qoder 两区分别列出。点平台名称查看接入方法。</p>
     {(["minimax","glm"] as const).map((key,i)=>
       <label key={key} className="statement-person">{key==="minimax"?"MiniMax 地区":"GLM 地区"}
         <select className="org-field" value={sources[i]} disabled={busy} onChange={e=>{
@@ -86,7 +86,7 @@ function Overview({areas,choose,stopping,view,busy,running,submit,stop,inspect}:
     <dl>{sources.map(source=>{
       const record=view.readings.find(r=>r.source===source);
       const result=record?.status==="ok"?(record.expiresAt!>Date.now()?
-        record.rows.map(r=>r.name+" "+r.value).join("、"):notices.expired):record?notices[record.status]:
+        record.rows.map(r=>r.name+" "+r.value).join("、"):notices.expired):record?(record.status==="unavailable"?"本机没有可用的 Muse 连接器":notices[record.status]):
           source==="zcode"?"请在客户端核对":source===view.running?"查询中":selected.includes(source)?"已开启，尚未查询":"本次未开启";
       return <div key={source}><dt><button type="button" className="org-link" onClick={()=>inspect(source)}
         disabled={busy}>{platforms[source]}</button></dt><dd>{result}</dd></div>;
@@ -98,6 +98,7 @@ function Overview({areas,choose,stopping,view,busy,running,submit,stop,inspect}:
         <button type="button" className="btn-touch btn-ghost" disabled={busy}
           onClick={()=>submit(selected)}>查询已开启的 {selected.length} 项</button>}
     </>}
+    {progress && <p className="org-hint" role="status">{progress}</p>}
     <p>已有 Muse 只读连接器时，可在包根目录运行下方命令。会依次尝试六个查询，ZCode 只登记为待核对。之后用「接入旧版快照」选生成的 quota-live.json。</p>
     <code>{cmd}</code>
     <button className="org-link" type="button" onClick={async()=>tell(await safeCopyText(cmd)?
@@ -216,7 +217,7 @@ function Reader({read,render}:Props) {
       overview(!summary);
     }}>{summary?"返回单项查询":"查看七项订阅"}</button>
     {summary ? view && <Overview view={view} busy={!!busy} running={busy==="series"}
-      areas={areas} choose={choose} stopping={stopping}
+      areas={areas} choose={choose} stopping={stopping} progress={progress}
       submit={sources=>void start(sources)} stop={halt}
       inspect={source=>{select(source);overview(false);}}/> : <>
     <label className="statement-person">订阅平台
@@ -246,7 +247,7 @@ function Reader({read,render}:Props) {
       <Guide key={chosen} source={chosen}/>
     </>}
     </>}
-    {progress && (summary||busy==="series"||stopping) && <p className="org-hint" role="status">{progress}</p>}
+    {progress && !summary && (busy==="series"||stopping) && <p className="org-hint" role="status">{progress}</p>}
     {busy && busy!=="series" && <p className="org-hint" role="status">{busy==="read" ? "正在向所选平台查询…" : "正在核对本机记录…"}</p>}
     {error && <p className="org-hint" role="alert">{error}</p>}
     {(error || view?.running) && <button type="button" className="org-link" onClick={()=>void load()}>查看本机记录</button>}
