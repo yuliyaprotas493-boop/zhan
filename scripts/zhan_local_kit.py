@@ -49,7 +49,8 @@ ORDER_MODULES = {
                      channel_tasks_projection channel_tasks_route_cases channel_tasks_rust channel_tasks_store
                      channel_tasks_store_mixin channel_tasks_validators goal_contract goal_origin""",
     "backend/collector": """quota_evidence""",
-    "backend/orca": """accepted_cost acp_conversation_store acp_images acp_reuse ag_ui artifact_policy bot_continuity
+    "backend/crewvela": """crewvela_adapter""",
+    "backend/orca": """accepted_cost acp_client acp_pipes acp_util acp_conversation_store acp_images acp_reuse ag_ui artifact_policy bot_continuity
                      capacity_slots decision_rooms decision_tradeoff delegated_goal delegated_repair
                      delivery_evidence dispatch_fence dispatch_receipts elastic_host elastic_schedule
                      goal_engineering goal_planner goal_queue goal_response goal_review goal_runner goal_wakeup
@@ -58,8 +59,9 @@ ORDER_MODULES = {
                      pool_capacity receipt_recovery repair_evidence resource_config result_scope review_execution
                      review_families review_receipt seat_files snapshot_reader snapshot_writer spend_intent
                      step_history step_proof task_snapshot task_text worker_memory""",
-    "backend/stage_e": """orca_local_bridge orca_local_goal owner_goals owner_methods""",
-    "scripts": """export_orca_evidence zhan_goal_worker""",
+    "backend/stage_e": """orca_local_bridge orca_local_goal owner_goals owner_methods
+                     acp_local_session acp_local_provider acp_local_evidence acp_qwen crewvela_local""",
+    "scripts": """export_orca_evidence zhan_goal_worker zhan_acp_local zhan_crewvela_local""",
 }
 REVIEWER = "docs/batch3/round6/evidence/review/reviewer6.json"
 DIST = "dist-stage-e-genui"

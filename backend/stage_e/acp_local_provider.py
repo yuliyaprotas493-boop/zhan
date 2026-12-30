@@ -81,6 +81,7 @@ class Provider(HTTPServer):
         require(mode in ("check","denied","prompt") and type(threads) is int and threads in (1,2,4))
         require([name for _,name in socket.if_nameindex()]==["lo"])
         self.nonce=token_hex(32)
+        self.qwen=False
         self.question=validate_question(question)
         self.active=Event()
         self.threads=threads
@@ -124,7 +125,7 @@ class _Handler(BaseHTTPRequestHandler):
         data=dict(self.meta,choices=choices,**extra)
         self._frame(b"data: "+json.dumps(data,ensure_ascii=False).encode()+b"\n\n")
 
-    def _complete(self,system):
+    def _complete(self,system,reminders=()):
         s=self.server
         self.send_response(200)
         self.send_header("Content-Type","text/event-stream")
@@ -134,7 +135,7 @@ class _Handler(BaseHTTPRequestHandler):
         self.last=monotonic()
         self._frame(b": waiting\n\n")
         s.calls+=1
-        result=engine._generate_acp_text(ROOT,system,s.question,current=self._live,threads=s.threads)
+        result=engine._generate_acp_text(ROOT,system,s.question,current=self._live,threads=s.threads,reminders=reminders)
         s.evidence["generation"]=result
         answer,reason=_answer(result)
         s.evidence.update(answer=answer,finishReason=reason)
@@ -167,7 +168,14 @@ class _Handler(BaseHTTPRequestHandler):
             require(0<length<=32768)
             payload=self.rfile.read(length)
             require(len(payload)==length)
-            system=_messages(payload,s.question,evidence=checks)
+            reminders=()
+            if s.qwen:
+                from .acp_qwen import messages
+                checks["rejectedAt"]="qwen_messages"
+                system,reminders=messages(payload,s.question)
+                s.evidence["contextDigests"]=[checksum(v) for v in reminders]
+            else:
+                system=_messages(payload,s.question,evidence=checks)
             s.evidence.update(systemDigest=checksum(system),systemBytes=len(system.encode()),
                               bodyDigest=sha256(payload).hexdigest(),bodyBytes=length)
         except (OSError,ValueError,TypeError,KeyError,RecursionError):
@@ -181,7 +189,7 @@ class _Handler(BaseHTTPRequestHandler):
             self.send_error(403)
             return
         try:
-            self._complete(system)
+            self._complete(system,reminders)
         except engine.InferenceStopped as exc:
             s.error=s.error or "engine_"+exc.reason.name.lower()
         except (OSError,RuntimeError,KeyError,TypeError,ValueError):

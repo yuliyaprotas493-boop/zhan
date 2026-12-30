@@ -20,7 +20,7 @@ _HOOKS = {"claude-code":"Claude", "codex":"Codex", "qoder":"Qoder", "qoder-cn":"
           "zcode":"ZCode", "gemini":"Gemini", "opencode":"OpenCode", "minimax":"MiniMax"}
 _NAMES = {**_HOOKS, "opencode-acp":"OpenCode ACP", "muse":"Muse", "agy":"Antigravity",
           "glm":"GLM", "claude":"Claude", "mcode":"MiniMax", "qoder-intl":"Qoder 国际",
-          "minimax-mcode":"MiniMax", "opencode-free":"OpenCode 免费线路"}
+          "minimax-mcode":"MiniMax", "opencode-free":"OpenCode 免费线路", "qwen-code":"Qwen Code"}
 _STAGE = {"spawn":"启动", "initialize":"初始化", "session/new":"新建会话", "authenticate":"验证身份",
           "session/set_config_option":"选择模型", "session/prompt":"发送消息", "done":"接收回复"}
 _SESSION = {"running":"处理中", "waiting":"等待中", "active":"有活动", "idle":"空闲",
@@ -251,15 +251,19 @@ def _local_metrics(data,mode):
 def _local_acp(probe):
     """Accept only the public, metered export. A private receipt is never a snapshot."""
     data = probe["local"]
-    _require(probe["provider"]=="opencode" and type(data) is dict and set(data)==_ACP_LOCAL_FIELDS
+    qwen=probe["provider"]=="qwen-code"
+    agent=({"name":"qwen-code","title":"Qwen Code","version":"0.34.0"} if qwen else
+           {"name":"OpenCode","version":"1.19.6"})
+    name=_NAMES.get(probe["provider"])
+    _require((qwen or probe["provider"]=="opencode") and type(data) is dict and set(data)==_ACP_LOCAL_FIELDS
              and data["schema"]=="zhan-acp-local/v1")
     mode = _local_bounds(data)
     if probe.get("ok") is False and data["error"]!="budget_denied":
         # No free-form provider errors and no partial response digests on failure.
         stage = probe.get("stage")
         _require(stage in _STAGE and stage!="done" and isinstance(data["error"],str) and data["error"])
-        return _row("OpenCode","本机"+_STAGE[stage]+"失败",detail="请在隔离目录中核对原回执。")
-    _require(probe.get("agent")=={"name":"OpenCode","version":"1.19.6"}
+        return _row(name,"本机"+_STAGE[stage]+"失败",detail="请在隔离目录中核对原回执。")
+    _require(probe.get("agent")==agent
              and _number(probe.get("protocolVersion"))==1 and _number(probe.get("permissionRequests"))==0
              and probe.get("ok") is (mode!="denied")
              and probe.get("stage")=={"check":"done-no-prompt","denied":"session/prompt","prompt":"done"}[mode]
@@ -268,7 +272,7 @@ def _local_acp(probe):
     first = data["firstChunkMs"]
     _require((_number(first) is not None and data["inferenceMs"]<=first<=data["elapsedMs"])
              if mode=="prompt" else first is None)
-    row = _row("OpenCode",_ACP_LOCAL_LABELS[mode],detail="1.19.6 · ACP v1 · 仅本机回环 · 权限请求 0 次")
+    row = _row(name,_ACP_LOCAL_LABELS[mode],detail=agent["version"]+" · ACP v1 · 仅本机回环 · 权限请求 0 次")
     row["local"] = {key:data[key] for key in sorted(_ACP_LOCAL_FIELDS)}
     return row
 

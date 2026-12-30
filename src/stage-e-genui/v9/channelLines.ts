@@ -1,4 +1,4 @@
-/** A selected public OpenCode receipt must never imply that this workbench invoked a model. */
+/** A selected public ACP receipt must never imply that this workbench invoked a model. */
 export const acpLabels={check:"本机已建会话，未提问",denied:"零额度，已拒绝提问",prompt:"本机记录收到回复"};
 export type LocalACP={
   schema:"zhan-acp-local/v1";mode:keyof typeof acpLabels;model:"Qwen3-4B-Q4_K_M";network:"loopback";

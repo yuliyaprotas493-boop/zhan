@@ -96,7 +96,7 @@ export function ChannelLines({groups,approvalsOnly}:{groups:LineGroup[];approval
       <summary>核对来源</summary>
       <p>读取所选目录或本次接入的文件。本次读到 {selected.map(g=>g.source).join("、")}。</p>
       {selected.some(g=>g.source==="acp-live.json") &&
-        <p>本机 OpenCode 导出与旧版报告均用 acp-live.json。请勿选择含原文的私有回执。</p>}
+        <p>本机 OpenCode、Qwen Code 与旧版报告均用 acp-live.json。请勿选择含原文的私有回执。</p>}
       {selected.some(g=>g.source==="crewvela-results.json") &&
         <p>本机 CrewVela 请仅选用导出的 crewvela-results.json。结果原件与消息日志含原文，请留在本机。</p>}
       <p>旧版派活、会话与探测报告保留原文件名。单条审批归档的副本用 approvals.json，单条 CrewVela 结果的副本用 crewvela-results.json。</p>

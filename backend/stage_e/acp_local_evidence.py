@@ -20,7 +20,10 @@ def verify(receipt,export,question=None):
     public,=export["providers"]
     local=receipt["local"]
     mode=local["mode"]
-    require(receipt["agentSha256"]==PIN and receipt["provider"]=="opencode"
+    from . import acp_qwen
+    qwen=receipt["provider"]=="qwen-code"
+    agent,route,pin=(acp_qwen.AGENT,acp_qwen.ROUTE,acp_qwen.PIN) if qwen else (AGENT,ROUTE,PIN)
+    require(receipt["agentSha256"]==pin and (qwen or receipt["provider"]=="opencode")
             and mode in ("check","denied","prompt") and type(receipt["ok"]) is bool
             and _count(receipt["permissionRequests"]) and _count(receipt["elapsedMs"]))
     if mode!="check":
@@ -50,12 +53,15 @@ def verify(receipt,export,question=None):
     fields=("provider","stage","agent","protocolVersion","permissionRequests","stopReason","ok","local")
     require(local==expected and public=={k:receipt[k] for k in fields if k in receipt})
     if receipt["ok"] or (mode=="denied" and receipt["error"]=="budget_denied"):
-        require(receipt["agent"]==AGENT and receipt["protocolVersion"]==1 and _hash(receipt["sessionDigest"])
-                and receipt["exit"]==0 and receipt["permissionRequests"]==0 and receipt["currentModel"]==ROUTE)
+        require(receipt["agent"]==agent and receipt["protocolVersion"]==1 and _hash(receipt["sessionDigest"])
+                and receipt["exit"]==0 and receipt["permissionRequests"]==0 and receipt["currentModel"]==route)
         stages=receipt["stages"]
         methods=["initialize","session/new","session/set_config_option"]
         if mode!="check":
             methods.append("session/prompt")
+            if qwen:
+                require(_count(evidence["systemBytes"]) and evidence["systemDigest"]==checksum(acp_qwen.SYSTEM) and
+                        len(evidence["contextDigests"])==2 and all(map(_hash,evidence["contextDigests"])))
             require(_hash(evidence["bodyDigest"]) and _hash(evidence["systemDigest"]) and requests==1)
         times=[s["elapsedMs"] for s in stages]+[receipt["elapsedMs"]]
         require([s["method"] for s in stages]==methods and all(map(_count,times)) and sorted(times)==times)

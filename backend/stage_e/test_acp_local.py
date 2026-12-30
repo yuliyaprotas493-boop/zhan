@@ -24,6 +24,28 @@ class LocalACP(TestCase):
         self.body=dict(model=provider.MODEL,stream=True,stream_options=dict(include_usage=True),
                        max_tokens=64,messages=[self.system,self.user])
 
+    def test_qwen_exact_text_and_permissions_stay_in_user_role_without_tools(self):
+        from . import acp_qwen as qwen
+        pieces=[dict(type="text",text=value) for value in (
+            "<system-reminder>\nToday's date is Thursday.\nQwen Code version: 0.34.0\n</system-reminder>",
+            "<system-reminder>\nEffective permissions are read only.\n</system-reminder>",self.q)]
+        def payload(parts,**changes):
+            return json.dumps(dict(dict(self.body,max_tokens=32768,
+                messages=[dict(self.system,content=qwen.SYSTEM),dict(self.user,content=parts)]),**changes)).encode()
+        system,reminders=qwen.messages(payload(pieces),self.q)
+        self.assertEqual(system,qwen.SYSTEM)
+        self.assertEqual(reminders,tuple(p["text"] for p in pieces[:2]))
+        for changed in (payload(pieces,tools=[]),payload(pieces,max_tokens=64),payload(pieces,stream=False),
+                        payload(pieces,model="other"),payload(pieces[::-1]),payload(pieces[1:]),
+                        payload([*pieces[:2],dict(type="text",text=self.q+" ")]),
+                        payload([dict(pieces[0],extra="1"),*pieces[1:]]),payload([*pieces,pieces[-1]])):
+            with self.assertRaises(ValueError):
+                qwen.messages(changed,self.q)
+        settings=[dict(id=k,currentValue=v) for k,v in (("model",qwen.ROUTE),("mode","default"),("workflow_mode","off"))]
+        self.assertTrue(qwen.bound(settings))
+        self.assertFalse(qwen.bound(settings[:-1]))
+        self.assertFalse(qwen.bound([dict(settings[0],currentValue="other"),*settings[1:]]))
+
     def test_exact_prompt_single_model_one_stream_no_tools(self):
         def parse(body):
             return provider._messages(json.dumps(body).encode(),self.q)

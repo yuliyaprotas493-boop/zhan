@@ -102,12 +102,17 @@ def generate(root, req, *, current, threads=4):
     return _generate(root,req,current,CONTEXT,threads)
 
 
-def _generate_acp_text(root, system, user, *, current, threads=4):
-    """One short, tool-free ACP answer. Preserve both OpenCode message bodies."""
+def _generate_acp_text(root, system, user, *, current, threads=4, reminders=()):
+    """Keep the client context and exact last question in the original user role."""
     if (not isinstance(system,str) or len(system.encode())>12000 or _role(system)!=system
             or not isinstance(user,str) or len(user.encode())>256 or _role(user)!=user
             or verify(root)["fingerprint"]!=FINGERPRINT):
         raise ValueError("invalid ACP prompt or engine")
+    if reminders:
+        if (not isinstance(reminders,tuple) or len(reminders)!=2 or
+                any(not isinstance(v,str) or len(v.encode())>2048 or _role(v)!=v for v in reminders)):
+            raise ValueError("invalid ACP context")
+        user="\n\n".join((*reminders,user))
     req=request(system,user,{"type":"object"},64,engine=FINGERPRINT)
     del req["schema"]
     return _generate(root,req,current,CONTEXT,threads,acp_text=True)

@@ -39,7 +39,7 @@ const label = (s:unknown)=>typeof s==="string" && s.length<=260;
 const stamp = (v:number|null)=>v===null || (Number.isSafeInteger(v) && v>0 && v<8640000000000000);
 const validRows = (rows?:Line[],source="")=>Array.isArray(rows) && rows.length<=10000 &&
   rows.every(r=>r && label(r.name) && label(r.label) && label(r.detail) && stamp(r.at) &&
-    (r.local===undefined || source==="acp-live.json" && r.name==="OpenCode" && validLocalACP(r.local,r.label) ||
+    (r.local===undefined || source==="acp-live.json" && (r.name==="OpenCode"||r.name==="Qwen Code") && validLocalACP(r.local,r.label) ||
      source==="crewvela-results.json" && r.at!==null && r.name==="OpenCode 本机" && validLocalCrew(r.local,r.label)));
 export function validLines(lines:unknown):lines is LineGroup[] {
   return Array.isArray(lines) && lines.length<=projectionNames.length && lines.every((g:LineGroup)=>g && projectionNames.includes(g.source) &&

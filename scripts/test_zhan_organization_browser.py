@@ -52,6 +52,7 @@ CASES = {
     "localusage": "原生办理与审查用量逐笔核对后手选导入",
     "crewresults": "从旧 CrewVela 原生对话与回执按问题和成员核对实际回答、拒绝或缺件",
     "localcrew": "原 CrewVela 客户端进程的真实本机请求、拒绝、回复和逐字节核对",
+    "qwenacp": "原生 Qwen Code 通过 ACP 与离线推理通信，核对握手、拒绝、回执和用量",
     "localacp": "四种真实本机 OpenCode 结果、限额拒绝及原文匹配",
     "autohandoff": "一次明确委托后由服务依次转交及回传，离开页面与重启后核实两份证据",
     "roundtrip": "两个成员按同一条转交来回核对，正文未丢，真实回执定位",
@@ -125,8 +126,8 @@ def options():
         parser.error("仅 crewresults 需要两或三份本机原始目录。")
     if (args.case=="localcrew")!=bool(args.crew_reports):
         parser.error("仅 localcrew 需要两份本机报告。")
-    if (args.case=="localacp")!=bool(args.acp_reports):
-        parser.error("仅 localacp 需要四份真实本机报告。")
+    if (args.case in ("localacp","qwenacp"))!=bool(args.acp_reports):
+        parser.error("仅 localacp、qwenacp 需要四份真实本机报告。")
     if args.case=="intake" and not args.intake_fixture:
         parser.error("请提供自建工单测试组。")
     if args.case=="replay" and not args.replay_fixture:
@@ -228,7 +229,7 @@ class Controls:
             self.allowed.update(("dialogue/handoffs","dialogue/routines"))
         if case in ("ownerwork","ownerlearn"):
             self.allowed.update(("dialogue/goals","dialogue/jobs","dialogue/board"))
-        if case in ("localacp","localcrew","crewresults"):
+        if case in ("localacp","qwenacp","localcrew","crewresults"):
             self.allowed.update(("dialogue/snapshots","dialogue/device","dialogue/jobs","dialogue/board"))
         if case in ("roundtrip","autohandoff"):
             self.allowed.update(("dialogue/handoffs","dialogue/jobs"))
@@ -432,7 +433,7 @@ def exercise(args, result):
     from zhan_organization_cases_usage import localusage
     from zhan_organization_cases_freshprobe import freshprobe
     from zhan_organization_cases_crew_results import crewresults
-    from zhan_organization_cases_acp import localacp, localcrew
+    from zhan_organization_cases_acp import localacp, localcrew, qwenacp
     from zhan_organization_cases_roundtrip import roundtrip
     from zhan_organization_cases_autohandoff import autohandoff
     from zhan_organization_cases_intakeflow import intakeflow
@@ -450,7 +451,7 @@ def exercise(args, result):
         inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, samewords, grantgap)
     from zhan_organization_cases_links import carry, pair, web, intake
 
-    case = {f.__name__: f for f in (freshprobe, localusage, autohandoff, ownerwork, ownerlearn, approvalbreakdown, crewresults, localcrew, localacp, roundtrip, reviewrepair, queue, reviewfile, intakeflow, modelroute, ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
+    case = {f.__name__: f for f in (freshprobe, localusage, autohandoff, ownerwork, ownerlearn, approvalbreakdown, crewresults, localcrew, localacp, qwenacp, roundtrip, reviewrepair, queue, reviewfile, intakeflow, modelroute, ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
                                   branches, pending, board, receipts, feedback, journey, departments, quoting, teamwork, todos)}[args.case]
     args.app = args.app.resolve(strict=True)
     assert args.app.name == "start.py" and args.app.is_file()

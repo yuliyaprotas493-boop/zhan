@@ -1,4 +1,4 @@
-"""Read unmodified OpenCode exports. No provider, model or account is started here."""
+"""Read unmodified local ACP and CrewVela exports. No provider, model or account is started here."""
 from datetime import datetime
 from hashlib import sha256
 import json
@@ -6,6 +6,10 @@ from pathlib import Path
 
 PROBE="只回复 ok 两个字母, 不要调用任何工具。"
 BOOKS="读书会想用已有的书和场地办一场活动，给我一句建议"
+
+
+def qwenacp(ui):
+    _reports(ui,crew=False,qwen=True)
 
 
 def localacp(ui):
@@ -16,7 +20,8 @@ def localcrew(ui):
     _reports(ui,crew=True)
 
 
-def _reports(ui,*,crew):
+def _reports(ui,*,crew,qwen=False):
+    client="Qwen Code" if qwen else "OpenCode"
     from playwright.sync_api import expect
     p=ui.p
     paths=[Path(path) for path in (ui.crew_reports if crew else ui.acp_reports)]
@@ -85,8 +90,9 @@ def _reports(ui,*,crew):
             assert data["schema"]=="zhan-crewvela-local/v1" and data["version"]=="1.19.6"
             assert "firstChunkMs" not in data and len(data["resultDigest"])==64
         else:
-            assert probe["provider"]=="opencode" and probe["permissionRequests"]==0
-            assert probe["agent"]==dict(name="OpenCode",version="1.19.6") and probe["protocolVersion"]==1
+            assert probe["provider"]==("qwen-code" if qwen else "opencode") and probe["permissionRequests"]==0
+            assert probe["agent"]==(dict(name="qwen-code",title=client,version="0.34.0") if qwen else
+                                   dict(name=client,version="1.19.6")) and probe["protocolVersion"]==1
             assert probe["stage"]==["done-no-prompt","session/prompt","done","done"][index]
             assert probe["stopReason"]==("end_turn" if index>=2 else None)
         assert data["mode"]==mode and data["network"]=="loopback" and data["model"]=="Qwen3-4B-Q4_K_M"
@@ -99,14 +105,14 @@ def _reports(ui,*,crew):
         group,=view["lines"]
         row,=group["rows"]
         assert group["source"]==filename and row["local"]==data and row["label"]==label
-        item=desk.locator("li").filter(has=p.get_by_text("OpenCode 本机" if crew else "OpenCode",exact=True))
+        item=desk.locator("li").filter(has=p.get_by_text("OpenCode 本机" if crew else client,exact=True))
         expect(item).to_have_count(1)
         if crew:
             assert row["at"]==int(datetime.fromisoformat(probe["ts"]).timestamp()*1000)
             expect(item).not_to_contain_text("免费")
             expect(item).not_to_contain_text("首段回复")
             expect(desk).to_contain_text("未核实签名或线上额度")
-        specific=["1.19.6 命令行"] if crew else ["1.19.6 · ACP v1","权限请求 0 次"]
+        specific=["1.19.6 命令行"] if crew else [("0.34.0" if qwen else "1.19.6")+" · ACP v1","权限请求 0 次"]
         for text in [label,*specific,"仅本机回环",data["model"],
                      f'推理 {data["calls"]} / {data["limit"]} 次',f'会话总耗时 {data["elapsedMs"]/1000:.3f} 秒']:
             expect(item).to_contain_text(text)
@@ -162,7 +168,7 @@ def _reports(ui,*,crew):
     leave()
     find("频道任务")
     expect(desk.get_by_role("button",name="接入旧版快照")).to_be_visible(timeout=30000)
-    expect(desk).not_to_contain_text("OpenCode")
+    expect(desk).not_to_contain_text(client)
     assert original==[path.read_bytes() for path in paths]
     ui.row["crewReports" if crew else "acpReports"]=traces
     ui.row.update(localChecks=True,disconnected=True)

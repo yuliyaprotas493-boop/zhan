@@ -1,4 +1,4 @@
-"""Run one network-isolated OpenCode 1.19.6 ACP check or explicitly budget one local question.
+"""Run one network-isolated OpenCode 1.19.6 or Qwen Code 0.34.0 ACP check or explicitly budget one local question.
 
 Use python3 -IB from a source checkout on Linux with bubblewrap. No user home,
 account or external network is mounted. --check stops before a question and
@@ -29,6 +29,8 @@ def options(*,crew=False,description=__doc__):
     parser=argparse.ArgumentParser(description=description,allow_abbrev=False)
     action=parser.add_mutually_exclusive_group(required=True)
     if not crew:
+        parser.add_argument("--qwen-code",type=Path,help="官方 @qwen-code/qwen-code 0.34.0 原始 tgz，仅在隔离环境解包，不安装")
+        parser.add_argument("--node-bin",type=Path,help="本人已信任的 Node.js 22 或更新版本可执行文件，配合 --qwen-code")
         action.add_argument("--check",dest="mode",action="store_const",const="check")
     else:
         parser.add_argument("--group-sequential",action="store_true",help="仅配合 --denied，核对原生单成员顺序群答的零额度拒绝")
@@ -44,6 +46,8 @@ def options(*,crew=False,description=__doc__):
     parser.add_argument("--seconds",type=int,default=220 if crew else 780,
                         help="本次推理的更短期限，最多 220 秒" if crew else "本次推理的更短期限，最多 780 秒")
     args=parser.parse_args()
+    if not crew and (bool(args.qwen_code)!=bool(args.node_bin) or args.qwen_code and (args.opencode or args.mode=="verify")):
+        parser.error("Qwen Code 归档与 Node.js 需要成对提供，不能与 --opencode 或 --verify 混用。")
     if crew and args.group_sequential and (args.mode!="denied" or args.engine):
         parser.error("顺序群答只能核对零额度拒绝，不得指定推理引擎。")
     return args
@@ -89,7 +93,8 @@ def _inspect(args):
 def _call(args,*,crew=False):
     from stage_e.acp_local_provider import require,assets
     from stage_e.acp_local_session import PIN
-    require(args.opencode and (args.mode=="prompt")==(args.engine is not None)
+    qwen=not crew and bool(getattr(args,"qwen_code",None))
+    require((args.opencode or qwen) and (args.mode=="prompt")==(args.engine is not None)
             and 1<=args.seconds<=(220 if crew else 780))
     root=args.out
     require(root.is_absolute() and root.resolve()==root and root.parent.is_dir()
@@ -106,10 +111,26 @@ def _call(args,*,crew=False):
             if crew:
                 from stage_e.crewvela_local import _question as command_question
                 command_question(params["question"])
-        binary=_file(stack,args.opencode)
-        require(os.fstat(binary.fileno()).st_size==215845040 and file_digest(binary,"sha256").hexdigest()==PIN)
-        fds=[binary.fileno()]
-        cmd+=["--ro-bind-fd",str(fds[0]),"/bin/opencode"]
+        if qwen:
+            from stage_e import acp_qwen
+            archive=_file(stack,args.qwen_code)
+            require(os.fstat(archive.fileno()).st_size==acp_qwen.SIZE and
+                    file_digest(archive,"sha256").hexdigest()==acp_qwen.PIN)
+            require(args.node_bin.is_absolute() and args.node_bin.resolve(strict=True)==args.node_bin)
+            node=stack.enter_context(os.fdopen(os.open(args.node_bin,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK),"rb"))
+            snapshot=os.fstat(node.fileno())
+            require(stat.S_ISREG(snapshot.st_mode) and snapshot.st_uid in (0,os.getuid())
+                    and not snapshot.st_mode & 0o7022 and snapshot.st_mode & 0o111)
+            fds=[archive.fileno(),node.fileno()]
+            source="backend/stage_e/acp_qwen.py"
+            cmd+=["--ro-bind-fd",str(fds[0]),"/qwen-code.tgz","--ro-bind-fd",str(fds[1]),"/bin/node",
+                  "--ro-bind",str(REPO/source),"/kit/"+source]
+            params["qwen"]=True
+        else:
+            binary=_file(stack,args.opencode)
+            require(os.fstat(binary.fileno()).st_size==215845040 and file_digest(binary,"sha256").hexdigest()==PIN)
+            fds=[binary.fileno()]
+            cmd+=["--ro-bind-fd",str(fds[0]),"/bin/opencode"]
         for source in MOUNTS:
             cmd+=["--ro-bind",str(REPO/source),"/kit/"+source]
         entry="acp_local_session"

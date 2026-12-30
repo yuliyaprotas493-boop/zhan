@@ -18,13 +18,14 @@ WORK="/home/work"
 AGENT=dict(name="OpenCode",version="1.19.6")
 
 
-def isolated(net):
+def isolated(net,*,qwen=False):
     require(Path.cwd()==Path(WORK) and os.environ.get("HOME")==WORK
             and Path(__file__)==Path("/kit/backend/stage_e/acp_local_session.py")
             and os.stat("/proc/self/ns/net").st_ino!=net
             and [name for _,name in socket.if_nameindex()]==["lo"])
-    with OPEN_CODE.open("rb") as f:
-        require(file_digest(f,"sha256").hexdigest()==PIN)
+    if not qwen:
+        with OPEN_CODE.open("rb") as f:
+            require(file_digest(f,"sha256").hexdigest()==PIN)
 
 
 def _bound(options):
@@ -61,17 +62,23 @@ def _talk(client,provider,record,mode,started):
     hello=call("initialize",dict(protocolVersion=1,clientCapabilities=dict(
                fs=dict(readTextFile=False,writeTextFile=False),terminal=False),
                clientInfo=dict(name="console-acp-client",version="1.0")),30)
-    require(hello.get("agentInfo")==AGENT and hello["protocolVersion"]==1)
-    record.update(agent=AGENT,protocolVersion=1)
+    agent,route,bound=AGENT,ROUTE,_bound
+    if provider.qwen:
+        from . import acp_qwen
+        agent,route,bound=acp_qwen.AGENT,acp_qwen.ROUTE,acp_qwen.bound
+    require(hello.get("agentInfo")==agent and hello["protocolVersion"]==1)
+    record.update(agent=agent,protocolVersion=1)
     new=call("session/new",dict(cwd=WORK,mcpServers=[]),60)
     sid=new["sessionId"]
-    require(isinstance(sid,str) and 0<len(sid)<256 and _bound(new["configOptions"]))
+    require(isinstance(sid,str) and 0<len(sid)<256 and bound(new["configOptions"]))
+    if provider.qwen:
+        require(new["models"]["currentModelId"]==route)
     record["sessionDigest"]=checksum(sid)
     client.bound_session_id=sid
-    selected=call("session/set_config_option",dict(sessionId=sid,configId="model",value=ROUTE),30)
-    require(_bound(selected["configOptions"]) and not (client.permission_requests or client.text_parts))
-    client.config_guard=_bound
-    record["currentModel"]=ROUTE
+    selected=call("session/set_config_option",dict(sessionId=sid,configId="model",value=route),30)
+    require(bound(selected["configOptions"]) and not (client.permission_requests or client.text_parts))
+    client.config_guard=bound
+    record["currentModel"]=route
     if mode=="check":
         record.update(ok=True,stage="done-no-prompt")
         return
@@ -93,13 +100,20 @@ def _talk(client,provider,record,mode,started):
 
 
 def run(opts):
-    isolated(opts["hostNet"])
+    qwen=opts.get("qwen") is True
+    isolated(opts["hostNet"],qwen=qwen)
     started=monotonic()
     mode=opts["mode"]
     question=opts.get("question",PROMPT_TEXT)
     row=dict(provider="opencode",stage="spawn",ok=False,stopReason=None,permissionRequests=0,
              question=question,stages=[],error=None,reply=None,firstChunkMs=None)
+    pin=PIN
     with Provider(mode,question,opts["threads"]) as server:
+        if qwen:
+            from . import acp_qwen
+            pin=acp_qwen.PIN
+            row["provider"]="qwen-code"
+            server.qwen=True
         require(type(opts["seconds"]) is int and 1<=opts["seconds"]<=780)
         server.deadline=started+opts["seconds"]
         row["seconds"]=opts["seconds"]
@@ -109,10 +123,14 @@ def run(opts):
         try:
             if mode=="prompt":
                 require(assets.verify(ROOT)["fingerprint"]==assets.FINGERPRINT)
-            env=dict(OPENCODE_DISABLE_AUTOUPDATE="true",OPENCODE_DISABLE_MODELS_FETCH="true",
-                     OPENCODE_DISABLE_DEFAULT_PLUGINS="true",
-                     OPENCODE_CONFIG_CONTENT=json.dumps(config(server.server_port,server.nonce)))
-            client=AcpClient([str(OPEN_CODE),"acp"],env,cwd=WORK)
+            if qwen:
+                command,env=acp_qwen.launch(server)
+            else:
+                command=[str(OPEN_CODE),"acp"]
+                env=dict(OPENCODE_DISABLE_AUTOUPDATE="true",OPENCODE_DISABLE_MODELS_FETCH="true",
+                         OPENCODE_DISABLE_DEFAULT_PLUGINS="true",
+                         OPENCODE_CONFIG_CONTENT=json.dumps(config(server.server_port,server.nonce)))
+            client=AcpClient(command,env,cwd=WORK)
             _talk(client,server,row,mode,started)
         except (OSError,KeyError,AttributeError,TypeError,ValueError,RuntimeError):
             row["error"]=row["error"] or "protocol_check"
@@ -141,6 +159,6 @@ def run(opts):
                              inferenceMs=info.get("elapsedMs"),usage=info.get("counts"),error=row["error"],
                              requestDigest=checksum(question) if mode!="check" else None,
                              replyDigest=checksum(row["reply"]) if row["reply"] else None)
-        row.update(local=public["local"],providerEvidence=server.evidence,agentSha256=PIN)
+        row.update(local=public["local"],providerEvidence=server.evidence,agentSha256=pin)
         exported=dict(generatedAt=datetime.now(timezone.utc).isoformat(),providers=[public])
         return dict(receipt=row,export=exported)
