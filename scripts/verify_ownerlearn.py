@@ -1,12 +1,14 @@
 """Audit two completed ownerlearn or evolve test orders. No signing, inference, writes or network.
 
 Run from the original checked-out project with
-    python3 -IB /path/to/verify_ownerlearn.py /path/to/retained-test-home
+    python3 -IB /path/to/verify_ownerlearn.py [--require-author-status] /path/to/retained-test-home
 
 Keep the test directory in place. Native evidence is bound to its absolute path.
 Use the source version that built the tested executable. No raw input or identity is printed.
 The evolve case has a separate immutable review row and browser checkpoint. Its
 meter is checked against the stored call, not remeasured from an engine log.
+Legacy assignments (v1) lack the author's status at review time. Use
+--require-author-status for a new evolve run to require a v2 assignment.
 """
 import json
 import os
@@ -28,10 +30,12 @@ def failure(kind,exc,tb):
     print(json.dumps(dict(verified=False,error=kind.__name__,line=line)),file=sys.stderr)
 
 sys.excepthook=failure
-if not sys.flags.isolated or not sys.dont_write_bytecode or not __debug__ or len(sys.argv)!=2:
-    raise SystemExit('Run python3 -IB verify_ownerlearn.py /absolute/retained-test-home from the project directory')
+REQUIRE_AUTHOR_STATUS=sys.argv[1:2]==['--require-author-status']
+if (not sys.flags.isolated or not sys.dont_write_bytecode or not __debug__
+        or len(sys.argv)!=(3 if REQUIRE_AUTHOR_STATUS else 2)):
+    raise SystemExit('Run python3 -IB verify_ownerlearn.py [--require-author-status] /absolute/retained-test-home from the project directory')
 ROOT=Path.cwd()
-HOME=Path(sys.argv[1])
+HOME=Path(sys.argv[-1])
 assert HOME.is_absolute() and HOME.resolve(strict=True)==HOME and HOME.is_dir()
 assert HOME.stat().st_uid==os.getuid() and not HOME.stat().st_mode&0o077
 assert (ROOT/'scripts/zhan_goal_worker.py').is_file()
@@ -263,6 +267,20 @@ def seconds(stamp):
     return int(t.timestamp())
 
 
+def assignment_format(req,author):
+    # Only the exact historical shape is v1. A malformed v2 must never fall
+    # back to a legacy record. audit_identity also verifies the original roster.
+    team=req['assigned']
+    assert type(team) is dict
+    fields={'role','reviewer','name','status','duty','author','model','engine'}
+    if set(team)==fields:
+        assert not REQUIRE_AUTHOR_STATUS
+        return 'v1'
+    assert set(team)==fields|{'authorStatus'} and 'proposalDigest' in req
+    assert team['authorStatus']==author['status'] and team['authorStatus'] in ('active','candidate')
+    return 'v2'
+
+
 def audit_evolve(scope,book,db,first,second,row,binding):
     import learning_loop
     from stage_e import owner_learning
@@ -279,7 +297,7 @@ def audit_evolve(scope,book,db,first,second,row,binding):
         assert req['proposalDigest']==digest(row)
     assert type(req['limit']) is int and req['limit']==1 and digest(req['preference'])==digest([0,None])
     team=req['assigned']
-    assert set(team)=={'role','reviewer','name','status','duty','author','model','engine'}
+    version=assignment_format(req,a['team']['author'])
     assert team['role']=='xingbu' and team['author']==a['team']['author']['id']
     assert team['reviewer'] not in (team['author'],a['team']['review']['id'])
     partition=audit_identity(scope,book,a['team'],team)
@@ -332,6 +350,7 @@ def audit_evolve(scope,book,db,first,second,row,binding):
                 meterSource='stored-call',decision=answer['decision'],quoteInOriginal=True,
                 requestSha256=call['request'],rawSha256=sha(call['raw']),source=source,evidence=evidence,
                 receiptChecksum=checksum,grantSealPersisted=False,
+                assignmentFormat=version,authorStatusVerified=version=='v2',
                 proposalDigestPresent='proposalDigest' in req,memorySha256=sha(memory),
                 memoryLines=len(memory.splitlines()),adopted=True,defaultCleared=True,
                 assessments=[assessment],checkpointMatched=True,activeAfterWithdrawal=0)
@@ -348,6 +367,8 @@ def main():
         markers={'owner_method_reviews','owner_method_uses'}
         evolve=bool(markers & tables or (HOME/'method-recheck.json').exists() or
                     any(c[1]=='evidence' for c in db.execute('PRAGMA table_info(owner_goal_preference)')))
+        if REQUIRE_AUTHOR_STATUS:
+            assert evolve
         if evolve:
             assert (markers|{'owner_goal_preference','owner_candidates'})<=tables
             data=scope.parents[2]
