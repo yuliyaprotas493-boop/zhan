@@ -145,6 +145,29 @@ class LocalGoal(TestCase):
         with self.assertRaises(ValueError):
             bridge._arithmetic(original.replace(checksum,"0"*64))
 
+    def test_once_only_on_flush_failure_or_disconnected_consumer(self):
+        # Transport unit only, no engine, actual accounting file or signed review.
+        from types import SimpleNamespace
+        for interruption in ("flush","TEXT_MESSAGE_CHUNK","RUN_FINISHED"):
+            with self.subTest(interruption=interruption):
+                marks=[]
+                def note(entry):
+                    marks.append(entry["state"])
+                    if interruption=="flush":
+                        raise OSError("cannot confirm flush")
+                def send(event,**_):
+                    marks.append(event)
+                    if event==interruption:
+                        raise BrokenPipeError
+                server=SimpleNamespace(record=note,halt=Event())
+                handler=SimpleNamespace(server=server,_frame=send)
+                bridge._Handler._emit_once(handler,{},{},"传输测试")
+                self.assertTrue(server.halt.is_set())
+                self.assertEqual(marks[0],"generated")
+                self.assertEqual(marks.count("generated"),1)
+                self.assertNotIn("stopped",marks)
+                self.assertEqual(len(marks),1+("flush","TEXT_MESSAGE_CHUNK","RUN_FINISHED").index(interruption))
+
     def test_real_native_claim_hits_loopback_but_zero_capacity_denies_inference(self):
         import mobile_goal as mobile
         trial=self.create(False)

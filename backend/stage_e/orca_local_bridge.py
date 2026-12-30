@@ -190,7 +190,6 @@ class _Handler(BaseHTTPRequestHandler):
                 self.wfile.write(b": local inference\n\n")
                 heartbeat=now
             return True
-        finalizing=False
         try:
             self.send_response(200)
             self.send_header("Content-Type","text/event-stream")
@@ -202,19 +201,22 @@ class _Handler(BaseHTTPRequestHandler):
             entry.update(counts=result["counts"],elapsedMs=result["elapsedMs"])
             text=_output(role,result,request,engine)
             require(current() and engine==Engine.open(engine.root))
-            # A short write, fsync failure or broken stream cannot license a
-            # second terminal row for this invocation. Reconcile the first.
-            finalizing=True
-            server.record(dict(entry,state="generated",outputDigest=sha256(text.encode()).hexdigest()))
-            self._frame("TEXT_MESSAGE_CHUNK",messageId=str(uuid4()),role="assistant",delta=text)
-            self._frame("RUN_FINISHED",**ids)
         except Exception as exc:
-            if finalizing:
-                server.halt.set()
-                return
             reason=exc.reason.name if isinstance(exc,inference.InferenceStopped) else "UNCONFIRMED"
             server.record(dict(entry,state="stopped",reason=reason))
             self._frame("RUN_ERROR")
+            return
+        self._emit_once(entry,ids,text)
+
+    def _emit_once(self,entry,ids,text):
+        # A short write, fsync failure or broken stream cannot license a
+        # second terminal row for this invocation. Reconcile the first.
+        try:
+            self.server.record(dict(entry,state="generated",outputDigest=sha256(text.encode()).hexdigest()))
+            self._frame("TEXT_MESSAGE_CHUNK",messageId=str(uuid4()),role="assistant",delta=text)
+            self._frame("RUN_FINISHED",**ids)
+        except Exception:
+            self.server.halt.set()
 
 
 class _Server(HTTPServer):
