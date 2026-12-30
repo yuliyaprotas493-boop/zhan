@@ -55,17 +55,22 @@ function ReuseControl({ view, choice, onIntent }: Props & {choice: Choice}) {
     <p role="status"><strong>下次能否参考？</strong>　{reuseLabels[choice.status]}</p>
     <ReviewDetails view={view} choice={choice} />
     {choice.action && <>
-      <p className="card-desc">{choice.files && local
-        ? "另行允许后，复核程序会核验本次共同改动。下次在这个项目修订同一批原件时，施工程序可核对关联文件有没有漏改。不会带入旧原话或扩大改动范围。"
+      <p className="card-desc">
+        {choice.status === "available" && "需要你另行允许，再由独审方核验。"}
+        {choice.status === "waiting" && "通过独审后才能复用。"}
+        {choice.status === "disabled"
+        ? "再次允许后，系统会核对原独审记录。仍有效即可恢复复用，无需重签。"
+        : choice.files && local
+        ? "本项目下次修订同一批原件时，施工程序可核对关联文件有没有漏改。不会带入旧原话或扩大改动范围。"
         : choice.files
-        ? "你允许并通过独审后，工程作者领取同一项目、同一份原件的新任务时，能看到本次一起改过的文件名。提醒中不含原话或代码，不会自动改文件或扩大权限。"
-        : "你允许并通过独立审查后，只有本项目再对同一对象做相同操作时，才可参考这次核准的入口位置。建议里不带原话或代码。新任务仍需授权，不会自动启动。"}</p>
-      {choice.status === "disabled" && <p className="card-desc">如果之前已经通过独立审查，再次允许可立即生效。</p>}
+        ? "工程作者领取同一项目、同一份原件的新任务时，能看到本次一起改过的文件名。提醒中不含原话或代码，不会自动改文件或扩大权限。"
+        : "本项目再次对同一对象做相同操作时，可参考这次核准的入口位置。建议里不带原话或代码。新任务仍需授权，不会自动启动。"}</p>
       {choice.action === "stop" && <p className="card-desc">停止后，后续派工不再参考这次记录。</p>}
       {onIntent && <div className="wish-actions">
         <button type="button" className="btn-ghost" disabled={busy}
           onClick={event => { if (event.detail <= 1) void change(); }}>
-          {busy ? "正在提交…" : choice.action === "allow" ? "允许复用并送独审" : "停止复用"}
+          {busy ? "正在提交…" : choice.action === "stop" ? "停止复用"
+            : choice.status === "disabled" ? "再次允许复用" : "允许复用并送独审"}
         </button>
       </div>}
     </>}

@@ -1,11 +1,16 @@
 """Installed V9 only. Two verified local-text orders in a fresh disposable test account."""
 import argparse
+from contextlib import closing
+from datetime import datetime
 from functools import partial
 import json
 from pathlib import Path
+import sqlite3
 from urllib.parse import urlsplit
 from zipfile import ZipFile
+from zoneinfo import ZoneInfo
 
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from playwright.sync_api import expect
 from test_zhan_reuse_browser import ALLOW, DISABLED, ENABLED, STOP, change
 from test_zhan_text_lifecycle import API
@@ -26,6 +31,7 @@ SECOND = Case(TITLE, "把“blue”改为“green”", ORIGINAL,
               {"a.txt": 1, "c.txt": 1})
 SUMMARY = "这次改动和以往有多少重合？"
 CHECK = "与历史联改记录核对"
+EVIDENCE = "查看复用独审依据"
 
 
 class LearningPage(FixturePage):
@@ -45,6 +51,77 @@ class LearningPage(FixturePage):
 
 def section(p):
     return p.get_by_role("region", name="签收后的经验")
+
+
+def review_receipt(project, view, order):
+    """Read only the fixture's independent signature and already closed member record."""
+    folder = project / "work/private/reuse-requests"
+    signed, = folder.glob("*.sig")
+    assert not list(folder.glob("*.reject"))
+    raw, signature = signed.with_suffix(".json").read_bytes(), signed.read_bytes()
+    request = json.loads(raw)
+    reviewer = view["reviewer"]
+    key = bytes.fromhex(reviewer["public_key"])
+    assert reviewer == request["reviewer"] and reviewer["member"] == "local-text-auditor"
+    assert reviewer["public_key"] != view["engineer"]["public_key"]
+    assert request["goal"] == order["goal"] and request["capsule"] == order["capsule"]
+    assert digest(raw) == signed.stem and request["action"] == "confirm" and len(request["files"]) == 2
+    Ed25519PublicKey.from_public_bytes(key).verify(signature, raw)
+    seat = request["seat"]
+    assert seat["seat"] == "core.review" and seat["holder"] != request["author"]
+    dbpath = project / "organization/members" / digest(request["scope"]["org_id"].encode()) / "registry.sqlite3"
+    assert dbpath.resolve(strict=True) == dbpath
+    with closing(sqlite3.connect(dbpath.as_uri()+"?mode=ro", uri=True)) as db:
+        row, = db.execute("""SELECT r.at, r.decision, r.reviewer_member_id, f.source_ref, f.evidence_json,
+                     f.member_id, f.outcome, a.status, e.status FROM experience_reviews r
+                     JOIN experiences e USING(experience_id)
+                     JOIN responsibility_facts f ON f.fact_id=r.evidence_fact_id
+                     JOIN assignments a ON a.assignment_id=f.assignment_id
+                     WHERE e.experience_id=? AND f.goal_ref=?""", (request["experience"],order["goal"]))
+        assert row[1:4] == ("confirm",seat["holder"],"independent-review://engineering-reuse/"+signed.stem)
+        assert row[5:] == (seat["holder"],"accepted","ended","confirmed")
+        assert [v["sha256"] for v in json.loads(row[4])][:2] == [digest(raw),digest(signature)]
+    return dict(request=signed.stem[:12], receipt=request["receipt"][:12], key=digest(key)[:12],
+                candidate=request["target"]["candidate_sha256"][:12], confirmedMs=int(row[0]*1000),
+                termStartMs=seat["startedMs"], reviewer=seat["name"], signature=digest(signature))
+
+
+def inspect_evidence(w, root, *, receipt=None, stopped=False, prior=False):
+    p = w.page
+    details = section(p).locator("details").filter(has_text=EVIDENCE)
+    details.get_by_text(EVIDENCE, exact=True).click()
+    expect(details).to_contain_text("本机文字复核程序")
+    expect(details).to_contain_text("共同改动的 2 份文件")
+    expect(details).to_contain_text("不会正式撤回成员经验")
+    expect(details).to_contain_text("列入了 1 组历史联改记录" if prior else "没有列入历史联改记录")
+    if prior:
+        expect(details).to_contain_text("无法证明施工者实际看过提示")
+    if receipt:
+        expect(details).to_contain_text("已验签")
+        expect(details).to_contain_text("独审任务已结束")
+        for tag in ("request","receipt","key","candidate","reviewer"):
+            expect(details).to_contain_text(receipt[tag])
+        for key in ("termStartMs","confirmedMs"):
+            dt = datetime.fromtimestamp(receipt[key]/1000, ZoneInfo("Asia/Shanghai"))
+            expect(details).to_contain_text(f"{dt.year}/{dt.month}/{dt.day} {dt:%H:%M:%S}")
+        assert ("本项目已停止借用" in details.inner_text()) == stopped
+        expect(button(section(p), "再次允许复用" if stopped else STOP)).to_be_visible()
+        assert "需要你另行允许" not in section(p).inner_text()
+        if stopped:
+            expect(section(p)).to_contain_text("仍有效即可恢复复用，无需重签")
+    else:
+        expect(details).to_contain_text("尚未单独允许复用或送审")
+        assert "已验签" not in details.inner_text()
+    assert not any(v in details.inner_text() for v in [*ORIGINAL, FIRST.wish, SECOND.wish])
+    tag = "stopped" if stopped else "confirmed" if receipt else "prior" if prior else "candidate"
+    for width in (1280, 320):
+        p.set_viewport_size(dict(width=width, height=1100 if width==320 else 844))
+        details.scroll_into_view_if_needed()
+        assert details.evaluate("d => d.scrollWidth <= d.clientWidth && document.documentElement.scrollWidth <= innerWidth")
+        p.screenshot(path=root / f"review-{tag}-{width}.png", animations="disabled")
+    p.set_viewport_size(dict(width=1280, height=844))
+    details.get_by_text(EVIDENCE, exact=True).click()
+    assert not w.failures and w.expected is w.payload is None
 
 
 def decision(w, order, label, action, status, rev=None):
@@ -183,19 +260,26 @@ def scenario(root, app, home, browser, cli, versions, row):
         revision = accept_fixture(w, home, project, FIRST, row)
         requests = project / "work/private/reuse-requests"
         assert not list(requests.glob("*.json"))
+        inspect_evidence(w, root)
         waiting = decision(w, first, ALLOW, "allow", "waiting", revision)
         expect(section(w.page)).to_contain_text(ENABLED, timeout=240000)
-        signed, = requests.glob("*.sig")
-        assert signed.stat().st_size > 0
+        row["reviewReceipt"] = review_receipt(project, view, first)
+        inspect_evidence(w, root, receipt=row["reviewReceipt"])
         row["reuseReviewed"] = True
         w.reopen()
         receive(w, project, home, cli, view, SECOND, second)
         accept_fixture(w, home, project, SECOND, row)
+        inspect_evidence(w, root, prior=True)
         row["enabled"] = check(w, second, root)
         w.detail(first["goal"])
         expect(section(w.page)).to_contain_text(ENABLED, timeout=60000)
         decision(w, first, STOP, "stop", "disabled", waiting)
         expect(section(w.page)).to_contain_text(DISABLED, timeout=60000)
+        w.detail(first["goal"])
+        expect(section(w.page)).to_contain_text(DISABLED, timeout=60000)
+        assert row["reviewReceipt"] == review_receipt(project, view, first)
+        inspect_evidence(w, root, receipt=row["reviewReceipt"], stopped=True)
+        row["retainedAfterStop"] = True
         w.detail(second["goal"])
         row["stopped"] = check(w, second, root, stopped=True)
         delivery = ["goals", "trial-copy", "archive", "proof", "accept"]

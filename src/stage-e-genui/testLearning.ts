@@ -1,6 +1,6 @@
 /** Data-only UI contract checks. No service, signed record, model, or action. */
 import type { WorkbenchView } from "./workbenchFacts.ts";
-import { describeMethod, reuseChoice, reuseConfirmed, reuseRequest } from "./v9/learning.ts";
+import { describeMethod, reuseChoice, reuseConfirmed, reuseEvidence, reuseRequest } from "./v9/learning.ts";
 
 function check(ok: boolean) {
   if (!ok) throw new Error("复用权限或经验显示与记录不符");
@@ -48,4 +48,31 @@ for (const op of ["replace", "hash", "stats", "concat", "index"]) {
   check(!s.includes(op) && s.includes("按授权顺序") && s.includes("独立核对"));
 }
 check(describeMethod("只改选中的位置。") === "只改选中的位置。");
+const confirmed = {
+  version:1, goalId:"first", capsuleSha256, revision, verdict:"confirmed", signer:"project",
+  custodian:"保管席", reviewer:"复核席", termStartMs:1000, confirmedMs:2000,
+  keyTag:"1".repeat(12), candidateTag:"2".repeat(12), receiptTag:"3".repeat(12), requestTag:"4".repeat(12),
+};
+const withReview = (status:string, fields = {}) => view(status, {learningEvidence:{...confirmed,...fields}});
+check(!reuseEvidence(view("enabled")));
+check(reuseEvidence(withReview("enabled"))?.confirmedMs === 2000);
+check(reuseEvidence(withReview("disabled"))?.confirmedMs === 2000);
+check(reuseChoice(withReview("disabled"))?.action === "allow");
+check(reuseEvidence(withReview("waiting",{verdict:"waiting",confirmedMs:undefined}))?.verdict === "waiting");
+check(reuseEvidence(withReview("disabled",{verdict:"unverified",confirmedMs:undefined}))?.verdict === "unverified");
+check(reuseEvidence(withReview("rejected",{verdict:"rejected",confirmedMs:undefined}))?.verdict === "rejected");
+check(reuseEvidence(withReview("available",{verdict:"unasked",requestTag:undefined,confirmedMs:undefined}))?.verdict === "unasked");
+for (const state of ["waiting","available","rejected"]) check(!reuseEvidence(withReview(state)));
+for (const bad of [{version:2},{goalId:"other"},{capsuleSha256:revision},{revision:capsuleSha256},
+  {termStartMs:2100},{confirmedMs:undefined},{confirmedMs:NaN},{keyTag:revision},{receiptTag:"???"},
+  {requestTag:undefined},{candidateTag:"原话"},{custodian:""},{reviewer:"\n"},{verdict:"waiting"},
+  {files:3},{priorGroups:1},{signer:"text"}]) {
+  const current = withReview("enabled",bad);
+  check(!reuseEvidence(current) && reuseChoice(current)?.action === "stop");
+}
+const local = (patch = {}) => ({...withReview("enabled",{files:2,priorGroups:1,signer:"text",...patch}),
+  development:{commissioned:true, engineerId:"local-text-editor", reviewerId:"local-text-auditor"}}) as WorkbenchView;
+check(reuseEvidence(local())?.priorGroups === 1);
+for (const bad of [{files:1},{files:5},{files:"2"},{priorGroups:9},{priorGroups:-1},{priorGroups:0.2},{signer:"project"}])
+  check(!reuseEvidence(local(bad)));
 console.log("PASS explicit permission, status transitions, task and revision boundaries, five operation labels");
