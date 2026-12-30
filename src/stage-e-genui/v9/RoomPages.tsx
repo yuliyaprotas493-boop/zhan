@@ -281,7 +281,14 @@ export function TracePage({m,close}:BookProps) {
   if (!room) return null;
   if (m.personalSpace && (o.tool?.name==="pair" || o.tool?.name==="browser")) {
     return <div className="room-paper dt-surface">
-      {o.tool.name==="browser" ? <WebViewer visible={visible}/> : <DeviceTransfer visible={visible}/>}
+      {o.tool.name==="browser" ? <WebViewer visible={visible}/> : <DeviceTransfer key={room.id} visible={visible}
+        target={{topic:titleOf(room,o.bots),insert:text=>{
+          if (!visible || o.tool?.room!==room.id || o.saved?.archived || o.busy || o.pending || o.material ||
+              o.draft.text || o.draft.titles?.length || o.draft.origin || o.draft.quote || o.draft.follow ||
+              o.draft.todo || o.draft.memory || o.draft.submission || Array.from(text).length>1200) return false;
+          o.edit({text,connection:null});
+          return true;
+        }}}/>}
       <div className="room-actions"><button type="button" onClick={()=>o.setTool(undefined)}>返回</button></div>
     </div>;
   }

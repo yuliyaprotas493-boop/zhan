@@ -1,13 +1,13 @@
 import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import {DeviceLink,parseInvite,type Connection} from "./deviceLink";
 import {accept,typesHint} from "./roomTransfers";
-import {TransferSave} from "./TransferSave.tsx";
+import {TransferSave,ReceivedText,type DraftTarget} from "./TransferSave.tsx";
 import {OfflineParcel} from "./OfflineParcel.tsx";
 import "./styles/device-transfer.css";
 
 const byteCount=(n:number)=>n.toLocaleString("zh-CN")+" 字节";
 
-export function DeviceTransfer({visible}:{visible:boolean}) {
+export function DeviceTransfer({visible,target}:{visible:boolean;target:DraftTarget}) {
   const [view,set]=useState<Connection>({phase:"ready"});
   const [code,edit]=useState("");
   const [note,tell]=useState("");
@@ -90,7 +90,7 @@ export function DeviceTransfer({visible}:{visible:boolean}) {
   }
   const transfer=view.incoming ?? view.sending;
   const supported=!!(globalThis.RTCPeerConnection && globalThis.crypto?.subtle);
-  if (visible && offline) return <OfflineParcel close={()=>carry(false)}/>;
+  if (visible && offline) return <OfflineParcel close={()=>carry(false)} target={target}/>;
   return <section className="device-transfer" aria-label="设备互传">
     <div className="dt-title">
       <h3>设备互传</h3>
@@ -152,6 +152,7 @@ export function DeviceTransfer({visible}:{visible:boolean}) {
             <button type="button" onClick={()=>client.current?.forget()}>移除副本</button>
           </div>
         </div>}
+        {view.received && <ReceivedText file={view.received} target={target}/>}
         {view.received && <small>准备接收下一份时，请先保存原件，再移除本页副本。</small>}
         {view.sent && <details><summary>上次送达回执</summary>
           <p><bdi>{view.sent.name}</bdi>　{byteCount(view.sent.size)}</p><small>SHA-256　{view.sent.sha256}</small>

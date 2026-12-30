@@ -16,7 +16,8 @@ type Props = {
 type Preview = { item: RoomFile; lines: string[]; hits: number[] };
 const pageSize = 20;
 
-function FilePreview({ item, lines, hits, back, insert, write, transfer }: Preview & Omit<Props, "compare">) {
+type PreviewProps = Preview & Pick<Props,"back"|"insert"|"transfer"> & {write?:Props["write"]};
+export function FilePreview({ item, lines, hits, back, insert, write, transfer }: PreviewProps) {
   const [selected, setSelected] = useState(new Set<number>());
   const [page, setPage] = useState(Math.floor((hits[0] ?? 0) / pageSize));
   const [notice, tell] = useState("");
@@ -35,7 +36,7 @@ function FilePreview({ item, lines, hits, back, insert, write, transfer }: Previ
   function take(toDraft: boolean) {
     const quote = quoteLines(item.name, lines, selected);
     if (!quote) return;
-    const ok = toDraft ? insert(quote) : write(quote);
+    const ok = toDraft ? insert(quote) : write?.(quote);
     if (ok) {
       setSelected(new Set());
       tell(toDraft ? "已放入草稿，尚未发送。" : "已加入文稿。");
@@ -75,9 +76,9 @@ function FilePreview({ item, lines, hits, back, insert, write, transfer }: Previ
     </div>}
     <p role="status">{notice || (selected.size ? `已选 ${selected.size} 行，引文会注明文件名和行号。` : "点选需要引用的行，原件保持不变。")}</p>
     <div className="rf-bar">
-      <button type="button" onClick={back}>返回文件</button>
+      <button type="button" onClick={back}>{write?"返回文件":"收起预览"}</button>
       {transfer && <button type="button" onClick={() => transfer(item.file)}>发送原件</button>}
-      <button type="button" disabled={!selected.size} onClick={() => take(false)}>加入文稿</button>
+      {write && <button type="button" disabled={!selected.size} onClick={() => take(false)}>加入文稿</button>}
       <button type="button" className="rf-primary" disabled={!selected.size} onClick={() => take(true)}>带回草稿</button>
     </div>
   </section>;

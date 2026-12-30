@@ -6,7 +6,7 @@ export const selectionHint = "一次最多选 400 项，其中可浏览的文本
 const restricted = /(?:node_modules|__MACOSX|private[ _-]?key|api[ _-]?key|access[ _-]?key|password|passwd|credential|secret|token|id_rsa|id_ed25519|\.env\b|私钥|密钥|密码|口令|凭据|令牌)/i;
 const controls = /[\\:\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/;
 
-function usable(file: File) {
+export function canPreviewFile(file: File) {
   const path = file.webkitRelativePath || file.name;
   const parts = path.split("/");
   return path.length <= 500 && parts.length <= 16 && parts.at(-1) === file.name &&
@@ -21,7 +21,7 @@ function usable(file: File) {
 // FileList can be very large. Bound it before copying it or opening a single file.
 export function listFiles(picked: ArrayLike<File>) {
   if (picked.length > 400) throw new Error(selectionHint + "请缩小选择范围。");
-  const files = Array.from(picked).filter(usable);
+  const files = Array.from(picked).filter(canPreviewFile);
   if (files.length > 120 || files.reduce((n, f) => n + f.size, 0) > 6 * 1024 * 1024)
     throw new Error(selectionHint + "请缩小选择范围。");
   if (!files.length) throw new Error("没有可浏览的文本。已跳过隐藏项、疑似凭据、格式不符或过大的文件。");
@@ -50,7 +50,7 @@ export function browseFiles(items: RoomFile[], folder: string, query: string) {
 }
 
 export async function previewFile(item: RoomFile) {
-  if (!usable(item.file)) throw new Error("请另选可浏览的文本文件。");
+  if (!canPreviewFile(item.file)) throw new Error("请另选可浏览的文本文件。");
   const { lines } = await readMaterial(item.file);
   if (lines.some(line => /-----BEGIN [\w ]*PRIVATE KEY-----|["']?(?:password|api[_-]?key|access[_-]?token|secret)["']?\s*[:=]\s*\S+/i.test(line)))
     throw new Error("文件可能包含凭据，已跳过。请先移除敏感内容。");

@@ -20,3 +20,7 @@
 .mv9-app .device-transfer .dt-code {display:block; font:600 17px/1.6 monospace; letter-spacing:.04em; margin-bottom:.4em}
 .mv9-app .device-transfer .dt-agree {display:flex; gap:10px; align-items:center; min-height:44px; font-size:14px}
 .mv9-app .device-transfer .dt-agree input {width:18px; height:18px; flex:none}
+
+.mv9-app .dt-excerpt .room-files {height:auto; padding:0}
+.mv9-app .dt-excerpt .rf-scroll {flex:auto; max-height:38dvh}
+.mv9-app .dt-excerpt .rf-line span {white-space:pre-wrap; overflow-wrap:anywhere}

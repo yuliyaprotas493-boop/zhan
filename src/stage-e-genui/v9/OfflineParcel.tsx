@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from "react";
-import {TransferSave,transferSize} from "./TransferSave.tsx";
+import {TransferSave,transferSize,ReceivedText,type DraftTarget} from "./TransferSave.tsx";
 import {accept,typesHint,type FileInfo} from "./roomTransfers.ts";
 import {codeOf,packFile,readAddress,receiveFile,requestParcel,type Address,type Receiving} from "./offlineParcel.ts";
 
@@ -15,7 +15,7 @@ function Choose({label,types,on,busy}:{label:string;types:string;on:(file:File)=
 type Step={phase:"open"} | {phase:"receive";local:Receiving} | {phase:"send";remote:Address} |
   {phase:"packed";file:File;info:FileInfo;until:number} | {phase:"received";file:File;info:FileInfo};
 
-export function OfflineParcel({close}:{close:()=>void}) {
+export function OfflineParcel({close,target}:{close:()=>void;target:DraftTarget}) {
   const [step,set]=useState<Step>({phase:"open"});
   const [file,pick]=useState<File>();
   const [busy,wait]=useState(false);
@@ -106,6 +106,7 @@ export function OfflineParcel({close}:{close:()=>void}) {
       <details><summary>核对文件指纹</summary><small>SHA-256　{step.info.sha256}</small></details>
       <TransferSave file={step.file} until={until} label={step.phase==="packed" ? "保存加密文件" : "下载已核对的原件"}/>
     </>}
+    {step.phase==="received" && <ReceivedText file={step.file} target={target}/>}
     {(busy || note) && <p role="status">{busy?"本机正在核对…":note}</p>}
     {step.phase!=="open" && <div className="dt-row">
       <button type="button" onClick={()=>clear("已清空本页。已保存到设备的文件不受影响。")}>
