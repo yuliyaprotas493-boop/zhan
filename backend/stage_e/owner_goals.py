@@ -16,7 +16,7 @@ from time import monotonic
 from uuid import uuid4
 
 from batch2_protocol import Refusal, digest
-from . import orca_evidence
+from . import orca_evidence, owner_methods as methods
 from .dialogue_math import discrepancies
 from .dialogue_store import check, identifier, now, Conflict
 from .legacy_source import _sensitive, read_snapshot
@@ -51,18 +51,26 @@ def _contract(body, binding, at):
 
 
 def _validate(body):
-    check(isinstance(body,dict) and body.get("op") in ("start","read","stop","accept","check","older"))
+    check(isinstance(body,dict) and body.get("op") in ("start","read","stop","accept","check","older","member","withdraw"))
     op=body["op"]
+    if op=="member":
+        check(set(body)-{"requestId"}=={"op","member"} and ("requestId" not in body or identifier(body["requestId"])))
+        methods.member_filter(body["member"])
+        return
     check(identifier(body.get("requestId")))
     if op=="start":
-        check(set(body)=={"op","requestId","text","kind","revision","maxCalls"} and
+        check(set(body)-{"method"}=={"op","requestId","text","kind","revision","maxCalls"} and
               isinstance(body["kind"],str) and body["kind"] in _KINDS and identifier(body["revision"]) and
               type(body["maxCalls"]) is int and body["maxCalls"]==_LIMIT)
+        if "method" in body:
+            source=body["method"]
+            check(isinstance(source,dict) and set(source)=={"source","seal"} and identifier(source["source"])
+                  and orca_evidence._digest(source["seal"]) and source["source"]!=body["requestId"])
         text=body["text"]
         check(isinstance(text,str) and 1<=len(text)<=1200 and text.strip() and
               all(c.isprintable() or c in "\n\r\t　" for c in text) and not _SECRET.search(text)
               and not _sensitive(text),"请写 1 至 1200 字的普通文字，不含凭据或私有路径。")
-    elif op in ("accept","stop","check"):
+    elif op in ("accept","stop","check","withdraw"):
         check(set(body)=={"op","requestId","seal"} and orca_evidence._digest(body["seal"]))
     else:
         check(set(body)=={"op","requestId"})
@@ -84,8 +92,8 @@ def _get(db, key):
     row=db.execute("SELECT request,at,contract,models,state,receipt,accepted FROM owner_goal_runs WHERE id=?",(key,)).fetchone()
     check(row,_STALE)
     request,at,contract,models,state,receipt,accepted=row
-    return dict(id=key,request=request,at=at,contract=json.loads(contract),models=json.loads(models),
-                state=state,receipt=json.loads(receipt) if receipt else None,accepted=accepted)
+    return methods.attach(db,dict(id=key,request=request,at=at,contract=json.loads(contract),models=json.loads(models),
+                state=state,receipt=json.loads(receipt) if receipt else None,accepted=accepted))
 
 
 def _meter(folder,*,pin=None):
@@ -104,6 +112,7 @@ def _meter(folder,*,pin=None):
           sha256(data).hexdigest()==pin)),_FAILURE)
     started,completed,ended={},set(),set()
     counts=Counter()
+    by_role={role:dict(calls=0,measured=0,prompt=0,completion=0) for role in ("author","review")}
     measured=0
     phase="checking"
     for raw in data.splitlines(keepends=True):
@@ -115,6 +124,7 @@ def _meter(folder,*,pin=None):
         if entry["state"]=="reserved":
             check(key not in started and len(started)<_LIMIT,_FAILURE)
             started[key]=(role,entry["engine"],entry["request"])
+            by_role[role]["calls"]+=1
             phase=("repair" if len(started)>2 else "author") if role=="author" else "review"
         else:
             check(started.get(key)==(role,entry["engine"],entry["request"]) and key not in ended,_FAILURE)
@@ -126,12 +136,14 @@ def _meter(folder,*,pin=None):
                 check(entry["state"]=="generated",_FAILURE)
                 completed.add(key)
             measured+=1
+            by_role[role]["measured"]+=1
             for name in ("prompt","completion"):
                 n=entry["counts"][name]
                 check(type(n) is int and n>0,_FAILURE)
                 counts[name]+=n
+                by_role[role][name]+=n
     return dict(calls=len(started),completed=len(completed),measured=measured,prompt=counts["prompt"],
-                completion=counts["completion"],phase=phase)
+                completion=counts["completion"],phase=phase,roles=by_role)
 
 
 def _proof(folder, record, receipt):
@@ -273,9 +285,17 @@ class Orders:
         finally:
             os.close(fd)
 
-    def authorized(self,book):
+    def authorized(self,book,seat,team,source):
         try:
-            return self.service.check() is book and not self.cancel.is_set()
+            if (self.service.check() is not book or self.cancel.is_set() or
+                    methods.participants(self.service,seat)!=team):
+                return False
+            if source:
+                with book._db() as db:
+                    origin=_get(db,source)
+                    if origin.get("withdrawn") or origin["state"]!="accepted":
+                        return False
+            return not self.cancel.is_set()
         except Exception:
             return False
 
@@ -295,6 +315,10 @@ class Orders:
         info=dict(id=record["id"],at=record["at"],kind=contract["steps"][0]["action"],
                   text=contract["originalInput"],state=record["state"],models=record["models"],
                   accepted=record["accepted"],maxCalls=_LIMIT)
+        if record.get("team"):
+            info["team"]={role:dict(id=r["id"],name=r["name"]) for role,r in record["team"].items()}
+            if record["source"]:
+                info["origin"]=record["source"]
         if record["receipt"]:
             info.update(repairs=record["receipt"]["repairs"],decision=record["receipt"]["decision"])
         if detail or info["state"]=="running":
@@ -333,10 +357,11 @@ class Orders:
             db.execute("UPDATE owner_goal_runs SET state=?,receipt=? WHERE id=? AND state='running'",
                        (state,json.dumps(result) if result else None,key))
 
-    def _work(self,key,book,request,lease):
+    def _work(self,key,book,request,lease,team,source):
         try:
             try:
-                _run(self.folder(key),request,lambda:self.authorized(book))
+                seat=request["contract"]["steps"][0]["seat"]
+                _run(self.folder(key),request,lambda:self.authorized(book,seat,team,source))
             except Exception as exc:
                 LOG.warning("Local work paused: %s",type(exc).__name__)
             with self.guard:
@@ -364,6 +389,30 @@ class Orders:
                 if str(err)!=_BUSY:
                     raise
 
+    def _verified_method(self,book,record,revision,proof=None):
+        check(record["state"]=="accepted",_STALE)
+        folder=self.folder(record["id"])
+        if proof is None:
+            proof=_proof(folder,record,record["receipt"])
+        expected=_expected(record,proof)
+        outcome=_run(folder,dict(op="check",expected=expected,contract=record["contract"]),
+                     lambda:self.service.check() is book and self.session==revision)
+        check(outcome==dict(expected,accepted=True) and outcome["accepted"] is True,_FAILURE)
+        proof["ownerVerified"]=True
+        with book._db() as db:
+            check(_get(db,record["id"])==record,_STALE)
+            return methods.method(record,proof,db,revision)
+
+    def _withdraw(self,book,body):
+        key=body["requestId"]
+        with book._db(write=True) as db:
+            record=_get(db,key)
+            check(record.get("team") and record["state"]=="accepted" and record["withdrawn"] is None,_STALE)
+            check(self._seal(record,"withdraw")==body["seal"],_STALE)
+            check(self.service.check() is book,_STALE)
+            methods.withdraw(db,key,now())
+        return key
+
     def _start(self,book,body):
         key=body["requestId"]
         binding=digest(["v9-owner-order",book.binding,body])
@@ -375,8 +424,21 @@ class Orders:
                     return key
         check(self.available and self.session==body["revision"],_STALE)
         check(not self.busy(),_BUSY)
+        seat=_KINDS[body["kind"]][0]
+        team=methods.participants(self.service,seat)
+        source=None
+        if chosen:=body.get("method"):
+            source=chosen["source"]
+            with book._db() as db:
+                prior=_get(db,source)
+            guide=self._verified_method(book,prior,body["revision"])
+            check(guide and guide.get("seal")==chosen["seal"] and guide["author"]==team["author"]["id"]
+                  and guide["kind"]==body["kind"] and not guide["withdrawn"],_STALE)
         at=now()
         contract=_contract(body,binding,at)
+        contract["authorizationRef"]=methods.binding(binding,team,source)
+        if source:
+            contract["steps"][0]["instruction"]+=" 本人仅本次选用的写法，服从当前要求："+guide["text"]
         models=self._models()
         request=dict(op="start",author=str(self.service.alternate_root),review=str(self.service.root),
                      models=models,contract=contract,threads=4)
@@ -386,6 +448,10 @@ class Orders:
             with book._db(write=True) as db:
                 _setup(db)
                 check(not db.execute("SELECT 1 FROM owner_goal_runs WHERE state='running' LIMIT 1").fetchone(),_BUSY)
+                if source:
+                    check(_get(db,source)==prior,_STALE)
+                check(methods.participants(self.service,seat)==team,_STALE)
+                methods.save(db,key,team,source)
                 folder=self.base/key
                 check(not os.path.lexists(folder),_STALE)
                 folder.mkdir(mode=0o700)
@@ -399,7 +465,7 @@ class Orders:
                     self.session=str(uuid4())
                     self.cancel.clear()
             self.active=key
-            self.thread=threading.Thread(target=self._work, args=(key,book,request,lease),daemon=True,
+            self.thread=threading.Thread(target=self._work, args=(key,book,request,lease,team,source),daemon=True,
                                          name="v9-private-goal")
             self.thread.start()
         except Exception:
@@ -457,6 +523,7 @@ class Orders:
     def handle(self,body):
         key=None
         cursor=None
+        member=None
         if body is not None:
             _validate(body)
         with self.guard:
@@ -466,6 +533,11 @@ class Orders:
                 op=body["op"]
                 if op=="start":
                     key=self._start(book,body)
+                elif op=="member":
+                    member=body["member"]
+                    cursor=body.get("requestId")
+                elif op=="withdraw":
+                    key=self._withdraw(book,body)
                 elif op=="older":
                     cursor=body["requestId"]
                 elif op=="read":
@@ -474,14 +546,17 @@ class Orders:
                     key=self._decide(book,body)
             with book._db() as db:
                 rows=[]
-                if _exists(db):
+                if _exists(db) and (not member or methods.exists(db)):
                     clause=""
                     args=()
+                    if member:
+                        condition,args=methods.member_filter(member)
+                        clause=" WHERE "+condition
                     if cursor:
                         row=db.execute("SELECT rowid FROM owner_goal_runs WHERE id=?",(cursor,)).fetchone()
                         check(row,_STALE)
-                        clause=" WHERE rowid<?"
-                        args=(row[0],)
+                        clause+=(" AND " if clause else " WHERE ")+"rowid<?"
+                        args+=(row[0],)
                     for (ident,) in db.execute("SELECT id FROM owner_goal_runs"+clause+" ORDER BY rowid DESC LIMIT 21",args):
                         rows.append(self._summary(_get(db,ident)))
                 result=dict(version=1,liveDispatch=False,actionAllowed=False,enabled=self.available,
@@ -492,11 +567,11 @@ class Orders:
             # A previous browser response (or a copied export) cannot prove acceptance.
             if key and record["state"]=="accepted":
                 proof=result["item"]["proof"]
-                expected=_expected(record,proof)
-                outcome=_run(self.folder(key),dict(op="check",expected=expected,contract=record["contract"]),
-                             lambda:self.service.check() is book and self.session==result["revision"])
-                check(outcome==dict(expected,accepted=True) and outcome["accepted"] is True,_FAILURE)
-                proof["ownerVerified"]=True
+                method=self._verified_method(book,record,result["revision"],proof)
+                if method:
+                    if not method["withdrawn"]:
+                        method["withdrawSeal"]=self._seal(record,"withdraw")
+                    result["item"]["method"]=method
             check(self.service.check() is book and self.session==result["revision"],_STALE)
             return result
 
