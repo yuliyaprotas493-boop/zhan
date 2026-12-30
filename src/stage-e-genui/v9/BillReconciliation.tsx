@@ -2,15 +2,16 @@ import {useEffect, useRef, useState} from "react";
 import {activityHint, balances, BillError, locateCharge, memberLabels, money, readFocus, sameBillingSource,
   type FocusBill, type LocalActivity} from "./focusBill.ts";
 import {BillSettlement} from "./BillSettlement";
-import {emptyMatch} from "./billSettlement.ts";
+import {emptyMatch,validScope,type Matching} from "./billSettlement.ts";
 import type {Statement} from "./statementEntries.ts";
 import type {Member} from "./membersClient";
 
 type Context={members:Member[];activity?:LocalActivity;scope?:string};
 
-function Bill({bill,members,activity,scope}:Context & {bill:FocusBill}) {
-  const [match,setMatch]=useState(emptyMatch);
-  const [statements,setStatements]=useState<Statement[]>([]);
+type Work={bill:FocusBill;match:Matching;statements:Statement[]};
+type BillProps=Context & Work & {setMatch:(value:Matching)=>void;setStatements:(files:Statement[])=>void};
+
+function Bill({bill,members,activity,scope,match,setMatch,statements,setStatements}:BillProps) {
   const links=match.owners;
   const [index,pick]=useState(0);
   const [limit,extend]=useState(20);
@@ -123,7 +124,7 @@ function Bill({bill,members,activity,scope}:Context & {bill:FocusBill}) {
       </label>
       {linked&&<p className="org-hint">这组已有流水分配。更换成员前请在下方解除关联。</p>}
       {peers.length>0&&<button className="org-link" type="button" disabled={pendingLine} onClick={associate}>
-        同一子账户、开票方和币种的其余 {peers.length} 个未匹配组也归给{names.get(current)}</button>}
+        同一账期、子账户、开票方和币种的其余 {peers.length} 个未匹配组也归给{names.get(current)}</button>}
       {!names.size && <p className="org-hint">当前没有可选成员，保留全部未匹配金额。</p>}
     </section>
     {!pendingLine&&<BillSettlement bill={bill} people={names} match={match} group={index}
@@ -131,29 +132,48 @@ function Bill({bill,members,activity,scope}:Context & {bill:FocusBill}) {
   </>;
 }
 
-export function BillReconciliation({members,activity,scope}:Context) {
+type Page={work?:Work;replacement?:FocusBill;message?:string};
+function start(bill:FocusBill):Page {
+  return {work:{bill,match:emptyMatch(),statements:[]}};
+}
+
+// Decide against the latest committed work, including any edits made during parsing.
+function stage(work:Work|undefined,bill:FocusBill):Page {
+  if(!work)return start(bill);
+  if(work.bill.sha256===bill.sha256)return {work,message:"已选中同一份账单，保留当前归属与流水。"};
+  if(work.match.owners.size||work.statements.length)return {work,replacement:bill};
+  return start(bill);
+}
+
+export function BillReconciliation(props:Context) {
+  return <ReconciliationPage key={JSON.stringify([props.scope,props.members.map(m=>m.id).sort()])} {...props}/>;
+}
+
+function ReconciliationPage(props:Context) {
   const [open,toggle]=useState(false);
-  const [bill,show]=useState<FocusBill>();
-  const [message,tell]=useState("");
+  const [{work,replacement,message},update]=useState<Page>({});
   const field=useRef<HTMLInputElement>(null);
   const pending=useRef<AbortController|null>(null);
-  const sequence=useRef(0);
   useEffect(()=>()=>pending.current?.abort(),[]);
   function clear() {
     pending.current?.abort();pending.current=null;
-    show(undefined);tell("");
+    update({});
+  }
+  function edit(changes:Partial<Pick<Work,"match"|"statements">>) {
+    update(page=>page.work && page.work.bill===work?.bill ?
+      {...page,work:{...page.work,...changes}} : page);
   }
   async function load(file:File) {
-    clear();
-    sequence.current++;
+    pending.current?.abort();
     const job=new AbortController();
     pending.current=job;
-    tell("正在本页核对…");
+    update(({work})=>({work,message:"正在本页核对…"}));
     try {
       const result=await readFocus(file,job.signal);
-      if (!job.signal.aborted) {show(result);tell("");}
+      if (pending.current===job&&!job.signal.aborted) update(({work})=>stage(work,result));
     } catch (e) {
-      if (!job.signal.aborted) tell(e instanceof BillError ? e.message : "无法读取这份账单，请核对原件。");
+      const error=e instanceof BillError ? e.message : "无法读取这份账单，请核对原件。";
+      if (pending.current===job&&!job.signal.aborted) update(({work})=>({work,message:error+(work?" 已保留原账单与核对结果。":"")}));
     } finally {if (pending.current===job) pending.current=null;}
   }
   return <section className="funding-compare focus-bill" aria-label="核对云账单">
@@ -162,17 +182,26 @@ export function BillReconciliation({members,activity,scope}:Context) {
     {open && <>
       <p className="org-hint">选择 FOCUS 1.0 费用明细，或本机工具 zhan_cost_receipt.py 导出的 OpenAI 成本 CSV。请使用 UTF-8。限 12 MiB、10,000 行，请先移除凭据和私密资料。</p>
       <p className="org-hint">云账单核对 BilledCost，不含牌价或摊销估算。手工归属仅供对账，不能证明实际扣款。</p>
-      <p className="org-hint">原件仅在本页处理，不上传。收起、更换或重读来源会清除本页归属，需要保留时请先下载核对单。</p>
+      <p className="org-hint">原件仅在本页处理，不上传。收起、移除、换用另一份账单或重新读取快照会清除本页归属。{validScope(props.scope)&&"需要保留时请先下载核对单。"}</p>
       <input hidden type="file" ref={field} accept=".csv" aria-label="选择云账单文件" onChange={e=>{
         const file=e.currentTarget.files?.[0]; e.currentTarget.value="";
         if (file) void load(file);
       }}/>
       <button type="button" className="btn-touch btn-ghost" onClick={()=>field.current?.click()}>
-        {bill ? "更换账单" : "选择 FOCUS 账单"}
+        {work ? "更换账单" : "选择 FOCUS 账单"}
       </button>
-      {bill && <button type="button" className="org-link" onClick={clear}>移除本次账单</button>}
+      {work && !replacement && <button type="button" className="org-link" onClick={clear}>移除本次账单</button>}
       {message && <p role="status">{message}</p>}
-      {bill && <Bill key={JSON.stringify([sequence.current,scope,members.map(m=>m.id).sort()])} scope={scope} bill={bill} members={members} activity={activity}/>}
+      {replacement&&work&&<section aria-label="确认更换云账单">
+        <p>新账单共 {replacement.count} 行、{replacement.groups.length} 组，摘要 {replacement.sha256.slice(0,12)}。</p>
+        <p>更换将清除当前 {work.match.owners.size} 组归属、{work.statements.length} 份流水和 {work.match.allocations.length} 条分配。{validScope(props.scope)&&work.match.owners.size>0&&"需要保留时，请先下载核对单。"}</p>
+        <button type="button" className="btn-touch btn-ghost" onClick={()=>
+          update(page=>page.replacement===replacement?{work:page.work}:page)}>取消更换</button>
+        <button type="button" className="org-link" onClick={()=>
+          update(page=>page.replacement===replacement?start(replacement):page)}>确认更换账单</button>
+      </section>}
+      {work && <Bill key={work.bill.sha256} {...props} {...work}
+        setMatch={match=>edit({match})} setStatements={statements=>edit({statements})}/>}
     </>}
   </section>;
 }

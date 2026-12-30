@@ -102,6 +102,16 @@ def payments(ui):
         expect(area).to_contain_text("已关联 CNY 18.3 · 金额相符")
         expect(owner).to_be_disabled()
         ui.row["restoredMatch"]=True
+    _choose(ui,panel,"更换账单",_sample(missing=True))
+    expect(panel).to_contain_text("已保留原账单与核对结果")
+    expect(area).to_contain_text("已关联 CNY 18.3 · 金额相符")
+    _choose(ui,panel,"更换账单",_sample(other=True))
+    expect(panel).to_contain_text("1 组归属、1 份流水和 2 条分配")
+    ui.tap("取消更换",panel)
+    expect(selector).to_have_value("2")
+    expect(owner).to_be_disabled()
+    assert saved.read_bytes()==_download(ui,area,"下载核对单")
+    ui.row.update(replacementPreservedAllocations=True)
     report=_download(ui,area,"导出明细 CSV（含姓名与金额）")
     assert b"NEVER-" not in report
     rows=list(csv.reader(report.decode("utf-8-sig").splitlines()))
@@ -162,7 +172,7 @@ def _mixed_payments(ui,panel):
         _choose(ui,area,"选择扣款流水",[_wechat(),_statement()])
         expect(area).to_contain_text("支付宝 · 可核对 2 笔，排除 1 笔")
         owner.select_option(index=1)
-        assert not panel.get_by_role("button").filter(has_text="同一子账户").count()
+        assert not panel.get_by_role("button").filter(has_text="未匹配组也归给").count()
         for position in ("3","5"):
             entries.select_option(position)
             ui.tap("关联到第 3 组",area)
@@ -179,6 +189,13 @@ def _mixed_payments(ui,panel):
         entries.select_option("3")
         part=area.get_by_label("本组分配金额")
         part.fill("0.005")
+        _choose(ui,panel,"更换账单",_sample())
+        expect(panel).to_contain_text("2 组归属、2 份流水和 2 条分配")
+        ui.tap("取消更换",panel)
+        expect(choose).to_have_value("5")
+        expect(switch).to_have_value(wx_digest)
+        expect(entries).to_have_value("3")
+        expect(part).to_have_value("0.005")
         ui.tap("关联到第 6 组",area)
         expect(area).to_contain_text("精确到分")
         part.fill("")
@@ -225,6 +242,27 @@ def _mixed_payments(ui,panel):
     totals.scroll_into_view_if_needed()
     ui.shot("partial")
     ui.row.update(mixedReportDigest=sha256(report).hexdigest(),partialDifference="5.70",mixedEntries=3)
+
+    # Same original date, direction, currency and amount. Both groups still
+    # balance numerically after splitting, but neither is confirmed.
+    other=_wechat()
+    other["buffer"]=other["buffer"].replace(b"09-11",b"09-09").replace(b"5.70",b"20.00")
+    choose.select_option("5")
+    _choose(ui,area,"添加扣款流水",other)
+    expect(area).to_contain_text("微信支付 · 可核对 1 笔")
+    entries.select_option("3")
+    expect(area).to_contain_text("其他渠道已关联同日")
+    area.get_by_label("本组分配金额").fill("5.70")
+    ui.tap("关联到第 6 组",area)
+    expect(area).to_contain_text("疑似跨渠道重复，待核 · 差额 CNY 0")
+    expect(totals).to_contain_text("2 组中 2 组待核")
+    flagged=_download(ui,area,"导出明细 CSV（含姓名与金额）")
+    rows=list(csv.reader(flagged.decode("utf-8-sig").splitlines()))
+    assert rows[3][-1]==rows[6][-1]=="疑似跨渠道重复，待核"
+    assert rows[3][9]==rows[6][9]=="0"
+    totals.scroll_into_view_if_needed()
+    ui.shot("possible-repeat")
+    ui.row.update(suspectedGroups=2)
 
 
 def _openai(app,folder):

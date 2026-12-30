@@ -25,7 +25,8 @@ function Totals({totals,people,preview=false}:{totals:ReturnType<typeof settle>[
     <p className="org-hint">差额为计费减关联净支出。未关联的组按零支出计算，仍需核对。</p>
     {totals.slice(0,display).map(t=><p key={t.id+t.currency}><bdi>{people.get(t.id)}</bdi> · 计费 {money(t.currency,t.recorded)}
       <br/>关联净支出 {money(t.currency,t.net)} · 差额 {money(t.currency,t.recorded-t.net)}
-      <br/>{t.groups} 组中 {t.open} 组待核</p>)}
+      <br/>{t.groups} 组中 {t.open} 组待核
+      {t.suspect>0&&<>，其中 {t.suspect} 组疑似跨渠道重复，已计入关联净支出</>}</p>)}
     {totals.length>display&&<button type="button" className="org-link" onClick={()=>extend(display+10)}>继续查看</button>}
   </section>;
 }
@@ -45,7 +46,7 @@ export function BillSettlement({bill,match,people,group,scope,statements,setStat
   useEffect(()=>{generation.current++;show(undefined);tell("");wait(false);change("");select(0);browse(0);more(20);
     return ()=>{generation.current++};},[group,match,statements,statement]);
   const base=bill.groups[group];
-  const {byGroup,byEntry,totals}=useMemo(()=>settle(bill,statements,match,people),[bill,statements,match,people]);
+  const {byGroup,byEntry,totals,warnings,suspect}=useMemo(()=>settle(bill,statements,match,people),[bill,statements,match,people]);
   const preview=restore?.files===statements&&!ready?restore.match:undefined;
   const pending=useMemo(()=>preview&&settle(bill,statements,preview,people),[bill,statements,preview,people]);
   const owned=owners.get(group);
@@ -87,7 +88,7 @@ export function BillSettlement({bill,match,people,group,scope,statements,setStat
     }}/>
     <button type="button" disabled={busy||statements.length>=fileLimit} className="org-link"
       onClick={()=>next.current?.click()}>{statement?"添加扣款流水":"选择扣款流水"}</button>
-    {mixed&&<p role="alert">跨渠道无法自动去重。银行卡和支付平台可能记录同一笔扣款，请只关联其中一笔。</p>}
+    {mixed&&<p className="org-hint">跨渠道无法自动去重。银行卡和支付平台可能记录同一笔扣款，请只关联其中一笔。</p>}
     {multi&&<label className="statement-person">切换入账原件（共 {statements.length} 份）
       <select className="org-field" value={statement.sha256} disabled={busy} onChange={e=>pick(e.target.value)}>
         {statements.map(s=><option key={s.sha256} value={s.sha256}>{sourceLabel(s)} · {s.entries.length} 笔</option>)}
@@ -104,13 +105,14 @@ export function BillSettlement({bill,match,people,group,scope,statements,setStat
       }}>{multi?"移除这份流水及其分配":"移除流水及其分配"}</button>
       {owned?<section aria-label="当前组流水">
         <p>第 {group+1} 组 · <bdi>{people.get(owned)}</bdi> · {money(base.currency,base.amount)}</p>
-        {linked!==undefined?<p role="status">已关联 {money(base.currency,linked)} · {linked===base.amount?"金额相符":
-          "差额 "+money(base.currency,base.amount-linked)}</p>:<p>这组尚未关联入账流水。</p>}
+        {linked!==undefined?<p role="status">已关联 {money(base.currency,linked)} · {suspect.has(group)?"疑似跨渠道重复，待核 · 差额 "+money(base.currency,base.amount-linked):
+          linked===base.amount?"金额相符":"差额 "+money(base.currency,base.amount-linked)}</p>:<p>这组尚未关联入账流水。</p>}
         {attached.slice(0,shown).map(a=>{
           const source=statements.find(s=>s.sha256===a.source)!;
           const location=(multi?sourceLabel(source)+" ":"")+"第 "+a.position+" "+unit(source);
           return <div className="bill-locate" key={entryKey(a.source,a.position)}>
-            <span>{location} · {money(base.currency,a.value)}</span>
+            <span>{location} · {money(base.currency,a.value)}
+              {warnings.has(entryKey(a.source,a.position))&&" · 跨渠道待核"}</span>
             <button type="button" className="org-link" aria-label={"解除"+location+"的关联"} onClick={()=>{
               setMatch({owners,allocations:match.allocations.filter(x=>x!==a)});
             }}>解除</button>
@@ -132,6 +134,9 @@ export function BillSettlement({bill,match,people,group,scope,statements,setStat
           {page>0&&<button type="button" className="org-link" onClick={()=>{browse(page-100);select(0);change("");}}>上一页流水</button>}
           {page+100<equal.length&&<button type="button" className="org-link" onClick={()=>{browse(page+100);select(0);change("");}}>下一页流水</button>}
           {entry&&<>
+            {warnings.has(entryKey(statement.sha256,entry.position))&&<p role="alert">
+              其他渠道已关联同日、同币种、同方向且原金额相同的流水。若是同一笔，请勿重复关联。确为两笔可继续关联，相关组将标为待核。
+            </p>}
             <p>剩余可分配 {money(entry.currency,remaining)}。留空使用全部余款，拆分只填正数。{entry.currency==="CNY"&&"人民币最多两位小数。"}</p>
             <label>本组分配金额
               <input className="org-field" inputMode="decimal" autoComplete="off" value={part}
@@ -170,7 +175,8 @@ export function BillSettlement({bill,match,people,group,scope,statements,setStat
           {[...preview.owners].slice(0,shown).map(([i,id])=>{
             const {currency,amount}=bill.groups[i],net=pending.byGroup.get(i);
             return <p key={i}>第 {i+1} 组 · <bdi>{people.get(id)}</bdi> · 计费 {money(currency,amount)}
-              <br/>{net===undefined?"未关联":"关联净支出 "+money(currency,net)} · 差额 {money(currency,amount-(net??0n))}</p>;
+              <br/>{net===undefined?"未关联":"关联净支出 "+money(currency,net)} · 差额 {money(currency,amount-(net??0n))}
+              {pending.suspect.has(i)&&" · 疑似跨渠道重复，待核"}</p>;
           })}
           {preview.owners.size>shown&&<button type="button" className="org-link" onClick={()=>more(shown+20)}>继续查看归属</button>}
         </details>

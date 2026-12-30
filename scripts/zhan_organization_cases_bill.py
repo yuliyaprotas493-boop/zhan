@@ -5,7 +5,7 @@ import io
 from playwright.sync_api import expect
 
 
-def _sample(*, mixed=False, missing=False):
+def _sample(*, mixed=False, missing=False, other=False):
     fields=["BilledCost","BillingCurrency","BillingAccountId","ProviderName","InvoiceIssuerName",
             "BillingPeriodStart","BillingPeriodEnd","SubAccountId","ChargePeriodStart","ChargePeriodEnd",
             "ChargeClass","ChargeCategory","ListCost","EffectiveCost","ContractedCost","ChargeDescription","Tags"]
@@ -16,7 +16,7 @@ def _sample(*, mixed=False, missing=False):
     writer.writerow(fields)
     for i,(currency,account,amount,kind) in enumerate([
             ("USD","A","1.25000000001","Usage"),("USD","A","-0.25","Adjustment"),
-            ("USD","B","0.40","Usage"),("CNY","A","18.30","Purchase"),("USD","A","8E-7","Usage"),
+            ("USD","B","0.40","Usage"),("CNY","A","19.30" if other else "18.30","Purchase"),("USD","A","8E-7","Usage"),
             ("USD",None,"0.10","Tax")]):
         first="2026-10-01T00:00:00Z" if i==4 else "2026-09-01 00:00:00"
         last="2026-11-01T00:00:00Z" if i==4 else "2026-10-01 00:00:00"
@@ -106,6 +106,8 @@ def bills(ui):
     ui.shot("local-comparison")
     compare.get_by_role("button").click()
     expect(who).to_have_value(first)
+    # Same subaccount, different period or currency must not become a batch target.
+    expect(selected.get_by_role("button").filter(has_text="未匹配组也归给")).to_have_count(0)
     expect(totals).to_contain_text(labels[1]+" 2 行 · USD 1.00000000001")
     expect(totals).to_contain_text("未匹配 2 行 · USD 0.5")
     actor.select_option(second)
@@ -133,21 +135,42 @@ def bills(ui):
     who.select_option(index=0)
     expect(totals).to_contain_text("未匹配 2 行 · USD 0.5")
     expect(totals).not_to_contain_text(labels[2]+" 1 行")
-    panel.get_by_label("选择要核对的一组").select_option(value="4")
+    groups=panel.get_by_label("选择要核对的一组")
+    groups.select_option(value="4")
     expect(selected).to_contain_text("无子账户")
     choose("更换账单")
-    expect(panel).to_contain_text("已手工归属 0 组")
-    expect(totals).to_contain_text("未匹配 4 行 · USD 1.50000000001")
+    expect(panel).to_contain_text("已选中同一份账单")
+    expect(ui.btn("确认更换账单",panel)).to_have_count(0)
+    expect(groups).to_have_value("4")
+    expect(panel).to_contain_text("已手工归属 1 组")
+    expect(totals).to_contain_text(labels[1]+" 2 行 · USD 1.00000000001")
+    choose("更换账单",other=True)
+    expect(ui.btn("确认更换账单",panel)).to_be_visible()
+    # A later invalid selection must also invalidate the earlier pending confirmation.
     choose("更换账单",mixed=True)
     expect(panel).to_contain_text("账单包含估算")
-    expect(totals).to_have_count(0)
-    choose(missing=True)
+    expect(ui.btn("确认更换账单",panel)).to_have_count(0)
+    expect(totals).to_contain_text("未匹配 2 行 · USD 0.5")
+    choose("更换账单",missing=True)
     expect(panel).to_contain_text("原件第 4 行")
     expect(panel).to_contain_text("本次未计入任何金额")
-    expect(totals).to_have_count(0)
+    expect(panel).to_contain_text("已保留原账单与核对结果")
+    expect(groups).to_have_value("4")
+    expect(totals).to_contain_text(labels[1]+" 2 行 · USD 1.00000000001")
     ui.shot("excluded")
-    choose()
-    expect(totals).to_be_visible()
+    choose("更换账单",other=True)
+    expect(panel).to_contain_text("更换将清除当前 1 组归属")
+    expect(totals).to_contain_text("未匹配 1 行 · CNY 18.3")
+    ui.tap("取消更换",panel)
+    expect(groups).to_have_value("4")
+    expect(panel).to_contain_text("已手工归属 1 组")
+    choose("更换账单",other=True)
+    ui.tap("确认更换账单",panel)
+    expect(groups).to_have_value("0")
+    expect(panel).to_contain_text("已手工归属 0 组")
+    expect(totals).to_contain_text("未匹配 4 行 · USD 1.50000000001")
+    expect(totals).to_contain_text("未匹配 1 行 · CNY 19.3")
+    ui.row.update(sameFileRetained=True,failedImportRetained=True,cancelRetained=True,replaceConfirmed=True)
     ui.tap("核对云账单",panel)
     ui.tap("核对云账单",panel)
     expect(totals).to_have_count(0)

@@ -127,8 +127,9 @@ const sample=[
       "2026-01-04T00:00:00Z","child","2026-01-02T00:00:00Z","2026-01-03T00:00:00Z","","Usage"].join(","))
 ].join("\n");
 const partialBill=await readFocus(new File([sample],"bill.csv"));
-const [base,same,issuer,currency]=partialBill.groups;
-assert(sameBillingSource(base,same)&&!sameBillingSource(base,issuer)&&!sameBillingSource(base,currency),"批量归属跨开票方或币种");
+const [base,later,issuer,currency]=partialBill.groups;
+assert(sameBillingSource(base,{...later,period:base.period})&&!sameBillingSource(base,later)&&
+  !sameBillingSource(later,issuer)&&!sameBillingSource(later,currency),"批量归属跨账期、开票方或币种");
 const partial={owners:new Map([[0,"ref-one"],[1,"ref-one"]]),allocations:[first]};
 const [person]=settle(partialBill,[s],partial,people).totals;
 const report=[...records(summaryCsv(partialBill,[s],partial,people).slice(1))].map(r=>r.cells);
@@ -137,4 +138,30 @@ assert(report[0][4]==="账期 UTC"&&report[1][4]==="2026-01-01 至 2026-01-04"&&
   report[2][8]==="0"&&report[2][9]==="5.7"&&report[2].at(-1)==="未关联"&&difference===y("5.7")&&
   difference===person.recorded-person.net&&person.open===1,"按人差额或账期与界面不符");
 assert(summaryCsv({...partialBill,costs:true},[s],partial,people).includes("查询区间 UTC"),"查询区间误标");
-console.log("PASS 跨空间拒绝、多原件恢复、交易重叠、成功退款、精确拆分、币种、开票方与按人差额");
+
+// Equal split amounts alone never imply duplication. The original signed movement
+// must coincide on date, currency and amount across two different channels.
+const similar=await readStatement(new File([aliText.replace("2024-02-29","2026-03-01").replace("125.30","31.05")],"ali.csv"));
+const overlapSources=[s,similar];
+const other={source:similar.sha256,group:1,position:2,value:y("11.70")};
+const cross={owners,allocations:[first,other]};
+const before=settle(bill,overlapSources,{owners,allocations:[first]},people);
+assert(before.warnings.has(entryKey(other.source,other.position))&&!before.suspect.size&&
+  before.totals[0].open===0,"第二渠道关联前应提示，不应将未选流水计入");
+const after=settle(bill,overlapSources,cross,people);
+assert(after.suspect.size===2&&after.totals.every(t=>t.open===1&&t.suspect===1&&t.net===t.recorded),
+  "拆分后金额相等也需按人提醒重复风险");
+const flagged=summaryCsv(bill,overlapSources,cross,people);
+assert(!flagged.includes("金额相符")&&flagged.split("疑似跨渠道重复，待核").length===3,"CSV 将重复风险报成金额相符");
+const savedCross=await saveMatch(bill,overlapSources,cross,people,scope);
+const fromCross=await recoverMatch(file(savedCross),bill,[similar,s],people,scope);
+assert(summaryCsv(bill,[similar,s],fromCross,people)===flagged,"恢复后疑似重复状态错误");
+const sameGroup=settle(bill,overlapSources,{owners,allocations:[
+  {...first,value:y("9.15")},{...other,group:0,value:y("9.15")}]},people);
+assert(sameGroup.suspect.size===1&&sameGroup.totals[0].open===1,"同组两笔疑似重复未标待核");
+for(const change of [{date:"2026-03-02"},{value:y("31.06")},{value:y("-31.05")}]) {
+  const changed={...similar,entries:[{...similar.entries[0],...change},similar.entries[1]]};
+  const checked=settle(bill,[s,changed],{owners,allocations:[first]},people);
+  assert(!checked.warnings.size,"不同日期、原金额或方向误报疑似重复");
+}
+console.log("PASS 跨空间拒绝、多原件恢复、交易重叠、成功退款、精确拆分、同账期归属、按人差额与跨渠道待核");
