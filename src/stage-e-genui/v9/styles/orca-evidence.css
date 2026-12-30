@@ -11,3 +11,4 @@
 .mv9-app .orca-select .org-field {display:block; margin-top:4px; font-size:16px; box-sizing:border-box;}
 .mv9-app .orca-select button {min-height:44px;}
 .mv9-app .orca-select button:disabled {opacity:.55;}
+.mv9-app .orca-evidence > .org-link + .org-link {margin-inline-start:18px;}

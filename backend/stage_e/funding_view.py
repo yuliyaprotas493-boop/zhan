@@ -48,9 +48,16 @@ def _signed(n):
     return ("+" if n>0 else "")+_fmt(n)
 
 
-def _label(value, fallback):
-    name = _text(value,40)
-    return name if re.fullmatch(r"[一-龥a-zA-Z0-9 ·（）()._-]{1,40}",name) else fallback
+def _ledger_label(value):
+    label = _text(value,40)
+    if (not label or label!=value or not re.fullmatch(r"[一-龥a-zA-Z0-9 ·（）()._-]{1,40}",label)
+            or label.lower() in ("unknown","none","null","未记录","未知","未能归属","已隐藏署名")
+            or _sensitive(label) or re.search(
+                r"[0-9]{7}|(?:^|[ .(（_-])(?:sk-|gh[pousr]_|github_pat_|eyJ|AKIA|ASIA|xox[abprs]-)"
+                r"|signature|session|private|口令|签名|会话标识",
+                label,re.I)):
+        return ""
+    return label
 
 
 def _row(name, value, note="", at=None):
@@ -131,7 +138,7 @@ def _quota(doc, at):
         if not lanes:
             rows.append(_row(label,"未提供可识别的额度"))
         for index,lane in enumerate(lanes):
-            model = _label(lane.get("model"),"") if key in ("minimax","antigravity") else ""
+            model = _ledger_label(lane.get("model")) if key in ("minimax","antigravity") else ""
             tag = model if model and model!="general" else str(index+1) if len(lanes)>1 else ""
             for row in _lane(key,lane,at):
                 row["name"] = " ".join(filter(None,[label,tag,row["name"]]))
@@ -141,7 +148,7 @@ def _quota(doc, at):
     return [dict(title="订阅额度",rows=rows)] if rows else []
 
 
-def _amounts(account):
+def _amounts(account, ledger_tokens=None):
     # Reuse cost_amount.summary verdicts only. No rate lookup, list-price
     # substitution, conversion between currencies or allocation by activity.
     if (account.get("schema")!="amount-account/v1" or account.get("ok") is False or
@@ -155,7 +162,7 @@ def _amounts(account):
         # path filter for arbitrary source-supplied channel or member names.
         label = ("OpenCode Go/订阅模型" if item.get("id") == "opencode-go"
                  and item.get("label") == "OpenCode Go/订阅模型"
-                 else _label(item.get("label"),f"渠道 {i+1}"))
+                 else _ledger_label(item.get("label")) or f"渠道 {i+1}")
         basis = item.get("billingType")
         cur = item.get("currency")
         amount = _number(item.get("amount"))
@@ -230,6 +237,11 @@ def _amounts(account):
         value = f"{n} 行，{units} 词元" if _count(n) and _count(units) else "待核对"
         rows.append(_row("未匹配渠道",value,"请核对渠道配置，无法分摊到成员"))
     rec = _object(account.get("reconciliation"))
+    # cost_amount.summary includes unmatched tokens in the layer. A zero
+    # declared diff is insufficient if either source disagrees with its rows.
+    parts = [_object(item.get("tokens")).get("total") for item in channels]
+    if "unmatched" in account:
+        parts.append(_object(unmatched.get("tokens")).get("total"))
     for field,diff,label in (("amountLayerTotalTokens","diff","计价层与用量账"),
                              ("sessionsLiveTotalTokens","sessionsVsLedgerDiff","会话窗口与用量账")):
         if field not in rec and diff not in rec:
@@ -237,6 +249,12 @@ def _amounts(account):
         left,right = rec.get(field),rec.get("ledgerCountedTotalTokens")
         if not (_count(left) and _count(right) and type(rec.get(diff)) is int and left-right==rec[diff]):
             rows.append(_row(label,"差额待核对","旧表缺项或差值不符"))
+            continue
+        if ledger_tokens is not None and ledger_tokens!=right:
+            rows.append(_row(label,"差额待核对",f"旧表记载用量 {right} 词元，用量账为 {ledger_tokens} 词元"))
+            continue
+        if field=="amountLayerTotalTokens" and (not all(map(_count,parts)) or sum(parts)!=left):
+            rows.append(_row(label,"差额待核对","渠道与未匹配用量有缺项，或分项之和与计价层不符"))
             continue
         note = f"{left} 减 {right} 词元"
         if diff=="sessionsVsLedgerDiff" and left!=right:
@@ -261,20 +279,6 @@ def _people(doc):
         rows.append(_row(label,_usd(amount)))
     rows.append(_row("未能归属",_usd(doc.get("unknownCostUsd"))))
     return rows
-
-
-def _alias(value, fallback):
-    label = _label(value,"")
-    if label.lower() in ("","unknown","none","null","未记录","未知") or _sensitive(label):
-        return fallback
-    return label
-
-
-def _ledger_label(value):
-    label = _alias(value,"")
-    if (not label or re.search(r"[0-9]{7}|^(?:sk-|gh[pousr]_|github_pat_|eyJ|AKIA|ASIA|xox[abprs]-)|signature|session|private|口令|签名|会话标识",label,re.I)):
-        return ""
-    return label
 
 
 def _lines(body):
@@ -344,8 +348,10 @@ def _statement(items, body, doc):
         sources = _object(doc.get("sources"))
         match = re.fullmatch(r"rows=([0-9]{1,12}) bad=([0-9]{1,12})",str(sources.get("costLedger","")))
         if match and int(match[1])<=count:
-            note = f"其中旧明细 {int(match[1])} 行，其他来源 {count-int(match[1])} 行"
-        checks.append(_row("费用快照",f"{count} 行，较所选计价行{_signed(Decimal(count-len(entries)))} 行",note))
+            old = int(match[1])
+            change = "本次计价行数相同" if old==len(entries) else f"本次计价行数变化 {_signed(Decimal(len(entries)-old))}"
+            note = f"其中旧明细 {old} 行，其他来源 {count-old} 行。{change}"
+        checks.append(_row("费用快照",f"共 {count} 行",note))
         for name in names:
             if _ledger_label(name) and ("named",name) not in people:
                 people[("named",name)] = dict(index=len(people),count=0)
@@ -397,7 +403,7 @@ def _breakdown(account, *, estimate):
             return invalid
         units += total
         observations += n
-        name = _alias(item.get("member" if estimate else "who"),f"代号待核对 {i}")
+        name = _ledger_label(item.get("member" if estimate else "who")) or f"代号待核对 {i}"
         if estimate:
             price = _number(item.get("estimatedCostUsd"))
             if price is None:
@@ -405,7 +411,7 @@ def _breakdown(account, *, estimate):
             amount += price
             value, note = "USD "+_fmt(price),f"{n} 天，{total} 词元，按牌价估算，非实付"
         else:
-            model = _alias(item.get("model"),"模型待核对")
+            model = _ledger_label(item.get("model")) or "模型待核对"
             value, note = f"{total} 词元",f"{model}，{n} 条用量记录，不折算费用"
         rows.append(_row(kind+" · "+name,value,note))
     if estimate:
@@ -438,7 +444,8 @@ def _cost(doc, at):
     tokens = _object(doc.get("tokenAccount"))
     details = []
     total = _object(tokens.get("totals")).get("total")
-    if tokens.get("schema")=="token-account/v1" and tokens.get("ok") is not False and _count(total):
+    known = tokens.get("schema")=="token-account/v1" and tokens.get("ok") is not False and _count(total)
+    if known:
         usage.append(_row("已记用量",str(total)+" 词元","累计记录，可能不完整"))
         details.extend(_breakdown(tokens,estimate=False))
         partial = _object(tokens.get("amount"))
@@ -459,12 +466,12 @@ def _cost(doc, at):
             break
         count = _object(entry).get("messages")
         if _count(count):
-            activity_rows.append(_row(_label(name,f"署名待核对 {i+1}"),f"{count} 条"))
+            activity_rows.append(_row(_ledger_label(name) or f"署名待核对 {i+1}",f"{count} 条"))
     if activity_rows:
         groups.append(dict(title="按署名看消息活动量",rows=activity_rows))
     groups.append(dict(title="旧账署名（美元）",rows=_people(doc)))
     account = _object(doc.get("amountAccount"))
-    amounts = _amounts(account)
+    amounts = _amounts(account,total if known else None)
     if amounts:
         groups.append(dict(title="渠道估算",rows=amounts))
     if details:

@@ -40,7 +40,7 @@ function Statement({ledger}:{ledger:Ledger}) {
       </label>
       <Rows rows={summary}/>
     </>}
-    <p className="org-hint">差额按快照减所选明细计算。快照可能还含其他账源，金额相同也不能证明已经付款。</p>
+    <p className="org-hint">差额按快照减所选明细计算。快照可能包含其他账源。旧文件只说明当时的计价，实付请查厂商账单。本机模型的授权和实际费用需另核调用记录。</p>
     {rows.length>0 && <details open={!!person}>
       <summary>原件计价行 · {rows.length} 条</summary>
       <dl>{rows.slice(0,limit).map(r=><div key={r.line}>
@@ -92,7 +92,7 @@ export function FundingView({read,picker,initial=false}:{initial?:boolean;read:(
         <button type="button" className="org-link" disabled={busy} aria-expanded={comparing}
           onClick={()=>{compare(!comparing);if(comparing && (data?.ledger || error)) void load();}}>核对费用明细</button>
         {comparing && <>
-          <p className="org-hint">先选费用快照 cost-live.json，再选本人的 cost-ledger.jsonl。只选明细也能查账本计价。平台实付尚未接入。</p>
+          <p className="org-hint">先选费用快照 cost-live.json，再选本人的 cost-ledger.jsonl。只选明细也能查原文件记载的美元计价。负数为冲正。</p>
           <p className="org-hint">请先移除凭据和私密资料。限 700 KiB、1,024 条记录。浏览器仅向本机提交行号、署名、计价、模型、渠道和时间，不传原文、备注或任务编号。</p>
           <input ref={field} type="file" accept=".jsonl" hidden disabled={busy} aria-label="选择旧账明细文件"
             onChange={e=>{

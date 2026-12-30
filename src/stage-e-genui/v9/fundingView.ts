@@ -44,7 +44,8 @@ const limit=700*1024;
 const channels=new Set(["subscription","metered","free","preset"]);
 function safeLabel(value:unknown) {
   return typeof value==="string" && value.trim()===value && /^[一-龥a-zA-Z0-9 ·（）()._-]{1,40}$/.test(value) &&
-    !/bearer|token|api[\W_]*key|password|passwd|secret|cookie|credential|private|authorization|signature|session|密钥|令牌|密码|凭据|口令|签名|会话标识|[a-z0-9_=-]{32,}|\d{7}|^(?:sk-|gh[pousr]_|github_pat_|eyJ|AKIA|ASIA|xox[abprs]-)|^(unknown|none|null|未记录|未知)$/i.test(value)
+    !/bearer|token|api[\W_]*key|password|passwd|secret|cookie|credential|private|authorization|signature|session|密钥|令牌|密码|凭据|口令|签名|会话标识|[a-z0-9_=-]{32,}|\d{7}|sk-[a-z0-9_-]{9,}| {2}|traceback/i.test(value) &&
+    !/(?:^|[ .(（_-])(?:sk-|gh[pousr]_|github_pat_|eyJ|AKIA|ASIA|xox[abprs]-)|^(unknown|none|null|未记录|未知|未能归属|已隐藏署名)$/i.test(value)
     ? value : "";
 }
 function chargeLine(source:string,line:number) {
@@ -55,7 +56,8 @@ function chargeLine(source:string,line:number) {
     // The original manual USD format is flat. Reject duplicate keys and mixed
     // estimate/charge rows before dropping private fields from the upload.
     const usage=["countInTotals","sourceCostUsd","sourceCostCumulativeUsd","estimatedCostUsd","tokens",
-      "actualPaidUsd","cost_source","isEstimate"].some(k=>Object.hasOwn(r,k));
+      "actualPaidUsd","cost_source","isEstimate","costKnown","spanId","promptTokens","completionTokens"]
+      .some(k=>Object.hasOwn(r,k)) || r.schema==="cost-ledger/v1" || r.kind==="ccusage-daily-estimate";
     if (!Object.hasOwn(r,"costUsd")) return usage ? {kind:"excluded",line} : invalid;
     if (usage || ("currency" in r && r.currency!=="USD") || typeof r.costUsd!=="number" ||
       !Number.isFinite(r.costUsd) || Math.abs(r.costUsd)>Number.MAX_SAFE_INTEGER) return invalid;

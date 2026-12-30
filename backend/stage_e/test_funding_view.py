@@ -253,6 +253,7 @@ class Funding(TestCase):
         self.assertIn("1 条用量或估算未计入",view["checks"][0]["note"])
         self.assertIn("原件行号 9",view["checks"][1]["note"])
         self.assertIn("其他来源 1 行",view["checks"][2]["note"])
+        self.assertIn("本次计价行数变化 +1",view["checks"][2]["note"])
         self.assertNotIn("ledger",self.view())
         self.assertEqual(doc.read_bytes(),original)
 
@@ -309,3 +310,32 @@ class Funding(TestCase):
             self.assertNotIn("CNY 3",str(invalid))
             self.assertIn("USD +0.125",str(invalid))
         self.assertIn("差额待核对",str(funding_view._amounts(dict(account,reconciliation=dict(rec,diff=1)))))
+
+    def test_token_checks_recompute_the_amount_layer_and_cross_check_original_usage(self):
+        channel=dict(label="订阅",billingType="subscription",currency="CNY",amount=1,tokens=dict(total=40))
+        rec=dict(ledgerCountedTotalTokens=50,amountLayerTotalTokens=50,diff=0,
+                 sessionsLiveTotalTokens=5,sessionsVsLedgerDiff=-45)
+        amount=dict(schema="amount-account/v1",channels=[channel],reconciliation=rec,
+                    unmatched=dict(rows=1,tokens=dict(total=10)))
+        tokens=dict(schema="token-account/v1",totals=dict(total=50))
+        def values(a=amount,t=tokens):
+            self.put("cost",amountAccount=a,tokenAccount=t)
+            return [r["value"] for r in self.view()["cost"]["groups"][-1]["rows"][-2:]]
+        self.assertEqual(values(),["0 词元","-45 词元"])
+        for units in [True,None,39]:
+            bad=dict(amount,channels=[dict(channel,tokens=dict(total=units))])
+            self.assertEqual(values(a=bad),["差额待核对","-45 词元"])
+        self.assertEqual(values(t=dict(tokens,totals=dict(total=51))),["差额待核对"]*2)
+
+    def test_legacy_labels_cannot_leak_private_names_from_adjacent_reports(self):
+        self.put("cost",byPersonCostUsd={"签名测试":2},ledgerRows=1,
+                 activity=dict(byPerson={"成员 AKIAEXAMPLE":dict(messages=1)}),
+                 amountAccount=dict(schema="amount-account/v1",channels=[
+                     dict(label="private-example",currency="USD",billingType="metered",amount=.25)]),
+                 tokenAccount=dict(schema="token-account/v1",totals=dict(total=2),countedRows=1,
+                     byWhoModel=[dict(who="12345678",model="会话标识",rows=1,total=2)]))
+        data=str(self.view()["cost"]["groups"])
+        for text in ("签名测试","AKIAEXAMPLE","private-example","12345678","会话标识"):
+            self.assertNotIn(text,data)
+        self.assertIn("USD 0.25",data)
+        self.assertIn("USD 2",data)
