@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { MembersClient } from "./membersClient";
 import { ChannelLines } from "./ChannelLines.tsx";
 import {
-  channelSnapshot, choiceNames, counts, groups, kindNames, stateNames, summary, taskTree,
+  channelSnapshot, choiceNames, counts, groups, kindNames, stateNames, summary, taskTree, taskRelations,
   type Branch, type Choice, type Issue, type Row, type Snapshot,
 } from "./channelDesk";
 import "./styles/taskNavigator.css";
@@ -104,6 +104,8 @@ function Detail({row,view,close,inspect,choose,busy,error}:{row:Row;view:Snapsho
     !taskTree(view.tasks).some(branch=>branch.row.id===row.id && branch.missing) &&
     view.tasks.find(t=>t.id===row.parent);
   const pending = view.attention.filter(t=>t.task===row.id);
+  const related = task || view.tasks?.find(t=>t===row);
+  const relations = related && taskRelations(view.tasks!,related.id);
   const dismiss = ()=>{if (!busy) close();};
   return <dialog className="cd-detail" aria-label={label+"详情"} ref={dialog}
     onCancel={e=>{e.preventDefault();dismiss();}}
@@ -141,6 +143,16 @@ function Detail({row,view,close,inspect,choose,busy,error}:{row:Row;view:Snapsho
         {row.parent && <p>上级任务　{parent ? parent.title : "关系待核对"}</p>}
       </>}
       {task && task.title!==row.title && <p>关联任务　{task.title}</p>}
+      {"actions" in row && row.task && !task && <p>关联任务未包含在当前记录中，请回原平台核对。</p>}
+      {relations && <details>
+        <summary>查看关联任务与分支</summary>
+        <p>以下是旧记录中的任务关系，实际影响请回原平台核对。</p>
+        {relations.ancestors.map(b=><p key={b.row.id}>上级　<bdi>{b.row.title}</bdi> · {stateNames[b.row.state]}{b.missing && " · 上级关系待核对"}</p>)}
+        <p>当前任务　<bdi>{relations.selected.row.title}</bdi> · {stateNames[relations.selected.row.state]}
+          {relations.selected.missing && " · 上级关系待核对"}</p>
+        {relations.children.length ? <><p>下级共 {relations.children.length} 项{relations.children.length>30 && "，这里只列前 30 项"}。</p>
+          {relations.children.slice(0,30).map(b=><p key={b.row.id}>下级　<bdi>{b.row.title}</bdi> · {stateNames[b.row.state]}</p>)}</> : <p>记录中没有下级任务。</p>}
+      </details>}
       {"detail" in row && row.detail && <p>{row.detail}</p>}
       {"choice" in row && <>
         <p>我的选择　{choiceNames[row.choice]}</p>

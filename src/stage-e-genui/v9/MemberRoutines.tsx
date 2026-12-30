@@ -63,7 +63,7 @@ function Sources({m,link}:{m:MuseV9Model;link:LeadLink}) {
   </div>;
 }
 
-export function MemberRoutines({id,client,m}:{id:string;client:MembersClient;m?:MuseV9Model}) {
+export function MemberRoutines({id,client,m,onChanged}:{id:string;client:MembersClient;m?:MuseV9Model;onChanged?:()=>void}) {
   const [open,expand] = useState(false);
   const [kind,choose] = useState<Kind>("todos");
   const [view,show] = useState<Routines>();
@@ -83,6 +83,7 @@ export function MemberRoutines({id,client,m}:{id:string;client:MembersClient;m?:
       show(next);checked(true);
       if (change) {
         edit(false);
+        onChanged?.();
         tell(({save:"例程已保存。",enable:"定时运行已启用。",pause:"已暂停自动运行。",run:"已运行，结果见下方。"})[change.action]);
       } else if (editing && next.items[kind].stamp!==item?.stamp) tell("已读取新计划，请核对后再保存草稿。");
     } catch (e) {
@@ -197,7 +198,7 @@ export function RoutineIndex({m,initial=false}:{m:MuseV9Model;initial?:boolean})
       <label>按成员查看例程 <select value={selected} onChange={e=>select(e.target.value)}>
         <option value="">请选择成员</option>{m.org.bots.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}
       </select></label>
-      {selected && <MemberRoutines key={selected} id={selected} client={client} m={m}/>}
+      {selected && <MemberRoutines key={selected} id={selected} client={client} m={m} onChanged={()=>void load()}/>}
     </>}
   </details>;
 }

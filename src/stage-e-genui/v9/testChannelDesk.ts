@@ -1,4 +1,4 @@
-import { counts, groups, summary, taskTree, validLines, type Entry } from "./channelDesk.ts";
+import { counts, groups, summary, taskTree, taskRelations, validLines, type Entry } from "./channelDesk.ts";
 
 function check(pass:boolean, label:string) {
   if (!pass) throw new Error(label);
@@ -14,6 +14,10 @@ const tree = taskTree(source);
 check(tree.map(t=>t.row.id).join() === "根,子,孙,其余,缺,环甲,环乙,保留,自","按父项派生稳定顺序，孤立项与环没有吞掉子项");
 check(tree.map(t=>t.depth).join() === "0,1,2,0,0,0,0,1,0","断开不可信边");
 check(tree.filter(t=>t.missing).map(t=>t.row.id).join()==="缺,环甲,环乙,自","上级关系待核对");
+const relation=taskRelations(source,"子")!;
+check(relation.ancestors.map(b=>b.row.id).join()==="根" && relation.children.map(b=>b.row.id).join()==="孙","只按可信父子关系展示");
+check(taskRelations(source,"环乙")!.ancestors.length===0 && taskRelations(source,"环乙")!.selected.missing,"循环关系不推断上级");
+check(taskRelations(source,"不存在")===null,"未知任务不按名称猜测");
 check(summary(source[0],true).includes("待核对"),"关系不明时如实标明");
 const deep = Array.from({length:10000},(_,i)=>task(String(i),i?String(i-1):null)).reverse();
 check(taskTree(deep).at(-1)?.depth===9999,"深链无需递归");

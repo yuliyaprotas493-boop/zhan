@@ -110,6 +110,21 @@ export function taskTree(tasks:Entry[]) {
   return tree;
 }
 
+/** Return only edges retained by taskTree. Detached cycles and missing parents
+ * are explicitly marked, never reconstructed from names. */
+export function taskRelations(tasks:Entry[], id:string) {
+  const tree=taskTree(tasks), index=tree.findIndex(branch=>branch.row.id===id);
+  if (index<0) return null;
+  const selected=tree[index], ancestors:Branch[]=[];
+  let depth=selected.depth;
+  for (let i=index-1;i>=0 && depth>0;i--) {
+    if (tree[i].depth===depth-1) {ancestors.unshift(tree[i]);depth--;}
+  }
+  const children:Branch[]=[];
+  for (let i=index+1;i<tree.length && tree[i].depth>selected.depth;i++) children.push(tree[i]);
+  return {selected,ancestors,children};
+}
+
 export function summary(row:Row, missing=false) {
   if ("choice" in row) return row.choice==="answer"?"答复已保存在本机。":"本机已记下「"+choiceNames[row.choice]+"」。";
   if ("kind" in row) return row.kind==="reply" ? "这是一条回复，无需决定。" :
