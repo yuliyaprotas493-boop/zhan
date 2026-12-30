@@ -6,7 +6,7 @@ import { ProjectCrews } from "./ProjectCrews";
 import type { MuseV9Model } from "./shellModel";
 import { searchText } from "./plainText";
 import { activeReplies, replyProgress } from "./roomRecipients";
-import { phaseText } from "./deliveryJournal";
+import { deliveryLabel } from "./deliveryJournal";
 
 type Props = {m:MuseV9Model};
 
@@ -36,8 +36,8 @@ export function Contact({m, person, room, fresh=false}:Props & {person?:Member; 
   const topic = room ?? (id && !fresh ? o.directTopic(id) : undefined);
   const draft = topic && o.books[topic.id]?.draft;
   const unconfirmed = topic && o.unsettled.find(p=>p.room===topic.id);
-  const stage=unconfirmed && o.delivery.entries.find(t=>t.post.requestId===unconfirmed.requestId)?.phase;
-  const preview = fresh ? person?.purpose : unconfirmed ? (stage ? phaseText[stage] : "送达待核")+"　" + unconfirmed.text
+  const stage=unconfirmed && o.delivery.entries.find(t=>t.post.requestId===unconfirmed.requestId);
+  const preview = fresh ? person?.purpose : unconfirmed ? (stage ? deliveryLabel(stage) : "送达待核")+"　" + unconfirmed.text
     : working && room ? replyProgress(room.jobs,o.bots)
     : draft?.text ? "草稿　" + draft.text
     : draft?.page ? "创作文稿　"+draft.page.length+" 字"

@@ -1,6 +1,6 @@
 import {useEffect,useLayoutEffect,useMemo,useRef,useState} from "react";
 import {ConversationError,type Post,type conversationClient} from "./conversationClient";
-import {Changed,Waiting,mayDispatch,isPending,phaseNote,pruneExpired,records,readJournal,forgetCopy,releaseTicket,transition,writeTicket,
+import {Changed,Waiting,adjustTicket,paused,waiting,mayDispatch,isPending,type QueueAction,phaseNote,pruneExpired,records,readJournal,forgetCopy,releaseTicket,transition,writeTicket,
   type DeliveryScope,type Ticket,type Returned} from "./deliveryJournal";
 
 type API=ReturnType<typeof conversationClient>;
@@ -112,7 +112,7 @@ export function useDeliveryBook(personal:boolean,scope:DeliveryScope|undefined,a
   }
 
   async function dispatch(grant:DeliveryScope,t:Ticket,initial=false) {
-    if (!api || t.phase!=="queued") throw conflict();
+    if (!api || !waiting(t)) throw conflict();
     current(grant);
     if (!navigator.onLine) throw new ConversationError(phaseNote.queued,false,true);
     if (initial && !mayDispatch(await records(grant),t)) throw new Waiting();
@@ -189,7 +189,7 @@ export function useDeliveryBook(personal:boolean,scope:DeliveryScope|undefined,a
         for (let t of rows) {
           if (!live()) return;
           if (!navigator.onLine || t.phase==="delivered" || t.phase==="dead") continue;
-          if (t.phase==="queued" && blocked) continue;
+          if (paused(t) || t.phase==="queued" && blocked) continue;
           if (t.due>Date.now()) {
             if (t.phase==="queued" || t.phase==="sending") blocked=true;
             delay=Math.min(delay,Math.max(250,t.due-Date.now()));
@@ -224,7 +224,7 @@ export function useDeliveryBook(personal:boolean,scope:DeliveryScope|undefined,a
           else if (!(e instanceof Changed || e instanceof Waiting || e instanceof ConversationError)) report("发件箱暂时无法读取，请重新核对。");
         }
         const rows=live() ? await records(scope).catch(()=>[]) : [];
-        if (rows.some(t=>t.phase==="queued")) delay=2000;
+        if (rows.some(waiting)) delay=2000;
       } finally {
         if (active.current===generation) active.current=undefined;
         schedule(again ? 250 : delay);
@@ -290,6 +290,17 @@ export function useDeliveryBook(personal:boolean,scope:DeliveryScope|undefined,a
     if (registered) await advance(scope,t,"delivered");
     else {await releaseTicket(scope,t);current(scope);changed(scope);}
   }
+  async function adjust(t:Ticket,action:QueueAction) {
+    if (!scope || !owns() || t.phase!=="queued") return;
+    try {
+      await adjustTicket(scope,t,action);
+      if (owns()) {changed(scope);poll.current();}
+    } catch(e) {
+      if (!owns()) return;
+      poll.current();
+      ref.current.issue(e instanceof Changed ? conflict() : inaccessible());
+    }
+  }
   async function retry(t:Ticket) {
     if (!scope || t.phase!=="dead") return;
     try {await advance(scope,t,"queued");if (owns()) poll.current();}
@@ -303,6 +314,6 @@ export function useDeliveryBook(personal:boolean,scope:DeliveryScope|undefined,a
       changed(scope);
     } catch { if (owns()) report("移除未完成，请刷新后核对。"); }
   }
-  return {entries:scope ? entries : [],returns:scope ? returns : [],remove,problem,send,finish,retry,check:()=>{if (owns()) poll.current();},
+  return {entries:scope ? entries : [],returns:scope ? returns : [],remove,problem,send,finish,retry,adjust,check:()=>{if (owns()) poll.current();},
     lastScan,lastReceiptCheck,checking,notices,inspect};
 }

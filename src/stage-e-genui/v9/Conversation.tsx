@@ -6,7 +6,7 @@ import { stateLabel, takeToDesk, type BookProps } from "./RoomPages";
 import { safeCopyText } from "./storage";
 import { useMessageSearch } from "./useMessageSearch";
 import { WorkReference } from "./WorkDiscussion";
-import { phaseNote } from "./deliveryJournal";
+import { deliveryNote, paused } from "./deliveryJournal";
 import { HandOffTo, HandoffOrder } from "./RoomHandoffs.tsx";
 import {MarkButtons, MarkBadge} from "./RoomMarks";
 import {useVisibleReplies} from "./useVisibleReplies";
@@ -299,7 +299,9 @@ export function Conversation({m, close}:BookProps) {
       {o.draftWarning && <div className="room-wait" role="alert">{o.draftWarning}
         {o.encrypted && <button type="button" onClick={o.checkDraft}>知道了</button>}</div>}
       {!o.busy && (o.error || notice || o.pending) && <div role="status" className="room-wait">
-        {o.ticket ? phaseNote[o.ticket.phase] : o.error || notice || "原消息送达情况待核对。"}
+        {o.ticket ? deliveryNote(o.ticket) : o.error || notice || "原消息送达情况待核对。"}
+        {o.ticket?.phase==="queued" && <button type="button" onClick={()=>void o.delivery.adjust(o.ticket!,paused(o.ticket!)?"resume":"pause")}>
+          {paused(o.ticket)?"恢复投递":"暂停投递"}</button>}
         {o.ticket?.phase==="dead" && <button type="button" onClick={()=>void o.delivery.retry(o.ticket!)}>重新排队</button>}
         {o.pending ? <button type="button" onClick={() => void o.reconcile()}>
           {o.ticket?.phase==="queued" || o.ticket?.phase==="dead" ? "取回草稿" : "核对原消息"}</button> :

@@ -938,6 +938,34 @@ def delegate(ui):
         expect(area).to_contain_text("核对到 1 次转交")
         area.get_by_text("负责人汇总",exact=False).first.scroll_into_view_if_needed()
         ui.shot("proof")
+    def member_proof(*,approve=False):
+        ui.tap("对话")
+        ui.leave()
+        ui.tap("BOT")
+        ui.p.get_by_role("button",name=re.compile("^Muse.*的档案$")).first.click()
+        profile=ui.p.get_by_role("region",name="成员档案")
+        feed=profile.locator(".room-handoffs")
+        feed.locator("summary").filter(has_text="成员转交记录").first.click()
+        for phrase in [title,"转给该成员","户部","已核对原文并收到回复"]:
+            expect(feed).to_contain_text(phrase,timeout=25000)
+        jump=ui.btn("看转交 · 第 1 轮",feed)
+        jump.scroll_into_view_if_needed()
+        ui.shot("member-handoff")
+        profile.locator("summary").filter(has_text="负责的群与中断回复").first.click()
+        ui.tap("查看本群待批压缩",profile)
+        action=ui.btn("批准压缩",profile)
+        expect(action).to_be_enabled(timeout=20000)
+        action.scroll_into_view_if_needed()
+        ui.shot("owner-decision")
+        if approve:
+            action.click()
+            expect(profile).to_contain_text("「"+title+"」已批准压缩",timeout=30000)
+            expect(action).to_have_count(0)
+            ui.shot("owner-approved")
+            jump.click()
+            expect(ui.log).to_contain_text(question,timeout=23000)
+            assert ui.row["posts"].count("dialogue")==0
+        return profile
     def balance(room):
         turn,=ui.api("dialogue/"+room["id"])["turns"]
         reports=[r.get("totals",{}) for r in turn["replies"]]
@@ -981,6 +1009,18 @@ def delegate(ui):
         order.locator("summary").click()
         ui.tap("发送")
         expect(ui.log).to_contain_text(question,timeout=40000)
+        ui.leave()
+        ui.tap("菜单与对话")
+        ui.p.get_by_label("搜索工作台").fill("任务")
+        ui.p.locator(".drawer-results").get_by_text("任务",exact=True).first.click()
+        queue=ui.p.get_by_role("region",name="成员回复进度")
+        expect(queue).to_contain_text(title,timeout=20000)
+        expect(queue).to_contain_text("户部")
+        expect(queue).to_contain_text("Muse")
+        expect(queue).not_to_contain_text("工部")
+        queue.scroll_into_view_if_needed()
+        ui.shot("reply-queue")
+        queue.locator(".org-forward").first.click()
         expect(ui.log.locator(".room-answer")).to_have_count(2,timeout=1800000)
         ui.shot("answers")
         turn,=ui.api("dialogue/"+room["id"])["turns"]
@@ -1005,11 +1045,7 @@ def delegate(ui):
         area.get_by_label("压缩阈值百分比").fill("1")
         ui.tap("保存设置",area)
         expect(ui.btn("批准压缩",area)).to_be_enabled(timeout=19000)
-        ui.tap("对话")
-        ui.leave()
-        ui.tap("BOT")
-        ui.p.get_by_role("button",name=re.compile("^Muse.*的档案$")).first.click()
-        profile=ui.p.get_by_role("region",name="成员档案")
+        profile=member_proof()
         routine=profile.get_by_role("region",name="成员例程")
         ui.tap("定时例程",routine)
         routine.get_by_label("例程内容").select_option("lead")
@@ -1033,5 +1069,6 @@ def delegate(ui):
         if head.get_attribute("aria-expanded")!="true":head.click()
         expect(ui.btn("批准压缩",area)).to_be_enabled(timeout=20000)
         ui.shot("decision-preserved")
+        member_proof(approve=True)
     counts=ui.record_usage("settled")
     assert counts["used"]==counts["answered"]==2 and not counts["reserved"] and not counts["unknown"]

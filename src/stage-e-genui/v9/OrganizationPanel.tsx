@@ -8,7 +8,7 @@ import type { MuseV9Model } from "./shellModel";
 import type { Department, Member } from "./membersClient";
 import { hasWriting, onlyDocument, pendingSwarm } from "./useOrganization";
 import { RoomContext } from "./RoomContext.tsx";
-import { isPending, phaseText, phaseNote, type Ticket } from "./deliveryJournal";
+import { isPending, deliveryLabel, deliveryNote, paused, waiting as inQueue, type Ticket } from "./deliveryJournal";
 import { RoomBoard, BoardTabs } from "./RoomBoard";
 import { suggested, teamOrder } from "./roomRecipients";
 import { RoomTodos } from "./RoomTodos";
@@ -208,7 +208,10 @@ function DeliveryLog({m}:Props) {
   const copies=o.delivery.returns.filter(r=>r.kept).slice().reverse();
   const [deleting,ask]=useState("");
   const [note,tell]=useState("");
-  const rows=o.delivery.entries.slice().sort((a,b)=>Number(isPending(b))-Number(isPending(a)) || b.changed-a.changed);
+  // Keep the journal's logical FIFO order within each active group.
+  const group=(t:Ticket)=>t.phase==="sending"?0:inQueue(t)?1:paused(t)?2:isPending(t)?3:4;
+  const rows=o.delivery.entries.slice().sort((a,b)=>group(a)-group(b) || (group(a)>=3?b.changed-a.changed:0));
+  const ready=rows.filter(inQueue);
   const waiting=rows.filter(isPending).length;
   const uncertain=rows.filter(t=>t.phase==="failed").length;
   const sending=rows.some(t=>t.phase==="sending");
@@ -229,12 +232,16 @@ function DeliveryLog({m}:Props) {
     {!rows.length && !copies.length && !o.delivery.problem && <p className="org-hint">暂时没有投递记录。</p>}
     {rows.map(t=><div key={t.post.requestId} className="rc-record">
       <button type="button" className="org-forward" onClick={()=>visit(t)}>
-        <span><bdi>{o.itemLabel(t.post)}</bdi></span><small>{phaseText[t.phase]} · {new Date(t.changed).toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"})}</small><Icon name="chevron"/>
+        <span><bdi>{o.itemLabel(t.post)}</bdi></span><small>{deliveryLabel(t)}{inQueue(t) && ready.length>1 && " · 第 "+(ready.indexOf(t)+1)+" 条"} · {new Date(t.changed).toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"})}</small><Icon name="chevron"/>
       </button>
       {isPending(t) && <>
-        <p>{phaseNote[t.phase]}</p>
+        <p>{deliveryNote(t)}</p>
         {o.delivery.notices[t.stamp] && <p role="status">{o.delivery.notices[t.stamp]}</p>}
         <div className="rc-actions">
+          {t.phase==="queued" && <button type="button" disabled={o.busy || !!o.delivery.checking}
+            onClick={()=>void o.delivery.adjust(t,paused(t)?"resume":"pause")}>{paused(t)?"恢复投递":"暂停投递"}</button>}
+          {inQueue(t) && t!==ready[0] && <button type="button" disabled={o.busy || !!o.delivery.checking}
+            onClick={()=>void o.delivery.adjust(t,"first")}>移到队首</button>}
           {t.phase==="failed" && <button type="button" disabled={o.busy || sending || !!o.delivery.checking}
             onClick={()=>void o.delivery.inspect(t)}>{o.delivery.checking===t.stamp ? "查询中…" : "只查回执"}</button>}
           {t.phase==="dead" && <button type="button" disabled={o.busy || !!o.delivery.checking} onClick={()=>void o.delivery.retry(t)}>重新排队</button>}

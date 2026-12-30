@@ -1,4 +1,4 @@
-import {byPosition,mayDispatch,transition,Changed,type Ticket} from "./deliveryJournal.ts";
+import {adjusted,byPosition,mayDispatch,paused,transition,Changed,type Ticket} from "./deliveryJournal.ts";
 
 function ticket(n:number,phase:Ticket["phase"]="queued"):Ticket {
   return {stamp:"v"+n,position:n,phase,created:900-n,changed:1000,attempt:0,due:0,
@@ -24,3 +24,30 @@ for (const prev of ["failed","sending","delivered"] as const) {
   try {transition(ticket(4,prev),"queued");} catch(e) { rejected=e instanceof Changed; }
   check(rejected);
 }
+
+function conflict(run:()=>unknown) {
+  let rejected=false;
+  try {run();} catch(e) {rejected=e instanceof Changed;}
+  check(rejected);
+}
+const held={...adjusted(rows,a,"pause"),stamp:"new"};
+check(paused(held) && held.position===1 && held.due===Number.MAX_SAFE_INTEGER);
+check(!mayDispatch([held,b,c],held) && mayDispatch([held,b,c],b));
+check(!mayDispatch([held,ticket(5,"sending"),b,c],b));
+conflict(()=>transition(held,"sending"));
+conflict(()=>adjusted([held,b,c],a,"pause"));
+conflict(()=>adjusted([held,b,c],held,"first"));
+conflict(()=>adjusted([held,b,c],held,"pause"));
+conflict(()=>adjusted(rows,b,"resume"));
+conflict(()=>adjusted(rows,a,"first"));
+for (const p of ["failed","sending","dead","delivered"] as const) {
+  const item=ticket(9,p);
+  for (const action of ["pause","resume","first"] as const)
+    conflict(()=>adjusted([a,item],item,action));
+}
+const later={...wait,stamp:"backoff"};
+const freeze={...adjusted([later],later,"pause",2200),stamp:"pause"};
+const resume=adjusted([freeze],freeze,"resume",2300);
+check(!paused(resume) && resume.attempt===1 && resume.due===4000 && resume.position===later.position);
+const promoted={...adjusted(rows,c,"first"),stamp:"first"};
+check(mayDispatch([a,b,promoted].sort(byPosition),promoted) && promoted.post===c.post);

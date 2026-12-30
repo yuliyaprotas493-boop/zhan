@@ -6,6 +6,8 @@ export type DeliveryScope = {key:CryptoKey; box:string};
 export type Phase = "queued" | "sending" | "delivered" | "failed" | "dead";
 export type Outgoing = {
   post:Post; phase:Phase; created:number; changed:number; attempt:number; due:number;
+  // A paused item is still unsent. Keep its original preflight backoff.
+  resumeAt?:number;
   position?:number; // encrypted logical order, including same-millisecond appends across tabs
 };
 export type Ticket = Outgoing & {stamp:string};
@@ -37,9 +39,33 @@ export class Waiting extends Error {}
 
 const rank=(t:Outgoing)=>t.position ?? t.created;
 export const byPosition=(a:Outgoing,b:Outgoing)=>rank(a)-rank(b) || a.post.requestId.localeCompare(b.post.requestId);
+export const paused=(t:Outgoing)=>t.phase==="queued" && t.resumeAt!==undefined;
+export const waiting=(t:Outgoing)=>t.phase==="queued" && !paused(t);
+export const deliveryLabel=(t:Outgoing)=>paused(t)?"已暂停":phaseText[t.phase];
+export const deliveryNote=(t:Outgoing)=>paused(t)?"已暂停这条消息，其他消息可照常投递。":phaseNote[t.phase];
 export function mayDispatch(rows:Ticket[],target:Ticket) {
-  return !rows.some(t=>t.phase==="sending") &&
-    rows.find(t=>t.phase==="queued")?.stamp===target.stamp;
+  return waiting(target) && !rows.some(t=>t.phase==="sending") &&
+    rows.find(waiting)?.stamp===target.stamp;
+}
+
+export type QueueAction="pause"|"resume"|"first";
+export function adjusted(rows:Ticket[],target:Ticket,action:QueueAction,now=Date.now()):Outgoing {
+  const found=rows.find(t=>t.stamp===target.stamp && t.post.requestId===target.post.requestId);
+  if (!found || found.phase!=="queued" || paused(found)!==(action==="resume")) throw new Changed();
+  const {post,phase,created,position,attempt,due,resumeAt}=found;
+  const base={post,phase,created,position,attempt,due,changed:now};
+  if (action==="pause") return {...base,due:Number.MAX_SAFE_INTEGER,resumeAt:due};
+  if (action==="resume") return {...base,due:resumeAt!};
+  const head=rows.find(waiting);
+  if (action!=="first" || !head || head===found || !Number.isSafeInteger(rank(head)-1)) throw new Changed();
+  return {...base,position:rank(head)-1};
+}
+
+// Compare all slots inside the write transaction, just as for a send lease.
+// A competing preflight, sender, cancellation or reorder invalidates this edit.
+export async function adjustTicket(scope:DeliveryScope,t:Ticket,action:QueueAction) {
+  const rows=await records(scope);
+  return storeTicket(scope,adjusted(rows,t,action),t,rows);
 }
 export const isPending = (entry:Outgoing) => entry.phase!=="delivered";
 
@@ -48,7 +74,7 @@ export function transition(previous:Outgoing, next:Phase, now=Date.now()):Outgoi
     queued:["sending","queued","dead","delivered"],
     sending:["delivered","failed"], failed:["delivered"], dead:["queued","delivered"], delivered:[]
   };
-  if (!allowed[previous.phase].includes(next)) throw new Changed();
+  if (!allowed[previous.phase].includes(next) || paused(previous) && next!=="delivered") throw new Changed();
   const attempt=previous.phase==="dead" ? 0 :
     previous.attempt+Number(previous.phase==="queued" && (next==="queued" || next==="dead"));
   // A failed *connection check* is known not to have sent any message. After an
@@ -98,7 +124,9 @@ async function unseal(scope:DeliveryScope, row:Sealed):Promise<Ticket|Returned> 
         (item.kept.requestId!==item.requestId || item.kept.room!==item.room))) throw new Changed();
     return {...item,stamp:row.stamp};
   }
-  if (!Object.hasOwn(phaseText,item.phase) || row.id!==slot(scope.box,item.post.room)) throw new Changed();
+  if (!Object.hasOwn(phaseText,item.phase) || row.id!==slot(scope.box,item.post.room) ||
+      (item.resumeAt!==undefined && (!paused(item) || !Number.isSafeInteger(item.resumeAt) ||
+        item.resumeAt<0 || item.due!==Number.MAX_SAFE_INTEGER))) throw new Changed();
   return {...item,stamp:row.stamp};
 }
 
