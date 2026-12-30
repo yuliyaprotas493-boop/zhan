@@ -6,6 +6,8 @@
 .mv9-app .room-total span,.mv9-app .room-total small {display:block;font-variant-numeric:tabular-nums;}
 .mv9-app .org-book .book-topbar {justify-content:center; border:0; background:var(--bg-app);}
 .mv9-app .org-book .book-seg {width:186px;}
+.mv9-app .org-book[inert] {transform:none;transition:none;}
+.mv9-app .org-book[inert] .book-pager {scroll-snap-type:none;scroll-behavior:auto;}
 .mv9-app .org-book .book-page {min-width:0; overflow:hidden;}
 .mv9-app .room-bar {display:flex; padding:3px var(--pad) 10px; gap:12px; align-items:center; border-bottom:1px solid var(--border-hairline);}
 .mv9-app .room-bar button {display:grid; place-items:center; min-width:42px; min-height:42px; }

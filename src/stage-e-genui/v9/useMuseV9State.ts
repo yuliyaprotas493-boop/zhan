@@ -317,8 +317,8 @@ export function useMuseV9State(props: MuseV9ShellProps) {
     [enterAiBook, space, org, showToast],
   );
 
-  // Escape topmost-layer priority dismissal
-  useEffect(() => {
+  // Bind before the drawer can receive its first Escape.
+  useLayoutEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       // A just-submitted dialog can disable or replace the focused control.
       // Even if Escape lands on the body, leave cancellation to the dialog.

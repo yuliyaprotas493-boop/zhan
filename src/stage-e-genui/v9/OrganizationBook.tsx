@@ -22,6 +22,17 @@ export function OrganizationBook({m}:{m:MuseV9Model}) {
   useLayoutEffect(() => {
     m.forceBookPage(1);
   }, [room?.id, m.forceBookPage]);
+  // A focused avatar can make Chromium snap the obscured pager to an
+  // adjacent page during the drawer transition. Keep the actual origin.
+  const behindProfile=useRef<number | null>(null);
+  useLayoutEffect(()=>{
+    if(m.profileReturn) {
+      behindProfile.current ??= m.bookPage;
+    } else if(behindProfile.current!==null) {
+      m.forceBookPage(behindProfile.current);
+      behindProfile.current=null;
+    }
+  },[m.profileReturn,m.bookPage,m.forceBookPage]);
   return <section className="ai-book org-book" aria-label="对话空间" inert={m.profileReturn}>
     <div className="book-topbar" onDoubleClick={e => {if (e.target === e.currentTarget) close();}}
       onTouchStart={e => { const t = point(e); gesture.current = {x:t.clientX, y:t.clientY, left:-1}; }}
@@ -49,7 +60,7 @@ export function OrganizationBook({m}:{m:MuseV9Model}) {
       if (t.clientX-start.x > Math.max(70,Math.abs(t.clientY-start.y))) close();
     }} onScroll={e => {
       const p = e.currentTarget;
-      if (p.clientWidth > 0) m.setBookPage(Math.max(0,Math.min(2,Math.round(p.scrollLeft/p.clientWidth))));
+      if (!m.profileReturn && p.clientWidth > 0) m.setBookPage(Math.max(0,Math.min(2,Math.round(p.scrollLeft/p.clientWidth))));
     }}>
       {names.map((name,i) => <div className="book-page" role="region" aria-label={name+"页"}
         key={name} inert={m.bookPage !== i}>
