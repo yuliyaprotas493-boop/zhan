@@ -300,7 +300,7 @@ export function Conversation({m, close}:BookProps) {
         {o.encrypted && <button type="button" onClick={o.checkDraft}>知道了</button>}</div>}
       {!o.busy && (o.error || notice || o.pending) && <div role="status" className="room-wait">
         {o.ticket ? deliveryNote(o.ticket) : o.error || notice || "原消息送达情况待核对。"}
-        {o.ticket?.phase==="queued" && <button type="button" onClick={()=>void o.delivery.adjust(o.ticket!,paused(o.ticket!)?"resume":"pause")}>
+        {o.ticket?.phase==="queued" && <button type="button" onClick={()=>void o.delivery.adjust(o.ticket!,paused(o.ticket!)?"resume":"pause",m.showToast)}>
           {paused(o.ticket)?"恢复投递":"暂停投递"}</button>}
         {o.ticket?.phase==="dead" && <button type="button" onClick={()=>void o.delivery.retry(o.ticket!)}>重新排队</button>}
         {o.pending ? <button type="button" onClick={() => void o.reconcile()}>

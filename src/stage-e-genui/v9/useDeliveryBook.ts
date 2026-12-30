@@ -1,6 +1,6 @@
 import {useEffect,useLayoutEffect,useMemo,useRef,useState} from "react";
 import {ConversationError,type Post,type conversationClient} from "./conversationClient";
-import {Changed,Waiting,adjustTicket,paused,waiting,mayDispatch,isPending,type QueueAction,phaseNote,pruneExpired,records,readJournal,forgetCopy,releaseTicket,transition,writeTicket,
+import {Changed,Waiting,adjustTicket,paused,waiting,scanOrder,mayDispatch,isPending,type QueueAction,phaseNote,pruneExpired,records,readJournal,forgetCopy,releaseTicket,transition,writeTicket,
   type DeliveryScope,type Ticket,type Returned} from "./deliveryJournal";
 
 type API=ReturnType<typeof conversationClient>;
@@ -186,7 +186,7 @@ export function useDeliveryBook(personal:boolean,scope:DeliveryScope|undefined,a
         if (!live()) return;
         setLastScan(Date.now());
         let blocked=false;
-        for (let t of rows) {
+        for (let t of scanOrder(rows)) {
           if (!live()) return;
           if (!navigator.onLine || t.phase==="delivered" || t.phase==="dead") continue;
           if (paused(t) || t.phase==="queued" && blocked) continue;
@@ -290,7 +290,7 @@ export function useDeliveryBook(personal:boolean,scope:DeliveryScope|undefined,a
     if (registered) await advance(scope,t,"delivered");
     else {await releaseTicket(scope,t);current(scope);changed(scope);}
   }
-  async function adjust(t:Ticket,action:QueueAction) {
+  async function adjust(t:Ticket,action:QueueAction,notify:(message:string)=>void) {
     if (!scope || !owns() || t.phase!=="queued") return;
     try {
       await adjustTicket(scope,t,action);
@@ -298,7 +298,8 @@ export function useDeliveryBook(personal:boolean,scope:DeliveryScope|undefined,a
     } catch(e) {
       if (!owns()) return;
       poll.current();
-      ref.current.issue(e instanceof Changed ? conflict() : inaccessible());
+      notify(e instanceof Changed ? "投递状态已变，本次调整没有生效，请查看最新顺序。" :
+        "暂时无法保存调整，请刷新发件箱核对。");
     }
   }
   async function retry(t:Ticket) {

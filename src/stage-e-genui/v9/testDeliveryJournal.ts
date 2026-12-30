@@ -1,4 +1,4 @@
-import {adjusted,byPosition,mayDispatch,paused,transition,Changed,type Ticket} from "./deliveryJournal.ts";
+import {adjusted,byPosition,scanOrder,mayDispatch,paused,transition,Changed,type Ticket} from "./deliveryJournal.ts";
 
 function ticket(n:number,phase:Ticket["phase"]="queued"):Ticket {
   return {stamp:"v"+n,position:n,phase,created:900-n,changed:1000,attempt:0,due:0,
@@ -51,3 +51,9 @@ const resume=adjusted([freeze],freeze,"resume",2300);
 check(!paused(resume) && resume.attempt===1 && resume.due===4000 && resume.position===later.position);
 const promoted={...adjusted(rows,c,"first"),stamp:"first"};
 check(mayDispatch([a,b,promoted].sort(byPosition),promoted) && promoted.post===c.post);
+const orphan={...ticket(2,"sending"),due:30000};
+const earlier={...adjusted([held,orphan,c],held,"resume"),stamp:"back"};
+const reordered=scanOrder([earlier,orphan,c]);
+check(reordered[0]===orphan && reordered[1]===earlier && reordered[2]===c);
+check(!mayDispatch(reordered,earlier));
+check(mayDispatch([{...transition(orphan,"failed",31000),stamp:"unsure"},earlier,c],earlier));

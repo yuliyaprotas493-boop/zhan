@@ -43,6 +43,13 @@ export const paused=(t:Outgoing)=>t.phase==="queued" && t.resumeAt!==undefined;
 export const waiting=(t:Outgoing)=>t.phase==="queued" && !paused(t);
 export const deliveryLabel=(t:Outgoing)=>paused(t)?"已暂停":phaseText[t.phase];
 export const deliveryNote=(t:Outgoing)=>paused(t)?"已暂停这条消息，其他消息可照常投递。":phaseNote[t.phase];
+// A resumed or promoted slot may precede an older sender. Check every
+// outstanding lease before attempting the new head, including expired leases.
+export function scanOrder(rows:Ticket[]) {
+  return rows.some(t=>t.phase==="sending") ?
+    [...rows.filter(t=>t.phase==="sending"),...rows.filter(t=>t.phase!=="sending")] : rows;
+}
+
 export function mayDispatch(rows:Ticket[],target:Ticket) {
   return waiting(target) && !rows.some(t=>t.phase==="sending") &&
     rows.find(waiting)?.stamp===target.stamp;

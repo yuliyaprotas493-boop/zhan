@@ -239,9 +239,9 @@ function DeliveryLog({m}:Props) {
         {o.delivery.notices[t.stamp] && <p role="status">{o.delivery.notices[t.stamp]}</p>}
         <div className="rc-actions">
           {t.phase==="queued" && <button type="button" disabled={o.busy || !!o.delivery.checking}
-            onClick={()=>void o.delivery.adjust(t,paused(t)?"resume":"pause")}>{paused(t)?"恢复投递":"暂停投递"}</button>}
+            onClick={()=>void o.delivery.adjust(t,paused(t)?"resume":"pause",m.showToast)}>{paused(t)?"恢复投递":"暂停投递"}</button>}
           {inQueue(t) && t!==ready[0] && <button type="button" disabled={o.busy || !!o.delivery.checking}
-            onClick={()=>void o.delivery.adjust(t,"first")}>移到队首</button>}
+            onClick={()=>void o.delivery.adjust(t,"first",m.showToast)}>移到队首</button>}
           {t.phase==="failed" && <button type="button" disabled={o.busy || sending || !!o.delivery.checking}
             onClick={()=>void o.delivery.inspect(t)}>{o.delivery.checking===t.stamp ? "查询中…" : "只查回执"}</button>}
           {t.phase==="dead" && <button type="button" disabled={o.busy || !!o.delivery.checking} onClick={()=>void o.delivery.retry(t)}>重新排队</button>}
