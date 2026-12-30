@@ -42,6 +42,7 @@ CASES = {
     "delegate": "群内按职责分派、负责人汇总、追踪水位和保留主人决定",
     "members": "真实成员的工作偏好、私有笔记、版本恢复、定时例程与重启",
     "savings": "长文实际输入对照、原文归档与重启撤回",
+    "intakeflow": "原版 Worker 经隔离队列、只读工单分页导出和飞书解析器接入",
     "modelroute": "分成员选用已核验本机模型、共用上限、重启后按明确偏好切换",
     "guide": "本机模型、成员偏好、话题水位、审批和自动摘录、撤回与重启",
     "inboxes": "同区文件原件、本人取回、逐成员转交、重启及逐字节核对",
@@ -194,7 +195,7 @@ class Controls:
             self.allowed.update(("dialogue/device","dialogue/sources","dialogue/audit","dialogue/snapshots"))
         if case in ("approvals","hookguide"):
             self.allowed.add("dialogue/approvals")
-        if case=="intake":
+        if case in ("intake","intakeflow"):
             self.allowed.add("dialogue/board")
         if case in ("delegate","journey","shortcuts","snapshots","feedback","handovers"):
             self.allowed.add("dialogue/jobs")
@@ -390,6 +391,7 @@ def exercise(args, result):
     from zhan_organization_cases_sources import snapshots, shortcuts, inspectmail, patrolmail, routinesindex
     from zhan_organization_cases_owner import ownertabs
     from zhan_organization_cases_routing import modelroute
+    from zhan_organization_cases_intakeflow import intakeflow
     from zhan_organization_cases_replay import replaycopy
     from zhan_organization_cases_hookguide import hookguide
     from zhan_organization_cases_funding import fundingcheck
@@ -403,7 +405,7 @@ def exercise(args, result):
         inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, samewords, grantgap)
     from zhan_organization_cases_links import carry, pair, web, intake
 
-    case = {f.__name__: f for f in (modelroute, ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
+    case = {f.__name__: f for f in (intakeflow, modelroute, ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
                                   branches, pending, board, receipts, feedback, journey, departments, quoting, teamwork, todos)}[args.case]
     args.app = args.app.resolve(strict=True)
     assert args.app.name == "start.py" and args.app.is_file()

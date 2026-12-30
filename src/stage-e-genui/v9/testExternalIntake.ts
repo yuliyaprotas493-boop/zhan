@@ -1,4 +1,4 @@
-import {checkBoard,intakeToken,parseIntake,readIntake,todoText} from "./externalIntake.ts";
+import {checkBoard,draftBlock,intakeToken,parseIntake,readIntake,todoText} from "./externalIntake.ts";
 
 function check(ok:unknown,reason:string) {
   if (!ok) throw Error(reason);
@@ -71,4 +71,35 @@ check(checkBoard(room,token,{...board,receipt},false)==="done","初始回执仍�
 await refuse(()=>checkBoard(room,token,board,true));
 await refuse(()=>checkBoard(room,token,{...board,archived:true},false));
 await refuse(()=>checkBoard(room,token,{...board,boardVersion:2},false));
+const json=(value:unknown)=>new File([JSON.stringify(value)],"摘要.json");
+const lines=(...rows:unknown[])=>new File([rows.map(row=>JSON.stringify(row)).join("\r\n")+"\n"],"飞书.jsonl");
+const combined=await readIntake([json(bot),lines(sdk,{...sdk,message_id:"om_2",text:'引号 " 和冒号 : 保留'})]);
+check(combined.files===2 && combined.merged===1 && combined.rows.length===2 &&
+  !draftBlock(combined.rows[0]) && !JSON.stringify(combined).includes("om_2"),"飞书逐行消息与提问同编号合并，隐藏身份");
+await refuse(()=>readIntake([lines(sdk),json(inbox(received))]));
+await refuse(()=>readIntake([lines(sdk),json({...bot,text:"消息已修改"})]));
+await refuse(()=>readIntake(lines(sdk,{event:{},header:{}})));
+await refuse(()=>readIntake(lines(doc(issue))));
+await refuse(()=>readIntake(lines(...Array(101).fill(sdk))));
+await refuse(()=>readIntake(Array(6).fill(json(bot))));
+await refuse(()=>readIntake(new File(['{"kind":"question","messageId":"om_2","text":"一","te\\u0078t":"二"}'],"a.json")));
+const incoming=json(inbox({...received,receivedAt:90}));
+for (const selection of [[incoming,json(doc(issue)),json(doc(closed))],[json(doc(closed,issue)),incoming]]) {
+  const merged=await readIntake(selection);
+  const single=merged.rows[0];
+  check(single?.events?.length===2 && single.received && single.issueId===issue.id && single.closed &&
+    draftBlock(single) && merged.rows.length===1,"新拉取时间与选入顺序不会覆盖已关闭的旧工单");
+}
+const reopenedBatch=await readIntake([json(doc(closed,issue)),incoming,json(doc(reopened))]);
+check(!draftBlock(reopenedBatch.rows[0]) && reopenedBatch.rows[0].closed===false,"按有序状态记录核对重开");
+check(draftBlock((await readIntake([incoming,json(doc(reopened))])).rows[0]),"缺少对照用的原工单身份只可查看");
+check(draftBlock((await readIntake(json(doc(updated)))).rows[0]),"孤立工单更新不能生成待办");
+check(draftBlock((await readIntake([json(doc(issue,closed)),json(doc({...reopened,receivedAt:50}))])).rows[0]),
+  "跨文件同一时间状态冲突保持只读");
+await refuse(()=>readIntake([incoming,json(doc({...issue,id:"f".repeat(64)}))]));
+await refuse(()=>readIntake([incoming,json(doc({...issue,url:second.url}))]));
+await refuse(()=>readIntake([incoming,json(doc({...closed,id:received.id}))]));
+await refuse(()=>readIntake([incoming,json(inbox({...received,receivedAt:90,title:"同一摘要冲突"}))]));
+await refuse(()=>readIntake([json(doc(issue)),json(doc({...issue,title:"重复工单事件内容冲突"}))]));
+check((await readIntake([json(doc(issue)),json(doc(second))])).rows.length===2,"跨文件同号不同仓库不能合并");
 console.log("飞书与工单副本、去重、回执、已完成待办及已有草稿保护通过");
