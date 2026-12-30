@@ -1,10 +1,10 @@
 # 绽 V9 · 我的组织
 
-[看三段实录和实机截图](delivery/v9-0bba42d6/README.md) · [从旧功能找入口](docs/batch3/maintenance/V9-ORG/legacy.md) · [检查验收结果](docs/batch3/maintenance/V9-ORG/summary.json)
+[53 项功能和验收范围](docs/batch3/maintenance/V9-ORG/restore.md) · [安装与操作](docs/batch3/maintenance/README-project.md) · [早期实录](delivery/v9-0bba42d6/README.md)
 
 在「对话」页直接找人、发起群聊或组织一次蜂群研讨。单人 BOT 使用独立头像，群聊显示成员组合，蜂群显示蓝色蜂巢。14 位专业成员与 7 项常设职能分开管理。点进话题可以追问、引用、留待办、组队、查用量，也可以把选定文字带到工程工作台。
 
-**这个分支对应本机工程版 `0bba42d6`。** 从 [使用说明](docs/batch3/maintenance/README-project.md) 和 [验收与交接记录](docs/batch3/maintenance/V9-ORG/README.md) 开始。默认停用模型，未连接时可整理本机笔记、组队、对照材料。打开本机推理需要自行准备引擎和明确授权。多席位共享一台本机引擎，按顺序回答。工程派工、独审和主人签收各有单独的权限。
+**本分支是 V9 本机集成版，原 53 项中 7 项已验，40 项限本机，4 项部分可用，2 项尚未读到真实余额。** 从 [使用说明](docs/batch3/maintenance/README-project.md) 和 [验收与交接记录](docs/batch3/maintenance/V9-ORG/README.md) 开始。默认停用模型，未连接时可整理本机笔记、组队、对照材料。打开本机推理需要自行准备引擎和明确授权。多席位共享一台本机引擎，按顺序回答。工程派工、独审和主人签收各有单独的权限。
 
 ![V9 实机画面，左侧从上到下依次有蜂群、群聊和单人 BOT](delivery/v9-0bba42d6/desktop.png)
 
@@ -13,7 +13,7 @@
 需要 Linux x86_64、glibc 2.39 或更新版本、Python 3.11+ 和可供 `python3 -IB` 导入的 `cryptography`、现代浏览器。构建还需要 Git、unzip、Node.js 22.12+、npm、Rust stable、Cargo、系统链接器和 Rust 随附的标准库许可文件。第一次安装锁定的前端依赖时需要访问 npm。请使用 Git 检出以保留构建清单的版本依据。
 
 ```bash
-git clone --depth 1 --branch release/v9-organization-0bba42d6 https://github.com/yuliyaprotas493-boop/zhan.git zhan-v9
+git clone --depth 1 --branch dev/v9-nine-integration https://github.com/yuliyaprotas493-boop/zhan.git zhan-v9
 cd zhan-v9
 python3 -IB scripts/build_v9_project.py --output ../zhan-v9.zip
 cd ..
@@ -26,7 +26,7 @@ python3 -IB start.py start --browser
 
 构建使用固定的 Rust 诊断路径 `/usr/src/zhan` 表示共享解析库的位置，无需在这个目录安装。清单记下实际检出的提交号。工具链、编译选项或提交变化时，生成的 ZIP 摘要可能不同。
 
-公开版本沿用原仓库默认分支的历史，另收录本次集成的源码快照。[副本校验表](docs/batch3/maintenance/V9-ORG/public-variants.json) 标明测试文本的等价改写、历史材料中本机工作目录的匿名化和 6 份仅保留本地原件摘要的签名档案。可执行程序、模型、个人账户和历史工作目录不随 Git 分发。
+本分支接续上次公开交接 da9ed4c8。早期 0bba42d6 的[副本校验表](docs/batch3/maintenance/V9-ORG/public-variants.json) 标明测试文本的等价改写、历史材料中本机工作目录的匿名化和 6 份仅保留本地原件摘要的签名档案。可执行程序、模型、个人账户和历史工作目录不随 Git 分发。
 
 ## 历史工程控制台说明
 
