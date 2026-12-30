@@ -18,3 +18,7 @@
 .mv9-app .bill-locate {display:flex; align-items:center; gap:8px;}
 .mv9-app .bill-locate input {flex:1; min-width:0; min-height:44px;}
 .mv9-app .bill-locate button {flex:none; margin:0;}
+.mv9-app .bill-settlement > .org-link {display:block; min-height:44px; text-align:start;}
+.mv9-app .bill-settlement input.org-field {display:block; min-width:0; width:100%; min-height:44px;}
+.mv9-app .bill-settlement .bill-locate {flex-wrap:wrap; justify-content:space-between;}
+.mv9-app .bill-settlement .bill-locate .org-link {min-height:44px;}
