@@ -30,6 +30,8 @@ CASES = {
     "orcacopy": "旧版隔离目标手选、摘要不符拒绝、核对及释放，重启不保留",
     "cobrowse": "本机双窗共读、授权滚动、撤销和切换时释放",
     "prioritize": "双窗口离线暂停、恢复、移到队首、持久化和按原请求唯一投递",
+    "watchloop": "原版巡检报告、推送恢复、同一目录暂离与恢复后的自动重读",
+    "leaseorder": "双窗发送中关窗、早先暂停消息恢复、原回执和后续投递",
     "patrolmail": "真实等待前台巡检，两种失联只查已派发请求，不做人工补查",
     "inspectmail": "丢掉登记前后两种回包，原请求单次只查回执，不重发",
     "sleepack": "窗口休眠期间后续消息替换回执，恢复后核对第一笔",
@@ -182,7 +184,7 @@ class Controls:
             self.allowed.add("dialogue/approvals")
         if case=="intake":
             self.allowed.add("dialogue/board")
-        if case in ("delegate","journey","shortcuts","snapshots","joblist","handovers"):
+        if case in ("delegate","journey","shortcuts","snapshots","feedback","handovers"):
             self.allowed.add("dialogue/jobs")
         if case=="delegate":
             self.allowed.update(("dialogue/handoffs","dialogue/routines"))
@@ -371,6 +373,8 @@ def exercise(args, result):
     from zhan_organization_cases_stream import freeze, stream
     from zhan_organization_cases_approval import approvals
     from zhan_organization_cases_sources import snapshots, shortcuts, inspectmail, patrolmail, routinesindex
+    from zhan_organization_cases_watch import watchloop
+    from zhan_organization_cases_lease import leaseorder
     from zhan_organization_cases_rtc import rtc
     from zhan_organization_cases_orca import orcacopy
     from zhan_organization_cases_cobrowse import cobrowse
@@ -379,7 +383,7 @@ def exercise(args, result):
         inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, samewords, grantgap)
     from zhan_organization_cases_links import carry, pair, web, intake
 
-    case = {f.__name__: f for f in (rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
+    case = {f.__name__: f for f in (watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
                                   branches, pending, board, receipts, feedback, journey, departments, quoting, teamwork, todos)}[args.case]
     args.app = args.app.resolve(strict=True)
     assert args.app.name == "start.py" and args.app.is_file()
