@@ -59,7 +59,7 @@ ORDER_MODULES = {
                      pool_capacity receipt_recovery repair_evidence resource_config result_scope review_execution
                      review_families review_receipt seat_files snapshot_reader snapshot_writer spend_intent
                      step_history step_proof task_snapshot task_state_machine task_text worker_memory""",
-    "backend/stage_e": """orca_local_bridge orca_local_goal orca_lanes orca_lanes_checks orca_lanes_facts orca_lanes_store owner_goals owner_methods owner_learning
+    "backend/stage_e": """orca_local_bridge orca_local_goal orca_lanes orca_lanes_checks orca_lanes_facts orca_lanes_store owner_goals owner_methods quota_access owner_learning
                      acp_local_session acp_local_provider acp_local_evidence acp_qwen crewvela_local""",
     "scripts": """learning_loop seat_bindings seat_payload export_orca_evidence zhan_goal_worker zhan_acp_local zhan_crewvela_local""",
 }

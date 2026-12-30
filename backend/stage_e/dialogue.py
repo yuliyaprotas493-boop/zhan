@@ -346,6 +346,11 @@ class Dialogue:
             from .orca_evidence import handle
             return handle(self, body)
         if path == "funding":
+            if isinstance(body,dict) and body.get("op")=="quota":
+                if getattr(self.host,"personal_space",False) is not True:
+                    raise Refusal("PERSONAL_SPACE_REQUIRED")
+                from .quota_access import handle
+                return handle(self,body)
             from .funding_view import handle
             return handle(self, body)
         if path == "sources":

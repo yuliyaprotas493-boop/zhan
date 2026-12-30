@@ -90,6 +90,9 @@ def arguments():
     p=add("start","直接打开个人空间。工程项目需另备目录、源码、双方公开身份和额度。")
     p.add_argument("--data",type=path,help="私人数据目录。省略时只会打开默认个人空间。")
     p.add_argument("--from-personal",type=path,help="本次工程可由本人选取想法的既有个人空间目录")
+    p.add_argument("--quota-provider",action="append",
+                   choices=("minimax","minimax-io","glm","glm-cn","opencode-go","qoder","qoder-cn","kimi"),
+                   help="仅个人空间。允许在额度页手动查询此平台的订阅余量，可多次指定")
     p.add_argument("--local-approvals",action="store_true",help="在个人空间接收本机插件权限申请，只可拒绝本次或回原客户端核对")
     p.add_argument("--legacy-source",type=path,help="仅供个人空间只读查看的旧工作台快照目录。默认不接入")
     p.add_argument("--orca-replay-sha256",help="锁定旧事件导出的 orca-replay.json 摘要，配合 --legacy-source 查看和续读")
@@ -208,6 +211,9 @@ def _serve(a,seal,inbox,desktop):
             a.browser=not a.link
     create=not os.path.lexists(d)
     personal=quick or (a.source is None and (create or os.path.lexists(d/"personal.json")))
+    providers=tuple(dict.fromkeys(getattr(a,"quota_provider",None) or ()))
+    if providers:
+        require(personal,"仅个人空间可启用只读额度查询。")
     approvals = getattr(a, "local_approvals", False)
     if approvals:
         require(personal or (desktop and inbox), "仅个人空间可启用本机权限收件。")
@@ -299,6 +305,7 @@ def _serve(a,seal,inbox,desktop):
                 host.workbench.approval_inbox = target
                 print("OpenCode 只支持配套拒绝模式插件，请另设 CONSOLE_V9_DENY_ONLY=1。",file=sys.stderr)
                 print("本机权限收件已启用，只能拒绝本次。请将插件的 CONSOLE_HOOK_INBOX 指向",target,file=sys.stderr)
+            host.workbench.quota_providers = providers
             host.workbench.legacy_source = source
             host.workbench.orca_evidence_sha256 = evidence
             host.workbench.orca_replay_sha256 = replay

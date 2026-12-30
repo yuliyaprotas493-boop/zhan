@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from "react";
 import {SnapshotFiles,type SnapshotControls} from "./SnapshotFiles";
+import {SubscriptionQuota} from "./SubscriptionQuota";
 import {BillReconciliation} from "./BillReconciliation";
 import type {LocalActivity} from "./focusBill";
 import type {Member} from "./membersClient";
@@ -93,6 +94,7 @@ export function FundingView({read,picker,initial=false,bots=[],activity}:{
       onClick={()=>{expand(!open);show(undefined);compare(false);warn("");}}>额度与费用</button>
     {open && <>
       {(busy || error) && <p role="status" className="org-hint">{busy ? "正在读取本机记录…" : error}</p>}
+      <SubscriptionQuota read={read} render={rows=><Rows rows={rows}/>}/>
       {data && <BillReconciliation members={bots} activity={activity} key={JSON.stringify(bots.map(b=>[b.id,b.name,b.status]))}/>}
       <section aria-label="核对费用明细" className="funding-compare">
         <button type="button" className="org-link" disabled={busy} aria-expanded={comparing}
