@@ -107,14 +107,27 @@ def scope_for(p):
 
 
 @contextmanager
-def read_store(p):
+def read_store(p, *, pinned=None):
     with lock_store(p) as (root, fd, present):
         require(present)
+        if pinned is not None:
+            # V9 pins this rollback-mode store across requests. A read-only
+            # SQLite connection to a WAL database can still create sidecars.
+            require(os.listdir(fd) == [DB] and os.path.samestat(private(root / DB), os.fstat(pinned))
+                    and os.pread(pinned, 2, 18) == b"\x01\x01")
         uri = (root / DB).as_uri() + "?mode=ro"
         with closing(sqlite3.connect(uri, uri=True, timeout=0)) as db:
             db.execute("PRAGMA trusted_schema=OFF")
             db.execute("PRAGMA query_only=ON")
-            require(db.execute("SELECT scope FROM owner").fetchall() == [(scope_for(p),)])
+            if pinned is not None:
+                db.execute("PRAGMA temp_store=MEMORY")
+                db.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, 131072)
+                db.execute("BEGIN")
+                # Never accept a view over raw queue payloads in place of a receipt table.
+                tables = {name: kind for _, name, kind, *_ in db.execute("PRAGMA main.table_list")}
+                require(tables.get("owner") == tables.get("receipts") == "table"
+                        and tables.get("queue_confirmations", "table") == "table")
+            require(db.execute("SELECT scope FROM owner LIMIT 2").fetchall() == [(scope_for(p),)])
             yield db, fd
 
 
@@ -128,32 +141,46 @@ def _queue(db,key):
     return dict(deliveries=n,confirmed=confirmed,lastConfirmedAt=last)
 
 
+def project_page(db, p, page, *, confirmations=False):
+    """One receipt projection for both the offline CLI and the V9 owner view."""
+    confirmations = confirmations or p["schema"] == LOCAL
+    tag = sha256(p["repository"].lower().encode("ascii")).hexdigest()
+    rows = []
+    tracked = confirmations and db.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='queue_confirmations'").fetchone()
+    more = False
+    for key, ref, received, title in db.execute(
+            "SELECT id,reference,received,title FROM receipts ORDER BY rowid DESC LIMIT 101 OFFSET ?",
+            ((page-1)*100,)):
+        if len(rows) == 100:
+            more = True
+            break
+        require(re.fullmatch("[0-9a-f]{64}", key) and re.fullmatch("#[1-9][0-9]{0,19}", ref)
+                and type(received) is int and 0 <= received <= 253402300799
+                and type(title) is str and len(title) <= 256)
+        rows.append(dict(id=key, repositoryTag=tag, reference=ref, receivedAt=received,
+                         title=title if p["includeTitles"] else "", status="received"))
+        if confirmations:
+            rows[-1]["queue"] = _queue(db, key) if tracked else None
+    if not rows:
+        return None, False
+    schema = "zhan.github-received/v2" if confirmations else SCHEMA
+    if p["schema"] == LOCAL:
+        # Never export a local broker receipt as a cloud acknowledgement.
+        schema = "zhan.github-local-received/v1"
+    return {"schema": schema, "items": rows}, more
+
+
 def export(policy_path, output, page=1, *, confirmations=False):
     p = policy(policy_path, False)
     require(type(page) is int and 1 <= page <= 1000000 and output.is_absolute()
             and output.suffix == ".json" and output.parent != Path(p["store"]))
-    confirmations = confirmations or p["schema"] == LOCAL
     parent = private(output.parent, True)
-    tag = sha256(p["repository"].lower().encode("ascii")).hexdigest()
     with read_store(p) as (db, _):
-        rows = []
-        tracked=confirmations and db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='queue_confirmations'").fetchone()
-        for key, ref, received, title in db.execute(
-                "SELECT id,reference,received,title FROM receipts ORDER BY rowid DESC LIMIT 100 OFFSET ?",
-                ((page-1)*100,)):
-            require(re.fullmatch("[0-9a-f]{64}", key) and re.fullmatch("#[1-9][0-9]{0,19}", ref)
-                    and type(received) is int and 0 <= received <= 253402300799 and len(title) <= 256)
-            rows.append(dict(id=key, repositoryTag=tag, reference=ref, receivedAt=received,
-                             title=title if p["includeTitles"] else "", status="received"))
-            if confirmations:
-                rows[-1]["queue"]=_queue(db,key) if tracked else None
-        if not rows:
+        document, _ = project_page(db, p, page, confirmations=confirmations)
+        if document is None:
             return 0
-        schema = "zhan.github-received/v2" if confirmations else SCHEMA
-        if p["schema"] == LOCAL:
-            # Never export a local broker receipt as a cloud acknowledgement.
-            schema = "zhan.github-local-received/v1"
-        data = json.dumps({"schema": schema, "items": rows}, ensure_ascii=False).encode()
+        data = json.dumps(document, ensure_ascii=False).encode()
         require(policy(policy_path, False) == p)
         fd = os.open(output.parent, os.O_DIRECTORY | os.O_NOFOLLOW | os.O_RDONLY)
         try:
@@ -166,7 +193,7 @@ def export(policy_path, output, page=1, *, confirmations=False):
             os.fsync(fd)
         finally:
             os.close(fd)
-    return len(rows)
+    return len(document["items"])
 
 
 class Parser(argparse.ArgumentParser):
