@@ -10,7 +10,7 @@
 export class BillError extends Error {}
 const categories = {Usage:"用量", Purchase:"购买", Tax:"税费", Credit:"抵扣", Adjustment:"调整"};
 type Line = {line:number; amount:bigint; type:string; correction:boolean; start:string; end:string};
-export type BillGroup = {canGroup?:boolean;source:string; period:string; currency:string; amount:bigint; rows:Line[]};
+export type BillGroup = {canGroup?:boolean;issuer?:number;source:string; period:string; currency:string; amount:bigint; rows:Line[]};
 export type FocusBill = {groups:BillGroup[]; count:number; identical:number; sha256:string; costs:boolean};
 
 export async function fingerprint(bytes:ArrayBuffer) {
@@ -153,7 +153,8 @@ export async function readFocus(file:File,signal?:AbortSignal):Promise<FocusBill
   const indexes=new Map(header.map((k,i)=>[k,i]));
   const costs=indexes.has("x_ZhanSource");
   const groups=new Map<string,BillGroup>(), providersSeen=new Map<string,number>();
-  const accounts=new Map<string,number>(), children=new Map<string,number>(), seen=new Set<string>();
+  const accounts=new Map<string,number>(), children=new Map<string,number>(), issuers=new Map<string,number>();
+  const seen=new Set<string>();
   let count=0, identical=0;
   for (const {cells,line} of input) {
     if (count>0 && count%300===0) await new Promise(resolve=>setTimeout(resolve,0));
@@ -183,13 +184,14 @@ export async function readFocus(file:File,signal?:AbortSignal):Promise<FocusBill
     const account=JSON.stringify([provider,identifier("BillingAccountId")]);
     const sub=identifier("SubAccountId",true);
     // A shared account is not an identity. Without a subaccount, attribute only the one selected row.
-    const key=JSON.stringify([account,sub || line,identifier("InvoiceIssuerName"),identifier("InvoiceId",true),currency,from,to]);
+    const issuer=ordinal(issuers,identifier("InvoiceIssuerName"));
+    const key=JSON.stringify([account,sub || line,issuer,identifier("InvoiceId",true),currency,from,to]);
     let group=groups.get(key);
     if (!group) {
       const vendor=providers.has(provider) ? provider : "来源 "+ordinal(providersSeen,provider);
       const source=vendor+" · 账户 "+ordinal(accounts,account)+(sub ?
         " · 子账户 "+ordinal(children,JSON.stringify([account,sub])) : " · 无子账户");
-      group={source,canGroup:!!sub,period:from+" 至 "+to,currency,amount:0n,rows:[]};
+      group={source,issuer,canGroup:!!sub,period:from+" 至 "+to,currency,amount:0n,rows:[]};
       groups.set(key,group);
     }
     // No globally unique line ID in v1.0. Do not silently remove valid repeated charges.
@@ -201,6 +203,12 @@ export async function readFocus(file:File,signal?:AbortSignal):Promise<FocusBill
   }
   if (!count) throw new BillError("这份账单没有明细。");
   return {groups:Array.from(groups.values()),count,identical,costs,sha256:await fingerprint(bytes)};
+}
+
+// The source label contains local ordinals for the provider, account and subaccount.
+export function sameBillingSource(base:BillGroup,other:BillGroup) {
+  return base.canGroup&&other.canGroup&&base.source===other.source&&base.issuer!==undefined&&
+    base.issuer===other.issuer&&base.currency===other.currency;
 }
 
 type Bucket={count:number;amount:bigint};

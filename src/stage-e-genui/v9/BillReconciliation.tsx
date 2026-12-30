@@ -1,16 +1,16 @@
 import {useEffect, useRef, useState} from "react";
-import {activityHint, balances, BillError, locateCharge, memberLabels, money, readFocus,
+import {activityHint, balances, BillError, locateCharge, memberLabels, money, readFocus, sameBillingSource,
   type FocusBill, type LocalActivity} from "./focusBill.ts";
 import {BillSettlement} from "./BillSettlement";
 import {emptyMatch} from "./billSettlement.ts";
 import type {Statement} from "./statementEntries.ts";
 import type {Member} from "./membersClient";
 
-type Context={members:Member[];activity?:LocalActivity};
+type Context={members:Member[];activity?:LocalActivity;scope?:string};
 
-function Bill({bill,members,activity}:Context & {bill:FocusBill}) {
+function Bill({bill,members,activity,scope}:Context & {bill:FocusBill}) {
   const [match,setMatch]=useState(emptyMatch);
-  const [statement,setStatement]=useState<Statement>();
+  const [statements,setStatements]=useState<Statement[]>([]);
   const links=match.owners;
   const [index,pick]=useState(0);
   const [limit,extend]=useState(20);
@@ -27,7 +27,7 @@ function Bill({bill,members,activity}:Context & {bill:FocusBill}) {
   const offset=Math.floor(index/100)*100;
   const linked=match.allocations.some(a=>a.group===index);
   const peers=current&&group.canGroup?groups.flatMap((g,i)=>
-    !links.has(i)&&g.canGroup&&g.source===group.source?[i]:[]):[];
+    !links.has(i)&&sameBillingSource(group,g)?[i]:[]):[];
   function associate() {
     if(pendingLine||!names.has(current))return;
     const next=new Map(links);
@@ -94,7 +94,7 @@ function Bill({bill,members,activity}:Context & {bill:FocusBill}) {
       {pendingLine && <p role="status">{missing ? "这一行没有明细起始记录，当前组和归属未变。" : "请先定位。"}清空行号可继续核对当前组。</p>}
     </details>
     <section aria-label="所选账单组">
-      <p><strong>第 {index+1} 组</strong>　{group.source}<br/>{group.period} · {group.rows.length} 行 · {money(group.currency,group.amount)}</p>
+      <p><strong>第 {index+1} 组</strong>　{group.source}{!bill.costs&&" · 开票方 "+group.issuer}<br/>{group.period} · {group.rows.length} 行 · {money(group.currency,group.amount)}</p>
       {located && <p role="status">已定位到第 {located.row.line} 行 · {located.row.type}
         {located.row.correction && " · 前期更正"} · {money(group.currency,located.row.amount)}
         <br/>计费区间　{located.row.start} 至 {located.row.end}</p>}
@@ -123,15 +123,15 @@ function Bill({bill,members,activity}:Context & {bill:FocusBill}) {
       </label>
       {linked&&<p className="org-hint">这组已有流水分配。更换成员前请在下方解除关联。</p>}
       {peers.length>0&&<button className="org-link" type="button" disabled={pendingLine} onClick={associate}>
-        同一子账户其余 {peers.length} 个未匹配组也归给{names.get(current)}</button>}
+        同一子账户、开票方和币种的其余 {peers.length} 个未匹配组也归给{names.get(current)}</button>}
       {!names.size && <p className="org-hint">当前没有可选成员，保留全部未匹配金额。</p>}
     </section>
     {!pendingLine&&<BillSettlement bill={bill} people={names} match={match} group={index}
-      statement={statement} setStatement={setStatement} setMatch={setMatch}/>}
+      scope={scope} statements={statements} setStatements={setStatements} setMatch={setMatch}/>}
   </>;
 }
 
-export function BillReconciliation({members,activity}:Context) {
+export function BillReconciliation({members,activity,scope}:Context) {
   const [open,toggle]=useState(false);
   const [bill,show]=useState<FocusBill>();
   const [message,tell]=useState("");
@@ -172,7 +172,7 @@ export function BillReconciliation({members,activity}:Context) {
       </button>
       {bill && <button type="button" className="org-link" onClick={clear}>移除本次账单</button>}
       {message && <p role="status">{message}</p>}
-      {bill && <Bill key={sequence.current+":"+JSON.stringify(members.map(m=>m.id).sort())} bill={bill} members={members} activity={activity}/>}
+      {bill && <Bill key={JSON.stringify([sequence.current,scope,members.map(m=>m.id).sort()])} scope={scope} bill={bill} members={members} activity={activity}/>}
     </>}
   </section>;
 }

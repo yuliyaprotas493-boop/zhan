@@ -1,5 +1,7 @@
 """A real browser with isolated, intentionally invented Chinese export and bank fixtures."""
 import csv
+from decimal import Decimal
+from io import StringIO
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -42,10 +44,10 @@ def _statement(wrong=False):
 交易时间,交易分类,交易对方,对方账号,商品说明,收/支,金额,收/付款方式,交易状态,交易订单号,商家订单号,备注,
 2026-09-09 11:13:07,消费,NEVER-SHOP,NEVER-ACCOUNT,示例,支出,20.00,余额,交易成功,NEVER-REF-1,1,,
 2026-09-09 11:13:07,消费,NEVER-SHOP,NEVER-ACCOUNT,示例,支出,999,余额,等待确认收货,NEVER-REF-2,2,,
-2026-09-10 11:13:07,退款,NEVER-SHOP,NEVER-ACCOUNT,示例,不计收支,1.70,余额,退款成功,NEVER-REF-3,3,,
+2026-09-10 11:13:07,日用百货,NEVER-SHOP,NEVER-ACCOUNT,示例,不计收支,1.70,余额,退款成功,NEVER-REF-3,3,,
 """
     if wrong:
-        data=data.replace("NEVER-SHOP","NEVER-OTHER")
+        data=data.replace("NEVER-SHOP","NEVER-OTHER").replace("NEVER-REF-3","NEVER-REF-4")
     return dict(name="NEVER-WALLET.csv",mimeType="text/csv",buffer=data.encode("gb18030"))
 
 
@@ -84,12 +86,17 @@ def payments(ui):
         expect(area).to_contain_text("关联净支出 CNY 18.3 · 差额 CNY 0")
         saved.write_bytes(_download(ui,area,"下载核对单"))
         doc=json.loads(saved.read_bytes())
-        assert doc["data"]["portions"]==[[6,3,"20"],[6,5,"-1.7"]]
+        assert doc["data"]["schema"]=="zhan-billing-map/v2" and len(doc["data"]["scope"])==64
+        assert doc["data"]["statements"]==[sha256(_statement()["buffer"]).hexdigest()]
+        assert doc["data"]["portions"]==[[6,0,3,"20"],[6,0,5,"-1.7"]]
         assert owner.input_value().encode() not in saved.read_bytes() and b"NEVER-" not in saved.read_bytes()
         ui.row["savedMatch"]=True
     else:
         _choose(ui,area,"读入原核对单",saved)
         expect(area).to_contain_text("将恢复 1 组归属、2 条流水分配")
+        preview=area.get_by_role("region",name="按人预览恢复结果")
+        expect(preview).to_contain_text(owner.locator("option").nth(1).inner_text())
+        expect(preview).to_contain_text("关联净支出 CNY 18.3 · 差额 CNY 0")
         expect(owner).to_have_value("")
         ui.tap("恢复本页归属",area)
         expect(area).to_contain_text("已关联 CNY 18.3 · 金额相符")
@@ -98,6 +105,7 @@ def payments(ui):
     report=_download(ui,area,"导出明细 CSV（含姓名与金额）")
     assert b"NEVER-" not in report
     rows=list(csv.reader(report.decode("utf-8-sig").splitlines()))
+    assert rows[0][4]=="账期 UTC" and "未关联按零计" in rows[0][9]
     assert len(rows)==6 and rows[3][5]=="CNY" and rows[3][7:10]==["18.3","18.3","0"]
     assert rows[3][-1]=="金额相符" and sum(r[-1]=="未关联" for r in rows)==4
     ui.row.update(mapDigest=sha256(saved.read_bytes()).hexdigest(),reportDigest=sha256(report).hexdigest(),
@@ -114,6 +122,109 @@ def payments(ui):
     assert not page.evaluate("Object.values(localStorage).some(v=>/NEVER-|zhan-billing-map/.test(v))")
     ui.tap("移除本次账单",panel)
     expect(area).to_have_count(0)
+    _mixed_payments(ui,panel)
+    assert not leaks and "NEVER-" not in panel.inner_text()
+    assert not page.evaluate("""[localStorage,sessionStorage].some(store=>
+        Object.values(store).some(v=>/NEVER-|zhan-billing-map/.test(v)))""")
+
+
+def _wechat():
+    data="""微信支付交易明细（格式测试）
+交易时间,交易类型,交易对方,商品,收/支,金额(元),支付方式,当前状态,交易单号,商户单号,备注
+2026-09-11 11:13:07,消费,NEVER-SHOP,示例,支出,¥5.70,零钱,支付成功,NEVER-REF-1,m,
+2026-09-12 11:13:07,消费,NEVER-SHOP,示例,支出,¥19,零钱,未知状态,NEVER-REF-2,m,
+"""
+    return dict(name="NEVER-WECHAT.csv",mimeType="text/csv",buffer=data.encode("utf-8-sig"))
+
+
+def _mixed_payments(ui,panel):
+    # A second CNY group on the same subaccount, billed by a different issuer.
+    bill=_sample()
+    rows=list(csv.reader(StringIO(bill["buffer"].decode("utf-8-sig"))))
+    extra=rows[4].copy()
+    assert extra[0]=="18.30"
+    extra[0],extra[4]="5.70","NEVER-SECOND-ISSUER"
+    output=StringIO(newline="")
+    csv.writer(output).writerows([*rows,extra])
+    bill["buffer"]=output.getvalue().encode("utf-8-sig")
+    _choose(ui,panel,"选择 FOCUS 账单",bill)
+    expect(panel).to_contain_text("7 行 · 6 组")
+    choose=panel.get_by_label("选择要核对的一组")
+    choose.select_option("2")
+    area=panel.locator(".bill-settlement")
+    area.locator("summary").click()
+    saved=ui.home/"private-mixed.json"
+    owner=panel.get_by_label("第 3 组归属")
+    switch=area.get_by_label("切换入账原件")
+    entries=area.get_by_label("同币种入账流水")
+    wx_digest=sha256(_wechat()["buffer"]).hexdigest()
+    if ui.fresh:
+        _choose(ui,area,"选择扣款流水",[_wechat(),_statement()])
+        expect(area).to_contain_text("支付宝 · 可核对 2 笔，排除 1 笔")
+        owner.select_option(index=1)
+        assert not panel.get_by_role("button").filter(has_text="同一子账户").count()
+        for position in ("3","5"):
+            entries.select_option(position)
+            ui.tap("关联到第 3 组",area)
+        expect(area).to_contain_text("已关联 CNY 18.3 · 金额相符")
+        _choose(ui,area,"添加扣款流水",_statement())
+        expect(area).to_contain_text("已选择相同的入账原件")
+        _choose(ui,area,"添加扣款流水",_statement(True))
+        expect(area).to_contain_text("支付宝原件中有重复交易号")
+        expect(area).to_contain_text("已关联 CNY 18.3 · 金额相符")
+        choose.select_option("5")
+        panel.get_by_label("第 6 组归属").select_option(index=1)
+        switch.select_option(wx_digest)
+        expect(area).to_contain_text("微信支付 · 可核对 1 笔，排除 1 笔")
+        entries.select_option("3")
+        part=area.get_by_label("本组分配金额")
+        part.fill("0.005")
+        ui.tap("关联到第 6 组",area)
+        expect(area).to_contain_text("精确到分")
+        part.fill("")
+        ui.tap("关联到第 6 组",area)
+        expect(area).to_contain_text("已关联 CNY 5.7 · 金额相符")
+        saved.write_bytes(_download(ui,area,"下载核对单"))
+        data=json.loads(saved.read_bytes())["data"]
+        assert len(data["statements"])==2 and len(data["portions"])==3
+        assert b"NEVER-" not in saved.read_bytes()
+        ui.row.update(mixedSaved=True,duplicateRefused=True,partialOverlapRefused=True,subCentRefused=True)
+    else:
+        _choose(ui,area,"选择扣款流水",_statement())
+        expect(area).to_contain_text("支付宝 · 可核对 2 笔")
+        _choose(ui,area,"读入原核对单",saved)
+        expect(area).to_contain_text("入账流水原件不同")
+        _choose(ui,area,"添加扣款流水",_wechat())
+        expect(area).to_contain_text("微信支付 · 可核对 1 笔，排除 1 笔")
+        _choose(ui,area,"读入原核对单",saved)
+        expect(area).to_contain_text("将恢复 2 组归属、3 条流水分配")
+        preview=area.get_by_role("region",name="按人预览恢复结果")
+        expect(preview).to_contain_text("计费 CNY 24")
+        expect(preview).to_contain_text("关联净支出 CNY 24 · 差额 CNY 0")
+        expect(owner).to_have_value("")
+        preview.scroll_into_view_if_needed()
+        ui.shot("mixed-preview")
+        ui.tap("恢复本页归属",area)
+        expect(owner).to_be_disabled()
+        assert saved.read_bytes()==_download(ui,area,"下载核对单")
+        ui.row.update(mixedRestored=True,missingStatementRefused=True)
+    expect(area).to_contain_text("跨渠道无法自动去重")
+    expect(area).to_contain_text("关联净支出 CNY 24 · 差额 CNY 0")
+    expect(switch).to_have_value(wx_digest)
+    report=_download(ui,area,"导出明细 CSV（含姓名与金额）")
+    rows=list(csv.reader(report.decode("utf-8-sig").splitlines()))
+    assert "支付宝" in rows[3][10] and "微信支付" in rows[6][10] and b"NEVER-" not in report
+    ui.tap("移除这份流水及其分配",area)
+    totals=area.get_by_role("region",name="按人核对流水")
+    expect(totals).to_contain_text("关联净支出 CNY 18.3 · 差额 CNY 5.7")
+    expect(totals).to_contain_text("2 组中 1 组待核")
+    partial=_download(ui,area,"导出明细 CSV（含姓名与金额）")
+    rows=list(csv.reader(partial.decode("utf-8-sig").splitlines()))
+    assert rows[3][6]==rows[6][6] and rows[6][7:10]==["5.7","0","5.7"] and rows[6][-1]=="未关联"
+    assert sum(Decimal(r[9]) for r in rows if r[5]=="CNY" and r[6]==rows[3][6])==Decimal("5.70")
+    totals.scroll_into_view_if_needed()
+    ui.shot("partial")
+    ui.row.update(mixedReportDigest=sha256(report).hexdigest(),partialDifference="5.70",mixedEntries=3)
 
 
 def _openai(app,folder):
@@ -147,9 +258,15 @@ def _bank():
 
 
 def costsplit(ui):
-    folder=ui.home/("synthetic-"+ui.row["phase"])
-    folder.mkdir(mode=0o700)
-    path=_openai(ui.app,folder)
+    folder=ui.home/"synthetic-fresh"
+    saved=ui.home/"private-split.json"
+    if ui.fresh:
+        folder.mkdir(mode=0o700)
+        path=_openai(ui.app,folder)
+    else:
+        # Reopen the original generated CSV and downloaded map across process restarts.
+        path=folder/"out"/"charges.csv"
+        assert path.is_file() and saved.is_file()
     panel,leaks=_open(ui)
     _choose(ui,panel,"选择 FOCUS 账单",path)
     expect(panel).to_contain_text("6 行 · 4 组")
@@ -158,34 +275,70 @@ def costsplit(ui):
     select=panel.get_by_label("选择要核对的一组")
     area=panel.locator(".bill-settlement")
     area.locator("summary").click()
-    _choose(ui,area,"选择扣款流水",_bank())
-    expect(area).to_contain_text("银行 · 可核对 3 笔，排除 1 笔")
-    panel.get_by_label("第 1 组归属").select_option(index=1)
+    owner1=panel.get_by_label("第 1 组归属")
     picker=area.get_by_label("同币种入账流水")
+    if ui.fresh:
+        _choose(ui,area,"选择扣款流水",_bank())
+        expect(area).to_contain_text("银行 · 可核对 3 笔，排除 1 笔")
+        owner1.select_option(index=1)
+        assert picker.locator("option").count()==3 and "CNY" not in picker.inner_text()
+        picker.select_option("1")
+        area.get_by_label("本组分配金额").fill("4")
+        ui.tap("关联到第 1 组",area)
+        expect(area).to_contain_text("已关联 USD 4 · 金额相符")
+        select.select_option("1")
+        panel.get_by_label("第 2 组归属").select_option(index=2)
+        picker.select_option("1")
+        expect(area).to_contain_text("剩余可分配 USD 7.75")
+        portion=area.get_by_label("本组分配金额")
+        portion.fill("8")
+        ui.tap("关联到第 2 组",area)
+        expect(area).to_contain_text("剩余金额不足")
+        portion.fill("")
+        ui.tap("关联到第 2 组",area)
+        expect(area).to_contain_text("已关联 USD 7.75 · 金额相符")
+        # Even an unallocated original is part of the saved record.
+        _choose(ui,area,"添加扣款流水",_statement())
+        expect(area).to_contain_text("没有 USD 流水，不能跨币种抵扣")
+        expect(picker).to_have_count(0)
+        area.get_by_label("切换入账原件").select_option(sha256(_bank()["buffer"]).hexdigest())
+        saved.write_bytes(_download(ui,area,"下载核对单"))
+        data=json.loads(saved.read_bytes())["data"]
+        assert len(data["statements"])==2 and [r[3] for r in data["portions"]]==["4","7.75"]
+        assert b"NEVER-" not in saved.read_bytes()
+        ui.row.update(savedMatch=True,overlapRejected=True,wrongCurrencyExcluded=True)
+    else:
+        _choose(ui,area,"选择扣款流水",[_statement(),_bank()])
+        expect(area).to_contain_text("银行 · 可核对 3 笔，排除 1 笔")
+        _choose(ui,area,"读入原核对单",saved)
+        expect(area).to_contain_text("将恢复 2 组归属、2 条流水分配")
+        preview=area.get_by_role("region",name="按人预览恢复结果")
+        expect(preview).to_contain_text("关联净支出 USD 4 · 差额 USD 0")
+        expect(preview).to_contain_text("关联净支出 USD 7.75 · 差额 USD 0")
+        expect(owner1).to_have_value("")
+        preview.scroll_into_view_if_needed()
+        ui.shot("split-preview")
+        ui.tap("恢复本页归属",area)
+        expect(owner1).to_be_disabled()
+        expect(area).to_contain_text("已关联 USD 4 · 金额相符")
+        select.select_option("1")
+        expect(panel.get_by_label("第 2 组归属")).to_be_disabled()
+        expect(area).to_contain_text("已关联 USD 7.75 · 金额相符")
+        assert saved.read_bytes()==_download(ui,area,"下载核对单")
+        ui.row.update(restoredMatch=True)
+    expect(area).to_contain_text("跨渠道无法自动去重")
+    expect(picker.locator('option[value="1"]')).to_be_disabled()
     assert picker.locator("option").count()==3 and "CNY" not in picker.inner_text()
-    picker.select_option("1")
-    area.get_by_label("本组分配金额").fill("4")
-    ui.tap("关联到第 1 组",area)
-    expect(area).to_contain_text("已关联 USD 4 · 金额相符")
-    select.select_option("1")
-    panel.get_by_label("第 2 组归属").select_option(index=2)
-    picker.select_option("1")
-    expect(area).to_contain_text("剩余可分配 USD 7.75")
-    portion=area.get_by_label("本组分配金额")
-    portion.fill("8")
-    ui.tap("关联到第 2 组",area)
-    expect(area).to_contain_text("剩余金额不足")
-    portion.fill("")
-    ui.tap("关联到第 2 组",area)
-    expect(area).to_contain_text("已关联 USD 7.75 · 金额相符")
     expect(panel).to_contain_text("未匹配 2 行 · USD 0.75")
     report=_download(ui,area,"导出明细 CSV（含姓名与金额）")
     rows=list(csv.reader(report.decode("utf-8-sig").splitlines()))
+    assert rows[0][4]=="查询区间 UTC" and rows[1][4]=="2026-12-01 至 2026-12-03"
     assert len(rows)==5 and rows[0][7]=="组织记录成本" and rows[1][7:10]==["4","4","0"]
     assert rows[2][7:10]==["7.75","7.75","0"] and rows[1][6]!=rows[2][6]
     assert all(r[-1]=="未关联" for r in rows[3:])
     assert not leaks and b"NEVER-" not in report and "proj_SAMPLE" not in panel.inner_text()
     ui.row.update(source="OpenAI Costs · 合成分页",groups=4,assigned=2,total="12.5",unassigned="0.75",
-                  split=["4","7.75"],overlapRejected=True,bankEntries=3,reportDigest=sha256(report).hexdigest())
+                  split=["4","7.75"],bankEntries=3,reportDigest=sha256(report).hexdigest(),
+                  mapDigest=sha256(saved.read_bytes()).hexdigest())
     area.get_by_role("region",name="按人核对流水").scroll_into_view_if_needed()
     ui.shot("split")
