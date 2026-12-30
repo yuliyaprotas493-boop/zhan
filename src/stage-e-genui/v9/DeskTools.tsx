@@ -48,9 +48,9 @@ export function DeskTools({m,search}:Props) {
   const speak = (id:string) => {o.open(id); m.enterAiBook(m.space);};
   const directory = m.members && m.adapted.isLiveBackend;
   const places:Item[] = [
-    {name:m.personalSpace ? "打开对话" : "打开对话 · 创作 · 脉络", tags:"聊天 会话",run:() => m.enterAiBook(m.space)},
+    {name:m.personalSpace ? "打开对话" : "打开对话 · 创作 · 脉络", tags:"聊天 会话 发消息 发信息 私聊 和BOT说话",run:() => m.enterAiBook(m.space)},
   ];
-  if (directory) places.push({name:"成员名册",tags:"BOT 三省六部 成员档案 组织与职责 席位 任命",
+  if (directory) places.push({name:"成员名册",tags:"BOT 三省六部 成员档案 查职责 找人 组织与职责 席位 任命",
     run:() => m.setMemberFocus(""),note:o.directory ? o.directory.bots.length+" BOT · "+o.directory.seats.length+" 席" : ""});
   if (o.enabled) places.push({name:"蜂群",tags:"分工 协作 研讨 组队 成员全景 工程分工 蜂群进度 全景图",
     run:() => {o.setLane("蜂群");o.setQuery("");go("global");}});

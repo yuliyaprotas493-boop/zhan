@@ -159,8 +159,9 @@ def offline(ui):
     ui.tap('如何连接本机模型', ui.dialog)
     ui.shot('engine')
     ui.tap('返回', ui.dialog)
-    ui.tap('发起蜂群研讨')
     expect(goal).to_have_value('设计交换会物料，预算三百元')
+    ui.shot('back-to-crew')
+    ui.row['backToSwarmDraft']=True
     ui.tap('清空', ui.dialog)
     ui.tap('返回', ui.dialog)
     ui.tap('最近')

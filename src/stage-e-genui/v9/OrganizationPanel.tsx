@@ -84,7 +84,7 @@ export function UsageView({m}: Props) {
     </section>;
 }
 
-function Assemble({m,swarm}: Props & {swarm:boolean}) {
+function Assemble({m,swarm,openUsage}: Props & {swarm:boolean;openUsage:()=>void}) {
   const o = m.org;
   const [empty, reset] = useState(() => ({id:crypto.randomUUID(),title:"",
     source:o.current && o.panel==="regroup" ? asTopic(o.current) : undefined,
@@ -169,7 +169,7 @@ function Assemble({m,swarm}: Props & {swarm:boolean}) {
       {o.error && <p role="alert" className="org-hint">{o.error}</p>}
       {!!unconnected.length && <small role="status">{unconnected.map(p=>shortName(p)).join("、")}指定的模型未启用。可先存目标，或调整成员工作偏好。</small>}
       {swarm && (o.usage?.model ? <small>本轮 {selected.length} 次 · 剩余 {o.usage.remaining} 次</small>
-        : <button className="org-link" type="button" onClick={() => o.setPanel("usage")}>如何连接本机模型</button>)}
+        : <button className="org-link" type="button" onClick={openUsage}>如何连接本机模型</button>)}
       {swarm && <button className="org-link" type="button" disabled={!ready} onClick={()=>void begin(true)}>保存计划</button>}
       <button type="button" className="btn-primary" disabled={!active} onClick={() => void begin()}>
         {o.busy ? "正在登记…" : swarm ? "开始研讨" : "进入群聊"}</button>
@@ -443,9 +443,15 @@ export function OrganizationPanel({m}:Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const o = m.org;
   const target=o.todoTarget;
-  const panel = o.panel!;
+  const [swarmHelp,help]=useState(false);
+  const inHelp=swarmHelp&&o.panel==="swarm";
+  const panel = inHelp?"usage":o.panel!;
   const boardTab = panel==="todos" || panel==="memory" || panel==="handoff" ? panel : undefined;
-  const dismiss = () => { if (!o.busy) o.setPanel(undefined); };
+  const dismiss = () => {
+    if(o.busy)return;
+    if(inHelp){help(false);return}
+    o.setPanel(undefined)
+  };
   useEffect(() => {
     const node = dialog.current!;
     node.showModal();
@@ -458,7 +464,7 @@ export function OrganizationPanel({m}:Props) {
     <div className="org-panel">
       <div className="org-panel-title"><h2>{panel==="swarm" && <SwarmMark size={25}/>}{headings[panel]}</h2></div>
       {(boardTab || panel==="members") && o.saved && <BoardTabs m={m} room={o.saved}/>}
-      {panel === "group" || panel === "regroup" || panel === "swarm" ? <Assemble key={panel} m={m} swarm={panel === "swarm"}/> :
+      {panel === "group" || panel === "regroup" || panel === "swarm" ? <Assemble key={panel} m={m} swarm={panel === "swarm"} openUsage={()=>help(true)}/> :
         <div key={panel} className="org-panel-scroll">
           {panel==="overview" && <RoomTodos m={m}/>}
           {panel === "departments" && <Departments m={m}/>}
