@@ -61,7 +61,7 @@ ORDER_MODULES = {
                      step_history step_proof task_snapshot task_state_machine task_text worker_memory""",
     "backend/stage_e": """orca_local_bridge orca_local_goal orca_lanes orca_lanes_checks orca_lanes_facts orca_lanes_store owner_goals owner_methods
                      acp_local_session acp_local_provider acp_local_evidence acp_qwen crewvela_local""",
-    "scripts": """export_orca_evidence zhan_goal_worker zhan_acp_local zhan_crewvela_local""",
+    "scripts": """learning_loop seat_bindings seat_payload export_orca_evidence zhan_goal_worker zhan_acp_local zhan_crewvela_local""",
 }
 REVIEWER = "docs/batch3/round6/evidence/review/reviewer6.json"
 DIST = "dist-stage-e-genui"

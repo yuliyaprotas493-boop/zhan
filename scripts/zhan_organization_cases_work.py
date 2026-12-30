@@ -286,12 +286,21 @@ def ownerlearn(ui):
             assert row["status"]=="pending_review" and row["review"] is row["applied"] is None
             ui.row["pendingCandidate"]=True
             ui.row["proposalDigest"]=sha256(downloaded.read_bytes()).hexdigest()
+        with page.expect_response(lambda r:r.url.endswith("/dialogue/goals") and r.request.method=="POST"
+            and r.request.post_data_json.get("op")=="propose",timeout=30000) as pending:
+            ui.tap("在本机登记待独审",area)
+        assert pending.value.status==200
+        entry=pending.value.json()["item"]["method"]
+        assert entry["proposalId"]==first["id"] and entry["formal"] is False
+        ui.row["nativeRegistration"]=entry["proposalId"]
+        expect(area).to_contain_text("本机已登记，待独审")
         ui.shot("candidate")
         disclosure.click()
         assert not guide["preferred"] and not ui.api("dialogue/goals").get("preferences")
         ui.tap("设为同类任务的常用写法",area)
         expect(area).to_contain_text("已设为核算预算的常用写法",timeout=22000)
         assert ui.api("dialogue/goals")["preferences"]=={"budget":one["id"]}
+        assert observed[-1]["method"]["proposalId"]==entry["proposalId"]
         ui.shot("preferred")
         ui.tap("取消常用",area)
         expect(ui.btn("设为同类任务的常用写法",area)).to_be_visible(timeout=22000)
@@ -389,6 +398,7 @@ def ownerlearn(ui):
         ui.tap("撤回这条写法",area)
         expect(area).to_contain_text("已撤回的个人写法",timeout=30000)
         assert observed[-1]["method"]["withdrawn"]>0 and "seal" not in observed[-1]["method"]
+        assert "proposalSeal" not in observed[-1]["method"] and not ui.btn("在本机登记待独审").count()
         assert not ui.api("dialogue/goals")["preferences"]
         assert not ui.btn("用这个写法再办一件").count()
         ui.shot("withdrawn")

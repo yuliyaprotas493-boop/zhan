@@ -51,7 +51,7 @@ def _contract(body, binding, at):
 
 
 def _validate(body):
-    check(isinstance(body,dict) and body.get("op") in ("start","read","stop","accept","check","older","member","withdraw","prefer","clear","resetDefault","candidate"))
+    check(isinstance(body,dict) and body.get("op") in ("start","read","stop","accept","check","older","member","withdraw","prefer","clear","resetDefault","candidate","propose"))
     op=body["op"]
     if op=="member":
         check(set(body)-{"requestId"}=={"op","member"} and ("requestId" not in body or identifier(body["requestId"])))
@@ -75,7 +75,7 @@ def _validate(body):
     elif op=="resetDefault":
         check(set(body)=={"op","requestId","kind","seal"} and type(body["kind"]) is str
               and body["kind"] in _KINDS and orca_evidence._digest(body["seal"]))
-    elif op in ("accept","stop","check","withdraw","prefer","clear","candidate"):
+    elif op in ("accept","stop","check","withdraw","prefer","clear","candidate","propose"):
         check(set(body)=={"op","requestId","seal"} and orca_evidence._digest(body["seal"]))
     else:
         check(set(body)=={"op","requestId"})
@@ -435,6 +435,59 @@ class Orders:
             check(_get(db,record["id"])==record,_STALE)
             return methods.method(record,proof,db,revision)
 
+    def _proposal(self,book,record,proof,method,revision,request):
+        """Use the original proposer in a private staging area, publish pending only."""
+        from tempfile import TemporaryDirectory
+        token=digest(["private-propose-v1",self._seal(record,"propose"),method["seal"]])
+        method["proposalSeal"]=token
+        create=request["op"]=="propose"
+        if create:
+            check(request["seal"]==token,_STALE)
+        base=self.base.parent/"owner-candidates"
+        target=base/record["id"]
+        path=target/"candidates.jsonl"
+        if not create and not os.path.lexists(path):
+            return
+        docs=methods.draft(record,proof,method,method["seal"])
+        def current():
+            check(self.service.check() is book and revision==self.session,_STALE)
+            with book._db() as db:
+                check(_get(db,record["id"])==record,_STALE)
+        with self.exclusive():
+            current()
+            if create and not os.path.lexists(path):
+                # The browser controls neither the subcommand nor filenames or record.
+                with TemporaryDirectory(dir=self.base.parent) as temp:
+                    root=Path(temp)
+                    for name,doc in docs.items():
+                        _publish(root/name,doc)
+                    tool=_WORKER.with_name("learning_loop.py")
+                    result=subprocess.run([sys.executable,"-IB",str(tool),"--store",str(root/"pending"),
+                        "--repo-root",temp,"propose","--json-file","candidate.json"],cwd=root,
+                        timeout=8,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
+                        env={"HOME":temp,"LANG":"C.UTF-8"})
+                    check(result.returncode==0 and json.loads(result.stdout)["status"]=="pending_review",_FAILURE)
+                    row=_read(root/"pending"/"candidates.jsonl")
+                current()
+                for directory in (base,target):
+                    directory.mkdir(mode=0o700,exist_ok=True)
+                    _private(directory)
+                for name,doc in docs.items():
+                    _publish(target/name,doc)
+                current()
+                _publish(path,row)
+            _private(base)
+            _private(target)
+            check(all(_read(target/name)==doc for name,doc in docs.items()),_STALE)
+            row=_read(path)
+            doc=docs["candidate.json"]
+            fp=sha256(json.dumps({k:doc[k] for k in ("trigger","fact","lesson","target","scope","expiry","evidence")},
+                                ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+            check(row["fingerprint"]==fp and row["id"]=="cand-"+fp[:12] and row["status"]=="pending_review"
+                  and row["review"] is row["applied"] is None and all(row[k]==v for k,v in doc.items()),_STALE)
+            current()
+            method["proposalId"]=row["id"]
+
     def _prefer(self,book,body):
         key=body["requestId"]
         revision=self.session
@@ -596,7 +649,7 @@ class Orders:
                     key=self._withdraw(book,body)
                 elif op=="older":
                     cursor=body["requestId"]
-                elif op in ("read","candidate"):
+                elif op in ("read","candidate","propose"):
                     key=body["requestId"]
                 else:
                     key=self._decide(book,body)
@@ -641,7 +694,16 @@ class Orders:
                 if method:
                     if not method["withdrawn"]:
                         method["withdrawSeal"]=self._seal(record,"withdraw")
+                        try:
+                            self._proposal(book,record,proof,method,result["revision"],body)
+                        except Exception:
+                            if body["op"]=="propose":
+                                raise Conflict(_STALE) from None
+                            method.pop("proposalSeal",None)
+                            method["proposalUnverified"]=True
                     result["item"]["method"]=method
+            if body and body["op"]=="propose":
+                check(record["state"]=="accepted" and method and method.get("proposalId"),_STALE)
             if body and body["op"]=="candidate":
                 check(record["state"]=="accepted",_STALE)
                 result["candidate"]=methods.candidate(record,proof,method,body["seal"])

@@ -153,9 +153,20 @@ function clock(n:number){
 
 function CandidateExport({m,item,busy}:{m:MuseV9Model;item:LocalOrder;busy:boolean}){
   const [notice,inform]=useState("");
+  const [registration,show]=useState(item.method?.proposalId);
   const [working,wait]=useState(false);
   const active=useRef(false);
   useEffect(()=>{active.current=true;return ()=>{active.current=false}},[]);
+  async function register(){
+    if(busy||working||registration||!item.method?.proposalSeal)return;
+    wait(true);inform("");
+    try{
+      const view=await validated(await m.org.goals({op:"propose",requestId:item.id,seal:item.method.proposalSeal}),item.id);
+      if(!view.item?.method?.proposalId||view.item.method.seal!==item.method.seal)throw Error();
+      if(active.current)show(view.item.method.proposalId);
+    }catch{if(active.current)inform("未核实登记结果。请重新打开本单，重复登记不会新增一条。")}
+    finally{if(active.current)wait(false)}
+  }
   async function prepare(){
     if(busy||working||!item.method?.seal)return;
     wait(true);inform("");
@@ -179,6 +190,9 @@ function CandidateExport({m,item,busy}:{m:MuseV9Model;item:LocalOrder;busy:boole
   return <details className="lg-proof">
     <summary>准备给独审的经验候选</summary>
     <p>只含结构写法、适用条件和来源摘要，不含原话和原稿。不会自动发送。撤回后请勿继续分发旧副本。</p>
+    {registration?<p role="status">本机已登记，待独审 · {registration}</p>:item.method?.proposalUnverified?
+      <p>登记状态待核对，未计为通过。</p>:item.method?.proposalSeal&&
+      <button type="button" className="org-link" disabled={working||busy} onClick={()=>void register()}>在本机登记待独审</button>}
     <button type="button" className="org-link" disabled={working||busy} onClick={()=>void prepare()}>下载候选材料 ZIP</button>
     {notice&&<p role="status">{notice}</p>}
   </details>
@@ -282,7 +296,7 @@ function OrderBody({item,busy,decide,m,actor}:{item:LocalOrder;busy:boolean;deci
       <p className="lg-muted">从本次签收的原稿提取，只供原成员处理同类任务。尚未经过经验独审，不会自动写入组织记忆。</p>
       {!!guide.selected&&<p>按本机登记，你已选用 {guide.selected} 次，其中 {guide.accepted} 件已签收。</p>}
       {guide.preferred&&<p className="lg-muted">已设为{a.label}的常用写法。下次会先显示给你看，可以临时不用。仍需你交办才能开始。</p>}
-      {!guide.withdrawn&&<CandidateExport key={guide.seal} m={m} item={item} busy={busy}/>}
+      {!guide.withdrawn&&<CandidateExport key={guide.seal+":"+(guide.proposalId??"")} m={m} item={item} busy={busy}/>}
       {!guide.withdrawn&&<div className="lg-actions">
         {m.org.usage?.alternate&&<button className="org-link" type="button" disabled={busy} onClick={()=>reuse(guide)}>用这个写法再办一件</button>}
         <button className="org-link" disabled={busy} type="button" onClick={()=>decide(guide.preferred?"clear":"prefer")}>

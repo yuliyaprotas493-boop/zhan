@@ -59,7 +59,9 @@ class OrderAdmission(TestCase):
         self.assertFalse(self.orders.busy())
 
     def test_export_requires_a_real_accepted_source_and_never_starts_work(self):
-        for req in (dict(op="candidate",requestId=uid(),seal="a"*64),
+        for req in (dict(op="propose",requestId=uid(),seal="a"*64),
+                    dict(op="propose",requestId=uid(),seal="a"*64,author="hubu"),
+                    dict(op="candidate",requestId=uid(),seal="a"*64),
                     dict(op="candidate",requestId=uid(),seal="a"*64,author="hubu")):
             self.api(req,409)
         self.assertFalse(self.api()["rows"])

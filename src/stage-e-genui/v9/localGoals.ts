@@ -17,7 +17,7 @@ type Meter={roles?:{author:Share;review:Share};calls:number;completed:number;mea
 type Verdict={decision:"approve"|"conditional"|"reject";method:string;reviewer:string;revision:number;evidenceDigest:string;outputDigest:string;reason?:string};
 type Proof={snapshot:string;expired:boolean;text?:string;ownerVerified?:boolean;step:{revision:number;action:Kind;seat:string;state:string;repairs:number;outputDigest?:string;review?:Verdict;returns?:Verdict[]}};
 type Assigned={id:string;name:string};
-export type PrivateMethod={source:string;author:string;kind:Kind;text:string;withdrawn:number|null;selected:number;accepted:number;formal:false;preferred:boolean;choiceSeal?:string;seal?:string;withdrawSeal?:string};
+export type PrivateMethod={source:string;author:string;kind:Kind;text:string;withdrawn:number|null;selected:number;accepted:number;formal:false;preferred:boolean;choiceSeal?:string;seal?:string;withdrawSeal?:string;proposalId?:string;proposalSeal?:string;proposalUnverified?:boolean};
 export type LocalOrder={
   team?:{author:Assigned;review:Assigned};method?:PrivateMethod;origin?:string;formatMatched?:boolean;
   id:string;at:number;kind:Kind;text:string;state:"running"|"ready"|"blocked"|"stopped"|"interrupted"|"accepted"|"checking";
@@ -63,6 +63,9 @@ async function validate(r:LocalOrder,detail:boolean){
     r.proof?.text&&(r.state==="ready"||r.state==="accepted"));
   if(r.method){
     const g=r.method;
+    if(g.proposalSeal!==undefined)check(g.withdrawn===null&&digest(g.proposalSeal));
+    if(g.proposalId!==undefined)check(g.proposalSeal&&!g.proposalUnverified&&/^cand-[0-9a-f]{12}$/.test(g.proposalId));
+    if(g.proposalUnverified!==undefined)check(g.proposalUnverified===true&&!g.proposalSeal&&!g.proposalId);
     check(detail&&r.state==="accepted"&&r.proof?.ownerVerified===true&&g.source===r.id&&r.team&&g.author===r.team.author.id&&
       r.kind===g.kind&&g.formal===false&&typeof g.text==="string"&&g.text.length<=120&&g.text.trim()&&
       count(g.selected)&&count(g.accepted)&&g.selected>=g.accepted&&
