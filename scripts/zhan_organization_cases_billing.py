@@ -365,8 +365,15 @@ def costsplit(ui):
         assert saved.read_bytes()==_download(ui,area,"下载核对单")
         ui.row.update(restoredMatch=True)
     expect(area).to_contain_text("跨渠道无法自动去重")
-    expect(picker.locator('option[value="1"]')).to_be_disabled()
+    # The disabled option is inside an enabled select. Check the DOM flag
+    # and confirm the actual keyboard skips the already fully allocated row.
+    expect(picker.locator('option[value="1"]')).to_have_js_property("disabled",True)
     assert picker.locator("option").count()==3 and "CNY" not in picker.inner_text()
+    picker.press("ArrowDown")
+    expect(picker).to_have_value("4")
+    expect(area).to_contain_text("剩余可分配 USD -0.25")
+    picker.press("ArrowUp")
+    expect(picker).to_have_value("0")
     expect(panel).to_contain_text("未匹配 2 行 · USD 0.75")
     report=_download(ui,area,"导出明细 CSV（含姓名与金额）")
     rows=list(csv.reader(report.decode("utf-8-sig").splitlines()))
