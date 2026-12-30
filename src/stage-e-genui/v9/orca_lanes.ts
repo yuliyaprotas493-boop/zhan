@@ -1,4 +1,5 @@
 import {phases} from "./orcaEvidence.ts";
+import {checksum} from "./localGoals.ts";
 
 export const lanes = {
   main:["主线","清点计划和未完成步骤"],
@@ -15,7 +16,10 @@ export const laneStates = {
 export type Lane = keyof typeof lanes;
 export type Action = "inspect"|"queue"|"pause"|"resume"|"run"|"runAll";
 export type Report = {summary:string;details:string[];issues:string[];references:{label:string;digest:string}[]};
+export type Coordinate = {source:"input"|"output";line:number;start:number;end:number;label:string;attention:boolean};
+export type SourceText = {input:string[];output:string[]};
 export type Row = {
+  facts?:{summary:string;marks:Coordinate[]};
   key:Lane;task?:string;revision?:number;attempts:number;receivedAt?:number;finishedAt?:number;
   state:keyof typeof laneStates;report?:Report;receipt?:string;
 };
@@ -23,7 +27,7 @@ type Envelope = {version:1;actionAllowed:false;liveDispatch:false};
 export type Order = {id:string;snapshot:string;state:"ready"|"accepted";accepted:number|null};
 export type Review = Envelope & {
   connected:true;mode:"mounted"|"copy"|"order";ownerOrder?:Order;snapshot:string;at:number;expires:number;seal:string;
-  phase:keyof typeof phases;lanes:Row[];
+  phase:keyof typeof phases;lanes:Row[];sourceDigests?:{input:string;output:string};
 };
 export type View = Review | Envelope & {connected:false};
 const hash = (s?:string)=>typeof s==="string" && /^[0-9a-f]{64}$/.test(s);
@@ -63,6 +67,9 @@ export function readLanes(value:unknown, copyPin?:string, previous?:Review, orde
       (order.state==="ready"?order.accepted===null:count(order.accepted??undefined) && !!order.accepted));
   } else check(!v.ownerOrder && (copyPin ? v.mode==="copy" && v.snapshot===copyPin : v.mode==="mounted"));
   v.lanes.forEach(validateRow);
+  if (v.sourceDigests) check(!!order && hash(v.sourceDigests.input) && hash(v.sourceDigests.output) &&
+    v.lanes.every(row=>row.state==="completed" && !!row.facts));
+  else check(!v.lanes.some(row=>row.facts));
   check(v.lanes.every(r=>r.state==="new") || v.lanes.every(r=>r.state!=="new"));
   if (previous) {
     check(v.snapshot===previous.snapshot && v.at===previous.at && v.expires===previous.expires &&
@@ -80,4 +87,36 @@ export function laneCounts(rows:Row[]) {
   const total=(...states:Row["state"][])=>rows.filter(r=>states.includes(r.state)).length;
   return {completed:total("completed"),queued:total("queued"),active:total("running"),
     paused:total("paused"),blocked:total("timeout","interrupted","failed"),claimed:rows.filter(r=>r.attempts).length};
+}
+
+// Only the browser's existing owner-visible text can be displayed. An offset
+// from a different revision, an expired copy or a split Unicode point is invalid.
+export async function boundFacts(view:Review,input:string,output:string,original?:string) {
+  const refs=view.sourceDigests;
+  if (!refs) {
+    check(!view.lanes.every(row=>row.state==="completed"));
+    return undefined;
+  }
+  check(view.mode==="order" && refs.output===original && await checksum(input)===refs.input &&
+    await checksum(output)===refs.output && Date.now()<view.expires);
+  const sources:SourceText={input:[...input],output:[...output]};
+  for (const row of view.lanes) {
+    const facts=row.facts;
+    check(facts && line(facts.summary) && Array.isArray(facts.marks) && facts.marks.length<=12);
+    for (const mark of facts.marks) {
+      check(mark && (mark.source==="input" || mark.source==="output") && typeof mark.attention==="boolean" &&
+        line(mark.label) && mark.label.length<=80 && count(mark.line) && count(mark.start) && count(mark.end));
+      const chars=sources[mark.source];
+      check(mark.start<mark.end && mark.end<=chars.length && mark.end-mark.start<=96 &&
+        mark.line===1+chars.slice(0,mark.start).filter(c=>c==="\n").length);
+    }
+  }
+  return sources;
+}
+
+export function passage(text:SourceText,mark:Coordinate) {
+  const chars=text[mark.source],left=Math.max(0,mark.start-22),right=Math.min(mark.end+22,chars.length);
+  return {before:(left?"…":"")+chars.slice(left,mark.start).join(""),
+    match:chars.slice(mark.start,mark.end).join(""),
+    after:chars.slice(mark.end,right).join("")+(right<chars.length?"…":"")};
 }

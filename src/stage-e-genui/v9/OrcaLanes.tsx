@@ -2,16 +2,38 @@ import {useEffect,useRef,useState} from "react";
 import type {LocalOrder} from "./localGoals";
 import type {MembersClient} from "./membersClient";
 import {copyBody,CopyError,copyName,phases} from "./orcaEvidence.ts";
-import {laneCounts,lanes,laneStates,readLanes,type Action,type Lane,type Order,type Review,type Row,type View} from "./orca_lanes.ts";
+import {boundFacts,laneCounts,lanes,laneStates,passage,readLanes,type SourceText,type Action,type Lane,type Order,type Review,type Row,type View} from "./orca_lanes.ts";
 import "./styles/orca-lanes.css";
 
 const when=(at:number)=>new Date(at).toLocaleString("zh-CN",{hour12:false});
 
-function Receipt({row}:{row:Row}) {
+function Positions({row,text}:{row:Row;text:SourceText}) {
+  const [index,pick]=useState<number>();
+  const marks=row.facts?.marks;
+  if (!marks?.length) return null;
+  return <div className="lg-positions">
+    {marks.map((m,i)=>{
+      const excerpt=index===i?passage(text,m):undefined;
+      return <div key={i}>
+        <button type="button" data-locate={i} className="org-link" aria-expanded={!!excerpt}
+          onClick={()=>pick(excerpt?undefined:i)}>
+          {m.source==="input"?"原话":"原稿"}第 {m.line} 行 · {m.label}
+        </button>
+        {excerpt && <p>{excerpt.before}<mark>{excerpt.match}</mark>{excerpt.after}</p>}
+      </div>;
+    })}
+  </div>;
+}
+
+function Receipt({row,text}:{row:Row;text?:SourceText}) {
   const [limit,more]=useState(12);
   const report=row.report;
   return <details>
     <summary>{lanes[row.key][0]}收件与成果</summary>
+    {text && <>
+      <Positions row={row} text={text}/>
+      <p>回执记载　{row.key==="console"?"导出时":""}{report?.summary}</p>
+    </>}
     <p>本机任务 {row.task} · 记录版本 {row.revision} · 领取 {row.attempts} 次</p>
     {row.receivedAt && <p>最近领取　{when(row.receivedAt)}</p>}
     {row.finishedAt && <p>交回　{when(row.finishedAt)}</p>}
@@ -144,24 +166,26 @@ export function OrcaLanes({read}:{read:MembersClient["orcaLanes"]}) {
 // Same channel claims as the file picker. No file upload, consent inferred from opening a goal, or acceptance action.
 export function OrderLanes({item,read,busy}:{item:LocalOrder;read:MembersClient["orcaLanes"];busy:boolean}) {
   const [current,show]=useState<Review>();
+  const [original,source]=useState<SourceText>();
   const [error,warn]=useState("");
   const [working,wait]=useState(false);
   const request=useRef<AbortController|null>(null);
   const snapshot=item.proof?.snapshot;
   useEffect(()=>{
-    request.current=null;show(undefined);warn("");wait(false);
+    request.current=null;show(undefined);source(undefined);warn("");wait(false);
     return ()=>request.current?.abort();
   },[snapshot,item.id,item.state,item.accepted]);
   useEffect(()=>{
     if (!current) return;
     const timer=window.setTimeout(()=>{
       request.current?.abort();request.current=null;wait(false);
-      show(undefined);warn("本单核对期限已过，请重新查看本机办理记录。");
+      show(undefined);source(undefined);warn("本单核对期限已过，请重新查看本机办理记录。");
     },Math.max(0,current.expires-Date.now()));
     return ()=>clearTimeout(timer);
   },[current]);
   if (!snapshot || !item.proof?.text || item.proof.expired || !(item.state==="ready" ||
       (item.state==="accepted" && item.proof.ownerVerified))) return null;
+  const output=item.proof.text;
   const order:Order={id:item.id,snapshot,state:item.state,accepted:item.accepted};
   const counts=laneCounts(current?.lanes??[]);
   async function review(resume=false) {
@@ -183,10 +207,11 @@ export function OrderLanes({item,read,busy}:{item:LocalOrder;read:MembersClient[
         opened=await load("resume",opened);
       }
       const result=await load("review",opened);
-      if (!controller.signal.aborted) show(result);
+      const text=await boundFacts(result,item.text,output,item.proof?.step.outputDigest);
+      if (!controller.signal.aborted) {source(text);show(result);}
     } catch {
       if (!controller.signal.aborted) {
-        show(undefined);
+        show(undefined);source(undefined);
         warn("无法核实本单的当前状态，请重新打开本机办理记录。已交回的任务会保留。");
       }
     } finally {
@@ -206,10 +231,12 @@ export function OrderLanes({item,read,busy}:{item:LocalOrder;read:MembersClient[
         <button className="org-link" type="button" disabled={busy||working} onClick={()=>void review(true)}>恢复并核对未办任务</button>
       </>}
       {!!counts.active && <p>有工作线仍在办理，请稍后再核对。</p>}
+      {original && <p className="lg-muted">本次按原件定位，点击收件与成果可查看原文。改写、分条和提示用词需人工核对。</p>}
       <ul>{current.lanes.map(row=><li key={row.key} data-lane={row.key}>
-        <p><bdi>{lanes[row.key][0]}</bdi>　{row.key==="console" && row.report?"导出时":""}{row.report?.summary??laneStates[row.state]}</p>
+        <p><bdi>{lanes[row.key][0]}</bdi>　{row.facts?.summary??(row.report ?
+          (row.key==="console"?"导出时":"")+row.report.summary : laneStates[row.state])}</p>
         {row.report?.issues.map((issue,i)=><p className="lane-issue" key={i} role="alert">{issue}</p>)}
-        {row.task && <Receipt row={row}/>}
+        {row.task && <Receipt row={row} text={original}/>}
       </li>)}</ul>
     </>}
   </section>;

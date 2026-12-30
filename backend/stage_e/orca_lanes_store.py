@@ -74,6 +74,7 @@ def _receive(task, node, key):
             and len(received)==node["attempts"] and type(node["attempts"]) is int)
     row = dict(key=key,task=task["id"],revision=task["revision"],state=task["state"],attempts=len(received))
     if received:
+        require(type(received[-1]["at"]) in (int,float) and 0<received[-1]["at"]<2**53/1000)
         row["receivedAt"] = int(received[-1]["at"]*1000)
     if row["state"] == "running":
         beat = node.get("heartbeat_at")
@@ -91,8 +92,9 @@ def _checked(task, row, pin, data, reports):
     require(type(proof) is dict and type(proof["finishedAt"]) is int
             and row["receivedAt"]<=proof["finishedAt"]<=row["receivedAt"]+LEASE*1000+1)
     report = reports.get(key) or CHECKS[key](data)
-    require(proof==_receipt(pin,key,row["task"],row["revision"]-1,row["attempts"],
-                            row["receivedAt"],proof["finishedAt"],report))
+    expected = _receipt(pin,key,row["task"],row["revision"]-1,row["attempts"],
+                        row["receivedAt"],proof["finishedAt"],report)
+    require(digest(proof)==digest(expected))
     reports[key] = report
     row.update(report=report,finishedAt=proof["finishedAt"],receipt=digest(proof))
 
@@ -125,9 +127,10 @@ def ledger(base, pin, data, reports=None):
                 and channel["instructions"]==pin)
         task = bridge.channel.get_task(f"t-{i:04d}")
         node = mirror[task["id"]]
-        require(task["channel_id"]==task["owner"]==key and task["instruction"]==_instruction(key,pin)
+        require(task["id"]==f"t-{i:04d}" and channel["id"]==key and
+                task["channel_id"]==task["owner"]==key and task["instruction"]==_instruction(key,pin)
                 and not task["parent"] and task["root"]==task["id"] and type(task["revision"]) is int
-                and task["revision"]>0 and bridge.machine.is_channel_mirror(node)
+                and 0<task["revision"]<2**53 and bridge.machine.is_channel_mirror(node)
                 and node["owner"]==key and node["payload"]["channel_id"]==key
                 and task["state"] in ("queued","running","completed","failed","paused"))
         row = _receive(task,node,key)

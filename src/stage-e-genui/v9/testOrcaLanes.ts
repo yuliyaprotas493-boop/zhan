@@ -1,4 +1,6 @@
-import {laneCounts,lanes,readLanes,type Lane,type Review} from "./orca_lanes.ts";
+import {boundFacts,laneCounts,lanes,passage,readLanes,type Coordinate,type Lane,type Review} from "./orca_lanes.ts";
+
+import {checksum} from "./localGoals.ts";
 
 function check(ok:unknown,why:string):asserts ok {if (!ok) throw Error(why);}
 function rejected(read:()=>unknown) {
@@ -49,3 +51,25 @@ rejected(()=>readLanes(fromOrder,undefined,undefined,{...order,id:crypto.randomU
 rejected(()=>readLanes(fromOrder,undefined,undefined,{...order,state:"accepted",accepted:now}));
 rejected(()=>readLanes({...fromOrder,phase:"user_accepted"},undefined,undefined,order));
 console.log("六线本人副本、当前签收与导出状态分离、超时回执核对通过。");
+
+const original="🙂 原话",output="文字📝\r\n周六下午三点";
+const inputPin=await checksum(original),outputPin=await checksum(output);
+const mark:Coordinate={source:"output",start:5,end:7,line:2,attention:false,label:"日期"};
+const located:Review={...queued,mode:"order",ownerOrder:order,phase:"waiting_user_acceptance",
+  sourceDigests:{input:inputPin,output:outputPin},lanes:queued.lanes.map(row=>({
+    ...row,facts:{summary:"坐标测试",marks:[mark]}}))};
+const source=await boundFacts(located,original,output,outputPin);
+check(source && passage(source,mark).match==="周六","按 Unicode 码点标出跨行的实际文字");
+async function mismatched(test:Promise<unknown>){
+  let refused=false;
+  try {await test;} catch {refused=true;}
+  check(refused,"不同原件或越界坐标不得显示");
+}
+await mismatched(boundFacts(located,original+" ",output,outputPin));
+await mismatched(boundFacts(located,original,output+" ",outputPin));
+await mismatched(boundFacts(located,original,output,"0".repeat(64)));
+mark.line=1;
+await mismatched(boundFacts(located,original,output,outputPin));
+mark.line=2;mark.end=200;
+await mismatched(boundFacts(located,original,output,outputPin));
+console.log("原话原稿摘要、Unicode 码点、行号与越界检查通过。");

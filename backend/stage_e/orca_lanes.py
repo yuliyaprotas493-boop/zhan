@@ -76,15 +76,21 @@ class OriginalOrder:
         proof = goals._proof(self.path,self.record,self.record["receipt"])
         check(proof.get("text") and not proof["expired"] and proof["snapshot"]==self.pin,_STALE)
         if native:
-            # Both operations read the native receipt outside the SQLite transaction.
-            if self.status["state"]=="accepted":
-                self.orders._verified_method(self.book,self.record,self.session,proof)
-                check(proof.get("ownerVerified") is True,_STALE)
-            else:
-                expected = goals._expected(self.record,proof)
-                reply = goals._run(self.path,dict(op="check",contract=self.record["contract"],expected=expected),live)
-                check(reply==dict(expected,accepted=False) and reply["accepted"] is False,_STALE)
-            check(live() and self.stamps==self._stamps(),_STALE)
+            # A read of the original native decision outside the SQLite transaction.
+            self.orders._verify_owner(self.book,self.record,self.session,proof)
+            check((proof.get("ownerVerified") is True)==(self.status["state"]=="accepted"),_STALE)
+            self.output = proof["text"]
+        check(live() and self.stamps==self._stamps(),_STALE)
+
+    def locate(self, result):
+        # A separate projection: labels and positions can evolve without reissuing historical receipts.
+        from .orca_lanes_facts import locate
+        contract = self.record["contract"]
+        hashes, facts = locate(contract["steps"][0]["action"],contract["originalInput"],self.output)
+        check(hashes["output"]==self.record["receipt"]["attachmentSha256"],_STALE)
+        result["sourceDigests"] = hashes
+        for row in result["lanes"]:
+            row["facts"] = facts[row["key"]]
 
 
 class Material:
@@ -232,6 +238,8 @@ def _request(service, owner, body):
             result = _apply(material,body)
         if material.order and body["op"]!="inspect":
             material.order.confirm(native=True)
+            if body["op"]=="review" and all(row["state"]=="completed" for row in result["lanes"]):
+                material.order.locate(result)
             material.confirm()
         return result
     except Conflict:

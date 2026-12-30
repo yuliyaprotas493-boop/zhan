@@ -12,3 +12,7 @@
 .mv9-app .lg-lanes li bdi {font-weight:600;color:var(--text-primary)}
 .mv9-app .lg-lanes summary {cursor:pointer;padding:8px 0;color:var(--org-link);font-size:13px}
 .mv9-app .lg-lanes code {font-size:12px;white-space:normal;overflow-wrap:anywhere}
+.mv9-app .lg-positions {margin:0 0 10px 3px;padding-inline-start:10px;border-inline-start:1px solid var(--border-hairline)}
+.mv9-app .lg-positions button {font-size:13px;text-align:start;min-height:42px}
+.mv9-app .lg-positions p {font-size:14px;white-space:pre-wrap;user-select:text;line-height:1.75}
+.mv9-app .lg-positions mark {background:var(--bg-subtle);color:var(--text-primary);text-decoration:underline;text-decoration-color:var(--accent-orange,#b45309);text-underline-offset:3px;font-weight:600}

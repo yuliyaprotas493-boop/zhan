@@ -34,12 +34,74 @@ def verify_lanes(ui,item):
     assert len(set(receipts))==6
     area.scroll_into_view_if_needed()
     ui.shot("lanes-"+item["state"])
+    texts=dict(input=item["text"],output=item["proof"]["text"])
+    assert result["sourceDigests"]=={k:sha256(v.encode()).hexdigest() for k,v in texts.items()}
+    total=0
+    for i,row in enumerate(result["lanes"]):
+        assert row["facts"]["summary"]
+        for pos in row["facts"]["marks"]:
+            text=texts[pos["source"]]
+            assert 0<=pos["start"]<pos["end"]<=len(text)
+            assert pos["line"]==text[:pos["start"]].count("\n")+1
+            total+=1
+    ui.row["locationCount"]=total
+    first=lines.nth(0)
+    where=result["lanes"][0]["facts"]["marks"][0]
+    first.locator("summary").click()
+    first.locator("button[data-locate]").first.click()
+    expect(first.locator("mark")).to_have_count(1)
+    assert first.locator("mark").text_content()==texts[where["source"]][where["start"]:where["end"]]
+    first.locator("mark").scroll_into_view_if_needed()
+    ui.shot("locate-"+item["state"])
     lines.nth(2).locator("summary").click()
     expect(lines.nth(2)).to_contain_text(receipts[2])
     if "orderReceipts" in ui.row:
         assert ui.row["orderReceipts"]==receipts
     ui.row["orderReceipts"]=receipts
     ui.row.setdefault("verifiedStates",[]).append(item["state"])
+
+
+def firstwork(ui):
+    page=ui.p
+    def shortcut(term,title):
+        ui.tap("菜单与对话")
+        ui.aside.get_by_role("searchbox",name="搜索工作台").fill(term)
+        option=ui.aside.locator("[data-result]").filter(has_text=title)
+        expect(option).to_have_count(1)
+        option.click()
+        ui.row.setdefault("found",[]).append(term)
+    assert not ui.api("dialogue/goals")["enabled"]
+    shortcut("七席" if ui.fresh else "常驻","常驻职能")
+    expect(page.locator(".org-home .org-contact")).to_have_count(7)
+    ui.shot("seats")
+    ui.tap("个人决策大脑的档案")
+    expect(ui.aside).to_contain_text("实际承办 BOT")
+    assert not ui.aside.locator(".lg-member").count()
+    ui.shot("founder")
+    ui.tap("返回成员名册",ui.aside)
+    ui.tap("户部的档案")
+    ui.aside.locator("summary").filter(has_text="办理与独审记录").click()
+    expect(ui.aside).to_contain_text("这位成员还没有本机文字任务")
+    ui.shot("empty-bot")
+    ui.tap("返回成员名册",ui.aside)
+    page.keyboard.press("Escape")
+    expect(ui.aside).not_to_be_visible(timeout=6000)
+    shortcut("工作记录","成员办理记录")
+    area=page.get_by_role("region",name="成员办理",exact=True)
+    expect(area).to_contain_text("还没有本机任务")
+    ui.shot("record")
+    ui.tap("交办一件事",area)
+    page.locator("#wish").fill("帮我规划周末的读书会")
+    page.locator(".lg-setup summary").click()
+    expect(page.locator(".lg-setup")).to_contain_text("--chat-alternate")
+    expect(page.locator(".lg-setup")).to_contain_text("还没有接入本机模型")
+    assert not ui.btn("交给成员办理").count()
+    ui.shot("preparation")
+    ui.tap("取消",page.locator(".wish-form"))
+    shortcut("交办","交办一件事")
+    expect(page.locator("#wish")).to_have_value("帮我规划周末的读书会")
+    ui.shot("draft")
+    assert not ui.api("dialogue/goals")["rows"] and not ui.api("dialogue")["rooms"]
 
 
 def ownerwork(ui):
@@ -111,8 +173,8 @@ def ownerwork(ui):
     else:
         assert len(initial["rows"])==1 and initial["enabled"] is False
         ui.tap("菜单与对话")
-        ui.aside.get_by_role("searchbox",name="搜索工作台").fill("旧版目标")
-        ui.aside.locator("[data-result]").filter(has_text="旧版目标与独审").first.click()
+        ui.aside.get_by_role("searchbox",name="搜索工作台").fill("工作记录")
+        ui.aside.locator("[data-result]").filter(has_text="成员办理记录").first.click()
         expect(area).to_contain_text("本人签收记录已核实",timeout=33000)
         assert observed and observed[-1]["state"]=="accepted"
         report(observed[-1])
@@ -366,10 +428,10 @@ def ownercontrol(ui):
     else:
         assert not status["enabled"] and [r["state"] for r in status["rows"]]==["ready","stopped"]
         ui.tap("菜单与对话")
-        ui.aside.get_by_role("searchbox",name="搜索工作台").fill("旧版目标")
+        ui.aside.get_by_role("searchbox",name="搜索工作台").fill("工作记录")
         with page.expect_response(lambda r:r.url.endswith("/dialogue/goals") and r.request.method=="POST" and
                                   r.request.post_data_json.get("op")=="read") as loaded:
-            ui.aside.locator("[data-result]").filter(has_text="旧版目标与独审").first.click()
+            ui.aside.locator("[data-result]").filter(has_text="成员办理记录").first.click()
         expect(area).to_contain_text(BRIEF,timeout=25000)
         current=loaded.value.json()["item"]
     expect(ui.btn("签收这版成果",area)).to_be_enabled(timeout=20000)
