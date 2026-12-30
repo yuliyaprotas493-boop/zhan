@@ -134,7 +134,10 @@ def options():
         parser.error("请提供自建工单测试组。")
     if args.case=="replay" and not args.replay_fixture:
         parser.error("请提供自建的三阶段回放测试组。")
-    if args.case in ("evidence","reviewfile","reviewrepair","orcalanes") and not (args.legacy_source and re.fullmatch("[0-9a-f]{64}",args.orca_evidence_sha256 or "")):
+    if args.case=="orcalanes" and (not args.legacy_source or (args.orca_evidence_sha256 is not None and
+            not re.fullmatch("[0-9a-f]{64}",args.orca_evidence_sha256))):
+        parser.error("六线核对要提供试验原件目录，指定安装时挂载还要提供完整的独立摘要。")
+    if args.case in ("evidence","reviewfile","reviewrepair") and not (args.legacy_source and re.fullmatch("[0-9a-f]{64}",args.orca_evidence_sha256 or "")):
         parser.error("请提供本次自建的隔离目标副本目录和原始摘要。")
     if (args.case in MODEL_CASES) != bool(args.engine):
         parser.error("仅本机模型场景须指定 --engine。")
@@ -371,7 +374,7 @@ def run_case(browser, args, home, env, row, case, *, native=False):
     width = row["width"]
     dest = args.output / row["phase"]
     dest.mkdir(mode=0o700)
-    source=None if args.case=="localusage" else args.legacy_source
+    source=None if args.case=="localusage" or (args.case=="orcalanes" and not args.orca_evidence_sha256) else args.legacy_source
     replay=None
     if args.case=="watchloop":
         source=home/"watchloop"
@@ -404,6 +407,7 @@ def run_case(browser, args, home, env, row, case, *, native=False):
             ui.crew_results=args.crew_results
             ui.intake=args.intake_fixture
             ui.export=args.legacy_source
+            ui.pin=args.orca_evidence_sha256
             ui.start(url)
             try:
                 case(ui)

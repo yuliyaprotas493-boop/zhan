@@ -202,7 +202,7 @@ def handle_post(handler) -> bool:
         if not isinstance(body, dict):
             raise ValueError("body must be object")
         large_copy=(u.path==routes.PREFIX+"/dialogue/lanes" and "selected" in body and
-                    body.get("op") in ("queue","run","pause","resume"))
+                    body.get("op") in ("queue","run","runAll","pause","resume"))
         if not importing and n > 1_000_000 and body.get("op") != "inspect" and not large_copy:
             raise ValueError("invalid evidence request")
     except (ValueError, TypeError, OSError, RecursionError):
