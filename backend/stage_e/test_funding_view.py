@@ -1,12 +1,26 @@
 """Read only files written by these tests, with the real private directory checks."""
 from datetime import datetime, timezone
+from base64 import b64encode
+from hashlib import sha256
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
+from unittest.mock import patch
 
 from batch2_protocol import Refusal
 from . import dialogue, dialogue_store, funding_view, personal_space
+
+
+def ledger(*items):
+    raw=json.dumps(dict(schema="v9-charge-lines/v1",lines=items)).encode()
+    return dict(op="reconcile",name="cost-ledger.jsonl",size=len(raw),sha256=sha256(raw).hexdigest(),
+                data=b64encode(raw).decode())
+
+
+def charge(n,usd,who="小林"):
+    return dict(line=n,kind="named" if who else "unknown",who=who,model="校对模型",channel="metered",
+                costUsd=usd,ts="2026-12-21T00:10:00+08:00")
 
 
 class Funding(TestCase):
@@ -218,3 +232,80 @@ class Funding(TestCase):
         (self.home/"desk"/"DELIBERATIONS_REVOKED").touch()
         with self.assertRaises(Refusal):
             self.view()
+
+    def test_minimized_ledger_compares_named_charges_and_missing_sources(self):
+        doc = self.put("cost",generatedAt=self.at,ledgerRows=5,byPersonCostUsd={"小林":.1+.2,"乙":4,"丙":6},
+                       unknownCostUsd=2.5,sources=dict(costLedger="rows=4 bad=1"))
+        original=doc.read_bytes()
+        request=ledger(charge(1,.1),charge(2,.2),charge(3,5,"乙"),charge(5,-.25,"乙"),
+                       charge(6,.5,""),dict(kind="excluded",line=7),dict(kind="invalid",line=9))
+        result=funding_view.handle(self.service,request)
+        self.assertIs(result["actionAllowed"],False)
+        view=result["ledger"]
+        self.assertEqual(view["sha256"],request["sha256"])
+        self.assertEqual([r["line"] for r in view["entries"]],[1,2,3,5,6])
+        self.assertEqual([r["value"] for r in view["people"]],["USD 0.3","USD 4.75","USD 0.5","所选明细中未见"])
+        self.assertIn("按原口径金额相同",view["people"][0]["note"])
+        self.assertIn("快照减明细 USD -0.75",view["people"][1]["note"])
+        self.assertIn("快照减明细 USD +2",view["people"][2]["note"])
+        self.assertEqual(view["entries"][3]["credit"],True)
+        self.assertEqual(view["checks"][0]["value"],"USD 5.55")
+        self.assertIn("1 条用量或估算未计入",view["checks"][0]["note"])
+        self.assertIn("原件行号 9",view["checks"][1]["note"])
+        self.assertIn("其他来源 1 行",view["checks"][2]["note"])
+        self.assertNotIn("ledger",self.view())
+        self.assertEqual(doc.read_bytes(),original)
+
+    def test_no_comparison_without_snapshot_and_failed_or_inconsistent_source(self):
+        body=ledger(charge(1,0),dict(charge(2,1,""),kind="hidden"))
+        for doc in ({},dict(ledgerRows=0),dict(ledgerRows=1,byPersonCostUsd={"甲":1,"乙":2}),
+                    dict(ledgerRows=2,byPersonCostUsd={"小林":1},refreshFailed=True)):
+            self.put("cost",**doc)
+            view=funding_view.handle(self.service,body)["ledger"]
+            self.assertIn("尚无可对照",str(view["checks"]))
+            self.assertIn("已隐藏署名",str(view["people"]))
+            self.assertNotIn("快照减明细",str(view))
+        self.host.workbench.legacy_source=None
+        response=funding_view.handle(self.service,body)
+        self.assertFalse(response["connected"])
+        self.assertEqual(response["ledger"]["people"][0]["value"],"USD 0")
+        self.assertFalse(self.view()["connected"])
+
+    def test_minimized_request_rejects_private_fields_and_session_change(self):
+        line=charge(1,4)
+        body=ledger(line)
+        for request in (dict(body,sha256="0"*64),dict(body,size=True),dict(body,extra=1),
+                        dict(body,name="../cost-ledger.jsonl"),dict(body,data="not base64"),
+                        ledger(line,line),ledger(*([line]*1025)),ledger(dict(line,line=2049)),
+                        ledger(dict(line,model="private/path")),ledger(dict(line,who="private")),
+                        ledger(dict(line,who="AKIAEXAMPLE")),ledger(dict(line,ts="/private")),
+                        ledger(dict(line,channel="test")),ledger(dict(line,costUsd=True)),
+                        ledger(dict(line,kind="hidden")),ledger(dict(line,note="private")),
+                        ledger(dict(kind="excluded",line=1,costUsd=99))):
+            with self.assertRaises(dialogue_store.Conflict) as caught:
+                funding_view.handle(self.service,request)
+            self.assertNotIn("private",str(caught.exception))
+        previous=funding_view._statement
+        def interrupt(*args):
+            self.host.workbench.session="another-view"
+            return previous(*args)
+        with patch.object(funding_view,"_statement",side_effect=interrupt), self.assertRaises(dialogue_store.Conflict):
+            funding_view.handle(self.service,body)
+
+    def test_channel_terms_and_currency_reconciliation(self):
+        monthly=dict(id="sub",label="订阅",billingType="subscription",currency="CNY",amount=3,
+                     tokens=dict(total=250),perTokenRate=.012,isEstimate=True,rows=1)
+        other=dict(label="按量",billingType="metered",currency="USD",amount=.25,rows=1,tokens=dict(total=150))
+        rec=dict(ledgerCountedTotalTokens=400,amountLayerTotalTokens=400,diff=0,
+                 sessionsLiveTotalTokens=90,sessionsVsLedgerDiff=-310)
+        account=dict(schema="amount-account/v1",isEstimate=True,channels=[monthly,other],reconciliation=rec,
+                     totalsByCurrencyComputedOnly=dict(CNY=3,USD=.125))
+        rows=funding_view._amounts(account)
+        self.assertIn("每词元 CNY 0.012",rows[0]["note"])
+        self.assertEqual([r["value"] for r in rows],["CNY 3","USD 0.25","CNY 3","USD +0.125","0 词元","-310 词元"])
+        for bad in (dict(perTokenRate=.01),dict(isEstimate=False),dict(amountStatus="待填实付月费"),
+                    dict(tokens=dict(total=True)),dict(missingConfig=["monthlyFee"])):
+            invalid=funding_view._amounts(dict(account,channels=[dict(monthly,**bad),other]))
+            self.assertNotIn("CNY 3",str(invalid))
+            self.assertIn("USD +0.125",str(invalid))
+        self.assertIn("差额待核对",str(funding_view._amounts(dict(account,reconciliation=dict(rec,diff=1)))))

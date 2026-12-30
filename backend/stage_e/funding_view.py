@@ -1,12 +1,14 @@
-"""Personal, read-only projection of quota-live and cost-live. No provider calls."""
+"""Read-only quota, cost snapshot and owner-selected, minimized legacy charges."""
+from base64 import b64decode, b64encode
 from decimal import Decimal
+from hashlib import sha256
 from os.path import samestat
 import re
 
 from batch2_protocol import Refusal
 from .channel_desk import _at, _text
 from .dialogue_store import check, now
-from .legacy_source import LegacyInvalid, Selection, _sensitive, read_snapshot, source_directory
+from .legacy_source import LegacyInvalid, Selection, _document, _sensitive, read_snapshot, source_directory
 
 _PROVIDERS = {"minimax":"MiniMax", "glm":"GLM", "opencode-go":"OpenCode Go", "qoder":"Qoder",
               "qoder-cn":"Qoder 国内版", "kimi":"Kimi", "zcode":"ZCode", "antigravity":"Antigravity"}
@@ -16,6 +18,9 @@ _BASIS = {"subscription":"月费摊销估算", "metered":"按配置实价估算"
 _MISSING = {"monthlyFee":"实付月费","monthlyCreditsAllowance":"月积分额度","input":"输入单价","output":"输出单价",
             "cacheRead":"缓存读取单价","cacheWrite":"缓存写入单价","reasoning":"推理单价"}
 _TTL = 900_000
+_CHANNELS = {"metered":"按量计价","subscription":"订阅套餐","free":"免费渠道","preset":"预设计价","":"渠道待核"}
+_COPY_LIMIT = 700 * 1024
+_INVALID = "费用明细格式或摘要不符。请选择脱敏后的旧版原件。"
 
 
 def _number(n, low=0, high=2**53-1):
@@ -37,6 +42,10 @@ def _fmt(n):
 def _usd(value):
     n = _number(value,1-2**53)
     return "USD "+_fmt(n) if n is not None else "待核对"
+
+
+def _signed(n):
+    return ("+" if n>0 else "")+_fmt(n)
 
 
 def _label(value, fallback):
@@ -135,10 +144,13 @@ def _quota(doc, at):
 def _amounts(account):
     # Reuse cost_amount.summary verdicts only. No rate lookup, list-price
     # substitution, conversion between currencies or allocation by activity.
-    if account.get("schema")!="amount-account/v1" or account.get("ok") is False:
+    if (account.get("schema")!="amount-account/v1" or account.get("ok") is False or
+            account.get("isEstimate",True) is not True):
         return [_row("渠道金额","旧版未提供可核对的金额记录")]
-    rows, totals = [],{}
-    for i,item in enumerate(_list(account.get("channels",[]))):
+    rows, totals, disputed = [],{},set()
+    channels = _list(account.get("channels",[]))
+    identifiers = set()
+    for i,item in enumerate(channels):
         # The shipped subscription label contains a slash. Do not relax the
         # path filter for arbitrary source-supplied channel or member names.
         label = ("OpenCode Go/订阅模型" if item.get("id") == "opencode-go"
@@ -148,20 +160,44 @@ def _amounts(account):
         cur = item.get("currency")
         amount = _number(item.get("amount"))
         missing = item.get("missingConfig",[])
-        allowed = (isinstance(cur,str) and re.fullmatch("[A-Z]{3}",cur) and
-                   isinstance(basis,str) and basis in _BASIS and not missing and amount is not None
-                   and (amount==0 if basis=="free" else item.get("isEstimate",True) is True))
+        currency = isinstance(cur,str) and re.fullmatch("[A-Z]{3}",cur)
+        tokens = _object(item.get("tokens")).get("total")
+        rate = _number(item.get("perTokenRate"))
+        duplicate = isinstance(item.get("id"),str) and item["id"] in identifiers
+        if isinstance(item.get("id"),str):
+            identifiers.add(item["id"])
+        conflict = (basis=="subscription" and item.get("perTokenRate") is not None and
+                    (not _count(tokens) or not tokens or rate is None or amount is None or
+                     abs(rate*tokens-amount)>Decimal("0.0000005")+amount*Decimal("1e-15")))
+        status = item.get("amountStatus")
+        pending = status is not None and (not isinstance(status,str) or
+                  any(word in status for word in ("待填","未知","不可用","失败","无用量")))
+        allowed = (currency and isinstance(basis,str) and basis in _BASIS and missing==[] and amount is not None
+                   and (amount==0 and item.get("isEstimate",False) is False if basis=="free"
+                        else item.get("isEstimate",True) is True)
+                   and not conflict and not duplicate and not pending)
+        if currency and item.get("amount") is not None and not allowed:
+            disputed.add(cur)
         if allowed:
             value = cur+" "+_fmt(amount)
             totals[cur] = totals.get(cur,Decimal(0))+amount
+        elif conflict or duplicate:
+            value = "摊销单价与金额不符" if conflict else "渠道重复，待核对"
         elif isinstance(missing,list) and missing:
             value = "待补"+ "、".join(dict.fromkeys(_MISSING.get(k,"计价资料") if isinstance(k,str) else "计价资料" for k in missing))
+        elif item.get("rows")==0 and amount is None and not item.get("creditsSessions"):
+            value = "未见本期用量"
         else:
             value = "金额待核对"
         notes = [_BASIS.get(basis,"计价方式待核对") if isinstance(basis,str) else "计价方式待核对"]
-        tokens = _object(item.get("tokens")).get("total")
+        if _count(item.get("rows")):
+            notes.append(f"{item['rows']} 行")
         if _count(tokens):
             notes.append(f"{tokens} 词元")
+        if allowed and basis=="subscription" and rate is not None:
+            notes.append("每词元 "+cur+" "+_fmt(rate))
+            if item.get("amountStatus")=="月费摊销(账本期=摊销期,整月费摊账本期用量)":
+                notes.append("整月费摊入账本期")
         credits = _number(item.get("creditsUsed"))
         if credits is not None:
             notes.append(_fmt(credits)+" 积分")
@@ -171,13 +207,43 @@ def _amounts(account):
             notes.append(f"来源记录 USD {_fmt(recorded)}（覆盖 {covered}/{count} 条，不计入渠道小计）")
         rows.append(_row(label,value,"，".join(notes)))
     stated = account.get("totalsByCurrencyComputedOnly")
-    if isinstance(stated,dict) and {k:_number(v) for k,v in stated.items()}==totals:
+    if isinstance(stated,dict):
         for cur,n in totals.items():
-            rows.append(_row("已算渠道小计",cur+" "+_fmt(n),"仅含可核对金额"))
+            prior = _number(stated.get(cur))
+            if cur not in disputed and prior==n:
+                rows.append(_row("已算渠道小计",cur+" "+_fmt(n),"仅含可核对金额"))
+            elif cur not in disputed and prior is not None:
+                rows.append(_row(cur+" 小计差额",cur+" "+_signed(n-prior),
+                                 f"分项合计 {_fmt(n)} 减旧版小计 {_fmt(prior)}，暂不合计"))
+            else:
+                rows.append(_row(cur+" 小计","待核对","缺少同币种小计或存在冲突项"))
+        if stated.keys()-totals.keys() or disputed-totals.keys():
+            rows.append(_row("渠道小计","与旧版合计不符，暂不显示"))
     elif stated is not None:
         rows.append(_row("渠道小计","与旧版合计不符，暂不显示"))
-    if _object(account.get("reconciliation")).get("diff") not in (None,0) or _object(account.get("unmatched")).get("rows"):
-        rows.append(_row("用量覆盖","部分用量未匹配，请核对"))
+    unknown = account.get("unknownAmountChannels")
+    if isinstance(unknown,list) and 0<len(unknown)<=len(channels):
+        rows.append(_row("尚未计价",f"{len(unknown)} 个渠道","已算小计不包含这些渠道"))
+    unmatched = _object(account.get("unmatched"))
+    if unmatched.get("rows"):
+        n,units = unmatched["rows"], _object(unmatched.get("tokens")).get("total")
+        value = f"{n} 行，{units} 词元" if _count(n) and _count(units) else "待核对"
+        rows.append(_row("未匹配渠道",value,"请核对渠道配置，无法分摊到成员"))
+    rec = _object(account.get("reconciliation"))
+    for field,diff,label in (("amountLayerTotalTokens","diff","计价层与用量账"),
+                             ("sessionsLiveTotalTokens","sessionsVsLedgerDiff","会话窗口与用量账")):
+        if field not in rec and diff not in rec:
+            continue
+        left,right = rec.get(field),rec.get("ledgerCountedTotalTokens")
+        if not (_count(left) and _count(right) and type(rec.get(diff)) is int and left-right==rec[diff]):
+            rows.append(_row(label,"差额待核对","旧表缺项或差值不符"))
+            continue
+        note = f"{left} 减 {right} 词元"
+        if diff=="sessionsVsLedgerDiff" and left!=right:
+            note += "，会话窗口滚动或刷新时差可能影响对比"
+        rows.append(_row(label,_signed(Decimal(left-right))+" 词元",note))
+    if _count(rec.get("ledgerBadRows")) and rec["ledgerBadRows"]:
+        rows.append(_row("用量账异常",f"{rec['ledgerBadRows']} 行","未计入用量合计"))
     return rows
 
 
@@ -190,9 +256,7 @@ def _people(doc):
     if len(names)>200 or len(names)>records:
         return [_row("按人账目","条数待核对")]
     for i,(name,entry) in enumerate(names.items()):
-        label = _label(name,"")
-        if not label or label.lower() in ("unknown","none","null","未记录","未知"):
-            label = f"署名待核对 {i+1}"
+        label = _ledger_label(name) or f"署名待核对 {i+1}"
         amount = entry.get("costUsd") if isinstance(entry,dict) else entry
         rows.append(_row(label,_usd(amount)))
     rows.append(_row("未能归属",_usd(doc.get("unknownCostUsd"))))
@@ -204,6 +268,114 @@ def _alias(value, fallback):
     if label.lower() in ("","unknown","none","null","未记录","未知") or _sensitive(label):
         return fallback
     return label
+
+
+def _ledger_label(value):
+    label = _alias(value,"")
+    if (not label or re.search(r"[0-9]{7}|^(?:sk-|gh[pousr]_|github_pat_|eyJ|AKIA|ASIA|xox[abprs]-)|signature|session|private|口令|签名|会话标识",label,re.I)):
+        return ""
+    return label
+
+
+def _lines(body):
+    """Only the minimized, bounded projection from the browser. Never read a client path."""
+    check(type(body) is dict and set(body)=={"op","name","size","sha256","data"} and
+          body["op"]=="reconcile" and body["name"]=="cost-ledger.jsonl" and _count(body["size"]) and
+          0<body["size"]<=_COPY_LIMIT and type(body["data"]) is str and
+          len(body["data"])==4*((body["size"]+2)//3),_INVALID)
+    try:
+        raw = b64decode(body["data"],validate=True)
+        check(len(raw)==body["size"] and sha256(raw).hexdigest()==body["sha256"]
+              and b64encode(raw).decode()==body["data"],_INVALID)
+        copy = _document(raw)
+        check(set(copy)=={"schema","lines"} and copy["schema"]=="v9-charge-lines/v1",_INVALID)
+        items = _list(copy["lines"],1024)
+        prior = 0
+        for item in items:
+            check(_count(item.get("line")) and prior<item["line"]<=2048,_INVALID)
+            prior = item["line"]
+            if item.get("kind") in ("excluded","invalid"):
+                check(set(item)=={"kind","line"},_INVALID)
+                continue
+            check(set(item)=={"line","kind","who","model","channel","costUsd","ts"} and
+                  item["kind"] in ("named","unknown","hidden") and
+                  (bool(item["who"]) and _ledger_label(item["who"])==item["who"] if item["kind"]=="named"
+                   else item["who"]=="") and _ledger_label(item["model"])==item["model"] and
+                  isinstance(item["channel"],str) and item["channel"] in _CHANNELS and
+                  (item["ts"] is None or _at(item["ts"]) is not None) and
+                  _number(item["costUsd"],1-2**53) is not None,_INVALID)
+        return items
+    except (ValueError,TypeError,KeyError,RecursionError,OverflowError):
+        check(False,_INVALID)
+
+
+def _statement(items, body, doc):
+    """Compare only explicit USD charges with the original by-person USD ledger."""
+    people,entries,skipped,invalid = {},[],0,[]
+    net = Decimal(0)
+    for item in items:
+        kind,line = item["kind"],item["line"]
+        if kind=="excluded":
+            skipped += 1
+            continue
+        if kind=="invalid":
+            invalid.append(line)
+            continue
+        key = (kind,item["who"])
+        slot = people.setdefault(key,dict(index=len(people),net=Decimal(0),old=0.0,count=0,credits=0))
+        amount = _number(item["costUsd"],1-2**53)
+        net += amount
+        slot["net"] += amount
+        slot["old"] += float(item["costUsd"])  # original cost_by_person.py accumulation
+        slot["count"] += 1
+        slot["credits"] += int(amount<0)
+        entries.append(dict(line=line,person=slot["index"],amount="USD "+_fmt(amount),credit=amount<0,
+                            model=item["model"] or "模型待核",channel=_CHANNELS[item["channel"]],at=_at(item["ts"])))
+    checks = [_row("计价行净额","USD "+_fmt(net) if entries else "没有可计价的行",
+                   f"{len(entries)} 条明确记录美元金额，另有 {skipped} 条用量或估算未计入")]
+    if invalid:
+        numbers = "、".join(map(str,invalid[:8]))
+        checks.append(_row("格式待核",f"{len(invalid)} 行未计入","原件行号 "+numbers+(" 等" if len(invalid)>8 else "")))
+    names = doc.get("byPersonCostUsd",doc.get("byPerson"))
+    count = doc.get("ledgerRows")
+    usable = _count(count) and count>0 and isinstance(names,dict) and len(names)<=min(200,count)
+    if usable:
+        note = "快照可能还含其他来源的未署名账目"
+        sources = _object(doc.get("sources"))
+        match = re.fullmatch(r"rows=([0-9]{1,12}) bad=([0-9]{1,12})",str(sources.get("costLedger","")))
+        if match and int(match[1])<=count:
+            note = f"其中旧明细 {int(match[1])} 行，其他来源 {count-int(match[1])} 行"
+        checks.append(_row("费用快照",f"{count} 行，较所选计价行{_signed(Decimal(count-len(entries)))} 行",note))
+        for name in names:
+            if _ledger_label(name) and ("named",name) not in people:
+                people[("named",name)] = dict(index=len(people),count=0)
+        if doc.get("unknownCostUsd") not in (None,0) and ("unknown","") not in people:
+            people[("unknown","")] = dict(index=len(people),count=0)
+    else:
+        checks.append(_row("费用快照","尚无可对照的署名汇总","请核对 cost-live.json 的账单行数与署名"))
+    groups = []
+    for (kind,who),slot in people.items():
+        label = who or ("未能归属" if kind=="unknown" else "已隐藏署名")
+        previous = (doc.get("unknownCostUsd") if kind=="unknown" else names.get(who)) if usable and kind!="hidden" else None
+        prior = _number(previous.get("costUsd") if isinstance(previous,dict) else previous,1-2**53)
+        if not slot["count"]:
+            groups.append(_row(label,"所选明细中未见","快照 USD "+_fmt(prior) if prior is not None else "快照金额待核对"))
+            continue
+        notes = [f"{slot['count']} 行"]
+        if slot["credits"]:
+            notes.append(f"含 {slot['credits']} 笔冲正")
+        if kind=="hidden":
+            notes.append("仅按隐藏行汇总，未匹配个人")
+        elif prior is None:
+            notes.append("缺少可比的快照金额")
+        else:
+            before = round(slot["old"],6) if kind=="unknown" else slot["old"]
+            delta = prior-slot["net"]
+            notes.append("快照 USD "+_fmt(prior))
+            notes.append("按原口径金额相同" if not delta or Decimal(str(before))==prior
+                         else "快照减明细 USD "+_signed(delta))
+        groups.append(_row(label,"USD "+_fmt(slot["net"]),"，".join(notes)))
+    return dict(sha256=body["sha256"],checks=checks,people=groups,entries=entries)
 
 
 def _breakdown(account, *, estimate):
@@ -328,16 +500,28 @@ def _source(root, file, field, project, at):
 def handle(service, body):
     if getattr(service.host,"personal_space",False) is not True:
         raise Refusal("PERSONAL_SPACE_REQUIRED")
-    check(body is None or body=={})
-    service.check()
-    root = getattr(service.host.workbench,"legacy_source",None)
+    from .snapshot_selection import _owner
+    host, wb, book, binding = _owner(service)
+    session = wb.session
+    root = getattr(wb,"legacy_source",None)
+    selection = _lines(body) if body is not None and body!={} else None
     result = dict(version=1,actionAllowed=False,connected=root is not None,readAt=now())
+    snapshot = {}
+    def costs(doc,at):
+        nonlocal snapshot
+        groups = _cost(doc,at)
+        snapshot = doc
+        return groups
     if root is not None:
         folder = None if type(root) is Selection else source_directory(root).stat()
         at = result["readAt"]
         result["quota"] = _source(root,"quota-live.json","fetched_at",_quota,at)
-        result["cost"] = _source(root,"cost-live.json","generatedAt",_cost,at)
-        check(root==getattr(service.host.workbench,"legacy_source",None) and (folder is None or samestat(folder,source_directory(root).stat())),
-              "旧版来源已变更，请重新读取。")
-    service.check()
+        result["cost"] = _source(root,"cost-live.json","generatedAt",costs,at)
+    if selection is not None:
+        result["ledger"] = _statement(selection,body,snapshot)
+    owner = _owner(service)
+    check(owner[0] is host and owner[1] is wb and owner[2] is book and owner[3]==binding and wb.session==session
+          and root is getattr(wb,"legacy_source",None)
+          and (root is None or folder is None or samestat(folder,source_directory(root).stat())),
+          "旧版来源已变更，请重新读取。")
     return result

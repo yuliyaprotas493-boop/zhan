@@ -7,3 +7,8 @@
 }
 .mv9-app .funding-view dd {margin:0; text-align:end;}
 .mv9-app .funding-view dd.funding-note {grid-column:1/-1; text-align:start; color:var(--text-secondary); font-size:13px;}
+.mv9-app .funding-compare {min-width:0; padding-bottom:6px;}
+.mv9-app .funding-compare p {line-height:1.6;}
+.mv9-app .funding-compare .btn-touch {min-height:44px; margin-right:10px;}
+.mv9-app .statement-person {display:block; line-height:1.6; margin-top:14px;}
+.mv9-app .statement-person select {display:block; margin-top:5px; box-sizing:border-box; min-height:44px;}

@@ -1,7 +1,14 @@
-import {useEffect,useState} from "react";
+import {useEffect,useRef,useState} from "react";
 import {SnapshotFiles,type SnapshotControls} from "./SnapshotFiles";
-import {parseFunding, sourceInfo, stamp, type Source} from "./fundingView";
+import {LedgerError,parseFunding,prepareLedger,sourceInfo,stamp,type FundingRow,type Ledger,type Source} from "./fundingView";
 import "./styles/funding-view.css";
+
+function Rows({rows}:{rows:FundingRow[]}) {
+  return <dl>{rows.map((r,n)=><div key={n}>
+    <dt>{r.name}</dt><dd>{r.value}</dd>
+    {(r.note || r.at!==null) && <dd className="funding-note">{r.note}{r.at!==null && "　"+stamp(r.at)}</dd>}
+  </div>)}</dl>;
+}
 
 function Snapshot({source,label}:{source:Source;label:string}) {
   return <section aria-label={label}>
@@ -9,48 +16,107 @@ function Snapshot({source,label}:{source:Source;label:string}) {
     <p className="org-hint">{sourceInfo(source)}</p>
     {source.groups.map((group,i)=><details key={i} open={i===0}>
       <summary>{group.title}</summary>
-      {group.title==="渠道估算" && <p className="org-hint">按旧版配置估算，分币种列示。实付请核对厂商账单。</p>}
-      {group.title==="旧账署名（美元）" && <p className="org-hint">沿用旧账姓名，未与当前成员身份匹配。负数表示冲正。</p>}
+      {group.title==="渠道估算" && <p className="org-hint">按原配置分币种估算。预付套餐按月费摊销或积分折算，账本期可能跨月。是否已付款请查厂商账单。</p>}
+      {group.title==="旧账署名（美元）" && <p className="org-hint">这是旧账计价，未与当前成员身份匹配。负数表示冲正。可在「核对费用明细」中查原件行号和差额。</p>}
       {group.title==="按旧代号看用量与牌价" && <p className="org-hint">用量与估算分别来自旧表。同名行不合并，也不计入成员实付。</p>}
-      <dl>{group.rows.map((r,n)=><div key={n}>
-        <dt>{r.name}</dt><dd>{r.value}</dd>
-        {(r.note || r.at!==null) && <dd className="funding-note">{r.note}{r.at!==null && "　"+stamp(r.at)}</dd>}
-      </div>)}</dl>
+      <Rows rows={group.rows}/>
     </details>)}
   </section>;
+}
+
+function Statement({ledger}:{ledger:Ledger}) {
+  const [person,filter]=useState("");
+  const [limit,extend]=useState(20);
+  const rows=ledger.entries.filter(e=>!person || String(e.person)===person);
+  const summary=person ? [ledger.people[Number(person)]] : ledger.people;
+  return <>
+    <Rows rows={ledger.checks}/>
+    {ledger.people.length>0 && <>
+      <label className="statement-person">按旧账署名查看
+        <select className="org-field" value={person} onChange={e=>{filter(e.target.value);extend(20);}}>
+          <option value="">全部署名</option>
+          {ledger.people.map((item,i)=><option key={i} value={i}>{item.name}</option>)}
+        </select>
+      </label>
+      <Rows rows={summary}/>
+    </>}
+    <p className="org-hint">差额按快照减所选明细计算。快照可能还含其他账源，金额相同也不能证明已经付款。</p>
+    {rows.length>0 && <details open={!!person}>
+      <summary>原件计价行 · {rows.length} 条</summary>
+      <dl>{rows.slice(0,limit).map(r=><div key={r.line}>
+        <dt>第 {r.line} 行 · {ledger.people[r.person].name}</dt>
+        <dd>{r.credit && "冲正 "}{r.amount}</dd>
+        <dd className="funding-note">{r.channel} · {r.model} · {r.at===null ? "时间待核" : stamp(r.at)}</dd>
+      </div>)}</dl>
+      {limit<rows.length && <button type="button" className="org-link"
+        onClick={()=>extend(limit+20)}>继续看明细</button>}
+    </details>}
+  </>;
 }
 
 export function FundingView({read,picker,initial=false}:{initial?:boolean;read:(body?:unknown)=>Promise<unknown>;picker?:SnapshotControls}) {
   const [open,expand] = useState(initial);
   const [data,show] = useState<ReturnType<typeof parseFunding>>();
   const [busy,wait] = useState(false);
-  const [error,warn] = useState(false);
-  async function load() {
-    wait(true); warn(false); show(undefined);
-    try {show(parseFunding(await read({})));}
-    catch {warn(true);}
-    finally {wait(false);}
+  const [error,warn] = useState("");
+  const [comparing,compare] = useState(false);
+  const field=useRef<HTMLInputElement>(null);
+  const seq=useRef(0);
+  async function load(file?:File) {
+    const id=++seq.current;
+    wait(true); warn(""); show(undefined);
+    try {
+      const payload=file ? await prepareLedger(file) : undefined;
+      if (id!==seq.current) return;
+      const next=parseFunding(await read(payload??{}),payload?.sha256);
+      if (id===seq.current) show(next);
+    }
+    catch (e) {
+      if (id===seq.current) warn(e instanceof LedgerError ? e.message :
+        "暂时无法读取，请核对个人空间权限和文件格式。");
+    }
+    finally {if (id===seq.current) wait(false);}
   }
   useEffect(()=>{
     if (!open) return;
     let current=true;
     void Promise.resolve().then(()=>{if(current) void load();});
-    return ()=>{current=false;};
+    return ()=>{current=false;seq.current++;};
   },[open]);
   return <section className="funding-view" aria-label="旧版额度与费用">
     <button type="button" className="org-link" disabled={busy} aria-expanded={open}
-      onClick={()=>{expand(!open);show(undefined);}}>额度与费用</button>
+      onClick={()=>{expand(!open);show(undefined);compare(false);warn("");}}>额度与费用</button>
     {open && <>
-      {(busy || error) && <p role="status" className="org-hint">{busy ? "正在读取本机快照…" : "暂时无法读取，请核对个人空间权限与快照目录。"}</p>}
+      {(busy || error) && <p role="status" className="org-hint">{busy ? "正在读取本机记录…" : error}</p>}
+      <section aria-label="核对费用明细" className="funding-compare">
+        <button type="button" className="org-link" disabled={busy} aria-expanded={comparing}
+          onClick={()=>{compare(!comparing);if(comparing && (data?.ledger || error)) void load();}}>核对费用明细</button>
+        {comparing && <>
+          <p className="org-hint">先选费用快照 cost-live.json，再选本人的 cost-ledger.jsonl。只选明细也能查账本计价。平台实付尚未接入。</p>
+          <p className="org-hint">请先移除凭据和私密资料。限 700 KiB、1,024 条记录。浏览器仅向本机提交行号、署名、计价、模型、渠道和时间，不传原文、备注或任务编号。</p>
+          <input ref={field} type="file" accept=".jsonl" hidden disabled={busy} aria-label="选择旧账明细文件"
+            onChange={e=>{
+              const file=e.currentTarget.files?.[0]; e.currentTarget.value="";
+              if(file) void load(file);
+            }}/>
+          <button type="button" className="btn-touch btn-ghost" disabled={busy}
+            onClick={()=>field.current?.click()}>{data?.ledger?"更换明细":"选择旧账明细"}</button>
+          {data?.ledger && <>
+            <button type="button" className="org-link" disabled={busy} onClick={()=>void load()}>移除本次明细</button>
+            <Statement key={data.ledger.sha256} ledger={data.ledger}/>
+          </>}
+        </>}
+      </section>
       {data && (data.connected ? <>
-        <p className="org-hint">只读旧版快照，未连接厂商。按原记录范围展示，不受本页筛选影响。</p>
+        <p className="org-hint">只读旧版快照。平台实付尚未接入，列出的计价和估算不能确认扣款。快照按原记录范围展示。</p>
         <Snapshot source={data.cost} label="费用快照"/>
         <Snapshot source={data.quota} label="额度快照"/>
         <p className="org-hint">本机读取时间　{stamp(data.readAt)}</p>
       </> : <>
         <p className="org-hint">尚未读入额度或费用。请选择 quota-live.json 或 cost-live.json，不需要提供账号或密钥。</p>
-        {picker && <SnapshotFiles read={picker.read} changed={()=>{picker.changed();void load();}}/>}
       </>)}
+      {picker && data && <SnapshotFiles read={picker.read} changed={()=>{picker.changed();void load();}}/>}
+      {data?.ledger && <p className="org-hint">更换或重读快照后需重新选择明细。</p>}
       <button type="button" className="org-link" disabled={busy} onClick={()=>void load()}>重新读取快照</button>
     </>}
   </section>;
