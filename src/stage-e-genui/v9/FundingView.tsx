@@ -14,16 +14,41 @@ function Rows({rows}:{rows:FundingRow[]}) {
   </div>)}</dl>;
 }
 
-function Snapshot({source,label}:{source:Source;label:string}) {
+function Snapshot({source,label,quota=false}:{source:Source;label:string;quota?:boolean}) {
+  const [checked,tick]=useState(Date.now);
+  // A local file never triggers a platform refresh. Age it even in a tab left open.
+  const now=Math.max(checked,Date.now());
+  useEffect(()=>{
+    if (!quota) return;
+    const advance=()=>tick(Date.now());
+    const limits=source.groups.flatMap(g=>g.rows.map(r=>r.at));
+    if (source.validUntil) limits.push(source.validUntil);
+    const next=limits.reduce<number>((end,v)=>v && v>now ? Math.min(v,end) : end,Infinity);
+    const alarm=Number.isFinite(next) ? window.setTimeout(advance,Math.max(10,Math.min(next-Date.now()+1,2_147_483_647))) : undefined;
+    document.addEventListener("visibilitychange",advance);
+    window.addEventListener("pageshow",advance);
+    return ()=>{
+      window.clearTimeout(alarm);
+      document.removeEventListener("visibilitychange",advance);
+      window.removeEventListener("pageshow",advance);
+    };
+  },[quota,source,now]);
+  const stale=quota && (source.state==="historical" || source.validUntil!==undefined && source.validUntil<=now);
+  function display(row:FundingRow) {
+    if (row.at && row.at<=now) return {...row,value:"此期已结束",note:"原件重置时间"};
+    if (stale && /剩余|已用|总额|无此限制/.test(row.value)) return {...row,value:"历史记录 · "+row.value};
+    return row;
+  }
   return <section aria-label={label}>
     <h4>{label}</h4>
-    <p className="org-hint">{sourceInfo(source)}</p>
+    <p className="org-hint">{sourceInfo(stale ? {...source,state:"historical"} : source)}</p>
+    {stale && <p className="org-hint">此文件只反映当时用量，无法确认当前可用额度。</p>}
     {source.groups.map((group,i)=><details key={i} open={i===0}>
       <summary>{group.title}</summary>
       {group.title==="渠道估算" && <p className="org-hint">按原配置分币种估算。预付套餐按月费摊销或积分折算，账本期可能跨月。是否已付款请查厂商账单。</p>}
       {group.title==="旧账署名（美元）" && <p className="org-hint">这是旧账计价，未与当前成员身份匹配。负数表示冲正。可在「核对费用明细」中查原件行号和差额。</p>}
       {group.title==="按旧代号看用量与牌价" && <p className="org-hint">用量与估算分别来自旧表。同名行不合并，也不计入成员实付。</p>}
-      <Rows rows={group.rows}/>
+      <Rows rows={quota ? group.rows.map(display) : group.rows}/>
     </details>)}
   </section>;
 }
@@ -95,7 +120,7 @@ export function FundingView({read,picker,initial=false,bots=[],activity}:{
     {open && <>
       {(busy || error) && <p role="status" className="org-hint">{busy ? "正在读取本机记录…" : error}</p>}
       <SubscriptionQuota read={read} render={rows=><Rows rows={rows}/>}/>
-      {data && <BillReconciliation members={bots} activity={activity} key={JSON.stringify(bots.map(b=>[b.id,b.name,b.status]))}/>}
+      {data && <BillReconciliation {...{scope:data.matchScope}} members={bots} activity={activity} key={JSON.stringify(bots.map(b=>[b.id,b.name,b.status]))}/>}
       <section aria-label="核对费用明细" className="funding-compare">
         <button type="button" className="org-link" disabled={busy} aria-expanded={comparing}
           onClick={()=>{compare(!comparing);if(comparing && (data?.ledger || error)) void load();}}>核对费用明细</button>
@@ -116,9 +141,9 @@ export function FundingView({read,picker,initial=false,bots=[],activity}:{
         </>}
       </section>
       {data && (data.connected ? <>
-        <p className="org-hint">只读旧版快照。平台实付尚未接入，列出的计价和估算不能确认扣款。快照按原记录范围展示。</p>
+        <p className="org-hint">旧版快照只反映原记录范围内的计价和估算。实付金额请用上方的厂商账单和支付流水核对。</p>
         <Snapshot source={data.cost} label="费用快照"/>
-        <Snapshot source={data.quota} label="额度快照"/>
+        <Snapshot quota source={data.quota} label="额度快照"/>
         <p className="org-hint">本机读取时间　{stamp(data.readAt)}</p>
       </> : <>
         <p className="org-hint">尚未读入旧版额度或费用。请选择 quota-live.json 或 cost-live.json，不需要提供账号或密钥。</p>

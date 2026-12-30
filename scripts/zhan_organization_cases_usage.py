@@ -36,7 +36,7 @@ def localusage(ui):
     assert metadata["actionAllowed"] is metadata["liveDispatch"] is False
     assert metadata["files"]==[dict(name=path.name,size=len(raw),sha256=checksum)]
     expect(area).to_contain_text("已核对 1 份原件")
-    expect(area).to_contain_text("平台实付尚未接入")
+    expect(area).to_contain_text("旧版快照只反映原记录范围内的计价和估算")
     cost=area.get_by_role("region",name="费用快照")
     expect(cost).to_contain_text("历史快照，时效待核对")
     expect(cost).to_contain_text("3032 词元")

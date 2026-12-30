@@ -4,10 +4,10 @@ const reasons = {
   snapshot:"", historical:"历史快照，时效待核对", failed:"旧版采集失败，无法核对",
   missing:"所选来源没有这份快照", invalid:"快照不可用，请核对内容与权限",
 };
-export type Source = {state:keyof typeof reasons;at:number|null;groups:FundingGroup[]};
+export type Source = {state:keyof typeof reasons;at:number|null;validUntil?:number;groups:FundingGroup[]};
 type Line={line:number;person:number;amount:string;credit:boolean;channel:string;model:string;at:number|null};
 export type Ledger={sha256:string;entries:Line[];checks:FundingRow[];people:FundingRow[]};
-type Funding = {version:1;actionAllowed:false;readAt:number;ledger?:Ledger} &
+type Funding = {version:1;actionAllowed:false;readAt:number;matchScope?:string;ledger?:Ledger} &
   ({connected:false}|{connected:true;quota:Source;cost:Source});
 
 const date = (v:number|null) => v===null || Number.isSafeInteger(v) && Math.abs(v)<8.64e15;
@@ -15,6 +15,7 @@ const text = (v:string,allowEmpty=false) => typeof v==="string" && v.length<=192
 const row = (r:FundingRow)=>r && text(r.name) && text(r.value) && text(r.note,true) && date(r.at);
 function valid(s:Source) {
   return s && typeof s.state==="string" && Object.hasOwn(reasons,s.state) && date(s.at) &&
+    (s.validUntil===undefined || s.state==="snapshot" && s.at!==null && date(s.validUntil) && s.validUntil>s.at && s.validUntil<=s.at+900_000) &&
     (s.state!=="snapshot" || s.at!==null) && Array.isArray(s.groups) && s.groups.length<=5 &&
     (["snapshot","historical"].includes(s.state) || !s.groups.length) &&
     s.groups.every(g=>g && text(g.title) && Array.isArray(g.rows) && g.rows.length<=1024 &&
@@ -33,6 +34,7 @@ function validLedger(ledger:Ledger|undefined,digest:string) {
 export function parseFunding(data:unknown, expected?:string):Funding {
   const f=data as Funding;
   if (f?.version!==1 || f.actionAllowed!==false || !date(f.readAt) || !f.readAt ||
+      (f.matchScope!==undefined && (typeof f.matchScope!=="string" || !/^[a-f0-9]{64}$/.test(f.matchScope))) ||
       f.readAt<0 || typeof f.connected!=="boolean" ||
       (f.connected ? ![f.quota,f.cost].every(s=>valid(s) &&
         (s.state!=="snapshot" || (s.at!==null && s.at>0 && s.at<=f.readAt))) :

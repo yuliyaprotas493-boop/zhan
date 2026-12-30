@@ -138,6 +138,83 @@ def _lane(provider, lane, at):
     yield _row(title,value,note,end)
 
 
+def _provider_window(provider, lane, at):
+    # Reuse the old snapshot formatter. Only fixed labels and validated numbers
+    # may cross this boundary, never platform-provided account/model identifiers.
+    if type(lane) is not dict or not lane or not _available(lane):
+        raise ValueError
+    if provider=="minimax":
+        for name,label in (("5h","5 小时"),("week","7 天")):
+            value = lane.get("remain_"+name+"_pct")
+            if lane.get("unlimited_"+name) is True:
+                if value is not None:
+                    raise ValueError
+                yield _row(label,"无此限制")
+            elif value is not None:
+                left = _number(value,0,100)
+                reset = "reset_"+name
+                end = _at(lane.get(reset))
+                if left is None or reset in lane and not end:
+                    raise ValueError
+                yield _row(label,"剩余 "+_fmt(left)+"%","重置时间" if end else "",end)
+        return
+    if provider in ("glm","opencode-go","kimi"):
+        field = {"glm":"percentage","opencode-go":"used_pct","kimi":"used_ratio"}[provider]
+        if _number(lane.get(field),0,1 if provider=="kimi" else 100) is None or "remain_pct" in lane:
+            raise ValueError
+        if (provider=="opencode-go" and lane.get("window") not in ("rolling","weekly","monthly")
+                or provider=="kimi" and lane.get("window") not in ("limit_5h","limit_7d","limit_month_total")):
+            raise ValueError
+    else:
+        values = {k:_number(lane[k]) for k in ("total","used","remaining") if k in lane}
+        if (lane.get("window")!="credits" or None in values.values() or not ("remaining" in values or "used" in values)
+                or "total" in values and max(values.values())>values["total"]
+                or len(values)==3 and values["total"]!=values["used"]+values["remaining"]):
+            raise ValueError
+    row, = _lane(provider,lane,at)
+    if any(k in lane for k in ("next_reset_time","resets_at","expires_at")) and not row["at"]:
+        raise ValueError
+    if row["at"] and provider in ("glm","kimi","opencode-go"):
+        row["note"] = "重置时间"
+    if provider=="glm":
+        if lane.get("type")=="TIME_LIMIT":
+            row["name"] = "工具调用"
+        elif lane.get("unit")==6:
+            row["name"] = "每周额度"
+        elif lane.get("type")=="TOKENS_LIMIT":
+            row["name"] = "5 小时" if lane.get("number")==5 else "模型用量"
+    elif provider=="opencode-go" and lane.get("window")=="rolling":
+        row["name"] = "5 小时"
+    elif provider=="kimi" and "total" in lane:
+        total,used,left = (lane[k] for k in ("total","used","remaining"))
+        if (not all(type(n) is int and _number(n) is not None for n in (total,used,left))
+                or not total or used+left!=total or used/total!=lane["used_ratio"]):
+            raise ValueError
+        row["value"] = f"剩余 {left}，总额 {total}"
+    yield row
+
+
+def _imported_window(provider,lane,at,*,current):
+    # Current exports and live reads share one protocol validator. Older files
+    # also supported partial amounts and descriptive rows without a status flag.
+    if current or (provider=="minimax" and any(k.startswith(("reset_","unlimited_")) for k in lane)) or (
+            provider=="glm" and lane.get("type") in ("TIME_LIMIT","TOKENS_LIMIT")):
+        try:
+            rows=list(_provider_window(provider,lane,at))
+        except (KeyError,TypeError,ValueError,ArithmeticError):
+            rows=[]
+    else:
+        rows=list(_lane(provider,lane,at))
+    if not rows:
+        return [_row("额度","额度窗口待核对")]
+    for row in rows:
+        if row["at"] and row["at"]<=at:
+            row.update(value="此期已结束",note="原件重置时间")
+        elif not row["at"] and row["note"]=="重置时间待核":
+            row.update(value="待核对")
+    return rows
+
+
 def _quota(doc, at):
     rows,seen = [],set()
     pending = _object(doc.get("pending"))
@@ -147,6 +224,13 @@ def _quota(doc, at):
             raise LegacyInvalid()
         seen.add(key)
         label = _PROVIDERS.get(key,"其他渠道")
+        origin=provider.get("source",key)
+        if origin!=key:
+            region={("minimax","minimax-io"):"国际",("glm","glm-cn"):"国内"}.get((key,origin)) if isinstance(origin,str) else None
+            if not region:
+                rows.append(_row(label,"来源与地区待核对"))
+                continue
+            label+=" "+region
         # Older snapshots omit status on success. A contradictory explicit
         # failure must take precedence over a stale ok flag and cached lanes.
         status = provider.get("status", "ok")
@@ -165,7 +249,8 @@ def _quota(doc, at):
         for index,lane in enumerate(lanes):
             model = _ledger_label(lane.get("model")) if key in ("minimax","antigravity") else ""
             tag = model if model and model!="general" else str(index+1) if len(lanes)>1 else ""
-            for row in _lane(key,lane,at):
+            explicit=provider.get("status")=="ok" and key in ("minimax","glm","opencode-go","qoder","qoder-cn","kimi")
+            for row in _imported_window(key,lane,at,current=explicit):
                 row["name"] = " ".join(filter(None,[label,tag,row["name"]]))
                 rows.append(row)
     for key in sorted(_PROVIDERS.keys() & (pending.keys()-seen)):
@@ -523,11 +608,14 @@ def _source(root, file, field, project, at):
                 "_envelope" in data and _object(data["_envelope"]).get("source_ok") is not True):
             return dict(state="failed",at=stamp,groups=[])
         groups = project(data,at)
-        recent = stamp and 0<=at-stamp<=_TTL and not data.get("stale")
+        recent = stamp and 0<=at-stamp<_TTL and not data.get("stale")
+        deadline = stamp+_TTL if recent else at
         for key in ("generated_at","collector_heartbeat_at"):
             if key in data:
                 recorded = _at(data[key])
-                recent = recent and recorded and 0<=at-recorded<=_TTL
+                recent = recent and recorded and 0<=at-recorded<_TTL
+                if recent:
+                    deadline = min(deadline, recorded+_TTL)
         if "_envelope" in data:
             meta = data["_envelope"]
             updated = _at(meta.get("updated_at"))
@@ -535,9 +623,12 @@ def _source(root, file, field, project, at):
             writer = "refresh" if field=="fetched_at" else "cost_refresh"
             recent = (recent and meta.get("schema")=="console-envelope/v1" and meta.get("writer_id")==writer
                       and meta.get("mode")=="live" and _count(meta.get("seq")) and meta["seq"]>0
-                      and updated and _count(ttl) and 0<ttl<=900 and 0<=at-updated<=ttl*1000)
+                      and updated and _count(ttl) and 0<ttl<=900 and 0<=at-updated<ttl*1000)
+            if recent:
+                deadline = min(deadline,updated+ttl*1000)
         state = "snapshot" if recent else "historical"
-        return dict(state=state,at=stamp,groups=groups)
+        return dict(state=state,at=stamp,groups=groups,
+                    **(dict(validUntil=deadline) if recent and field=="fetched_at" else {}))
     except LegacyInvalid:
         return dict(state="invalid",at=None,groups=[])
 
@@ -550,7 +641,8 @@ def handle(service, body):
     session = wb.session
     root = getattr(wb,"legacy_source",None)
     selection = _lines(body) if body is not None and body!={} else None
-    result = dict(version=1,actionAllowed=False,connected=root is not None,readAt=now())
+    result = dict(version=1,actionAllowed=False,connected=root is not None,readAt=now(),
+                  matchScope=sha256(("zhan-billing-space/v1:"+binding).encode()).hexdigest())
     snapshot = {}
     def costs(doc,at):
         nonlocal snapshot

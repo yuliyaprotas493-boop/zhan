@@ -9,7 +9,7 @@ import sys
 
 from batch2_protocol import Refusal
 from .dialogue_store import check, now
-from .funding_view import _TTL, _at, _available, _fmt, _lane, _number, _row
+from .funding_view import _TTL, _at, _provider_window as _rows
 from .snapshot_selection import _owner
 
 _ALLOWED = ("minimax","minimax-io","glm","glm-cn","opencode-go","qoder","qoder-cn","kimi")
@@ -57,62 +57,6 @@ def _view(session):
     return dict(version=1,actionAllowed=False,liveDispatch=False,readAt=at,
                 allowed=list(session.allowed),revision=session.revision,running=session.running,
                 readings=list(session.readings.values()))
-
-
-def _rows(provider, lane, at):
-    # Reuse the old snapshot formatter. Only fixed labels and validated numbers
-    # may cross this boundary, never platform-provided account/model identifiers.
-    if type(lane) is not dict or not lane or not _available(lane):
-        raise ValueError
-    if provider=="minimax":
-        for name,label in (("5h","5 小时"),("week","7 天")):
-            value = lane.get("remain_"+name+"_pct")
-            if lane.get("unlimited_"+name) is True:
-                if value is not None:
-                    raise ValueError
-                yield _row(label,"无此限制")
-            elif value is not None:
-                left = _number(value,0,100)
-                reset = "reset_"+name
-                end = _at(lane.get(reset))
-                if left is None or reset in lane and not end:
-                    raise ValueError
-                yield _row(label,"剩余 "+_fmt(left)+"%","重置时间" if end else "",end)
-        return
-    if provider in ("glm","opencode-go","kimi"):
-        field = {"glm":"percentage","opencode-go":"used_pct","kimi":"used_ratio"}[provider]
-        if _number(lane.get(field),0,1 if provider=="kimi" else 100) is None or "remain_pct" in lane:
-            raise ValueError
-        if (provider=="opencode-go" and lane.get("window") not in ("rolling","weekly","monthly")
-                or provider=="kimi" and lane.get("window") not in ("limit_5h","limit_7d","limit_month_total")):
-            raise ValueError
-    else:
-        values = {k:_number(lane[k]) for k in ("total","used","remaining") if k in lane}
-        if (lane.get("window")!="credits" or None in values.values() or not ("remaining" in values or "used" in values)
-                or "total" in values and max(values.values())>values["total"]
-                or len(values)==3 and values["total"]!=values["used"]+values["remaining"]):
-            raise ValueError
-    row, = _lane(provider,lane,at)
-    if any(k in lane for k in ("next_reset_time","resets_at","expires_at")) and not row["at"]:
-        raise ValueError
-    if row["at"] and provider in ("glm","kimi","opencode-go"):
-        row["note"] = "重置时间"
-    if provider=="glm":
-        if lane.get("type")=="TIME_LIMIT":
-            row["name"] = "工具调用"
-        elif lane.get("unit")==6:
-            row["name"] = "每周额度"
-        elif lane.get("type")=="TOKENS_LIMIT":
-            row["name"] = "5 小时" if lane.get("number")==5 else "模型用量"
-    elif provider=="opencode-go" and lane.get("window")=="rolling":
-        row["name"] = "5 小时"
-    elif provider=="kimi" and "total" in lane:
-        total,used,left = (lane[k] for k in ("total","used","remaining"))
-        if (not all(type(n) is int and _number(n) is not None for n in (total,used,left))
-                or not total or used+left!=total or used/total!=lane["used_ratio"]):
-            raise ValueError
-        row["value"] = f"剩余 {left}，总额 {total}"
-    yield row
 
 
 def _project(source, completed, started, at):

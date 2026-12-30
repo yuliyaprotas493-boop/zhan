@@ -1,5 +1,5 @@
 """Read only files written by these tests, with the real private directory checks."""
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from base64 import b64encode
 from hashlib import sha256
 import json
@@ -39,6 +39,41 @@ class Funding(TestCase):
 
     def view(self):
         return funding_view.handle(self.service,{})
+
+    def test_provider_region_units_and_end_of_interval_survive_manual_import(self):
+        dt=datetime.fromisoformat(self.at)
+        end=(dt+timedelta(minutes=3)).isoformat()
+        old=(dt-timedelta(seconds=1)).isoformat()
+        self.put("quota",fetched_at=self.at,providers=[
+            dict(provider="minimax",source="minimax-io",ok=True,status="ok",
+                 lanes=[dict(remain_5h_pct=37,reset_5h=old,unlimited_week=True)]),
+            dict(provider="glm",source="glm-cn",ok=True,status="ok",
+                 lanes=[dict(type="TIME_LIMIT",unit=6,percentage=8,next_reset_time=end)]),
+            dict(provider="kimi",status="ok",ok=True,
+                 lanes=[dict(window="limit_7d",total=12,used=3,remaining=9,used_ratio=.25)]),
+            dict(provider="qoder",source="glm-cn",ok=True,lanes=[dict(remaining=555)])])
+        view=self.view()["quota"]
+        rows=view["groups"][0]["rows"]
+        self.assertEqual(view["validUntil"],funding_view._at(self.at)+900000)
+        self.assertEqual(rows[0]["name"],"MiniMax 国际 5 小时")
+        self.assertEqual(rows[0]["value"],"此期已结束")
+        self.assertEqual(rows[1]["value"],"无此限制")
+        self.assertEqual(rows[2]["name"],"GLM 国内 工具调用")
+        self.assertIn("92%",rows[2]["value"])
+        self.assertEqual(rows[3]["value"],"剩余 9，总额 12")
+        self.assertEqual(rows[4]["value"],"来源与地区待核对")
+        self.assertNotIn("555",str(rows[4]))
+        self.assertNotIn("37%",str(rows))
+
+    def test_payment_scope_survives_restart_and_differs_between_personal_spaces(self):
+        scope=self.view()["matchScope"]
+        self.assertRegex(scope,r"^[a-f0-9]{64}$")
+        def reopen(home,create):
+            service=dialogue.Dialogue(personal_space.open_space(home,create=create))
+            return funding_view.handle(service,{})["matchScope"]
+        self.assertEqual(scope,reopen(self.home,False))
+        with TemporaryDirectory() as folder:
+            self.assertNotEqual(scope,reopen(Path(folder),True))
 
     def test_quota_source_failure_is_not_unregistered_or_zero(self):
         self.put("quota",providers=[

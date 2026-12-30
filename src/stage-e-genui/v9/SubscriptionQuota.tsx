@@ -8,8 +8,18 @@ type Props={read:(body?:unknown)=>Promise<unknown>; render:(rows:FundingRow[])=>
 function Guide({source}:{source:Platform}) {
   const [message,tell]=useState("");
   if (source==="zcode") return <p className="org-hint">暂不支持单独查询 ZCode 余额。请在 ZCode 的「设置 → 使用统计」核对。使用 GLM 编程套餐时，可在这里选择对应地区的 GLM。</p>;
+  const manual=source!=="qoder" && source!=="qoder-cn";
+  const once="python3 -IB tools/zhan_quota_snapshot.py --read-once --prompt-key --provider "+source+' --output "$HOME/zhan-quota-$(date +%s)/quota-live.json"';
   return <details>
     <summary>怎样开启查询</summary>
+    {manual && <>
+      <p className="org-hint">只查一次也可以。在解压的项目目录打开终端，运行下面的命令，在终端隐藏输入对应地区的套餐密钥。</p>
+      <code>{once}</code>
+      <button type="button" className="org-link" onClick={async()=>{
+        tell(await safeCopyText(once) ? "已复制一次查询命令。" : "请手动复制上方命令。");
+      }}>复制一次查询命令</button>
+      <p className="org-hint">查询后在下方「接入旧版快照」选择个人主目录下新建的 zhan-quota-时间戳 文件夹里的 quota-live.json。请把数据留在项目包外。</p>
+    </>}
     <p className="org-hint">需要{requirement(source)}。请按安装包说明在 Muse 中登记相应的只读连接，不要在这里粘贴密钥或登录信息。</p>
     <p className="org-hint">将所选平台的启动选项加到原启动命令末尾，再打开个人空间。下次省略该选项即可停用。</p>
     <button type="button" className="org-link" onClick={async()=>{
