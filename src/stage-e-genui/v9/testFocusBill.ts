@@ -40,7 +40,7 @@ const actor={...tool,SubAccountId:"actor-"+"b".repeat(24),x_ZhanSource:"anthropi
   ChargePeriodStart:"2026-01-01T00:00:00Z",ChargePeriodEnd:"2026-01-02T00:00:00Z"};
 const nextDay={...actor,x_ZhanRow:"2",ChargePeriodStart:"2026-01-03T00:00:00Z",ChargePeriodEnd:"2026-01-04T00:00:00Z"};
 const unassigned={...actor,x_ZhanRow:"3",SubAccountId:"",x_ZhanActorType:"unknown"};
-const actors=await readFocus(file(sample([actor,nextDay,unassigned,{...unassigned,x_ZhanRow:"4"},
+const actors=await readFocus(file(sample([actor,{...nextDay,BilledCost:"1.2378912"},unassigned,{...unassigned,x_ZhanRow:"4"},
   {...actor,x_ZhanRow:"5",SubAccountId:"actor-"+"c".repeat(24),x_ZhanActorType:"service_account_actor"},
   {...actor,x_ZhanRow:"6",SubAccountId:"actor-"+"d".repeat(24),x_ZhanActorType:"api_actor"},
   {...unassigned,x_ZhanRow:"7",x_ZhanActorType:"federated_actor"}],byActor)));
@@ -48,6 +48,14 @@ check(actors.byActor&&actors.groups.length===6&&actors.groups[0].rows.length===2
   actors.groups.map(g=>g.source.split(" · ").at(-1)).join()==="平台用户 1,归属未明,归属未明,服务账号 2,密钥归属 3,联合身份未定位"&&
   actors.groups.filter(g=>!g.canGroup).length===3,"平台用户、服务账号或未归属行误合并");
 await rejects(file(sample([actor],officialColumns)),"来源");
+const sampleActors=(items:Patch[])=>file(sample(items,byActor));
+const pageTwo={...nextDay,x_ZhanPage:"2",x_ZhanRow:"1",BilledCost:"9.001"};
+check((await readFocus(sampleActors([actor,pageTwo]))).count===2,"按时间跨页异常");
+for (const rows of [[nextDay],[pageTwo],[pageTwo,actor],[actor,{...pageTwo,x_ZhanPage:"3"}],
+  [actor,{...nextDay,x_ZhanRow:"3"}],[actor,{...nextDay,x_ZhanPage:"2"}],
+  [actor,{...unassigned,x_ZhanRow:"2",BilledCost:"20"}],[{...actor,BilledCost:"-1"}],
+  [{...actor,BilledCost:"1.000000001"}],[{...actor,BilledCost:"2e-4"}]])
+  await rejects(sampleActors(rows),"来源");
 for(const bad of [{...tool},{x_ZhanActorType:"__proto__"},{x_ZhanActorType:"unknown"},{x_ZhanActorType:"api_actor"},
   {SubAccountId:""},{SubAccountId:"user_PRIVATE"},{ChargePeriodStart:actor.ChargePeriodStart,ChargePeriodEnd:actor.ChargePeriodEnd},
   {ChargePeriodEnd:"2026-01-03T18:00:00Z"},{x_ZhanBucket:"2"},{BillingPeriodEnd:"2026-03-02T00:00:00Z"}])

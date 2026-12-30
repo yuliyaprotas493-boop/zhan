@@ -162,6 +162,7 @@ export async function readFocus(file:File,signal?:AbortSignal):Promise<FocusBill
     throw new BillError("缺少成本来源，请重新导出原件。");
   const actorKinds=new Map<string,string>();
   const actorDays=new Set<string>();
+  let page=0,row=0,priorDay="",priorCost=0n,byTime=true,byAmount=true;
   let costProvider:string|undefined;
   const costLines=new Set<string>();
   let costAccount:string|undefined;
@@ -211,6 +212,16 @@ export async function readFocus(file:File,signal?:AbortSignal):Promise<FocusBill
             (identified ? !/^actor-[0-9a-f]{24}$/.test(sub) : get("SubAccountId")!=="") ||
             sub && (actorKinds.has(sub)&&actorKinds.get(sub)!==kind || actorDays.has(day)))
           fail(line,"的用量归属、成本来源或日期无法核对");
+        const p=Number(keys[0]),r=Number(keys[2]);
+        if(!/^(0|[1-9]\d{0,23})(?:\.\d{1,8})?$/.test(get("BilledCost")) ||
+           r>1000 || !(page>0&&p===page&&r===row+1 || p===page+1&&r===1))
+          fail(line,"的成本来源缺行、页序或计费精度异常");
+        if(priorDay) {
+          byTime=byTime && (priorDay<start || priorDay===start && priorCost>=billed);
+          byAmount=byAmount && priorCost>=billed;
+          if(!byTime&&!byAmount)fail(line,"的成本来源与原页排序不符");
+        }
+        page=p;row=r;priorDay=start;priorCost=billed;
         if (sub) {actorKinds.set(sub,kind);actorDays.add(day);}
       }
       if (costAccount!==undefined && scope!==costAccount || !anthropic && provider!=="OpenAI" ||

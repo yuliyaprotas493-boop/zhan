@@ -63,7 +63,7 @@ function Bill({bill,members,activity,scope,match,setMatch,statements,setStatemen
       ?"Anthropic 组织记录成本，按工作区核对。可能缺少优先服务费用及最新一天的明细。没有工作区的行请单独核对。"
       :"OpenAI 组织记录成本，可按项目核对。没有项目的行请单独核对。"}
       这里的日期是查询区间，金额不代表发票或实付。</p>}
-    {bill.byActor&&<p className="org-hint">要找对应的行，可在私有终端用 --locate-actor 核对。服务账号和密钥可能共用，请确认后再归给成员。</p>}
+    {bill.byActor&&<p className="org-hint">要找对应的行，可在私有终端用 --locate-actor 核对。密钥归属只列平台计入该密钥本身的费用。服务账号和密钥可能共用，请确认后再归给成员。</p>}
     {bill.identical>0 && <p role="alert">有 {bill.identical} 行和前面的记录完全相同。已逐行计入，未自动去重，请核对原件。</p>}
     <section aria-label="按账期与成员核对">
       <dl>{totals.slice(0,shown).map(t=><div key={t.period+t.currency}>
