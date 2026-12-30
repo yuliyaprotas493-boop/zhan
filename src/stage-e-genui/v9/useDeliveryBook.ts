@@ -95,6 +95,9 @@ export function useDeliveryBook(personal:boolean,scope:DeliveryScope|undefined,a
       if (!found) return note("暂未查到回执，请稍后再查，勿重复发送。");
       const receipt=await writeTicket(scope,transition(original,"delivered"),original);
       current(scope);
+      // Any journal read begun before this receipt may still contain the old
+      // failed ticket. Do not let it restore a pending state after confirmation.
+      epoch.current++;
       show(old=>old.map(r=>r.stamp===stamp ? receipt : r));
       ref.current.complete(original.post);
     } catch(e) {

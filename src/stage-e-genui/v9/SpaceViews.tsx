@@ -11,7 +11,7 @@ import { ReplyIncidents } from "./ReplyIncidents.tsx";
 import { RoomContext } from "./RoomContext.tsx";
 import { OrcaEvidence } from "./OrcaEvidence";
 import { deliveryStages, progressLine } from "./orderProgress";
-import { OrganizationHome } from "./OrganizationHome";
+import { OrganizationHome, PersonalReplyQueue } from "./OrganizationHome";
 import { TodoLink } from "./RoomTodos";
 
 export function SpaceViews({ m }: { m: MuseV9Model }) {
@@ -114,6 +114,7 @@ export function SpaceViews({ m }: { m: MuseV9Model }) {
 
         {m.space === "tasks" ? (
           <div className="view-panel is-active">
+            <PersonalReplyQueue m={m}/>
             <TodoLink m={m}/>
             {m.personalSpace && m.org.enabled && m.taskMode==="清单" && <ExternalIntake m={m}/>}
             {m.personalSpace && m.members && m.org.enabled && <ChannelDesk client={m.members} mode={m.taskMode} changed={m.org.refreshNow}

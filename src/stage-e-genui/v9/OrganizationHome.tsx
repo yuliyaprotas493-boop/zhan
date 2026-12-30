@@ -116,6 +116,14 @@ function Answering({m,rows}:Props & {rows:ReturnType<typeof activeReplies<Room>>
   </section>;
 }
 
+// Personal-space task view shares the same live room facts as the BOT list.
+export function PersonalReplyQueue({m}:Props) {
+  if (!m.personalSpace || !m.org.enabled) return null;
+  const rows=activeReplies(m.org.rooms);
+  if (!rows.length) return null;
+  return <Answering m={m} rows={rows}/>;
+}
+
 export function OrganizationHome({m}:Props) {
   const o = m.org;
   const [searching, setSearching] = useState(false);
