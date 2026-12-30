@@ -21,6 +21,7 @@ _NAME = re.compile(r"(?:[0-9a-f]{16}|[0-9a-f]{32})\.json")
 _CHANGED = "权限请求已变化、过期或已处理，请刷新核对。"
 _INVALID = "本机审批收件箱不可用，请核对目录与权限。"
 _PAGE, _SCAN = 48, 256
+_STATES = ("pending","sent","archived","unconfirmed","expired","native","other")
 _BROKEN = (ValueError, OSError, KeyError, TypeError, RecursionError, OverflowError)
 
 
@@ -194,7 +195,24 @@ def _refusal(uid, source, created, expires, sent):
                 createdAtMs=created,expiresAtMs=expires,sentAtMs=sent)
 
 
-def _scan(dirs, scope, *, audit=False):
+def _distribution(rows, limited):
+    # No decisions, event IDs, titles or file names. Count one current state
+    # per validated event, including entries outside the actionable page.
+    agents = {}
+    next_expiry = None
+    for row,_,_ in rows:
+        agent,state = row["agent"],row["state"]
+        if agent not in agents:
+            agents[agent] = dict.fromkeys(_STATES,0)
+        agents[agent][state] += 1
+        if state in ("pending","sent"):
+            expires = row["expiresAtMs"]
+            next_expiry = expires if next_expiry is None else min(next_expiry,expires)
+    return dict(total=len(rows),pending=sum(r["pending"] for r in agents.values()),scanLimited=limited,
+                nextExpiry=next_expiry,agents=[dict(agent=k,**agents[k]) for k in sorted(agents)])
+
+
+def _scan(dirs, scope, *, audit=False, breakdown=None):
     rows, names, truncated, incomplete = [], set(), False, False
     uncertain = False
     # A decision without either the source or a receipt is incomplete, not a
@@ -228,6 +246,8 @@ def _scan(dirs, scope, *, audit=False):
     for row,_,_ in rows:
         if row["state"]=="pending" and (uncertain or groups[group(row)]>1):
             row["state"] = "native"
+    if breakdown is not None:
+        breakdown.update(_distribution(rows,truncated))
     rows.sort(key=lambda x:(x[0]["state"]!="pending",-x[0]["createdAtMs"],x[0]["id"]))
     return rows[:_PAGE], truncated or len(rows)>_PAGE, incomplete
 
@@ -237,15 +257,19 @@ def view(root,verify,*,audit=False):
     if root is None:
         return dict(rows=[],truncated=False,incomplete=False)
     with _inbox(root) as (dirs,scope):
+        breakdown = None if audit else {}
         try:
-            rows, truncated, incomplete = _scan(dirs,scope,audit=audit)
+            rows, truncated, incomplete = _scan(dirs,scope,audit=audit,breakdown=breakdown)
         except OSError:
             raise Conflict(_INVALID) from None
         verify()
         with _inbox(root) as (_,binding):
             if binding != scope:
                 raise Conflict(_CHANGED)
-        return dict(rows=[r for r,_,_ in rows],truncated=truncated,incomplete=incomplete)
+        result = dict(rows=[r for r,_,_ in rows],truncated=truncated,incomplete=incomplete)
+        if breakdown is not None:
+            result["breakdown"] = breakdown
+        return result
 
 
 @contextmanager

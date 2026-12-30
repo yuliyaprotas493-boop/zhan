@@ -7,7 +7,48 @@ export const labels={pending:"待你核对",native:"请在原客户端核对",ex
   unconfirmed:"已到期，拒绝是否送达待核对",sent:"拒绝已写入，尚无插件归档回执",archived:"插件已归档拒绝",other:"已结束，拒绝结果待核对"};
 export type Entry={id:string;agent:keyof typeof providers;kind:keyof typeof kinds;state:keyof typeof labels;
   createdAtMs:number;expiresAtMs:number};
-export type Inbox={enabled:boolean;rows:Entry[];truncated:boolean;incomplete:boolean};
+export type Distribution={agent:Entry["agent"]}&Record<Entry["state"],number>;
+export type Breakdown={total:number;pending:number;agents:Distribution[];nextExpiry:number|null;scanLimited:boolean};
+export type Inbox={enabled:boolean;rows:Entry[];truncated:boolean;incomplete:boolean;breakdown?:Breakdown};
+export const states=Object.keys(labels) as Entry["state"][];
+export const countAll=(line:Distribution)=>states.reduce((total,key)=>total+line[key],0);
+const count=(value:number)=>Number.isSafeInteger(value) && value>=0 && value<=3*256;
+
+function validBreakdown(view:Inbox) {
+  const value=view.breakdown;
+  if (value===undefined) return true;
+  if (!view.enabled || !value || typeof value!=="object" || Object.keys(value).length!==5 ||
+      !count(value.total) || !count(value.pending) || typeof value.scanLimited!=="boolean" ||
+      !Array.isArray(value.agents) || value.agents.length>Object.keys(providers).length ||
+      view.truncated!==(value.total>48 || value.scanLimited) || view.rows.length!==Math.min(48,value.total))
+    return false;
+  const byAgent=new Map<string,Distribution>();
+  let total=0,pending=0,active=0;
+  for (const item of value.agents) {
+    if (!item || typeof item.agent!=="string" || !Object.hasOwn(providers,item.agent) || byAgent.has(item.agent) ||
+        Object.keys(item).length!==states.length+1 || !states.every(key=>count(item[key])) ||
+        item.agent==="opencode-acp" && item.pending || !countAll(item)) return false;
+    total+=countAll(item);
+    pending+=item.pending;
+    active+=item.pending+item.sent;
+    byAgent.set(item.agent,{...item});
+  }
+  const due=value.nextExpiry;
+  if (total!==value.total || pending!==value.pending ||
+      (active ? !Number.isSafeInteger(due) || !due || due<=0 || due>=8640000000000000 : due!==null))
+    return false;
+  let first:number|null=null;
+  for (const row of view.rows) {
+    const item=byAgent.get(row.agent);
+    if (!item || --item[row.state]<0) return false;
+    if (row.state==="pending" || row.state==="sent") {
+      active--;
+      first=first===null ? row.expiresAtMs : Math.min(first,row.expiresAtMs);
+    }
+  }
+  return Math.min(48,pending)===view.rows.filter(r=>r.state==="pending").length &&
+    (active===0 ? first===due : first===null || due!==null && due<=first);
+}
 
 export function readInbox(data:Record<string,unknown>):Inbox {
   if(data?.version!==1 || data.actionAllowed!==false || data.liveDispatch!==false ||
@@ -18,7 +59,8 @@ export function readInbox(data:Record<string,unknown>):Inbox {
         !Object.hasOwn(providers,r.agent) || !Object.hasOwn(kinds,r.kind) || !Object.hasOwn(labels,r.state) ||
         !Number.isSafeInteger(r.createdAtMs) || !Number.isSafeInteger(r.expiresAtMs) ||
         r.createdAtMs<=0 || r.createdAtMs>=r.expiresAtMs || r.expiresAtMs>=8640000000000000 ||
-        r.state==="pending" && (r.kind!=="permission" || r.agent==="opencode-acp")))
+        r.state==="pending" && (r.kind!=="permission" || r.agent==="opencode-acp")) ||
+      !validBreakdown(data as Inbox))
     throw new Error("插件回执无法核对，请回原客户端查看。");
   return data as Inbox;
 }
@@ -58,10 +100,13 @@ export function clientStatus(client:Client,view?:Inbox) {
   const rows=view?.rows.filter(r=>r.agent===client)??[];
   const pending=rows.filter(r=>r.state==="pending");
   const row=pending[0]??rows[0];
+  const line=view?.breakdown?.agents.find(item=>item.agent===client);
+  const count=line?.pending??pending.length;
+  const partial=view?.breakdown ? view.breakdown.scanLimited || view.incomplete : view?.truncated || view?.incomplete;
   const label=client==="minimax" ? "无审批插件" : client==="opencode-acp" ? "原客户端处理" :
-    !view ? "待核对" : !view.enabled ? "未开启收件" : pending.length ? "待核对 "+pending.length+" 条" :
-    row ? labels[row.state] : view.truncated || view.incomplete ? "记录未核全" : "暂无记录";
-  return {label,row};
+    !view ? "待核对" : !view.enabled ? "未开启收件" : count ? "待核对 "+count+" 条" :
+    row ? labels[row.state] : line ? "另有 "+countAll(line)+" 条记录" : partial ? "记录未核全" : "暂无记录";
+  return {label,row,line};
 }
 
 export const startup="./start.py start --local-approvals --browser";

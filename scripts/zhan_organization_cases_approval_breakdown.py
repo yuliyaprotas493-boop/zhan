@@ -1,0 +1,146 @@
+"""Exercise the shipped local receiver with private input, including an off-page receipt."""
+import json
+import os
+import signal
+import subprocess
+import sys
+from time import monotonic
+from playwright.sync_api import expect
+
+
+MARKER="synthetic-approval-breakdown-private"
+
+
+def _receive(ui,box,agent,hold):
+    # No vendor client, actual command, account, or fabricated decision file.
+    gemini=agent=="gemini"
+    payload=dict(hook_event_name="BeforeTool" if gemini else "PermissionRequest",session_id=MARKER,
+                 tool_name="run_shell_command" if gemini else "Bash",tool_input={"command":MARKER})
+    env=dict(HOME=str(ui.home),TMPDIR=str(ui.home),PATH=os.defpath,CONSOLE_V9_DENY_ONLY="1",
+             CONSOLE_HOOK_INBOX=str(box),CONSOLE_HOOK_HOLD_SEC=str(hold))
+    proc=subprocess.Popen([sys.executable,"-IB",ui.app.parent/"tools/hook_receiver.py",agent],
+                          cwd=ui.home,env=env,text=True,stdin=subprocess.PIPE,stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE)
+    proc.stdin.write(json.dumps(payload))
+    proc.stdin.close()
+    proc.stdin=None
+    return proc
+
+
+def _observe(ui):
+    data=ui.api("dialogue/approvals")
+    assert data["enabled"] and data["actionAllowed"] is data["liveDispatch"] is False
+    assert not data["incomplete"] and MARKER not in str(data)
+    counts=data["breakdown"]
+    assert not counts["scanLimited"] and len(data["rows"])==min(48,counts["total"])
+    assert data["truncated"]==(counts["total"]>48)
+    lines={r["agent"]:r for r in counts["agents"]}
+    assert counts["pending"]==sum(r["pending"] for r in lines.values())
+    assert counts["total"]==sum(n for r in lines.values() for k,n in r.items() if k!="agent")
+    return data,counts,lines
+
+
+def _reject(ui,area,box,agent,previous):
+    name="Gemini" if agent=="gemini" else "Codex"
+    proc=_receive(ui,box,agent,180)
+    stopped=False
+    try:
+        deadline=monotonic()+25
+        while not any((box/"pending").glob("*.json")) or not any(
+                json.loads(file.read_text())["agent"]==agent for file in (box/"pending").glob("*.json")):
+            assert proc.poll() is None and monotonic()<deadline
+            ui.p.wait_for_timeout(75)
+        if agent=="codex":
+            # Hold only our own waiting receiver. This makes the interval between a real
+            # refusal and the receiver's matching archive independently observable.
+            proc.send_signal(signal.SIGSTOP)
+            stopped=True
+        ui.tap("刷新权限申请",area)
+        line=area.locator("summary").filter(has_text=name+" · 权限申请").filter(has_text="待你核对")
+        expect(line).to_be_visible(timeout=25000)
+        _,counts,agents=_observe(ui)
+        assert counts["pending"]==agents[agent]["pending"]==1
+        assert ui.api("dialogue/attention")["approvals"]==1
+        assert agents[agent]["archived"]==previous
+        summary=area.locator(".approval-breakdown")
+        if not summary.evaluate("e=>e.open"):
+            summary.locator("summary").click()
+        mine=summary.locator("li").filter(has_text=name+" ·")
+        expect(mine).to_contain_text("待我核对 1")
+        line.click()
+        with ui.p.expect_response(lambda r:r.url.endswith("/dialogue/approvals") and r.request.method=="POST") as response:
+            ui.tap("拒绝本次申请",area)
+        assert response.value.ok and response.value.request.post_data_json["choice"]=="deny"
+        if stopped:
+            _,counts,agents=_observe(ui)
+            assert counts["pending"]==0 and agents[agent]["sent"]==1 and agents[agent]["archived"]==previous
+            expect(mine).to_contain_text("拒绝已写入，待回执 1")
+            summary.scroll_into_view_if_needed()
+            ui.shot("sent")
+            proc.send_signal(signal.SIGCONT)
+            stopped=False
+        out,_=proc.communicate(timeout=20)
+        assert proc.returncode==0
+        reply=json.loads(out)
+        assert (reply["decision"] if agent=="gemini" else reply["hookSpecificOutput"]["decision"]["behavior"])=="deny"
+        ui.tap("刷新权限申请",area)
+        expect(mine).to_contain_text("插件已归档拒绝 "+str(previous+1),timeout=30000)
+        expect(mine).not_to_contain_text("待回执")
+        assert ui.api("dialogue/attention")["approvals"]==0
+    finally:
+        if proc.poll() is None:
+            if stopped:
+                proc.send_signal(signal.SIGCONT)
+            proc.terminate()
+            proc.communicate(timeout=10)
+
+
+def approvalbreakdown(ui):
+    box=ui.home/"data/zhan/personal/desk/private/approval-inbox"
+    assert box.is_dir() and box.resolve().is_relative_to(ui.home.resolve())
+    ui.tap("菜单与对话")
+    ui.p.get_by_label("搜索工作台").fill("全部想法与裁决")
+    ui.p.locator(".drawer-results").get_by_text("全部想法与裁决",exact=True).click()
+    area=ui.p.get_by_role("region",name="本机插件收件箱")
+    summary=area.locator(".approval-breakdown")
+    if ui.fresh:
+        expect(area).to_contain_text("暂时没有收到插件申请")
+        _reject(ui,area,box,"gemini",0)
+        # Actual timed-out receipts generated by the installed receiver, sequentially.
+        # No source record or timestamp is edited to push an earlier provider off page one.
+        for _ in range(49):
+            proc=_receive(ui,box,"zcode",0.002)
+            out,_=proc.communicate(timeout=12)
+            assert proc.returncode==0 and out==""
+        assert len(list((box/"pending").glob("*.json")))==49
+    ui.tap("刷新权限申请",area)
+    expect(summary.locator("summary")).to_contain_text(str(50 if ui.fresh else 51)+" 条")
+    if not summary.evaluate("e=>e.open"):
+        summary.locator("summary").click()
+    page,counts,agents=_observe(ui)
+    assert not any(r["agent"]=="gemini" for r in page["rows"])
+    assert agents["gemini"]["archived"]==1 and agents["zcode"]["expired"]==49
+    assert counts["nextExpiry"] is None
+    expect(summary.locator("li").filter(has_text="Gemini ·")).to_contain_text("插件已归档拒绝 1")
+    expect(summary.locator("li").filter(has_text="ZCode ·")).to_contain_text("已过期 49")
+    expect(summary).to_contain_text("明细只列前 48 条")
+    summary.scroll_into_view_if_needed()
+    ui.shot("off-page")
+    guide=area.locator(".approval-guide")
+    guide.locator("summary").first.click()
+    guide.get_by_label("审批客户端").select_option("gemini")
+    expect(guide.locator(".ag-current")).to_contain_text("另有 1 条记录")
+    expect(guide.locator(".ag-current")).to_contain_text("本页未列出")
+    expect(guide.locator(".ag-current button")).to_have_count(0)
+    guide.locator("summary").first.click()
+    _reject(ui,area,box,"codex",0 if ui.fresh else 1)
+    page,counts,agents=_observe(ui)
+    assert counts["total"]==(51 if ui.fresh else 52) and agents["codex"]["archived"]==(1 if ui.fresh else 2)
+    assert not (counts["pending"] or counts["nextExpiry"] or agents["codex"]["sent"])
+    assert ui.row["posts"].count("dialogue/approvals")==int(ui.fresh)+1
+    assert MARKER not in area.text_content() and str(box) not in area.text_content()
+    expect(ui.btn("拒绝本次申请",area)).to_have_count(0)
+    summary.scroll_into_view_if_needed()
+    ui.shot("archived")
+    ui.row.update(visible=len(page["rows"]),breakdown=counts,offPageReceipt=True,
+                  observedUnconfirmedWrite=True,synthetic=True,vendorClientsConnected=False)

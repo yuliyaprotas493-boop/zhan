@@ -315,8 +315,8 @@ class Dialogue:
             if getattr(self.host.workbench, "approval_inbox", None) is not None:
                 try:
                     live = self._approvals()
-                    extra["approvals"] = sum(r["state"]=="pending" for r in live["rows"])
-                    partial = partial or live["incomplete"] or live["truncated"]
+                    extra["approvals"] = live["breakdown"]["pending"]
+                    partial = partial or live["incomplete"] or live["breakdown"]["scanLimited"]
                 except store.Conflict:
                     extra["approvals"] = None
                     partial = True

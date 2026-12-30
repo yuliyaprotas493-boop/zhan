@@ -47,3 +47,29 @@ for (const invalid of [{enabled:false,rows:[record]},{liveDispatch:true},{action
   try {readInbox({...base,...invalid});} catch {blocked=true;}
   check(blocked,"拒绝不一致的回执");
 }
+
+const line={agent:"codex",pending:48,sent:0,archived:0,other:0,expired:0,unconfirmed:0,native:0};
+const hidden={...line,agent:"gemini",pending:1};
+const rows=Array.from({length:48},(_,i)=>({...record,id:i.toString(16).padStart(64,"0")}));
+const breakdown={total:49,pending:49,nextExpiry:99,scanLimited:false,agents:[line,hidden]};
+const page={...base,truncated:true,rows,breakdown};
+const all=readInbox(page);
+check(clientStatus("codex",all).label==="待核对 48 条","本页48条");
+check(clientStatus("gemini",all).label==="待核对 1 条" && !clientStatus("gemini",all).row,
+      "页外线路仅可看数量");
+check(clientStatus("qoder",all).label==="暂无记录","明细分页不等于扫描未核全");
+const archived={...hidden,pending:0,archived:1};
+const history=readInbox({...page,breakdown:{...breakdown,pending:48,nextExpiry:100,agents:[line,archived]}});
+check(clientStatus("gemini",history).label==="另有 1 条记录","本页外的归档仍可见");
+const partial=readInbox({...page,breakdown:{...breakdown,scanLimited:true}});
+check(clientStatus("qoder",partial).label==="记录未核全","只报告已扫描范围");
+for (const info of [null,{...breakdown,agents:[line,line]},{...breakdown,agents:[line,{...hidden,agent:"other"}]},
+  {...breakdown,total:48},{...breakdown,pending:48},{...breakdown,nextExpiry:null},{...breakdown,nextExpiry:101},
+  {...breakdown,sessionId:"private"},{...breakdown,agents:[line,{...hidden,agent:"opencode-acp"}]},
+  {...breakdown,agents:[{...line,pending:47},{...hidden,pending:2}]},
+  {...breakdown,agents:[line,{...hidden,detail:"private"}]},{...breakdown,agents:[line,{...hidden,pending:-1}]}]) {
+  let blocked=false;
+  try {readInbox({...page,breakdown:info});} catch {blocked=true;}
+  check(blocked,"拒绝与本页不一致或越界的统计");
+}
+console.log("审批线路、截断前数量、歧义和原件权限边界通过。");

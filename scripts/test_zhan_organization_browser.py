@@ -45,6 +45,7 @@ CASES = {
     "members": "真实成员的工作偏好、私有笔记、版本恢复、定时例程与重启",
     "savings": "长文实际输入对照、原文归档与重启撤回",
     "intakeflow": "原版 Worker 经隔离队列、只读工单分页导出和飞书解析器接入",
+    "approvalbreakdown": "超过可见 48 行的按线路与状态核对，原插件拒绝回执与重启",
     "localacp": "四种真实本机 OpenCode 结果、限额拒绝及原文匹配",
     "roundtrip": "两个成员按同一条转交来回核对，正文未丢，真实回执定位",
     "queue": "任务队列按成员核对状态、优先与暂停、真实多人回复和停止",
@@ -201,7 +202,7 @@ class Controls:
                                  "channel-desk/decide"))
         if case=="watchloop":
             self.allowed.update(("dialogue/device","dialogue/sources","dialogue/audit","dialogue/snapshots"))
-        if case in ("approvals","hookguide"):
+        if case in ("approvals","hookguide","approvalbreakdown"):
             self.allowed.add("dialogue/approvals")
         if case in ("intake","intakeflow"):
             self.allowed.add("dialogue/board")
@@ -362,7 +363,7 @@ def run_case(browser, args, home, env, row, case, *, native=False):
         replay=sha256(raw).hexdigest()
     with launch(args.app, home, env, args.engine, row, source, args.orca_evidence_sha256, replay,
                 alternate=args.alternate_engine if row["phase"]=="fresh" else None,
-                approvals=args.case=="approvals" or
+                approvals=args.case in ("approvals","approvalbreakdown") or
                 args.case=="hookguide" and row["phase"]=="restart") as url:
         ctx = browser.contexts[0] if native else browser.new_context(service_workers="block", locale="zh-CN", timezone_id="Asia/Shanghai",
                                   viewport=dict(width=width, height=844 if width >= 390 else 680),
@@ -406,6 +407,7 @@ def exercise(args, result):
     from zhan_organization_cases_owner import ownertabs
     from zhan_organization_cases_routing import modelroute
     from zhan_organization_cases_queue import queue
+    from zhan_organization_cases_approval_breakdown import approvalbreakdown
     from zhan_organization_cases_acp import localacp
     from zhan_organization_cases_roundtrip import roundtrip
     from zhan_organization_cases_intakeflow import intakeflow
@@ -423,7 +425,7 @@ def exercise(args, result):
         inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, samewords, grantgap)
     from zhan_organization_cases_links import carry, pair, web, intake
 
-    case = {f.__name__: f for f in (localacp, roundtrip, reviewrepair, queue, reviewfile, intakeflow, modelroute, ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
+    case = {f.__name__: f for f in (approvalbreakdown, localacp, roundtrip, reviewrepair, queue, reviewfile, intakeflow, modelroute, ownertabs, replaycopy, hookguide, fundingcheck, watchloop, leaseorder, rtc, orcacopy, cobrowse, prioritize, snapshots, shortcuts, inspectmail, patrolmail, routinesindex, approvals, delegate, shelves, sleepack, freeze, stream, samewords, grantgap, handovers, lessonflow, ordered, reclaimed, members, inboxes, updates, guide, savings, delivery, evidence, seatdocs, replay, carry, pair, web, intake, offline, contacts, writing, files, manage, navigation,
                                   branches, pending, board, receipts, feedback, journey, departments, quoting, teamwork, todos)}[args.case]
     args.app = args.app.resolve(strict=True)
     assert args.app.name == "start.py" and args.app.is_file()

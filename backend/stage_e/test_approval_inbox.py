@@ -12,6 +12,10 @@ from . import approval_inbox as inbox
 from .dialogue_store import Conflict
 
 
+INVALID_RECORDS = dict(rows=[],truncated=False,incomplete=True,
+                       breakdown=dict(total=0,pending=0,scanLimited=False,nextExpiry=None,agents=[]))
+
+
 class ApprovalInbox(TestCase):
     def setUp(self):
         self.home = Path(self.enterContext(tempfile.TemporaryDirectory()))
@@ -81,7 +85,7 @@ class ApprovalInbox(TestCase):
         for bad in (dict(decision=None),dict(detail="changed"),dict(settledAtMs=self.time+1),
                     dict(decision=dict(decision,kind="allow")),dict(settledAtMs=self.time-1)):
             self.done.write_text(json.dumps(dict(receipt,**bad)))
-            self.assertEqual(self.view(),dict(rows=[],truncated=False,incomplete=True))
+            self.assertEqual(self.view(),INVALID_RECORDS)
         self.assertEqual(json.loads(self.target.read_text()),decision)
 
     def test_expired_other_or_unsuitable_card_cannot_be_answered(self):
@@ -111,7 +115,7 @@ class ApprovalInbox(TestCase):
                     dict(toolName="ExitPlanMode"),dict(evidence="snapshot"),dict(createdAtMs=self.time+1),
                     dict(expiresAtMs=True),dict(agent="gemini"),dict(decision=None)):
             self.write(**bad)
-            self.assertEqual(self.view(),dict(rows=[],truncated=False,incomplete=True))
+            self.assertEqual(self.view(),INVALID_RECORDS)
         self.assertFalse(self.target.exists())
 
     def test_authority_request_and_directory_rechecked_before_publish(self):
@@ -233,10 +237,10 @@ class ApprovalInbox(TestCase):
         self.deny(self.body())
         decision = json.loads(self.target.read_text())
         self.pending.unlink()
-        self.assertEqual(self.view(),dict(rows=[],truncated=False,incomplete=True))
+        self.assertEqual(self.view(),INVALID_RECORDS)
         self.clock.return_value = self.card["expiresAtMs"]+1000
         self.done.write_text(json.dumps(dict(self.card,decision=decision,settledAtMs=self.clock.return_value)))
-        self.assertEqual(self.view(),dict(rows=[],truncated=False,incomplete=True))
+        self.assertEqual(self.view(),INVALID_RECORDS)
 
     def test_revocation_and_tampering_during_staging(self):
         body = self.body()
@@ -264,3 +268,57 @@ class ApprovalInbox(TestCase):
         self.assertEqual(len(events["rows"]),51)
         self.assertTrue(events["incomplete"])
         self.assertFalse(events["truncated"])
+
+    def test_distribution_precedes_page_and_does_not_expand_approval_scope(self):
+        self.write(createdAtMs=self.time-60000)
+        old=self.body()
+        for i in range(50):
+            rid=f"{i:032x}"
+            card=dict(self.card,id=rid,agent="claude-code",createdAtMs=self.time-(i+1)*1000,
+                      expiresAtMs=self.time+5000)
+            (self.pending.parent/(rid+".json")).write_text(json.dumps(card))
+        page=self.view()
+        self.assertEqual((len(page["rows"]),page["truncated"],page["incomplete"]),(48,True,False))
+        self.assertTrue(all(r["agent"]=="claude-code" for r in page["rows"]))
+        items=page["breakdown"]
+        self.assertFalse(items["scanLimited"])
+        self.assertEqual((items["total"],items["pending"],items["nextExpiry"]),(51,51,self.time+1000))
+        self.assertEqual([(r["agent"],r["pending"]) for r in items["agents"]],[("claude-code",50),("codex",1)])
+        for private in ("private-",self.rid,old["id"],"createdAtMs","sessionId","toolName","source"):
+            self.assertNotIn(private,str(items))
+        # A previously visible id on the second page must still be refused.
+        with self.assertRaises(Conflict):
+            self.deny(old)
+        self.assertFalse(self.target.exists())
+        self.clock.return_value+=1000
+        updated=self.view()["breakdown"]
+        self.assertEqual((updated["pending"],updated["nextExpiry"]),(50,self.time+5000))
+        self.assertEqual(updated["agents"][1]["expired"],1)
+        self.assertNotIn("breakdown",inbox.view(self.root,lambda:None,audit=True))
+
+    def test_distribution_distinguishes_refusal_unconfirmed_and_archived(self):
+        result=self.deny(self.body())
+        self.assertEqual(result["breakdown"]["agents"][0]["sent"],1)
+        self.assertEqual(result["breakdown"]["nextExpiry"],self.time+1000)
+        decision=json.loads(self.target.read_text())
+        self.clock.return_value+=1001
+        counts=self.view()["breakdown"]
+        self.assertEqual((counts["agents"][0]["unconfirmed"],counts["agents"][0]["archived"]),(1,0))
+        self.assertIsNone(counts["nextExpiry"])
+        # The same original, decision and acknowledgment in three folders count once.
+        self.done.write_text(json.dumps(dict(self.card,decision=decision,settledAtMs=self.time+5)))
+        counts=self.view()["breakdown"]
+        self.assertEqual((counts["total"],counts["pending"],counts["agents"][0]["archived"]),(1,0,1))
+        self.assertEqual(sum(v for k,v in counts["agents"][0].items() if k!="agent"),1)
+
+    def test_distribution_keeps_native_ambiguity_and_scan_limit(self):
+        path=self.pending.parent/("f"*32+".json")
+        path.write_text(json.dumps(dict(self.card,id=path.stem,sessionId="other private")))
+        counts=self.view()["breakdown"]
+        self.assertEqual((counts["agents"][0]["native"],counts["pending"]),(2,0))
+        path.write_text(json.dumps(dict(self.card,id=path.stem,agent="qoder-cn")))
+        with patch.object(inbox,"_SCAN",1):
+            page=self.view()
+        self.assertTrue(page["truncated"] and page["breakdown"]["scanLimited"])
+        self.assertEqual((page["breakdown"]["pending"],page["breakdown"]["agents"][0]["native"]),(0,1))
+        self.assertEqual(page["breakdown"]["total"],1)

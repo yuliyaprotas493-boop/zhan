@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { MuseV9Model } from "./shellModel";
 import { FeishuReminder } from "./FeishuReminder";
+import { ApprovalBreakdown } from "./approvalBreakdown";
 import { safeCopyText } from "./storage";
 import {clients,clientStatus,effective,hooks,kinds,labels,providers,readInbox,setup,snippet,startup,
   type Client,type Entry,type Hook,type Inbox} from "./approvalGuide";
@@ -44,11 +45,12 @@ function HookTemplate({agent}:{agent:Hook}) {
 
 function Guide({view,locate,readAt}:{view?:Inbox;locate:(row:Entry)=>void;readAt:number}) {
   const [client,choose]=useState<Client>("claude-code");
-  const {row,label}=clientStatus(client,view);
+  const {row,label,line}=clientStatus(client,view);
   const count=hooks.filter(key=>clientStatus(key,view).row).length;
+  const checked=hooks.filter(key=>clientStatus(key,view).line).length;
   return <div className="ag-content">
     <p>{!view ? "本机收件状态待核对。" : view.enabled ?
-      "本机收件已开启。本页有 "+count+" 家插件的记录，不能据此确认当前在线。" :
+      "本机收件已开启。本页有 "+count+" 家插件的记录，"+(checked>count?"本次共核对 "+checked+" 家，":"")+"不能据此确认当前在线。" :
       "本机收件未开启。启用收件和配置客户端是两个步骤。"}
       {view && readAt>0 && <small>核对于 {time(readAt)}</small>}</p>
     <label>审批客户端
@@ -60,6 +62,7 @@ function Guide({view,locate,readAt}:{view?:Inbox;locate:(row:Entry)=>void;readAt
     </label>
     <div className="ag-current">
       <strong>{clients[client]} · {label}</strong>
+      {line && !row && <p>本页未列出该客户端的明细，请回原客户端核对。</p>}
       {row && <>
         <p>{kinds[row.kind]} · {new Date(row.createdAtMs).toLocaleString("zh-CN",{hour12:false})}</p>
         <button type="button" onClick={()=>locate(row)}>{row.state==="pending" ? "定位这次申请" : "查看这条记录"}</button>
@@ -124,10 +127,14 @@ export function ApprovalInbox({m}:{m:MuseV9Model}) {
     const now=Date.now();
     const next=view?.rows.filter(r=>(r.state==="pending" || r.state==="sent") && r.expiresAtMs>now)
       .sort((a,b)=>a.expiresAtMs-b.expiresAtMs)[0];
-    if (!next) return;
-    const timer=window.setTimeout(()=>syncClock(n=>n+1),next.expiresAtMs-now+20);
+    const due=view?.breakdown?.nextExpiry??next?.expiresAtMs;
+    if (!due || busy || !watching) return;
+    const timer=window.setTimeout(()=>{
+      syncClock(n=>n+1);
+      if (view?.breakdown) again(n=>n+1);
+    },Math.min(86400000,Math.max(due<=now?1000:20,due-now+20)));
     return ()=>window.clearTimeout(timer);
-  },[view,clock]);
+  },[view,clock,busy,watching]);
   async function deny(row:Entry) {
     if(busy || row.state!=="pending") return;
     if (Date.now()>=row.expiresAtMs) {tell("申请已过期，请回原客户端核对。");return}
@@ -147,7 +154,9 @@ export function ApprovalInbox({m}:{m:MuseV9Model}) {
     }
   }
   const now=Date.now();
-  const liveView=watching && view ? {...view,rows:view.rows.map(r=>effective(r,now))} : undefined;
+  const staleCounts=!!view?.breakdown?.nextExpiry && view.breakdown.nextExpiry<=now;
+  const liveView=watching && view ? {...view,rows:view.rows.map(r=>effective(r,now)),
+    breakdown:staleCounts?undefined:view.breakdown} : undefined;
   const receipt=last && liveView?.rows.find(r=>r.id===last.id);
   const pending=liveView?.rows.filter(r=>r.state==="pending")??[];
   const past=liveView?.rows.filter(r=>r.state!=="pending")??[];
@@ -179,7 +188,9 @@ export function ApprovalInbox({m}:{m:MuseV9Model}) {
       ["sent","archived","unconfirmed"].includes(receipt.state) ? labels[receipt.state] :
       "未能确认本次拒绝结果，请在原客户端核对。"}</p>}
     {liveView?.enabled && <>
-    <strong>本机权限申请 · {pending.length}</strong>
+    <strong>本机权限申请 · {liveView.breakdown?.pending??pending.length}</strong>
+    {staleCounts && <p>有申请已到期，正在重新核对各客户端的数量。</p>}
+    <ApprovalBreakdown view={liveView}/>
     {!liveView.rows.length && !liveView.incomplete && !liveView.truncated && <p>暂时没有收到插件申请。</p>}
     {liveView.incomplete && <p>部分记录无法核对，请回原客户端查看。</p>}
     {liveView.truncated && <p>这里只列出部分记录，请同时查看原客户端。</p>}

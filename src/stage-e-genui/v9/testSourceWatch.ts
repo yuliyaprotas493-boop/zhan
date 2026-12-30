@@ -1,4 +1,5 @@
-import { ageLabel, checkEstimate, comparison, elapsed, eventSummary, failureHints, freshnessPath, parseWatch, type Search } from "./sourceWatch.ts";
+import { ageLabel, checkEstimate, comparison, elapsed, eventSummary, failureHints, freshnessPath, parseWatch, runningFigures,
+  type Search, type SnapshotRow } from "./sourceWatch.ts";
 
 function check(value:unknown) {
   if (!value) throw Error("数据新鲜度校验失败");
@@ -108,6 +109,30 @@ check(!checkEstimate({...segment,estimated:null}));
 for (const delta of [{key:"constructor"},{status:"__proto__"},{status:"ok"},{heartbeatAt:0},{note:3},
   {nextRetryAt:"tomorrow"},{fails:-1}]) reject({...full,lines:[{...line,...delta}]});
 reject({...full,lines:[line,line]});
+const probe:SnapshotRow={...row,key:"probe",state:"failed",counts:{
+  sessionsRunning:3,workersRunningAsof:1,workersRunning:2,active:7,writers:0,unmatched:1}};
+const queue:SnapshotRow={...row,key:"queue",state:"unknown",at:null,counts:{
+  running:1,queued:2,sending:1,paused:0,delivered:1,cancelled:0,failed:0,dead:0,unknown:0}};
+const sessions:SnapshotRow={...row,key:"sessions",state:"stale",counts:{
+  running:2,active:1,unverified:1,queued:0,waiting:0,failed:0,idle:0,unknown:0}};
+const observations=[queue,probe,sessions];
+check(parseWatch({...full,rows:observations}).connected);
+const {figures,difference}=runningFigures(observations);
+check(difference==="会话比同刻在岗多 2" && figures[0].parts[0]==="会话在跑 3 · 同刻在岗 1");
+check(figures[0].parts[1].includes("巡检时在岗 2") && figures[0].parts[1].includes("采集进程 0"));
+check(figures[1].parts[0]==="在跑 2 · 有活动 1 · 尚未核实 1");
+check(figures[2].parts[0]==="在跑 1 · 排队中 2 · 发送中 1 · 已送到 1");
+check(!runningFigures([{...probe,counts:{sessionsRunning:1,workersRunning:1}}]).difference);
+check(!runningFigures([{...probe,at:null}]).difference);
+check(!runningFigures([{...probe,state:"future"}]).difference);
+check(runningFigures([{...probe,counts:{sessionsRunning:0,workersRunningAsof:0,active:7}}]).difference==="同刻数字相同");
+for (const changes of [{workersRunning:1.5},{sessionsRunning:true},{workersRunningAsof:-1},
+                       {writers:null},{unmatched:2**53},{pid:123},{detail:"private"},{constructor:1}])
+  reject({...full,rows:[{...probe,counts:{...probe.counts,...changes}}]});
+for (const invalid of [{...probe,state:"interrupted"},{...probe,state:"invalid"},{...probe,state:"missing"},
+                       {...probe,key:"search"},{...probe,counts:{}},{...queue,counts:{running:1}},
+                       {...queue,counts:{...queue.counts,unknown:10000}},{...sessions,counts:queue.counts}])
+  reject({...full,rows:[invalid]});
 for (const delta of [{age:null},{age:Infinity},{age:-1},{estimated:0},{estimated:NaN},{limit:true},{limit:0}])
   reject({...full,checks:[{...segment,...delta}]});
 console.log("数据新鲜度与实时搜查界面数据测试通过");
