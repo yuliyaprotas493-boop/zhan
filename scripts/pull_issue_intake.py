@@ -1,4 +1,6 @@
-"""Single, explicitly authorized Cloudflare pull or offline V9 receipt export."""
+"""仅在获得仓库及队列授权后拉取 Cloudflare 工单。确认租约会移除对应的云端消息。
+离线导出不需要凭据。操作说明见 integrations/github-issues/local.md。
+"""
 import argparse
 import base64
 from collections import Counter
@@ -214,12 +216,12 @@ class Parser(argparse.ArgumentParser):
 
 def main():
     parser = Parser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("--policy", required=True, type=Path)
+    parser.add_argument("--policy", required=True, type=Path, help="本人私有策略文件的绝对路径")
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--output", type=Path)
-    mode.add_argument("--pull-once", action="store_true")
-    parser.add_argument("--credentials", type=Path)
-    parser.add_argument("--page", type=int)
+    mode.add_argument("--output", type=Path, help="只读本机库并新建 JSON 摘要，不联网")
+    mode.add_argument("--pull-once", action="store_true", help="从云端取一批，收件落盘后确认对应租约")
+    parser.add_argument("--credentials", type=Path, help="仅云端拉取时提供私有凭据文件的绝对路径")
+    parser.add_argument("--page", type=int, help="导出页码，从 1 开始，每页最多 100 条")
     args = parser.parse_args()
     try:
         if args.pull_once:
