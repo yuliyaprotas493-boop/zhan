@@ -67,9 +67,9 @@ export function MemberConversations({m,id}:Props) {
       }}>另开话题</button>}
     </div>
     {stats && <Contribution m={m} id={id}/>}
-    <MemberHandoffs key={id} m={m} actor={id}/>
-    {m.personalSpace && m.members && <MemberPreferences key={id} id={id} client={m.members}/>}
-    {m.personalSpace && m.org.enabled && <ReplyIncidents m={m} lead={id}/>}
+    <MemberHandoffs key={"handoffs-"+id} m={m} actor={id}/>
+    {m.personalSpace && m.members && <MemberPreferences key={"preferences-"+id} id={id} client={m.members}/>}
+    {m.personalSpace && m.org.enabled && <ReplyIncidents key={"incidents-"+id} m={m} lead={id}/>}
     {m.personalSpace && m.members && <MemberRoutines m={m} key={"routines-"+id} id={id} client={m.members}/>}
     {!!topics.length && <>
       <h3>与你的往来 · {topics.length} 个话题</h3>

@@ -951,6 +951,7 @@ def delegate(ui):
         ui.p.get_by_role("button",name=re.compile("^Muse.*的档案$")).first.click()
         profile=ui.p.get_by_role("region",name="成员档案")
         feed=profile.locator(".room-handoffs")
+        expect(feed).to_have_count(1)
         feed.locator("summary").filter(has_text="成员转交记录").first.click()
         for phrase in [title,"转给该成员","户部","已核对原文并收到回复"]:
             expect(feed).to_contain_text(phrase,timeout=25000)
