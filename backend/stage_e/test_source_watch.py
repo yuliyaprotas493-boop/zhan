@@ -68,6 +68,71 @@ class SourceWatch(TestCase):
         self.assertIs(view["liveDispatch"],False)
         return view
 
+    def five(self):
+        stamp = iso(self.clock-5000)
+        return dict(sessions=dict(generatedAt=stamp, counts=dict(running=3,active=1,unverified=0)),
+                    feed=dict(updatedAt=stamp, dataStatus=dict(running=1)),
+                    mirror=dict(generatedAt=stamp),
+                    snapshot=dict(generatedAt=stamp,working=dict(sessionsRunning=3)),
+                    published=dict(generatedAt=stamp))
+
+    def test_five_records_are_one_shot_and_do_not_need_a_mount(self):
+        self.host.workbench.legacy_source = None
+        with patch.object(watch, "read_snapshot", side_effect=AssertionError("unrequested read")):
+            response = watch.handle(self.service, dict(op="probe", samples=self.five()))
+        self.assertIs(response["actionAllowed"],False)
+        self.assertIs(response["liveDispatch"],False)
+        report = response["report"]
+        self.assertEqual(report["level"], "alarm")
+        self.assertNotIn("writers", report)
+        self.assertEqual(report["running"], dict(sessions=3,feed=1,snapshot=3))
+        levels = {c["name"]:c["level"] for c in report["checks"]}
+        self.assertEqual(levels["runningConsistency"],"alarm")
+        self.assertEqual(levels["writerUnverified"],"warn")
+        self.assertIsNone(getattr(self.service, "source_watch", None))
+        self.assertIsNone(self.host.workbench.legacy_source)
+        self.host.workbench.legacy_source = self.root
+        self.put("probe",**report)
+        view=self.sample()
+        row=find(view,"probe")
+        self.assertNotIn("counts",row)
+        self.assertIn("在跑人数　会话 3 · 动态 1 · 总览 3",row["note"])
+        self.assertIn("采集进程数量与身份未核对",str(view["checks"]))
+        self.assertNotIn("采集进程 0",str(view))
+        self.assertRaises(watch.LegacyInvalid,watch._document,"probe",dict(report,writers=[]))
+
+    def test_five_records_do_not_interrupt_or_reuse_a_running_watch(self):
+        self.put("cost",generatedAt=iso(self.clock),ledgerRows=1)
+        sampling=self.begin()
+        before = sampling.latest
+        samples=self.five()
+        samples["sessions"]["counts"].pop("active")
+        samples["feed"] = {}
+        reply=watch.handle(self.service,dict(op="probe",samples=samples))["report"]
+        self.assertIsNone(reply["running"]["feed"])
+        levels={c["name"]:c["level"] for c in reply["checks"]}
+        self.assertEqual(levels["sessionsFormat"],"alarm")
+        self.assertEqual(levels["feed"],"alarm")
+        self.assertEqual(levels["runningUnknown"],"warn")
+        self.assertIs(sampling.latest,before)
+        self.assertTrue(sampling.worker.is_alive())
+
+    def test_five_records_reject_extra_fields_or_revoked_permission(self):
+        samples=self.five()
+        for invalid in ({},dict(samples,workers={}),dict(samples,feed=dict(cmd="private")),
+                        dict(samples,feed=dict(updatedAt="private")),
+                        dict(samples,sessions=dict(counts=dict(running=True))),
+                        dict(samples,mirror={"generatedAt":123})):
+            with self.assertRaises(dialogue_store.Conflict) as caught:
+                watch.handle(self.service,dict(op="probe",samples=invalid))
+            self.assertNotIn("private",str(caught.exception))
+        body=dict(op="probe",samples=samples)
+        self.assertRaises(dialogue_store.Conflict,watch.handle,self.service,dict(body,root="private"))
+        with patch.object(self.service,"check",side_effect=[object(),object()]):
+            self.assertRaises(Refusal,watch.handle,self.service,body)
+        with patch.object(self.host,"personal_space",False):
+            self.assertRaises(Refusal,watch.handle,self.service,body)
+
     def begin(self):
         scope = self.sample()["monitor"]["scope"]
         with patch.object(watch,"Event",ClockedStop):

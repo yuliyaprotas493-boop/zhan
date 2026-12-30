@@ -60,7 +60,7 @@ class AutoHandoffs(TestCase):
         prompt = req["prompt"].split("<|im_start|>user\n",1)[1].split("<|im_end|>",1)[0]
         self.prompts.append(loads(prompt))
         text = ("原话"+("甲"*80)+"结尾","复核"+("乙"*85)+"末尾","最后建议")[min(len(self.prompts),3)-1]
-        return dict(raw=store.encode(dict(text=text)),engine=local.FINGERPRINT,request=digest(req),
+        return dict(raw=store.encode(dict(text=getattr(self,"answer_text",text))),engine=local.FINGERPRINT,request=digest(req),
                     counts=dict(prompt=70,completion=24,total=94),elapsedMs=2)
 
     def post(self, **overrides):
@@ -170,6 +170,9 @@ class AutoHandoffs(TestCase):
                     dict(document={}),dict(planOnly=True),dict(connection=uid()),dict(auto=True)):
             with self.subTest(bad=bad):
                 self.call(self.post(**bad),want=409)
+        held = self.post()
+        self.call(dict(room=self.room,requestId=held["requestId"]),"/resolve")
+        self.call(held,want=409)  # A withdrawn browser ticket cannot land late.
         with patch.object(self.host,"personal_space",False):
             self.call(self.intent,want=403)
         frozen = self.service.profiles()
@@ -199,6 +202,7 @@ class AutoHandoffs(TestCase):
         self.call(self.post(),want=409)
         self.connect(0)
         self.connect(3)
+        self.call(self.intent,want=409)  # A paused message cannot use a replacement grant.
         for actor in (self.a,self.b):
             with patch("stage_e.member_preferences.routes",return_value={actor:dict(model=None)}):
                 self.call(self.post(),want=409)
@@ -247,9 +251,19 @@ class AutoHandoffs(TestCase):
         self.open()
         self.call(self.intent)
         self.assertEqual(self.states(),["unknown","cancelled"])
-        incidents = self.call(dict(op="list"),"/incidents")["rows"]
-        self.assertEqual(len(incidents),2)
-        self.assertEqual(self.call()["usage"]["reserved"],0)
+        page = self.call(dict(op="list",room=self.room),"/incidents")
+        self.assertEqual(page["pending"],2)
+        usage = self.call()["usage"]
+        for row in page["rows"]:
+            self.assertEqual((row["mode"],row["lead"]),("roundtrip",False))
+            decision = "checked" if row["state"]=="unknown" else "stopped"
+            payload = dict(op="settle",room=self.room,job=row["job"],session=page["session"],
+                           proof=row["proof"],decision=decision)
+            self.call(payload,"/incidents")
+            self.call(payload,"/incidents",409)
+        self.assertEqual(self.call(dict(op="list",history=True),"/incidents")["settled"],2)
+        self.assertEqual(self.call()["usage"],usage)
+        self.assertEqual(usage["reserved"],0)
         self.assertIsNone(self.service._take())
         self.assertEqual(len(self.prompts),1)
 
@@ -367,3 +381,16 @@ class AutoHandoffs(TestCase):
         self.assertTrue(all(p["received"] for p in row["members"]))
         self.assertIsNone(self.service._take())
         self.assertEqual(len(self.prompts),6)
+
+    def test_final_budget_excludes_competing_suggestion(self):
+        self.call(self.post(text="预算100元，请列分项。"))
+        self.answer_text = "材料30元，手提袋70元。"
+        self.finish()
+        self.answer_text += "最终方案：书架20元，饮水80元。"
+        self.finish()
+        review,final = self.call(suffix="/"+self.room)["turns"][-1]["replies"]
+        self.assertEqual(review["totals"]["calculation"],"30 + 70 = 100 元")
+        self.assertEqual(final["text"],self.answer_text)
+        self.assertEqual(final["totals"]["calculation"],"20 + 80 = 100 元")
+        self.assertEqual(final["totals"]["scope"],"final")
+        self.assertFalse(final["totals"]["attention"])

@@ -212,6 +212,18 @@ function FiveResults({report:r}:{report:FiveReport}) {
   </div>;
 }
 
+function StageFile({stage,selected,choose}:{stage:Stage;selected:boolean;choose:(stage:Stage,input:HTMLInputElement)=>void}) {
+  const picker=useRef<HTMLInputElement>(null);
+  const [title,folder,name]=fiveFiles[stage];
+  return <div className="sw-control">
+    <span>{title} · {folder}<br/>{name}</span>
+    <input ref={picker} type="file" hidden accept=".json" onChange={e=>choose(stage,e.currentTarget)}/>
+    <button type="button" aria-label={(selected?"重选":"选择")+title} onClick={()=>picker.current?.click()}>
+      {selected?"已选 · 重选":"选择"}
+    </button>
+  </div>;
+}
+
 function FiveInputs({read}:Pick<Props,"read">) {
   const [files,select]=useState<Partial<Record<Stage,File>>>({});
   const [result,display]=useState<FiveReport>();
@@ -249,13 +261,7 @@ function FiveInputs({read}:Pick<Props,"read">) {
   return <>
     <p>逐份选择本人有权读取的旧版文件，每份最多 4 MiB。浏览器无法核实目录，请区分同名原件和副本。</p>
     <p>点击后只把生成时间与人数交给本机工作台，不接入目录。收起即清除所选文件和本次结果。</p>
-    {stageNames.map(stage=>{
-      const [title,folder,name]=fiveFiles[stage];
-      return <p key={stage}><label>{title} · {folder} / {name}
-        <input type="file" accept=".json" aria-label={"选择"+title} style={{display:"block",maxWidth:"100%",minHeight:36}}
-          onChange={e=>choose(stage,e.currentTarget)}/>
-      </label></p>;
-    })}
+    {stageNames.map(stage=><StageFile key={stage} stage={stage} selected={!!files[stage]} choose={choose}/>)}
     {fault && <p role="alert">{fault}</p>}
     <button type="button" disabled={pending || stageNames.some(k=>!files[k])} onClick={()=>void measure()}>
       {pending?"核对中…":"开始本次核对"}

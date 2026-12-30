@@ -20,7 +20,7 @@ function valid(s:Source) {
     s.groups.every(g=>g && text(g.title) && Array.isArray(g.rows) && g.rows.length<=1024 &&
       g.rows.every(row));
 }
-function validLedger(ledger:Ledger,digest:string) {
+function validLedger(ledger:Ledger|undefined,digest:string) {
   return ledger && /^[a-f0-9]{64}$/.test(digest) && ledger.sha256===digest &&
     Array.isArray(ledger.checks) && ledger.checks.length>=2 && ledger.checks.length<=3 && ledger.checks.every(row) &&
     Array.isArray(ledger.people) && ledger.people.length<=1225 && ledger.people.every(row) &&
@@ -33,7 +33,10 @@ function validLedger(ledger:Ledger,digest:string) {
 export function parseFunding(data:unknown, expected?:string):Funding {
   const f=data as Funding;
   if (f?.version!==1 || f.actionAllowed!==false || !date(f.readAt) || !f.readAt ||
-      typeof f.connected!=="boolean" || f.connected && !(valid(f.quota) && valid(f.cost)) ||
+      f.readAt<0 || typeof f.connected!=="boolean" ||
+      (f.connected ? ![f.quota,f.cost].every(s=>valid(s) &&
+        (s.state!=="snapshot" || (s.at!==null && s.at>0 && s.at<=f.readAt))) :
+        "quota" in f || "cost" in f) ||
       (expected===undefined ? f.ledger!==undefined : !validLedger(f.ledger,expected)))
     throw Error("额度与费用记录不完整，请重新核对。");
   return f;

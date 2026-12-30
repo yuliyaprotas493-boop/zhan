@@ -113,7 +113,7 @@ export function SpaceViews({ m }: { m: MuseV9Model }) {
         {m.space === "tasks" ? (
           <div className="view-panel is-active">
             {m.personalSpace && m.org.enabled && m.taskMode==="队列" && <DeliveryLog m={m} initial/>}
-            {m.personalSpace && m.org.enabled && m.taskMode==="清单" && <LocalOrders m={m}/>}
+            {m.personalSpace && m.org.enabled && m.taskMode==="清单" && <LocalOrders key={m.submittedOrder} m={m}/>}
             <PersonalJobs m={m}/>
             {m.taskMode==="清单" && <PersonalReplyQueue m={m}/>}
             {(!m.personalSpace || m.taskMode==="清单") && <TodoLink m={m}/>}

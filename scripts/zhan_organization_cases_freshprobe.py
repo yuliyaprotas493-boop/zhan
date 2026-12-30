@@ -57,13 +57,15 @@ def freshprobe(ui):
     begin = ui.btn("开始本次核对", health)
     expect(begin).to_be_disabled()
     def choose(title, path):
-        health.get_by_label("选择"+title, exact=True).set_input_files(path)
+        with p.expect_file_chooser() as picked:
+            ui.tap(("重选" if ui.btn("重选"+title,health).count() else "选择")+title,health)
+        picked.value.set_files(path)
     choose(docs[0][0], docs[1][1])
     expect(health.get_by_role("alert")).to_contain_text("按所示名称")
     for title, path, _ in docs:
         choose(title, path)
     expect(begin).to_be_enabled()
-    begin.scroll_into_view_if_needed()
+    begin.evaluate("el=>el.scrollIntoView({block:'center'})")
     ui.shot("selected")
     with p.expect_response(lambda r: r.url.endswith("/dialogue/sources") and r.request.method=="POST" and
                            r.request.post_data_json.get("op")=="probe") as observed:
@@ -119,6 +121,7 @@ def freshprobe(ui):
     picked.value.set_files([copy if ui.fresh else cli])
     expect(area).to_contain_text("已核对 1 份原件", timeout=45000)
     expect(health).to_contain_text("这批快照由你选入", timeout=45000)
+    expect(health).to_contain_text("在跑人数 会话 3 · 动态 1 · 总览 1" if ui.fresh else "在跑人数 会话 1 · 动态 1 · 总览 1")
     health.locator("summary").filter(has_text="数据时效与一致性检查明细").click()
     stages = health.get_by_role("list", name="会话到发布的五段时效")
     expect(stages.locator("li")).to_have_count(5)

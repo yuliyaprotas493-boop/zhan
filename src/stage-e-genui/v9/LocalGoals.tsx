@@ -54,6 +54,7 @@ export function Commission({m,ready,setBusy,lock,composing}:Composer){
       if(!active.current)return;
       if(receipt.item?.text!==text||receipt.item.kind!==kind){handoff(requestId);return}
       m.setQuickText("");
+      m.setSubmittedOrder(requestId);
       go();
     }finally{lock.current=false;if(active.current)setBusy(false)}
   }

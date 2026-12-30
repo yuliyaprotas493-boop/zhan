@@ -1,4 +1,8 @@
-import type {Quote,Topic,Turn} from "./conversationClient";
+import type {Quote,Room,Topic,Turn} from "./conversationClient";
+import {adjusted,mayDispatch,transition,type Ticket} from "./deliveryJournal.ts";
+import {queueView} from "./deliveryQueue.ts";
+import {readJobs} from "./roomJobs.ts";
+import {decisionRequest,readIncidents} from "./replyIncidents.ts";
 import {confirmed,destination,draftFor,handoffDraft,handoffName,handoffOrder,handoffTitle,readHandoffs,readMemberHandoffs,recipients,
   returnDraft,returnRequest,type Respondent} from "./roomHandoffs.ts";
 function check(ok:unknown,why:string) {
@@ -136,4 +140,35 @@ for (const invalid of [
 for (const invalid of [{turn:3},{actor:"b"},{received:16},{at:19},{quote:{turn:"original",actor:"b"}}])
   refused(()=>readHandoffs({...result,rows:[{...autoRow,
     members:[{...outbound,links:[{...autoSource,returned:{...reverse,...invalid}}]},closing]}]},later));
-console.log("成员转交、点名草稿、自动回传与回执校验通过");
+const ticket:Ticket={stamp:"original",position:1,phase:"queued",created:10,changed:10,attempt:0,due:10,
+  post:{requestId:"second",room:room.id,title:room.title,kind:"group",people:room.people,revision:1,mode:"roundtrip",
+    text:"请核对",quote:{turn:"t",actor:"a"},to:"b",connection:"first-grant"}};
+const paused={...adjusted([ticket],ticket,"pause",12),stamp:"held"};
+check(!mayDispatch([paused],paused) && queueView([paused],[]).counts.paused===1,"暂停的是整轮请求");
+refused(()=>transition(paused,"sending",13));
+const resumed={...adjusted([paused],paused,"resume",14),stamp:"resumed"};
+check(mayDispatch([resumed],resumed) && resumed.post===ticket.post,"恢复不改动原收件人、引用、请求或授权");
+const leased=transition(resumed,"sending",15);
+refused(()=>transition(transition(leased,"failed",16),"queued",17));
+const settled={...transition(leased,"delivered",17),stamp:"receipt"};
+const active:Room={...room,latest:"second",mode:"roundtrip",lead:"a",updated:17,topic:"讨论",preview:"",
+  boardVersion:0,todoCount:0,unread:0,firstUnread:null,alias:"",pinned:false,archived:false,labelVersion:0,by:null,
+  jobs:[{actor:"b",state:"running"},{actor:"a",state:"queued"}]};
+const live=queueView([settled],[active]);
+check(live.running===1 && live.queued===1 && live.work.all===2 && live.jobs.every(job=>job.confirmed),
+  "一份登记回执对应两项单独核对的任务");
+const tasks=active.jobs.map((j,i)=>({...j,job:i+2,name:j.actor,finished:null,after:i?[2]:[]}));
+const lane={room:room.id,turn:2,mode:"roundtrip",at:12,quoted:1,members:tasks};
+const jobs={version:1,actionAllowed:false,room:null,state:null,rows:[lane],next:null,
+  counts:{running:1,answered:0,queued:1,unknown:0,cancelled:0}};
+check(readJobs(jobs,{},[active]).rows[0].members[1].after[0]===2,"收尾任务只依赖接手人");
+refused(()=>readJobs({...jobs,rows:[{...lane,members:[tasks[0],{...tasks[1],after:[]}]}]}, {},[active]));
+const interruptions=tasks.map((j,i)=>({job:j.job,actor:j.actor,name:j.name,state:i?"cancelled":"unknown",
+  room:room.id,turn:2,lead:false,mode:"roundtrip",registered:12,finished:21,proof:(i?"a":"b").repeat(64),
+  n:null,at:null,decision:null})).reverse();
+const interrupted=readIncidents({version:1,actionAllowed:false,session:"latest",pending:2,settled:0,
+  scope:null,rows:interruptions,history:false,next:null},{history:false});
+check(decisionRequest(interrupted,interrupted.rows[0],"stopped").job===3 &&
+  decisionRequest(interrupted,interrupted.rows[1],"checked").job===2,"分别核对取消和结果未知");
+refused(()=>decisionRequest(interrupted,interrupted.rows[1],"stopped"));
+console.log("转交、点名草稿、自动回传、队列暂停、中断与回执校验通过");

@@ -1,5 +1,5 @@
 import { ageLabel, checkEstimate, comparison, elapsed, eventSummary, failureHints, freshnessPath, parseWatch, runningFigures,
-  type Search, type SnapshotRow } from "./sourceWatch.ts";
+  parseFive, projectFive, stageNames, type Search, type SnapshotRow } from "./sourceWatch.ts";
 
 function check(value:unknown) {
   if (!value) throw Error("数据新鲜度校验失败");
@@ -135,4 +135,32 @@ for (const invalid of [{...probe,state:"interrupted"},{...probe,state:"invalid"}
   reject({...full,rows:[invalid]});
 for (const delta of [{age:null},{age:Infinity},{age:-1},{estimated:0},{estimated:NaN},{limit:true},{limit:0}])
   reject({...full,checks:[{...segment,...delta}]});
-console.log("数据新鲜度与实时搜查界面数据测试通过");
+const instant="2026-12-30T04:00:00Z";
+const selected=JSON.stringify({generatedAt:instant,updatedAt:"2026-02-30T03:00:00Z",pid:555,
+  counts:{running:0,active:1,unverified:2,foreign:9},working:{sessionsRunning:2,private:"never"},
+  dataStatus:{running:false},sessions:[{name:"never"}],path:"never"});
+check(JSON.stringify(projectFive("sessions",selected))===JSON.stringify({generatedAt:instant,counts:{running:0,active:1,unverified:2}}));
+check(JSON.stringify(projectFive("snapshot",selected))===JSON.stringify({generatedAt:instant,working:{sessionsRunning:2}}));
+for (const kind of ["mirror","published","feed"] as const) {
+  check(JSON.stringify(projectFive(kind,selected))===JSON.stringify({generatedAt:instant}));
+}
+check(projectFive("feed",JSON.stringify({updatedAt:"2026-12-30T04:00:00.123456+08:00",generatedAt:instant})).generatedAt===undefined);
+for (const input of ['{"generatedAt":"x","generatedAt":"y"}',"null","[]","bad"]) {
+  let bad=false;
+  try {projectFive("sessions",input);} catch {bad=true;}
+  check(bad);
+}
+const report={schema:"freshness-probe/v1",scope:"local-five/v1",at:instant,maxAgeSec:120,level:"warn",
+  running:{sessions:0,feed:0,snapshot:0}, checks:[...stageNames.map(name=>({name,level:"ok",ageSec:4.1})),
+    {name:"sessionsFormat",level:"ok"},{name:"runningConsistency",level:"ok"},{name:"writerUnverified",level:"warn"}]};
+const envelope={version:1,actionAllowed:false,liveDispatch:false,report};
+check(parseFive(envelope).running.feed===0);
+for (const partial of [{level:"ok"},{at:"never"},{maxAgeSec:300},{writers:[]},{running:{...report.running,pid:2}},
+  {running:{...report.running,sessions:true}},{checks:report.checks.slice(0,-1)},{checks:report.checks.slice(1)},
+  ...[{name:"private"},{cmd:"private"},{level:"private"},{ageSec:Infinity},{name:"feed"}].map(fields=>
+    ({checks:[{...report.checks[0],...fields},...report.checks.slice(1)]}))]) {
+  let bad=false;
+  try {parseFive({...envelope,report:{...report,...partial}});} catch {bad=true;}
+  check(bad);
+}
+console.log("数据新鲜度、五份快照核对与实时搜查界面数据测试通过");

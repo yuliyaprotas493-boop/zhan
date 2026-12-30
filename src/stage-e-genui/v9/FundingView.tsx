@@ -115,7 +115,7 @@ export function FundingView({read,picker,initial=false}:{initial?:boolean;read:(
       </> : <>
         <p className="org-hint">尚未读入额度或费用。请选择 quota-live.json 或 cost-live.json，不需要提供账号或密钥。</p>
       </>)}
-      {picker && data && <SnapshotFiles read={picker.read} changed={()=>{picker.changed();void load();}}/>}
+      {picker && <SnapshotFiles read={picker.read} changed={()=>{picker.changed();void load();}}/>}
       {data?.ledger && <p className="org-hint">更换或重读快照后需重新选择明细。</p>}
       <button type="button" className="org-link" disabled={busy} onClick={()=>void load()}>重新读取快照</button>
     </>}

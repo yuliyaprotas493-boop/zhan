@@ -11,6 +11,7 @@ if (!parsed.connected || !sourceInfo(parsed.cost).includes("历史") || !sourceI
     || parsed.cost.groups[0].rows[0].value!=="USD 0") throw Error("未保留历史、失败或零金额");
 if (parseFunding({version:1,actionAllowed:false,connected:false,readAt:at}).connected) throw Error("未连接误报");
 for (const invalid of [null,{}, {...data,actionAllowed:true},{...data,cost:null},
+  {...data,connected:false},{...data,readAt:-1},{...data,cost:{...cost,state:"snapshot",at:at+1}},
   {...data,quota:{...quota,state:"snapshot"}},{...data,cost:{...cost,state:"failed"}},
   {...data,cost:{...cost,at:NaN}},{...data,cost:{...cost,groups:[{title:"费用",rows:[{...row,value:false}]}]}}]) {
   let rejected=false;

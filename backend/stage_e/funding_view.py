@@ -18,6 +18,10 @@ _BASIS = {"subscription":"月费摊销估算", "metered":"按配置实价估算"
 _MISSING = {"monthlyFee":"实付月费","monthlyCreditsAllowance":"月积分额度","input":"输入单价","output":"输出单价",
             "cacheRead":"缓存读取单价","cacheWrite":"缓存写入单价","reasoning":"推理单价"}
 _TTL = 900_000
+_AMOUNT_STATUS = {
+    "subscription":("月费摊销(账本期=摊销期,整月费摊账本期用量)","月费摊销(按配置摊销期token)"),
+    "metered":("按量实价计算(估算,账单为准)",),"credits":("credits折算(估算,账单为准)",),"free":("免费(真数)",),
+}
 _CHANNELS = {"metered":"按量计价","subscription":"订阅套餐","free":"免费渠道","preset":"预设计价","":"渠道待核"}
 _COPY_LIMIT = 700 * 1024
 _INVALID = "费用明细格式或摘要不符。请选择脱敏后的旧版原件。"
@@ -68,6 +72,13 @@ def _object(value):
     return value if isinstance(value,dict) else {}
 
 
+def _available(item):
+    # Older successes can omit both fields. Explicit failures or unknown
+    # statuses must never turn a cached reading into a successful zero.
+    return (item.get("ok",True) is True and item.get("status","ok")=="ok"
+            and not any(item.get(key) for key in ("refreshFailed","error","err")))
+
+
 def _list(value, limit=100):
     if not isinstance(value,list) or len(value)>limit or not all(isinstance(x,dict) for x in value):
         raise LegacyInvalid()
@@ -77,6 +88,9 @@ def _list(value, limit=100):
 def _lane(provider, lane, at):
     # quota.py uses unlike units for different providers. Never infer a currency,
     # a reset epoch unit or a spendable balance from a percentage.
+    if not _available(lane):
+        yield _row("额度","该窗口未读到额度")
+        return
     if provider=="minimax":
         for key,title in (("remain_5h_pct","5 小时"),("remain_week_pct","本周")):
             n = _number(lane.get(key),0,100)
@@ -91,7 +105,8 @@ def _lane(provider, lane, at):
     if provider in ("qoder","qoder-cn","zcode"):
         nums = [_number(lane.get(k)) for k in ("remaining","used","total")]
         left,used,total = nums
-        if (total is not None and (any(n is not None and n>total for n in nums[:2]) or
+        if (any(lane.get(k) is not None and n is None for k,n in zip(("remaining","used","total"),nums))
+                or total is not None and (any(n is not None and n>total for n in nums[:2]) or
                 left is not None and used is not None and left+used!=total)):
             value = "额度不一致，待核对"
         else:
@@ -101,14 +116,20 @@ def _lane(provider, lane, at):
             title = "本周" if lane.get("unit")==6 else "额度窗口"
             used = _number(lane.get("percentage"),0,100)
             left = _number(lane.get("remain_pct"),0,100)
+            if ((lane.get("percentage") is not None and used is None)
+                    or (lane.get("remain_pct") is not None and left is None)):
+                used,left = None,None
         elif provider=="kimi":
             part = _number(lane.get("used_ratio"),0,1)
             used,left = (part*100 if part is not None else None),None
         elif provider=="antigravity":
             title = "本周" if isinstance(window,str) and "Weekly" in window else "5 小时" if isinstance(window,str) and "Five Hour" in window else title
             used,left = None,_number(lane.get("remain_pct"),0,100)
-        else:
+        elif provider=="opencode-go":
             used,left = _number(lane.get("used_pct"),0,100),None
+        else:
+            yield _row("额度","未识别此渠道的额度单位")
+            return
         if used is not None and left is not None and abs(used+left-100)>Decimal("0.000001"):
             value = "占比不一致，待核对"
         elif used is not None or left is not None:
@@ -129,12 +150,16 @@ def _quota(doc, at):
         # Older snapshots omit status on success. A contradictory explicit
         # failure must take precedence over a stale ok flag and cached lanes.
         status = provider.get("status", "ok")
-        if provider.get("ok") is not True or key in pending or status != "ok":
+        if provider.get("ok") is not True or key in pending or not _available(provider):
             message = {"pending_registration":"待登记只读凭证", "unavailable":"当前环境缺少可用的只读连接器",
                        "skipped":"已跳过，未读取额度"}.get(status if isinstance(status,str) else None)
             rows.append(_row(label,message or "旧版未读到额度，请核对连接或权限"))
             continue
-        lanes = _list(provider.get("lanes",[]),16)
+        try:
+            lanes = _list(provider.get("lanes",[]),16)
+        except LegacyInvalid:
+            rows.append(_row(label,"额度窗口待核对"))
+            continue
         if not lanes:
             rows.append(_row(label,"未提供可识别的额度"))
         for index,lane in enumerate(lanes):
@@ -151,7 +176,7 @@ def _quota(doc, at):
 def _amounts(account, ledger_tokens=None):
     # Reuse cost_amount.summary verdicts only. No rate lookup, list-price
     # substitution, conversion between currencies or allocation by activity.
-    if (account.get("schema")!="amount-account/v1" or account.get("ok") is False or
+    if (account.get("schema")!="amount-account/v1" or not _available(account) or
             account.get("isEstimate",True) is not True):
         return [_row("渠道金额","旧版未提供可核对的金额记录")]
     rows, totals, disputed = [],{},set()
@@ -177,12 +202,14 @@ def _amounts(account, ledger_tokens=None):
                     (not _count(tokens) or not tokens or rate is None or amount is None or
                      abs(rate*tokens-amount)>Decimal("0.0000005")+amount*Decimal("1e-15")))
         status = item.get("amountStatus")
-        pending = status is not None and (not isinstance(status,str) or
-                  any(word in status for word in ("待填","未知","不可用","失败","无用量")))
+        pending = ("amountStatus" in item and
+                   (not isinstance(basis,str) or status not in _AMOUNT_STATUS.get(basis,())))
+        unknown = account.get("unknownAmountChannels")
+        unresolved = isinstance(unknown,list) and "id" in item and item["id"] in unknown
         allowed = (currency and isinstance(basis,str) and basis in _BASIS and missing==[] and amount is not None
                    and (amount==0 and item.get("isEstimate",False) is False if basis=="free"
                         else item.get("isEstimate",True) is True)
-                   and not conflict and not duplicate and not pending)
+                   and not conflict and not duplicate and not pending and not unresolved)
         if currency and item.get("amount") is not None and not allowed:
             disputed.add(cur)
         if allowed:
@@ -192,7 +219,7 @@ def _amounts(account, ledger_tokens=None):
             value = "摊销单价与金额不符" if conflict else "渠道重复，待核对"
         elif isinstance(missing,list) and missing:
             value = "待补"+ "、".join(dict.fromkeys(_MISSING.get(k,"计价资料") if isinstance(k,str) else "计价资料" for k in missing))
-        elif item.get("rows")==0 and amount is None and not item.get("creditsSessions"):
+        elif _count(item.get("rows")) and item["rows"]==0 and amount is None and not item.get("creditsSessions"):
             value = "未见本期用量"
         else:
             value = "金额待核对"
@@ -434,9 +461,9 @@ def _cost(doc, at):
         raise LegacyInvalid()
     snapshot = _object(doc.get("snapshotTotalsForReconciliation"))
     checked = _at(snapshot.get("checkedAt"))
-    balance = snapshot.get("balanceUsd") if "error" not in snapshot else None
+    balance = snapshot.get("balanceUsd") if _available(snapshot) else None
     note = "余额时间待核对" if not checked or checked>at else "历史余额" if at-checked>_TTL else "余额核对时间"
-    usage = [_row("中转余额",_usd(balance),note,checked)]
+    usage = [_row("中转余额",_usd(balance),note,checked)] if "snapshotTotalsForReconciliation" in doc else []
     activity = _object(doc.get("activity"))
     messages = activity.get("totalMessages")
     if _count(messages):
@@ -444,21 +471,28 @@ def _cost(doc, at):
     tokens = _object(doc.get("tokenAccount"))
     details = []
     total = _object(tokens.get("totals")).get("total")
-    known = tokens.get("schema")=="token-account/v1" and tokens.get("ok") is not False and _count(total)
+    known = tokens.get("schema")=="token-account/v1" and _available(tokens) and _count(total)
     if known:
         usage.append(_row("已记用量",str(total)+" 词元","累计记录，可能不完整"))
         details.extend(_breakdown(tokens,estimate=False))
         partial = _object(tokens.get("amount"))
         rows = partial.get("sourceCostUsdRows")
-        if _count(rows) and rows:
+        count = tokens.get("countedRows",rows)
+        if _count(rows) and _count(count) and 0<rows<=count:
             usage.append(_row("来源记录的费用",_usd(partial.get("sourceCostUsdRecordedPartial")),
                               f"仅覆盖 {rows} 条，不与旧账或估算相加"))
+    elif "tokenAccount" in doc:
+        usage.append(_row("已记用量","用量账待核对"))
     estimate = _object(doc.get("costEstimate"))
     count = estimate.get("countedDayModelRows")
     if (estimate.get("schema")=="cost-estimate/v1" and estimate.get("cost_source")=="price_map_estimate"
-            and _count(count) and count and estimate.get("ok") is not False):
+            and _count(count) and count and _available(estimate) and _available(_object(estimate.get("ingest")))):
         usage.append(_row("牌价估算",_usd(estimate.get("estimatedCostUsdTotal")),"单独参考，不计入渠道小计"))
         details.extend(_breakdown(estimate,estimate=True))
+    elif "costEstimate" in doc and not (_count(count) and not count and _available(estimate)):
+        usage.append(_row("牌价估算","估算记录待核对"))
+    if not usage:
+        usage.append(_row("用量记录","未提供"))
     groups = [dict(title="中转与用量", rows=usage)]
     activity_rows = []
     for i,(name,entry) in enumerate(_object(activity.get("byPerson")).items()):
@@ -471,7 +505,7 @@ def _cost(doc, at):
         groups.append(dict(title="按署名看消息活动量",rows=activity_rows))
     groups.append(dict(title="旧账署名（美元）",rows=_people(doc)))
     account = _object(doc.get("amountAccount"))
-    amounts = _amounts(account,total if known else None)
+    amounts = _amounts(account,total if known else None) if "amountAccount" in doc else []
     if amounts:
         groups.append(dict(title="渠道估算",rows=amounts))
     if details:
@@ -485,11 +519,15 @@ def _source(root, file, field, project, at):
         if data is None:
             return dict(state="missing",at=None,groups=[])
         stamp = _at(data.get(field))
-        if (data.get("refreshFailed") or data.get("ok") is False or
+        if (not _available(data) or
                 "_envelope" in data and _object(data["_envelope"]).get("source_ok") is not True):
             return dict(state="failed",at=stamp,groups=[])
         groups = project(data,at)
         recent = stamp and 0<=at-stamp<=_TTL and not data.get("stale")
+        for key in ("generated_at","collector_heartbeat_at"):
+            if key in data:
+                recorded = _at(data[key])
+                recent = recent and recorded and 0<=at-recorded<=_TTL
         if "_envelope" in data:
             meta = data["_envelope"]
             updated = _at(meta.get("updated_at"))

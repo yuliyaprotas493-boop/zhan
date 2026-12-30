@@ -60,6 +60,55 @@ class Funding(TestCase):
         self.put("quota",providers=[dict(provider="glm",ok=True,status="ok",lanes=[dict(percentage=15)])])
         self.assertIn("85%",str(self.view()["quota"]["groups"]))
 
+    def test_unknown_provider_broken_lane_and_valid_sibling_are_independent(self):
+        self.put("quota",providers=[
+            dict(provider="PRIVATE",ok=True,lanes=[dict(used_pct=91)]),
+            dict(provider="minimax",ok=True,lanes=None),
+            dict(provider="glm",ok=True,lanes=[dict(percentage=101,remain_pct=77),
+                                              dict(percentage=25,ok=False),dict(percentage=5)]),
+            dict(provider="qoder",ok=True,lanes=[dict(total=5,used=7,remaining=-2)]),
+            dict(provider="opencode-go",ok=True,error="PRIVATE",lanes=[dict(used_pct=8)]),
+            dict(provider="kimi",ok=True,lanes=[dict(used_ratio=0)])])
+        values=[r["value"] for r in self.view()["quota"]["groups"][0]["rows"]]
+        self.assertEqual(values,["未识别此渠道的额度单位","额度窗口待核对","待核对","该窗口未读到额度",
+                                 "剩余 95%，已用 5%","额度不一致，待核对","旧版未读到额度，请核对连接或权限",
+                                 "剩余 100%，已用 0%"])
+        self.assertNotIn("PRIVATE",str(self.view()))
+
+    def test_stale_heartbeat_failed_collections_and_token_only_snapshot(self):
+        token=dict(schema="token-account/v1",countedRows=1,totals=dict(total=15),
+                   amount=dict(sourceCostUsdRows=2,sourceCostUsdRecordedPartial=94))
+        self.put("cost",generatedAt=self.at,collector_heartbeat_at="2020-01-01T00:00:00Z",tokenAccount=token)
+        view=self.view()["cost"]
+        self.assertEqual(view["state"],"historical")
+        self.assertIn("15 词元",str(view))
+        for hidden in ("USD 94","渠道估算","中转余额"):
+            self.assertNotIn(hidden,str(view))
+        estimate=dict(schema="cost-estimate/v1",cost_source="price_map_estimate",estimatedCostUsdTotal=28,
+                      countedDayModelRows=1,ingest=dict(ok=False,err="PRIVATE"))
+        self.put("cost",tokenAccount=dict(token,status="failed"),costEstimate=estimate,
+                 snapshotTotalsForReconciliation=dict(balanceUsd=5,ok=False))
+        self.put("quota",providers=[dict(provider="glm",ok=True,lanes=[dict(percentage=20)])],error="PRIVATE")
+        data=self.view()
+        self.assertEqual(data["quota"]["state"],"failed")
+        self.assertIn("用量账待核对",str(data))
+        self.assertIn("估算记录待核对",str(data))
+        for hidden in ("15 词元","USD 28","USD 5","80%","PRIVATE"):
+            self.assertNotIn(hidden,str(data))
+
+    def test_unsupported_or_conflicting_channel_verdict_cannot_create_a_charge(self):
+        channel=dict(id="a",billingType="credits",currency="USD",creditsUsed=12,amount=9,
+                     amountStatus="credits折算(估算,账单为准)")
+        def rows(item,unknown=None):
+            return funding_view._amounts(dict(schema="amount-account/v1",channels=[item],
+                totalsByCurrencyComputedOnly={"USD":9},unknownAmountChannels=unknown or []))
+        self.assertEqual(rows(channel)[0]["value"],"USD 9")
+        for state in (None,False,"unknown","按量实价计算(估算,账单为准)","PRIVATE"):
+            result=rows(dict(channel,amountStatus=state))
+            self.assertNotIn("USD 9",str(result))
+            self.assertNotIn("PRIVATE",str(result))
+        self.assertNotIn("USD 9",str(rows(channel,["a"])))
+
     def test_quota_windows_units_pending_and_failed_do_not_expose_raw(self):
         providers = [
             dict(provider="minimax",ok=True,endpoint="PRIVATE",lanes=[
