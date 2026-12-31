@@ -442,6 +442,11 @@ export function LocalOrders({m,actor}:{m:MuseV9Model;actor?:string}){
     m.setOrderTarget(target);
     m.setMode("input");
   }
+  if(!actor&&!error&&page&&!page.rows.length&&!target&&m.surface==="records")return <section className="local-orders" aria-label="成员办理">
+    <div className="lg-line"><h3>暂无办理记录</h3>
+      <button className="org-link" type="button" onClick={m.openOrder}>交办一件事</button>
+    </div>
+  </section>;
   if(!page?.rows.length&&!error&&!target)return actor?<p className="lg-muted">{busy?"正在核对…":"这位成员还没有本机文字任务。"}</p>:null;
   return <section className="local-orders" aria-label="成员办理">
     <div className="lg-line">

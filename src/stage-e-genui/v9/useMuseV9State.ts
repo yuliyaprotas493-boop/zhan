@@ -63,11 +63,11 @@ export function useMuseV9State(props: MuseV9ShellProps) {
   };
   const [space, setSpace] = useState<V9Space>("decisions");
   // Auxiliary surfaces belong to the new directory, never to a wheel node.
-  const [surface,setSurface] = useState<"home"|"organization"|"dispatch"|"routine"|"external"|"evidence"|"inbox">("home");
+  const [surface,setSurface] = useState<"home"|"organization"|"dispatch"|"routine"|"external"|"records"|"evidence"|"inbox">("home");
   const organization = space==="global" && surface==="organization";
   useEffect(() => {
     if (surface==="organization" && space!=="global" || (surface==="dispatch" || surface==="routine" || surface==="external") && space!=="tasks" ||
-        surface==="evidence" && space!=="deliverables" || surface==="inbox" && space!=="decisions") setSurface("home");
+        (surface==="records" || surface==="evidence") && space!=="deliverables" || surface==="inbox" && space!=="decisions") setSurface("home");
   }, [surface,space]);
   const [taskMode,setTaskMode]=useState<"清单"|"队列"|"谁等谁">("清单");
   useEffect(()=>{if (space!=="tasks") setTaskMode("清单");},[space]);

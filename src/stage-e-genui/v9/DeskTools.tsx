@@ -112,7 +112,7 @@ export function DeskTools({m,search}:Props) {
     {name:"发件箱",tags:"投递记录 历史记录 送达 待核对 未确认 断线 重试",run:()=>o.setPanel("outgoing")},
     {name:"离线事件回放",tags:"Orca 手机断网 事件补齐 已看位置",run:()=>write("activity","replay")},
     {name:"事件流与记忆审计",tags:"谁改了什么 授权记录 成员偏好 例程变更",run:()=>write("activity","audit")},
-    {name:"成员办理记录",tags:"工作记录 办理进度 本机交付 独审记录 待签收 我签收 已签收 办理历史 六线复核 常用写法 经验沉淀",run:()=>go("deliverables")},
+    {name:"成员办理记录",tags:"工作记录 办理进度 本机交付 独审记录 待签收 我签收 已签收 办理历史 六线复核 常用写法 经验沉淀",run:()=>go("deliverables","records")},
     {name:"交办一件事",tags:"交给成员 下达任务 委派任务 提出愿望 记一件事 自动办理 核算预算 撰写文稿 行动计划 风险分析",run:m.openOrder},
     {name:"旧版目标与独审",tags:"Orca 交付 附件 预览 审查 回执",run:()=>go("deliverables","evidence")},
     {name:"外部工单",tags:"飞书 飞书绑定 撤销绑定 导入群消息 GitHub Issue 本机队列 Cloudflare 提醒 草稿",run:()=>{go("tasks","external");m.setTaskMode("清单");}},
