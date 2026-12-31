@@ -1,4 +1,4 @@
-import {useRef, type RefObject} from "react";
+import {useState,useRef, type RefObject} from "react";
 import { Icon, shortName } from "./BotMark";
 import { moment } from "./OrganizationHome";
 import { titleOf } from "./conversationClient";
@@ -8,6 +8,15 @@ import type { V9Space } from "./types";
 import { useMessageSearch } from "./useMessageSearch";
 import { traceTool, type WritingTool } from "./useOrganization";
 import "./styles/deskTools.css";
+import {usePageTurn} from "./usePageTurn";
+
+const sections=["找人","办事","资料","设置"] as const;
+function sectionFor(item:Item) {
+  if (/^(我的组织|成员名册|蜂群|历史对话|职能群|BOT 与当前回复|常驻职能|发起群聊|发起蜂群研讨)$/.test(item.name)) return 0;
+  if (/^(本机模型与用量|活动与用量|设备与存储|额度与费用|实时搜查|接入旧版快照|数据新鲜度|外观设置|离线事件回放|事件流与记忆审计|上下文水位)$/.test(item.name)) return 3;
+  if (/^(我的标记|选择与经验|本机文件|材料对照|任务模板|技能库|截图涂黑|浏览网页|设备互传|同区文件|创作文稿|脉络)$/.test(item.name)) return 2;
+  return 1;
+}
 
 type Props = {m:MuseV9Model; search:RefObject<HTMLInputElement|null>};
 type Item = {name:string; tags:string; run:()=>void; note?:string; project?:boolean};
@@ -16,14 +25,18 @@ export function DeskTools({m,search}:Props) {
   const results = useRef<HTMLDivElement>(null);
   const o = m.org;
   const term = m.normQuery;
+  const [browsing,browse]=useState(false);
+  const [group,choose]=useState(0);
+  const turn=usePageTurn(step=>choose(i=>Math.max(0,Math.min(sections.length-1,i+step))));
   const messages = useMessageSearch(m,term ? m.drawerQuery : "");
   const match = (name:string) => searchText(name).includes(term);
-  const go = (area:V9Space) => {
+  const go = (area:V9Space, surface:typeof m.surface="home") => {
+    m.setSurface(surface);
     m.setSpace(area); m.setExpandedId(null); m.setMode("idle");
     requestAnimationFrame(() => m.scrollRef.current?.scrollTo(0,0));
   };
   const tasks = (mode:MuseV9Model["taskMode"]) => {
-    go("tasks");
+    go("tasks","dispatch");
     m.setTaskMode(mode);
     if (mode==="谁等谁" && m.view) {
       const current=m.tasks.find(t=>t.remoteId===m.view?.id);
@@ -52,8 +65,11 @@ export function DeskTools({m,search}:Props) {
   ];
   if (directory) places.push({name:"成员名册",tags:"BOT 三省六部 成员档案 查职责 找人 组织与职责 席位 任命",
     run:() => m.setMemberFocus(""),note:o.directory ? o.directory.bots.length+" BOT · "+o.directory.seats.length+" 席" : ""});
+  if (directory) places.push({name:"我的组织",tags:"最近 工作会话 找人 成员",run:()=>{
+    o.setQuery("");o.setLane("最近");go("global","organization");
+  }});
   if (o.enabled) places.push({name:"蜂群",tags:"分工 协作 研讨 组队 成员全景 工程分工 蜂群进度 全景图",
-    run:() => {o.setLane("蜂群");o.setQuery("");go("global");}});
+    run:() => {o.setLane("蜂群");o.setQuery("");go("global","organization");}});
   if (m.projectShelf) places.push({name:m.personalSpace ? "工程项目" : "返回个人空间",tags:m.personalSpace ?
     "站点 工作区 委托 交付 任务树 任务队列 谁等谁 依赖 项目切换 源码维护 文字修订" : "工作区 切换空间",
     run:m.openShelf,project:true,note:m.projectShelf.mode === "personal" && m.projectShelf.watch ? "有续办记录" : ""});
@@ -80,24 +96,26 @@ export function DeskTools({m,search}:Props) {
     {name:"全部想法与裁决",tags:"待我定 决策 压缩审批 频道审批 本机审批 审批插件 hook",run:()=>go("decisions")},
     {name:"任务",tags:"清单 待办 工单 任务列表 任务详情 任务数",run:()=>tasks("清单")},
     {name:"成果",tags:"交付 验收 产出 版本详情 试用 下载 退回",run:()=>go("deliverables")},
-    {name:"全局",tags:"我的组织 最近 总览 工作会话",run:()=>{o.setQuery("");o.setLane("最近");go("global");}},
+    {name:"全局",tags:"总览",run:()=>go("global")},
   ];
   // Search-only shortcuts land on existing controls. Never change a preference,
   // grant access or send a message just because the user searched for it.
   const shortcuts:Item[]=[{name:"外观设置",tags:"主题 密度 浅色 深色 暖纸 跟随系统 舒展 紧凑 偏好 布局",run:preferences}];
   if (o.enabled) shortcuts.push({name:"BOT 与当前回复",tags:"谁在干 正在回复 回复中 排队中 联系人 动态 专业成员",
-    run:()=>{o.setLane("BOT");o.setCore(false);o.setQuery("");go("global");}},
+    run:()=>{o.setLane("BOT");o.setCore(false);o.setQuery("");go("global","organization");}},
     {name:"常驻职能",tags:"常驻成员 常驻七席 常驻7席 七席 七个席位 7席 组织成员 固定成员 核心成员 常驻BOT 组织架构 "+(o.directory?.seats.map(s=>s.name).join(" ")||""),
-      run:()=>{o.setLane("BOT");o.setCore(true);o.setQuery("");go("global");}});
+      run:()=>{o.setLane("BOT");o.setCore(true);o.setQuery("");go("global","organization");}});
   if (m.personalSpace && o.enabled) shortcuts.push(
+    {name:"接入本机审批",tags:"权限申请 插件回执",run:()=>go("decisions","inbox")},
+    {name:"定时例程",tags:"定时任务 例程总览",run:()=>{go("tasks","routine");m.setTaskMode("清单");}},
     {name:"同区文件",tags:"收件箱 转交 文件互发 下载",run:()=>write("transfers")},
     {name:"发件箱",tags:"投递记录 历史记录 送达 待核对 未确认 断线 重试",run:()=>o.setPanel("outgoing")},
     {name:"离线事件回放",tags:"Orca 手机断网 事件补齐 已看位置",run:()=>write("activity","replay")},
     {name:"事件流与记忆审计",tags:"谁改了什么 授权记录 成员偏好 例程变更",run:()=>write("activity","audit")},
     {name:"成员办理记录",tags:"工作记录 办理进度 本机交付 独审记录 待签收 我签收 已签收 办理历史 六线复核 常用写法 经验沉淀",run:()=>go("deliverables")},
     {name:"交办一件事",tags:"交给成员 下达任务 委派任务 提出愿望 记一件事 自动办理 核算预算 撰写文稿 行动计划 风险分析",run:m.openOrder},
-    {name:"旧版目标与独审",tags:"Orca 交付 附件 预览 审查 回执",run:()=>go("deliverables")},
-    {name:"外部工单",tags:"飞书 飞书绑定 撤销绑定 导入群消息 GitHub Issue 本机队列 Cloudflare 提醒 草稿",run:()=>tasks("清单")},
+    {name:"旧版目标与独审",tags:"Orca 交付 附件 预览 审查 回执",run:()=>go("deliverables","evidence")},
+    {name:"外部工单",tags:"飞书 飞书绑定 撤销绑定 导入群消息 GitHub Issue 本机队列 Cloudflare 提醒 草稿",run:()=>{go("tasks","external");m.setTaskMode("清单");}},
     {name:"频道任务",tags:(o.attention?.linked ? "频道任务树 " : "")+"频道工作台 channel_tasks 频道待办 任务处置卡 异常处置",run:()=>tasks("谁等谁")},
     {name:"上下文水位",tags:"上下文占用 整理话题 自动压缩",run:()=>o.setPanel("water")},
     {name:"额度与费用",tags:"额度 账单 余额 消费 金额 成本 渠道",run:()=>write("activity","funding")},
@@ -118,6 +136,7 @@ export function DeskTools({m,search}:Props) {
   const list = (item:Item) => <button type="button" key={item.name} aria-label={item.name}
     onClick={item.run} aria-haspopup={item.project ? "dialog":undefined} ref={item.project ? m.shelfButton : undefined}>
     <span>{item.name}</span>{item.note && <small>{item.note}</small>}<Icon name="chevron" size={14}/></button>;
+  const directoryItems=[...places.slice(1),...tools,...extra,...shortcuts];
   const commands = term ? [...places,...tools,...extra,...shortcuts].filter(row=>match(row.name+" "+row.tags)) : [];
   const people = term && o.enabled ? o.bots.filter(b => match(b.name+" "+b.purpose)) : [];
   const rooms = term ? o.rooms.filter(r => (r.kind !== "direct" || !!r.alias) && match(r.alias+" "+r.title)) : [];
@@ -127,8 +146,8 @@ export function DeskTools({m,search}:Props) {
     <div className="drawer-search-wrap">
       <svg className="drawer-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input ref={search} type="search" className="drawer-search" aria-label="搜索工作台" aria-keyshortcuts="/"
-        title="在工作台按 / 搜索" autoComplete="off" value={m.drawerQuery}
-        placeholder={o.enabled ? "找人、对话、任务或工具" : "搜索裁决、任务、成果…"}
+        onFocus={()=>browse(true)} onClick={()=>browse(true)} title="在工作台按 / 搜索" autoComplete="off" value={m.drawerQuery}
+        placeholder="搜索裁决、任务、成果…"
         onChange={e => m.setDrawerQuery(e.target.value)}
         onKeyDown={e => {
           if (e.nativeEvent.isComposing || e.keyCode===229) return;
@@ -174,9 +193,17 @@ export function DeskTools({m,search}:Props) {
         !any && !messages.error && <p role="status">无匹配项</p>}
       {o.enabled && m.drawerQuery.trim().length>96 && <p role="status">查对话记录时请用 96 字以内的关键词。</p>}
     </div> : <>
-      <nav className="desk-list" aria-label="常用">{places.map(list)}</nav>
-      {tools.length > 0 && <nav className="desk-list" aria-label="常用工具">{tools.map(list)}</nav>}
-      <details className="desk-more"><summary>更多入口</summary><nav className="desk-list">{extra.map(list)}</nav></details>
+      <button type="button" className="btn-primary is-blue" style={{width:"100%",minHeight:42}}
+        onClick={places[0].run}>打开对话 · 创作 · 脉络</button>
+      {browsing && <section className="v9-directory" aria-label="更多入口" {...turn}>
+        <div className="seg-control" role="group" aria-label="工具分类">
+          {sections.map((label,i)=><button key={label} type="button" aria-pressed={group===i}
+            className={"seg-btn"+(group===i?" is-active":"")} onClick={()=>choose(i)}>{label}</button>)}
+        </div>
+        <nav key={group} className="desk-list" aria-label={sections[group]}>
+          {directoryItems.filter(item=>sectionFor(item)===group).map(list)}
+        </nav>
+      </section>}
     </>}
   </>;
 }

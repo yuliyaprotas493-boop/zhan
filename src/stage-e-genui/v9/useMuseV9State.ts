@@ -61,16 +61,23 @@ export function useMuseV9State(props: MuseV9ShellProps) {
     setPicker(undefined);
     if (!intakePicker?.fromComposer) setMode("idle");
   };
-  const [space, setSpace] = useState<V9Space>(personalSpace ? "global" : "decisions");
+  const [space, setSpace] = useState<V9Space>("decisions");
+  // Auxiliary surfaces belong to the new directory, never to a wheel node.
+  const [surface,setSurface] = useState<"home"|"organization"|"dispatch"|"routine"|"external"|"evidence"|"inbox">("home");
+  const organization = space==="global" && surface==="organization";
+  useEffect(() => {
+    if (surface==="organization" && space!=="global" || (surface==="dispatch" || surface==="routine" || surface==="external") && space!=="tasks" ||
+        surface==="evidence" && space!=="deliverables" || surface==="inbox" && space!=="decisions") setSurface("home");
+  }, [surface,space]);
   const [taskMode,setTaskMode]=useState<"清单"|"队列"|"谁等谁">("清单");
   useEffect(()=>{if (space!=="tasks") setTaskMode("清单");},[space]);
   const wide = useSyncExternalStore(watchWidth, () => !!splitScreen?.matches, () => false);
-  const split = space === "global" && wide && !!members && !!discussions && adapted.isLiveBackend;
+  const split = organization && wide && !!members && !!discussions && adapted.isLiveBackend;
   const [crewSlot,setCrewSlot] = useState<HTMLDivElement|null>(null);
   const org = useOrganization(adapted.isLiveBackend ? members : undefined, !!discussions,
     mode === "ai_book" || (split && mode === "idle"),!!personalSpace,props.recheckPersonal,props.discussionView);
   useEffect(() => {
-    if (personalSpace) setSpace("global");
+    if (personalSpace) { setSpace("decisions"); setSurface("home"); }
   },[personalSpace]);
   const [savedPrefs, setPrefs] = useState<V9Prefs>(loadV9Prefs);
   const theme = useSyncExternalStore(
@@ -527,7 +534,7 @@ export function useMuseV9State(props: MuseV9ShellProps) {
     shelfCommission:shelf?.commission, startVersion, gitVersion:startVersion ? accepted : undefined, shelfVersion:shelf?.version,
     personalSpace, personalIntake, intakePicker, choosePersonal, closePersonal,
     menuButton, openDockMenu, hidePreview, setHidePreview, draftSaved,
-    setFromBook, profileReturn,taskMode,setTaskMode,orderIntent,openOrder,orderMethod,setOrderMethod,orderTarget,setOrderTarget,submittedOrder,setSubmittedOrder,
+    setFromBook, profileReturn,organization,surface,setSurface,taskMode,setTaskMode,orderIntent,openOrder,orderMethod,setOrderMethod,orderTarget,setOrderTarget,submittedOrder,setSubmittedOrder,
     discussions, topics, waitingForOwner, ideasPending, memberFocus, setMemberFocus, members, lastRead: facts?.readAt, connectionNote: facts?.connection.note, view, onIntent, approved, duplicateObjective, handoverObjective, reviewObjective, reviewQuestions, trialNoSigner, costScope, remainingObjectives, development, inventorySize, adapted, mode, setMode, space, setSpace, prefs, setPrefs, decisions, setDecisions, tasks, setTasks, deliverables, setDeliverables, expandedId, setExpandedId, bloomId, setBloomId, deckFrontId, setDeckFrontId, sheetTarget, setSheetTarget, returnOrigin, setReturnOrigin, drawerQuery, setDrawerQuery, quickText, setQuickText, bookPage, setBookPage, bookPagerRef, bookUserSwipedRef, scrollRef, threads, setThreads, activeThreadId, setActiveThreadId, chatInput, setChatInput, pendingQuotes, setPendingQuotes, replyTarget, setReplyTarget, showTimestamps, setShowTimestamps, cardCtx, setCardCtx, msgCtx, setMsgCtx, pressTimerRef, pressStartRef, pendingTapRef, modeSeqRef, toast, setToast, toastTimerRef, showToast, activeThread, forceBookPage, enterAiBook, quoteIntoChat, cancelPress, startCardLongPress, moveCardLongPress, handleCardTap, toggleClause, commitDecision, holdDecision, submitQuickInput, openGoal, runTaskAction, sendChatMessage, toggleReaction, orderedDecisions, frontIdx, pendingCount, normQuery, searchMatches, activeSheetDecision, activeSheetTask, activeSheetDel,
   };
 }

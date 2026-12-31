@@ -1,0 +1,47 @@
+/* Only post-12/25 surfaces. Inherit the active V9 palette and density. */
+.mv9-app .v9-directory {touch-action:pan-y pinch-zoom; min-height:220px}
+.mv9-app .v9-directory .seg-control {width:100%; display:flex; margin:6px 0 10px}
+.mv9-app .v9-directory .seg-btn {flex:1; min-height:34px}
+.mv9-app .v9-directory .desk-list > button {min-height:44px; font-weight:450}
+.mv9-app .v9-directory .desk-list > button+button {border-top:1px solid var(--border-hairline)}
+.mv9-app .v9-directory .desk-list small {font-size:12px}
+.mv9-app .v9-directory .desk-list button:focus-visible {outline:2px solid var(--accent-blue)}
+.mv9-app .org-home {touch-action:pan-y pinch-zoom; min-height:70vh}
+.mv9-app .org-home .org-lanes {justify-content:center;gap:7px}
+.mv9-app .org-home .org-lanes i {flex:0}
+.mv9-app .org-home .org-roster-state {font-size:12px;line-height:1.6}
+.mv9-app .org-home .org-start {justify-content:center;gap:6px}
+.mv9-app .org-home .org-start span {flex:none}
+.mv9-app .org-home .org-line .org-preview {font-size:13px}
+.mv9-app .quiet-intro.room-hello {display:block;padding:0;margin:0 auto 18px}
+.mv9-app .quiet-intro summary,.mv9-app .v9-fold>summary,.mv9-app .note-context>summary {
+  cursor:pointer; list-style:none; min-height:40px; padding:9px 0; font-size:14px; line-height:22px;
+  font-weight:500;color:var(--text-secondary)
+}
+.mv9-app .quiet-intro summary::after,.mv9-app .v9-fold>summary::after,.mv9-app .note-context>summary::after {
+  display:inline-block; content:""; margin:0 3px 3px 9px; width:6px; height:6px;
+  border-right:1px solid currentColor; border-bottom:1px solid currentColor; transform:rotate(45deg)
+}
+.mv9-app :is(.v9-fold,.quiet-intro,.note-context)[open]>summary::after {transform:rotate(225deg);margin-bottom:0}
+.mv9-app .room-paper .writing-tools {max-height:38%; flex:none; overflow-y:auto}
+.mv9-app .room-paper .writing-tools>summary {text-align:center}
+.mv9-app .room-trace .v9-fold>summary {color:var(--text-primary);font-size:16px}
+.mv9-app .personal-note .wish-heading[hidden] {display:none}
+.mv9-app .personal-note #wish[rows="1"] {min-height:42px;height:42px;resize:none;padding:10px 12px}
+.mv9-app .personal-note .note-context {flex:none}
+.mv9-app .personal-note .note-context>summary {font-size:13px}
+.mv9-app .wish-form:not(.personal-note) .note-context>summary {display:none}
+.mv9-app .personal-note :is(.wish-actions,.wish-heading) {align-items:center}
+.mv9-app .personal-note .wish-actions:last-child {margin-top:0}
+.mv9-app .personal-note .wish-actions:last-child button:last-child {margin-left:auto}
+.mv9-app .local-orders .lg-row[aria-expanded=false] span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mv9-app .local-orders .lg-entry:has([aria-expanded=true]) {background:var(--bg-card);border-radius:16px;padding:0 12px 12px}
+.mv9-app .org-panel .org-choice small {line-height:1.45}
+@media(prefers-reduced-motion:no-preference) {
+  .mv9-app :is(.v9-directory nav,.org-home .org-contact,.org-home .org-start,.lg-entry .lg-body,.v9-fold[open]>div) {animation:v9-arrive .18s ease-out}
+  @keyframes v9-arrive {from{opacity:.35;transform:translateY(3px)}to{opacity:1;transform:none}}
+}
+.mv9-app .review-strip {min-width:0;max-width:100%}
+.mv9-app .review-strip select {width:100%;font:inherit;color:inherit;background:var(--bg-card);border:0;padding:8px}
+.mv9-app .review-track {display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain}
+.mv9-app .review-track>section {flex:0 0 100%;min-width:0;scroll-snap-align:start;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px;box-sizing:border-box}

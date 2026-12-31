@@ -87,7 +87,8 @@ function Guide({view,locate,readAt}:{view?:Inbox;locate:(row:Entry)=>void;readAt
 }
 
 export function ApprovalInbox({m}:{m:MuseV9Model}) {
-  const [expanded,expand]=useState(false);
+  const [expanded,expand]=useState(m.surface==="inbox");
+  useEffect(()=>{expand(m.surface==="inbox");},[m.surface]);
   const watching=m.org.attention?.approvals!==undefined || expanded;
   const [readAt,markRead]=useState(0);
   const history=useRef<HTMLDetailsElement>(null);
@@ -204,11 +205,11 @@ export function ApprovalInbox({m}:{m:MuseV9Model}) {
     </>}
     {watching && <button type="button" className="btn-touch btn-ghost" disabled={busy}
       onClick={()=>again(n=>n+1)}>刷新权限申请</button>}
-    <details className="approval-guide" open={expanded} onToggle={e=>{
+    {(m.surface==="inbox" || watching || expanded) && <details className="approval-guide" open={expanded} onToggle={e=>{
       if (e.target===e.currentTarget) expand(e.currentTarget.open);
     }}>
       <summary>接入本机审批</summary>
       {expanded && <Guide view={liveView} readAt={readAt} locate={locate}/>}
-    </details>
+    </details>}
   </section>;
 }

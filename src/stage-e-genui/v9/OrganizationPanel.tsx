@@ -144,8 +144,8 @@ function Assemble({m,swarm,openUsage}: Props & {swarm:boolean;openUsage:()=>void
         <button className="org-link" type="button" disabled={o.busy || !!held}
           onClick={()=>choose(teamOrder(o.saved!))}>沿用「{titleOf(o.saved,o.bots)}」的成员和负责人</button>}
       {swarm && choice && <p className="org-hint">新研讨只用上面的目标，不带入其他话题的记录。</p>}
-      <p className="org-hint">{swarm ? "按成员各自的本机模型设置分工，负责人最后汇总。点姓名更换负责人。研讨不产生任命或独审签字。"
-        : "进入后保留群名和成员。旧消息不会带入，建群不调用模型。"}</p>
+      <details className="v9-fold"><summary>成员与分工</summary><p className="org-hint">{swarm ? "按成员各自的本机模型设置分工，负责人最后汇总。点姓名更换负责人。研讨不产生任命或独审签字。"
+        : "进入后保留群名和成员。旧消息不会带入，建群不调用模型。"}</p></details>
       <input className="org-field" type="search" placeholder="按姓名或专长找人" aria-label="筛选参与者"
         value={query} onChange={e => search(e.target.value)}/>
       {people.filter(p => searchText(p.name+p.purpose).includes(searchText(query))).map(p => {
@@ -268,9 +268,9 @@ export function DeliveryLog({m,initial=false}:Props & {initial?:boolean}) {
     </div>
     {o.delivery.problem && <p role="status">{o.delivery.problem}</p>}
     {source==="mail" ? <section aria-label="浏览器投递记录">
-    <p className="org-hint">本次浏览器会话每个话题保留最近一笔。已送达表示本机已登记，回复和已读另计。</p>
+    <details className="v9-fold"><summary>投递记录与巡检</summary><p className="org-hint">本次浏览器会话每个话题保留最近一笔。已送达表示本机已登记，回复和已读另计。</p>
     <p className="org-hint">{o.delivery.lastScan ? "最近本地巡检 "+time(o.delivery.lastScan) : "本地巡检尚未完成"}
-      {ready && <> · {uncertain} 条送达待核对</>}{!!o.delivery.lastReceiptCheck && <> · 最近查回执 {time(o.delivery.lastReceiptCheck)}</>}</p>
+      {ready && <> · {uncertain} 条送达待核对</>}{!!o.delivery.lastReceiptCheck && <> · 最近查回执 {time(o.delivery.lastReceiptCheck)}</>}</p></details>
     {ready && <div className="dq-options">
       <select aria-label="筛选消息投递" value={mail} onChange={e=>letters(e.target.value as MailFilter)}>
         {(Object.keys(deliveries) as MailFilter[]).map(k=><option key={k} value={k}>{deliveries[k]} {counts[k]}</option>)}

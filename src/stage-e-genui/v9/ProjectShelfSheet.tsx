@@ -431,9 +431,9 @@ export function ProjectShelfSheet({m, client}: {m: MuseV9Model; client: ProjectS
             void run(async (): Promise<Page> => ({kind:"review", item:await client.inspect(id), creating:false}))} />
           {!page.data.items.length && <article className="card">
             <h2 className="card-title">{page.data.blocked ? "暂无可打开的工程" : "还没有工程项目"}</h2>
-            <p>只想批量替换文字？新建工程时选「本机文字修订」，准备好文件副本即可。</p>
+            <details className="v9-fold"><summary>需要准备什么</summary><p>只想批量替换文字？新建工程时选「本机文字修订」，准备好文件副本即可。</p>
             <p className="card-desc">普通受托工程还需向工程作者和独审员分别索取公开身份。</p>
-            <p className="card-desc">还没准备好，可以先回到个人空间继续讨论。</p>
+            </details>
           </article>}
           {page.data.blocked > 0 && <p role="alert">有 {page.data.blocked} 个工程未通过核对，暂时不能打开。请保留原工程。</p>}
           <div className="wish-actions">

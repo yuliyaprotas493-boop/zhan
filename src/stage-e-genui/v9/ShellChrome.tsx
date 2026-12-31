@@ -58,17 +58,17 @@ export function ShellChrome({ m }: { m: MuseV9Model }) {
     <>
       <header className="app-header" aria-hidden={m.isMainInert || undefined}>
         <div className="header-left">
-          <h1 className="header-title">{m.space === "global" && m.members ? "我的组织" : onlyIdeas ? "全部想法" : SPACE_LABELS[m.space]}</h1>
+          <h1 className="header-title">{m.organization && m.members ? "我的组织" : onlyIdeas ? "全部想法" : SPACE_LABELS[m.space]}</h1>
           <span className="header-sub">
-            {m.space === "global" && m.members ? m.personalSpace ? "个人空间" : m.projectShelf?.mode === "project" ? m.projectShelf.title : "当前项目"
+            {m.organization && m.members ? m.personalSpace ? "个人空间" : m.projectShelf?.mode === "project" ? m.projectShelf.title : "当前项目"
               : onlyIdeas ? m.mode !== "idle" || m.topics.error ? "" : m.topics.loading ? "正在读取" : `${m.topics.items.length} 条`
               : m.space === "decisions"
               ? m.personalSpace && (!m.org.attention || m.topics.loading) ? "正在核对" :
                 m.org.attention?.partial || m.topics.error ? m.pendingCount ? `已核对 ${m.pendingCount} 项待定` : "部分未核对" : `${m.pendingCount} 项待定`
               : m.space === "tasks"
-                ? m.personalSpace ? (m.org.todoCount ? "对话 · "+m.org.todoCount+" 项待办" : "个人空间")
+                ? m.personalSpace ? (m.org.todoCount ? "对话 · "+m.org.todoCount+" 项待办" : "")
                   : m.org.todoCount ? [m.tasks.length ? m.tasks.length+" 张工单" : "", m.org.todoCount+" 项待办"].filter(Boolean).join(" · ") : `${m.tasks.length} 项`
-                : m.personalSpace ? "个人空间" : `${m.deliverables.length} 项`}
+                : m.personalSpace ? "" : `${m.deliverables.length} 项`}
           </span>
         </div>
       </header>
@@ -143,6 +143,8 @@ export function ShellChrome({ m }: { m: MuseV9Model }) {
                 data-idx={idx}
                 aria-current={m.space === sKey ? "page" : undefined}
                 onClick={() => {
+                  m.setSurface("home");
+                  m.setTaskMode("清单");
                   m.setSpace(sKey);
                   m.setExpandedId(null);
                   m.setMode("idle");

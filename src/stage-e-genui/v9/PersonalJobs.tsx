@@ -85,6 +85,7 @@ function Rounds({m}:Props) {
 export function PersonalJobs({m}:Props) {
   if (!m.personalSpace || !m.org.enabled) return null;
   const pending=m.org.delivery.entries.filter(isPending).length;
+  if (!pending && m.taskMode==="清单" && m.surface!=="dispatch" && !m.org.rooms.some(r=>r.latest)) return null;
   return <section className="task-navigator pj" aria-label="个人任务视图">
     <div className="tn-modes">
       {(["清单","队列","谁等谁"] as const).map(name=><button key={name} type="button" aria-pressed={m.taskMode===name}

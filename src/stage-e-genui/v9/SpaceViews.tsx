@@ -43,10 +43,10 @@ export function SpaceViews({ m }: { m: MuseV9Model }) {
                 </p>
                 <button className="btn-touch btn-primary" type="button" onClick={() => m.setMode("drawer")}>连接本机工作台</button>
               </article>
-            ) : !m.decisions.length && m.discussions ? null : <div className="section-meta">
+            ) : !m.decisions.length && (m.topics.items.length || m.waitingForOwner || m.surface==="inbox") ? null : <div className="section-meta">
               <span>轻点展开 · 双击全屏 · 长按引用</span>
               <span className="v9-deck-pager-pos">
-                {m.decisions.length ? m.frontIdx + 1 : 0} / {m.decisions.length}
+                {m.frontIdx + 1} / {m.decisions.length}
               </span>
             </div>}
             {m.personalSpace && m.org.enabled ? <OwnerInbox m={m}/> : <WishList m={m}/>}
@@ -112,14 +112,16 @@ export function SpaceViews({ m }: { m: MuseV9Model }) {
 
         {m.space === "tasks" ? (
           <div className="view-panel is-active">
-            {m.personalSpace && m.org.enabled && m.taskMode==="队列" && <DeliveryLog m={m} initial/>}
+            {m.personalSpace && m.org.enabled && m.surface==="routine" && <RoutineIndex m={m} initial/>}
+            {m.personalSpace && m.org.enabled && m.surface==="external" && <ExternalIntake m={m} initial/>}
             {m.personalSpace && m.org.enabled && m.taskMode==="清单" && <LocalOrders key={m.submittedOrder} m={m}/>}
             <PersonalJobs m={m}/>
+            {m.personalSpace && m.org.enabled && m.taskMode==="队列" && <DeliveryLog m={m}/>}
             {m.taskMode==="清单" && <PersonalReplyQueue m={m}/>}
             {(!m.personalSpace || m.taskMode==="清单") && <TodoLink m={m}/>}
-            {m.personalSpace && m.org.enabled && m.taskMode==="清单" && <RoutineIndex m={m}/>}
-            {m.personalSpace && m.org.enabled && m.taskMode==="清单" && <ExternalIntake m={m}/>}
-            {m.personalSpace && m.members && m.org.enabled && <ChannelDesk owner={m} attention={m.org.attention} client={m.members} mode={m.taskMode} changed={m.org.refreshNow}
+            {m.personalSpace && m.org.enabled && m.surface==="dispatch" && m.taskMode==="清单" && <RoutineIndex m={m}/>}
+            {m.personalSpace && m.org.enabled && m.surface==="dispatch" && m.taskMode==="清单" && <ExternalIntake m={m}/>}
+            {m.personalSpace && m.members && m.org.enabled && (m.surface==="dispatch" || m.taskMode!=="清单" || m.org.attention?.linked) && <ChannelDesk owner={m} attention={m.org.attention} client={m.members} mode={m.taskMode} changed={m.org.refreshNow}
               picker={{read:m.org.snapshots,changed:m.org.refreshNow}}/>}
             {project?.basedOn && <article className="card" style={{overflowWrap:"anywhere"}}>
               <h3 className="card-title"><bdi>{project.title}</bdi></h3>
@@ -184,25 +186,12 @@ export function SpaceViews({ m }: { m: MuseV9Model }) {
           </div>
         ) : null}
 
-        {m.space === "global" && m.members && m.adapted.isLiveBackend ? (
+        {m.organization && m.members && m.adapted.isLiveBackend ? (
           <OrganizationHome m={m} />
-        ) : m.space === "global" && !m.deliverables.length ? (
-          <div className="view-panel is-active global-empty">
-            <p className="card-title">这里还没有可查看的成果</p>
-            <button type="button" className="btn-touch btn-ghost" onClick={returnToTasks}>回到任务</button>
-          </div>
         ) : m.space === "deliverables" || m.space === "global" ? (
           <div className="view-panel is-active">
             {m.personalSpace && m.org.enabled && m.space==="deliverables" && <LocalOrders m={m}/>}
-            {m.personalSpace && m.space==="deliverables" && <OrcaEvidence read={m.org.evidence}/>}
-            {m.personalSpace && !m.deliverables.length && <section className="empty-project-results">
-              <h3 className="card-title">本空间还没有工程成果</h3>
-              <p className="card-desc">聊天和保存想法不会自动启动工程。已有旧版目标的，可在上方核对授权导出的副本。</p>
-              <button type="button" className="btn-touch btn-ghost" onClick={() => {
-                m.setSpace("decisions");
-                m.setExpandedId(null);
-              }}>回到全部想法</button>
-            </section>}
+            {m.personalSpace && m.surface==="evidence" && m.space==="deliverables" && <OrcaEvidence read={m.org.evidence}/>}
             {m.space === "deliverables" && m.adapted.isLiveBackend && (m.approved || m.development) &&
               (!m.deliverables.length ? <article className="card">
                 <h3 className="card-title">当前没有可查看的成果</h3>

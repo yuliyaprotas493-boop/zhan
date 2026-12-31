@@ -173,15 +173,15 @@ export function WishComposer({ m }: Props) {
     const cancel = () => { if (!sending.current) { setWords(undefined); setError(""); } };
     return <>
       <div className="scrim" />
-      <div className="input-sheet wish-form" ref={wordSheet}>
+      <div className={"input-sheet wish-form"+(m.personalSpace ? " personal-note" : "")} ref={wordSheet}>
         <WordFields busy={busy} error={error} save={saveWords} cancel={cancel} />
       </div>
     </>;
   }
   return <>
     <div className="scrim" onClick={() => !busy && m.setMode("idle")} />
-    <form className="input-sheet wish-form" onSubmit={e => { e.preventDefault(); void submit(false); }}>
-      <div className="wish-heading">
+    <form className={"input-sheet wish-form"+(m.personalSpace ? " personal-note" : "")} onSubmit={e => { e.preventDefault(); void submit(false); }}>
+      <div className="wish-heading" hidden={!!m.personalSpace && !m.quickText && !cleared}>
         <label className="card-title" htmlFor="wish">{m.personalSpace && !m.org.usage?.alternate && !m.orderIntent ? "想记下什么？" : "你想办成什么？"}</label>
         {(m.quickText || cleared) && <button type="button" className="wish-reset"
           disabled={busy} onClick={resetDraft}>{m.quickText ? "清空" : "撤销清空"}</button>}
@@ -190,8 +190,8 @@ export function WishComposer({ m }: Props) {
             title="选中超出的文字" aria-controls="wish">超出 {-remaining} 字</button> : `还剩 ${remaining} 字`}
         </output>
       </div>
-      <textarea id="wish" aria-describedby={m.personalSpace ? "wish-scope wish-count" : "wish-count"} aria-invalid={remaining < 0} ref={input} rows={3} autoFocus disabled={busy} value={m.quickText}
-        placeholder={localText && !discussionOnly ? "把“原词”改成“新词”" : m.development ? "现在用起来哪里不方便？你希望它怎样做？" : m.personalSpace || m.discussions ? "哪怕只有一个模糊的想法，也可以从这里开始。" : m.costScope ? "例如，帮我比较这几种方案的总成本。" : "请告诉我你希望怎样核对文件。"}
+      <textarea id="wish" aria-describedby={m.personalSpace ? "wish-scope wish-count" : "wish-count"} aria-invalid={remaining < 0} ref={input} rows={m.personalSpace && !brief ? 1 : 3} autoFocus disabled={busy} value={m.quickText}
+        placeholder={localText && !discussionOnly ? "把“原词”改成“新词”" : m.development ? "现在用起来哪里不方便？你希望它怎样做？" : m.personalSpace || m.discussions ? "例如：明天下午 复核合同" : m.costScope ? "例如，帮我比较这几种方案的总成本。" : "请告诉我你希望怎样核对文件。"}
         onCompositionStart={() => { composing.current = true; }}
         onCompositionEnd={() => { composing.current = false; }}
         onBlur={() => { composing.current = false; }}
@@ -205,6 +205,10 @@ export function WishComposer({ m }: Props) {
       {m.personalIntake && <div className="wish-actions">
         <button type="button" className="btn-ghost" disabled={busy} onClick={m.choosePersonal}>从个人空间选择</button>
       </div>}
+      <details className="note-context" open={!m.personalSpace || !!m.orderIntent || !!m.orderTarget || !!m.orderMethod || !m.discussions || (!!brief && !!m.org.usage?.alternate) || undefined}>
+        <summary>办理方式与选项</summary>
+      {m.personalSpace && m.discussions && !brief &&
+        <button type="button" className="btn-ghost" disabled={busy} onClick={() => setPricing(true)}>用表格试算费用</button>}
       {m.personalSpace && <p className="card-desc" id="wish-scope">
         {m.discussions ? personalScope(m) : "暂时无法保存讨论，请检查连接。"}
       </p>}
@@ -223,6 +227,7 @@ export function WishComposer({ m }: Props) {
           onClick={() => { setWords(wordClient); setError(""); }}>本机改词</button>
         <small>填原词和新词，选文件后核对</small>
       </div>}
+      </details>
       {m.discussions && (!!brief || m.hidePreview) && <label className="wish-privacy">
         <input type="checkbox" checked={m.hidePreview} disabled={busy}
           onChange={e => m.setHidePreview(e.currentTarget.checked)} />
@@ -256,7 +261,7 @@ export function WishComposer({ m }: Props) {
         : `已授权的文件${m.duplicateObjective ? "查重和" : ""}核对会直接办理。`}
         {!m.development && !authorized && m.discussions && (used ? "现在仍可选择仅讨论。" : "其他想法只在本项目保存和讨论，不会执行。")}</p>}
       {!discussionOnly && m.trialNoSigner && !used && !claimed && <p className="trial-note">本次演练没有独立签署人。核对后会停在待审。</p>}
-      {m.discussions && (!brief || m.costScope || /报价|[总月]费|花费|预算|每月|开销|成本|费用|车费|更省|划算|价钱|便宜|比较|省钱/.test(brief)) &&
+      {m.discussions && (!m.personalSpace || !!brief) && (!brief || m.costScope || /报价|[总月]费|花费|预算|每月|开销|成本|费用|车费|更省|划算|价钱|便宜|比较|省钱/.test(brief)) &&
         <div className="wish-actions">
           <button type="button" className="btn-ghost" disabled={busy} onClick={() => setPricing(true)}>用表格试算费用</button>
           <small>不派工，不保存报价</small>
@@ -264,7 +269,7 @@ export function WishComposer({ m }: Props) {
       {error && <p role="alert">{error}</p>}
       <div className="wish-actions">
         <button type="button" className="btn-ghost" disabled={busy} onClick={() => m.setMode("idle")}>取消</button>
-        {muse && <button type="button" className="btn-ghost" disabled={!ready || m.org.busy}
+        {muse && !!brief && <button type="button" className="btn-ghost" disabled={!ready || m.org.busy}
           onClick={() => void askMuse()}>{canAsk ? "问 Muse" : "写给 Muse"}</button>}
         {m.discussions && !discussionOnly && <button type="button" className="btn-ghost" disabled={!ready}
           aria-keyshortcuts="Control+Enter Meta+Enter" title="仅讨论（Ctrl + Enter 或 ⌘ + Enter）" onClick={() => void submit(true)}>仅讨论</button>}
@@ -347,14 +352,7 @@ export function WishList({ m, recent = false }: Props & { recent?: boolean }) {
       <span role="status">{refreshing ? "正在更新想法…" :
         term && (items.length ? "找到 " + items.length + " 条想法" : "没有匹配的想法，换几个字试试。")}</span>
     </div>}
-    {m.personalSpace && !recent && m.mode === "idle" && all.length > 0 && <p className="card-desc">{personalScope(m)}</p>}
-    {m.personalSpace && !(recent ? m.org.todoCount || m.org.attention?.linked : m.waitingForOwner) && m.mode === "idle" && !all.length && !m.topics.loading && <article className="card wish-welcome">
-      <h3 className="card-title">在个人空间记下第一个想法</h3>
-      <p className="card-desc">写一句话就能开始。你可以比较做法、记下选择，稍后再回来补充。</p>
-      <p className="card-desc">{personalScope(m)}</p>
-      <button type="button" className="btn-primary" onClick={() => m.setMode("input")}>说说我的想法</button>
-    </article>}
-    {m.projectShelf?.mode === "personal" && !recent && m.mode === "idle" && <div className="wish-actions">
+    {m.projectShelf?.mode === "personal" && (m.projectShelf.watch || m.projectShelf.unavailable) && !recent && m.mode === "idle" && <div className="wish-actions">
       <button type="button" className="btn-ghost" ref={m.shelfButton} aria-haspopup="dialog" onClick={m.openShelf}>工程项目</button>
       {m.projectShelf.unavailable
         ? <small role="alert">上次没能打开工程。若刚交办过，请先从原话查工单，再到「工程项目」重开原工程。请勿重复新建或交办。</small>
@@ -379,8 +377,8 @@ export function WishList({ m, recent = false }: Props & { recent?: boolean }) {
             else m.handleCardTap("discussion", t.id);
           }}>
           <span className="card-compact-row"><span className="card-compact-title">{topicTitle(t)}</span></span>
-          {orders?.byTopic.get(t.id)?.map(item => <OrderSummary key={item.id} item={item} />)}
-          {choices.has(t.id) && <span className="card-compact-row">
+          {m.expandedId === t.id && orders?.byTopic.get(t.id)?.map(item => <OrderSummary key={item.id} item={item} />)}
+          {m.expandedId === t.id && choices.has(t.id) && <span className="card-compact-row">
             <span className="card-desc">已选「<bdi>{choices.get(t.id)}</bdi>」</span>
           </span>}
           {m.expandedId === t.id && <span className="card-desc">{hint(t, choices.has(t.id))}</span>}

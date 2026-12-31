@@ -442,11 +442,6 @@ export function LocalOrders({m,actor}:{m:MuseV9Model;actor?:string}){
     m.setOrderTarget(target);
     m.setMode("input");
   }
-  if(!actor&&!error&&page&&!page.rows.length&&m.space==="deliverables")return <section className="local-orders" aria-label="成员办理">
-    <h3>成员办理记录</h3>
-    <p>还没有本机任务。交办后，可以在这里看原稿、独审意见、工作记录和签收结果。</p>
-    <button className="org-link" type="button" onClick={m.openOrder}>交办一件事</button>
-  </section>;
   if(!page?.rows.length&&!error&&!target)return actor?<p className="lg-muted">{busy?"正在核对…":"这位成员还没有本机文字任务。"}</p>:null;
   return <section className="local-orders" aria-label="成员办理">
     <div className="lg-line">
@@ -481,7 +476,7 @@ export function LocalOrders({m,actor}:{m:MuseV9Model;actor?:string}){
       return <div className="lg-entry" key={r.id}>
         <button type="button" className="lg-row" disabled={busy} aria-expanded={open} onClick={()=>{
           if(open){epoch.current++;setItem(undefined)}else void load("read",r.id);
-        }}><span>{assignments[r.kind].label}{open?"":" · "+r.text}</span><small>{summary(open?item!:r)}</small></button>
+        }}><span>{assignments[r.kind].label}{open?"":" · "+r.text}</span>{open && <small>{summary(item!)}</small>}</button>
         {!actor&&r.retireSeal&&(missing===r.id||open&&!item?.method)&&<div className="lg-proof">
           <p className="lg-muted">无法从原件核对写法。可以停止以后选用，保留原记录。</p>
           <button type="button" className="org-link" disabled={busy} onClick={()=>void removePreference(r.kind,r.id,r.retireSeal)}>

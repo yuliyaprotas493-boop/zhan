@@ -245,9 +245,9 @@ function Preview({row,m,verify}:{row:IntakeRow;verify?:()=>Promise<void>}&Props)
   </div>;
 }
 
-export function ExternalIntake({m}:Props) {
+export function ExternalIntake({m,initial=false}:Props & {initial?:boolean}) {
   const input=useRef<HTMLInputElement>(null);
-  const [open,expand]=useState(false);
+  const [open,expand]=useState(initial);
   const ticket=useRef(0);
   const [busy,wait]=useState(false);
   const [page,show]=useState<Awaited<ReturnType<typeof readIntake>>>();
@@ -268,7 +268,7 @@ export function ExternalIntake({m}:Props) {
     } finally {if (id===ticket.current) wait(false);}
   }
   if (!m.personalSpace || !m.org.enabled) return null;
-  return <details className="external-intake" onToggle={e=>{
+  return <details open={open} className="external-intake" onToggle={e=>{
     if (e.target!==e.currentTarget) return;
     expand(e.currentTarget.open);
     if (!e.currentTarget.open) clear();

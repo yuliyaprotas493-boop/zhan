@@ -92,11 +92,11 @@ export function MemberDirectory({ client, initialId, lastRead, back, open, messa
           onCompositionEnd={e => { composing.current = false; filter(e.currentTarget.value); }}
           onChange={e => { if (!composing.current) filter(e.currentTarget.value); }} />
         {query ? <p role="status">{count ? `找到 ${count} 条匹配记录` : "没有匹配的成员，换几个字试试。"}</p>
-          : rows.development
+          : <details className="v9-fold"><summary>回执 · {participants.length} 人</summary>{rows.development
           ? <p>选择席位可查看现任成员。任务记录只列实际派工和回执，任职本身不代表已参与。</p>
           : <p>本项目已有 {participants.length} 名本地成员提交回执。{showWork
             ? "点姓名查任务和协作者。回执还需要独立审查。"
-            : "开始任务后，可以在这里查到实际分工和回执。"}</p>}
+            : "开始任务后，可以在这里查到实际分工和回执。"}</p>}</details>}
         {rows.operators.length > 0 && <button type="button" className="member-link" ref={jump} onClick={() => {
           operators.current?.focus({preventScroll:true});
           operators.current?.scrollIntoView({block:"start"});

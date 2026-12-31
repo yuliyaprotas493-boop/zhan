@@ -134,11 +134,12 @@ export function MemberProfile({ client, id, founder, lastRead, open, children, c
       {children}
       {office && (founder || profile.development) && <Mandate key={office.version} office={office}
         founder={founder ?? ""} roles={profile.roles} busy={busy} submit={submit}/>}
-      <h3>{profile.development ? "本项目派工与回执" : "本项目贡献"}</h3>
+      <details className="v9-fold"><summary>{profile.development ? "本项目派工与回执" : "本项目贡献"}</summary>
       {profile.current.length || profile.history.length ?
         <p>{cost(profile.steps)}。执行步数按账本结算，不代表费用。</p> :
         <p>尚无本项目的执行记录。</p>}
       <p>该成员积累的候选经验 {profile.experiences.candidate} 条，已确认 {profile.experiences.confirmed} 条。</p>
+      </details>
       <Handoffs profile={profile} open={open}/>
       {!!profile.experienceReviews?.length && <section aria-label="本项目经验复核">
         <h3>本项目经验复核</h3>

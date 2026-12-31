@@ -1,3 +1,4 @@
+import "./scripts/check-v9-design.mjs";
 // 第 4 路独立构建配置：只构建 stage-e-genui.html，不改动仓库既有 vite.config.ts。
 import { defineConfig } from "vite";
 import { resolve } from "path";

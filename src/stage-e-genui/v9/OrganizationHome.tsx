@@ -1,4 +1,5 @@
-import { useState } from "react";
+import {usePageTurn} from "./usePageTurn";
+import { useState, useRef } from "react";
 import { BotMark, Icon, shortName, TeamMark, SwarmMark } from "./BotMark";
 import { active, available, titleOf, type Room } from "./conversationClient";
 import type { Member } from "./membersClient";
@@ -145,15 +146,24 @@ export function OrganizationHome({m}:Props) {
   const positions = o.directory?.seats.filter(s => matches(s.name+" "+s.purpose+" "+s.founderName+" "+(s.incumbent ?? ""))) ?? [];
   const suggest = (q ? contacts : botRows).filter(p => p.id !== muse?.id && !others.some(r => !r.goal && !r.branch && r.kind === "direct" && r.people[0] === p.id));
   const tab = (next:typeof o.lane) => {
+    if(next===o.lane)return;
+    positionsByLane.current[o.lane]=m.scrollRef.current?.scrollTop ?? 0;
     o.setLane(next);
     setCore(false);
     o.setQuery("");
     setSearching(false);
-    m.scrollRef.current?.scrollTo(0,0);
+    requestAnimationFrame(()=>m.scrollRef.current?.scrollTo(0,positionsByLane.current[next]));
+
   };
+  const positionsByLane=useRef({最近:0,BOT:0,蜂群:0});
+  const lanes=["最近","BOT","蜂群"] as const;
+  const turn=usePageTurn(step=>{
+    const next=lanes[lanes.indexOf(o.lane)+step];
+    if(next && !searching && !q)tab(next);
+  });
   const member = (person:Member) => <Contact key={person.id} m={m} person={person}
     room={o.rooms.find(r => !r.archived && !r.goal && !r.branch && r.kind === "direct" && r.people[0] === person.id)}/>;
-  return <section className="org-home" aria-label="我的组织">
+  return <section className="org-home" aria-label="我的组织" {...turn}>
     <div className="org-lanes">
       {(["最近","BOT","蜂群"] as const).map(key =>
         <button key={key} type="button" aria-pressed={o.lane === key} onClick={() => tab(key)}>{key}</button>)}
@@ -171,7 +181,7 @@ export function OrganizationHome({m}:Props) {
       : o.directory === undefined ? <p className="org-hint" role="status">正在读取成员…</p>
       : !o.directory ? <button type="button" className="org-link" onClick={o.refreshNow}>重新读取成员名册</button> : <>
       {recent && <>
-        {muse && (!q || pinned || contacts.includes(muse)) && <Contact m={m} person={muse} room={pinned}/>}
+        {muse && (pinned || (q && contacts.includes(muse))) && <Contact m={m} person={muse} room={pinned}/>}
         {o.draftWarning && <p role="alert" className="org-hint">{o.draftWarning}
           {o.encrypted && <button type="button" className="org-link" onClick={o.checkDraft}>知道了</button>}</p>}
         {!q && o.enabled && o.hasDraft && <button type="button" className="org-forward"
@@ -182,14 +192,12 @@ export function OrganizationHome({m}:Props) {
           m.setSpace("decisions"); m.setMode("idle");
         }}><span>{m.pendingCount ? "待你决定 · "+m.pendingCount+(o.attention?.partial ? "（部分未核对）" : "") : "待你决定 · 有记录未能核对"}</span><Icon name="chevron" size={15}/></button>}
         {others.length > 0 && <Rooms m={m} rows={others}/>}
-        {suggest.length > 0 && <><div className="org-heading"><h3>{q ? "匹配的成员" : "BOT 成员"}</h3>
+        {q && suggest.length > 0 && <><div className="org-heading"><h3>{q ? "匹配的成员" : "BOT 成员"}</h3>
           <button type="button" onClick={() => {setCore(false);tab("BOT");}}>全部 {o.directory.bots.length} 位<Icon name="chevron" size={14}/></button></div>
           {suggest.slice(0,q ? undefined : 6).map(member)}</>}
         {q && !rooms.length && !contacts.length && <p className="org-hint">没有找到匹配的人或话题。</p>}
-        {!q && <div className="org-quick-links">
-          <button type="button" onClick={() => m.setMode("input")}>说说我的想法</button>
-          {m.projectShelf && <button type="button" onClick={m.openShelf}>{m.personalSpace ? "工程项目" : "返回个人空间"}</button>}
-        </div>}
+        {!q && !rooms.length && !o.hasDraft && o.enabled && <button type="button" className="org-forward org-start"
+          onClick={()=>o.setPanel("new")}>发起对话<Icon name="chevron" size={15}/></button>}
       </>}
       {o.lane === "BOT" && <>
         {!!live.length && <Answering m={m} rows={live}/>}
@@ -226,7 +234,7 @@ export function OrganizationHome({m}:Props) {
         {o.enabled && <button type="button" className="org-forward org-start" onClick={() => o.setPanel("swarm")}>
           <SwarmMark size={24}/><span>发起蜂群研讨</span><Icon name="chevron" size={15}/></button>}
         {!!rooms.length && <><div className="org-heading"><h3>研讨蜂群</h3></div><Rooms m={m} rows={rooms}/></>}
-        {!rooms.length && !q && <p className="org-hint">给一个目标，召集擅长不同事情的 BOT。各自提出意见后，由负责人汇总。</p>}
+
         <ProjectCrews m={m} query={o.query}/>
       </>}
     </>}

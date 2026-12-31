@@ -1,3 +1,4 @@
+import {ReviewStrip} from "./ReviewStrip";
 import {useEffect,useRef,useState} from "react";
 import {actions,CopyError,copyName,downloadAttachment,inspectCopy,parseEvidence,phases,
   readCopyFile,readFileParts,seats,states,treePhases} from "./orcaEvidence";
@@ -130,6 +131,8 @@ export function OrcaEvidence({read}:{read:Reader}) {
           <div className="org-hint">步骤版本 {step.revision}
             {!!step.repairs && " · 返工 "+step.repairs+" 次"}
             {!!step.depends.length && " · 前置步骤 "+step.depends.map(n=>n+1).join("、")}</div>
+          {step.returns && step.returns.length>1 && <ReviewStrip label="逐版看退回理由"
+            pages={step.returns.map(item=>({title:"第 "+item.revision+" 版",body:item.reason || "本次导出未提供理由"}))}/>}
           {step.returns?.map((item,n)=><details key={item.revision}>
             <summary>{item.revision===step.revision ? "本版" : "第 "+(n+1)+" 次返工前"} ·
               {item.decision==="conditional" ? "有条件，未通过" : "未通过"} · 查看依据</summary>

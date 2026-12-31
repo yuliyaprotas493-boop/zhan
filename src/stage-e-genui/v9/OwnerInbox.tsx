@@ -1,4 +1,4 @@
-import {useState} from "react";
+import {useEffect,useState} from "react";
 import {ApprovalInbox} from "./ApprovalInbox";
 import {ChannelDesk} from "./ChannelDesk";
 import {ReplyIncidents} from "./ReplyIncidents";
@@ -13,6 +13,7 @@ type Source="approval"|"incident"|"compression"|"channel"|"idea";
 // half-written response, clear a receipt, or create another permission request.
 export function OwnerInbox({m}:{m:MuseV9Model}) {
   const [selected,pick]=useState<Source>();
+  useEffect(()=>{pick(undefined);},[m.surface]);
   const [channelProblem,reportChannel]=useState(false);
   const a=m.org.attention;
   const sources:[Source,string,number|null|undefined][]=[
@@ -26,14 +27,13 @@ export function OwnerInbox({m}:{m:MuseV9Model}) {
   const count=m.waitingForOwner+m.ideasPending;
   return <>
     <div className="owner-inbox" role="region" aria-label="待我定分类">
-      {(groups.length>0 || selected) && <div className="oi-nav">
+      {(groups.length>1 || selected) && <div className="oi-nav">
         <button type="button" aria-pressed={!selected} onClick={()=>pick(undefined)}>全部{partial ? " · 已核对" : ""} {count}</button>
         {groups.map(([key,name,n])=><button key={key} type="button" aria-pressed={key===selected}
           onClick={()=>pick(key===selected?undefined:key)}>{name} {n??"待核"}</button>)}
       </div>}
       {partial && <p role="status">还有来源未能核对，暂时只列出已找到的事项。<button type="button"
         onClick={()=>{m.org.refreshNow();if (m.topics.error) m.topics.load();}}>重新核对待定事项</button></p>}
-      {ready && !partial && !m.pendingCount && <p>当前没有需要你决定的事项。</p>}
       {ready && !partial && !!count && selected && !groups.find(([key])=>key===selected)?.[2] &&
         <p role="status">这类事项已处理完。<button type="button" onClick={()=>pick(undefined)}>看其他 {count} 项</button></p>}
     </div>

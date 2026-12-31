@@ -1,3 +1,4 @@
+import {ReviewStrip} from "./ReviewStrip";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   compareLines, formatComparison, materialTypes, readMaterials, searchDifferences, selectedComparison, sizeHint,
@@ -161,6 +162,14 @@ export function MaterialCompare({ back, insert, append, initial }: Props) {
           <summary>对照说明</summary>
           <p>{method} 下载包含所有材料与当前基准的对照。重选成功后清空原来的选择。</p>
         </details>
+        {numbers.length>0 && <ReviewStrip key={base+"-"+other+"-"+onPage[0]}
+          label="各份原文 · 本页首处差异所在行" pages={files.map(file=>{
+            const row=rows[onPage[0]-1];
+            const line=(file===files[other] ? row?.after : row?.before) ?? row?.before ?? row?.after ?? 0;
+            const start=Math.max(0,line-2);
+            return {title:file.name,body:file.lines.length<=line ? "此位置已超出原文" :
+              file.lines.slice(start,line+3).map((text,i)=><div key={i}>{start+i+1}　{start+i===line ? <mark>{text}</mark> : text}</div>)};
+          })}/>}
         {onPage.map(number => {
           const row = rows[number - 1];
           const key = keyOf(number);

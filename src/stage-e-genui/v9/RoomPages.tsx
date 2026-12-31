@@ -153,7 +153,9 @@ export function WritingPage({m,close}:BookProps) {
     finally {setReading(false);}
   };
   return <div className="room-paper">
-    <div className="org-heading"><h3>{titleOf(room,o.bots)} · 文稿</h3>
+    <details className="v9-fold writing-tools">
+      <summary>文稿工具</summary>
+      <div className="org-heading"><h3>{titleOf(room,o.bots)} · 文稿</h3>
       <label className="org-upload">{reading?"正在读取…":"导入文本"}<input type="file" disabled={reading} accept=".txt,.md,.csv,text/plain" aria-label="导入文本"
         onChange={e => {void importFile(e.target.files?.[0]);e.target.value="";}}/></label></div>
     <div className="room-extras">
@@ -166,6 +168,7 @@ export function WritingPage({m,close}:BookProps) {
       {!!page && !reading && !clearing && <button type="button" onClick={()=>askClear(true)}>清空文稿</button>}
       {!page && removed && <button type="button" onClick={()=>{o.edit({page:removed});remember("");tell("");}}>撤销清空</button>}
     </div>
+    </details>
     {clearing && !!page && <div className="room-extras"><span>清空本话题的文稿？</span>
       <button type="button" onClick={()=>askClear(false)}>取消</button>
       <button type="button" onClick={()=>{
@@ -173,13 +176,13 @@ export function WritingPage({m,close}:BookProps) {
       }}>确认清空</button></div>}
     <textarea ref={editor} className="room-editor" aria-label="创作文稿" maxLength={30000} value={page}
       onChange={e => {tell("");remember("");askClear(false);o.edit({page:e.target.value});}}
-      placeholder="在这里起草，或把对话中的一句话放进来。选中需要的段落，再带回对话。"/>
-    <p className="org-hint" role="status">{o.draftWarning || notice || (page.length+" 字 · "+(o.encrypted ? "本次连接内可刷新续写" : "只在当前页面编辑")+"，可下载留存")}</p>
+      placeholder="写点什么…"/>
+    <p className="org-hint" role="status">{o.draftWarning || notice || (page ? page.length+" 字"+(o.encrypted ? "" : " · 仅当前页") : "")}</p>
     <div className="room-actions">
       <button type="button" onClick={close}>返回</button>
-      <button type="button" disabled={!page} onClick={() => void safeCopyText(passage()).then(ok => tell(ok ? "已复制" : "请选中文字复制"))}>复制</button>
+      {!!page && <><button type="button" disabled={!page} onClick={() => void safeCopyText(passage()).then(ok => tell(ok ? "已复制" : "请选中文字复制"))}>复制</button>
       <button type="button" disabled={!page} onClick={() => exportText(page)}>下载</button>
-      <button type="button" className="btn-primary" disabled={!page.trim() || o.busy || !!o.pending || !!o.saved?.archived} onClick={send}>带回对话</button>
+      <button type="button" className="btn-primary" disabled={!page.trim() || o.busy || !!o.pending || !!o.saved?.archived} onClick={send}>带回对话</button></>}
     </div>
   </div>;
 }
@@ -325,13 +328,14 @@ export function TracePage({m,close}:BookProps) {
           member={titleOf(room,o.bots)} active={visible}/>}
     </RoomLearning>;
   }
-  return <div className="room-paper"><div className="room-trace">
+  return <div className="room-paper"><div className="room-trace"><details className="v9-fold"><summary>记录与用量</summary>
     <button type="button" className="org-forward" onClick={()=>o.setTool({room:room.id,name:"marks"})}>
       <span>我的标记</span><small>收藏与待核实的回复</small><Icon name="chevron" size={15}/></button>
     <button className="org-forward" type="button" onClick={() => o.setTool({room:room.id,name:"activity"})}>
       <span>活动与用量</span><small>成员贡献与每日清单</small><Icon name="chevron" size={15}/></button>
     {m.discussions && <button className="org-forward" type="button" onClick={() => o.setTool({room:room.id,name:"learning"})}>
       <span>选择与经验</span><small>想法、结果与提醒</small><Icon name="chevron" size={15}/></button>}
+    </details>
     {m.personalSpace && o.saved && <ReplyIncidents m={m} key={"incident-"+room.id} room={room.id}/>}
     {m.personalSpace && o.saved && <RoomContext m={m} key={room.id} room={room.id}/>}
     {m.personalSpace && o.saved && room.kind!=="direct" && <>
@@ -358,11 +362,11 @@ export function TracePage({m,close}:BookProps) {
           <small>{room.kind === "swarm" && responsible ? "汇总各方意见，给出下一步建议" : person?.purpose}</small>
         </span><Icon name="chevron" size={15}/></button>;
     })}
-    <div className="org-heading"><h3>话题记录</h3></div>
+    {!!o.saved?.revision && <div className="org-heading"><h3>话题记录</h3></div>}
     {!!o.saved?.revision && <KeepTranscript m={m} room={o.saved}/>}
     {o.turns[0]?.turn > 1 && <button type="button" className="org-link" onClick={() => void o.older()}>查看更早记录</button>}
     {o.turns.length ? <ol>{o.turns.map(item => <Trace item={item} key={item.id}/>)}</ol>
-      : <p className="org-hint">本话题还没有发言。</p>}
+      : null}
   </div><div className="room-actions"><button type="button" onClick={close}>返回</button>
     <button type="button" className="btn-primary" onClick={() => m.forceBookPage(1)}>回到对话</button></div></div>;
 }

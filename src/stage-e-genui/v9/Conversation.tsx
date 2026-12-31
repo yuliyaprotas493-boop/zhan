@@ -186,7 +186,7 @@ export function Conversation({m, close}:BookProps) {
     <div className="room-bar">
       <button type="button" aria-label="历史" onClick={() => o.setPanel("history")}><Icon name="history"/></button>
       <button type="button" className="room-title" onClick={() => o.setPanel("members")}>
-        <strong>{swarm ? <SwarmMark size={20}/> : direct ? <BotMark person={person} chief={!!person && person===o.bots[0]} size={21}/> :
+        <strong>{swarm ? <SwarmMark size={20}/> : direct ? null :
           <Icon name="group" size={19}/>}<bdi>{name}</bdi></strong>
         <small>{m.personalSpace ? "个人空间" : "当前工程"} · {direct ? connected ? "本机咨询" : "未连接模型" :
           (swarm ? "蜂群研讨" : "群聊")+" · "+work+" 人"+(connected ? " · 共用模型" : "")}</small>
@@ -214,7 +214,7 @@ export function Conversation({m, close}:BookProps) {
           : results.more ? <button type="button" onClick={results.more}>更早的结果</button>
           : !results.hits.length && <p className="org-hint">没有匹配的消息。</p>}
       </div>}
-      {!room.revision && !find && <div className="room-hello">
+      {!room.revision && !find && <details className="room-hello quiet-intro"><summary>{direct ? "成员与分工" : "本次分工"}</summary>
         <div className="room-faces">{room.people.map(id => {
           const bot=o.bots.find(p=>p.id===id);
           return <button key={id} type="button" aria-label={"查看"+shortName(bot)+"资料"} onClick={()=>showMember(m,id,true)}>
@@ -231,7 +231,7 @@ export function Conversation({m, close}:BookProps) {
           <button type="button" onClick={() => o.setPanel("group")}>发起群聊</button>
           <button type="button" onClick={() => o.setPanel("swarm")}>发起蜂群</button>
         </div>
-      </div>}
+      </details>}
       {turns.map((t,i) => <div key={t.id} className={"room-turn"+(o.pin?.turn === t.turn ? " located" : "")}>
         {(i===0 || t.at-turns[i-1].at>300000) && <time>{moment(t.at)}</time>}
         {t.origin && <button type="button" className="org-link" onClick={()=>o.jump(t.origin!.room,t.origin!.turn)}>从这条消息另聊 · 查看出处</button>}
@@ -359,7 +359,7 @@ export function Conversation({m, close}:BookProps) {
           onClick={() => o.edit({connection:o.usage!.revision})}>仍存笔记 · 改为提问</button> :
         <button type="button" onClick={() => o.setPanel("usage")}>{connected ?
           (running ? "" : "需 "+cost+" 次 · ")+"余 "+o.usage!.remaining+" 次" : "仅本机记录"}</button>}
-        {!m.hidePreview && <button type="button" disabled={awaitingReceipt || !text.trim() || !!draft.quote || !!titles.length}
+        {!m.hidePreview && !!text.trim() && <button type="button" disabled={awaitingReceipt || !!draft.quote || !!titles.length}
           onClick={() => {
             if (!m.quickText || m.quickText === text) o.edit({text:""});
             takeToDesk(m,text);

@@ -194,7 +194,7 @@ export function RoomActivity({request,bots,back,jump,actor,funding,sources,timel
         void load(returnTo ?? {...filters,contributions:!filters.contributions});
       }}>{returnTo ? "返回成员贡献" : filters.contributions ? "查看活动记录" : "成员贡献"}</button>
       {filters.contributions ? <>
-        <p className="org-hint">按发起时间统计，点成员查看记录。「有帮助」「待核实」来自你的标记，不代表独立审核。</p>
+        <p className="org-hint">「有帮助」「待核实」来自你的标记，不代表独立审核。</p>
         {page?.contributions?.length === 0 && <p className="ra-summary">这段时间没有分配给成员的回复。</p>}
         {page?.contributions?.map(c =>
           <button type="button" className="ra-member" key={c.actor} disabled={busy}
@@ -209,7 +209,7 @@ export function RoomActivity({request,bots,back,jump,actor,funding,sources,timel
             {c.answered > c.measured && <small>{c.answered-c.measured} 次回复用量待核</small>}</span>
           </button>)}
       </> : <>
-      <p className="org-hint">{origin}{filters.actor && "仅统计分配给该成员的回复。"}</p>
+      <details className="v9-fold"><summary>统计范围</summary><p className="org-hint">{origin}{filters.actor && "仅统计分配给该成员的回复。"}</p></details>
       {page && <p className="ra-summary">{page.summary.turns ? overview(page.summary) : "这段时间没有符合条件的记录。"}</p>}
       {page?.rows.map((row,i,rows) => {
         const date = day(new Date(row.at));

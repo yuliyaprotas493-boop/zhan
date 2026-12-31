@@ -13,6 +13,7 @@ import "./styles/wishes.css";
 import "./styles/organization.css";
 import { OrganizationBook } from "./OrganizationBook";
 import { OrganizationPanel } from "./OrganizationPanel";
+import "./styles/addedSurfaces.css";
 
 export type { MuseV9ShellProps } from "./shellProps";
 
